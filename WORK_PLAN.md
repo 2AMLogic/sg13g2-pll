@@ -3,12 +3,12 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-28T15:22:49Z (snapshot; compare against live labels)_
+_Generated: 2026-11-29T16:14:50Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
-Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
+Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a human merge decision is missing.
 
-- **#304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK *(held: champion ratification hold)*
+- **#304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK
 
 ## Very Important
 
@@ -29,15 +29,9 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 ## Ready
 
-Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
+Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues closed by an open `loom:pr` PR (listed under Approved).
 
 _None._
-
-## Issues with Open PRs (Not Dispatchable)
-
-`loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
-
-- **#301**: DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296) — open PR #304 (held)
 
 ## In Progress
 
@@ -53,9 +47,9 @@ PRs waiting on Judge (`loom:review-requested`).
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
+PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
 
-- **#304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK — closes #301 *(held: champion ratification hold)*
+- **#304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK — closes #301
 
 ## Proposed
 
@@ -77,6 +71,7 @@ Issues carrying `loom:curated`.
 - **#515**: divider_chain divides by 126 instead of 127 at mos_tt/125 C from 640 MHz (bottom of band): isolate the stage and fix the modulus path (row 3) *(curated)* *(held)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
+- **#577**: create-issue.sh is dead on loom-worker hosts: config-resolver.sh passes the 208KB defaults.json as one jq argv entry, exceeding Linux MAX_ARG_STRLEN (128KB) *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -97,12 +92,11 @@ _None._
 | Operator merge-risk holds | 1 |
 | Very important | 1 |
 | Important | 6 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/merge-pending) | 0 |
 | In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 10 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 16 |
+| Curated | 17 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->
