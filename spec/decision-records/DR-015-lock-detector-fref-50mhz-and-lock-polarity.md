@@ -15,7 +15,7 @@
   (line 268, in-window `LOCK` rail is `lo`; that record is the pre-fix block
   that chattered, so it is the weakest citation); the current-topology polarity
   evidence `sim/sg13cmos5l-lock-detector-window/corners/ladder_hystfix.csv`
-  (`in_window_lock_rail` = `lo` at 21/21) and
+  (`in_window_lock_rail` = `lo` at 21/21; the body-fixed `ladder_bodyfix_batch.csv`, RECORD-011, also reports `lo` at 21/21) and
   `sim/sg13g2-lock-detector-window/records/RECORD-001-resized-window-hysteresis-chatter.md`
   (`lo` at 21/21 and 36/36); DR-006's measured 3.5 / 24.4 MHz table (from
   RECORD-003, `mos_tt`/`res_typ`/27 C only)
@@ -103,6 +103,14 @@ reference-gated alternative is **not** that mechanism: it gives a fixed-time,
 
 ### 3. Numeric trip band, % of `T_ref`, for 3.5 to 50 MHz, all PVT corners (a target)
 
+**Status of this decision: open.** The numeric band is a proposed target with
+its own open status, separate from Decisions 1 and 4. Ratifying the 50 MHz
+rework objective (Decision 1) or the polarity contract (Decision 4) does not
+ratify these percentages. T1 item 5 (corner coverage) is not met: 9 of 21
+corners miss the band on the historical ladder and 10 of 21 on the body-fixed
+ladder (below), and the 50 MHz consumer grid has no positive-side lock-loss
+crossing in 24 of 45 nominal-supply and 9 of 18 supply-endpoint corners.
+
 | Trip | Lower bound | Upper bound |
 |---|---|---|
 | Assert (lock declared) | 11 % of `T_ref`, and not below the 2.5 ns window floor (12.5 % at 50 MHz) | 25 % of `T_ref` |
@@ -134,8 +142,18 @@ of `T_ref`.
   50 MHz (nominal trips 38 to 39 % / 49.9 %; lock-lost unreachable in 24 of 45
   corners). The existing range is not already covered by the band; #302 must rework
   inside the existing range too, not only at 50 MHz.
-- RECORD-005/006 (the current committed netlist, `rhigh` body on VSS) are
-  nominal only, so small shifts from the 21-corner figures are possible.
+- **Body-fixed ladder (current netlist).** RECORD-011
+  (`sim/sg13cmos5l-lock-detector-window/records/RECORD-011-bodyfix-full-grid-batch.md`,
+  `corners/ladder_bodyfix_batch.csv`) is the full 21-corner grid of the frozen
+  body-fixed netlist (`rhigh` body on VSS), which matches the current
+  committed design apart from its provenance comment. Dividing each
+  `tau_assert_s` / `tau_deassert_s` by that row's `tref_s` gives **assert
+  7.17 to 45.98 %** and **de-assert 12.30 to 58.26 %** of `T_ref`; **10 of 21
+  corners fall outside the band**, and two de-assert trips are above 50 %.
+  This supersedes the earlier statement that the current netlist had only
+  nominal evidence (RECORD-005/006). Caveat from RECORD-011: its ran-on PDK
+  revision is inferred, not the `sim/README.md` pin. Both ladders are cited
+  above so neither is mistaken for the only evidence.
 
 Justification for the edges:
 
@@ -234,8 +252,9 @@ Why:
   `ladder_hystfix.csv` has the in-window `LOCK` rail `lo` at 21/21 corners and
   `sg13g2-lock-detector-window` RECORD-001 has it at 21/21 and 36/36; the
   netlist agrees (in lock `WIDE` = 0, `XMPD` is off, `XRPU` charges `VWIN` to
-  VDD, and the inverting `schmitt_hv` drives `LOCK` low; at power-up `VWIN` is
-  discharged so `LOCK` = VDD, not locked, a safe default). The pre-fix
+  VDD, and the inverting `schmitt_hv` drives `LOCK` low; at power-up, **if** `VWIN` starts discharged, `LOCK` = VDD, not locked, a
+  safe default; the netlist has no reset that enforces that initial
+  condition, so this is conditional, not guaranteed). The pre-fix
   RECORD-001 line 268 (`lo` at 92/92) agrees but is the weakest citation, since
   that block chattered. The 50 MHz re-grade also agrees. Nothing measured at
   3.5 to 24.4 MHz is invalidated.
