@@ -83,7 +83,7 @@ drawn by this flow as of issue #114 -- locally, because no `klt gen`
 generator draws MoM geometry on this family (see
 `pll_layout.BLOCKED_REASONS["cap_cmomi"]` for the tracked upstream state),
 and LVS-compared through a caller-side reference rewrite (see
-`_mom_cap_reference`) that emits the `X ... cap_cmomi PARAMS: W= L=` card
+`mom_cap_reference`) that emits the `X ... cap_cmomi PARAMS: W= L=` card
 shape `klt lvs`'s custom-device-class reader (klayout-tools#1942/#1944)
 recognises.
 
@@ -161,8 +161,6 @@ DRAIN_RISER_DX_UM = 1.05
 #: bare `nfet`/`pfet` primitive.
 DEFAULT_DECK = "sg13cmos5l"
 DEFAULT_PDK = "ihp-sg13cmos5l"
-
-DRAWABLE_KINDS = ("mos_array", "res_array", "capacitor")
 
 #: The model this flow draws with its own MoM footprint (issue #114). The
 #: shared planner still records `cap_cmomi` groups with the upstream
