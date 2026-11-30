@@ -1,4 +1,4 @@
-# DR-015: extend `f_ref` to 50 MHz for `lock_detector`, set the trip band, and state LOCK polarity (active-low)
+# DR-015: set a 50 MHz `f_ref` rework target for `lock_detector`, set the trip band, and state LOCK polarity (active-low)
 
 - **Status**: proposed
 - **Date**: 2026-11-06
@@ -34,7 +34,7 @@ Two things changed (#296):
 
 1. **sg13g2-lc-pll targets a 50 MHz reference.** Its Gate G5 cites this
    block's 3.5 to 24.4 MHz range. `REUSE.md` says a block is designed once, so
-   the supported range is extended rather than forking a second lock
+   the 50 MHz target is set here rather than forking a second lock
    detector.
 2. **A re-grade at 50 MHz** (reported on #296 from sg13g2-lc-pll
    `sim/lock-detector/`; simulated, pre-layout, not re-run for this record)
@@ -53,15 +53,28 @@ block declares lock lost. Thresholds are phase-error magnitudes in % of
 
 ## Decision
 
-### 1. `lock_detector` supported `f_ref` range: 3.5 to 50 MHz
+### 1. `lock_detector` `f_ref` range: 3.5 to 24.4 MHz supported, 3.5 to 50 MHz a rework target
 
-DR-005's `f_ref` range is amended **for the `lock_detector` block only** (a
-reused block, consumer 2AMLogic/sg13g2-lc-pll) from 3.5 to 24.4 MHz to
-**3.5 to 50 MHz**. The PLL's own reference-input range (`spec/target-spec.md`
+DR-005's `f_ref` range for the **`lock_detector` block only** (a reused block,
+consumer 2AMLogic/sg13g2-lc-pll) gets a **rework target of 3.5 to 50 MHz**.
+This is **not a present support contract**: the 50 MHz consumer bench finds no
+positive-side lock-loss crossing in 24 of 45 corners at 3.3 V and 9 of 18
+supply-endpoint corners, and the target-flavor ladder stops at 24.4 MHz (the
+consumer's SG13G2 sizing, a 500 um pull-up and MIM capacitor, also differs
+from this block's 700 um pull-up and MOM capacitor). Until #302 and #303 show
+lock loss is reachable at 50 MHz for both signs of phase error, the detector's
+evidenced range stays 3.5 to 24.4 MHz, and the band in Decision 3 is not met
+even there. The PLL's own reference-input range (`spec/target-spec.md`
 and `spec/porting-plan.md` row 2) **stays 3.5 to 24.4 MHz**; those rows only
 note the `lock_detector` extension. The 3.5 MHz floor and the DR-005 derivation
 of the 24.4 MHz figure (VCO ceiling 1562.0 MHz over N = 64) are not touched by
 this record.
+
+The 3.5 to 24.4 MHz figure is a **corner union** (floor from the `slow`
+bundle, ceiling from the `fast`). The PVT intersection the `Det` row 2 requires
+is **4.317 to 17.403 MHz** (DR-014, target-spec R-13); wherever this record
+states the PLL's range, it means the union as an upper bound on arithmetic and
+the intersection as the PVT-qualified window.
 
 The PLL as a whole cannot lock above 24.4 MHz under the current rows: row 1
 (`f_vco` <= 1562.0 MHz) and row 3 (N >= 64) force `N x f_ref` <= 1562.0 MHz, so
@@ -72,7 +85,7 @@ its own decision record and is not made here.
 
 ### 2. DR-006 restated for 3.5 to 50 MHz
 
-DR-006's disposition stands for the extended range: the `f_ref`-dependent
+DR-006's disposition stands for the 3.5 to 50 MHz target range: the `f_ref`-dependent
 threshold is an accepted property of this topology, stated and not hidden. A
 consumer treats the thresholds as `f_ref`-dependent fractions of `T_ref`, not
 a fixed phase-error number. What changes is the **number** accepted: the
