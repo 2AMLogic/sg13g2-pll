@@ -6,6 +6,49 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+### 2026-11-25
+
+- **PR #558**: chore: remove inert artifact-store writer and record evidence-storage decision
+- **Issue #563** (closed): WORK_PLAN generated region drops hold status: 4 of 6 "Important" items are held but render as actionable
+- **Issue #416** (closed): Artifact-store writer from #278 is inert: zero manifests in 3 weeks while 75.7 MB of raw evidence went to git
+- **PR #549**: chore(loom): resync installed Loom to v0.20.20
+- **Issue #543** (closed): Guide hand-edits the WORK_PLAN.md generated region instead of running render_plan_body; installed guide.md predates the upstream splice/provenance guards
+
+### 2026-11-24
+
+- **PR #567**: refactor: return only the error list from check_hash_bound
+- **PR #566**: sim: land #518 seeded-campaign machinery, per-op fleet calibration; park the grid on the runner re-bake
+- **PR #564**: refactor(manifests): one envelope-open and hash-bound check for all four gates
+- **Issue #565** (closed): manifests/_common.py: check_hash_bound's recorded-hash return is unused while ERC/PEX recompute it
+- **Issue #410** (closed): Deduplicate the manifests/ gate envelope checks: four spellings of hash-bound-to-adjacent-GDS, plus one unexercised fallback
+- **PR #560**: fix: fail closed on .noise/.ac frequency join loss in VCO jitter extractor
+- **Issue #559** (closed): sim: vco-period-jitter extractor still drops .noise rows whose .ac frequency is absent or zero, without a diagnostic
+- **PR #555**: fix: fail extract on unparseable trip point and commit per-device noise rows
+- **PR #554**: docs: measure item-10 envelope merge exposure and record decision
+- **Issue #553** (closed): sim: two evidence-hygiene gaps in the vco-period-jitter extractor (silent trip-point fallback; per-device noise split not committed)
+
+### 2026-11-23
+
+- **PR #557**: refactor: route remaining pinned-PDK closure and resolver copies through stage_pinned_pdk
+- **Issue #556** (closed): Consolidate the three remaining pinned-PDK model-closure and resolver copies into sim/tools/stage_pinned_pdk.py
+- **PR #552**: docs: cite RECORD-003's 16/17-corner PVT lock in ROADMAP, narrow item 4 to the ss/125C divider miscount
+- **Issue #551** (closed): docs: ROADMAP.md lines 38/72/74 still cite #516 as unmeasured now that RECORD-003 is on main
+- **PR #548**: docs: cite RECORD-003 PVT lock in chipalooza proposal
+- **Issue #547** (closed): docs: three chipalooza 'PVT campaign tracked in #516' passages are stale now that RECORD-003 is on main
+- **PR #546**: docs: record RECORD-003's 16/17-corner PVT lock in R-2 and manifests
+- **PR #545**: sim: consolidate pinned-PDK deck staging into sim/tools/stage_pinned_pdk.py
+- **Issue #544** (closed): Consolidate the four per-bench copies of pinned-PDK model and OSDI deck staging into sim/tools
+- **PR #542**: refactor: collapse lock-detector run_rerun256.sh into an OUT_TAG wrapper
+- **Issue #541** (closed): WORK_PLAN 'In Progress' section omitted a loom:building issue (#398) that predated generation by 2h36m
+- **PR #539**: sim: ignore .klt/ scratch caches and annotate the rerun-324 klt cache as not evidence
+- **PR #533**: sim(closed-loop-real-divider): RECORD-003 PVT campaign — 19/20 dual-lock, ss/125C fails in the divider
+- **Issue #531** (closed): docs: R-2 evidence paragraph and manifests/README 'does not acquire' sentence still describe RECORD-001
+- **PR #523**: sim: transient-noise period-jitter method bench for the free-running vco (steps 1-3; campaign parked on klayout-tools#5772)
+- **Issue #516** (closed): sim: closed-loop PVT campaign on the real blocks at the divider-compatible operating point (lock, static phase error, per-domain current; rows 7, 11, 16, R-2)
+- **Issue #398** (closed): Gitignore .klt/ and annotate committed rerun-324 klt scratch cache as non-evidence
+- **Issue #384** (closed): Collapse run_rerun256.sh (921-line copy of the lock-detector run.sh, one functional line differs) into a thin wrapper
+- **Issue #396** (closed): Collapse run_rerun256.sh into a run.sh output-suffix knob: 906 duplicated lines, one line of real difference
+
 ### 2026-11-22
 
 - **PR #535**: docs(chipalooza): disclose the DR-010 cp delta and drop single-axis attribution in the RECORD-002 update notes
@@ -373,52 +416,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 - **Issue #137** (closed): Refresh Challenge 6 proposal against completed port follow-ups and final LVS evidence
 - **Issue #136** (closed): Fix SG13CMOS5L lock_detector LVS substrate-split mismatch
 - **Issue #63** (closed): chore: report the tracked-x86-64-ELF cap_cmomi/cap_cmomf OSDI packaging gap upstream to IHP-GmbH/ihp-sg13cmos5l
-
-### 2026-09-24
-
-- **PR #135**: test: fix cap_cmomi blocked_reason assertion after #119 rewording
-- **PR #133**: test: realign the SG13CMOS5L layout tests with #119's local MoM-cap promotion
-- **PR #131**: refactor: route group_size_um's capacitor branch through mom_cap_size
-- **Issue #134** (closed): dep-recheck-fingerprint.sh named-dependency: cross-repo owner/repo#N Dependencies refs silently parse as VERDICT=clear
-- **Issue #132** (closed): test_pll_layout_plan.py: test_plan_block_records_but_never_attempts_cap_cmomi asserts a 'never drawn' substring #119 removed from BLOCKED_REASONS
-- **Issue #130** (closed): test_pll_cmos5l_layout.py: 3 failing + 5 erroring tests after #119 (REFERENCE_DEVICE_MAP/CAPACITOR_PROBE_DEVICE_MAP removed, vco_composed crashes on promoted capacitor group)
-- **Issue #126** (closed): Simplify: mom_cap_size() is dead and its rule is restated inline in group_size_um — keep one
-
-### 2026-09-23
-
-- **PR #129**: sim: add post-layout PVT arms for loop_filter and divider_chain (RECORD-004)
-- **PR #128**: fix: add dual-inversion dff feedback and staggered CKBB clocking
-- **PR #125**: fix: splice --pdk-root after find subcommand in PDK record renderers
-- **PR #123**: fix: declare vco's XBIAS resistor bodies on VSS, close the vco LVS mismatch
-- **Issue #115** (closed): Add post-layout PVT arms for loop_filter and divider_chain in the SG13CMOS5L PLL port (Part of #16)
-- **Issue #120** (closed): Fix design/dff_tg_hv.sch — same one-inversion hold-path defect as the SG13CMOS5L port (#112): feedback is not a bistable latch
-- **Issue #124** (closed): layout: render-pll-cmos5l-record.py inserts --pdk-root at the wrong argv index, so PDK resolution silently fails and records render 'not resolved (plan-only run)'
-- **Issue #113** (closed): Root-cause vco's unmatched 6-resistor + 1-merged-net LVS mismatch in the SG13CMOS5L PLL port (Part of #16)
-
-### 2026-09-22
-
-- **PR #121**: fix: repair dff_tg_hv hold-path feedback + clock staggering; re-verify divider N range and retiming margin
-- **PR #119**: layout: draw cap_cmomi MoM caps locally on SG13CMOS5L, close loop_filter LVS
-- **PR #118**: docs: re-derive challenge-6-proposal.md against current sim/layout evidence
-- **Issue #112** (closed): Fix design/sg13cmos5l/divider_chain.sch — committed schematic does not function as a divider at any tested corner (Part of #16)
-- **Issue #114** (closed): Draw cap_cmomi MoM-capacitor instances for SG13CMOS5L PLL loop_filter/vco/lock_detector layout, close LVS (Part of #16)
-- **Issue #116** (closed): Rewrite docs/chipalooza/challenge-6-proposal.md against current sim/layout evidence (Part of #16)
-
-### 2026-09-21
-
-- **PR #110**: sim: re-measure lock_detector PVT arms against c44fa68 extraction
-- **PR #107**: sim: add post-layout PVT arms for pfd and lock_detector (RECORD-003)
-- **PR #108**: feat: add klt signoff block manifest, graded tier report, and CI grade gate
-- **PR #106**: layout: locality floorplan pass for pll_vco with PVT re-run
-- **PR #105**: feat: add divider-chain klt erc supply spec and T1 item-11 evidence
-- **Issue #109** (closed): Re-run lock_detector post-layout PVT arms against the c44fa68 extraction (RECORD-003 / PR #107 blocker)
-- **Issue #102** (closed): Add post-layout PVT arms for pfd and lock_detector (sg13cmos5l)
-- **Issue #104** (closed): Commit a klt signoff block manifest so this block's T1 state is graded, not hand-read
-- **Issue #101** (closed): Floorplan-aware routing for post-layout pll_vco PVT re-simulation (sg13cmos5l)
-- **Issue #103** (closed): T1 item 11 (power delivery, structural): no klt erc supply spec or report in this repo
-
-### 2026-09-19
-
-- **PR #99**: [Part of #16] Post-layout PEX + PVT re-simulation for the SG13CMOS5L PLL port
-- **Issue #30** (closed): [Part of #16] Post-layout PEX + PVT re-simulation for the SG13CMOS5L PLL port
 
