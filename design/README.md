@@ -573,7 +573,7 @@ pattern for its *layout* phase.
   (proposed), which also proposes extending the supported `f_ref` range to
   50 MHz with a target trip band of 11–25% (assert) / 18–37% (de-assert) of
   `T_ref`; the block does **not** meet that band across PVT today, at 3.5–24.4 MHz
-  (9 of 21 committed corners fall outside) as well as at 50 MHz (rework: #302,
+  (10 of 21 committed corners fall outside) as well as at 50 MHz (rework: #302,
   which likely needs a topology change; see DR-015 Decision 3). The
   11.7–24.4 % / 18.7–36.6 % figures above are `mos_tt`/`res_typ`/27 °C only.
 

@@ -129,7 +129,7 @@ of `T_ref`.
   two range ends (assert 11.7 to 24.4 %, de-assert 18.7 to 36.6 % at 3.5 and
   24.4 MHz, RECORD-003), rounded outward by under one point. They are **not** an
   all-PVT span.
-- The committed 21-corner ladder
+- The historical 21-corner ladder
   (`sim/sg13cmos5l-lock-detector-window/corners/ladder_hystfix.csv`, RECORD-003
   topology, pre-bodyfix netlist) spans **assert 6.1 to 46.0 %** and
   **de-assert 12.3 to 58.3 %** of `T_ref` at 3.5 to 24.4 MHz. 9 of 21 corners
@@ -308,7 +308,7 @@ The contract is stated in `spec/target-spec.md` row 16 and in
 
 - #302 reworks `lock_detector` to land both trips inside the Decision 3 band
   over PVT at **both** 50 MHz (45 corners) **and** the existing 3.5 to 24.4 MHz
-  range (where 9/21 committed corners are outside today). A topology change and
+  range (where 10/21 committed corners are outside today). A topology change and
   a superseding record are likely (Decision 3). #303 benches it. Neither is
   started by this record.
 - `spec/target-spec.md` and `spec/porting-plan.md` f_ref row 2 and row 16 are
