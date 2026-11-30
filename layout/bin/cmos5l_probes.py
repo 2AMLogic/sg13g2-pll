@@ -433,7 +433,6 @@ def probe_gen_compose_block_routing(
     if block_plan is None or block_build is None or not block_build.get("compose"):
         return {"block": ROUTER_PROBE_BLOCK, "ran": False, "reason": "block not composed"}
 
-    origins = block_build["compose"]["placements"]
     geometries = {
         r["group_id"]: r["geometry"]
         for r in block_build["results"]

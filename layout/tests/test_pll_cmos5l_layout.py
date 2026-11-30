@@ -600,7 +600,7 @@ def test_routed_nets_come_from_the_plans_own_port_map(cmos5l_plan):
     builder = dev.Builder()
     groups, geometries = [], {}
     for group in block["groups"]:
-        if group["kind"] not in flow.DRAWABLE_KINDS:
+        if group.get("generator") is None:
             continue
         geometries[group["id"]] = flow.draw_mos_group(builder, group)
         groups.append(group)
@@ -716,8 +716,8 @@ def vco_composed(cmos5l_plan):
     builder = dev.Builder()
     groups, geometries = [], {}
     for group in block["groups"]:
-        # Same two gates `build_block` applies, in the same order.
-        if group["kind"] not in flow.DRAWABLE_KINDS or group.get("generator") is None:
+        # Same gate `build_block` applies.
+        if group.get("generator") is None:
             continue
         if group["kind"] == "mos_array":
             geometries[group["id"]] = flow.draw_mos_group(builder, group)
