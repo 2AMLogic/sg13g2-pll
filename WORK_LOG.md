@@ -6,6 +6,10 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+### 2026-11-30
+
+- **Issue #576** (closed): Guide docs tick hand-renders the WORK_PLAN plan-body region and appends prose to the machine receipt line, making the Judge docs-only fast path unreachable
+
 ### 2026-11-25
 
 - **PR #558**: chore: remove inert artifact-store writer and record evidence-storage decision
