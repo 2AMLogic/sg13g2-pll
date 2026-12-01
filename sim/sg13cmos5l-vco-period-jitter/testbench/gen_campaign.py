@@ -60,7 +60,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sim" / "tools"))  # python3 -I: no script dir
-from stage_pinned_pdk import pinned_closure, resolve_pinned_pdk, write_staged_manifest  # noqa: E402
+from stage_pinned_pdk import (pinned_closure, resolve_pinned_pdk,  # noqa: E402
+                              stage_pinned_pdk, write_staged_manifest)
 
 SNAP = HERE.parent / "netlist-snapshots" / "vco.spice"
 KVCO = HERE.parents[2] / "sim" / "sg13cmos5l-vco-kvco-table" / "corners" / "results_rerun318.csv"
@@ -88,8 +89,6 @@ RIP_R_SRC = 3000            # the decap record's illustrative source impedance
 #: rings for ~33 us, far past any measurement window).
 RIP_V_THEV = 3.3 + 1.39022e-3 * 3000
 RIP_TSTOP = "3500n"         # ~3.5 ripple cycles at 1 MHz; ~2280 ring crossings
-XING_SKIP = 50              # startup crossings skipped by the extractor
-XING_NEED = 1000            # measured periods per unit (issue step 1)
 PROBE_UNIT = ("typ", "00", "1.5", 42)   # RECORD-001's reference point and seed
 
 
@@ -145,7 +144,6 @@ def gen_cal(a):
     (out / "decks").mkdir(parents=True, exist_ok=True)
     (out / "decks" / "vco_open.spice").write_text(strip_decap(SNAP.read_text()))
     pdk = resolve_pinned_pdk(a.pinned_pdk, prog="gen_campaign.py")
-    from stage_pinned_pdk import stage_pinned_pdk
     stage_pinned_pdk(pdk, out / "decks", ["cornerMOShv.lib", "cornerRES.lib"], list(OSDI))
 
     bias = {}
@@ -207,7 +205,7 @@ def gen_cal(a):
 
 
 # ---------------------------------------------------------------- phase: pvt
-def vco_body(sigma: str, ripple: dict | None = None,
+def vco_body(sigma: str, ripple: bool = False,
              caplib: pathlib.Path | None = None) -> str:
     """The ring netlist as a klt-sim circuit body: the snapshot's own
     subckt definitions with XCDECAP stripped (ideal-rail campaign units) or
@@ -351,33 +349,35 @@ def gen_pvt(a):
         sys.exit(f"gen_campaign.py: {tech}/models/cornerMOShv.lib not readable")
     units, probe_dir = [], None
 
-    def emit(uid, bundle, band, vc, seed, ripple=None, tstop=None):
+    def emit(uid, bundle, band, vc, seed, is_ripple=False, f_rip=None,
+             sigma_val=None, tstop=None, timeout_s=2400):
         mos, res, temp = BUNDLES[bundle]
-        body = vco_body(sigma[(bundle, band, vc)], ripple,
-                        caplib=tech / "models" / "cap_cmomi.lib" if ripple else None)
+        sig = sigma[(bundle, band, vc)] if sigma_val is None else sigma_val
+        body = vco_body(sig, is_ripple,
+                        caplib=tech / "models" / "cap_cmomi.lib" if is_ripple else None)
         body = (body.replace("@VCTRL@", vc).replace("@B0V@", BANDS[band][0])
                 .replace("@B1V@", BANDS[band][1]))
-        if ripple:
-            body = body.replace("@FRIP@", f"{ripple:.6g}") \
-                       .replace("@VRIP@", f"{RIP_V_PEAK:.6g}")
+        if is_ripple:
+            body = body.replace("@FRIP@", f"{(f_rip if f_rip else RIP_F_HZ[0]):.6g}") \
+                       .replace("@VRIP@", f"{(RIP_V_PEAK if f_rip else 0.0):.6g}")
         if re.search(r"@[A-Za-z0-9_]+@", body):
             sys.exit(f"gen_campaign.py: unsubstituted token in {uid} body")
         f_hz = freq[(bundle, band, vc)]
         ts_ = tstop or tstop_for(f_hz)
         xm = xmax_for(f_hz, _parse_tstop(ts_))
-        rail = "vdd" if not ripple else ""
         d = out / uid
         write_structured(d, uid, body, mos, res, temp, tech, seed, ts_, xm,
-                         rail, cap_osdi=bool(ripple),
-                         rail_meas=bool(ripple))
+                         "" if is_ripple else "vdd", cap_osdi=is_ripple,
+                         rail_meas=is_ripple, timeout_s=timeout_s)
         units.append({"unit_id": uid, "bundle": bundle, "band_code": band,
                       "vctrl_v": vc, "mos": mos, "res": res, "temp_c": temp,
-                      "seed": seed, "sigma_a": sigma[(bundle, band, vc)],
+                      "seed": seed, "sigma_a": sig,
                       "vbp_v": vbpv[(bundle, band, vc)][0],
                       "vbn_v": vbpv[(bundle, band, vc)][1],
                       "f_est_hz": f"{f_hz:.6e}", "tstop_s": ts_,
-                      "xmax": xm, "ripple_hz": ripple or "",
-                      "kind": "ripple" if ripple else "pvt"})
+                      "xmax": xm,
+                      "ripple_hz": (f"{f_rip:.6g}" if f_rip else "0") if is_ripple else "",
+                      "kind": "ripple" if is_ripple else "pvt"})
         return d
 
     if a.local_probe_only:
@@ -402,31 +402,13 @@ def gen_pvt(a):
     # noise-on units at the calibrated sigma, the _off twins at sigma=0,
     # and the zero-ripple baseline sharing the choked-supply topology.
     ref = PROBE_UNIT[:3]
-    f_hz = freq[ref]
     rip = [("ripbase_s42", None, True), ("ripbase_off_s42", None, False),
            ("rip_f1M_s42", RIP_F_HZ[0], True), ("rip_f1M_off_s42", RIP_F_HZ[0], False),
            ("rip_f100M_s42", RIP_F_HZ[1], True), ("rip_f100M_off_s42", RIP_F_HZ[1], False)]
     for uid, f_rip, noise_on in rip:
-        mos, res, temp = BUNDLES["typ"]
-        sig = sigma[ref] if noise_on else "0.00000e+00"
-        body = vco_body(sig, ripple={"f": f_rip if f_rip else RIP_F_HZ[0],
-                                     "v": RIP_V_PEAK if f_rip else 0.0},
-                        caplib=tech / "models" / "cap_cmomi.lib")
-        body = body.replace("@VCTRL@", ref[2]).replace("@B0V@", BANDS[ref[1]][0]) \
-                   .replace("@B1V@", BANDS[ref[1]][1])
-        body = body.replace("@FRIP@", f"{(f_rip if f_rip else RIP_F_HZ[0]):.6g}") \
-                   .replace("@VRIP@", f"{(RIP_V_PEAK if f_rip else 0.0):.6g}")
-        write_structured(out / uid, uid, body, mos, res, temp, tech, 42,
-                         RIP_TSTOP, xmax_for(f_hz, _parse_tstop(RIP_TSTOP)),
-                         "", cap_osdi=True, rail_meas=True, timeout_s=3400)
-        units.append({"unit_id": uid, "bundle": "typ", "band_code": ref[1],
-                      "vctrl_v": ref[2], "mos": mos, "res": res, "temp_c": temp,
-                      "seed": 42, "sigma_a": sig,
-                      "vbp_v": vbpv[ref][0], "vbn_v": vbpv[ref][1],
-                      "f_est_hz": f"{f_hz:.6e}", "tstop_s": RIP_TSTOP,
-                      "xmax": xmax_for(f_hz, _parse_tstop(RIP_TSTOP)),
-                      "ripple_hz": f"{f_rip:.6g}" if f_rip else "0",
-                      "kind": "ripple"})
+        emit(uid, *ref, 42, is_ripple=True, f_rip=f_rip,
+             sigma_val=sigma[ref] if noise_on else "0.00000e+00",
+             tstop=RIP_TSTOP, timeout_s=3400)
 
     rows = pinned_closure(pdk, ["cornerMOShv.lib", "cornerRES.lib", "cap_cmomi.lib"],
                           OSDI_RIP, label="pinned closure")
