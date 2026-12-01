@@ -24,7 +24,7 @@
         "role": "hygiene",
         "path": ".github/workflows/layout-tests.yml",
         "passed": true,
-        "content_hash": "sha256:294307a6d0b3e92d3b21589cb19087188ea2498fe893448928c25b11b3617cc4"
+        "content_hash": "sha256:43e054d5f1150c96063a25b47d3331395ab8838999fdf21e71f7fcc392a58ecd"
       },
       {
         "check": "present",
