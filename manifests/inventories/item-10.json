@@ -214,6 +214,14 @@
         "-B",
         "sim/tools/test_stage_pinned_pdk.py"
       ]
+    },
+    {
+      "name": "vco-period-jitter-extract-unit-tests",
+      "argv": [
+        "python3",
+        "-B",
+        "sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py"
+      ]
     }
   ]
 }
