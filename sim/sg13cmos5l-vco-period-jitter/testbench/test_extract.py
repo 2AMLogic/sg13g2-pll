@@ -471,6 +471,25 @@ def _units_csv(path, rows):
             w.writerow(r)
 
 
+def _grid_fixture(ripple_crossings=800, pvt_crossings=1100):
+    """(pvt_member, ripple_members, units.csv rows): one pvt unit plus the
+    6 ripple units -- the two kinds run_pvt.sh submits as separate sets."""
+    def row(uid, kind, ripple_hz):
+        return {"unit_id": uid, "kind": kind, "seed": "42", "sigma_a": "1",
+                "bundle": "typ", "band_code": "00", "vctrl_v": "1.5",
+                "mos": "mos_tt", "res": "res_typ", "temp_c": "27",
+                "ripple_hz": ripple_hz}
+    pvt_uid = "pvt_typ_b00_v1p5"
+
+    def times(n):
+        return [k * 1.5e-9 for k in range(n)]
+    return (_member(pvt_uid, times(pvt_crossings), 42),
+            [_member(u, times(ripple_crossings), 42) for u in RIPPLE_UNITS],
+            [row(pvt_uid, "pvt", "")] +
+            [row(u, "ripple", "0" if "base" in u else "1e+06")
+             for u in RIPPLE_UNITS])
+
+
 class ExtractCalsetTests(unittest.TestCase):
     SIGMA = math.sqrt((3.4e-9 / 1e3) ** 2 / (2 * 1e-11))   # the flat fixture
 
@@ -879,6 +898,40 @@ class ExtractRippleTests(unittest.TestCase):
             proc = _run_extract("ripple", units, report, root / "corners")
             self.assertEqual(proc.returncode, 1)
             self.assertIn("missing units", proc.stderr)
+
+    def test_ripple_refuses_pvt_member_in_mixed_report_first_or_stray(self):
+        pvt, ripple, rows = _grid_fixture()
+        for mixed in ([pvt] + ripple, ripple + [pvt]):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                report = root / "r.json"
+                report.write_text(json.dumps({"requests": mixed}))
+                units = root / "units.csv"
+                _units_csv(units, rows)
+                proc = _run_extract("ripple", units, report, root / "corners")
+                self.assertEqual(proc.returncode, 1)
+                self.assertIn("matches no unique ripple unit", proc.stderr)
+                self.assertFalse((root / "corners" / "ripple.csv").exists())
+
+    def test_split_reports_ripple_succeeds_and_pvt_jitter_has_no_ripple_rows(self):
+        pvt, ripple, rows = _grid_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "pvt.json").write_text(json.dumps({"requests": [pvt]}))
+            (root / "ripple.json").write_text(json.dumps({"requests": ripple}))
+            units = root / "units.csv"
+            _units_csv(units, rows)
+            corners = root / "corners"
+            proc = _run_extract("campaign", units, root / "pvt.json", corners)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(corners / "pvt_jitter.csv") as f:
+                self.assertEqual([r["unit"] for r in csv.DictReader(f)],
+                                 ["pvt_typ_b00_v1p5"])
+            proc = _run_extract("ripple", units, root / "ripple.json", corners)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(corners / "ripple.csv") as f:
+                self.assertEqual({r["unit"] for r in csv.DictReader(f)},
+                                 set(RIPPLE_UNITS))
 
     def _one_unit(self, root, uid="ripbase_s42", kind="ripple", seed="42"):
         units = root / "units.csv"
