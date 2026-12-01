@@ -15,9 +15,13 @@
 #      12 seeded campaign units + 6 row-12 supply-ripple units + the
 #      1-unit probe;
 #   3. the 1-unit fleet probe FIRST (confirm the collected report carries
-#      environment.transient_noise.seed), then the grid as one --batch-set;
-#   4. `extract.py campaign` / `extract.py ripple` -> ../corners/
-#      {pvt_jitter,ripple}.csv with every unit's seed echo verified.
+#      environment.transient_noise.seed), then the grid as two --batch-sets
+#      split by units.csv kind: the pvt members -> pvt.report.json, the
+#      ripple members -> ripple.report.json (extract.py ripple refuses a
+#      non-ripple member, and campaign does not filter on kind);
+#   4. `extract.py campaign` (probe + pvt reports) / `extract.py ripple`
+#      (ripple report) -> ../corners/{pvt_jitter,ripple}.csv with every
+#      unit's seed echo verified.
 #
 # Every klt sim batch call passes --wait-for-capacity 600 (host rule).  A
 # fleet refusal or a runner that drops options.transient_noise_seed is
@@ -133,23 +137,43 @@ if ! $KLT sim "$WORK/pvt/probe/request.json" --backend batch \
   fleet_fail "$WORK/pvt/probe.submit.log"
 fi
 
-# -- 3c. the grid: every remaining member as one batch-set
-set -- "$WORK"/pvt/*/request.json
-members=""
-for r in "$@"; do
-  [ "$(basename "$(dirname "$r")")" = "probe" ] && continue
-  members="$members $r"
-done
-# shellcheck disable=SC2086
-if ! $KLT sim --batch-set $members --wait-for-capacity 600 \
-      --capacity-retries 3 --format json \
-      --report-out "$WORK/pvt/pvt.report.json" >"$WORK/pvt/grid.submit.log" 2>&1; then
-  fleet_fail "$WORK/pvt/grid.submit.log"
-fi
+# -- 3c. the grid as two --batch-sets split by units.csv kind (the probe
+# has run): one report per kind, because extract.py ripple refuses a
+# non-ripple member and campaign accepts any units.csv row, ripple included
+python3 -I - "$WORK/pvt/units.csv" "$WORK/pvt" <<'PY'
+import csv, pathlib, sys
+units_csv, root = sys.argv[1], pathlib.Path(sys.argv[2])
+by_kind = {}
+for r in csv.DictReader(open(units_csv)):
+    if r["unit_id"] != "probe":
+        by_kind.setdefault(r["kind"], []).append(root / r["unit_id"] / "request.json")
+listed = {p for ps in by_kind.values() for p in ps}
+on_disk = {p for p in root.glob("*/request.json") if p.parent.name != "probe"}
+if listed != on_disk:
+    sys.exit(f"run_pvt.sh: units.csv and {root} disagree on the grid members: "
+             f"{sorted(str(p) for p in listed ^ on_disk)}")
+for kind in sorted(by_kind):
+    if kind not in ("pvt", "ripple"):
+        sys.exit(f"run_pvt.sh: units.csv kind {kind!r} is neither pvt nor ripple")
+    (root / f"members.{kind}").write_text("".join(f"{p}\n" for p in by_kind[kind]))
+PY
 
-# -- 4. reduction
+submit_set() {
+  local members=()
+  mapfile -t members < "$1"
+  # shellcheck disable=SC2086
+  if ! $KLT sim --batch-set "${members[@]}" --wait-for-capacity 600 \
+        --capacity-retries 3 --format json --report-out "$2" >"$3" 2>&1; then
+    fleet_fail "$3"
+  fi
+}
+submit_set "$WORK/pvt/members.pvt" "$WORK/pvt/pvt.report.json" "$WORK/pvt/pvt.submit.log"
+submit_set "$WORK/pvt/members.ripple" "$WORK/pvt/ripple.report.json" "$WORK/pvt/ripple.submit.log"
+
+# -- 4. reduction: campaign reads the pvt-kind reports only, ripple the
+# ripple report only (see 3c)
 python3 -I "$EXTRACT" campaign "$WORK/pvt/units.csv" \
     "$WORK/pvt/probe.report.json" "$WORK/pvt/pvt.report.json" "$CORNERS"
 python3 -I "$EXTRACT" ripple "$WORK/pvt/units.csv" \
-    "$WORK/pvt/pvt.report.json" "$CORNERS"
+    "$WORK/pvt/ripple.report.json" "$CORNERS"
 echo "wrote pvt_jitter.csv and ripple.csv to $CORNERS" >&2
