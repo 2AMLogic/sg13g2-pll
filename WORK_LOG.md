@@ -10,6 +10,12 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-01
 
+- **PR #591**: fix: submit the PVT and ripple units as separate batch-sets in run_pvt.sh
+- **PR #590**: chore: inventory vco-period-jitter test_extract.py in item-10
+- **PR #589**: refactor: unify vco period-jitter campaign emit and extract plumbing
+- **Issue #588** (closed): vco-period-jitter test_extract.py is not in the item-10 inventory: run_gates.py, pnpm test and the signoff records job never run it
+- **Issue #587** (closed): run_pvt.sh step 4 feeds the whole grid report to extract.py ripple, which refuses every pvt-kind member
+- **Issue #586** (closed): Simplify vco-period-jitter gen_campaign.py and extract.py: remove dead ripple emit path, unused constants, and duplicated calibration/report plumbing
 - **PR #584**: docs: drop stale pass count from layout-tests workflow header
 - **Issue #583** (closed): Remove the stale pass count from the layout test workflow header
 
