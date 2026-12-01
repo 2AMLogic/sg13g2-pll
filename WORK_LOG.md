@@ -6,8 +6,17 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+## Entries
+
+### 2026-12-01
+
+- **PR #584**: docs: drop stale pass count from layout-tests workflow header
+- **Issue #583** (closed): Remove the stale pass count from the layout test workflow header
+
 ### 2026-11-30
 
+- **PR #582**: refactor: remove dead DRAWABLE_KINDS, Builder.write, origins local
+- **Issue #581** (closed): Remove dead DRAWABLE_KINDS, Builder.write, and unused probe placement read in SG13CMOS5L layout modules
 - **Issue #576** (closed): Guide docs tick hand-renders the WORK_PLAN plan-body region and appends prose to the machine receipt line, making the Judge docs-only fast path unreachable
 
 ### 2026-11-25
