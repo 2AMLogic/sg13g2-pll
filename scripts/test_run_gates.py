@@ -60,6 +60,7 @@ EXPECTED_TEST_PATHS = (
     "sim/sg13cmos5l-pfd-input-threshold/testbench/test_threshold_grid.py",
     "sim/sg13cmos5l-postlayout-pex-pvt/extraction/test_run_pex_guard.py",
     "sim/tools/test_stage_pinned_pdk.py",
+    "sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py",
     RUNNER_TEST,
 )
 EXPECTED_FULL = (
@@ -84,6 +85,8 @@ EXPECTED_FULL = (
     ("run-pex-guard-self-test",
      g("sim/sg13cmos5l-postlayout-pex-pvt/extraction/test_run_pex_guard.py")),
     ("stage-pinned-pdk-unit-tests", g("sim/tools/test_stage_pinned_pdk.py")),
+    ("vco-period-jitter-extract-unit-tests",
+     g("sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py")),
     ("stdlib-gates-runner-unit-tests", g(RUNNER_TEST)),
     ("records-format", g("characterization/check_records.py")),
     ("summary-fresh", g("characterization/gen_summary.py", "--check")),
