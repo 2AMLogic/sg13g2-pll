@@ -171,6 +171,37 @@ def cmd_bias(outdir, corners):
 
 
 # ---------------------------------------------------------------- phase: cal
+def _fit_stage_noise(nz, ac, prefix):
+    """Join the cal_noise .noise density table to the cal_ac |Z_out| table
+    (same frequency grid) and fit the stage's injected-current sigma as the
+    band mean of S_v/|Z|^2 over 100 MHz..10 GHz.  Returns (noise_rows,
+    zmap, si, si_mean, sigma); `prefix` names the operating point in
+    calset's refusals."""
+    noise_rows = vector_table(nz, r"^Index\s+frequency")
+    ac_rows = vector_table(ac, r"^Index\s+frequency")
+    if len(noise_rows) < 100 or len(ac_rows) < 100:
+        sys.exit(f"extract.py: {prefix}short tables "
+                 f"(noise {len(noise_rows)}, ac {len(ac_rows)})")
+    zmap = {f: math.hypot(re_, im) for f, re_, im in ac_rows}
+    # every .noise frequency needs a finite, non-zero |Z_out| from .ac; a
+    # silent skip would shrink calibration_noise.csv and the si fit band
+    bad_join = [f0 for f0, _ in noise_rows
+                if not (zmap.get(f0) is not None and math.isfinite(zmap[f0])
+                        and zmap[f0] > 0.0)]
+    if bad_join:
+        sys.exit(f"extract.py: {prefix}{len(bad_join)} of {len(noise_rows)} "
+                 ".noise frequencies have no finite non-zero .ac |Z_out| "
+                 f"(first: {bad_join[0]:.6e} Hz)")
+    # fit: band mean of S_v/|Z|^2 (A^2/Hz)
+    band = [(s, zmap[f0]) for f0, s in noise_rows if 1e8 <= f0 <= 1e10]
+    if not band:
+        sys.exit(f"extract.py: {prefix}no in-band (100 MHz..10 GHz) "
+                 "noise/ac points")
+    si = [(s * s) / (Z * Z) for s, Z in band]
+    si_mean = sum(si) / len(si)
+    return noise_rows, zmap, si, si_mean, math.sqrt(si_mean / (2 * TS))
+
+
 def cmd_cal(outdir, corners):
     nz = stdout_of(outdir, "cal_noise")
     ac = stdout_of(outdir, "cal_ac")
@@ -179,29 +210,9 @@ def cmd_cal(outdir, corners):
     if trip is None:
         sys.exit("extract.py: could not parse the trip point v(sout) from "
                  "cal_noise stdout -- refusing to substitute a hard-coded value")
-    noise_rows = vector_table(nz, r"^Index\s+frequency")
-    ac_rows = vector_table(ac, r"^Index\s+frequency")
-    if len(noise_rows) < 100 or len(ac_rows) < 100:
-        sys.exit(f"extract.py: short tables (noise {len(noise_rows)}, ac {len(ac_rows)})")
-    zmap = {f: math.hypot(re_, im) for f, re_, im in ac_rows}
-    # every .noise frequency needs a finite, non-zero |Z_out| from .ac; a
-    # silent skip would shrink calibration_noise.csv and the si fit band
-    bad_join = [f0 for f0, _ in noise_rows
-                if not (zmap.get(f0) is not None and math.isfinite(zmap[f0])
-                        and zmap[f0] > 0.0)]
-    if bad_join:
-        sys.exit(f"extract.py: {len(bad_join)} of {len(noise_rows)} .noise "
-                 "frequencies have no finite non-zero .ac |Z_out| "
-                 f"(first: {bad_join[0]:.6e} Hz)")
+    noise_rows, zmap, si, si_mean, sigma = _fit_stage_noise(nz, ac, "")
     cal_noise_out = [[f"{f0:.6e}", f"{s:.6e}", f"{zmap[f0]:.6e}",
                       f"{s / zmap[f0]:.6e}"] for f0, s in noise_rows]
-    # fit: band mean of S_v/|Z|^2 (A^2/Hz)
-    band = [(s, zmap[f0]) for f0, s in noise_rows if 1e8 <= f0 <= 1e10]
-    if not band:
-        sys.exit("extract.py: no in-band (100 MHz..10 GHz) noise/ac points")
-    si = [(s * s) / (Z * Z) for s, Z in band]
-    si_mean = sum(si) / len(si)
-    sigma = math.sqrt(si_mean / (2 * TS))
     # DC-transfer small-signal gain at the self-bias point (max |dv/dv| in
     # the +/-20 mV around the measured trip point)
     sw_rows = vector_table(sw, r"^Index\s+v-sweep")
@@ -483,6 +494,17 @@ def _unit_stdout(outdir, unit_row):
              f"outdir-relative file ({p}) nor inline text")
 
 
+def _write_bias_csv(corners, bias_rows):
+    """calibration_bias_pvt.csv, the per-operating-point VBP/VBN table (the
+    bias-only pass's sole output; the full pass rewrites it identically)."""
+    corners.mkdir(parents=True, exist_ok=True)
+    with open(corners / "calibration_bias_pvt.csv", "w") as f:
+        w = csv.writer(f)
+        w.writerow(["point_id", "bundle", "band_code", "vctrl_v", "mos_corner",
+                    "res_corner", "temp_c", "vbp_v", "vbn_v"])
+        w.writerows(bias_rows)
+
+
 def cmd_calset(outdir, report_path, corners):
     """The fleet calibration report (bias + noise + ac decks per operating
     point) -> calibration_bias_pvt.csv + calibration_pvt.csv."""
@@ -519,25 +541,7 @@ def cmd_calset(outdir, report_path, corners):
         if f"{pid}__noise" in uids:
             nz = txt[f"{pid}__noise"]
             ac = txt[f"{pid}__ac"]
-            noise_rows = vector_table(nz, r"^Index\s+frequency")
-            ac_rows = vector_table(ac, r"^Index\s+frequency")
-            if len(noise_rows) < 100 or len(ac_rows) < 100:
-                sys.exit(f"extract.py: calset: {pid}: short tables "
-                         f"(noise {len(noise_rows)}, ac {len(ac_rows)})")
-            zmap = {f: math.hypot(re_, im) for f, re_, im in ac_rows}
-            bad = [f0 for f0, _ in noise_rows
-                   if not (zmap.get(f0) is not None
-                           and math.isfinite(zmap[f0]) and zmap[f0] > 0.0)]
-            if bad:
-                sys.exit(f"extract.py: calset: {pid}: {len(bad)} of "
-                         f"{len(noise_rows)} .noise frequencies have no finite "
-                         f"non-zero .ac |Z_out| (first {bad[0]:.6e} Hz)")
-            band = [(s, zmap[f0]) for f0, s in noise_rows if 1e8 <= f0 <= 1e10]
-            if not band:
-                sys.exit(f"extract.py: calset: {pid}: no in-band points")
-            si = [(s * s) / (Z * Z) for s, Z in band]
-            si_mean = sum(si) / len(si)
-            sigma = math.sqrt(si_mean / (2 * TS))
+            _, _, si, si_mean, sigma = _fit_stage_noise(nz, ac, f"calset: {pid}: ")
             trip = scalar(nz, "v(sout)")
             if trip is None:
                 sys.exit(f"extract.py: calset: {pid}: no v(sout) trip point "
@@ -555,13 +559,7 @@ def cmd_calset(outdir, report_path, corners):
             sig[key] = (vbp, vbn, sigma)
     if len(sig) == 0:
         # bias-only pass (the two-step flow: sigma needs VBP/VBN first)
-        corners.mkdir(parents=True, exist_ok=True)
-        with open(corners / "calibration_bias_pvt.csv", "w") as f:
-            w = csv.writer(f)
-            w.writerow(["point_id", "bundle", "band_code", "vctrl_v",
-                        "mos_corner", "res_corner", "temp_c", "vbp_v",
-                        "vbn_v"])
-            w.writerows(bias_rows)
+        _write_bias_csv(corners, bias_rows)
         print(f"calset: bias-only pass, {len(bias_rows)} rows -> "
               "calibration_bias_pvt.csv; rerun gen --phase cal with "
               "--bias-csv, resubmit, and run calset on the full report")
@@ -587,12 +585,7 @@ def cmd_calset(outdir, report_path, corners):
     if b_fleet != b_commit:
         sys.exit(f"extract.py: calset: reference-point bias differs at 6-digit "
                  f"CSV precision: fleet {b_fleet} vs committed {b_commit}")
-    corners.mkdir(parents=True, exist_ok=True)
-    with open(corners / "calibration_bias_pvt.csv", "w") as f:
-        w = csv.writer(f)
-        w.writerow(["point_id", "bundle", "band_code", "vctrl_v", "mos_corner",
-                    "res_corner", "temp_c", "vbp_v", "vbn_v"])
-        w.writerows(bias_rows)
+    _write_bias_csv(corners, bias_rows)
     with open(corners / "calibration_pvt.csv", "w") as f:
         w = csv.writer(f)
         w.writerow(["bundle", "band_code", "vctrl_v", "n_band_pts",
@@ -646,33 +639,46 @@ def _periods_from_series(times, uid, skip=XING_SKIP, need=XING_MIN):
     return ts_
 
 
-def cmd_campaign(units_csv, report_paths, corners, allow_partial=False):
-    units = _load_units(units_csv)
-    rows, seen = [], {}
+def _iter_seeded_units(units, report_paths, kind, label):
+    """Yield (uid, unit row, t_clk crossings) for every report member
+    (single or --batch-set envelope) whose `environment.netlist.name`
+    names a not-yet-seen unit of `units` -- of kind `kind` when one is
+    given -- after verifying the report's `environment.transient_noise.
+    seed` echo against the unit's declared seed.  `label` names the
+    phase in every refusal."""
+    seen = set()
     for path in report_paths:
         doc = json.loads(pathlib.Path(path).read_text())
-        for label, member in _iter_reports(doc, path):
+        for where, member in _iter_reports(doc, path):
             env = member.get("environment", {})
             nl = env.get("netlist") or {}
             name = nl.get("name") if isinstance(nl, dict) else None
             uid = name[:-4] if name and name.endswith(".cir") else None
-            if uid not in units or uid in seen:
-                sys.exit(f"extract.py: campaign: member netlist {name!r} "
-                         f"({label}) matches no unique campaign unit")
+            if (uid not in units or uid in seen
+                    or (kind is not None and units[uid]["kind"] != kind)):
+                sys.exit(f"extract.py: {label}: member netlist {name!r} "
+                         f"({where}) matches no unique {label} unit")
             u = units[uid]
             tn = env.get("transient_noise") or {}
             if tn.get("seed") is None:
-                sys.exit(f"extract.py: campaign: {uid}: report carries no "
+                sys.exit(f"extract.py: {label}: {uid}: report carries no "
                          "environment.transient_noise.seed -- an unseeded "
-                         "campaign unit is not citable evidence")
+                         f"{label} unit is not citable evidence")
             if str(tn.get("seed")) != str(u["seed"]):
-                sys.exit(f"extract.py: campaign: {uid}: seed mismatch: report "
+                sys.exit(f"extract.py: {label}: {uid}: seed mismatch: report "
                          f"{tn.get('seed')} vs units.csv {u['seed']}")
-            t = _series_of(member)
-            ts_ = _periods_from_series(t, uid)
-            st = period_stats(ts_)
-            seen[uid] = True
-            rows.append([uid, u["bundle"], u["band_code"], u["vctrl_v"],
+            seen.add(uid)
+            yield uid, u, _series_of(member)
+
+
+def cmd_campaign(units_csv, report_paths, corners, allow_partial=False):
+    units = _load_units(units_csv)
+    rows, seen = [], set()
+    for uid, u, t in _iter_seeded_units(units, report_paths, None, "campaign"):
+        ts_ = _periods_from_series(t, uid)
+        st = period_stats(ts_)
+        seen.add(uid)
+        rows.append([uid, u["bundle"], u["band_code"], u["vctrl_v"],
                          u["mos"], u["res"], u["temp_c"], u["seed"],
                          u["sigma_a"], "1e-11", "10p", st["n"],
                          f"{st['mean']:.9e}", f"{st['rms']:.9e}",
@@ -699,27 +705,12 @@ def cmd_campaign(units_csv, report_paths, corners, allow_partial=False):
 def cmd_ripple(units_csv, report_paths, corners):
     units = _load_units(units_csv)
     per = {}
-    for path in report_paths:
-        doc = json.loads(pathlib.Path(path).read_text())
-        for label, member in _iter_reports(doc, path):
-            env = member.get("environment", {})
-            nl = env.get("netlist") or {}
-            name = nl.get("name") if isinstance(nl, dict) else None
-            uid = name[:-4] if name and name.endswith(".cir") else None
-            if uid not in units or units[uid]["kind"] != "ripple" or uid in per:
-                sys.exit(f"extract.py: ripple: member netlist {name!r} "
-                         f"({label}) matches no unique ripple unit")
-            tn = env.get("transient_noise") or {}
-            if str(tn.get("seed")) != str(units[uid]["seed"]):
-                sys.exit(f"extract.py: ripple: {uid}: seed mismatch: report "
-                         f"{tn.get('seed')} vs units.csv {units[uid]['seed']}")
-            t = _series_of(member)
-            if len(t) - 1 - XING_SKIP < RIPPLE_MIN:
-                sys.exit(f"extract.py: ripple: {uid}: {len(t)} crossings < "
-                         f"{XING_SKIP}+{RIPPLE_MIN} -- run failed or stopped "
-                         "early; too short to resolve the 1 MHz modulation")
-            ts_ = _periods_from_series(t, uid, need=len(t) - 1 - XING_SKIP)
-            per[uid] = ts_
+    for uid, _, t in _iter_seeded_units(units, report_paths, "ripple", "ripple"):
+        if len(t) - 1 - XING_SKIP < RIPPLE_MIN:
+            sys.exit(f"extract.py: ripple: {uid}: {len(t)} crossings < "
+                     f"{XING_SKIP}+{RIPPLE_MIN} -- run failed or stopped "
+                     "early; too short to resolve the 1 MHz modulation")
+        per[uid] = _periods_from_series(t, uid, need=len(t) - 1 - XING_SKIP)
     need = {"ripbase_s42", "ripbase_off_s42", "rip_f1M_s42", "rip_f1M_off_s42",
             "rip_f100M_s42", "rip_f100M_off_s42"}
     missing = need - set(per)
