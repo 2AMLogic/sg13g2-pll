@@ -10,6 +10,8 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-01
 
+- **PR #594**: refactor: collapse the two divider-repair testbench drivers onto sim/tools/divider-repair-run.sh
+- **Issue #593** (closed): Consolidate the duplicated divider-repair testbench run.sh drivers into sim/tools/
 - **PR #591**: fix: submit the PVT and ripple units as separate batch-sets in run_pvt.sh
 - **PR #590**: chore: inventory vco-period-jitter test_extract.py in item-10
 - **PR #589**: refactor: unify vco period-jitter campaign emit and extract plumbing
