@@ -11,6 +11,10 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-03
 
+- **PR #604**: fix: route rerun328 lock-detector decks through one template lookup
+- **PR #602**: refactor: share item 9 provenance test fixtures so each test runs once
+- **Issue #603** (closed): Use one template lookup for the lock-detector RECORD-010 rerun
+- **Issue #601** (closed): Run each item 9 provenance test once by sharing fixtures without inheriting tests
 - **Issue #577** (closed): create-issue.sh is dead on loom-worker hosts: config-resolver.sh passes the 208KB defaults.json as one jq argv entry, exceeding Linux MAX_ARG_STRLEN (128KB)
 
 ### 2026-12-02
