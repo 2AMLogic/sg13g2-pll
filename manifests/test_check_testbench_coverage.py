@@ -24,7 +24,9 @@ GOOD = f"- **Tooling**: `ngspice-46`, PDK revision `{PIN}`.\n"
 BAD = "- **Tooling**: `ngspice-46`, installed `~/share/pdk/ihp-sg13cmos5l`.\n"
 
 
-class Cov(unittest.TestCase):
+class CovBase(unittest.TestCase):
+    """Temporary sim/ tree fixture shared by every test class; defines no tests."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.sim = self.tmp / "sim"
@@ -69,6 +71,8 @@ class Cov(unittest.TestCase):
         p.write_text(body)
         return p
 
+
+class Cov(CovBase):
     def test_committed_tree(self):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(chk.main([]), 0)
@@ -173,7 +177,9 @@ SG = "sg13g2-vco-kvco-table"
 REV2 = "b" * 40
 
 
-class Addenda(Cov):
+class AddendaBase(CovBase):
+    """Addendum/rerun helpers for Addenda and NoteAddenda; defines no tests."""
+
     def orig(self, slug=SLUG):
         p = sorted((self.sim / slug / "records").glob("RECORD-*.md"))[0]  # the grandfathered original, not a later rerun
         return p, p.relative_to(self.sim).as_posix()
@@ -192,6 +198,12 @@ class Addenda(Cov):
             lines = [l for l in lines if not l.startswith("ADDENDUM-PDK: None")]
         (self.sim / rel).parent.joinpath(name).write_text("\n".join(lines) + "\n")
 
+    def rerun(self, rel, body=None, name="RECORD-098-rerun.md"):
+        body = body or f"Supersedes {Path(rel).name}.\n{GOOD}"
+        return self.new_record(body, name=name).relative_to(self.sim).as_posix()
+
+
+class Addenda(AddendaBase):
     def test_recovered_resolves_and_original_untouched(self):
         p, rel = self.orig()
         before = p.read_bytes()
@@ -295,10 +307,6 @@ class Addenda(Cov):
         self.assertEqual(rc, 1)
         self.assertIn("more than one addendum", err)
 
-    def rerun(self, rel, body=None, name="RECORD-098-rerun.md"):
-        body = body or f"Supersedes {Path(rel).name}.\n{GOOD}"
-        return self.new_record(body, name=name).relative_to(self.sim).as_posix()
-
     def test_superseding_rerun_resolves(self):
         p, rel = self.orig()
         rr = self.rerun(rel)
@@ -361,7 +369,7 @@ class Addenda(Cov):
         self.assertEqual(self.run_main()[0], 0)
 
 
-class NoteAddenda(Addenda):
+class NoteAddenda(AddendaBase):
     """ADDENDUM-KIND: note -- annotation only (issue #398): never resolves a
     defect, may target a defect-free record, never collides with a
     provenance addendum, and fails closed on bad hash / dangling or
@@ -430,7 +438,7 @@ PIN_G2 = "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
 TREE_PINS = {"ihp-sg13cmos5l": PIN, "ihp-sg13g2": PIN_G2}
 
 
-class MultiTreeCitation(Cov):
+class MultiTreeCitation(CovBase):
     """A record may cite one revision per known tree; each is checked against that tree's pin."""
 
     def check(self, body):
