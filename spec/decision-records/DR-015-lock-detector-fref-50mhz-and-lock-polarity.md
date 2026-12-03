@@ -42,8 +42,12 @@ Two things changed (#296):
    estimated assertion at +7.63 and −7.81 ns (38 to 39 % of `T_ref`) and
    de-assertion at +9.98 ns (49.9 %). The negative sweep ended before it
    bracketed de-assertion. Two nominal closed-loop spot checks complemented
-   the quasi-static estimates. The minimum delay-window time across both
-   grids was 2.70 ns against the 2.5 ns floor.
+   the quasi-static estimates. The minimum rising-edge delay-window time
+   (`twin rise`, the column the floor is graded on) was 3.98 ns across the 45
+   nominal-supply corners and 3.65 ns across the 18 supply-endpoint corners
+   (FAST, −40 °C, 3.63 V), against the 2.5 ns floor. The 2.70 ns minimum in the
+   same tables is the falling-edge delay (SLOW, 27 °C, 2.97 V, where the
+   rising delay is 7.16 ns) and is not the floor's quantity.
    [Method and simulation records](https://github.com/2AMLogic/sg13g2-lc-pll/tree/63d34ac3ae4440eb199946715352ffb24f88701e/sim/lock-detector).
 
 Terms used below, to avoid the active-low ambiguity: **assert** = the block
@@ -53,7 +57,7 @@ block declares lock lost. Thresholds are phase-error magnitudes in % of
 
 ## Decision
 
-### 1. `lock_detector` `f_ref` range: 3.5 to 24.4 MHz supported, 3.5 to 50 MHz a rework target
+### 1. `lock_detector` `f_ref` range: 3.5 and 24.4 MHz characterized, 3.5 to 50 MHz a rework target
 
 DR-005's `f_ref` range for the **`lock_detector` block only** (a reused block,
 consumer 2AMLogic/sg13g2-lc-pll) gets a **rework target of 3.5 to 50 MHz**.
@@ -69,8 +73,15 @@ minimum came from the supply-endpoint grid. [3.3 V grid][grid1] and
 [supply-endpoint grid][grid2].
 
 The SG13CMOS5L ladder stops at 24.4 MHz and uses a different sizing from
-the consumer (Decision 3a). The detector's evidenced range stays 3.5 to
-24.4 MHz pending #302 and #303. To establish 50 MHz support, #303 must
+the consumer (Decision 3a). The detector is characterized only at its two
+endpoints, 3.5 and 24.4 MHz: both SG13CMOS5L trip ladders contain exactly
+those two reference frequencies and drive the reference-leading sign only.
+RECORD-011 establishes a low in-window rail in 21/21 samples and a delay
+table that clears 2.5 ns in 102/102; its two trip brackets pass in 7 of 19
+real-DUT samples. The opposite-sign trip response and the paired
+static-offset margin remain open, and nothing is characterized between the
+endpoints. The 3.5 to 50 MHz range stays the rework objective, pending #302
+and #303. To establish 50 MHz support, #303 must
 bracket both trips for each sign of phase error at each required corner
 on each flavor, including its supply endpoints. Sweep in both directions
 and observe settled `LOCK` transitions. If needed, extend the leading
@@ -93,13 +104,17 @@ require verification at the selected frequency, divider ratio and corner.
 
 Rows 1 and 3 impose `N × f_ref ≤ 1562.0 MHz` with `N ≥ 64`, giving a
 whole-PLL ceiling of 1562.0/64 = 24.40625 MHz from the stated values.
+The pinned fast-bundle VCO table ends at 1561.972 MHz (band `11`,
+`VCTRL` = 2.7 V). A 25 MHz reference at N = 64 needs 1600 MHz, about 38 MHz
+above that last sample, so 25 MHz lies outside the documented tuning
+envelope. Whether the VCO reaches 1600 MHz above `VCTRL` = 2.7 V is open.
 A 50 MHz reference would require at least 3.2 GHz. Reaching a higher whole-PLL `f_ref`
 would need a change to row 1 (faster VCO band) or row 3 (smaller N), which is
 its own decision record and is not made here.
 
 ### 2. DR-006 restated for 3.5 to 50 MHz
 
-DR-006 accepts the `f_ref` dependence over the evidenced 3.5 to 24.4 MHz.
+DR-006 accepts the `f_ref` dependence over 3.5 to 24.4 MHz (characterized at the two endpoints, Decision 1).
 DR-015 proposes the same disclosure for the rework target through 50 MHz. A
 consumer therefore needs the trip fractions and the reference period to
 interpret the flag. The 12–37 % nominal last-in-lock observations remain
@@ -407,7 +422,7 @@ The contract is stated in `spec/target-spec.md` row 16 and in
   spec-driven benefit (see Decision 4). Not chosen now; remains available via a
   superseding record.
 - **Relax the 2.5 ns window floor to fit 50 MHz.** Rejected outright: agents do
-  not relax the ratified spec, and the floor passes (>= 2.70 ns) so there is no
+  not relax the ratified spec, and the floor passes (rising-edge minimum >= 3.65 ns) so there is no
   reason to.
 - **A per-frequency band (a different % at each `f_ref`).** More precise but
   gives the rework no single pass/fail and a consumer a table to carry. Not
@@ -432,8 +447,9 @@ The contract is stated in `spec/target-spec.md` row 16 and in
   nothing here counts as ratified.
 - The whole-PLL tuning union stays at 3.5 to 24.4 MHz (Decision 1). Reaching a higher
   whole-PLL `f_ref`, including the common 25 MHz reference value (the PLL tops
-  out 2.4 % below it, predating this record, DR-005), needs a row 1 or row 3
-  change under its own record; the operator ruling on #296 should cover it.
+  out 2.4 % below it, predating this record, DR-005; whether the VCO reaches
+  1600 MHz above `VCTRL` = 2.7 V is open), needs a row 1 or row 3 change under
+  its own record if it does not; the operator ruling on #296 should cover it.
 - DR-005 is not edited to point forward to this record while both are
   `proposed`; add an "amended by DR-015" line at ratification so a reader of
   DR-005 alone does not take 24.4 MHz as the lock-detector limit.
