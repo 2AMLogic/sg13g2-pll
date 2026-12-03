@@ -4,9 +4,19 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Archives
 
+- [2026-10](work_log/WORK_LOG_2026-10.md)
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
 ## Entries
+
+### 2026-12-03
+
+- **Issue #577** (closed): create-issue.sh is dead on loom-worker hosts: config-resolver.sh passes the 208KB defaults.json as one jq argv entry, exceeding Linux MAX_ARG_STRLEN (128KB)
+
+### 2026-12-02
+
+- **PR #598**: refactor: consolidate closed-loop proposal diagnostic drivers
+- **Issue #597** (closed): Consolidate the three duplicated closed-loop proposal diagnostic drivers and reuse cpdiag_metrics.lock_trace
 
 ### 2026-12-01
 
@@ -427,14 +437,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - **PR #143**: Consolidate gen_ladder.py copies into sim/tools/gen_lock_ladder.py
 - **Issue #127** (closed): Consolidate the two gen_ladder.py copies (sg13g2 / sg13cmos5l lock-detector-window) into one shared sim/tools script
-
-### 2026-10-03
-
-- **PR #142**: docs: refresh stale layout/sim README sections to LATEST record (#140)
-- **PR #141**: docs: refresh Challenge 6 proposal against closed #112-#115/#136 evidence
-- **PR #138**: fix: close SG13CMOS5L lock_detector LVS (RPU body on VSS + contact the w=0.25u XMPD)
-- **Issue #140** (closed): layout README + postlayout sim README carry pre-#114/#136 stale sections contradicting their own LATEST records
-- **Issue #137** (closed): Refresh Challenge 6 proposal against completed port follow-ups and final LVS evidence
-- **Issue #136** (closed): Fix SG13CMOS5L lock_detector LVS substrate-split mismatch
-- **Issue #63** (closed): chore: report the tracked-x86-64-ELF cap_cmomi/cap_cmomf OSDI packaging gap upstream to IHP-GmbH/ihp-sg13cmos5l
 
