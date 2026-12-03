@@ -32,6 +32,11 @@ literal `$PDK_ROOT/...` the runner expands against its own PDK image):
   retry WORKDIR PHASE               trtol=1 retry request for errored units
   reduce WORKDIR CORNERS_DIR [--nominal]
 
+Templates are resolved by ONE lookup, `template_path()`: `render` reads it
+and phase2 hands it to `gen_lock_ladder.py gen --template`, so a profile that
+substitutes archived copies of some templates (batch_grid_rerun328.py, issue
+#603) overrides that one function instead of swapping this module's directory.
+
 Retry mapping (AC 2): run.sh retries a failed deck ONCE with `trtol=1`.
 A deck-list job cannot retry in-fleet, so `retry` re-renders each errored
 unit with trtol=1 appended to its `.options reltol=` line and run_batch.sh
@@ -85,6 +90,14 @@ def gen_mod():
     return m
 
 
+def template_path(tmpl):
+    """The ONE lookup every template goes through: the renderer below and the
+    ladder-point generator (phase2's `gen_lock_ladder.py gen --template`)
+    alike, so a profile substituting other copies of some templates overrides
+    this function and nothing else (issue #603).  Default: this directory."""
+    return HERE / tmpl
+
+
 def render(tmpl, subs, extra_control=True):
     """Template -> deck text, same sed-style substitution as run.sh.
 
@@ -92,7 +105,7 @@ def render(tmpl, subs, extra_control=True):
     .spiceinit) is inserted after the title line, since a deck-list unit has
     no .spiceinit.  pre_osdi runs before the circuit is parsed.
     """
-    text = (HERE / tmpl).read_text()
+    text = template_path(tmpl).read_text()
     subs = dict(subs, **{"@PDK_ROOT@": "$PDK_ROOT", "@PDK@": PDK})
     for k, v in subs.items():
         text = text.replace(k, str(v))
@@ -385,12 +398,13 @@ def phase2(work, nominal):
             "@TREF@": p["tref"], "@TRST@": TRST, "@TAUBIG@": taubig, "@TSTEP@": p["tstep"],
             "@TSTOP@": p["tstop"], "@TSETTLE@": p["tsettle"], "@DUT@": "dut_%s.spice" % var})
         units.append(("lad_%s_base" % tag, base, [dutf]))
+        pt_tmpl = template_path("tb_lock_ladder_point.sp.tmpl")
         for k in range(nfr):
             out = work / "phase2" / ("pt_%s_%d.tmp" % (tag, k))
             out.parent.mkdir(parents=True, exist_ok=True)
             subprocess.check_call(
                 [sys.executable, "-I", str(TOOLS / "gen_lock_ladder.py"), "gen",
-                 "--template", str(HERE / "tb_lock_ladder_point.sp.tmpl"), "--out", str(out),
+                 "--template", str(pt_tmpl), "--out", str(out),
                  "--dut", "dut_%s.spice" % var, "--fracs-set", LADDER_SET,
                  "--corner-mos", mos, "--corner-res", res, "--temp", str(temp), "--vsup", vsup,
                  "--tref", str(p["tref"]), "--trst", TRST, "--twin", p["tr"],
