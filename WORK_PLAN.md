@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T00:58:02Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T19:26:16Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -37,7 +37,7 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#301**: DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296) — open PR #304 (approved)
+- **#301**: DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296) — open PR #304 (unlabeled)
 
 ## In Progress
 
@@ -55,7 +55,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK — closes #301
+_None._
 
 ## Proposed
 
@@ -102,7 +102,7 @@ _None._
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 10 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
+| Approved PRs awaiting merge | 0 |
 | Curated | 17 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 5 |
