@@ -8,27 +8,26 @@
 - **Related**: #296 (parent, operator ruling), #301 (this issue), #302
   (`lock_detector` rework, graded against the band below), #303 (full-PVT
   50 MHz bench), DR-005 (amended here), DR-006
-  `lock-detector-fref-dependent-threshold` (restated here), Gate G5 of
-  2AMLogic/sg13g2-lc-pll
+  `lock-detector-fref-dependent-threshold` (restated here), [Gate G5 of sg13g2-lc-pll](https://github.com/2AMLogic/sg13g2-lc-pll/blob/63d34ac3ae4440eb199946715352ffb24f88701e/spec/target-spec.md#L245)
 - **Consumes**: `spec/target-spec.md` row 16;
   `sim/sg13cmos5l-lock-detector-window/records/RECORD-001-window-hysteresis-chatter.md`
   (line 268, in-window `LOCK` rail is `lo`; that record is the pre-fix block
   that chattered, so it is the weakest citation); the current-topology polarity
   evidence `sim/sg13cmos5l-lock-detector-window/corners/ladder_hystfix.csv`
   (`in_window_lock_rail` = `lo` at 21/21; the body-fixed `ladder_bodyfix_batch.csv`, RECORD-011, also reports `lo` at 21/21) and
-  `sim/sg13g2-lock-detector-window/records/RECORD-001-resized-window-hysteresis-chatter.md`
-  (`lo` at 21/21 and 36/36); DR-006's measured 3.5 / 24.4 MHz table (from
+  `sim/sg13g2-lock-detector-window/records/RECORD-002-resized-window-hysteresis-chatter-batch-rerun.md`
+  (resized rerun, `lo` in all 21 samples); DR-006's measured 3.5 / 24.4 MHz table (from
   RECORD-003, `mos_tt`/`res_typ`/27 C only)
 
 ---
 
 ## Context
 
-DR-005 ratifies (proposed status; see `spec/target-spec.md` R-0) an `f_ref`
-range of 3.5 to 24.4 MHz. DR-006 accepts the `T_ref`-proportional lock
-threshold of `lock_detector` only inside that range, where it measured
-11.7 to 24.4 % of `T_ref` (assert) and 18.7 to 36.6 % (de-assert), about
-12 to 37 % overall (`spec/target-spec.md` row 16).
+DR-005 proposes a 3.5 to 24.4 MHz reference range (target-spec R-0).
+DR-006 accepts the detector's reference-dependent threshold over that
+range. At its two endpoints, RECORD-003's nominal SG13CMOS5L model at
+27 °C gave 11.7–24.4 % of `T_ref` for assertion and 18.7–36.6 % for
+de-assertion (target-spec row 16).
 
 Two things changed (#296):
 
@@ -73,28 +72,28 @@ The SG13CMOS5L ladder stops at 24.4 MHz and uses a different sizing from
 the consumer (Decision 3a). The detector's evidenced range stays 3.5 to
 24.4 MHz pending #302 and #303. To establish 50 MHz support, #303 must
 bracket both trips for each sign of phase error at each required corner
-and check the resulting `LOCK` transitions. If a sweep ends first, record
-its endpoint and the missing crossing.
+on each flavor, including its supply endpoints. Sweep in both directions
+and observe settled `LOCK` transitions. If needed, extend the leading
+or lagging edge displacement toward a full period, tracking the PFD edge
+pair and actual UP/DN pulse width through phase wrap. Report the last
+tested width and mark any missing crossing ungraded. Refine each bracket
+to at most 1 % of `T_ref` (0.2 ns at 50 MHz), and further if it straddles
+a grading limit.
 
-The PLL's own reference-input range (`spec/target-spec.md`
-and `spec/porting-plan.md` row 2) **stays 3.5 to 24.4 MHz**; those rows only
-note the `lock_detector` extension. The 3.5 MHz floor and the DR-005 derivation
-of the 24.4 MHz figure (VCO ceiling 1562.0 MHz over N = 64) are not touched by
-this record.
+For the whole PLL, row 2 retains DR-005's **3.5 to 24.4 MHz corner union**.
+The measured open-loop VCO minimum comes from the slow bundle and the
+maximum from the fast bundle. With N = 64 to 127, the common tuning
+envelope of the measured bundles is **4.317 to 17.403 MHz** (548.2/127
+to 1113.8/64 MHz, DR-014 and target-spec R-13). This arithmetic gives a
+necessary tuning condition. Closed-loop acquisition and divider timing
+require verification at the selected frequency, divider ratio and corner.
 
 [grid1]: https://github.com/2AMLogic/sg13g2-lc-pll/blob/63d34ac3ae4440eb199946715352ffb24f88701e/sim/lock-detector/records/20261103-013402-7fb70bf-dirty-grid1.md
 [grid2]: https://github.com/2AMLogic/sg13g2-lc-pll/blob/63d34ac3ae4440eb199946715352ffb24f88701e/sim/lock-detector/records/20261103-015150-7fb70bf-dirty-grid2.md
 
-The 3.5 to 24.4 MHz figure is a **corner union** (floor from the `slow`
-bundle, ceiling from the `fast`). The PVT intersection the `Det` row 2 requires
-is **4.317 to 17.403 MHz** (DR-014, target-spec R-13); wherever this record
-states the PLL's range, it means the union as an upper bound on arithmetic and
-the intersection as the PVT-qualified window.
-
-The PLL as a whole cannot lock above 24.4 MHz under the current rows: row 1
-(`f_vco` <= 1562.0 MHz) and row 3 (N >= 64) force `N x f_ref` <= 1562.0 MHz, so
-`f_ref` <= 24.4 MHz (50 MHz x 64 = 3.2 GHz is out of band). This is arithmetic
-on rows 1 and 3, not an open question. Reaching a higher whole-PLL `f_ref`
+Rows 1 and 3 impose `N × f_ref ≤ 1562.0 MHz` with `N ≥ 64`, giving a
+whole-PLL ceiling of 1562.0/64 = 24.40625 MHz from the stated values.
+A 50 MHz reference would require at least 3.2 GHz. Reaching a higher whole-PLL `f_ref`
 would need a change to row 1 (faster VCO band) or row 3 (smaller N), which is
 its own decision record and is not made here.
 
@@ -102,10 +101,10 @@ its own decision record and is not made here.
 
 DR-006 accepts the `f_ref` dependence over the evidenced 3.5 to 24.4 MHz.
 DR-015 proposes the same disclosure for the rework target through 50 MHz. A
-consumer treats the thresholds as `f_ref`-dependent fractions of `T_ref`, not
-a fixed phase-error number. What changes is the **number** accepted: the
-`mos_tt`/`res_typ`/27 C figure of 12 to 37 % does not describe the block over
-PVT or at 50 MHz, so the band below replaces it as the pass/fail criterion.
+consumer therefore needs the trip fractions and the reference period to
+interpret the flag. The 12–37 % nominal endpoint observations remain
+historical evidence. Decision 3 supplies provisional pass/fail limits
+for the #302/#303 rework and bench. Ratification of those limits is open.
 
 **Decision 2 and Decision 3 are in tension** (see the Decision 3 feasibility
 note): the DR-006 topology is re-accepted as a disclosure of its `f_ref`
@@ -119,10 +118,12 @@ reference-gated alternative is **not** that mechanism: it gives a fixed-time,
 The sky130-pll behavioral contract uses absolute-time acquisition and
 release windows, edge counting and a clock-loss watchdog. The gf180-pll
 design grades the flag itself and selects delay trim to reduce its window
-spread. Neither sibling establishes a fractional trip limit for this cell.
+spread. This proposal uses fractions because the continuous pull-up integrates
+over a reference period (DR-006) and #301 requests a single band over the
+range. Neither sibling establishes its numeric limits.
 [sky130-pll DR-007](https://github.com/2AMLogic/sky130-pll/blob/main/spec/decision-records/DR-007-lock-detector-provisional-contract.md),
 [gf180-pll DR-013](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-013-lock-detector-t2-reach-and-window-spread.md)
-and [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md).
+and [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/6c7d885a/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md).
 
 ### 3. Numeric trip band, % of `T_ref`, for 3.5 to 50 MHz, all PVT corners (a target)
 
@@ -130,34 +131,54 @@ and [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/deci
 its own open status, separate from Decisions 1 and 4. Ratifying the 50 MHz
 rework objective (Decision 1) or the polarity contract (Decision 4) does not
 ratify these percentages. T1 item 5 (corner coverage) remains open. The
-historical ladder has 9 of 21 points outside the band. The body-fixed ladder
-has 10 of 21 on the resistor model used in RECORD-011 (below). At 50 MHz
-even the consumer's nominal positive-side estimates of 38 % and 49.9 %
-exceed the proposed 25 % and 37 % ceilings.
+historical and body-fixed SG13CMOS5L ladders both miss the proposed band
+below 25 MHz. At 50 MHz even the consumer's nominal positive-side
+estimates of 38 % and 49.9 % exceed the proposed 25 % and 37 % ceilings.
 
-| Trip | Lower bound | Upper bound |
+For #303, measure the rising ERR-to-ERRD propagation delay of
+`delaywin_hv` (`twin_r`, the comparator window defined by DR-006).
+Sweep phase-error magnitude separately for each sign. Let `a` be the
+magnitude at which settled `LOCK` goes low on the inward sweep, and `d`
+the magnitude at which it goes high on the outward sweep. Record both in ns and as fractions of the
+same `T_ref`. Grade each condition at the same operating point:
+
+| Measurement | Requirement |
+|---|---|
+| Comparator delay | `twin_r ≥ 2.5 ns` |
+| Static-offset margin (row 16, R-2) | `twin_r ≥ 2 × worst absolute static phase offset`, with both in ns |
+| Assertion phase error | `0.11 ≤ a / T_ref ≤ 0.25` (proposed) |
+| De-assertion phase error | `0.18 ≤ d / T_ref ≤ 0.37` (proposed) |
+| Hysteresis | `d − a ≥ 0.25 × twin_r` for each sign |
+| Chatter | The settled flag stays on the expected rail at constant phase error |
+
+The absolute floor applies to the delay chain. For example, at 50 MHz
+a 4 ns assertion trip passes its 11–25 % test, while a 2 ns delay fails
+row 16. The overlapping trip bands require checking the measured pair:
+a 2.5 ns delay requires at least 0.625 ns between release and assertion.
+
+**Proposed phase-error limits in ns**, rounded from the fractions above.
+#303 must report the observed pair and its pass/fail result alongside the targets for each
+frequency, flavor, sign and corner.
+
+| Reference | Assertion | De-assertion |
 |---|---|---|
-| Assert (lock declared) | 11 % of `T_ref`, and not below the 2.5 ns window floor (12.5 % at 50 MHz) | 25 % of `T_ref` |
-| De-assert (lock lost) | 18 % of `T_ref` | 37 % of `T_ref` |
+| 3.5 MHz | 31.43–71.43 ns | 51.43–105.71 ns |
+| 24.4 MHz | 4.51–10.25 ns | 7.38–15.16 ns |
+| 50 MHz | 2.20–5.00 ns | 3.60–7.40 ns |
 
-Plus, at every corner: de-assert is above assert by at least 25 % of the
-comparator window (row 16 hysteresis, unchanged), and no chatter (unchanged).
-The assert and de-assert ranges overlap (assert up to 25 %, de-assert from
-18 %); they are only consistent together with this per-corner hysteresis
-constraint. At 50 MHz with a window near 2.5 ns it is about 0.63 ns, about 3 %
-of `T_ref`.
-
-**Basis, stated honestly.**
+**Evidence for the proposed band**
 
 - The edges are the **single-corner** `mos_tt`/`res_typ`/27 C values at the
   two range ends (assert 11.7 to 24.4 %, de-assert 18.7 to 36.6 % at 3.5 and
   24.4 MHz, RECORD-003), rounded outward by under one point. They are **not** an
   all-PVT span.
-- The historical 21-corner ladder
+- Each SG13CMOS5L ladder has 19 real-DUT operating points and two
+  ideal-capacitor controls (±20 % at the same nominal point). Both
+  controls pass the trip band in each ladder. The historical ladder
   (`sim/sg13cmos5l-lock-detector-window/corners/ladder_hystfix.csv`, RECORD-003
   topology, pre-bodyfix netlist) spans **assert 6.1 to 46.0 %** and
-  **de-assert 12.3 to 58.3 %** of `T_ref` at 3.5 to 24.4 MHz. 9 of 21 corners
-  fall outside the band. At 3.5 MHz alone the assert trip spans 6.1 to 22.3 %
+  **de-assert 12.3 to 58.3 %** of `T_ref` at 3.5 to 24.4 MHz.
+  9 of 21 samples (9 of 19 real-DUT points) fall outside the band. At 3.5 MHz alone the assert trip spans 6.1 to 22.3 %
   (about 3.6x) against a band that allows 2.3x.
 - The local ladder drives modeled UP/DN pulses beyond half a period. At
   24.4 MHz it reports de-assert at 57.5 % of `T_ref` for `mos_ss`/`res_bcs`/125 C
@@ -166,47 +187,53 @@ of `T_ref`.
   state. Its phase steps limit the precision of the inferred trip.
 - **Body-fixed ladder (current netlist).** RECORD-011
   (`sim/sg13cmos5l-lock-detector-window/records/RECORD-011-bodyfix-full-grid-batch.md`,
-  `corners/ladder_bodyfix_batch.csv`) is the full 21-corner grid of the frozen
+  `corners/ladder_bodyfix_batch.csv`) contains the 21 samples for the frozen
   body-fixed netlist (`rhigh` body on VSS), which matches the current
   committed design apart from its provenance comment. Dividing each
   `tau_assert_s` / `tau_deassert_s` by that row's `tref_s` gives **assert
-  7.17 to 45.98 %** and **de-assert 12.30 to 58.26 %** of `T_ref`; **10 of 21
-  corners fall outside the band**, and two de-assert trips are above 50 %.
+  7.17 to 45.98 %** and **de-assert 12.30 to 58.26 %** of `T_ref`; **10 of 21 samples
+  (10 of 19 real-DUT points) fall outside the band**, and two de-assert trips are above 50 %.
   These counts describe that run. RECORD-011 inferred SG13CMOS5L PDK
   `f7bca326` from nominal resistor extraction. The `cornerRES.lib` card
   differs from the `sim/README.md` pin (`607e18d4`). At 3.5 MHz nominal,
   the pinned RECORD-006 body-fixed run gives 2.267 MΩ and de-assert at
   18.7 % of `T_ref`. RECORD-011 gives 2.070 MΩ and 23.3 % for the same
   DUT and corner. A full ladder of the body-fixed DUT on the pinned model
-  is still needed to grade its trip band over PVT. Neither ladder covers
-  local device mismatch (T1 item 6).
+  is still needed to grade its trip band over PVT.
+- The 50 MHz consumer grids pair the resistor and MIM corner by name.
+  Opposite combinations such as `res_wcs` with `cap_bcs` remain untested.
+  The two ideal-capacitor controls in the local ladder do not cover a
+  capacitor process axis. Report untested combinations on each flavor.
+  For signoff, supplement the pinned PVT grid with a local-mismatch Monte
+  Carlo assessment of the trip pair (T1 item 6). Neither archived ladder
+  measures mismatch of the devices setting the integrator ratio.
 
-Justification for the edges:
-
-- **The 37 % de-assert ceiling** rounds the historical nominal 36.6 % trip
-  outward. It asks the reworked detector to flag loss by 7.4 ns at 50 MHz,
-  leaving 2.6 ns before the consumer bench's 10 ns endpoint. That margin
-  is a design choice. Reachability requires observing the flag on both
-  sides of each trip.
-- **The window floor sets the lower assert edge at 50 MHz.** 2.5 ns is 0.9 % of
-  `T_ref` at 3.5 MHz, so it does not bind there, but it is 12.5 % at 50 MHz.
-  Row 16 requires the 2.5 ns assert window and this record does not relax it.
+The **37 % release ceiling is provisional**. It rounds the nominal
+36.6 % result outward. The 2.6 ns between the 7.4 ns target and the
+10 ns sweep endpoint at 50 MHz is a property of the bench. Before
+ratification, the consumer must specify the maximum phase error it can
+tolerate while `LOCK` indicates lock, including at 3.5 MHz where 37 %
+is 105.71 ns. The consumer must also specify the error it can accept on
+acquisition. Use those budgets and the pinned per-flavor data to derive
+the final edges. Until then the percentages grade rework against a
+proposal. Qualification also requires the consumer budgets and the row 16
+checks above.
+A selectable absolute window on a commercial part supplies no equivalent
+all-corner fractional bound.
 
 **Feasibility is not shown, and looks unlikely for the accepted topology.**
 Nothing was simulated for this record. A derivation (not a measurement) from
 DR-006's relation `assert ~ t_win + k x T_ref`, with `k` about 8 to 9 %
 nominal:
 
-1. Assert >= 11 % at 3.5 MHz needs `k` >= about 8 to 10 % at every corner.
-2. Assert <= 25 % at 50 MHz with `t_win` >= 2.5 ns needs `t_win + k x 20 ns`
-   <= 5 ns, so `t_win` <= about 3 ns and `k` <= about 12.5 % at every corner.
-3. So `t_win` (an inverter-chain delay) would have to hold to about 2.5 to
-   3 ns and `k` to about +/-10 % over PVT.
-4. Measured `t_win` spans 3.688 to 11.24 ns (about 3x). On the historical
-   ladder, `R` spans 1.351 to 3.297 MOhm. Back-calculating
-   `k = (tau_assert − t_win) / T_ref` from that ladder's sampled trips
-   gives about 3 to 23 %. The widest window (11.24 ns) is 56 % of
-   `T_ref` at 50 MHz.
+For a fixed `t_win` and `k` at one PVT point, the 3.5 MHz assertion
+floor requires `k ≥ 0.11 − t_win / 285.7 ns`. The 50 MHz assertion
+ceiling requires `k ≤ 0.25 − t_win / 20 ns`. These bounds overlap only
+for `t_win` up to about 3.01 ns. At the 2.5 ns floor they allow `k`
+from about 10.1 to 12.5 %. Measured `t_win` spans 3.688 to 11.24 ns
+(about 3×). On the historical ladder, `R` spans 1.351 to 3.297 MΩ.
+Back-calculating `k = (tau_assert − t_win) / T_ref` from its sampled
+trips gives about 3 to 23 %.
 
 For the `XRPU`/`XMPD` integrator that Decision 2 re-accepts, the band therefore
 looks unreachable by sizing alone. **Expectation: #302 needs a topology change
@@ -221,9 +248,14 @@ and a superseding record is owed.** What the band physically requires:
   about 3 ns. Today's SG13G2 nominal `twin` is 5.20 ns rise (sg13g2-lc-pll
   nominal record), which exceeds the 5 ns assert ceiling on its own, so the
   window-delay element needs work under any integrator.
-- **PVT tracking of that delay** (bias-tracked or reference-derived). At 50 MHz
-  the floor (2.5 ns) and ceiling (5 ns) leave a 2x span for the whole assert
-  trip, and the measured `t_win` spread is about 3x.
+- **Control of delay spread.** Options for #302 include a bias-tracked or
+  reference-derived delay and a fixed process trim set at production test.
+  GF180 DR-014 projects about 1.55× spread against its 1.65× target
+  from measured within-bundle variation and trim quantization. The same
+  trim principle would require a trim input here. Each SG13 sizing needs
+  its own evidence for code range, step size and residual voltage and
+  temperature variation. Trimming the delay alone leaves the integrator
+  ratio `k` to be checked.
 
 **DR-006's reference-gated integrator is not the remedy and is not reopened by
 this band.** It delivers a fixed charge per reference period, so
@@ -237,11 +269,19 @@ than meeting it, and would need its own record.
 The 11 % and 18 % lower edges and the 25 % assert ceiling preserve the
 historical nominal ladder as a design objective. At a corner with a
 de-assert/assert ratio of 2, as in 11 of the 21 RECORD-011 samples, the
-37 % ceiling also limits assert to 18.5 %. #303 must grade both trips and
-hysteresis together at each corner. Row 16 independently requires a
-window at least twice the worst static phase offset. For example, R-2's
-8.204 % observation would require 16.4 % at that operating point. The
-11 % target alone cannot establish that the window meets this condition.
+37 % ceiling also limits assert to 18.5 % for that ratio.
+
+For the offset test, pair the detector delay with the worst absolute
+steady-state offset of the locked loop at the same PVT, reference,
+divider and band setting. Cover the operating points claimed by each
+consumer. R-2 records 8.204 % at 20 MHz / band `11`, a point that misses
+the loop's lock criterion. **If that offset governs**, the required
+delay there is 2 × 0.08204 × 50 ns = 8.204 ns (16.408 % of that period).
+Carrying that delay to
+50 MHz at the same PVT would exceed the entire 5 ns assertion budget
+before integration. Feasibility therefore depends on matched measurements
+at the intended operating points. If those reproduce the conflict, #302
+needs a frequency-dependent window or a superseding design decision.
 
 The alternative is to re-derive a band (or a per-`f_ref` band) from the corner
 data with stated physical justification. **Before this record is ratified** the
@@ -266,7 +306,11 @@ it**; #302 and #303 must state which netlist each result is for.
 sg13g2-lc-pll consumes `design/netlist/lock_detector.spice` (the SG13G2
 sizing): its `sim/lock-detector/method.md` benches `rhigh` 500 um into a
 45x45 MIM cap. The `lock_detector.spice` SHA-256 in both consumer grids
-(`c55bcfa4…`) matches the SG13G2 file here.
+(`c55bcfa4…`) matches the SG13G2 file here. Both grids identify their
+source as `7fb70bf-dirty` and give cell and generator hashes, but omit
+the PDK revision. The [original report](https://github.com/2AMLogic/sg13g2-pll/issues/296)
+names IHP-Open-PDK v0.3.0. #303 must record the actual model revision
+with each run on both flavors.
 
 The "window >= 2x worst static phase offset" half of row 16 stays unmeasured
 (`spec/target-spec.md` R-2) and this record does not change it.
@@ -281,9 +325,10 @@ outside this issue; consumers must read it as active-low.
 Why:
 
 - It is the behaviour every existing record measured. For the current topology,
-  `ladder_hystfix.csv` has the in-window `LOCK` rail `lo` at 21/21 corners and
-  `sg13g2-lock-detector-window` RECORD-001 has it at 21/21 and 36/36; the
-  netlist agrees (in lock `WIDE` = 0, `XMPD` is off, `XRPU` charges `VWIN` to
+  `ladder_hystfix.csv` has the in-window `LOCK` rail `lo` in all 21 samples.
+  For resized SG13G2, RECORD-002's `ladder_resized_rerun236.csv` reproduces
+  the low rail in 21/21 samples. The 36/36 figure in the superseded
+  RECORD-001 is the historical pre-resize comparison. The netlist agrees (in lock `WIDE` = 0, `XMPD` is off, `XRPU` charges `VWIN` to
   VDD, and the inverting `schmitt_hv` drives `LOCK` low). The cell has
   no reset. A discharged `VWIN` initially indicates unlocked once the
   supply is valid, but with UP and DN both idle `XRPU` can charge `VWIN`
@@ -305,9 +350,10 @@ Why:
   market review (TI LMX2572, CDCE62005) are high when locked, and an active-low
   signal would usually be named `LOCK_N`/`LOCKB`. The pin here is called `LOCK`
   and reads 0 when locked. A chip-level wrapper or `pll_top` (none exists yet)
-  should either export the signal as `LOCK_N`/`LOCKB` or invert it so the
-  product pin is active-high. Until then the `*.opin LOCK` note in the source
-  schematic should say "(active-low)".
+  must export the signal as `LOCK_N`/`LOCKB` or invert it for a high-true
+  product pin. Qualify clock presence independently before using it as
+  a ready signal. #302 should carry this requirement into the cell's
+  pin documentation and identify which consumer supplies clock presence.
 
 This is not a PO-level call (no policy or cost trade-off beyond the
 reversibility below), so it is recorded here rather than routed through
@@ -340,8 +386,9 @@ The contract is stated in `spec/target-spec.md` row 16 and in
 ## Consequences
 
 - #302 reworks `lock_detector` to land both trips inside the Decision 3 band
-  over PVT at **both** 50 MHz (45 corners) **and** the existing 3.5 to 24.4 MHz
-  range (10/21 outside on RECORD-011's unpinned resistor model). A topology change and
+  over PVT at **both** 50 MHz (including supply endpoints) **and** the
+  existing 3.5 to 24.4 MHz range (10 of 19 real-DUT points outside on
+  RECORD-011's unpinned resistor model). A topology change and
   a superseding record are likely (Decision 3). #303 benches it. Neither is
   started by this record.
 - `spec/target-spec.md` and `spec/porting-plan.md` f_ref row 2 and row 16 are
@@ -351,7 +398,7 @@ The contract is stated in `spec/target-spec.md` row 16 and in
 - Gate G5 of 2AMLogic/sg13g2-lc-pll can close only after this record is
   ratified (EE key, market key, then operator) and #302/#303 land. Until then
   nothing here counts as ratified.
-- The whole PLL stays at 3.5 to 24.4 MHz (Decision 1). Reaching a higher
+- The whole-PLL tuning union stays at 3.5 to 24.4 MHz (Decision 1). Reaching a higher
   whole-PLL `f_ref`, including the common 25 MHz reference value (the PLL tops
   out 2.4 % below it, predating this record, DR-005), needs a row 1 or row 3
   change under its own record; the operator ruling on #296 should cover it.

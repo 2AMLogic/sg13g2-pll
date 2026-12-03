@@ -567,13 +567,15 @@ pattern for its *layout* phase.
   **`LOCK` polarity is active-low** (`LOCK` = 0 means locked, `LOCK` = VDD
   means not locked), as netlisted and as measured
   (`sim/sg13cmos5l-lock-detector-window/records/RECORD-001-window-hysteresis-chatter.md`:
-  in-window rail `lo`). The pin keeps the name `LOCK`; consumers must read it
-  as active-low. No output inverter is added. Recorded in
+  in-window rail `lo`). At the wrapper, export `LOCK_N` or invert the
+  cell output for a high-true pin. Qualify clock presence independently:
+  idle UP and DN inputs can also drive `LOCK` low.
   [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)
-  (proposed). The 50 MHz reference is a rework target. The proposed band
-  is 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
-  RECORD-011 put 10 of 21 SG13CMOS5L points outside it at 3.5–24.4 MHz
-  with an unpinned resistor model. The pinned body-fixed ladder covers
+  proposes 50 MHz as a detector rework target. The flag-trip targets
+  are 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
+  RECORD-011 put 10 of 19 real SG13CMOS5L points outside them at
+  3.5–24.4 MHz with an unpinned resistor model. The two additional
+  ideal-capacitor controls passed. The pinned body-fixed ladder covers
   one nominal point. At 50 MHz the consumer's SG13G2 quasi-static nominal
   estimates exceed both ceilings (DR-015 Decision 3, #302/#303).
 

@@ -89,7 +89,7 @@ the plan.
 |---|---|---|---|---|---|---|---|---|
 | 0 | Supply / device flavor | P | Det | both | 3.3 V thick-oxide CMOS throughout, per the operating box. A decision, not a measured parameter | DR-002 Decision 0 (proposed); DR-004 (ratified) | none | n/a |
 | 1 | Output band | M | Det | Analog | 445.3 to 1562.0 MHz, pre-layout, open-loop `vco`, 60/60 points valid, 3 bundles x 4 band codes x 5 `VCTRL` (0.3 to 2.7 V). Post-layout deviates; see R-1 | DR-005 (proposed) reads it as the fixed point for rows 2 and 3 | `sg13cmos5l-vco-kvco-table`: `records/RECORD-001-kvco-band-code-table.md`; corroborated byte-identical by `sg13g2-vco-kvco-table`: `records/RECORD-001-kvco-band-code-table.md` | floor: `slow`, `VCTRL` = 0.3 V (all band codes equal); ceiling: `fast`, band `11`, `VCTRL` = 2.7 V |
-| 2 | Reference input | O | Det | Analog (`pfd` input) | Frequency 3.5 to 24.4 MHz (3.51 = 445.3/127; 24.4 = 1562.0/64) — a corner union: floor from the `slow` bundle, ceiling from the `fast`. The PVT intersection this `Det` row requires is 4.317 to 17.403 MHz (548.2/127 `fast` own-floor; 1113.8/64 `slow` own-ceiling), conservative against the unmeasured 2.7 to 3.3 V rail headroom; see DR-014 `fref-window-pvt-intersection` and R-13. DR-015 (proposed) sets a rework target of 3.5 to 50 MHz for the `lock_detector` block, with support pending #302/#303. At 50 MHz the consumer's quasi-static sweep ended at +10 ns without bracketing de-assertion in 24 of 45 corners at 3.3 V. The PLL's own range stays 3.5 to 24.4 MHz: row 1 and row 3 force `N x f_ref` <= 1562.0 MHz with N >= 64; see DR-015 Decision 1. Shape unchanged: CMOS square wave, rising-edge trigger, 30 to 70% duty. Electrical levels open; see R-5. Gate: R-13 | DR-005 (proposed) amends 1 to 25 MHz; DR-014 (proposed) supersedes DR-005's row-2 numeric derivation (union kept, intersection stated); DR-015 (proposed) sets a 50 MHz rework target for `lock_detector` | derived from the row 1 record; `sg13cmos5l-loop-bandwidth-pm`: `records/RECORD-002-r1-resize-full-fref-range.md` exercises the range | n/a (arithmetic on the row 1 corners) |
+| 2 | Reference input | O | Det | Analog (`pfd` input) | Frequency 3.5 to 24.4 MHz (3.51 = 445.3/127; 24.4 = 1562.0/64) — a corner union: floor from the `slow` bundle, ceiling from the `fast`. The common open-loop VCO tuning envelope is 4.317 to 17.403 MHz (548.2/127 for the fast bundle's floor and 1113.8/64 for the slow bundle's ceiling, through the measured 2.7 V `VCTRL` limit). This is a necessary condition for whole-PLL operation. Closed-loop acquisition and divider timing need separate verification (DR-014, R-13). DR-015 (proposed) sets a rework target of 3.5 to 50 MHz for the `lock_detector` block, with support pending #302/#303. At 50 MHz the consumer's quasi-static sweep ended at +10 ns without bracketing de-assertion in 24 of 45 corners at 3.3 V. Rows 1 and 3 cap the whole-PLL reference at 1562.0/64 ≈ 24.4 MHz even in the fast bundle (DR-015 Decision 1). Shape unchanged: CMOS square wave, rising-edge trigger, 30 to 70% duty. Electrical levels open; see R-5. Gate: R-13 | DR-005 (proposed) amends 1 to 25 MHz; DR-014 (proposed) supersedes DR-005's row-2 numeric derivation (union kept, intersection stated); DR-015 (proposed) sets a 50 MHz rework target for `lock_detector` | derived from the row 1 record; `sg13cmos5l-loop-bandwidth-pm`: `records/RECORD-002-r1-resize-full-fref-range.md` exercises the range | n/a (arithmetic on the row 1 corners) |
 | 3 | Multiplication ratio | M | Det | Digital | N in 64 to 127, every integer, no holes. Functional: 20/20 simulated points divide at exactly the commanded N (9 PVT corners at N=64, every program-bit weight, two mixed codes, N=127 at both speed-bracket extremes, 100 MHz). Retiming closure at 1562.0 MHz is **unmet**; see R-3 | DR-005 (proposed) amends 4 to 64 | `sg13cmos5l-divider-nrange-retiming`: `records/RECORD-003-divider-repair-reverification.md`; SG13G2 corroboration `sg13g2-divider-repair-reverification`: `records/RECORD-001-divider-repair-reverification.md` | one-edge closing bound: 825 MHz at `mos_tt`/-40 C, 866 MHz at `mos_tt`/27 C, 1277 MHz at `mos_ff`/27 C |
 | 4/5 | Kvco bound / band-selection rule | M | Det | Analog | The per-band, per-corner Kvco table, not a single ceiling. Range across the table: Kvco avg 144.2 to 422.4 MHz/V, Kvco peak local (2.1 to 2.7 V) 162.2 to 379.9 MHz/V. Band code is inert at `VCTRL` = 0.3 V and spreads about 2.8x at 2.7 V. A numeric ceiling and the lowest-band-first rule are not set by any record; see R-4 | none sets a bound; DR-001 / porting-plan row 4/5 name the rule structure | `sg13cmos5l-vco-kvco-table`: `records/RECORD-001-kvco-band-code-table.md` (range figures are quoted in `sim/README.md` from `sg13g2-vco-kvco-table`: `records/RECORD-001-kvco-band-code-table.md`) | per-row in the record's table |
 | 6/6a | Loop bandwidth / phase margin | M | Det | Analog | Criteria: `f_c` < `f_ref`/10 (ceiling 0.35 to 2.44 MHz across the row 2 range) and phase margin >= 45 deg. Mechanism: `R1` = `rppd` `w=0.6u l=810u` (about 344.2 kOhm typ) plus an Icp trim table keyed to `f_ref`: the six original codes (2.5 to 80 uA ladder) plus 3.75 uA (band 00, mid interval, `f_ref` = 4.5 MHz) and 11 uA (band 00, low interval, `f_ref` = 4.5 MHz). Coverage is incomplete; see R-6 | DR-006 `loop-filter-r1-resize` (proposed); DR-007 (proposed); DR-008 (proposed); DR-005 left this row as-is | `sg13cmos5l-loop-bandwidth-pm`: `records/RECORD-002-r1-resize-full-fref-range.md`, `records/RECORD-003-issue83-close-band00-mid-fref4p5-pm-gap.md`, `records/RECORD-004-issue79-close-band00-low-fref4p5-pm-gap.md`; `sg13cmos5l-cp-icp-trim`: `records/RECORD-003-issue83-finetrim-icp.md`, `records/RECORD-004-issue79-finetrim-icp.md`; `sg13cmos5l-loop-filter-momcap`: `records/RECORD-002-r1-resize-momcap.md` | band 00, low interval, `f_ref` = 4.5 MHz: `fast` PM 45.592 deg at 11 uA (0.592 deg margin); band 00, mid interval, 4.5 MHz: `slow` PM 49.973 deg at 3.75 uA |
@@ -102,7 +102,7 @@ the plan.
 | 13 | Output duty cycle | O | Det | Analog (`vco`) | Candidate bound is the ported 45 to 55%, not relaxed. Measured 43.74 to 51.56% over 300 points; 30 of 300 are below 45%, all at -40 C. The candidate is therefore **not met** today; see R-8 | porting-plan row 13 (ported target) | `sg13cmos5l-vco-duty-cycle`: `records/RECORD-001-duty-cycle-and-vco-current.md` | `mos_fs`, -40 C, `VCTRL` = 0.3 V (43.74%) |
 | 14 | Output levels / drive | P | Det | Analog (`vco` output buffer) | Interface: the `vco` output buffer pin. Single-ended, per node, rail-referenced: V_OH >= 0.9 x VDD and V_OL <= 0.1 x VDD (2.97 V / 0.33 V at 3.3 V) into <= 50 fF, capacitive, DC-referenced; ported as-is. No differential figure is defined. No SG13CMOS5L measurement found, so no "met" claim is made. The downstream TX-mux figure (0.4 V per side, 0.8 V differential p-p, ~0.6 V common mode, 5.0 GHz, self-biased AC-coupled squarer, as stated in issue #312) is **not assessed**: its load model differs and 5.0 GHz is outside row 1. See DR-011 | porting-plan row 14 | none | n/a |
 | 15 | Area | O | Det | both | No number proposed. Gate: a chip-level area record; no `pll_top` or wrapper exists (DR-004; `manifests/README.md`) | porting-plan row 15 (re-derive entirely) | none (per-block layouts exist under `layout/sg13cmos5l-pll/`; no area record) | n/a |
-| 16 | Lock detector targets | M | Det | Analog | Assert window >= 2.5 ns (measured 3.688 to 11.24 ns, 0/102 below); hysteresis >= 25% of window (measured 50 to 800%, 0/21 below); no chatter (`steady` 21/21 at a 10x-window phase error). Threshold sits at about 12 to 37% of a reference period over 3.5 to 24.4 MHz at `mos_tt`/`res_typ`/27 C only (measured; the RECORD-011 ladder spans 7 to 58% on its unpinned resistor model). DR-015 (proposed) sets the target band over 3.5 to 50 MHz: assert 11 to 25% of `T_ref` (and >= 2.5 ns), de-assert 18 to 37%, all PVT; RECORD-011 reports 10 of 21 points outside at 3.5 to 24.4 MHz on that model (assert 7.2 to 46.0 %, de-assert 12.3 to 58.3 %, including two above 50 % at 24.4 MHz). Full-grid results for the committed SG13CMOS5L netlist on the pinned model are open. At 50 MHz the SG13G2 quasi-static nominal trips already exceed both upper bounds. Meeting the band likely needs a topology change and a superseding record (DR-015 Decision 3; rework: #302). `LOCK` is active-low (DR-015): 0 = locked. "Window >= 2x worst static phase offset" is unmeasured; see R-2 | DR-006 `lock-detector-fref-dependent-threshold` (ratified) accepts the f_ref dependence; DR-015 proposes the same disclosure through 50 MHz; resize history in the lock-detector records | `sg13cmos5l-lock-detector-window`: `records/RECORD-003-hysteresis-fix.md`, `records/RECORD-004-crowbar-current-mitigation.md`, `records/RECORD-006-rpu-body-on-vss-rerun-pinned.md` (pinned, nominal only), `records/RECORD-011-bodyfix-full-grid-batch.md` (committed netlist, resistor model differs from the pin); SG13G2 sizing differs: `sg13g2-lock-detector-window`: `records/RECORD-001-resized-window-hysteresis-chatter.md` | per the record's 21-corner ladder; window floor margin 1.475x (RECORD-002) worst case |
+| 16 | Lock detector targets | O | Det | Analog | Comparator window `twin_r` (rising ERR-to-ERRD delay) ≥ 2.5 ns (measured 3.688 to 11.24 ns, 0/102 below) and ≥ 2× worst absolute static phase offset at the same operating point (open, R-2). For each phase-error sign the release trip must exceed the assertion trip by ≥ 25% of `twin_r` (historical 50 to 800%, 0/21 below), with no chatter (`steady` in 21/21 samples at 10× window). DR-015 proposes independent flag-trip targets for 3.5 to 50 MHz, assertion 11–25% and de-assertion 18–37% of `T_ref`. The historical 12–37% trip span covers the two frequency endpoints at `mos_tt`/`res_typ`/27 C only. RECORD-011's body-fixed trips span 7.2–46.0% for assertion and 12.3–58.3% for de-assertion on an unpinned resistor model. At 50 MHz and 3.3 V, all 43 bracketed positive assertion estimates out of 45 SG13G2 corners exceed 25% (27.7–49.6%). The nominal positive release estimate is 49.9%, and 24/45 positive release sweeps ended unbracketed. Gate: #302 rework and #303 pinned, per-flavor verification of the DR-015 Decision 3 checks, including supply endpoints. `LOCK` is active-low (DR-015). | DR-006 `lock-detector-fref-dependent-threshold` (ratified) accepts the f_ref dependence; DR-015 proposes the same disclosure through 50 MHz; resize history in the lock-detector records | `sg13cmos5l-lock-detector-window`: `records/RECORD-003-hysteresis-fix.md`, `records/RECORD-004-crowbar-current-mitigation.md`, `records/RECORD-006-rpu-body-on-vss-rerun-pinned.md` (pinned, nominal only), `records/RECORD-011-bodyfix-full-grid-batch.md` (committed netlist, resistor model differs from the pin); SG13G2 resizing: `sg13g2-lock-detector-window`: `records/RECORD-002-resized-window-hysteresis-chatter-batch-rerun.md` | Each SG13CMOS5L ladder has 19 real-DUT points plus two passing ideal-capacitor controls. Outside the band: 10/21 samples (10/19 real) body-fixed and 9/21 (9/19 real) historical. Worst delay-floor margin 1.475× (SG13CMOS5L RECORD-002) |
 | 17 | Standby / power-down | N | Det | both | No power-down mode in v1; waived, ported as-is | porting-plan row 17 | none | n/a |
 | 18 | Supply range | P | Det | both | 3.3 V +/-10% (3.0 to 3.6 V), carried from porting-plan. Measured at the two endpoints on `cp` only (`mos_tt`/27 C); all other blocks were run at 3.3 V | porting-plan row 18; gated on DR-002 Decision 0 (proposed); DR-004 (ratified) fixes the internal rail | `sg13cmos5l-cp-icp-trim`: `records/RECORD-001-icp-trim-and-mismatch.md` (`cp` sub-axis only) | `cp`: `mos_tt`/27 C at 3.0 and 3.6 V |
 
@@ -179,12 +179,13 @@ scored FB periods, 15 carry exactly 64 clk edges, two carry 63 and two 65)
 while `vctrl` settles mid-range at 1.388 V, ruling out a VCO-reach or
 cp-drive failure. RECORD-001's non-acquisition at 20 MHz / band `11` stands
 as history, and no spec row is ratified from any of these records.
-Two things the ratifiers may want to look at together: that 8.2% static
-error is measured against a lock-detector threshold of about 12 to 37% of a
-reference period (DR-006 lock-detector), so the "window >= 2x worst static
-phase offset" half of row 16 would need at least about 16.4% at the lower end
-of that span. This is arithmetic on two records measured by different
-benches; it is not itself a measurement. Rows 7, 10 and 11 still name no
+Row 16 compares the comparator delay `twin_r` with twice the worst absolute
+static phase offset of the locked loop at the same operating point (DR-015).
+At 20 MHz, 8.204% of a 50 ns period is 4.102 ns. If that observation
+governs, the comparator delay must reach 8.204 ns there. The loop missed
+its lock criterion at that point. Grading this margin requires a paired
+delay and offset measurement at each claimed locked operating point.
+Rows 7, 10 and 11 still name no
 number: a PVT-covered lock now exists (RECORD-002; RECORD-003 at 16 of 17
 corners), but none of it is ratified, so each stays open pending a decision
 record and ratification.
@@ -289,30 +290,21 @@ bundle's own ceiling), conservative because the table stops at
 buys 55.6 MHz, per #426 / PR #427). The first operating point to make the
 defect bite is the closed-loop deck's 1280 MHz / 125 C non-acquisition
 (#426, #427): its `f_ref` = 20 MHz was chosen near the union ceiling, above
-the intersection ceiling. Ruling needed: bind row 2's lockable
-`f_ref` × N window to the intersection, **together with R-1** — both
-windows are arithmetic on row 1's schematic band, so a ruling that binds
-the spec to the post-layout band recomputes this one too. The interface
-half of row 2 (what the `pfd` / `lock_detector` input can accept, extended
-to 50 MHz by #301 per ruling r7-q30 on #296) is a different claim and is
-not bounded by this window. Three committed figures elsewhere in this file
-derive from row 2's range, and this ruling names them so an implementer
-knows which move with it and which do not. Row 6/6a's `f_c` ceiling
+the intersection ceiling. The R-13 ruling concerns the necessary tuning
+envelope from row 1's schematic band. A ruling under R-1 that adopts the
+post-layout band requires recomputing that envelope. Acquisition and divider
+timing still require their own evidence. DR-015 gives the reused
+`lock_detector` a separate 50 MHz rework objective under #296. Detector
+support at 50 MHz is pending #302/#303.
+Row 6/6a's `f_c` ceiling
 ("0.35 to 2.44 MHz across the row 2 range") is pure arithmetic on the union
 endpoints (`3.5/10`, `24.4/10`), so if this ruling binds the intersection
 the ceiling is recomputed in the same edit: **0.432 to 1.740 MHz**
-(`4.317/10`, `17.403/10`). Row 16's threshold span ("about 12 to 37% of a
-reference period over 3.5 to 24.4 MHz") and R-2's `at least about 16.4%`
-arithmetic, which grades `2 x 8.204%` against that span's 12% low end, sit
-on the interface side of the line drawn above: they are DR-006's threshold
-table evaluated at the union endpoints, owned by ruling r7-q30 (#296) as
-extended by #301, and must **not** be rewritten to the intersection when it
-binds. And the narrowing only helps them: percent-of-`T_ref` rises with
-`f_ref` at both ends of the corner band in the SG13G2 resized ladder
-(`sim/sg13g2-lock-detector-window/corners/ladder_resized_rerun236.csv`),
-so evaluating the thresholds at the intersection endpoints would shrink the
-quoted span — `12 to 37%` stays a conservative outer bound over the
-intersection and R-2's test gets easier, not harder.
+(`4.317/10`, `17.403/10`). Row 16's 12–37% trip span comes from the
+nominal SG13CMOS5L ladder at 3.5 and 24.4 MHz. The SG13G2 resized
+ladder also samples those two frequencies. The trip envelope across PVT
+inside 4.317–17.403 MHz remains open. R-2's delay-to-offset comparison
+requires measurements at matching operating points (DR-015 Decision 3).
 
 ## Accounting
 
@@ -321,7 +313,7 @@ Rows 0 to 18 as listed in porting-plan §1.2, with 4/5 and 6/6a merged:
 
 | Status | Rows |
 |---|---|
-| M (measured, proposed) | 1, 3, 4/5, 6/6a, 16 |
+| M (measured, proposed) | 1, 3, 4/5, 6/6a |
 | P (proposed, no measurement) | 0, 14, 18 |
 | N (not specified) | 9, 17 |
-| O (open, gate named) | 2, 7, 8, 10, 11, 12, 13, 15 |
+| O (open, gate named) | 2, 7, 8, 10, 11, 12, 13, 15, 16 |
