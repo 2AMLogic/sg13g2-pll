@@ -479,8 +479,8 @@ pattern for its *layout* phase.
   assert window **3.688–11.24 ns** at 102/102 points (worst-case margin
   1.475×, unchanged — `XMPD` is not inside `delaywin_hv`); hysteresis
   **50–800% of the window, 0 of 21 corners below the ≥25% criterion**, worst
-  case 50% at the 24.4 MHz corners; **`steady` at 21/21** at a **20×**-window
-  static phase error (RECORD-002 probed 10×). `R·C` re-extracts **byte-identical**
+  case 50% at the 24.4 MHz corners; **`steady` at 21/21** on the synthetic **20×**-window
+  reference-leading probe (RECORD-002 probed 10×). `R·C` re-extracts **byte-identical**
   to RECORD-002 at 8.0–19.5× `T_ref`, so #52's margin is confirmed spent by
   nothing.
 
@@ -537,7 +537,7 @@ pattern for its *layout* phase.
   measurable criteria still pass, byte-identical to RECORD-003 on the two
   criteria `schmitt_hv` cannot touch (assert window, `R·C`) and unchanged in
   substance on hysteresis (50–800% of window, 0/21 below the 25% floor) and
-  chatter (`steady` 21/21 at 20×-window phase error). Row 11's
+  chatter (`steady` 21/21 on the synthetic 20×-window probe). Row 11's
   `lock_detector` domain re-bounds to **2.48–113 µA** (10×-window probe,
   down from 234 µA) / 40.75–103.29 µA (20×-window probe, now measured across
   the full 21-corner matrix rather than the single corner RECORD-003 spot-
@@ -549,11 +549,10 @@ pattern for its *layout* phase.
   `XRPU`'s continuous charge over one *reference period* and `XMPD`'s
   discharge over one `WIDE` pulse, so `T_ref` sits in the denominator of the
   settling slope and the assert/de-assert phase-error thresholds scale with
-  `1/f_ref`. At the DR-005-amended 3.5–24.4 MHz `f_ref` range, RECORD-003
-  measures the assert threshold at **11.7–24.4% of `T_ref`** and the
-  de-assert threshold at **18.7–36.6% of `T_ref`** (both at
-  `mos_tt`/`res_typ`/27 °C; see RECORD-003 "What the re-size costs" for the
-  full corner table). **[DR-006](../spec/decision-records/DR-006-lock-detector-fref-dependent-threshold.md)
+  `1/f_ref`. At 3.5 and 24.4 MHz, RECORD-003's largest sampled in-lock
+  widths were **11.7–24.4% of `T_ref`** on the discharged start and
+  **18.7–36.6%** on the charged start at `mos_tt`/`res_typ`/27 °C
+  (see RECORD-003 "What the re-size costs"). **[DR-006](../spec/decision-records/DR-006-lock-detector-fref-dependent-threshold.md)
   ratifies accepting this as intended topology behaviour rather than
   redesigning it**: `2AMLogic/gf180-pll`'s own `lock_detector` uses the
   identical continuous-pull-up / event-gated-pull-down integrator and has
@@ -566,16 +565,19 @@ pattern for its *layout* phase.
 
   **`LOCK` polarity is active-low** (`LOCK` = 0 means locked, `LOCK` = VDD
   means not locked), as netlisted and as measured
-  (`sim/sg13cmos5l-lock-detector-window/records/RECORD-001-window-hysteresis-chatter.md`:
-  in-window rail `lo`). At the wrapper, export `LOCK_N` or invert the
-  cell output for a high-true pin. Qualify clock presence independently:
-  idle UP and DN inputs can also drive `LOCK` low.
+  on the body-fixed netlist (in-window rail `lo` in all 21 samples of
+  [RECORD-011's ladder](../sim/sg13cmos5l-lock-detector-window/corners/ladder_bodyfix_batch.csv)).
+  The consumer wrapper must export `LOCK_N` or invert the cell output for
+  a high-true pin. It must qualify reference and feedback clock presence
+  independently because idle UP and DN inputs can also drive `LOCK` low.
   [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)
   proposes 50 MHz as a detector rework target. The flag-trip targets
   are 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
-  RECORD-011 put 10 of 19 real SG13CMOS5L points outside them at
-  3.5–24.4 MHz with an unpinned resistor model. The two additional
-  ideal-capacitor controls passed. The pinned body-fixed ladder covers
+  At 3.5–24.4 MHz, grading the two trip brackets on RECORD-011's
+  unpinned resistor model gives 7 passes, 6 misses and 6 unresolved
+  among 19 real SG13CMOS5L points. The historical RECORD-003 ladder
+  gives 7 passes, 5 misses and 7 unresolved. Both ideal-capacitor
+  controls pass in each ladder. The pinned body-fixed ladder covers
   one nominal point. At 50 MHz the consumer's SG13G2 quasi-static nominal
   estimates exceed both ceilings (DR-015 Decision 3, #302/#303).
 
