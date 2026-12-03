@@ -4,7 +4,38 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Archives
 
+- [2026-10](work_log/WORK_LOG_2026-10.md)
 - [2026-09](work_log/WORK_LOG_2026-09.md)
+
+## Entries
+
+### 2026-12-03
+
+- **Issue #577** (closed): create-issue.sh is dead on loom-worker hosts: config-resolver.sh passes the 208KB defaults.json as one jq argv entry, exceeding Linux MAX_ARG_STRLEN (128KB)
+
+### 2026-12-02
+
+- **PR #598**: refactor: consolidate closed-loop proposal diagnostic drivers
+- **Issue #597** (closed): Consolidate the three duplicated closed-loop proposal diagnostic drivers and reuse cpdiag_metrics.lock_trace
+
+### 2026-12-01
+
+- **PR #594**: refactor: collapse the two divider-repair testbench drivers onto sim/tools/divider-repair-run.sh
+- **Issue #593** (closed): Consolidate the duplicated divider-repair testbench run.sh drivers into sim/tools/
+- **PR #591**: fix: submit the PVT and ripple units as separate batch-sets in run_pvt.sh
+- **PR #590**: chore: inventory vco-period-jitter test_extract.py in item-10
+- **PR #589**: refactor: unify vco period-jitter campaign emit and extract plumbing
+- **Issue #588** (closed): vco-period-jitter test_extract.py is not in the item-10 inventory: run_gates.py, pnpm test and the signoff records job never run it
+- **Issue #587** (closed): run_pvt.sh step 4 feeds the whole grid report to extract.py ripple, which refuses every pvt-kind member
+- **Issue #586** (closed): Simplify vco-period-jitter gen_campaign.py and extract.py: remove dead ripple emit path, unused constants, and duplicated calibration/report plumbing
+- **PR #584**: docs: drop stale pass count from layout-tests workflow header
+- **Issue #583** (closed): Remove the stale pass count from the layout test workflow header
+
+### 2026-11-30
+
+- **PR #582**: refactor: remove dead DRAWABLE_KINDS, Builder.write, origins local
+- **Issue #581** (closed): Remove dead DRAWABLE_KINDS, Builder.write, and unused probe placement read in SG13CMOS5L layout modules
+- **Issue #576** (closed): Guide docs tick hand-renders the WORK_PLAN plan-body region and appends prose to the machine receipt line, making the Judge docs-only fast path unreachable
 
 ### 2026-11-25
 
@@ -406,14 +437,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - **PR #143**: Consolidate gen_ladder.py copies into sim/tools/gen_lock_ladder.py
 - **Issue #127** (closed): Consolidate the two gen_ladder.py copies (sg13g2 / sg13cmos5l lock-detector-window) into one shared sim/tools script
-
-### 2026-10-03
-
-- **PR #142**: docs: refresh stale layout/sim README sections to LATEST record (#140)
-- **PR #141**: docs: refresh Challenge 6 proposal against closed #112-#115/#136 evidence
-- **PR #138**: fix: close SG13CMOS5L lock_detector LVS (RPU body on VSS + contact the w=0.25u XMPD)
-- **Issue #140** (closed): layout README + postlayout sim README carry pre-#114/#136 stale sections contradicting their own LATEST records
-- **Issue #137** (closed): Refresh Challenge 6 proposal against completed port follow-ups and final LVS evidence
-- **Issue #136** (closed): Fix SG13CMOS5L lock_detector LVS substrate-split mismatch
-- **Issue #63** (closed): chore: report the tracked-x86-64-ELF cap_cmomi/cap_cmomf OSDI packaging gap upstream to IHP-GmbH/ihp-sg13cmos5l
 

@@ -387,17 +387,11 @@ class Builder:
         nothing in the DRC/LVS flow, drawn so the GDS is legible."""
         self.text(L_TEXT, value, x, y)
 
-    def write(self, path: str) -> None:
-        opts = kdb.SaveLayoutOptions()
-        opts.gds2_write_timestamps = False
-        self.layout.write(path, opts)
-
 
 def write_cell(builder: Builder, cell_name: str, path: Path) -> None:
     """Write `cell_name` (and its subtree) out as its own GDS stream.
 
-    The counterpart to :meth:`Builder.write`, which writes the whole layout:
-    this flow draws every group and every composed block into one `Builder`
+    This flow draws every group and every composed block into one `Builder`
     and then streams out one cell at a time, so each `klt drc`/`klt
     extract`/`klt lvs` invocation gets a GDS whose top cell is the cell it was
     asked about.

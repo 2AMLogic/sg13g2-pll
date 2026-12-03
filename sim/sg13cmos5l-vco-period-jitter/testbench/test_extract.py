@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Offline unit tests for sim/sg13cmos5l-vco-period-jitter/testbench/extract.py (#553).
+"""Offline unit tests for sim/sg13cmos5l-vco-period-jitter/testbench/extract.py (#553)
+and gen_campaign.py (#586).
 
     python3 -I sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py
 """
+import argparse
+import contextlib
 import csv
 import importlib.util
+import io
 import json
 import math
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,10 +20,16 @@ import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 EXTRACT = HERE / "extract.py"
+GEN = HERE / "gen_campaign.py"
+CORNERS = HERE.parent / "corners"
 
 _spec = importlib.util.spec_from_file_location("extract", EXTRACT)
 ex = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ex)
+
+_gc_spec = importlib.util.spec_from_file_location("gen_campaign", GEN)
+gc = importlib.util.module_from_spec(_gc_spec)
+_gc_spec.loader.exec_module(gc)
 
 
 def _freq_grid(n=121):
@@ -64,6 +75,34 @@ def _make_cal_logs(trip_line="v(sout) = 1.361047e+00",
     return "\n".join(nz_lines) + "\n", "\n".join(ac_lines) + "\n", "\n".join(sw_lines) + "\n"
 
 
+def _drop_ac_row(ac, idx):
+    """The .ac table with data row `idx` (0-based, header excluded) removed."""
+    lines = ac.splitlines()
+    del lines[1 + idx]
+    return "\n".join(lines) + "\n"
+
+
+def _out_of_band_grid(f_lo, f_hi, n=121):
+    return [f_lo * (f_hi / f_lo) ** (i / (n - 1)) for i in range(n)]
+
+
+def _out_of_band_noise_table(f_lo, f_hi):
+    """A .noise table entirely above the 10 GHz fit-band edge (>= 100 rows)."""
+    lines = ["Index\tfrequency\tonoise_spectrum"]
+    lines += [f"{i}\t{f:.15e}\t3.400000000000000e-09"
+              for i, f in enumerate(_out_of_band_grid(f_lo, f_hi))]
+    lines += ["", "onoise_total = 2.885483e-03"]
+    return "\n".join(lines) + "\n"
+
+
+def _out_of_band_ac_table(f_lo, f_hi):
+    """The matching .ac |Z_out| table on the same out-of-band grid."""
+    lines = ["Index\tfrequency\tv(sout)"]
+    lines += [f"{i}\t{f:.15e}\t1.000000000000000e+03,\t0.000000000000000e+00"
+              for i, f in enumerate(_out_of_band_grid(f_lo, f_hi))]
+    return "\n".join(lines) + "\n"
+
+
 def _write_unit(outdir, uid, text):
     p = outdir / "out" / uid
     p.mkdir(parents=True, exist_ok=True)
@@ -93,6 +132,45 @@ def _run_extract(*args):
         capture_output=True,
         text=True,
     )
+
+
+def _make_stub_pdk(root):
+    """A minimal ihp-sg13cmos5l-shaped tree: the two corner libraries, the
+    cap_cmomi subckt library and the five OSDI objects gen_campaign.py
+    names.  No model content -- nothing here is ever simulated."""
+    pdk = root / "ihp-sg13cmos5l"
+    models = pdk / "libs.tech" / "ngspice" / "models"
+    osdi = pdk / "libs.tech" / "ngspice" / "osdi"
+    models.mkdir(parents=True)
+    osdi.mkdir(parents=True)
+    (models / "cornerMOShv.lib").write_text("* stub cornerMOShv\n")
+    (models / "cornerRES.lib").write_text("* stub cornerRES\n")
+    (models / "cap_cmomi.lib").write_text(
+        "* stub cap_cmomi\n.subckt cap_cmomi a b\n.ends\n")
+    for n in ("psp103", "psp103_nqs", "mosvar", "r3_cmc", "cap_cmomi"):
+        (osdi / f"{n}.osdi").write_bytes(f"stub-osdi-{n}\n".encode())
+    return pdk
+
+
+def _run_gen(*args):
+    return subprocess.run(
+        [sys.executable, "-I", str(GEN), *map(str, args)],
+        capture_output=True,
+        text=True,
+    )
+
+
+#: units.csv order: the 12 seeded campaign units in (bundle, band, vctrl)
+#: order -- RECORD-001's reference point IS the probe -- then the 6 row-12
+#: supply-ripple units at that same point.
+PVT_UNITS = ["probe", "pvt_typ_b00_v2p1", "pvt_typ_b11_v1p5", "pvt_typ_b11_v2p1",
+             "pvt_slow_b00_v1p5", "pvt_slow_b00_v2p1", "pvt_slow_b11_v1p5",
+             "pvt_slow_b11_v2p1", "pvt_fast_b00_v1p5", "pvt_fast_b00_v2p1",
+             "pvt_fast_b11_v1p5", "pvt_fast_b11_v2p1"]
+RIPPLE_UNITS = ["ripbase_s42", "ripbase_off_s42", "rip_f1M_s42",
+                "rip_f1M_off_s42", "rip_f100M_s42", "rip_f100M_off_s42"]
+XCDECAP_TOP = ("XCDECAP vdd 0 cap_cmomi w=70u l=70u mmin=1 mmax=4 feed=double "
+               "subblock=0 m=1 mm_ok=1")
 
 
 class ExtractCalibrationTests(unittest.TestCase):
@@ -393,17 +471,39 @@ def _units_csv(path, rows):
             w.writerow(r)
 
 
+def _grid_fixture(ripple_crossings=800, pvt_crossings=1100):
+    """(pvt_member, ripple_members, units.csv rows): one pvt unit plus the
+    6 ripple units -- the two kinds run_pvt.sh submits as separate sets."""
+    def row(uid, kind, ripple_hz):
+        return {"unit_id": uid, "kind": kind, "seed": "42", "sigma_a": "1",
+                "bundle": "typ", "band_code": "00", "vctrl_v": "1.5",
+                "mos": "mos_tt", "res": "res_typ", "temp_c": "27",
+                "ripple_hz": ripple_hz}
+    pvt_uid = "pvt_typ_b00_v1p5"
+
+    def times(n):
+        return [k * 1.5e-9 for k in range(n)]
+    return (_member(pvt_uid, times(pvt_crossings), 42),
+            [_member(u, times(ripple_crossings), 42) for u in RIPPLE_UNITS],
+            [row(pvt_uid, "pvt", "")] +
+            [row(u, "ripple", "0" if "base" in u else "1e+06")
+             for u in RIPPLE_UNITS])
+
+
 class ExtractCalsetTests(unittest.TestCase):
     SIGMA = math.sqrt((3.4e-9 / 1e3) ** 2 / (2 * 1e-11))   # the flat fixture
 
     def _run(self, tmp, points, ref_sigma=None, ref_bias=("1.771692e+00",
-                                                          "1.341321e+00")):
+                                                          "1.341321e+00"),
+             nz_text=None, ac_text=None):
         root = pathlib.Path(tmp)
         outdir, gen, corners = root / "out", root / "gen", root / "corners"
         outdir.mkdir(parents=True, exist_ok=True)
         corners.mkdir(parents=True, exist_ok=True)
         nz, ac, _ = _make_cal_logs()
-        nz = "v(sout) = 1.361047e+00\nv(sin1) = 1.361047e+00\n" + nz.split("\n", 2)[2]
+        table = nz.split("\n", 2)[2] if nz_text is None else nz_text
+        nz = "v(sout) = 1.361047e+00\nv(sin1) = 1.361047e+00\n" + table
+        ac = ac if ac_text is None else ac_text
         bias = "v(vbp) = 1.771691809e+00\nv(vbn) = 1.341320542e+00\n"
         units, meta_points = [], {}
         for pid, bundle, band, vc in points:
@@ -478,6 +578,71 @@ class ExtractCalsetTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 1)
             self.assertIn("status 'error'", proc.stderr)
 
+    def test_calset_fit_refusals_carry_the_point_prefix(self):
+        # the .noise/.ac fit is shared with `cal` (which refuses bare);
+        # calset's copy must name the operating point in every refusal
+        _, ac, _ = _make_cal_logs()
+        short_nz, _, _ = _make_cal_logs(n_freq=10)
+        cases = [
+            ("short_tables", short_nz.split("\n", 2)[2], ac,
+             "extract.py: calset: typ_b00_v1p5: short tables (noise 10, ac 121)"),
+            ("ac_join_loss", None, _drop_ac_row(ac, 10),
+             "extract.py: calset: typ_b00_v1p5: 1 of 121 .noise frequencies "
+             "have no finite non-zero .ac |Z_out| (first: "),
+            ("no_in_band", _out_of_band_noise_table(2e10, 1e12),
+             _out_of_band_ac_table(2e10, 1e12),
+             "extract.py: calset: typ_b00_v1p5: no in-band (100 MHz..10 GHz) "
+             "noise/ac points"),
+        ]
+        for label, nz_text, ac_text, msg in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                proc, corners = self._run(
+                    tmp, [("typ_b00_v1p5", "typ", "00", "1.5")],
+                    nz_text=nz_text, ac_text=ac_text)
+                self.assertEqual(proc.returncode, 1, f"{label}: stderr={proc.stderr!r}")
+                self.assertIn(msg, proc.stderr)
+                self.assertNotIn("Traceback", proc.stderr)
+                self.assertEqual(proc.stdout, "")
+                for name in ("calibration_pvt.csv", "calibration_bias_pvt.csv",
+                             "campaign_sigma.csv"):
+                    self.assertFalse((corners / name).exists(), label)
+
+    def test_calset_bias_only_pass_writes_the_bias_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            outdir, corners = root / "out", root / "corners"
+            outdir.mkdir()
+            (root / "cal_meta.json").write_text(json.dumps({"points": {
+                "typ_b00_v1p5": {"bundle": "typ", "band_code": "00",
+                                 "vctrl_v": "1.5", "mos": "mos_tt",
+                                 "res": "res_typ", "temp_c": 27,
+                                 "units": ["typ_b00_v1p5__bias"]},
+                "fast_b11_v2p1": {"bundle": "fast", "band_code": "11",
+                                  "vctrl_v": "2.1", "mos": "mos_ff",
+                                  "res": "res_bcs", "temp_c": -40,
+                                  "units": ["fast_b11_v2p1__bias"]}}}))
+            report = root / "r.json"
+            report.write_text(json.dumps({"units": [
+                {"id": "typ_b00_v1p5__bias", "status": "pass",
+                 "stdout": "v(vbp) = 1.771691809e+00\nv(vbn) = 1.341320542e+00\n"},
+                {"id": "fast_b11_v2p1__bias", "status": "pass",
+                 "stdout": "v(vbp) = 1.460435666e+00\nv(vbn) = 1.528789036e+00\n"}]}))
+            proc = _run_extract("calset", outdir, report, corners)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("bias-only pass, 2 rows", proc.stdout)
+            # corners/ did not exist: the shared writer creates it; rows in
+            # sorted point order (calset iterates sorted(meta["points"]))
+            with open(corners / "calibration_bias_pvt.csv", newline="") as f:
+                rows = list(csv.reader(f))
+            self.assertEqual(rows, [
+                ["point_id", "bundle", "band_code", "vctrl_v", "mos_corner",
+                 "res_corner", "temp_c", "vbp_v", "vbn_v"],
+                ["fast_b11_v2p1", "fast", "11", "2.1", "mos_ff", "res_bcs", "-40",
+                 "1.460435666e+00", "1.528789036e+00"],
+                ["typ_b00_v1p5", "typ", "00", "1.5", "mos_tt", "res_typ", "27",
+                 "1.771691809e+00", "1.341320542e+00"]])
+            self.assertFalse((corners / "calibration_pvt.csv").exists())
+
 
 class ExtractCampaignTests(unittest.TestCase):
     def _times(self, periods):
@@ -550,6 +715,56 @@ class ExtractCampaignTests(unittest.TestCase):
             proc = _run_extract("campaign", units, report, root / "corners")
             self.assertEqual(proc.returncode, 1)
             self.assertIn("crossings <", proc.stderr)
+
+    def test_campaign_unknown_or_duplicate_member_fails_closed(self):
+        uid = "pvt_typ_b00_v1p5"
+        times = self._times([1.5e-9] * 1100)
+        for label, members, netlist in (
+                ("unknown", [_member("pvt_typ_b11_v2p1", times, 42)], "'pvt_typ_b11_v2p1.cir'"),
+                ("duplicate", [_member(uid, times, 42), _member(uid, times, 42)], f"'{uid}.cir'"),
+                ("no_netlist_name", [{"corners": []}], "None")):
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                report = root / "r.json"
+                report.write_text(json.dumps({"requests": members}))
+                units = root / "units.csv"
+                _units_csv(units, [{"unit_id": uid, "kind": "pvt",
+                                    "seed": "42", "sigma_a": "1", "bundle": "typ",
+                                    "band_code": "00", "vctrl_v": "1.5",
+                                    "mos": "mos_tt", "res": "res_typ",
+                                    "temp_c": "27", "ripple_hz": ""}])
+                proc = _run_extract("campaign", units, report, root / "corners")
+                self.assertEqual(proc.returncode, 1)
+                self.assertIn(f"extract.py: campaign: member netlist {netlist} "
+                              f"({report}#requests[", proc.stderr)
+                self.assertIn("matches no unique campaign unit", proc.stderr)
+                self.assertFalse((root / "corners" / "pvt_jitter.csv").exists())
+
+    def test_campaign_takes_ripple_units_too(self):
+        # the grid report carries the row-12 ripple units beside the pvt
+        # ones (run_pvt.sh step 4); the campaign reducer records every
+        # seeded member, whatever its units.csv kind
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            times = self._times([1.5e-9] * 1100)
+            report = root / "r.json"
+            report.write_text(json.dumps({"requests": [
+                _member("probe", times, 42), _member("ripbase_s42", times, 42)]}))
+            units = root / "units.csv"
+            _units_csv(units, [
+                {"unit_id": "probe", "kind": "pvt", "seed": "42",
+                 "sigma_a": "1", "bundle": "typ", "band_code": "00",
+                 "vctrl_v": "1.5", "mos": "mos_tt", "res": "res_typ",
+                 "temp_c": "27", "ripple_hz": ""},
+                {"unit_id": "ripbase_s42", "kind": "ripple", "seed": "42",
+                 "sigma_a": "1", "bundle": "typ", "band_code": "00",
+                 "vctrl_v": "1.5", "mos": "mos_tt", "res": "res_typ",
+                 "temp_c": "27", "ripple_hz": "0"}])
+            proc = _run_extract("campaign", units, report, root / "corners")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(root / "corners" / "pvt_jitter.csv") as f:
+                self.assertEqual([r["unit"] for r in csv.DictReader(f)],
+                                 ["probe", "ripbase_s42"])
 
 
 class ExtractRippleTests(unittest.TestCase):
@@ -683,6 +898,287 @@ class ExtractRippleTests(unittest.TestCase):
             proc = _run_extract("ripple", units, report, root / "corners")
             self.assertEqual(proc.returncode, 1)
             self.assertIn("missing units", proc.stderr)
+
+    def test_ripple_refuses_pvt_member_in_mixed_report_first_or_stray(self):
+        pvt, ripple, rows = _grid_fixture()
+        for mixed in ([pvt] + ripple, ripple + [pvt]):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                report = root / "r.json"
+                report.write_text(json.dumps({"requests": mixed}))
+                units = root / "units.csv"
+                _units_csv(units, rows)
+                proc = _run_extract("ripple", units, report, root / "corners")
+                self.assertEqual(proc.returncode, 1)
+                self.assertIn("matches no unique ripple unit", proc.stderr)
+                self.assertFalse((root / "corners" / "ripple.csv").exists())
+
+    def test_split_reports_ripple_succeeds_and_pvt_jitter_has_no_ripple_rows(self):
+        pvt, ripple, rows = _grid_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "pvt.json").write_text(json.dumps({"requests": [pvt]}))
+            (root / "ripple.json").write_text(json.dumps({"requests": ripple}))
+            units = root / "units.csv"
+            _units_csv(units, rows)
+            corners = root / "corners"
+            proc = _run_extract("campaign", units, root / "pvt.json", corners)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(corners / "pvt_jitter.csv") as f:
+                self.assertEqual([r["unit"] for r in csv.DictReader(f)],
+                                 ["pvt_typ_b00_v1p5"])
+            proc = _run_extract("ripple", units, root / "ripple.json", corners)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(corners / "ripple.csv") as f:
+                self.assertEqual({r["unit"] for r in csv.DictReader(f)},
+                                 set(RIPPLE_UNITS))
+
+    def _one_unit(self, root, uid="ripbase_s42", kind="ripple", seed="42"):
+        units = root / "units.csv"
+        _units_csv(units, [{"unit_id": uid, "kind": kind, "seed": seed,
+                            "sigma_a": "1", "bundle": "typ",
+                            "band_code": "00", "vctrl_v": "1.5",
+                            "mos": "mos_tt", "res": "res_typ",
+                            "temp_c": "27", "ripple_hz": "0"}])
+        return units
+
+    def _refuse(self, root, units, members, *needles):
+        report = root / "r.json"
+        report.write_text(json.dumps({"requests": members}))
+        proc = _run_extract("ripple", units, report, root / "corners")
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        for needle in needles:
+            self.assertIn(needle, proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertEqual(proc.stdout, "")
+        self.assertFalse((root / "corners" / "ripple.csv").exists())
+        return proc.stderr
+
+    def test_ripple_missing_seed_echo_is_refused_as_unseeded(self):
+        # the dedicated unseeded-report refusal, shared with `campaign`
+        # (the pre-#586 copy fell through to "seed mismatch: report None")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            uid = "ripbase_s42"
+            units = self._one_unit(root, uid)
+            for label, tn in (("no_transient_noise", None),
+                              ("empty_transient_noise", {}),
+                              ("null_seed", {"seed": None})):
+                with self.subTest(case=label):
+                    env = {"netlist": {"name": f"{uid}.cir"}}
+                    if tn is not None:
+                        env["transient_noise"] = tn
+                    m = _member(uid, [k * 1.5e-9 for k in range(800)], 42)
+                    m["environment"] = env
+                    err = self._refuse(root, units, [m],
+                                       f"extract.py: ripple: {uid}: report carries no "
+                                       "environment.transient_noise.seed -- an unseeded "
+                                       "ripple unit is not citable evidence")
+                    self.assertNotIn("seed mismatch", err)
+
+    def test_ripple_seed_mismatch_foreign_kind_and_duplicate_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            uid = "ripbase_s42"
+            times = [k * 1.5e-9 for k in range(800)]
+            units = self._one_unit(root, uid)
+            self._refuse(root, units, [_member(uid, times, 43)],
+                         f"extract.py: ripple: {uid}: seed mismatch: report 43 vs "
+                         "units.csv 42")
+            # units.csv row declares a pvt unit: not a ripple member
+            units = self._one_unit(root, "pvt_typ_b00_v1p5", kind="pvt")
+            self._refuse(root, units, [_member("pvt_typ_b00_v1p5", times, 42)],
+                         "extract.py: ripple: member netlist 'pvt_typ_b00_v1p5.cir' "
+                         f"({root / 'r.json'}#requests[0]) matches no unique ripple unit")
+            units = self._one_unit(root, uid)
+            self._refuse(root, units, [_member(uid, times, 42), _member(uid, times, 42)],
+                         "extract.py: ripple: member netlist 'ripbase_s42.cir' "
+                         f"({root / 'r.json'}#requests[1]) matches no unique ripple unit")
+
+
+class GenCampaignTests(unittest.TestCase):
+    """gen_campaign.py against a synthetic stub PDK (no PDK checkout, no
+    klt, no ngspice): the #518 campaign geometry -- 12 seeded PVT units,
+    6 row-12 supply-ripple units, the probe byte-shared with
+    --local-probe-only -- with no unsubstituted @TOKEN@ in any body."""
+
+    def test_pvt_phase_emits_the_campaign_and_ripple_units(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            pdk = _make_stub_pdk(root / "pdk")
+            out = root / "pvt"
+            proc = _run_gen("--phase", "pvt", out, "--pinned-pdk", pdk,
+                            "--sigma-csv", CORNERS / "campaign_sigma.csv")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(CORNERS / "campaign_sigma.csv") as f:
+                sigma = {(r["bundle"], r["band_code"], r["vctrl_v"]): r["sigma_a"]
+                         for r in csv.DictReader(f)}
+            with open(out / "units.csv", newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual([r["unit_id"] for r in rows], PVT_UNITS + RIPPLE_UNITS)
+            self.assertEqual([r["kind"] for r in rows], ["pvt"] * 12 + ["ripple"] * 6)
+            self.assertEqual([int(r["seed"]) for r in rows[:12]], list(range(42, 54)))
+            self.assertEqual([r["seed"] for r in rows[12:]], ["42"] * 6)
+            for r in rows[:12]:
+                self.assertEqual(r["sigma_a"], sigma[(r["bundle"], r["band_code"], r["vctrl_v"])])
+                self.assertEqual(r["ripple_hz"], "")
+            ref = sigma[("typ", "00", "1.5")]
+            off = "0.00000e+00"
+            expected_ripple = {"ripbase_s42": ("0", ref), "ripbase_off_s42": ("0", off),
+                               "rip_f1M_s42": ("1e+06", ref), "rip_f1M_off_s42": ("1e+06", off),
+                               "rip_f100M_s42": ("1e+08", ref), "rip_f100M_off_s42": ("1e+08", off)}
+            for r in rows[12:]:
+                self.assertEqual((r["ripple_hz"], r["sigma_a"]), expected_ripple[r["unit_id"]])
+                self.assertEqual((r["bundle"], r["band_code"], r["vctrl_v"], r["tstop_s"]),
+                                 ("typ", "00", "1.5", "3500n"))
+            tech = pdk / "libs.tech" / "ngspice"
+            cap_osdi = str(tech / "osdi" / "cap_cmomi.osdi")
+            vfeed = {"ripbase_s42": "sin(7.47066 0 1e+06)",
+                     "ripbase_off_s42": "sin(7.47066 0 1e+06)",
+                     "rip_f1M_s42": "sin(7.47066 0.01 1e+06)",
+                     "rip_f1M_off_s42": "sin(7.47066 0.01 1e+06)",
+                     "rip_f100M_s42": "sin(7.47066 0.01 1e+08)",
+                     "rip_f100M_off_s42": "sin(7.47066 0.01 1e+08)"}
+            for r in rows:
+                uid, d = r["unit_id"], out / r["unit_id"]
+                body = (d / f"{uid}.cir").read_text()
+                lines = body.splitlines()
+                req = json.loads((d / "request.json").read_text())
+                self.assertIsNone(re.search(r"@[A-Za-z0-9_]+@", body), uid)
+                self.assertTrue((d / "corner.lib").is_file())
+                self.assertEqual(req["netlist"], f"{uid}.cir")
+                self.assertEqual(req["analysis"]["args"], f"10p {r['tstop_s']}")
+                self.assertEqual(req["options"]["transient_noise_seed"], int(r["seed"]))
+                self.assertEqual(req["corners"]["units"][0]["temperature_c"], int(r["temp_c"]))
+                self.assertEqual(req["batch"]["capacity_wait_s"], 600)
+                self.assertEqual(body.count(f"trrandom(2, 1e-11, 0, {r['sigma_a']})"), 5)
+                if uid in RIPPLE_UNITS:
+                    # the choked rail: Thevenin feed at the Thevenin DC, XCDECAP kept
+                    self.assertIn("vfeed vsrc 0 dc 7.47066 " + vfeed[uid], lines)
+                    self.assertIn("rs vsrc vdd 3000", lines)
+                    self.assertIn(XCDECAP_TOP, lines)
+                    self.assertIn("XCDECAP VDD_VCO GND_VCO cap_cmomi", body)
+                    self.assertNotIn("*XCDECAP", body)
+                    self.assertNotIn("vdd vdd 0 dc 3.3", lines)
+                    self.assertIn(f'.include "{tech / "models" / "cap_cmomi.lib"}"', lines)
+                    self.assertIn(cap_osdi, req["options"]["osdi_preload"])
+                    self.assertEqual(req["options"]["timeout_s"], 3400)
+                    self.assertNotIn("supply_v", req["corners"]["units"][0])
+                    self.assertEqual([m["name"] for m in req["measurements"]],
+                                     ["t_clk", "vdd_avg", "vdd_min", "vdd_max"])
+                else:
+                    self.assertIn("*XCDECAP VDD_VCO GND_VCO cap_cmomi", body)
+                    self.assertIn("vdd vdd 0 dc 3.3", lines)
+                    self.assertNotIn("vfeed", body)
+                    self.assertNotIn(".include", body)
+                    self.assertNotIn(cap_osdi, req["options"]["osdi_preload"])
+                    self.assertEqual(req["options"]["timeout_s"], 2400)
+                    self.assertEqual(req["corners"]["units"][0]["supply_v"], {"vdd": 3.3})
+                    self.assertEqual([m["name"] for m in req["measurements"]], ["t_clk"])
+            with open(out / "pinned-closure.csv", newline="") as f:
+                closure = list(csv.DictReader(f))
+            self.assertEqual([c["staged_name"] for c in closure],
+                             ["models/cornerMOShv.lib", "models/cornerRES.lib",
+                              "models/cap_cmomi.lib", "osdi/psp103.osdi",
+                              "osdi/psp103_nqs.osdi", "osdi/mosvar.osdi",
+                              "osdi/r3_cmc.osdi", "osdi/cap_cmomi.osdi"])
+            self.assertIn(f"wrote 18 structured requests under {out}:", proc.stdout)
+
+    def test_local_probe_only_shares_the_campaign_probe_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            pdk = _make_stub_pdk(root / "pdk")
+            full, only = root / "full", root / "only"
+            for out, extra in ((full, []), (only, ["--local-probe-only"])):
+                proc = _run_gen("--phase", "pvt", out, "--pinned-pdk", pdk,
+                                "--sigma-csv", CORNERS / "campaign_sigma.csv", *extra)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(sorted(str(p.relative_to(only)) for p in only.rglob("*") if p.is_file()),
+                             ["probe/corner.lib", "probe/probe.cir", "probe/request.json"])
+            for name in ("request.json", "probe.cir", "corner.lib"):
+                self.assertEqual((only / "probe" / name).read_bytes(),
+                                 (full / "probe" / name).read_bytes(), name)
+            probe = json.loads((only / "probe" / "request.json").read_text())
+            self.assertEqual(probe["options"]["transient_noise_seed"], 42)
+            self.assertEqual(probe["analysis"]["args"], "10p 1910n")
+
+    def test_cal_phase_emits_bias_decks_then_the_noise_ac_pair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            pdk = _make_stub_pdk(root / "pdk")
+            for label, extra, per_point in (
+                    ("bias_only", [], 1),
+                    ("full", ["--bias-csv", CORNERS / "calibration_bias_pvt.csv"], 3)):
+                with self.subTest(pass_name=label):
+                    out = root / label
+                    proc = _run_gen("--phase", "cal", out, "--pinned-pdk", pdk, *extra)
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    req = json.loads((out / "request.json").read_text())
+                    self.assertEqual(len(req["decks"]), 12 * per_point)
+                    self.assertEqual(req["backend"], "batch")
+                    self.assertEqual(req["batch"]["capacity_wait_s"], 600)
+                    for d in req["decks"]:
+                        deck = (out / d["deck"]).read_text()
+                        self.assertIsNone(re.search(r"@[A-Za-z0-9_]+@", deck), d["deck"])
+                        # the #318 transport contract: deck-relative staged paths
+                        self.assertIn(".lib models/cornerMOShv.lib ", deck)
+                        self.assertIn(".lib models/cornerRES.lib ", deck)
+                        self.assertIn("pre_osdi osdi/psp103.osdi", deck)
+                        self.assertNotIn(".lib $PDK_ROOT", deck)
+                        self.assertNotIn("pre_osdi $PDK_ROOT", deck)
+                    meta = json.loads((out / "cal_meta.json").read_text())
+                    self.assertEqual(len(meta["points"]), 12)
+                    for pid, pt in meta["points"].items():
+                        self.assertEqual(pt["units"][0], f"{pid}__bias")
+                        self.assertEqual(len(pt["units"]), per_point, pid)
+                    has_pair = "typ_b00_v1p5__ac" in meta["points"]["typ_b00_v1p5"]["units"]
+                    self.assertEqual(has_pair, per_point == 3)
+                    for name in ("models/cornerMOShv.lib", "models/cornerRES.lib",
+                                 "osdi/psp103.osdi", "osdi/psp103_nqs.osdi",
+                                 "osdi/mosvar.osdi", "osdi/r3_cmc.osdi"):
+                        self.assertTrue((out / "decks" / name).is_file(), name)
+
+    def test_unsubstituted_token_guard_covers_ripple_units(self):
+        # the pre-#586 ripple loop re-implemented emit() without its
+        # @TOKEN@ guard; the ripple units now share emit() and the guard
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            pdk = _make_stub_pdk(root / "pdk")
+            out = root / "pvt"
+            real_vco_body = gc.vco_body
+
+            def leaky_vco_body(sigma, ripple=False, caplib=None):
+                body = real_vco_body(sigma, ripple, caplib=caplib)
+                return body + ("* @LEAKED@\n" if ripple else "")
+
+            gc.vco_body = leaky_vco_body
+            try:
+                a = argparse.Namespace(sigma_csv=str(CORNERS / "campaign_sigma.csv"),
+                                       out=out, pinned_pdk=str(pdk),
+                                       local_probe_only=False)
+                with contextlib.redirect_stdout(io.StringIO()), \
+                        self.assertRaises(SystemExit) as ctx:
+                    gc.gen_pvt(a)
+            finally:
+                gc.vco_body = real_vco_body
+            self.assertEqual(str(ctx.exception),
+                             "gen_campaign.py: unsubstituted token in ripbase_s42 body")
+            # the 12 ideal-rail units ahead of it rendered clean
+            self.assertEqual(sorted(p.name for p in out.iterdir() if p.is_dir()),
+                             sorted(PVT_UNITS))
+
+    def test_vco_body_ripple_flag_selects_the_thevenin_supply(self):
+        ideal = gc.vco_body("1.00000e-12")
+        choked = gc.vco_body("1.00000e-12", True, caplib=pathlib.Path("/x/cap_cmomi.lib"))
+        self.assertIn("* vco snapshot body (XCDECAP-stripped, ideal rail)", ideal)
+        self.assertIn("vdd vdd 0 dc 3.3", ideal)
+        self.assertNotIn("@FRIP@", ideal)
+        self.assertIn("* vco snapshot body WITH XCDECAP (row-12 ripple unit)", choked)
+        self.assertIn('.include "/x/cap_cmomi.lib"', choked)
+        self.assertIn("vfeed vsrc 0 dc 7.47066 sin(7.47066 @VRIP@ @FRIP@)", choked)
+        self.assertNotIn("vdd vdd 0 dc 3.3", choked)
+        for body in (ideal, choked):
+            self.assertEqual(body.count("trrandom(2, 1e-11, 0, 1.00000e-12)"), 5)
 
 
 if __name__ == "__main__":
