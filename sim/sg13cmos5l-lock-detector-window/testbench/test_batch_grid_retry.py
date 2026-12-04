@@ -251,5 +251,31 @@ class TransientDeckRetry(unittest.TestCase):
         self.assertTrue((self.work / "phase1_retry" / "decks" / "dut_real.spice").exists())
 
 
+
+class CleanupFailure(unittest.TestCase):
+    """A retry tier that cannot be removed stops the driver instead of passing as clean."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.work = pathlib.Path(self._tmp.name)
+        gen_phase0(DRIVER, self.work)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_unremovable_tier_fails_retry(self):
+        # A plain file where the tier directory belongs: rmtree raises
+        # NotADirectoryError whatever the uid (no reliance on chmod).
+        (self.work / "phase0_retry").write_text("not a directory")
+        for status in ({R_FAILED: "error"}, {R_FAILED: "pass"}):
+            r = retry(DRIVER, self.work, "phase0", status)
+            self.assertNotEqual(r.returncode, 0, status)
+            self.assertIn("cannot clear stale phase0_retry", r.stderr)
+
+    def test_absent_tiers_are_fine(self):
+        r = retry(DRIVER, self.work, "phase0", {R_FAILED: "pass"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

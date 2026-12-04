@@ -434,7 +434,14 @@ def retry(work, phase):
     # satisfy `submit`'s "already complete" skip or supply a stale measurement
     # via stdout_of, so drop them all before deciding what to resubmit.
     for tier in ("_retry", "_retry2"):
-        shutil.rmtree(work / (phase + tier), ignore_errors=True)
+        try:
+            shutil.rmtree(work / (phase + tier))
+        except FileNotFoundError:
+            continue  # tier absent: nothing stale to drop
+        except OSError as e:
+            # A tier that cannot be cleared could still satisfy submit's skip
+            # or feed stdout_of, so never carry on past it.
+            raise SystemExit("batch_grid: cannot clear stale %s%s: %s" % (phase, tier, e))
     if not bad:
         print("no errored units in %s" % phase)
         return
