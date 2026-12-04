@@ -429,11 +429,14 @@ def retry(work, phase):
     rep = load(rep_path)
     bad = [u["id"] for u in rep.get("units", []) if u.get("status") != "pass"]
     rdir = work / (phase + "_retry")
+    # Every retry tier belongs to the phase run whose report is read above.  A
+    # report, output or deck left from an earlier run in a reused WORKDIR would
+    # satisfy `submit`'s "already complete" skip or supply a stale measurement
+    # via stdout_of, so drop them all before deciding what to resubmit.
+    for tier in ("_retry", "_retry2"):
+        shutil.rmtree(work / (phase + tier), ignore_errors=True)
     if not bad:
         print("no errored units in %s" % phase)
-        if rdir.exists():
-            for f in rdir.glob("request.json"):
-                f.unlink()
         return
     units, notes = [], []
     for uid in bad:

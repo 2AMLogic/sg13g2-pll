@@ -71,7 +71,6 @@ def synth_phase0(work):
 
 def retry(script, work, phase, status):
     """report.json with `status` ({unit id: pass|error}), then the driver's one retry."""
-    shutil.rmtree(work / (phase + "_retry"), ignore_errors=True)
     (work / phase / "report.json").write_text(
         json.dumps({"units": [{"id": u, "status": s} for u, s in status.items()]}))
     return run(script, "retry", work, phase)
@@ -165,6 +164,56 @@ class ExtractionDeckRetry(unittest.TestCase):
                         self.assertEqual(r.returncode, 0, r.stderr)
                         self.assertEqual(retried(work, "phase0"), [failed])
                         self.assertEqual((work / "phase0_retry" / "decks" / (failed + ".sp")).read_bytes(), before)
+
+
+class ResumedWorkdir(unittest.TestCase):
+    """A reused WORKDIR never lets an earlier run's retry stand in for this one's.
+
+    No test-side cleanup between runs: `retry` itself must drop the old tier.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.work = pathlib.Path(self._tmp.name)
+        gen_phase0(DRIVER, self.work)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def fake_retry_result(self, uid, status, text):
+        """What a completed `submit` of phase0_retry leaves behind."""
+        rd = self.work / "phase0_retry"
+        (rd / "report.json").write_text(json.dumps({"status": status, "units": [{"id": uid, "status": status}]}))
+        (rd / "out" / uid).mkdir(parents=True, exist_ok=True)
+        (rd / "out" / uid / "stdout.bin").write_text(text)
+
+    def test_changed_failure_set_gets_a_fresh_request_and_no_old_report(self):
+        retry(DRIVER, self.work, "phase0", {R_FAILED: "error"})
+        self.fake_retry_result(R_FAILED, "pass", "rval = 2.0e6\n")
+        r = retry(DRIVER, self.work, "phase0", {R_FAILED: "pass", C_FAILED: "error"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(retried(self.work, "phase0"), [C_FAILED])
+        # nothing of run one survives for submit's "already complete" skip
+        self.assertFalse((self.work / "phase0_retry" / "report.json").exists())
+        self.assertFalse((self.work / "phase0_retry" / "out").exists())
+        self.assertFalse((self.work / "phase0_retry" / "decks" / (R_FAILED + ".sp")).exists())
+
+    def test_all_pass_run_reads_its_own_measurement_not_the_old_retry(self):
+        retry(DRIVER, self.work, "phase0", {R_FAILED: "error"})
+        self.fake_retry_result(R_FAILED, "pass", "rval = 2.0e6\n")
+        out = self.work / "phase0" / "out" / R_FAILED
+        out.mkdir(parents=True)
+        (out / "stdout.bin").write_text("rval = 2.1e6\n")
+        r = retry(DRIVER, self.work, "phase0", {R_FAILED: "pass"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((self.work / "phase0_retry").exists())
+        sys.path.insert(0, str(HERE))
+        try:
+            import batch_grid
+            text, was_retry = batch_grid.stdout_of(self.work, "phase0", R_FAILED)
+        finally:
+            sys.path.remove(str(HERE))
+        self.assertEqual((text.strip(), was_retry), ("rval = 2.1e6", False))
 
 
 class TransientDeckRetry(unittest.TestCase):
