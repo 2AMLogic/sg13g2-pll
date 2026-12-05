@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-04T22:28:45Z (snapshot; compare against live labels)_
+_Generated: 2026-12-05T02:29:54Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -44,7 +44,7 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close
-- **#607**: Share the batch submission function across the three SG13CMOS5L lock-detector drivers
+- **#612**: Read Schmitt and timestep CSV rows from the SG13G2 lock-detector batch manifest
 
 ## PRs Awaiting Review
 
