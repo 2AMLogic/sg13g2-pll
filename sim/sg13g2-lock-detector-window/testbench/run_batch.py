@@ -411,17 +411,16 @@ def reduce_all(work):
             if m[0] == "R":
                 f.write("R,XRPU(rhigh),%s,%s,%s,%s,1,%s,ngspice-subckt\n"
                         % (m[1], m[2], XRPU[0], XRPU[1], R[(m[1], m[2])] or "NA"))
-        for inst, (w, l) in (("XCW", XCW), ("XDW.XC1", XC1)):
-            for cc in ("cap_typ", "cap_bcs", "cap_wcs"):
-                for t in ("-40", "27", "125"):
-                    i = uid("C_%s_%s_%s" % (inst, cc, t))
-                    cv = None
-                    for line in (stdout_of(out1, i) or "").splitlines():
-                        if re.match(r"^0\s", line):
-                            cv = line.split()[2]
-                            break
-                    f.write("C,%s(cap_cmim),%s,%s,%s,%s,1,%s,ngspice-subckt\n"
-                            % (inst, cc, t, w, l, cv or "NA"))
+        for i, m in meta.items():
+            if m[0] == "C":
+                _, inst, cc, t, w, l = m
+                cv = None
+                for line in (stdout_of(out1, i) or "").splitlines():
+                    if re.match(r"^0\s", line):
+                        cv = line.split()[2]
+                        break
+                f.write("C,%s(cap_cmim),%s,%s,%s,%s,1,%s,ngspice-subckt\n"
+                        % (inst, cc, t, w, l, cv or "NA"))
     with open(CORNERS / ("window" + SFX + ".csv"), "w") as f:
         f.write("corner_tag,mos_corner,res_corner,cap_corner,temp_c,vsup_v,fref_hz,twin_r_s,twin_f_s\n")
         for p in window_points():
