@@ -9,6 +9,16 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #611**: fix: resubmit errored extraction decks unchanged in batch retry
+- **Issue #610** (closed): Phase-zero retry stops before resubmitting an errored lock-detector extraction deck
+
+### 2026-12-04
+
+- **PR #609**: refactor: share batch submit() across lock-detector batch drivers
+- **Issue #607** (closed): Share the batch submission function across the three SG13CMOS5L lock-detector drivers
+
 ### 2026-12-03
 
 - **PR #604**: fix: route rerun328 lock-detector decks through one template lookup
