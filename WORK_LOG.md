@@ -11,7 +11,12 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-05
 
+- **PR #606**: Install Repo Skills 0.27.8
+- **PR #616**: fix: write sg13g2 rc_extract capacitor rows from the batch manifest
+- **PR #614**: fix: read sg13g2 schmitt and tstep CSV rows from the batch manifest
 - **PR #611**: fix: resubmit errored extraction decks unchanged in batch retry
+- **Issue #615** (closed): Use saved capacitor units to write the SG13G2 lock-detector RC extraction CSV
+- **Issue #612** (closed): Read Schmitt and timestep CSV rows from the SG13G2 lock-detector batch manifest
 - **Issue #610** (closed): Phase-zero retry stops before resubmitting an errored lock-detector extraction deck
 
 ### 2026-12-04
