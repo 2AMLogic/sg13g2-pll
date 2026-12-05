@@ -37,10 +37,13 @@ extraction (full grid: 9 R + 6 C decks);
   `source=ngspice-osdi`. Any other OSDI load failure errors the unit and
   aborts, as in `run.sh` (HARD list).
 - The one-shot `trtol=1` retry cannot happen inside a fleet job. Instead any
-  errored unit is re-rendered with `trtol=1` on its `.options reltol=` line and
-  resubmitted once (`batch_grid.py retry`); each such unit is written to
-  `solver_retries_<out>.txt`. A second failure aborts. Nominal run: none needed
-  (file empty = same claim as `run.sh`).
+  errored unit is re-rendered with `trtol=1` on its `.options reltol=` line
+  and resubmitted once (`batch_grid.py retry`); each such unit is written to
+  `solver_retries_<out>.txt`. A phase0 R/C extraction deck (`op` / `ac`) has
+  no such line, so run.sh's retry `sed` is a no-op on it too: an errored one
+  is resubmitted once byte for byte as generated (issue #610). A second
+  failure aborts. Nominal run: none needed (file empty = same claim as
+  `run.sh`).
 - Gap, disclosed: `run.sh` retries per ngspice call at run time; here the retry
   granularity is the unit, one extra submit per phase at most.
 
