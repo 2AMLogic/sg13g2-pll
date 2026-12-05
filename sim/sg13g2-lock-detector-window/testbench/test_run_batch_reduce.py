@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Offline self-test for the Schmitt and timestep rows of `run_batch.py reduce` (issue #612).
+"""Offline self-test for the device-extraction, Schmitt and timestep rows of
+`run_batch.py reduce` (issues #612, #615).
 
     python3 -I test_run_batch_reduce.py
 
@@ -18,6 +19,12 @@ saved ID and the retry lookup.  Before the fix the reducer rebuilt both grids
 from its own copies of the corner lists, so a submitted corner missing from
 the copy dropped silently out of the CSV, and a corner present only in the
 copy produced an NA row for a deck the campaign never requested.
+
+The capacitor rows of `rc_extract_*` follow the same rule (issue #615): one
+row per C entry saved in meta.json, in generated order, written from the
+entry's saved instance, corner, temperature and geometry.  Before the fix the
+writer rebuilt the capacitor grid from the driver's own lists, so a saved
+entry outside them was dropped and the entry it replaced came out as NA.
 
 Stage 2 is not under test: an empty `stage2/plan.json` leaves its CSVs
 header-only apart from the ladder's per-corner NA rows.  SCHMITT_AXES and
@@ -58,6 +65,11 @@ S_ADDED = ("S_mos_tt_m40_3.0", ("mos_tt", "-40", "3.0"))
 S_ADDED_ROW = "mos_tt,-40,3.0,2.500000e+00,5.000000e-01,2.000000e+00,66.6667"
 T_ADDED = ("T_mos_tt_res_typ_cap_typ_27_2p", ("mos_tt", "res_typ", "cap_typ", "27", "2p"))
 T_ADDED_ROW = "mos_tt,res_typ,cap_typ,27,2p,1.234560e-09"
+RC = "rc_extract" + SFX + ".csv"
+RC_HEADER = "kind,instance,corner,temp_c,w,l,m,value,source"
+COMMITTED_RC = HERE.parent / "corners" / RC
+C_REPLACED = ("C_XDW.XC1_cap_typ_27", "C_deck0042", ("XDW.XC1", "cap_typ", "50", "2u", "1u"))
+C_REPLACED_ROW = "C,XDW.XC1(cap_cmim),cap_typ,50,2u,1u,1,1.234560e-12,ngspice-subckt"
 
 
 def schmitt_points():
@@ -83,6 +95,11 @@ def schmitt_stdout(k):
 
 def tstep_stdout(k):
     return "twin_r = %.6e\n" % (1.0e-8 * (1.0 + 0.01 * k))
+
+
+def cap_stdout(value):
+    """One extracted capacitance, in ngspice's `print cval` shape."""
+    return "Index   frequency   cnom\n0\t1.000000e+03\t%s\n" % value
 
 
 def scalars(text):
@@ -124,6 +141,25 @@ def synth(work):
         write_stdout(work, "out", uid, text)
 
 
+def committed_rc():
+    """The committed rc_extract values, keyed by (kind, instance, corner, temp)."""
+    rows = [r.split(",") for r in COMMITTED_RC.read_text().splitlines()[1:]]
+    return {tuple(r[:4]): r[7] for r in rows}
+
+
+def rc_synth(work):
+    """Every R and C unit's committed value as its stdout.bin, written under
+    the ID the manifest saved for it."""
+    values = committed_rc()
+    for uid, m in manifest(work).items():
+        if m[0] == "R":
+            v = values[("R", "XRPU(rhigh)", m[1], m[2])]
+            write_stdout(work, "out", uid, "rval = %s\n" % v)
+        elif m[0] == "C":
+            v = values[("C", m[1] + "(cap_cmim)", m[2], m[3])]
+            write_stdout(work, "out", uid, cap_stdout(v))
+
+
 def insert_after(work, anchor, uid, coords):
     """Add one entry to the manifest right after ANCHOR, as a re-render would."""
     meta = manifest(work)
@@ -132,6 +168,17 @@ def insert_after(work, anchor, uid, coords):
         out[u] = m
         if u == anchor:
             out[uid] = [u[0]] + list(coords)
+    write_manifest(work, out)
+
+
+def replace_entry(work, old, uid, coords):
+    """Replace one manifest entry in place, as a re-render at new coordinates would."""
+    out = {}
+    for u, m in manifest(work).items():
+        if u == old:
+            out[uid] = [u[0]] + list(coords)
+        else:
+            out[u] = m
     write_manifest(work, out)
 
 
@@ -155,7 +202,7 @@ class ManifestDrivenRows(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def reduce(self):
+    def run_reduce(self):
         """The documented `reduce` step, writing into the scratch corners/."""
         spec = importlib.util.spec_from_file_location("run_batch", DRIVER)
         driver = importlib.util.module_from_spec(spec)
@@ -163,10 +210,20 @@ class ManifestDrivenRows(unittest.TestCase):
         driver.CORNERS = self.corners
         with contextlib.redirect_stdout(io.StringIO()):
             driver.reduce_all(str(self.work))
+
+    def reduce(self):
+        self.run_reduce()
         schmitt = (self.corners / SCHMITT).read_text().splitlines()
         tstep = (self.corners / TSTEP).read_text().splitlines()
         self.assertEqual((schmitt.pop(0), tstep.pop(0)), (SCHMITT_HEADER, TSTEP_HEADER))
         return schmitt, tstep
+
+    def reduce_rc(self):
+        """`reduce` as above; the rc_extract rows, header checked and popped."""
+        self.run_reduce()
+        rc = (self.corners / RC).read_text().splitlines()
+        self.assertEqual(rc.pop(0), RC_HEADER)
+        return rc
 
     def assert_only_row(self, before, after, coords, row):
         """ROW is the one row at COORDS; every other row is unchanged."""
@@ -268,6 +325,57 @@ class ManifestDrivenRows(unittest.TestCase):
         _, last_t = self.reduce()
         self.assert_only_row(mid_t, last_t, "mos_ff,res_bcs,cap_bcs,-40,5p,",
                              "mos_ff,res_bcs,cap_bcs,-40,5p,NA")
+
+    def test_the_committed_rc_extract_csv_is_reproduced_from_saved_stdout(self):
+        rc_synth(self.work)
+        self.run_reduce()
+        self.assertEqual((self.corners / RC).read_bytes(), COMMITTED_RC.read_bytes())
+
+    def test_a_replaced_capacitor_entry_is_written_from_its_saved_fields(self):
+        rc_synth(self.work)
+        base = self.reduce_rc()
+        gone = [r.startswith("C,XDW.XC1(cap_cmim),cap_typ,27,") for r in base]
+        self.assertEqual(gone.count(True), 1)
+        k = gone.index(True)
+        old, new, coords = C_REPLACED
+        replace_entry(self.work, old, new, coords)
+        shutil.rmtree(stdout_path(self.work, "out", old).parent)
+        write_stdout(self.work, "retry/out", new, cap_stdout("1.234560e-12"))
+        rc = self.reduce_rc()
+        self.assertEqual(rc, base[:k] + [C_REPLACED_ROW] + base[k + 1:])
+
+    def test_an_entry_removed_from_the_manifest_leaves_no_rc_row(self):
+        base = self.reduce_rc()
+        self.assertEqual("".join(r[0] for r in base), "R" * 9 + "C" * 18)
+        for uid in ("R_res_wcs_m40", "C_XCW_cap_typ_27"):
+            meta = manifest(self.work)
+            del meta[uid]
+            write_manifest(self.work, meta)
+            shutil.rmtree(stdout_path(self.work, "out", uid).parent)
+        rc = self.reduce_rc()
+        self.assertEqual([r for r in rc if r.startswith(("R,XRPU(rhigh),res_wcs,-40,",
+                                                         "C,XCW(cap_cmim),cap_typ,27,"))], [])
+        self.assertEqual("".join(r[0] for r in rc), "R" * 8 + "C" * 17)
+
+    def test_a_retried_capacitor_unit_is_read_from_its_retry_stdout(self):
+        rc_synth(self.work)
+        base = self.reduce_rc()
+        write_stdout(self.work, "retry/out", "C_XCW_cap_bcs_27", cap_stdout("9.876540e-12"))
+        rc = self.reduce_rc()
+        self.assert_only_row(base, rc, "C,XCW(cap_cmim),cap_bcs,27,",
+                             "C,XCW(cap_cmim),cap_bcs,27,45u,45u,1,9.876540e-12,ngspice-subckt")
+
+    def test_a_missing_or_partial_stdout_keeps_its_capacitor_row_as_na(self):
+        rc_synth(self.work)
+        base = self.reduce_rc()
+        shutil.rmtree(stdout_path(self.work, "out", "C_XCW_cap_wcs_m40").parent)
+        mid = self.reduce_rc()
+        self.assert_only_row(base, mid, "C,XCW(cap_cmim),cap_wcs,-40,",
+                             "C,XCW(cap_cmim),cap_wcs,-40,45u,45u,1,NA,ngspice-subckt")
+        write_stdout(self.work, "out", "C_XDW.XC1_cap_bcs_125", "Index   frequency   cnom\n")
+        last = self.reduce_rc()
+        self.assert_only_row(mid, last, "C,XDW.XC1(cap_cmim),cap_bcs,125,",
+                             "C,XDW.XC1(cap_cmim),cap_bcs,125,45u,45u,1,NA,ngspice-subckt")
 
 
 if __name__ == "__main__":
