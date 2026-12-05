@@ -3,12 +3,12 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T23:26:06Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T22:28:45Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#606**: Install Repo Skills 0.27.8 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -44,6 +44,7 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close
+- **#607**: Share the batch submission function across the three SG13CMOS5L lock-detector drivers
 
 ## PRs Awaiting Review
 
@@ -56,6 +57,7 @@ PRs waiting on Judge (`loom:review-requested`).
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK — closes #301
+- **#606**: Install Repo Skills 0.27.8 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -95,14 +97,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
 | Important | 6 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 10 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
+| Approved PRs awaiting merge | 2 |
 | Curated | 17 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 5 |
