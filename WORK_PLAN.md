@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T22:03:53Z (snapshot; compare against live labels)_
+_Generated: 2026-12-06T23:45:38Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -44,7 +44,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close
-- **#619**: Share lock-detector retry deck preparation so rerun328 logs the solver settings it actually applies
 
 ## PRs Awaiting Review
 
@@ -97,8 +96,8 @@ _None._
 | Very important | 1 |
 | Important | 6 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 11 |
+| In Progress (`loom:building`) | 1 |
+| Held, no other bucket | 12 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
 | Curated | 14 |
