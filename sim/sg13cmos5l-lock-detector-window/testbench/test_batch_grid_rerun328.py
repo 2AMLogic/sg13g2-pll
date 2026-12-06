@@ -47,6 +47,7 @@ def run(script, *args):
     if r.returncode:
         raise AssertionError("%s %s exited %d:\n%s" % (script.name, " ".join(map(str, args)),
                                                       r.returncode, r.stderr))
+    return r.stderr
 
 
 def synth(work, phase):
@@ -106,6 +107,35 @@ class Rerun328TemplateLookup(unittest.TestCase):
 
     def deck(self, phase, uid, tier=""):
         return (self.work / (phase + tier) / "decks" / (uid + ".sp")).read_text()
+
+    def retry_tiers(self, phase, uid):
+        source = self.work / phase
+        for tier in ("retry", "retry2"):
+            (source / "report.json").write_text(json.dumps({"units": [{"id": uid, "status": "error"}]}))
+            stderr = run(PROFILE, tier, self.work, phase)
+            source = self.work / (phase + "_" + tier)
+            yield source / "decks", stderr
+
+    def test_extraction_retries_report_the_unchanged_deck(self):
+        uid = "R_res_typ_-40"
+        name = uid + ".sp"
+        original = (self.work / "phase0" / "decks" / name).read_bytes()
+        for decks, stderr in self.retry_tiers("phase0", uid):
+            with self.subTest(tier=decks.parent.name):
+                self.assertEqual((decks / name).read_bytes(), original)
+                self.assertIn(uid, stderr)
+                self.assertIn("deck unchanged", stderr)
+                self.assertNotRegex(stderr, r"trtol=|itl4=|gmin=")
+
+    def test_window_retries_accumulate_options_and_stage_the_dut(self):
+        uid = "win_mos_tt_res_typ_27c_3.3v_real"
+        original = options(self.deck("phase1", uid))
+        dut = (self.work / "phase1" / "decks" / "dut_real.spice").read_bytes()
+        for (decks, stderr), added in zip(self.retry_tiers("phase1", uid), (RETRY1, RETRY2)):
+            with self.subTest(tier=decks.parent.name):
+                self.assertEqual(options((decks / (uid + ".sp")).read_text()), original + " " + added)
+                self.assertIn("retrying with " + added, stderr)
+                self.assertEqual((decks / "dut_real.spice").read_bytes(), dut)
 
     def test_lookup_is_one_function_and_the_default_is_the_standard_directory(self):
         for name in (RECOVERY, POINT) + STANDARD_ONLY:
