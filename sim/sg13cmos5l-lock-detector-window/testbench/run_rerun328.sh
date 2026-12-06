@@ -38,7 +38,7 @@ passed() {  # passed <report.json>: status == pass
   python3 -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1]))['status']=='pass' else 1)" "$1"
 }
 
-phase() {  # phase <name>: gen, submit, trtol=1 retry, then itl4/gmin retry2 for errored units
+phase() {  # phase <name>: generate, submit, and retry errored units up to twice
   gen "$1"
   submit "$WORKDIR/$1"
   if [ "$DRY" = 1 ]; then return 0; fi
@@ -46,7 +46,7 @@ phase() {  # phase <name>: gen, submit, trtol=1 retry, then itl4/gmin retry2 for
   if [ -s "$WORKDIR/$1_retry/request.json" ]; then
     submit "$WORKDIR/$1_retry"
     if ! passed "$WORKDIR/$1_retry/report.json"; then
-      # Only reached when a unit still failed at trtol=1, so retry2 always has >=1 unit.
+      # A unit failed the first retry, so retry2 has at least one deck to submit.
       python3 -I "$HERE/batch_grid_rerun328.py" retry2 "$WORKDIR" "$1"
       submit "$WORKDIR/$1_retry2"
       if ! passed "$WORKDIR/$1_retry2/report.json"; then

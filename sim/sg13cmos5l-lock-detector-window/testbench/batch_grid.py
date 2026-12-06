@@ -422,6 +422,15 @@ def phase2(work, nominal):
 
 
 # ------------------------------------------------------------------- retry
+def prepare_retry_unit(decks, uid, extra_options, edited_note):
+    """Build a request unit from the previous deck and describe the edit it received."""
+    text = (decks / (uid + ".sp")).read_text()
+    new, edits = re.subn(r"^(\.options reltol=.*)$", r"\1 " + extra_options, text, flags=re.M)
+    inputs = [decks / name for name in re.findall(r"^\.include +(dut_\S+)", text, flags=re.M)]
+    note = edited_note if edits else "failed; no .options reltol= line to relax, resubmitting the deck unchanged"
+    return (uid, new, inputs), f"{uid} {note}"
+
+
 def retry(work, phase):
     rep_path = work / phase / "report.json"
     if not rep_path.exists():
@@ -446,15 +455,12 @@ def retry(work, phase):
         print("no errored units in %s" % phase)
         return
     units, notes = [], []
+    extra = "trtol=1"
     for uid in bad:
-        text = (work / phase / "decks" / (uid + ".sp")).read_text()
-        new = re.sub(r"^(\.options reltol=.*)$", r"\1 trtol=1", text, flags=re.M)
-        if new == text:
-            notes.append("%s failed; no .options reltol= line to relax, resubmitting the deck unchanged" % uid)
-        else:
-            notes.append("%s failed on the committed .options; retrying with trtol=1" % uid)
-        incs = re.findall(r"^\.include +(dut_\S+)", text, flags=re.M)
-        units.append((uid, new, [work / phase / "decks" / i for i in incs]))
+        unit, note = prepare_retry_unit(work / phase / "decks", uid, extra,
+                                        f"failed on the committed .options; retrying with {extra}")
+        units.append(unit)
+        notes.append(note)
     write_request(rdir, units)
     for note in notes:
         print("[solver-retry] " + note, file=sys.stderr)

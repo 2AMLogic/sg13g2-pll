@@ -91,18 +91,16 @@ bg.stdout_of = _stdout_of
 
 
 def retry2(work, phase):
-    import json
-    import re
-    rep = json.loads((work / (phase + "_retry") / "report.json").read_text())
+    previous = work / (phase + "_retry")
+    rep = bg.load(previous / "report.json")
     bad = [u["id"] for u in rep["units"] if u.get("status") != "pass"]
     units = []
+    extra = "itl4=5000 gmin=1e-11"
     for uid in bad:
-        text = (work / (phase + "_retry") / "decks" / (uid + ".sp")).read_text()
-        new = re.sub(r"^(\.options reltol=.*)$", r"\1 itl4=5000 gmin=1e-11", text, flags=re.M)
-        incs = re.findall(r"^\.include +(dut_\S+)", text, flags=re.M)
-        units.append((uid, new, [work / phase / "decks" / i for i in incs]))
-        print("[solver-retry2] %s failed at trtol=1; retrying with trtol=1 itl4=5000 gmin=1e-11" % uid,
-              file=sys.stderr)
+        unit, note = bg.prepare_retry_unit(previous / "decks", uid, extra,
+                                           f"failed at trtol=1; retrying with trtol=1 {extra}")
+        units.append(unit)
+        print("[solver-retry2] " + note, file=sys.stderr)
     bg.write_request(work / (phase + "_retry2"), units)
 
 
