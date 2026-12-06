@@ -11,6 +11,7 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-06
 
+- **PR #621**: fix: report unchanged extraction decks in the second solver retry
 - **Issue #580** (closed): ratify:key=ee review comments are truncated on the forge, so their later rows are unactionable
 
 ### 2026-12-05
