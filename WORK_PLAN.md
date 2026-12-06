@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-05T09:16:28Z (snapshot; compare against live labels)_
+_Generated: 2026-12-06T10:05:46Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,7 +21,7 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9)
-- **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance
+- **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance *(held)*
 - **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326) *(held)*
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(held)*
 - **#515**: divider_chain divides by 126 instead of 127 at mos_tt/125 C from 640 MHz (bottom of band): isolate the stage and fix the modulus path (row 3) *(held)*
@@ -65,7 +65,7 @@ Issues carrying `loom:curated`.
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9) *(curated)*
 - **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close *(curated)*
 - **#212**: Item 9 campaign: charge-pump and divider-retiming provenance *(curated)* *(held)*
-- **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance *(curated)*
+- **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance *(curated)* *(held)*
 - **#231**: Item 9 campaign (#212 part 2/4): supersede cp-icp-trim RECORD-003/004 (fine-trim grids) *(curated)* *(held)*
 - **#301**: DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296) *(curated)*
 - **#309**: design/sg13cmos5l: committed netlists stale vs installed PDK (mm_ok=1 missing); netlist.sh --check fails on main *(curated)* *(held)*
@@ -77,7 +77,6 @@ Issues carrying `loom:curated`.
 - **#515**: divider_chain divides by 126 instead of 127 at mos_tt/125 C from 640 MHz (bottom of band): isolate the stage and fix the modulus path (row 3) *(curated)* *(held)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
-- **#580**: ratify:key=ee review comments are truncated on the forge, so their later rows are unactionable *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -88,7 +87,7 @@ _None._
 - **#6**: Track the gap to T1 sim-validated / bronze (klayout-tools design-evidence tiers) *(held)*
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9)
 - **#199**: Item 9: campaign to recover or replace unpinned measurement evidence
-- **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance
+- **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance *(held)*
 - **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326) *(held)*
 
 ## Backlog Balance
@@ -103,7 +102,7 @@ _None._
 | Held, no other bucket | 10 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 17 |
+| Curated | 16 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->

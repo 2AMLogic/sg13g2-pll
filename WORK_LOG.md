@@ -9,6 +9,10 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-06
+
+- **Issue #580** (closed): ratify:key=ee review comments are truncated on the forge, so their later rows are unactionable
+
 ### 2026-12-05
 
 - **PR #606**: Install Repo Skills 0.27.8
