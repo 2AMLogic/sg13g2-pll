@@ -9,6 +9,10 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-07
+
+- **Issue #619** (closed): Share lock-detector retry deck preparation so rerun328 logs the solver settings it actually applies
+
 ### 2026-12-06
 
 - **PR #621**: fix: report unchanged extraction decks in the second solver retry
