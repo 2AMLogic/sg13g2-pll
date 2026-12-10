@@ -198,7 +198,19 @@ same `T_ref`. Grade each condition at the same operating point:
 
 The absolute floor applies to the delay chain. For example, at 50 MHz
 a 4 ns assertion trip passes its 11–25 % test, while a 2 ns delay fails
-row 16. The overlapping trip bands require checking the measured pair:
+row 16.
+
+**Grading basis for the floor and the offset margin.** Both are stated on
+the bare rising ERR-to-ERRD delay (`twin_r`), the quantity DR-006 defines
+and every committed record measures. gf180-pll DR-013 D1 bars a window
+verdict that rests on an isolated-chain measurement alone: there the
+isolated delay was optimistic against the in-situ value by up to 7 % at
+the binding corner. No in-situ comparison exists for either SG13 flavor,
+so the divergence is not shown to be harmless. #303 must therefore measure
+the delay in situ (at the `LOCK`-referred flag, with the comparator loaded
+as in the block) as well as the bare chain, grade both, and report the
+difference per corner. The stricter value binds until the difference is
+shown not to matter. The overlapping trip bands require checking the measured pair:
 a 2.5 ns delay requires at least 0.625 ns between release and assertion.
 
 **Proposed phase-error limits in ns**, rounded from the fractions above.
@@ -262,7 +274,15 @@ real-DUT operating points and two ±20 % ideal-capacitor controls.
   3.3 V discharged-start sample is `TOG` (−0.093 to 3.300 V). That
   observation window leaves eventual settling unresolved. #303 must
   extend the transient at that point and check whether successive settled
-  cycles hold a rail. On each flavor, test chatter near both trips with
+  cycles hold a rail. RECORD-011, the body-fixed netlist this band governs,
+  has a second such sample, inside the proposed 11–25 % assertion band: at
+  3.5 MHz `mos_tt/res_bcs`/27 °C/3.3 V the discharged start at 7× the
+  comparator delay (46.68 ns, 16.3 % of `T_ref`) is `TOG` with `LOCK`
+  spanning −0.046 to 3.109 V
+  ([raw ladder][raw-bodyfix], `ladder_raw_bodyfix_batch.csv`). The
+  settling check extends to this sample too. The 21/21 steady count
+  above is a deep-error probe at 20× the delay and says nothing about
+  behavior near the trips. On each flavor, test chatter near both trips with
   realizable PFD-generated UP/DN pulses for both signs of phase error.
   [Raw flag measurements][raw-hystfix] and [pulse generator](../../sim/tools/gen_lock_ladder.py).
 - The 50 MHz consumer grids pair the resistor and MIM corner by name.
@@ -445,10 +465,18 @@ Why:
   signal would usually be named `LOCK_N`/`LOCKB`. The pin here is called `LOCK`
   and reads 0 when locked. A chip-level wrapper or `pll_top` (none exists yet)
   must export the signal as `LOCK_N`/`LOCKB` or invert it for a high-true
-  product pin. The consuming PLL wrapper owns independent reference-
-  and feedback-clock presence detection. It must withhold ready while
-  either clock is absent, including at startup. #302 should carry this
-  requirement into the cell's pin documentation.
+  product pin. Idle false lock is a property of this cell, not only of its
+  consumer: with UP and DN idle `LOCK` reads low (locked). Owner and gates:
+  (1) the cell's pin documentation, delivered by #302, states that `LOCK`
+  is meaningful only while both clocks are present and that the cell has no
+  presence or reset input; #302 is not complete without that text.
+  (2) The row 15 `pll_top` wrapper (not yet built) owns independent
+  reference- and feedback-clock presence detection and must withhold ready
+  while either clock is absent, including at startup; row 15 does not
+  close without it. (3) Gate G5 of sg13g2-lc-pll cannot close on `LOCK`
+  alone for the same reason. A missing-clock detector inside the
+  `lock_detector` contract, as in sky130-pll DR-007, is the alternative
+  if the ratifiers prefer; it would be a superseding record.
 
 This is not a PO-level call (no policy or cost trade-off beyond the
 reversibility below), so it is recorded here rather than routed through
