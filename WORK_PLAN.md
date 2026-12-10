@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T00:58:02Z (snapshot; compare against live labels)_
+_Generated: 2026-12-09T19:42:46Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -22,7 +22,9 @@ _None._
 
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9)
 - **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance
+- **#218**: Item 9 campaign: integrate resolved provenance and regenerate tier evidence *(held)*
 - **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326) *(held)*
+- **#316**: Item 9: supersede sg13cmos5l-vco-decap-momcap provenance (child of #216) *(held)*
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(held)*
 - **#515**: divider_chain divides by 126 instead of 127 at mos_tt/125 C from 640 MHz (bottom of band): isolate the stage and fix the modulus path (row 3) *(held)*
 - **#524**: batch-fleet launches refused from loom-worker-4: IAM UnauthorizedOperation on ec2:RunInstances (blocks #514 divider campaign) *(held)*
@@ -61,7 +63,6 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 Issues carrying `loom:curated`.
 
-- **#16**: [Epic #542] 5A — Port to SG13CMOS5L for Chipalooza Challenge #6 brief *(curated)* *(held)*
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9) *(curated)*
 - **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close *(curated)*
 - **#212**: Item 9 campaign: charge-pump and divider-retiming provenance *(curated)* *(held)*
@@ -69,7 +70,6 @@ Issues carrying `loom:curated`.
 - **#231**: Item 9 campaign (#212 part 2/4): supersede cp-icp-trim RECORD-003/004 (fine-trim grids) *(curated)* *(held)*
 - **#301**: DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296) *(curated)*
 - **#309**: design/sg13cmos5l: committed netlists stale vs installed PDK (mm_ok=1 missing); netlist.sh --check fails on main *(curated)* *(held)*
-- **#316**: Item 9: supersede sg13cmos5l-vco-decap-momcap provenance (child of #216) *(curated)* *(held)*
 - **#320**: Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids) *(curated)* *(held)*
 - **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(curated)* *(held)*
 - **#391**: test_cpdiag_metrics.py is a stdlib test no workflow runs *(curated)* *(held)*
@@ -77,7 +77,6 @@ Issues carrying `loom:curated`.
 - **#515**: divider_chain divides by 126 instead of 127 at mos_tt/125 C from 640 MHz (bottom of band): isolate the stage and fix the modulus path (row 3) *(curated)* *(held)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
-- **#580**: ratify:key=ee review comments are truncated on the forge, so their later rows are unactionable *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -97,13 +96,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 6 |
+| Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 10 |
+| Held, no other bucket | 9 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 17 |
+| Curated | 14 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->

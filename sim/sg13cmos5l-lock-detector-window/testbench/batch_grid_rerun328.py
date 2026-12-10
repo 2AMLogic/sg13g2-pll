@@ -16,7 +16,8 @@ the ones RECORD-002 measured, not today's:
   * templates tb_lock_recovery / tb_lock_ladder_point from `07e1866`
           (testbench/rerun328/): later copies add `itl4=5000 gmin=1e-11` (#66),
           which RECORD-002 did not have.  The other templates are byte-identical
-          between 07e1866 and HEAD.
+          between 07e1866 and HEAD.  Selected through batch_grid.template_path,
+          the one lookup both deck paths use (#603): nothing swaps directories.
   * output suffix `rerun328` (never run.sh's, never RECORD-002's `resized`)
 
 Subcommands are batch_grid.py's: gen / retry / reduce.
@@ -33,21 +34,22 @@ bg.SNAP = bg.RECORD / "netlist-snapshots" / "lock_detector_resized.spice"
 bg.LADDER_SET = "record002"
 bg.SUFFIX = "rerun328"
 
-_orig_render = bg.render
+_orig_template_path = bg.template_path
 
 
-def _render(tmpl, subs, extra_control=True):
-    if (OVERRIDE / tmpl).exists():
-        real = bg.HERE
-        try:
-            bg.HERE = OVERRIDE
-            return _orig_render(tmpl, subs, extra_control)
-        finally:
-            bg.HERE = real
-    return _orig_render(tmpl, subs, extra_control)
+def _template_path(tmpl):
+    """The 07e1866 copy when the profile archived one, the standard lookup otherwise.
+
+    Both deck paths -- `render` and phase2's `gen_lock_ladder.py gen
+    --template` -- resolve their template here (issue #603), so a corner's
+    recovery and point decks cannot disagree on solver options: the initial
+    decks carry RECORD-002's, and itl4/gmin appear only in the retry2 tier.
+    """
+    archived = OVERRIDE / tmpl
+    return archived if archived.exists() else _orig_template_path(tmpl)
 
 
-bg.render = _render
+bg.template_path = _template_path
 
 
 def ladder_points(nominal, primary):
@@ -89,18 +91,16 @@ bg.stdout_of = _stdout_of
 
 
 def retry2(work, phase):
-    import json
-    import re
-    rep = json.loads((work / (phase + "_retry") / "report.json").read_text())
+    previous = work / (phase + "_retry")
+    rep = bg.load(previous / "report.json")
     bad = [u["id"] for u in rep["units"] if u.get("status") != "pass"]
     units = []
+    extra = "itl4=5000 gmin=1e-11"
     for uid in bad:
-        text = (work / (phase + "_retry") / "decks" / (uid + ".sp")).read_text()
-        new = re.sub(r"^(\.options reltol=.*)$", r"\1 itl4=5000 gmin=1e-11", text, flags=re.M)
-        incs = re.findall(r"^\.include +(dut_\S+)", text, flags=re.M)
-        units.append((uid, new, [work / phase / "decks" / i for i in incs]))
-        print("[solver-retry2] %s failed at trtol=1; retrying with trtol=1 itl4=5000 gmin=1e-11" % uid,
-              file=sys.stderr)
+        unit, note = bg.prepare_retry_unit(previous / "decks", uid, extra,
+                                           f"failed at trtol=1; retrying with trtol=1 {extra}")
+        units.append(unit)
+        print("[solver-retry2] " + note, file=sys.stderr)
     bg.write_request(work / (phase + "_retry2"), units)
 
 

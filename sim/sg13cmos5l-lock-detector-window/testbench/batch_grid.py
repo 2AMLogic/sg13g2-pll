@@ -29,14 +29,23 @@ Subcommands (all take WORKDIR; PDK_ROOT is NOT needed -- decks carry the
 literal `$PDK_ROOT/...` the runner expands against its own PDK image):
 
   gen   WORKDIR PHASE [--nominal]   write WORKDIR/PHASE/{request.json,decks}
-  retry WORKDIR PHASE               trtol=1 retry request for errored units
+  retry WORKDIR PHASE               retry request for errored units (see below)
   reduce WORKDIR CORNERS_DIR [--nominal]
 
-Retry mapping (AC 2): run.sh retries a failed deck ONCE with `trtol=1`.
-A deck-list job cannot retry in-fleet, so `retry` re-renders each errored
-unit with trtol=1 appended to its `.options reltol=` line and run_batch.sh
+Templates are resolved by ONE lookup, `template_path()`: `render` reads it
+and phase2 hands it to `gen_lock_ladder.py gen --template`, so a profile that
+substitutes archived copies of some templates (batch_grid_rerun328.py, issue
+#603) overrides that one function instead of swapping this module's directory.
+
+Retry mapping (AC 2): run.sh retries a failed deck ONCE, appending `trtol=1`
+to its `.options reltol=` line.  A deck-list job cannot retry in-fleet, so
+`retry` applies that same edit to each errored unit's deck and run_batch.sh
 resubmits only those; each is logged to solver_retries_<out>.txt exactly as
-run.sh does.  A unit that fails the retry too aborts reduce.
+run.sh does.  A unit that fails the retry too aborts reduce.  The phase0 R/C
+extractions (`op` / `ac`) carry no `.options reltol=` line -- run.sh's sed is
+a no-op on them too -- so an errored one is resubmitted byte for byte as
+generated, measurement settings untouched (issue #610).  stderr names the
+retry each unit got.
 """
 import argparse
 import json
@@ -85,6 +94,14 @@ def gen_mod():
     return m
 
 
+def template_path(tmpl):
+    """The ONE lookup every template goes through: the renderer below and the
+    ladder-point generator (phase2's `gen_lock_ladder.py gen --template`)
+    alike, so a profile substituting other copies of some templates overrides
+    this function and nothing else (issue #603).  Default: this directory."""
+    return HERE / tmpl
+
+
 def render(tmpl, subs, extra_control=True):
     """Template -> deck text, same sed-style substitution as run.sh.
 
@@ -92,7 +109,7 @@ def render(tmpl, subs, extra_control=True):
     .spiceinit) is inserted after the title line, since a deck-list unit has
     no .spiceinit.  pre_osdi runs before the circuit is parsed.
     """
-    text = (HERE / tmpl).read_text()
+    text = template_path(tmpl).read_text()
     subs = dict(subs, **{"@PDK_ROOT@": "$PDK_ROOT", "@PDK@": PDK})
     for k, v in subs.items():
         text = text.replace(k, str(v))
@@ -139,7 +156,7 @@ def write_request(phase_dir, units, timeout_s=3600):
 
 
 def stdout_of(work, phase, uid):
-    """Raw stdout text of a unit, preferring its trtol=1 retry result."""
+    """Raw stdout text of a unit, preferring its retry result (and saying so)."""
     for d in (work / (phase + "_retry") / "out", work / phase / "out"):
         p = d / uid / "stdout.bin"
         if p.exists():
@@ -385,12 +402,13 @@ def phase2(work, nominal):
             "@TREF@": p["tref"], "@TRST@": TRST, "@TAUBIG@": taubig, "@TSTEP@": p["tstep"],
             "@TSTOP@": p["tstop"], "@TSETTLE@": p["tsettle"], "@DUT@": "dut_%s.spice" % var})
         units.append(("lad_%s_base" % tag, base, [dutf]))
+        pt_tmpl = template_path("tb_lock_ladder_point.sp.tmpl")
         for k in range(nfr):
             out = work / "phase2" / ("pt_%s_%d.tmp" % (tag, k))
             out.parent.mkdir(parents=True, exist_ok=True)
             subprocess.check_call(
                 [sys.executable, "-I", str(TOOLS / "gen_lock_ladder.py"), "gen",
-                 "--template", str(HERE / "tb_lock_ladder_point.sp.tmpl"), "--out", str(out),
+                 "--template", str(pt_tmpl), "--out", str(out),
                  "--dut", "dut_%s.spice" % var, "--fracs-set", LADDER_SET,
                  "--corner-mos", mos, "--corner-res", res, "--temp", str(temp), "--vsup", vsup,
                  "--tref", str(p["tref"]), "--trst", TRST, "--twin", p["tr"],
@@ -404,6 +422,15 @@ def phase2(work, nominal):
 
 
 # ------------------------------------------------------------------- retry
+def prepare_retry_unit(decks, uid, extra_options, edited_note):
+    """Build a request unit from the previous deck and describe the edit it received."""
+    text = (decks / (uid + ".sp")).read_text()
+    new, edits = re.subn(r"^(\.options reltol=.*)$", r"\1 " + extra_options, text, flags=re.M)
+    inputs = [decks / name for name in re.findall(r"^\.include +(dut_\S+)", text, flags=re.M)]
+    note = edited_note if edits else "failed; no .options reltol= line to relax, resubmitting the deck unchanged"
+    return (uid, new, inputs), f"{uid} {note}"
+
+
 def retry(work, phase):
     rep_path = work / phase / "report.json"
     if not rep_path.exists():
@@ -411,24 +438,32 @@ def retry(work, phase):
     rep = load(rep_path)
     bad = [u["id"] for u in rep.get("units", []) if u.get("status") != "pass"]
     rdir = work / (phase + "_retry")
+    # Every retry tier belongs to the phase run whose report is read above.  A
+    # report, output or deck left from an earlier run in a reused WORKDIR would
+    # satisfy `submit`'s "already complete" skip or supply a stale measurement
+    # via stdout_of, so drop them all before deciding what to resubmit.
+    for tier in ("_retry", "_retry2"):
+        try:
+            shutil.rmtree(work / (phase + tier))
+        except FileNotFoundError:
+            continue  # tier absent: nothing stale to drop
+        except OSError as e:
+            # A tier that cannot be cleared could still satisfy submit's skip
+            # or feed stdout_of, so never carry on past it.
+            raise SystemExit("batch_grid: cannot clear stale %s%s: %s" % (phase, tier, e))
     if not bad:
         print("no errored units in %s" % phase)
-        if rdir.exists():
-            for f in rdir.glob("request.json"):
-                f.unlink()
         return
-    units = []
+    units, notes = [], []
+    extra = "trtol=1"
     for uid in bad:
-        text = (work / phase / "decks" / (uid + ".sp")).read_text()
-        new = re.sub(r"^(\.options reltol=.*)$", r"\1 trtol=1", text, flags=re.M)
-        if new == text:
-            raise SystemExit("batch_grid: unit %s failed and has no .options reltol= line to relax" % uid)
-        req = load(work / phase / "request.json")
-        incs = re.findall(r"^\.include +(dut_\S+)", text, flags=re.M)
-        units.append((uid, new, [work / phase / "decks" / i for i in incs]))
+        unit, note = prepare_retry_unit(work / phase / "decks", uid, extra,
+                                        f"failed on the committed .options; retrying with {extra}")
+        units.append(unit)
+        notes.append(note)
     write_request(rdir, units)
-    for u in bad:
-        print("[solver-retry] %s failed on the committed .options; retrying with trtol=1" % u, file=sys.stderr)
+    for note in notes:
+        print("[solver-retry] " + note, file=sys.stderr)
 
 
 # ------------------------------------------------------------------ reduce

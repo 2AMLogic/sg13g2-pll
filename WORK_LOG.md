@@ -9,8 +9,36 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-07
+
+- **Issue #619** (closed): Share lock-detector retry deck preparation so rerun328 logs the solver settings it actually applies
+
+### 2026-12-06
+
+- **PR #621**: fix: report unchanged extraction decks in the second solver retry
+- **Issue #580** (closed): ratify:key=ee review comments are truncated on the forge, so their later rows are unactionable
+
+### 2026-12-05
+
+- **PR #606**: Install Repo Skills 0.27.8
+- **PR #616**: fix: write sg13g2 rc_extract capacitor rows from the batch manifest
+- **PR #614**: fix: read sg13g2 schmitt and tstep CSV rows from the batch manifest
+- **PR #611**: fix: resubmit errored extraction decks unchanged in batch retry
+- **Issue #615** (closed): Use saved capacitor units to write the SG13G2 lock-detector RC extraction CSV
+- **Issue #612** (closed): Read Schmitt and timestep CSV rows from the SG13G2 lock-detector batch manifest
+- **Issue #610** (closed): Phase-zero retry stops before resubmitting an errored lock-detector extraction deck
+
+### 2026-12-04
+
+- **PR #609**: refactor: share batch submit() across lock-detector batch drivers
+- **Issue #607** (closed): Share the batch submission function across the three SG13CMOS5L lock-detector drivers
+
 ### 2026-12-03
 
+- **PR #604**: fix: route rerun328 lock-detector decks through one template lookup
+- **PR #602**: refactor: share item 9 provenance test fixtures so each test runs once
+- **Issue #603** (closed): Use one template lookup for the lock-detector RECORD-010 rerun
+- **Issue #601** (closed): Run each item 9 provenance test once by sharing fixtures without inheriting tests
 - **Issue #577** (closed): create-issue.sh is dead on loom-worker hosts: config-resolver.sh passes the 208KB defaults.json as one jq argv entry, exceeding Linux MAX_ARG_STRLEN (128KB)
 
 ### 2026-12-02

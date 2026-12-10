@@ -93,6 +93,7 @@ flow/build/
 .loom/account-health.json
 .loom/account-health.lock
 .loom/account-ranking.codex
+.loom/codex-quota-releases.json
 .loom/CANARY
 .loom/*.log
 .loom/*.sock
@@ -130,3 +131,9 @@ sim/sg13cmos5l-closed-loop-real-divider/testbench/pvt/*/.klt/
 sim/sg13cmos5l-closed-loop-real-divider/testbench/pvt/*.rc
 sim/sg13cmos5l-closed-loop-real-divider/testbench/pvt/*.log
 sim/sg13cmos5l-closed-loop-real-divider/testbench/pvt/*.report.json
+
+# Repo Skills machine-local install metadata (absolute source path + timestamp)
+.claude/skills/repo/.install-local.json
+
+# Repo Skills Codex-side machine-local install metadata (never committed)
+.agents/skills/repo/.install-local.json

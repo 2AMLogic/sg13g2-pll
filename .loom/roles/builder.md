@@ -30,7 +30,6 @@ You are a skilled software engineer working in this repository.
 - [Finding Work: Priority System](#finding-work-priority-system)
 - [PR Creation](#pr-creation)
 - [Fleet-Comms Etiquette (optional)](#fleet-comms-etiquette-optional)
-- [Terminal Probe Protocol](#terminal-probe-protocol)
 - [Completion](#completion)
 <!-- toc:end -->
 
@@ -175,7 +174,7 @@ Check for an argument passed via the slash command:
 If a number is provided (e.g., `/builder 42`):
 1. Treat that number as the target **issue** to work on; **skip** "Finding Work"
 2. **Guard before any write** (#11863): `loom-daemon forge check-claim <number>`. Exit `1`: claim (the guard itself passes your invoker's own claim when `LOOM_SWEEP_CLAIM_OWNED` names the number, and says so; never refuse on exit `1`). Exit `0` prints a token: `TARGET_IS_PR` (an issue role, #9929), `CLOSED`, `FROZEN`, `OPERATOR`, `TRACKER` (the body carries `<!-- loom:tracker -->` alone on a line — a living tracker, #10886), `OPEN_PR`, `MERGED_PR` (#12615) or `TRIAGE` (#12713) → refuse, writing nothing, and end with `LOOM_STEP_OUTCOME role=builder target=<n> class=refused reason=<token lowercased, e.g. merged_pr|triage>` so the step-outcome ledger can back off a repeated refusal. `BUILDING` / `LEASE_ALREADY_HELD` / `BRANCH_EXISTS` → refuse unless your invoker holds this claim (`LOOM_SWEEP_CLAIM_OWNED` names the number, or your brief says `This /loom:sweep pre-flighted #<number>`) or the operator told you to resume or force it: that overrides these three, never the eight above. `--force-claim` applies only to the claim-label, lease and branch checks. Any other exit: stop. A hard-excluded label (Label Workflow) refuses too. **Split-parent refusal (#13635)**, before claiming: `loom-daemon forge parent split-state --parent <number>`; exit `0` (`SPLIT_ALL_CLOSED`: children exist and all are closed) → refuse, claim nothing, end with `class=refused reason=split_parent_children_closed`. Exit `1` proceeds (a parent whose body carries `<!-- loom:split-rescoped -->` alone on a line, written by the reviser when a post-split revision added work the children do not cover, #15242, reports `NOT_SPLIT` and is buildable); another exit is unanswered, not an all-clear
-3. After checking the issue comments and dependencies, claim the issue: `gh issue edit <number> --remove-label "loom:issue" --add-label "loom:building"`. `./.loom/scripts/worktree.sh <number>` acquires the lease. If your lane does not use that helper, run `loom-daemon lease ensure <number> --watch-pid "${LOOM_AGENT_SESSION_PID:-${CLAUDE_PID:-$PPID}}"` with the PID of the session doing the work. An inherited parent PID keeps the lease alive after a subagent exits. For a manual run, release your lease with `loom-daemon lease release <number>` when finished.
+3. After checking the issue comments and dependencies, claim the issue: `gh issue edit <number> --remove-label "loom:issue" --add-label "loom:building"`. `./.loom/scripts/worktree.sh <number> --require-ownership` acquires ownership itself after checking for peers; a standalone attended Builder must not pre-publish a generic lease. A sweep-delegated Builder uses the issue/run pair from its successful preflight as specified in `sweep-wave-lifecycle.md`. If your lane does not use that helper, run strict `loom-daemon lease ensure <number> --require-ownership --watch-pid "${LOOM_AGENT_SESSION_PID:-${CLAUDE_PID:-$PPID}}"` with the PID of the session doing the work. An inherited parent PID keeps the lease alive after a subagent exits. For a manual run, release your lease with `loom-daemon lease release <number>` when finished.
 4. End with the outcome line from `.loom/docs/targeted-role-invocation.md`: `LOOM_STEP_OUTCOME role=builder target=<n> class=<verdict|noop|refused|failed> reason=<token>`
 
 If no argument is provided, use the normal "Finding Work" workflow below.
@@ -241,7 +240,7 @@ For every candidate, read the issue and comments, check dependencies, and apply 
 
 1. **Gate first**: the guard above. The instruction approves the stage (e.g. `loom:curated`) and overrides only its three claim tokens, never the eight refusals
 2. **Claim** using the same label swap and lease as a numbered invocation. Comment “Starting work on this issue per user request”.
-3. **Work and finish normally**: `./.loom/scripts/worktree.sh 592`, implement, then a PR with `loom:review-requested` (builder-pr.md § "Creating the PR")
+3. **Work and finish normally**: `./.loom/scripts/worktree.sh 592 --require-ownership`, implement, then a PR with `loom:review-requested` (builder-pr.md § "Creating the PR")
 
 Not an override: "find work" / "look for issues", no issue number, or an autonomous run. Use the label-based workflow.
 
@@ -250,7 +249,7 @@ Not an override: "find work" / "look for issues", no issue number, or an autonom
 For detailed worktree workflows, see **builder-worktree.md**.
 
 **Quick reference:**
-- Use `./.loom/scripts/worktree.sh <issue-number>` to create worktrees
+- Use `./.loom/scripts/worktree.sh <issue-number> --require-ownership` to create worktrees
 - Work in `$WORKTREE_ROOT_DIR/issue-N` directories (worktree root: default `.loom/worktrees`; an `LOOM_WORKTREE_ROOT` / `worktree.root` override moves it)
 
 Linked worktrees share one `git stash` stack. A concurrent Builder can pop or
@@ -269,8 +268,15 @@ See the [worktree guide for shelving and recovery](builder-worktree.md#shelving-
 After claiming an issue, **before writing any code**, verify you are in the correct worktree:
 
 ```bash
-# 1. Create the worktree (if not already created)
-./.loom/scripts/worktree.sh <issue-number>
+# 0. From the repository root, BEFORE any edit: record main's pre-work state ONCE.
+#    The pre-commit check below quarantines against it, so only dirt newer than
+#    your first edit is moved (#17110). Never re-take it mid-issue: a later
+#    snapshot would record your own leaks as "pre-existing".
+MAIN_CLEAN_BASELINE="$(pwd -P)/.loom/sweep-checkpoint/main-clean-baseline-issue-<issue-number>.txt"
+[ -f "$MAIN_CLEAN_BASELINE" ] || ./.loom/scripts/check-main-clean.sh --snapshot "$MAIN_CLEAN_BASELINE"
+
+# 1. Create the worktree (if not already created); strict native ownership for a Builder (#14376)
+./.loom/scripts/worktree.sh <issue-number> --require-ownership || exit 1
 
 # 2. Capture the worktree's ABSOLUTE path ONCE — do not rely on cwd persisting.
 #    Resolve the worktree root the way worktree.sh placed it (LOOM_WORKTREE_ROOT >
@@ -321,15 +327,18 @@ git -C "<WORKTREE_ABS>" status        # your changes should appear HERE
 **If it exits 3, clean up ALL-OR-NOTHING — never file by file (#4380).** Do not
 walk the offending paths with `git checkout -- <path>` / `rm <path>`; a
 half-restored main checkout is worse than either extreme. Re-run the check with
-`--quarantine` to move every offending path (tracked *and* untracked) into a
-stash rescue ref in one operation. After exit 4, follow the worktree guide to
+`--quarantine` against your pre-work snapshot (step 0) to move every path newer
+than it (tracked *and* untracked) into a stash rescue ref in one operation.
+After exit 4, follow the worktree guide to
 [replay the rescue commit into the owning issue worktree](builder-worktree.md#replay-quarantined-edits).
 
 ```bash
-./.loom/scripts/check-main-clean.sh --quarantine --allow-no-baseline --label "issue=<N>"   # exit 4 ⇒ quarantined (--allow-no-baseline can also sweep up operator-owned untracked files)
+./.loom/scripts/check-main-clean.sh --baseline "<repo-root>/.loom/sweep-checkpoint/main-clean-baseline-issue-<N>.txt" --quarantine --label "issue=<N>"   # exit 4 ⇒ quarantined
 ```
 
-If a check fails, stop writing and repeat [Pre-Work Validation](#pre-work-validation) from the repository root.
+**No baseline** (you skipped step 0, or the file is gone)? `--quarantine` then refuses (#13535), and `--allow-no-baseline` stashes every untracked path — operator- and daemon-owned files included; it emptied a quota-release ledger (#17110). Pass it only when every offending path is provably this session's own write into main. Otherwise — ownership or timing unclear — leave the paths in place, report them (a comment on the issue naming each path, repeated under `Out-of-scope notes` in the PR) and carry on: they are not yours to move. Do not take a snapshot now: it would record your own leaks as pre-existing.
+
+If a pre-work assertion (steps 3–4) fails, stop writing and repeat [Pre-Work Validation](#pre-work-validation) from the repository root.
 
 **A denied write means the worktree path needs correction.** The Bash guard also confines common write idioms (`>`/`>>` redirection,
 `tee`, `sed -i`, `cp`/`mv`) the same way (#4178). After a denied write, repeat the assertions above and use the verified absolute path.
@@ -456,7 +465,7 @@ If the change adds work to a build, [measure at production scale](builder-pr.md#
 
 | File | Load when |
 |---|---|
-| [`cargo-target-isolation.md`](cargo-target-isolation.md) | Any cargo build: use exported `CARGO_TARGET_DIR` or `<worktree>/target`; never `/tmp`, `~`, `.loom/target-*` (#8370). |
+| [`cargo-target-isolation.md`](cargo-target-isolation.md) | Any cargo build: use exported `CARGO_TARGET_DIR` or `<worktree>/target`; never `/tmp`, `~`, `.loom/target-*` (#8370). A build or scratch dir that must live outside the repo comes from `loom-daemon scratch dir <name>`, and you `rm -rf` its printed path once your build has exited (#16718). |
 
 Read existing conventions before editing. For a changed contract, find the fixtures, differential oracles and expectations that exercise it and run the affected tests.
 
@@ -681,12 +690,6 @@ genuine blocker gets `type: handoff`. If the MCP tools are absent, fall back to
 which exits 0 silently when the room is unreachable. If neither resolves,
 proceed exactly as above — this is normal, not an error. Full etiquette
 (detection, threading, what NOT to do): `.loom/docs/fleet-comms.md`.
-
-## Terminal Probe Protocol
-
-When you receive a probe command, respond with: `AGENT:Builder:<brief-task>` — e.g. `AGENT:Builder:implementing-issue-456`.
-
-**The full probe protocol** (format, per-role examples, task-description conventions, and rationale) **lives in [`probe-protocol.md`](probe-protocol.md).**
 
 ## Completion
 

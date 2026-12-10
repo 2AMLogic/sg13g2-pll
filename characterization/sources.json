@@ -5184,6 +5184,61 @@
    "extra_records_sha256": [
     "ad0e80abba16d1fe4ae4c3a4d0123cb114feec96ea452effceb5533c22a0e90a"
    ]
+  },
+  {
+   "id": "vco-decap-momcap-rerun316",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L (reads both trees: ihp-sg13cmos5l + ihp-sg13g2 model symlinks)",
+   "status": "current",
+   "dut_revision": "vco.XCDECAP as drawn (cap_cmomi w=70u l=70u mmin=1 mmax=4 feed=double subblock=0 m=1 mm_ok=1), same DUT line as RECORD-001; no netlist edited",
+   "context": "schematic, pre-layout (single-device C extraction and an RC pole against an illustrative R_src = 3000 ohm, not a measured impedance)",
+   "conditions": "3 temperature extractions (-40/27/125 C) and 3 MOM-fraction pole sweeps (-20/0/+20 %, an engineering placeholder band) at 27 C; ngspice-46 on the klt batch fleet (4 jobs, runner klt 0.9.0); ran-on cmos5l tree inferred as store version f7bca326, NOT the legacy README pin; worker model-card revision not proven",
+   "method": "klt sim --batch-set of 4 requests (testbench/gen_rerun316_requests.py); C from .meas ac im_z_100k at 1 A drive, pole from .meas WHEN vdb(vdd_vco)=-3.0103; cdecap_f sign in the as-run request is an expression error (magnitude correct), CSV recomputes from the raw im_z_100k",
+   "record": "sim/sg13cmos5l-vco-decap-momcap/records/RECORD-002-decap-momcap-rerun-batch.md",
+   "tables": [
+    {
+     "id": "grid",
+     "path": "sim/sg13cmos5l-vco-decap-momcap/corners/results_rerun316.csv",
+     "sha256": "bb647712b3f8398de3d968139898b0a60f9670302ee22b9d80bc2b84b1cfcea6"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "grid",
+     "column": "cdecap_f",
+     "units": "F",
+     "quantity": "XCDECAP capacitance from the 100 kHz imaginary-impedance extraction",
+     "where": {
+      "measurement": "extract"
+     },
+     "coverage_columns": [
+      "measurement",
+      "temp_c",
+      "mom_frac"
+     ]
+    },
+    {
+     "table": "grid",
+     "column": "pole_hz_db3",
+     "units": "Hz",
+     "quantity": "-3 dB pole of XCDECAP against the illustrative R_src = 3000 ohm",
+     "where": {
+      "measurement": "pole"
+     },
+     "coverage_columns": [
+      "measurement",
+      "temp_c",
+      "mom_frac"
+     ]
+    }
+   ],
+   "notes": [
+    "Rerun of RECORD-001's grid (#316); poles agree with RECORD-001 within 0.02 % (nominal, -20 %) and 0.16 % (+20 %), the difference being ngspice's own linear-in-frequency .meas interpolation. Absolute jitter / ripple numbers stay insufficient-evidence; MOM band is a placeholder, not a PDK number."
+   ],
+   "gap_ids": [
+    "no-ratified-spec"
+   ],
+   "record_sha256": "b9fe472ca2fde9438864a0ab46847407e3a1f3a43d8d921648e7c817c2d6cf71"
   }
  ]
 }

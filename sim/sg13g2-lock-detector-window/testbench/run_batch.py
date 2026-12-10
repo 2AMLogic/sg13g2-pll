@@ -411,17 +411,16 @@ def reduce_all(work):
             if m[0] == "R":
                 f.write("R,XRPU(rhigh),%s,%s,%s,%s,1,%s,ngspice-subckt\n"
                         % (m[1], m[2], XRPU[0], XRPU[1], R[(m[1], m[2])] or "NA"))
-        for inst, (w, l) in (("XCW", XCW), ("XDW.XC1", XC1)):
-            for cc in ("cap_typ", "cap_bcs", "cap_wcs"):
-                for t in ("-40", "27", "125"):
-                    i = uid("C_%s_%s_%s" % (inst, cc, t))
-                    cv = None
-                    for line in (stdout_of(out1, i) or "").splitlines():
-                        if re.match(r"^0\s", line):
-                            cv = line.split()[2]
-                            break
-                    f.write("C,%s(cap_cmim),%s,%s,%s,%s,1,%s,ngspice-subckt\n"
-                            % (inst, cc, t, w, l, cv or "NA"))
+        for i, m in meta.items():
+            if m[0] == "C":
+                _, inst, cc, t, w, l = m
+                cv = None
+                for line in (stdout_of(out1, i) or "").splitlines():
+                    if re.match(r"^0\s", line):
+                        cv = line.split()[2]
+                        break
+                f.write("C,%s(cap_cmim),%s,%s,%s,%s,1,%s,ngspice-subckt\n"
+                        % (inst, cc, t, w, l, cv or "NA"))
     with open(CORNERS / ("window" + SFX + ".csv"), "w") as f:
         f.write("corner_tag,mos_corner,res_corner,cap_corner,temp_c,vsup_v,fref_hz,twin_r_s,twin_f_s\n")
         for p in window_points():
@@ -429,25 +428,22 @@ def reduce_all(work):
             f.write("%s,%s,%s,%s,%s,%s,%s,%s,%s\n" % (ctag(*p), *p, val(i, "twin_r"), val(i, "twin_f")))
     with open(CORNERS / ("schmitt" + SFX + ".csv"), "w") as f:
         f.write("mos_corner,temp_c,vsup_v,vth_rising_v,vth_falling_v,hysteresis_v,hysteresis_pct_of_vdd\n")
-        for mos in ("mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"):
-            for t in ("-40", "27", "125"):
-                for v in ("2.97", "3.3", "3.63"):
-                    i = uid("S_%s_%s_%s" % (mos, t, v))
-                    u, d = scalar(stdout_of(out1, i), "vth_up"), scalar(stdout_of(out1, i), "vth_dn")
-                    if u and d:
-                        h = float(u) - float(d)
-                        row = "%s,%s,%.6e,%.4f" % (u, d, h, 100 * h / float(v))
-                    else:
-                        row = "NA,NA,NA,NA"
-                    f.write("%s,%s,%s,%s\n" % (mos, t, v, row))
+        for i, m in meta.items():
+            if m[0] == "S":
+                mos, t, v = m[1:4]
+                txt = stdout_of(out1, i)
+                u, d = scalar(txt, "vth_up"), scalar(txt, "vth_dn")
+                if u and d:
+                    h = float(u) - float(d)
+                    row = "%s,%s,%.6e,%.4f" % (u, d, h, 100 * h / float(v))
+                else:
+                    row = "NA,NA,NA,NA"
+                f.write("%s,%s,%s,%s\n" % (mos, t, v, row))
     with open(CORNERS / ("tstep_convergence" + SFX + ".csv"), "w") as f:
         f.write("mos_corner,res_corner,cap_corner,temp_c,tstep,twin_r_s\n")
-        for tstep in ("20p", "5p", "1.25p"):
-            for mos, res, cap, t in (("mos_tt", "res_typ", "cap_typ", "27"),
-                                     ("mos_ss", "res_wcs", "cap_wcs", "125"),
-                                     ("mos_ff", "res_bcs", "cap_bcs", "-40"),
-                                     ("mos_sf", "res_typ", "cap_typ", "27")):
-                i = uid("T_%s_%s_%s_%s_%s" % (mos, res, cap, t, tstep))
+        for i, m in meta.items():
+            if m[0] == "T":
+                mos, res, cap, t, tstep = m[1:6]
                 f.write("%s,%s,%s,%s,%s,%s\n" % (mos, res, cap, t, tstep, val(i, "twin_r")))
 
     plan = json.loads((Path(work) / "stage2" / "plan.json").read_text())
