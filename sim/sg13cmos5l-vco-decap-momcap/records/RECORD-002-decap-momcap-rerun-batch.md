@@ -50,23 +50,26 @@
   Xeon Platinum 8488C). Same major version as RECORD-001's `ngspice-46`; the
   build itself was not recorded there, so build identity is not compared.
 - **PDK revisions** (submitter side, checked 2026-11-11):
-  PDK ihp-sg13cmos5l revision f7bca32694fe3d58be0cc7d9df4b9f5db7161a14
-  (`~/share/pdk/ihp-sg13cmos5l/.pdk-store.json`: `version` =
-  that commit, `synced` 2026-10-15T15:39:18Z, bundle sha256
-  `3195ba7f3a74e91fc4eced64102c9d61b00d8eadcf5e795d36d926d40ab4ad31`;
-  the tree is a fleet-store bundle install, **not a git checkout**, so
-  `git rev-parse` was not possible), and
+  the ihp-sg13cmos5l tree is attributed to the unified-repository fleet
+  bundle, store version `f7bca326` (full id recorded in the store file,
+  `~/share/pdk/ihp-sg13cmos5l/.pdk-store.json`: `synced`
+  2026-10-15T15:39:18Z, bundle sha256
+  `3195ba7f3a74e91fc4eced64102c9d61b00d8eadcf5e795d36d926d40ab4ad31`; a
+  fleet-store bundle install, **not a git checkout**, so `git rev-parse` was
+  not possible). That attribution is **inferred**, not read from the
+  runner: it is the tree this host carries, and the worker reported no
+  stamp. It is **not** the legacy split-repository checkout that `PDK-PIN`
+  in `sim/README.md` still names (`607e18d4`); the pin switch and
+  re-stamp are #250/#218, out of scope here, and this record does not edit
+  the pin or the gate (operator ruling r33, 2026-12-09, matching
+  RECORD-003 of `sg13cmos5l-loop-filter-momcap`, #321). The record
+  therefore does not assert a gate-parsed PDK revision for ihp-sg13cmos5l;
+  and
   PDK ihp-sg13g2 revision 5cccb161f7492697cfa52eb14dc03beb00bdca9e
   (`.pdk-store.json` `version` `0.3.0`, bundle sha256
   `b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863`,
   synced 2026-10-15T15:39:14Z; the commit is the pin established in
   `sim/provenance-migration.md`, not re-derived here).
-  **The cmos5l revision differs from the `PDK-PIN` line in `sim/README.md`
-  (`607e18d4`)**: that pin is the older legacy-split-repository checkout the
-  README itself says is superseded by the unified-tree install pin
-  (`f7bca326`) in #213-#218. This record cites what it actually found and
-  does not edit the pin; the gate's DISCREPANCY for this line is expected
-  until that switch lands.
 - **Limitation: the revision of the worker's model card is not proven.** The
   decks `.include` `cap_cmomi.lib` by `$PDK_ROOT/...`, which the batch worker
   resolves inside its own image (`/opt/pdk`, variant `ihp-sg13cmos5l`). The
