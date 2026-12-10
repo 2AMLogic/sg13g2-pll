@@ -194,3 +194,19 @@ reference period — this repo has not measured that regime either (RECORD-003
 stops at row 2's amended 3.5 MHz floor) and would need to before extending
 any claim there. This decision does not close that door; it only settles
 that the currently-ported range does not need it closed today.
+
+---
+
+## Addendum (2026-12-10, appended under DR-015 review of #304; existing text above unchanged)
+
+Status of this addendum: **proposed**, effective only when DR-015 is ratified.
+
+The Consequences wording "roughly 12–37% of a reference period at the ported
+3.5–24.4 MHz range" is **retired as a consumer-facing span**. It identifies
+only RECORD-003's nominal ladders (`mos_tt`/`res_typ`/27 °C) at the two
+endpoints, 3.5 and 24.4 MHz: last in-lock widths of 11.7–24.4% for assertion
+and 18.7–36.6% for de-assertion. It is not a bound between the endpoints or
+over PVT. Later ladders (RECORD-011, RECORD-003 full grid) exceed it.
+No wider functional guarantee replaces it; the measured misses stay open
+until a consumer phase-error budget justifies one. The `f_ref` dependence
+itself, as a disclosure, stays accepted. See DR-015 Decision 2.

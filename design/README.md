@@ -579,7 +579,12 @@ pattern for its *layout* phase.
   gives 7 passes, 5 misses and 7 unresolved. Both ideal-capacitor
   controls pass in each ladder. The pinned body-fixed ladder covers
   one nominal point. At 50 MHz the consumer's SG13G2 quasi-static nominal
-  estimates exceed both ceilings (DR-015 Decision 3, #302/#303).
+  estimates exceed both ceilings; those are interpolated current-balance
+  estimates, not graded `LOCK` transitions (DR-015 Decision 3, #302/#303).
+  The trip band needs its own ratification after the rework. `LOCK` low
+  means inside the de-assert threshold, not zero error: `XMPD` can pulse
+  while locked, and charge balance keeps `VWIN` above the Schmitt release
+  threshold (DR-015 Decision 4).
 
 **Rail boundary**: DR-003 Finding 3's recommendation (Challenge #6's "1.2V
 digital / 3.3V analog" is the wrapper's I/O-boundary convention only,
