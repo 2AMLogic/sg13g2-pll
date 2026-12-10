@@ -1015,6 +1015,24 @@ the min/max.
 | calibration transient-PSD vs .noise density ratio, in-band (100MHz-10GHz), both seeds (`ratio`) | ratio | `psd` | - | 82 | 0 | 0.7859 | 1.1981 | `unit`: cal_tran_s42, cal_tran_s43 |
 | per-op calibrated trrandom source sigma (one aggregate white current per ring stage, ts=10ps), fleet .noise/.ac calibration per (bundle, band, VCTRL) (`sigma_a`) | A | `cal_pvt` | - | 12 | 0 | 7.49153e-07 | 8.22837e-07 | `bundle`: fast, slow, typ; `band_code`: 00, 11; `vctrl_v`: 1.5, 2.1 |
 
+### vco-decap-momcap-rerun316
+
+- **PDK**: SG13CMOS5L (reads both trees: ihp-sg13cmos5l + ihp-sg13g2 model symlinks)
+- **Status**: current
+- **DUT revision**: vco.XCDECAP as drawn (cap_cmomi w=70u l=70u mmin=1 mmax=4 feed=double subblock=0 m=1 mm_ok=1), same DUT line as RECORD-001; no netlist edited
+- **Context**: schematic, pre-layout (single-device C extraction and an RC pole against an illustrative R_src = 3000 ohm, not a measured impedance)
+- **Conditions**: 3 temperature extractions (-40/27/125 C) and 3 MOM-fraction pole sweeps (-20/0/+20 %, an engineering placeholder band) at 27 C; ngspice-46 on the klt batch fleet (4 jobs, runner klt 0.9.0); ran-on cmos5l tree inferred as store version f7bca326, NOT the legacy README pin; worker model-card revision not proven
+- **Method**: klt sim --batch-set of 4 requests (testbench/gen_rerun316_requests.py); C from .meas ac im_z_100k at 1 A drive, pole from .meas WHEN vdb(vdd_vco)=-3.0103; cdecap_f sign in the as-run request is an expression error (magnitude correct), CSV recomputes from the raw im_z_100k
+- **Record**: `sim/sg13cmos5l-vco-decap-momcap/records/RECORD-002-decap-momcap-rerun-batch.md` (sha256 `b9fe472ca2fde9438864a0ab46847407e3a1f3a43d8d921648e7c817c2d6cf71`)
+- **Table `grid`**: `sim/sg13cmos5l-vco-decap-momcap/corners/results_rerun316.csv` (sha256 `bb647712b3f8398de3d968139898b0a60f9670302ee22b9d80bc2b84b1cfcea6`)
+- **Note**: Rerun of RECORD-001's grid (#316); poles agree with RECORD-001 within 0.02 % (nominal, -20 %) and 0.16 % (+20 %), the difference being ngspice's own linear-in-frequency .meas interpolation. Absolute jitter / ripple numbers stay insufficient-evidence; MOM band is a placeholder, not a PDK number.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| XCDECAP capacitance from the 100 kHz imaginary-impedance extraction (`cdecap_f`) | F | `grid` | measurement=extract | 3 | 0 | 5.28617e-12 | 5.28617e-12 | `measurement`: extract; `temp_c`: -40, 27, 125; `mom_frac`: 0.00 |
+| -3 dB pole of XCDECAP against the illustrative R_src = 3000 ohm (`pole_hz_db3`) | Hz | `grid` | measurement=pole | 3 | 0 | 8.36253e+06 | 1.25421e+07 | `measurement`: pole; `temp_c`: 27; `mom_frac`: -0.20, 0.00, 0.20 |
+
 ## SG13CMOS5L: nominal single-point and closed-loop results (failures retained)
 
 ### closed-loop-static-phase-error
