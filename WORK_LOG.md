@@ -9,6 +9,10 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-13
+
+- **Issue #216** (closed): Item 9 campaign: SG13CMOS5L VCO-family provenance
+
 ### 2026-12-10
 
 - **PR #624**: sim: land vco-decap-momcap batch rerun with inferred PDK attribution
@@ -372,17 +376,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 - **Issue #266** (closed): T1 item 10: attest repo hygiene with klt signoff --attest (both partitions)
 - **PR #263**: feat(layout): dedupe future layout report artifacts via content-addressed store
 - **Issue #261** (closed): Prepare future layout-output deduplication while preserving historical runs and per-run provenance
-
-### 2026-10-13
-
-- **PR #259**: sim: rerun RECORD-005 nominal lock-detector window on pinned dual-tree PDK; superseded addendum
-- **PR #258**: sim: supersede klt-pex-signoff RECORD-001 with pinned nominal rerun (Closes #255)
-- **Issue #256** (closed): Item 9 (#213 child): supersede lock-detector-window RECORD-005 (nominal body-on-VSS)
-- **Issue #255** (closed): Item 9 (#213 child): supersede klt-pex-signoff RECORD-001 (nominal 5-block PEX)
-
-### 2026-10-12
-
-- **PR #253**: chore(ci): adopt unified IHP-Open-PDK SG13CMOS5L pin for install and netlist CI
-- **Issue #252** (closed): Adopt the unified IHP-Open-PDK SG13CMOS5L pin in install and netlist CI
-- **Issue #211** (closed): Item 9 campaign: closed-loop lock and real-divider provenance
 
