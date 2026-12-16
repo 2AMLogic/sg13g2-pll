@@ -2,6 +2,19 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-13
+
+- **PR #259**: sim: rerun RECORD-005 nominal lock-detector window on pinned dual-tree PDK; superseded addendum
+- **PR #258**: sim: supersede klt-pex-signoff RECORD-001 with pinned nominal rerun (Closes #255)
+- **Issue #256** (closed): Item 9 (#213 child): supersede lock-detector-window RECORD-005 (nominal body-on-VSS)
+- **Issue #255** (closed): Item 9 (#213 child): supersede klt-pex-signoff RECORD-001 (nominal 5-block PEX)
+
+### 2026-10-12
+
+- **PR #253**: chore(ci): adopt unified IHP-Open-PDK SG13CMOS5L pin for install and netlist CI
+- **Issue #252** (closed): Adopt the unified IHP-Open-PDK SG13CMOS5L pin in install and netlist CI
+- **Issue #211** (closed): Item 9 campaign: closed-loop lock and real-divider provenance
+
 ### 2026-10-11
 
 - **PR #247**: sim: partial rerun of RECORD-006 (control_probe, ideal_dump) on pinned dual-tree PDK; superseded addendum (Closes #239)
