@@ -9,6 +9,10 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-17
+
+- **PR #628**: Bump Repo Skills 0.27.8 -> 0.29.20
+
 ### 2026-12-13
 
 - **Issue #216** (closed): Item 9 campaign: SG13CMOS5L VCO-family provenance
