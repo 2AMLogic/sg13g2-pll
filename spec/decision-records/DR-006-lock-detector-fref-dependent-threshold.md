@@ -199,7 +199,10 @@ that the currently-ported range does not need it closed today.
 
 ## Addendum (2026-12-10, appended under DR-015 review of #304; existing text above unchanged)
 
-Status of this addendum: **proposed**, effective only when DR-015 is ratified.
+Status of this addendum: **proposed**, effective upon ratification of DR-015
+Decision 2. On 2026-12-18 the operator authorized this retirement and ruled
+that the rework trip band is specified as fractions of the reference period.
+[Operator ruling on #304](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7855099179).
 
 The Consequences wording "roughly 12–37% of a reference period at the ported
 3.5–24.4 MHz range" is **retired as a consumer-facing span**. It identifies

@@ -570,6 +570,9 @@ pattern for its *layout* phase.
   The consumer wrapper must export `LOCK_N` or invert the cell output for
   a high-true pin. It must qualify reference and feedback clock presence
   independently because idle UP and DN inputs can also drive `LOCK` low.
+  Row 16 requires wrapper traces at startup, loss of either or both clocks,
+  and recovery. Ready must drop within the documented clock-loss timeout and
+  can assert only with both clocks present and the raw flag indicating lock.
   [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)
   proposes 50 MHz as a detector rework target. The flag-trip targets
   are 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
@@ -581,10 +584,10 @@ pattern for its *layout* phase.
   one nominal point. At 50 MHz the consumer's SG13G2 quasi-static nominal
   estimates exceed both ceilings; those are interpolated current-balance
   estimates, not graded `LOCK` transitions (DR-015 Decision 3, #302/#303).
-  The trip band needs its own ratification after the rework. `LOCK` low
-  means inside the de-assert threshold, not zero error: `XMPD` can pulse
-  while locked, and charge balance keeps `VWIN` above the Schmitt release
-  threshold (DR-015 Decision 4).
+  The trip band needs its own ratification after the rework. With valid
+  clocks the flag asserts low on the inward trip. It can remain low between
+  the two trips on the outward sweep while `XMPD` pulses and charge balance
+  keeps `VWIN` above the Schmitt release threshold (DR-015 Decision 4).
 
 **Rail boundary**: DR-003 Finding 3's recommendation (Challenge #6's "1.2V
 digital / 3.3V analog" is the wrapper's I/O-boundary convention only,
