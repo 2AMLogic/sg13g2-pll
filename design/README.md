@@ -577,8 +577,12 @@ pattern for its *layout* phase.
   must drop within the documented clock-loss timeout.
   At startup and after each outage the wrapper must qualify acquisition
   afresh. With both clocks running between the two trips, a low `LOCK`
-  retained from idle precharge must leave ready inactive. Check fresh
-  acquisition against the paired clock edges before accepting ready.
+  retained from idle precharge must leave ready inactive. Fresh acquisition
+  requires consecutive one-to-one pairing of all REF and feedback rising
+  edges. An unmatched edge invalidates the interval. After idle precharge,
+  verify ready stays low at aligned 2:1 and 1:2 clock ratios, each held
+  longer than the qualification interval. Restore 1:1 clocks inside the
+  assertion trip and verify ready rises only after a full fresh interval.
   [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)
   proposes 50 MHz as a detector rework target. The flag-trip targets
   are 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
