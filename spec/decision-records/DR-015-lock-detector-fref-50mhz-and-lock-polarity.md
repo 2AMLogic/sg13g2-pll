@@ -501,9 +501,12 @@ Why:
   presence or reset input; #302 is not complete without that text.
   (2) The consumer wrapper owns independent reference- and feedback-clock
   presence detection and must discard prior acquisition at startup, on clock
-  loss and on phase release. To close **row 16**, the consumer must document
-  its clock-loss timeout, its maximum response time from settled raw `LOCK`
-  high to ready low, its fresh acquisition criterion and its qualification interval.
+  loss, on phase release and on sustained loss of one-to-one edge pairing.
+  To close **row 16**, the consumer must document its clock-loss timeout,
+  its maximum response time from settled raw `LOCK` high to ready low,
+  its maximum response time from the first unmatched rising edge to ready low
+  under sustained mismatch, its fresh acquisition criterion and its qualification
+  interval.
   Throughout fresh acquisition, pair every REF rising edge with exactly one
   feedback rising edge, in order, using every edge of both clocks once.
   An unmatched edge on either clock invalidates the interval. Complete a full
@@ -533,6 +536,19 @@ Why:
     Restore 1:1 clocks with phase error inside the measured assertion trip.
     Verify that ready stays low for a full fresh qualification interval after
     restoration and then asserts with settled `LOCK` low.
+  - **Sustained clock mismatch after acquisition.** In two separate runs, start
+    with qualified 1:1 clocks and ready high. Keep both clocks running and
+    transition to the same aligned 20/10 MHz and 10/20 MHz REF/feedback
+    pairs used in the idle-precharge tests. Hold each ratio past the documented
+    mismatch deadline and longer than the qualification interval. Mark the first
+    unmatched rising edge on either clock and the ready falling edge in each
+    trace. Ready must drop within the documented bound measured from that first
+    unmatched edge. Exercise both transitions at the wrapper with raw `LOCK`
+    held low through the mismatch to verify that the bound applies independently
+    of raw phase release. Ready must stay low throughout the rest of the mismatch.
+    Restore 1:1 clocks inside the measured assertion trip. Verify that ready
+    stays low for a full fresh qualification interval and then reasserts with
+    settled `LOCK` low.
   - **Phase loss with both clocks running.** Start with qualified ready high.
     Keep REF and feedback running throughout. Move the paired-edge error
     beyond the measured outward release bracket for that sign. Hold that

@@ -570,19 +570,23 @@ pattern for its *layout* phase.
   The consumer wrapper must export `LOCK_N` or invert the cell output for
   a high-true pin. It must qualify reference and feedback clock presence
   independently because idle UP and DN inputs can also drive `LOCK` low.
-  Row 16 requires wrapper traces at startup, on phase loss with both clocks
-  running, on loss of either or both clocks, and through recovery. On phase
-  release, ready must drop within the documented response time from settled
-  raw `LOCK` high and stay low until fresh acquisition. On clock loss, ready
-  must drop within the documented clock-loss timeout.
+  Row 16 requires wrapper traces at startup, on sustained clock mismatch,
+  on phase loss with both clocks running, on loss of either or both clocks,
+  and through recovery. On phase release, ready must drop within the documented
+  response time from settled raw `LOCK` high and stay low until fresh acquisition.
+  On clock loss, ready must drop within the documented clock-loss timeout.
   At startup and after each outage the wrapper must qualify acquisition
   afresh. With both clocks running between the two trips, a low `LOCK`
   retained from idle precharge must leave ready inactive. Fresh acquisition
   requires consecutive one-to-one pairing of all REF and feedback rising
   edges. An unmatched edge invalidates the interval. After idle precharge,
   verify ready stays low at aligned 2:1 and 1:2 clock ratios, each held
-  longer than the qualification interval. Restore 1:1 clocks inside the
-  assertion trip and verify ready rises only after a full fresh interval.
+  longer than the qualification interval. Also test each ratio from qualified
+  1:1 clocks with ready high and raw `LOCK` held low during the mismatch.
+  Mark the first unmatched rising edge and verify ready drops within the
+  documented bound from that edge and stays low during the mismatch.
+  After each test, restore 1:1 clocks inside the assertion trip and verify
+  ready rises only after a full fresh qualification interval.
   [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)
   proposes 50 MHz as a detector rework target. The flag-trip targets
   are 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
