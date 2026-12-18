@@ -179,7 +179,11 @@ No trip limit binds until the evidence gates below are met: both committed
 benches re-run on declared model revisions (Decision 3a), actual `LOCK`
 transitions graded on both sweep directions and both signs, and the paired
 assertion-trip/offset mismatch distribution reported (T1 item 6).
-T1 item 5 (corner coverage) remains open. The historical and body-fixed SG13CMOS5L ladders both miss the proposed band
+T1 item 5 (corner coverage) remains open on both flavors. Include interior
+reference frequencies as well as the endpoints of the claimed range. Report
+the frequencies and PVT combinations covered by settled flag sweeps and
+identify gaps before claiming continuous coverage. The historical and
+body-fixed SG13CMOS5L ladders both miss the proposed band
 below 25 MHz. At 50 MHz even the consumer's nominal positive-side
 estimates of 38 % and 49.9 % exceed the proposed 25 % and 37 % ceilings.
 
@@ -310,9 +314,12 @@ real-DUT operating points and two ±20 % ideal-capacitor controls.
   Carlo assessment (T1 item 6). At each claimed frequency, divider ratio,
   band and PVT point, measure both signs' flag trips, both comparator
   delays and locked-loop static offset on the same mismatch draw. The
-  margin for that draw is the smaller assertion magnitude minus twice the
-  worst absolute static offset. Report the paired margin distribution and
-  any misses. The archived ladders omit these paired measurements.
+  margin for that draw is the smaller of the two signs’ lower assertion
+  bracket edges (magnitudes in ns) minus twice the worst absolute static
+  offset on that draw. Grade a nonnegative lower-bound margin as passing.
+  Refine a bracket that straddles the limit or mark it unresolved. Report
+  the paired margin distribution, misses and unresolved draws. The archived
+  ladders omit these paired measurements.
 
 The **37 % release ceiling is provisional**. It rounds the nominal
 36.6 % result outward. The 2.6 ns between the 7.4 ns target and the
@@ -429,8 +436,8 @@ sizing): its `sim/lock-detector/method.md` benches `rhigh` 500 um into a
 (`c55bcfa4…`) matches the SG13G2 file here. Both grids identify their
 source as `7fb70bf-dirty` and give cell and generator hashes, but omit
 the PDK revision. The [original report](https://github.com/2AMLogic/sg13g2-pll/issues/296)
-names IHP-Open-PDK v0.3.0. #303 must record the actual model revision
-with each run on both flavors. The body-fixed SG13CMOS5L full grid
+names IHP-Open-PDK v0.3.0. For each #303 run, record the DUT revision,
+the exact PDK commit and the model cards loaded for that flavor. The body-fixed SG13CMOS5L full grid
 (RECORD-011) also used a resistor card (`cornerRES.lib`) that differs from the
 `sim/README.md` pin. **Before any trip limit binds,** both committed
 benches (the SG13CMOS5L ladder and the consumer's 50 MHz bench) must be
@@ -493,16 +500,35 @@ Why:
   is meaningful only while both clocks are present and that the cell has no
   presence or reset input; #302 is not complete without that text.
   (2) The consumer wrapper owns independent reference- and feedback-clock
-  presence qualification. To close **row 16**, record raw `LOCK`, both clock
-  inputs and qualified ready. At startup exercise both clocks idle, REF
-  alone and feedback alone. Ready must stay inactive in all three cases.
-  Demonstrate ready with both clocks present and the flag indicating lock.
-  Starting from that state, stop REF alone, feedback alone, and both.
-  Ready must drop within the wrapper's documented clock-loss timeout and
-  remain inactive throughout each outage even if raw `LOCK` is low. After
-  restart, require fresh presence of both clocks and an asserted flag before
-  ready can return. The consumer must supply the timeout and traces.
-  (3) Gate G5 of sg13g2-lc-pll also needs this presence qualification.
+  presence detection and must discard prior acquisition at startup and on
+  clock loss. To close **row 16**, the consumer must document its clock-loss
+  timeout, its fresh acquisition criterion and the time it takes to qualify.
+  For example, the wrapper can measure the phase of paired REF and feedback
+  edges and require it to stay inside the measured inward assertion trip for
+  its qualification interval. Trace both clocks, their paired edge errors,
+  raw `LOCK`, the acquisition qualifier and ready. Grade the traces as follows.
+
+  - **Startup.** Check that ready stays inactive with neither clock and with
+    each clock alone. For the precharge test, hold both clocks idle until
+    raw `LOCK` is low. Start both clocks at equal frequency with a fixed
+    phase error strictly between that sign’s assertion and release trips. Use 46.68 ns for the archived
+    nominal 3.5 MHz case above. For a different DUT or corner, choose an
+    error between its own settled trip brackets. Hold this error longer than
+    the qualification interval. Ready must stay inactive even with fresh
+    edges on both clocks and raw `LOCK` continuously low.
+  - **Acquisition.** Move the paired edges inside the measured assertion
+    trip and hold them there. Demonstrate that the wrapper qualifies fresh
+    acquisition and asserts ready with settled `LOCK` low. The measured edge
+    errors provide an independent check on when acquisition became possible.
+  - **Clock loss and restart.** Starting ready, stop REF alone, feedback
+    alone and both in separate runs. Ready must drop within the documented
+    timeout and stay inactive throughout each outage. Restart each run at
+    the between-trip error, then move inside the assertion trip. Apply the
+    same negative and positive checks as at startup. Include a both-clocks-idle
+    interval long enough to precharge the cell and show raw `LOCK` low before
+    restarting. A ready pulse before fresh acquisition fails row 16.
+
+  (3) Gate G5 of sg13g2-lc-pll also needs this wrapper qualification.
   A missing-clock detector inside the
   `lock_detector` contract, as in sky130-pll DR-007, is the alternative
   if the ratifiers prefer; it would be a superseding record.

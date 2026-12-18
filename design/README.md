@@ -571,8 +571,11 @@ pattern for its *layout* phase.
   a high-true pin. It must qualify reference and feedback clock presence
   independently because idle UP and DN inputs can also drive `LOCK` low.
   Row 16 requires wrapper traces at startup, loss of either or both clocks,
-  and recovery. Ready must drop within the documented clock-loss timeout and
-  can assert only with both clocks present and the raw flag indicating lock.
+  and recovery. Ready must drop within the documented clock-loss timeout.
+  At startup and after each outage the wrapper must qualify acquisition
+  afresh. With both clocks running between the two trips, a low `LOCK`
+  retained from idle precharge must leave ready inactive. Check fresh
+  acquisition against the paired clock edges before accepting ready.
   [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)
   proposes 50 MHz as a detector rework target. The flag-trip targets
   are 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
