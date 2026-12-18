@@ -570,8 +570,11 @@ pattern for its *layout* phase.
   The consumer wrapper must export `LOCK_N` or invert the cell output for
   a high-true pin. It must qualify reference and feedback clock presence
   independently because idle UP and DN inputs can also drive `LOCK` low.
-  Row 16 requires wrapper traces at startup, loss of either or both clocks,
-  and recovery. Ready must drop within the documented clock-loss timeout.
+  Row 16 requires wrapper traces at startup, on phase loss with both clocks
+  running, on loss of either or both clocks, and through recovery. On phase
+  release, ready must drop within the documented response time from settled
+  raw `LOCK` high and stay low until fresh acquisition. On clock loss, ready
+  must drop within the documented clock-loss timeout.
   At startup and after each outage the wrapper must qualify acquisition
   afresh. With both clocks running between the two trips, a low `LOCK`
   retained from idle precharge must leave ready inactive. Check fresh

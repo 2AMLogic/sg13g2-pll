@@ -500,9 +500,10 @@ Why:
   is meaningful only while both clocks are present and that the cell has no
   presence or reset input; #302 is not complete without that text.
   (2) The consumer wrapper owns independent reference- and feedback-clock
-  presence detection and must discard prior acquisition at startup and on
-  clock loss. To close **row 16**, the consumer must document its clock-loss
-  timeout, its fresh acquisition criterion and the time it takes to qualify.
+  presence detection and must discard prior acquisition at startup, on clock
+  loss and on phase release. To close **row 16**, the consumer must document
+  its clock-loss timeout, its maximum response time from settled raw `LOCK`
+  high to ready low, its fresh acquisition criterion and its qualification interval.
   For example, the wrapper can measure the phase of paired REF and feedback
   edges and require it to stay inside the measured inward assertion trip for
   its qualification interval. Trace both clocks, their paired edge errors,
@@ -520,6 +521,18 @@ Why:
     trip and hold them there. Demonstrate that the wrapper qualifies fresh
     acquisition and asserts ready with settled `LOCK` low. The measured edge
     errors provide an independent check on when acquisition became possible.
+  - **Phase loss with both clocks running.** Start with qualified ready high.
+    Keep REF and feedback running throughout. Move the paired-edge error
+    beyond the measured outward release bracket for that sign. Hold that
+    error while raw `LOCK` settles high and for the documented response
+    time thereafter. Ready must be low by that deadline. Return to the
+    between-trip error and hold it longer than the qualification interval.
+    Ready must stay low until the edges again satisfy the fresh acquisition
+    criterion inside the assertion trip. Verify that ready then reasserts with settled
+    `LOCK` low. For the nominal 3.5 MHz [RECORD-011 ladder][raw-bodyfix],
+    use 20.00 ns to acquire, 93.35 ns to release (beyond the first
+    charged-start OUT at 80.02 ns), 46.68 ns for the between-trip hold,
+    and 20.00 ns to reacquire.
   - **Clock loss and restart.** Starting ready, stop REF alone, feedback
     alone and both in separate runs. Ready must drop within the documented
     timeout and stay inactive throughout each outage. Restart each run at
