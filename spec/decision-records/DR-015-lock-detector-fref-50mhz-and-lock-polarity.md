@@ -5,11 +5,11 @@
 - **Decided by**: Builder agent, issue #301 (operator ruling r7-q30 on #296,
   option 2). Not ratified: ratification needs the EE key, the market key, then
   the operator, tracked on #296. Agents do not mark this record ratified.
-  **Ratification scope**: Decisions 1 (rework objective), 2 (DR-006
-  span retirement) and 4 (polarity contract) can be ratified independently.
-  Decision 3 (numeric trip band) stays open and needs its own ratification
-  after the #302 rework and #303 evidence; ratifying this record does not
-  bind it.
+  **Ratification scope**: Decisions 1 (rework objective) and 4 (polarity
+  contract) can be ratified independently. Decision 2 (DR-006 span retirement)
+  is deferred alongside Decision 3 (numeric trip band) until consumer
+  phase-error and jitter budgets are supplied. Both require explicit
+  ratification on #296, informed by the #302 rework and #303 evidence.
 - **Related**: #296 (parent, operator ruling), #301 (this issue), #302
   (`lock_detector` rework, graded against the band below), #303 (full-PVT
   50 MHz bench), DR-005 (amended here), DR-006
@@ -120,7 +120,7 @@ A 50 MHz reference would require at least 3.2 GHz. Reaching a higher whole-PLL `
 would need a change to row 1 (faster VCO band) or row 3 (smaller N), which is
 its own decision record and is not made here.
 
-### 2. Retire the DR-006 trip span and retain reference-period scaling
+### 2. Proposed retirement of the DR-006 trip span and retention of reference-period scaling
 
 On 2026-12-18, @rjwalters authorized Decision 2 to retire ratified DR-006's
 consumer-facing 12–37 % span and specified a single band in fractions of
@@ -128,22 +128,35 @@ the reference period across the 3.5–50 MHz rework range. The nanosecond
 values in Decision 3 are conversions at individual frequencies.
 [Operator ruling, round `decide-20261218T201909Z`, question `r3-f8`](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7855099179).
 
+**Status of this decision: deferred alongside Decision 3.** The consumer,
+2AMLogic/sg13g2-lc-pll, must publish the maximum tolerable REF-to-feedback
+phase-error magnitude while qualified ready is high, including its jitter
+allowance, and the allowable acquisition error and jitter. Specify the
+bounds across the proposed frequency range in ns or fractions of `T_ref`
+and identify the jitter metric. The consumer's lock-time settling criterion
+and integrated output RMS jitter target give no such ready-high bound.
+[Consumer target spec, rows 8 and 10](https://github.com/2AMLogic/sg13g2-lc-pll/blob/7a43783a5cd212952820b74923f77c9aad0a4479/spec/target-spec.md#L87-L89).
+Under the operator's 2026-12-19 scoped cycle grant, both decisions stay open
+pending those inputs. [Operator ruling, round `decide-20261219T142700Z`,
+question `d19-f27`](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7869352264).
+
 DR-006 accepts the detector's reference dependence over 3.5 to 24.4 MHz.
-DR-015 extends that disclosure to the rework target. The retired span
+DR-015 proposes extending that disclosure to the rework target. The span
 summarizes only the nominal last-in-lock widths of RECORD-003's two
 ladders at the two endpoints (3.5 and 24.4 MHz, `mos_tt`/`res_typ`/27 °C):
 11.7–24.4 % for assertion and 18.7–36.6 % for de-assertion. It is not a
 measured bound between the endpoints or over PVT, and the PVT ladders
-exceed it (Decision 3). The retirement is recorded as an appended
-addendum to DR-006 (existing text untouched, per the template's
-never-rewrite rule) and takes effect upon ratification of Decision 2.
-The measured misses remain open. For Decision 2 ratification on #296,
-the operator needs the consumer’s phase-error and jitter budget while ready
-is high to resolve the market key’s question about competitiveness after
-retirement. [Market review on #304](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7856916589).
+exceed it (Decision 3). DR-006's ratified consumer-facing disclosure
+remains in force while Decision 2 is deferred. Its proposed addendum takes
+effect only when the consumer budgets and measured trip results support a
+replacement contract and Decisions 2 and 3 are explicitly ratified on #296.
+The measured misses remain open. Evaluate the consumer's budget against the
+worst-case release trip (the provisional 37 % ceiling is 105.71 ns at
+3.5 MHz) and acquisition trip, including jitter, before retirement.
+[Market review on #304](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7857150170).
 
 Decision 3 supplies provisional pass/fail limits for the #302/#303 rework
-and bench. A replacement guarantee requires separate ratification.
+and bench. These targets can guide the rework while ratification is deferred.
 
 **Decision 2 and Decision 3 are in tension** (see the Decision 3 feasibility
 note): the DR-006 topology is re-accepted as a disclosure of its `f_ref`
@@ -172,11 +185,11 @@ and [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/6c7d885a/spec/
 
 ### 3. Numeric trip band, % of `T_ref`, for 3.5 to 50 MHz, all PVT corners (a target)
 
-**Status of this decision: open, and it needs its own ratification after the
-#302 rework and #303 evidence.** The numeric band is a proposed target with
-its own open status, separate from Decisions 1, 2 and 4, which can be
-ratified independently. Ratifying the 50 MHz rework objective (Decision 1)
-or the polarity contract (Decision 4) does not ratify these percentages.
+**Status of this decision: open alongside Decision 2, pending the
+consumer's phase-error and jitter budgets, the #302 rework and #303
+evidence.** The numeric band remains a proposed rework target. Decisions 1
+(50 MHz rework objective) and 4 (polarity contract) can be ratified
+independently of the deferred decisions.
 No trip limit binds until the evidence gates below are met: both committed
 benches re-run on declared model revisions (Decision 3a), actual `LOCK`
 transitions graded on both sweep directions and both signs, and the paired
@@ -333,10 +346,10 @@ real-DUT operating points and two ±20 % ideal-capacitor controls.
 The **37 % release ceiling is provisional**. It rounds the nominal
 36.6 % result outward. The 2.6 ns between the 7.4 ns target and the
 10 ns sweep endpoint at 50 MHz is a property of the bench. Before
-ratification, the consumer must specify the maximum phase error it can
-tolerate while `LOCK` indicates lock, including at 3.5 MHz where 37 %
-is 105.71 ns. The consumer must also specify the error it can accept on
-acquisition and the jitter allowance at both trips. Use those budgets and the
+ratification of Decisions 2 and 3, the consumer must specify the maximum
+phase error it can tolerate while qualified ready is high, including at
+3.5 MHz where 37 % is 105.71 ns. The consumer must also specify the error it
+can accept on acquisition and the jitter allowance at both trips. Use those budgets and the
 pinned per-flavor data to derive the final edges. Until then the percentages
 grade rework against the proposal.
 A selectable absolute window on a commercial part supplies no equivalent
@@ -419,10 +432,10 @@ an 8.204 ns assertion trip under the same 2× rule if it governed. That
 loop missed its lock criterion.
 
 The alternative is to re-derive a band (or a per-`f_ref` band) from the corner
-data with stated physical justification. **Until Decision 3 is itself ratified** (after the rework, not with
-Decisions 1, 2 and 4) the
-band is new and not previously ratified, so changing it is not a relaxation of
-the spec. **Once Decision 3 is ratified** the band is a ratified value, and any later
+data with stated physical justification. **Until Decision 3 is itself ratified**
+(after the consumer budgets and rework evidence, alongside Decision 2), the
+band is a provisional target. DR-006's ratified disclosure remains in force.
+**Once Decision 3 is ratified** the band is a ratified value, and any later
 widening, or a move to per-`f_ref` or absolute-time bands, is a
 relax-after-measured-FAIL change that goes through the market key's Step 5
 (still competitive against named public parts, or escalate to
@@ -625,6 +638,9 @@ The contract is stated in `spec/target-spec.md` row 16 and in
 - `spec/target-spec.md` and `spec/porting-plan.md` f_ref row 2 and row 16 are
   amended as this record directs. Row 16 reports the historical nominal
   last-in-lock widths alongside the proposed band and bracket grades.
+  Decisions 2 and 3 remain deferred until the consumer supplies its
+  phase-error and jitter budgets and the evidence supports ratification on
+  #296. The DR-006 span retirement remains proposed.
 - Gate G5 of 2AMLogic/sg13g2-lc-pll can close only after this record is
   ratified (EE key, market key, then operator) and #302/#303 land. Until then
   nothing here counts as ratified.

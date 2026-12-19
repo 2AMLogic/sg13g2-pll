@@ -544,7 +544,7 @@ pattern for its *layout* phase.
   checked) — the ceiling on the residual is lowered without claiming the
   residual is common.
 
-  **Usable phase-error threshold bound — `f_ref`-dependent by construction,
+  **Phase-error threshold disclosure — `f_ref`-dependent by construction,
   accepted (issue #77, Part of #16):** `VWIN` settles to the balance between
   `XRPU`'s continuous charge over one *reference period* and `XMPD`'s
   discharge over one `WIDE` pulse, so `T_ref` sits in the denominator of the
@@ -599,10 +599,15 @@ pattern for its *layout* phase.
   one nominal point. At 50 MHz the consumer's SG13G2 quasi-static nominal
   estimates exceed both ceilings; those are interpolated current-balance
   estimates, not graded `LOCK` transitions (DR-015 Decision 3, #302/#303).
-  The trip band needs its own ratification after the rework. With valid
-  clocks the flag asserts low on the inward trip. It can remain low between
-  the two trips on the outward sweep while `XMPD` pulses and charge balance
-  keeps `VWIN` above the Schmitt release threshold (DR-015 Decision 4).
+  DR-015 Decision 2 (retirement of DR-006's ratified 12–37% span) is deferred
+  alongside Decision 3 (the proposed trip band). The consumer must supply
+  its maximum tolerable phase error while qualified ready is high and its
+  acquisition and jitter budgets before both decisions can be explicitly
+  ratified on #296 with supporting #302/#303 evidence. DR-006's ratified
+  disclosure remains in force until then. With valid clocks the flag asserts
+  low on the inward trip. It can remain low between the two trips on the
+  outward sweep while `XMPD` pulses and charge balance keeps `VWIN` above
+  the Schmitt release threshold (DR-015 Decision 4).
 
 **Rail boundary**: DR-003 Finding 3's recommendation (Challenge #6's "1.2V
 digital / 3.3V analog" is the wrapper's I/O-boundary convention only,
