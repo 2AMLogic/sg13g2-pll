@@ -227,3 +227,10 @@ diag-resume1,klt-sim-f087aedde958,,collected,0.10.0
 diag-resume1,klt-sim-7124523148e0,,collected,0.10.0
 diag-resume1,klt-sim-397a9a0338f9,,collected,0.10.0
 diag-resume1,klt-sim-8ebc3ecb47fe,,failed,0.10.0
+diag-resume2,klt-sim-41b0484d0861,,failed,0.10.8.dev181+g8f1595df284f
+diag-resume2,klt-sim-f47677ed6bfc,,failed,0.10.8.dev181+g8f1595df284f
+diag-resume2,klt-sim-c69c9f7ccf67,,failed,0.10.8.dev181+g8f1595df284f
+diag-resume2,klt-sim-66719920578e,,failed,0.10.8.dev181+g8f1595df284f
+diag-resume2,klt-sim-845d7298d3e8,,failed,0.10.8.dev181+g8f1595df284f
+diag-resume2,klt-sim-0729e334b482,,failed,0.10.8.dev181+g8f1595df284f
+diag-resume2,klt-sim-89358715d9d1,,collected,0.10.8.dev181+g8f1595df284f

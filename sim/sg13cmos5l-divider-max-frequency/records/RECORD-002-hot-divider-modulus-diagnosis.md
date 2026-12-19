@@ -30,7 +30,7 @@ by this record ("What this record does not deliver").
    (exact at −40, 27, 60 and 85 C; 126 at 105 and 125 C), **corner-gated** at 125 C/640 MHz
    (`mos_ff` exact, `mos_fs` 126) and **code-specific**. The two measured words with `P0 = 1` lose
    one (N=65 → 64, N=127 → 126); the six measured `P0 = 0` words (66, 68, 72, 80, 96, 126) are exact.
-   The recorded fleet resume contains 16 completed units. Six points remain open and the 27 C
+   The final fleet report contains 17 completed units. Five bracket points remain open and the 27 C
    control comes from a local run of the same deck.
 4. Three probes (four one-point runs) tie the failure to that chain alone: slowing it reproduces 126 at 27 C,
    doubling its gate widths does not fix 125 C (the flop clk-to-Q does not move), and a candidate
@@ -89,15 +89,16 @@ PDK ihp-sg13cmos5l revision 607e18d4bd9214a52575c194b4181ef449f9252f and PDK ihp
 
 All 23 units were submitted through `klt sim maxfreq/diag.request.json --backend batch`. The
 first submission (600 s capacity wait) completed 10 units and reported 13 `batch_no_capacity`
-errors. The logged resume (1500 s wait) brought the cumulative total to 16 completed units
-and seven capacity errors. The committed results use those 16 fleet units and one local 27 C
-control. Six bracket points remain open. Job IDs are in `corners/batch-jobs.csv` (rows
-`diag-attempt1`, `diag-resume1`), with reports `testbench/maxfreq/diag-attempt1.report.json` and
-`diag-attempt2.report.json`. In every collected fleet unit's `unit.json` the worker's own hash of each
+errors. The first resume (1500 s wait) brought the cumulative total to 16 completed units
+and seven capacity errors. The second resume (900 s wait) added the 100 MHz functional-drive
+control, bringing the total to 17 completed units and six capacity errors. The committed results
+use those 17 fleet units and the local 27 C control. Five bracket points remain open. Job IDs are
+in `corners/batch-jobs.csv` (rows `diag-attempt1`, `diag-resume1`, `diag-resume2`). The cumulative
+reports are `testbench/maxfreq/diag-attempt1.report.json` through `diag-attempt3.report.json`. In
+every collected fleet unit's `unit.json` the worker's own hash of each
 staged include equals the pinned manifest's (`models/cornerMOShv.lib` `5a1f862d…`, `psp103.osdi`
 `2e4299c4…`, …): the pinned bytes are what ran. Tools: ngspice-47 on the fleet (`engine_version` 47),
-submitting client klt 0.10.8.dev181+g8f1595df284f. The two committed reports are the source for
-submission counts and dispositions.
+the submitting client was klt 0.10.8.dev181+g8f1595df284f.
 
 Per-unit deck sha256: `testbench/maxfreq/diag.decks.sha256.csv`.
 
@@ -218,8 +219,15 @@ a clock period — is 127.0005 in all five settled DIVOUT periods (`divout_ratio
 `corners/edges_n127_mos_ss_125c_3v3_f0100_d.json`). The `mos_tt`/125 C trace at 100 MHz gives
 the same ratio and five FB counts of 127. The two benches agree on exact division at their
 shared `mos_ss`/125 C operating point. Within this bench, the `mos_tt`/125 C sweep establishes
-frequency dependence with the drive shape held fixed. RECORD-003's `mos_ff`/−40 C point and
-the one-condition-at-a-time functional-drive control (`…_f0100_dv`) remain unmeasured here.
+frequency dependence with the drive shape held fixed. This record reproduces the
+`mos_ss`/125 C point. RECORD-003's `mos_ff`/−40 C point is outside this comparison.
+
+| Drive at `mos_ss`/125 C/100 MHz | Unit suffix | CK edges per scored FB period | Settled DIVOUT period ÷ CK period |
+| --- | --- | --- | --- |
+| 80 ps edges, ~50% duty | `_f0100_d` | 127 127 127 127 127 | 127.0005 |
+| 60 ps edges, 0.44·T pulse width | `_f0100_dv` | 127 127 127 127 127 | 127.0004 |
+
+Both drive shapes give exact division at this operating point.
 
 ## Causal and candidate probes (local, one operating point each)
 
@@ -273,10 +281,10 @@ and raw dumps are unavailable in this checkout, so the table's probe timings are
   more than the latch's own closure margin at `mos_ss`/125 C. The reported +0.127 ns arrival
   and divide-by-126 result at 640 MHz apply to the P3 variant. The frozen DUT's slow/hot unit
   returned `batch_no_capacity`.
-- **Six bracket points remain open** following `batch_no_capacity` in the logged resume:
-  `n127_mos_sf_125c_f0640_d`, `n127_mos_ss_125c_f0100_dv`, `n127_mos_ss_125c_f0640_d`, `n127_mos_tt_125c_f0320_d`, `n127_mos_tt_125c_f0480_d`, `n95_mos_tt_125c_f0640_d`.
-  They are the 320 and 480 MHz frequency points and `mos_ss` and `mos_sf` at 125 C/640 MHz and N=95 and the functional-drive control at 100 MHz; the conclusions above rest on the 16
-  fleet units that did run (plus the local 27 C control) and do not assume them.
+- **Five bracket points remain open** following `batch_no_capacity` in all three reports:
+  `n127_mos_sf_125c_f0640_d`, `n127_mos_ss_125c_f0640_d`, `n127_mos_tt_125c_f0320_d`, `n127_mos_tt_125c_f0480_d`, `n95_mos_tt_125c_f0640_d`.
+  These are the 320 and 480 MHz frequency points, the `mos_ss` and `mos_sf` points at
+  125 C/640 MHz, and N=95.
 - Waveform evidence exists only at the two 640 MHz `mos_tt` points; the other bracket points are
   per-stage edge counts (`.meas`), which locate the stage but not the internal event timing.
 - The bracket is 3.3 V only and at the listed points: it bounds where the 126 appears (between the highest exact and the
@@ -296,8 +304,8 @@ klt sim sim/sg13cmos5l-divider-max-frequency/testbench/maxfreq/diag.request.json
 # if shards end batch_no_capacity: the same command with --resume on the same -o
 ```
 
-To reconstruct the 17 measured rows, set `FLEET_RUN` to the original run directory containing the
-unit artifacts corresponding to the cumulative `diag-attempt2.report.json`. Collect its 16 passing
+To reconstruct the 18 measured rows, set `FLEET_RUN` to the original run directory containing the
+unit artifacts corresponding to the cumulative `diag-attempt3.report.json`. Collect its 17 passing
 units and the 27 C unit from a separate local run of the committed deck, with the pinned closure
 staged by the generator above. Run these commands from the repository root. A fresh run's duration
 and engine version reflect the engine used for that run.
@@ -314,15 +322,14 @@ jq --arg uid "$control" \
 klt sim "$repro/local.request.json" --backend local -o "$repro/local" \
     --format json --report-out "$repro/local.report.json"
 jq '.units |= map(select(.status == "pass"))' \
-    "$bench/testbench/maxfreq/diag-attempt2.report.json" > "$repro/fleet-passed.report.json"
+    "$bench/testbench/maxfreq/diag-attempt3.report.json" > "$repro/fleet-passed.report.json"
 python3 -I "$bench/testbench/collect_maxfreq.py" "$FLEET_RUN" "$repro/fleet-passed.report.json" \
     --phase diag --outdircorners "$repro/corners"
 python3 -I "$bench/testbench/collect_maxfreq.py" "$repro/local" "$repro/local.report.json" \
     --phase diag --outdircorners "$repro/corners"
 ```
 
-The resulting `maxfreq-diag.csv` has 17 rows in fleet-then-local order. The published CSV orders
-the same units by ID. If a later fleet report still lists the 27 C unit as `batch_no_capacity`,
+The resulting `maxfreq-diag.csv` has 18 rows in fleet-then-local order. Compare the rows by unit ID. If a later fleet report still lists the 27 C unit as `batch_no_capacity`,
 the collector preserves the completed local evidence already in the destination.
 
 The timing tables can be checked directly from the committed dumps.
