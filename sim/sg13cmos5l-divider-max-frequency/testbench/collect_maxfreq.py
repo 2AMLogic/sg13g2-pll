@@ -2,7 +2,7 @@
 """Collect a `klt sim` decks run of sim/sg13cmos5l-divider-max-frequency
 (issue #402) into ../corners/ evidence.
 
-    python3 -I collect_maxfreq.py OUTDIR REPORT --phase anchors|coarse|refine|controls \
+    python3 -I collect_maxfreq.py OUTDIR REPORT --phase anchors|coarse|refine|controls|diag \
         [--outdircorners ../corners]
 
 For every unit of `phase` in REPORT (a `mode: "decks"` report):
@@ -144,29 +144,51 @@ def collect_unit(res, uid, m, waves_txt=None):
     }
     if m.get("stage_counts"):
         art["stage_counts"] = stage_counts(ok, bad, scored, nodes)
+        art["divout_ratio"] = divout_ratio(clk, edges(ok, "tdvo", m["k_fb"]),
+                                           m["t_settle_s"], m["t_score_end_s"])
     if waves_txt is not None:
         art["waves_committed"] = f"corners/waves-{uid}.csv.gz"
     return art
 
 
-def write_waves_gz(res, uid, corners):
+def write_waves_gz(res, uid, corners, m=None):
     wf = res / uid / "waves.txt"
     if not wf.exists():
         return False
     rows = [l.split() for l in wf.read_text().splitlines() if l.strip()]
     if not rows:
         return False
+    names = (m or {}).get("wave_names") or STAGE_NODES
+    window = (m or {}).get("wave_window_s")
+    if window:
+        rows = [r for r in rows if window[0] <= float(r[0]) <= window[1]]
+        if not rows:
+            raise SystemExit(f"{uid}: no waves.txt rows inside {window}")
     ncols = len(rows[0])
     if ncols % 2:
         raise SystemExit(f"{uid}: waves.txt has {ncols} columns; expected 2 per vector")
     nvec = ncols // 2
-    if nvec != len(STAGE_NODES):
-        raise SystemExit(f"{uid}: waves.txt has {nvec} vectors; expected {len(STAGE_NODES)}")
+    if nvec != len(names):
+        raise SystemExit(f"{uid}: waves.txt has {nvec} vectors; expected {len(names)}")
     with gzip.open(corners / f"waves-{uid}.csv.gz", "wt", compresslevel=9) as f:
-        f.write("t_s," + ",".join(f"{n}_v" for n in STAGE_NODES) + "\n")
+        f.write("t_s," + ",".join(f"{n}_v" for n in names) + "\n")
         for r in rows:
             f.write(",".join([r[0]] + [r[2 * i + 1] for i in range(nvec)]) + "\n")
     return True
+
+
+def divout_ratio(clk, dvo, t_settle, t_score_end):
+    """The functional bench's score (sg13cmos5l-divider-nrange-retiming
+    RECORD-003: a DIVOUT period over a clock period) read off the SAME
+    trace: per DIVOUT period inside the window, its CKIN edge count and its
+    length in mean-CKIN-period units."""
+    periods, _ = bucket(clk, dvo, None, t_settle, t_score_end)
+    ck = [x for x in clk if x is not None]
+    if len(ck) < 2 or not periods:
+        return []
+    tck = (ck[-1] - ck[0]) / (len(ck) - 1)
+    return [{"t0": p["t0"], "t1": p["t1"], "count": p["count"],
+             "ratio": round((p["t1"] - p["t0"]) / tck, 4)} for p in periods]
 
 
 CSV_COLS = ("phase,unit,mos_corner,temp_c,vdd_v,p_word,n_nominal,fin_mhz,tstep_ps,"
@@ -209,7 +231,7 @@ def do_collect(res, report, phase, corners):
         m = man[uid]
         waves = True if m.get("waves") else None
         if m.get("waves"):
-            waves = write_waves_gz(res, uid, corners)
+            waves = write_waves_gz(res, uid, corners, m)
             if not waves:
                 print(f"WARNING: {uid}: waves.txt not collected", file=sys.stderr)
         art = collect_unit(res, uid, m, waves)
