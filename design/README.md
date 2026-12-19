@@ -583,8 +583,9 @@ pattern for its *layout* phase.
   verify ready stays low at aligned 2:1 and 1:2 clock ratios, each held
   longer than the qualification interval. Also test each ratio from qualified
   1:1 clocks with ready high and raw `LOCK` held low during the mismatch.
-  Mark the first unmatched rising edge and verify ready drops within the
-  documented bound from that edge and stays low during the mismatch.
+  In each trace, measure the time from the first unmatched rising edge to
+  ready low. Compare both latencies with the consumer’s published worst-case
+  deadline in ns and verify ready stays low during the mismatch.
   After each test, restore 1:1 clocks inside the assertion trip and verify
   ready rises only after a full fresh qualification interval.
   [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)

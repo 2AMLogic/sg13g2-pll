@@ -137,11 +137,13 @@ measured bound between the endpoints or over PVT, and the PVT ladders
 exceed it (Decision 3). The retirement is recorded as an appended
 addendum to DR-006 (existing text untouched, per the template's
 never-rewrite rule) and takes effect upon ratification of Decision 2.
-No wider functional guarantee replaces it: the measured misses stay open
-until a consumer phase-error budget shows what error the consumer can
-tolerate while `LOCK` is low. Decision 3 supplies provisional pass/fail
-limits for the #302/#303 rework and bench, which require their own
-ratification.
+The measured misses remain open. For Decision 2 ratification on #296,
+the operator needs the consumer’s phase-error and jitter budget while ready
+is high to resolve the market key’s question about competitiveness after
+retirement. [Market review on #304](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7856916589).
+
+Decision 3 supplies provisional pass/fail limits for the #302/#303 rework
+and bench. A replacement guarantee requires separate ratification.
 
 **Decision 2 and Decision 3 are in tension** (see the Decision 3 feasibility
 note): the DR-006 topology is re-accepted as a disclosure of its `f_ref`
@@ -207,7 +209,7 @@ For #303, record three observables on each flavor at each operating point.
 | Measurement | Requirement at the same operating point |
 |---|---|
 | Comparator delay floor | Both `t_bare ≥ 2.5 ns` and `t_loaded ≥ 2.5 ns` |
-| Static-offset margin (row 16, R-2) | Each sign's `a ≥ 2 × worst absolute locked-loop static phase offset`, in ns |
+| Static-offset margin (Stat, row 16, R-2) | On each mismatch draw, each sign’s settled assertion trip must cover twice that draw’s worst absolute locked-loop static phase offset, in ns |
 | Assertion phase error | `0.11 ≤ a / T_ref ≤ 0.25` (proposed) |
 | De-assertion phase error | `0.18 ≤ d / T_ref ≤ 0.37` (proposed) |
 | Hysteresis | Each sign's `d − a ≥ max(0.25 × t_bare, 0.25 × t_loaded, 0.0275 × T_ref)` |
@@ -310,16 +312,23 @@ real-DUT operating points and two ±20 % ideal-capacitor controls.
   Opposite combinations such as `res_wcs` with `cap_bcs` remain untested.
   The two ideal-capacitor controls in the local ladder do not cover a
   capacitor process axis. Report untested combinations on each flavor.
-  For signoff, supplement the pinned PVT grid with a local-mismatch Monte
-  Carlo assessment (T1 item 6). At each claimed frequency, divider ratio,
-  band and PVT point, measure both signs' flag trips, both comparator
-  delays and locked-loop static offset on the same mismatch draw. The
-  margin for that draw is the smaller of the two signs’ lower assertion
-  bracket edges (magnitudes in ns) minus twice the worst absolute static
-  offset on that draw. Grade a nonnegative lower-bound margin as passing.
+
+- Grade the delay floors and settled flag behavior on the pinned PVT grid
+  (#303, T1 item 5). The offset margin has a separate statistical gate
+  (R-2, T1 item 6). For each flavor, run local-mismatch Monte Carlo at
+  each claimed locked operating point (frequency, divider ratio, band and
+  PVT). Use the same device realization for both signs’ flag trips, both
+  comparator delays and the locked-loop static offset. To compute the margin
+  in ns, take the smaller of the signs’ lower assertion-bracket edges
+  (magnitudes) and subtract twice that draw’s worst absolute static offset.
+  A nonnegative lower bound passes. A draw fails if either sign’s upper
+  assertion-bracket edge falls below twice that absolute offset.
   Refine a bracket that straddles the limit or mark it unresolved. Report
-  the paired margin distribution, misses and unresolved draws. The archived
-  ladders omit these paired measurements.
+  the paired margin distribution, passing draws out of total draws, misses,
+  unresolved brackets and failures to lock. A draw that never locks has
+  no measured static offset and cannot count as a pass. The required
+  population yield remains open for ratification. The archived ladders
+  omit these paired measurements.
 
 The **37 % release ceiling is provisional**. It rounds the nominal
 36.6 % result outward. The 2.6 ns between the 7.4 ns target and the
@@ -390,9 +399,9 @@ The [SG13CMOS5L real-divider PVT run](../../sim/sg13cmos5l-closed-loop-real-divi
 records lock at 9.375 MHz, N = 64, band `00`, `mos_tt`/27 °C/3.6 V.
 Its final-20-cycle mean phase fraction of 0.01945034 corresponds to
 2.075 ns. Even this mean requires an **assertion trip of at least
-4.15 ns at that point**. #303 must measure the worst absolute static
-offset and the settled assertion trip together. The run contains no
-paired trip or 50 MHz offset.
+4.15 ns at that point**. R-2 requires both signs’ assertion trips and the
+worst absolute offset on each mismatch draw. This corner run contains
+no paired trip or 50 MHz offset.
 
 As a feasibility check, *if* a 50 MHz consumer also required 4.15 ns,
 the intersection with its 2.20–5.00 ns assertion band would be
@@ -542,8 +551,10 @@ Why:
     pairs used in the idle-precharge tests. Hold each ratio past the documented
     mismatch deadline and longer than the qualification interval. Mark the first
     unmatched rising edge on either clock and the ready falling edge in each
-    trace. Ready must drop within the documented bound measured from that first
-    unmatched edge. Exercise both transitions at the wrapper with raw `LOCK`
+    trace. For each ratio, report the elapsed time in ns. Both times must
+    be at or below the consumer’s published worst-case deadline from that
+    first edge. The deadline and measured latencies remain open for Gate G5.
+    Exercise both transitions at the wrapper with raw `LOCK`
     held low through the mismatch to verify that the bound applies independently
     of raw phase release. Ready must stay low throughout the rest of the mismatch.
     Restore 1:1 clocks inside the measured assertion trip. Verify that ready
