@@ -2,6 +2,13 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-17
+
+- **PR #268**: feat(signoff): attest T1 item 10 with klt signoff --attest and bump the grading pin
+- **Issue #266** (closed): T1 item 10: attest repo hygiene with klt signoff --attest (both partitions)
+- **PR #263**: feat(layout): dedupe future layout report artifacts via content-addressed store
+- **Issue #261** (closed): Prepare future layout-output deduplication while preserving historical runs and per-run provenance
+
 ### 2026-10-13
 
 - **PR #259**: sim: rerun RECORD-005 nominal lock-detector window on pinned dual-tree PDK; superseded addendum

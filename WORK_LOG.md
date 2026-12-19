@@ -9,6 +9,13 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-19
+
+- **PR #304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK
+- **PR #631**: refactor: reuse one stdout lookup per row in lock-detector reducers
+- **Issue #301** (closed): DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296)
+- **Issue #630** (closed): Reuse stdout reads when recording lock-detector solver retries
+
 ### 2026-12-17
 
 - **PR #628**: Bump Repo Skills 0.27.8 -> 0.29.20
@@ -373,11 +380,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - **PR #270**: feat(signoff): attest T1 item 1 with klt signoff --attest 1
 - **Issue #267** (closed): T1 item 1: attest design sources with klt signoff --attest 1 (both partitions)
-
-### 2026-10-17
-
-- **PR #268**: feat(signoff): attest T1 item 10 with klt signoff --attest and bump the grading pin
-- **Issue #266** (closed): T1 item 10: attest repo hygiene with klt signoff --attest (both partitions)
-- **PR #263**: feat(layout): dedupe future layout report artifacts via content-addressed store
-- **Issue #261** (closed): Prepare future layout-output deduplication while preserving historical runs and per-run provenance
 
