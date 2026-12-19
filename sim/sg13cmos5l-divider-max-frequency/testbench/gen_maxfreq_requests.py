@@ -23,6 +23,14 @@ PHASE is one of:
   controls  one 10 ps resolution-control unit at the nominal first-failing
             frequency plus two wave-dump units (first-fail + neighbour,
             N=64 nominal) for the failing-stage isolation. Batch fleet.
+  diag      issue #515's diagnosis bracket on the SAME DUT snapshot, every
+            unit with per-stage edge counts and an arbitrary programming
+            word (six bits of N - 64, P5..P0 -- these words stay out of the
+            coarse/refine grid and its bounds): the hot N=127 point
+            (mos_tt/125 C/3.3 V/640 MHz) with an XD0 modulus-probe wave dump
+            and its 27 C passing control, the frequency / MOS-corner /
+            temperature / code bracket around it, and the 100 MHz controls
+            (one with the functional deck's drive shape). Batch fleet.
 
 Why the pinned tree, and how: the fleet image's
 `/opt/pdk/ihp-sg13cmos5l` is the post-2026-10-15 `f7bca326...` install, not
@@ -113,8 +121,29 @@ SETTLE_PERIODS = 2.0
 SCORE_END_PERIODS = 7.5
 SCORE_PERIODS = 4
 EDGE_P = 80e-12          # clock edge rate: the tb_div_speed.sp.tmpl convention
+FUNC_EDGE_P = 60e-12     # tb_div_func.sp.tmpl's drive: 60 ps edges and a
+FUNC_PW = 0.44           # pulse width of 0.44*T (RECORD-003's functional bench)
 
 TIMEOUT_S = 900
+# diag: per-unit timeout by transient length. RECORD-001's 1.6 us N=127 units
+# took 257-301 s on the fleet; the low-frequency bracket points differ only
+# through TSTOP (8*N/f + 20 ns), so the budget follows it with > 1.4x margin.
+DIAG_TIMEOUT_TIERS = ((1.7e-6, 900), (3.3e-6, 1500), (5.3e-6, 1800),
+                      (10.3e-6, 3000))
+
+# diag wave units: the XD0 modulus path the eight-vector stage dump omits.
+# (vector, column name): MODIN of XD0 (= MODOUT of XD1) and of XD1, the two
+# flops' D inputs and the AND/NAND before them, the swallow term (t1), the
+# MODOUT of XD0 (net1) and the master/slave nodes that launch it.
+DIAG_PROBES = [
+    ("v(xdiv.mod0)", "mod0"), ("v(xdiv.mod1)", "mod1"),
+    ("v(xdiv.xd1.dmodout)", "xd1_dmodout"),
+    ("v(xdiv.xd0.dmodout)", "xd0_dmodout"), ("v(xdiv.xd0.nm)", "xd0_nm"),
+    ("v(xdiv.net1)", "modout0"), ("v(xdiv.xd0.t1)", "xd0_t1"),
+    ("v(xdiv.xd0.dq)", "xd0_dq"),
+    ("v(xdiv.xd0.xdffm.m)", "xd0_dffm_m"), ("v(xdiv.xd0.xdffm.s)", "xd0_dffm_s"),
+    ("v(xdiv.xd0.xdffq.m)", "xd0_dffq_m"),
+]
 
 
 def g(x, fmt=".6e"):
@@ -133,16 +162,26 @@ def unit_id(n, mos, temp, vdd, fmhz, suffix=""):
     return f"n{n}_{tag(mos, temp, vdd)}_f{fmhz:04d}{suffix}"
 
 
-def timing(n, fmhz, tstep_s):
+def drive_shape(meta, tper):
+    """(edge_s, high_time_s) of the CKIN pulse: this bench's 80 ps edges and
+    ~50 % duty (the tb_div_speed.sp.tmpl convention), or -- `drive: "func"`
+    -- the functional deck's 60 ps edges and 0.44*T pulse width, so a control
+    can vary the drive shape and nothing else."""
+    if meta.get("drive") == "func":
+        return FUNC_EDGE_P, FUNC_PW * tper
+    return EDGE_P, tper / 2.0 - EDGE_P
+
+
+def timing(n, fmhz, tstep_s, edge_p=EDGE_P, high=None):
     f = fmhz * 1e6
     tstop = START_PERIODS * n / f + SETTLE_GUARD_S
     if tstop < MIN_TSTOP_S:
         tstop = MIN_TSTOP_S
     tstop = -(-tstop // tstep_s) * tstep_s          # round up to a tstep multiple
     tper = 1.0 / f
-    ch = tper / 2.0 - EDGE_P                        # tb_div_speed.sp.tmpl arithmetic
+    ch = tper / 2.0 - edge_p if high is None else high
     if ch <= 0:
-        raise SystemExit(f"{fmhz} MHz: high time {ch}s <= 0 at {EDGE_P*1e12:.0f} ps edges")
+        raise SystemExit(f"{fmhz} MHz: high time {ch}s <= 0 at {edge_p*1e12:.0f} ps edges")
     k_ck = int(tstop * f) + 1                       # CKIN risings within TSTOP (+ margin)
     k_fb = int(tstop * f / n) + 3                   # FB risings (+ startup/lateness margin)
     return {"tper": tper, "ch": ch, "tstop": tstop,
@@ -182,14 +221,15 @@ def render_deck(meta, t):
     # linearize/wrdata follow it. Non-wave units keep the deck-level .tran.
     tran = f".tran {g(tstep)} {g(t['tstop'])} 0 {g(tstep)}"
     post = ""
+    nodes = meta.get("wave_nodes") or STAGE_NODES
     savelist = "v(ck) v(fb)"
     if meta.get("waves") or meta.get("stage_counts"):
-        savelist = " ".join(STAGE_NODES)
+        savelist = " ".join(nodes)
     if meta.get("waves"):
         tran = ""
         post = (f"tran {g(tstep)} {g(t['tstop'])} 0 {g(tstep)}\n"
-                "linearize " + " ".join(STAGE_NODES) + "\n"
-                "wrdata waves.txt " + " ".join(STAGE_NODES))
+                "linearize " + " ".join(nodes) + "\n"
+                "wrdata waves.txt " + " ".join(nodes))
     text = (HERE / TMPL).read_text()
     # render_deck substitutes with a global replace, so a token that injects
     # MULTI-LINE deck syntax (@POST@, @MEAS@) must occur exactly once in the
@@ -203,6 +243,7 @@ def render_deck(meta, t):
     for token, value in (
             ("@CORNER_MOS@", mos), ("@TEMP@", temp), ("@VDD@", vdd),
             ("@VDD50@", num(0.5 * vdd)), ("@TPER@", g(t["tper"])), ("@CH@", g(t["ch"])),
+            ("@TEDGE@", t["edge"]),
             ("@TSTEP@", g(tstep)), ("@TSTOP@", g(t["tstop"])), ("@RELTOL@", RELTOL),
             ("@P0@", pv[0]), ("@P1@", pv[1]), ("@P2@", pv[2]),
             ("@P3@", pv[3]), ("@P4@", pv[4]), ("@P5@", pv[5]),
@@ -221,25 +262,30 @@ def render_deck(meta, t):
     return text
 
 
-def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_conc=None):
+def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_conc=None,
+         job_timeout_s=None):
     decks, rows, manifest = [], [], {}
     mpath = pathlib.Path(out) / "manifest.json"
     if mpath.exists():
         manifest = json.loads(mpath.read_text())
     for meta in metas:
-        t = timing(meta["n_nominal"], meta["fin_mhz"], meta["tstep_ps"] * 1e-12)
+        edge_p, high = drive_shape(meta, 1.0 / (meta["fin_mhz"] * 1e6))
+        t = timing(meta["n_nominal"], meta["fin_mhz"], meta["tstep_ps"] * 1e-12,
+                   edge_p, high)
         t["vdd50"] = 0.5 * meta["vdd"]
+        t["edge"] = f"{round(edge_p * 1e12)}p"
         text = render_deck(meta, t)
         uid = meta["unit"]
         (decks_dir / f"{uid}.sp").write_text(text)
-        entry = {"id": uid, "deck": f"decks/{uid}.sp", "timeout_s": timeout_s}
+        u_to = meta.get("timeout_s", timeout_s)
+        entry = {"id": uid, "deck": f"decks/{uid}.sp", "timeout_s": u_to}
         if meta.get("waves"):
             entry["outputs"] = ["waves.txt"]
         decks.append(entry)
         m = dict(meta, tper_s=t["tper"], ch_s=t["ch"], tstop_s=t["tstop"],
                  t_settle_s=t["t_settle"], t_score_end_s=t["t_score_end"],
                  k_ck=t["k_ck"], k_fb=t["k_fb"],
-                 reltol=RELTOL, timeout_s=timeout_s, phase=phase)
+                 reltol=RELTOL, timeout_s=u_to, phase=phase)
         manifest[uid] = m
         rows.append((uid, meta["n_nominal"], meta["mos"], meta["temp"], meta["vdd"],
                      meta["p_word"], meta["fin_mhz"], meta["tstep_ps"],
@@ -248,7 +294,9 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
         "engine": "ngspice",
         "backend": backend,
         "decks": decks,
-        "options": {"timeout_s": timeout_s, "max_workers": 1},
+        "options": {"timeout_s": max((u["timeout_s"] for u in decks),
+                                     default=timeout_s),
+                    "max_workers": 1},
     }
     if backend == "batch":
         # models.pdk selects the fleet IMAGE only; the model bytes are the
@@ -259,6 +307,8 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
             batch["max_units_per_job"] = max_upj
         if max_conc:
             batch["max_concurrent_jobs"] = max_conc
+        if job_timeout_s:
+            batch["job_timeout_s"] = job_timeout_s
         request["batch"] = batch
     name = f"{phase}.request.json"
     (pathlib.Path(out) / name).write_text(json.dumps(request, indent=2) + "\n")
@@ -284,13 +334,61 @@ def stage_pinned(pdk, decks_dir):
     return staged
 
 
+def diag_units():
+    """Issue #515 steps 1-2 at 3.3 V: the hot N=127 point with its XD0
+    modulus-probe wave dump (`_dw`, plus the 27 C passing control), the
+    frequency / MOS-corner / temperature / code bracket (`_d`, per-stage
+    counts) and the 100 MHz controls: this deck at `mos_tt` and at
+    RECORD-003's exact `mos_ss`/125 C point, the latter once more with the
+    functional deck's drive shape (`_dv`)."""
+    units = []
+
+    def add(n, mos, temp, fmhz, suffix, **extra):
+        f = fmhz * 1e6
+        tstop = max(START_PERIODS * n / f + SETTLE_GUARD_S, MIN_TSTOP_S)
+        meta = {"unit": unit_id(n, mos, temp, 3.3, fmhz, suffix),
+                "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
+                "temp": temp, "vdd": 3.3, "fin_mhz": float(fmhz),
+                "tstep_ps": 20.0, "stage_counts": True,
+                "timeout_s": next(to for lim, to in DIAG_TIMEOUT_TIERS
+                                  if tstop <= lim)}
+        meta.update(extra)
+        return meta
+
+    def wave(meta):
+        f = meta["fin_mhz"] * 1e6
+        return dict(meta, waves=True,
+                    wave_nodes=STAGE_NODES + [v for v, _ in DIAG_PROBES],
+                    wave_names=["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb",
+                                "divout"] + [c for _, c in DIAG_PROBES],
+                    wave_window_s=[SETTLE_PERIODS * meta["n_nominal"] / f
+                                   - 1.0 / f,
+                                   4.0 * meta["n_nominal"] / f + 1.0 / f])
+
+    hot = dict(mos="mos_tt", temp=125, fmhz=640)
+    for temp in (125, 27):
+        units.append(wave(add(127, "mos_tt", temp, 640, "_dw")))
+    for fmhz in (200, 320, 480):
+        units.append(add(127, suffix="_d", **dict(hot, fmhz=fmhz)))
+    for mos in ("mos_ss", "mos_ff", "mos_sf", "mos_fs"):
+        units.append(add(127, mos, 125, 640, "_d"))
+    for temp in (60, 85, 105):
+        units.append(add(127, "mos_tt", temp, 640, "_d"))
+    for n in (65, 66, 68, 72, 80, 96, 95, 126):
+        units.append(add(n, suffix="_d", **hot))
+    units.append(add(127, "mos_tt", 125, 100, "_d"))
+    units.append(add(127, "mos_ss", 125, 100, "_d"))
+    units.append(add(127, "mos_ss", 125, 100, "_dv", drive="func"))
+    return units
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-pdk", default=None,
                     help="the ihp-sg13cmos5l tree at sim/README.md's PDK-PIN "
                          "revision 607e18d4... (required)")
     ap.add_argument("--outdir", default=str(pathlib.Path(HERE) / "maxfreq"))
-    ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls"])
+    ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag"])
     ap.add_argument("--units", default=None,
                     help="emit a request with only these unit ids (comma-separated); "
                          "manifest gains the phase's other units only when they are "
@@ -340,6 +438,15 @@ def main():
                           "temp": temp, "vdd": vdd, "fin_mhz": float(fmhz),
                           "tstep_ps": 20.0, "stage_counts": True})
         emit(out, decks_dir, "anchors", filt(metas), "local", args.timeout_s)
+        return
+
+    if args.phase == "diag":
+        # one unit per job, and the stated whole-job bound is the largest
+        # per-unit timeout: a deck-list request's default bound is the serial
+        # sum of every deck's timeout, which this bracket's span overflows.
+        metas = filt(diag_units())
+        emit(out, decks_dir, "diag", metas, "batch", args.timeout_s, 1, 8,
+             max(m["timeout_s"] for m in metas))
         return
 
     if args.phase == "coarse":
