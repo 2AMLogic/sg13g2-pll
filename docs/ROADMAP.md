@@ -40,16 +40,17 @@ Design facts that shape the plan, each from a committed record:
   3 control units, schematic-level, pre-layout, warm-started, `res_typ`, committed DR-010
   `cp`: 16 of 17 real corners meet the dual-lock criterion with static phase 1.34-1.95%
   of `T_ref` at the locked corners, and the one failure (`mos_ss`/125 C) is in the divider
-  (`divider_chain` miscounts in-loop while `vctrl` settles mid-range). Rows 7, 10, 11 and
-  half of 16 are open on this one gate (target-spec R-2); no spec row is ratified by any
-  of these records.
+  (`divider_chain` miscounts in-loop while `vctrl` settles mid-range). Rows 7, 10 and 11
+  depend on closed-loop lock. Row 16’s offset margin also requires a Monte Carlo record
+  pairing both assertion trips with locked-loop offset on each draw (target-spec R-2).
 - **Row 3 retiming closure is unmet at the 1562 MHz top of band**; width sizing alone does not
   close it (DR-012, proposed). **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
 - **`cp` mismatch**: the `+/-3.5 %` screening limit is retired (PR #390, DR-013 proposed).
 - **Item 9** is down to 8 unresolved records after the batch-rerun campaign: `cp-icp-trim`
   RECORD-003/004, `loop-bandwidth-pm` RECORD-001 to 004 (five files), `vco-decap-momcap` RECORD-001.
-- The spec has 18 rows: 5 measured, 3 proposed, 2 not specified, 8 open; of the sixteen decision
-  records only DR-004 and DR-006 (lock-detector threshold) are ratified.
+- The spec has 18 rows: 4 measured, 3 proposed, 2 not specified, 9 open. Row 16 is open for
+  the DR-015 detector rework and verification (#302/#303). Only DR-004 and DR-006
+  (lock-detector threshold) are ratified.
 
 ## In flight (open pull requests)
 

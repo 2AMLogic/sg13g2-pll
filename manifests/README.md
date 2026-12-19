@@ -565,9 +565,11 @@ tracked in #389.
 `divider_chain` has no statistical spec row. `spec/target-spec.md` carries
 exactly one `Partition: Digital` row — row 3, multiplication ratio — and its
 `Kind` is `Det`: an integer-N divide ratio is functional and corner-bounded,
-not distributional. All three `Kind: Stat` rows in that table (8 period
-jitter, 9 integrated RMS jitter / phase noise, 10 reference spur) are
-Analog. The grader does offer a recorded
+not distributional. Rows 8 (period jitter), 9 (integrated RMS jitter /
+phase noise) and 10 (reference spur) are statistical and Analog. Row 16
+is also Analog. Its delay floors are deterministic, and its statistical
+offset margin needs paired detector and loop measurements on each mismatch
+draw (DR-015, target-spec R-2). The grader does offer a recorded
 `not_applicable` outcome for exactly that situation — but only for a
 **ratified** spec, and `spec/target-spec.md` is `Status: DRAFT`, awaiting the
 two-key ratification under `ratification/`. Claiming the outcome against a
