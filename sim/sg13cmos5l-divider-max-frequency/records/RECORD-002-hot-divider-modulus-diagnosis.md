@@ -20,17 +20,18 @@ by this record ("What this record does not deliver").
    XD0's MODOUT flop, and be captured one CK period after it was launched. At 125 C that chain is
    1.65 ns against a 1.5625 ns period: `dmodout` reaches the flop 0.09 ns **after** the edge that
    must sample it, the latch closes on a half-switched master node (peak 1.16 V against 2.99 V in
-   the 27 C control), and the flop captures the pulse one period late — after MODIN has de-asserted.
-   MODOUT and MODIN of XD0 are then never high together, the swallow term (`nand3` → INV, node `t1`)
+   the 27 C control), and the flop captures the pulse two CK periods late. With the intended
+   capture edge at 0 ns, the hot capture edge is at +3.125 ns and MODOUT rises at +3.744 ns, after
+   MODIN has de-asserted. In the 27 C control MODOUT rises at +0.451 ns from the intended edge.
+   MODOUT and MODIN of XD0 are then never high together in the hot trace, so the swallow term (`nand3` → INV, node `t1`)
    never asserts, and the divide-by-3 cycle is lost: 126.
 3. The bracket around the point: the off-by-one is **frequency-gated** (`mos_tt`/125 C is
    exact at 100 and 200 MHz and divides by 126 at 640 MHz), **temperature-gated** at `mos_tt`/640 MHz
    (exact at −40, 27, 60 and 85 C; 126 at 105 and 125 C), **corner-gated** at 125 C/640 MHz
-   (`mos_ff` exact, `mos_fs` 126) and **code-specific**: only words with `P0 = 1` lose one (N=65 → 64,
-   N=127 → 126); the six `P0 = 0` words probed (66, 68, 72, 80, 96, 126) are exact.
-   16 of the 23 fleet units ran: 6 ended `batch_no_capacity` on three
-   submissions and are listed as owed under "What this record does not deliver" (the 27 C control's
-   wave dump is a local run of the same deck).
+   (`mos_ff` exact, `mos_fs` 126) and **code-specific**. The two measured words with `P0 = 1` lose
+   one (N=65 → 64, N=127 → 126); the six measured `P0 = 0` words (66, 68, 72, 80, 96, 126) are exact.
+   The recorded fleet resume contains 16 completed units. Six points remain open and the 27 C
+   control comes from a local run of the same deck.
 4. Three probes (four one-point runs) tie the failure to that chain alone: slowing it reproduces 126 at 27 C,
    doubling its gate widths does not fix 125 C (the flop clk-to-Q does not move), and a candidate
    that clocks XD1 one inverter earlier is exact at `mos_tt`/125 C but still 126 at `mos_ss`/125 C.
@@ -77,6 +78,7 @@ slave nodes that launch MODOUT (`xd0_dffm_m`, `xd0_dffm_s`, `xd0_dffq_m`). The c
 | `dmod_in` | `dmodout` rising relative to that edge (positive = after the edge) |
 | `m_cap` | XD0's MODOUT master node rising relative to the edge (positive = after it), or `none` |
 | `modout0` | MODOUT of XD0 rising relative to MODIN falling (positive = launched after MODIN has ended) |
+| `actual_ck`, `modout_ck` | CK edge immediately before MODOUT rises, and MODOUT rise, both relative to the intended capture edge |
 | `swallow`, `q0_extra` | rising edges of the swallow term in the cycle; Q rising edges one period after the sampling edge (1 = the swallow edge was not suppressed) |
 
 ### Pinned PDK (staged, not resolved on the worker)
@@ -85,17 +87,17 @@ PDK ihp-sg13cmos5l revision 607e18d4bd9214a52575c194b4181ef449f9252f and PDK ihp
 
 ### Batch route
 
-Every unit ran through `klt sim maxfreq/diag.request.json --backend batch` with a capacity wait
-(`--wait-for-capacity` 600 s, then 1500 s and 900 s on the two `--resume` passes). The fleet's vCPU
-budget was oversubscribed throughout: the first submission ran 11 units and ended 12 shards
-`batch_no_capacity`; the resumes ran the rest except 6 (owed list below). 16 of the 23 units are
-fleet results; job ids are in `corners/batch-jobs.csv` (rows `diag-attempt1`, `diag-resume1`),
-the per-attempt reports in `testbench/maxfreq/diag-attempt1.report.json` and
-`diag-attempt2.report.json`. In every collected unit's `unit.json` the worker's own hash of each
+All 23 units were submitted through `klt sim maxfreq/diag.request.json --backend batch`. The
+first submission (600 s capacity wait) completed 10 units and reported 13 `batch_no_capacity`
+errors. The logged resume (1500 s wait) brought the cumulative total to 16 completed units
+and seven capacity errors. The committed results use those 16 fleet units and one local 27 C
+control. Six bracket points remain open. Job IDs are in `corners/batch-jobs.csv` (rows
+`diag-attempt1`, `diag-resume1`), with reports `testbench/maxfreq/diag-attempt1.report.json` and
+`diag-attempt2.report.json`. In every collected fleet unit's `unit.json` the worker's own hash of each
 staged include equals the pinned manifest's (`models/cornerMOShv.lib` `5a1f862d…`, `psp103.osdi`
 `2e4299c4…`, …): the pinned bytes are what ran. Tools: ngspice-47 on the fleet (`engine_version` 47),
-submitting client klt 0.10.8.dev181+g8f1595df284f. A third `--resume` submission was still waiting on fleet
-capacity for the owed units when this record was written; it is not logged.
+submitting client klt 0.10.8.dev181+g8f1595df284f. The two committed reports are the source for
+submission counts and dispositions.
 
 Per-unit deck sha256: `testbench/maxfreq/diag.decks.sha256.csv`.
 
@@ -103,8 +105,8 @@ Per-unit deck sha256: `testbench/maxfreq/diag.decks.sha256.csv`.
 
 | Point | Unit | N | word | verdict | CK edges per scored FB period | per scored period: ck/ck1/ck2/ck3/ck4/ck5/fb/divout | DIVOUT period ÷ CK period | engine s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `mos_tt`/125 C, 640 MHz — **the failing point**, wave unit | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.000/126.000 | 319 |
-| `mos_tt`/27 C, 640 MHz — passing control, wave unit (local run) | `n127_mos_tt_27c_f0640_dw` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 126.999/127.000 | 327 |
+| `mos_tt`/125 C, 640 MHz — **the failing point**, wave unit | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9968–126.0013 | 319 |
+| `mos_tt`/27 C, 640 MHz — passing control, wave unit (local run) | `n127_mos_tt_27c_f0640_dw` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 126.9952–127.0022 | 327 |
 | ideal cascade for N=127, `c_{k+1} = (c_k − P_k)/2` | — | 127 | `111111` | — | `127×5` | 127/63/31/15/7/3/1/1 | 127.000 | — |
 
 The 27 C control's dump is a local single-unit run of the same committed deck (one `ngspice -b`, ngspice-47p1 on this worker, the staged pinned bytes): its fleet shard ended `batch_no_capacity` on every attempt. The failing point's dump is the fleet unit's.
@@ -121,9 +123,11 @@ identical to the picosecond:
 | `to_edge` (MODIN → sampling edge) | +0.177 | +0.449 |
 | `dmod_in` (`dmodout` at the flop, + = after the edge) | **+0.091** | **−0.233** |
 | master node `xd0_dffm_m`: peak before the latch closes | **1.16 V at +0.22 ns** | **2.99 V at +0.06 ns** |
-| `m_cap` | none for this pulse (+2.695 = two periods later) | −0.175 |
+| `m_cap` | +2.695 (at the later capture) | −0.175 |
 | MODIN of XD0 pulse width | 3.235 ns (2.07 periods) | 4.766 ns (3.05 periods) |
 | `modout0` (MODOUT launched relative to MODIN ending) | +0.687 (after) | −3.866 (3.87 ns before MODIN ends) |
+| `actual_ck` (capture CK edge relative to intended edge) | **+3.125** | **0.000** |
+| `modout_ck` (MODOUT rise relative to intended edge) | **+3.744** | **+0.451** |
 | `swallow` / `q0_extra` | **0 / 1** | **1 / 0** |
 
 ## Mechanism, as measured
@@ -144,8 +148,9 @@ ready in time is the **next** CK edge, one period later. What that edge has to s
 - The MODOUT flop's master node is driven from `dmodout` through the input transmission gate and
   reaches 1.16 V when the input gate closes at +0.22 ns; the latch resolves to 0. (At 27 C the same
   node is at 2.99 V by +0.06 ns.)
-- The flop captures the pulse at the next Q-high edge instead, two periods later, and launches
-  MODOUT 0.687 ns **after** MODIN has gone low. `t1` has no rising edge in the cycle. Q of XD0
+- The flop captures the pulse at the next Q-high edge, +3.125 ns from the intended edge
+  (two 1.5625 ns CK periods). MODOUT rises 0.619 ns after that edge, at +3.744 ns from the
+  intended edge and 0.687 ns after MODIN has gone low. `t1` has no rising edge in the cycle. Q of XD0
   rises at the edge that should have been swallowed (`q0_extra = 1`) and MODIN of XD0 ends 2.07
   periods after it began instead of 3.05: XD0 divided that cycle by 2, not 3.
 
@@ -157,25 +162,26 @@ what the cascade shows.
 ## Step 2 — the bracket
 
 Verdicts are RECORD-001's (`exact` = ≥ 4 scored FB periods, all == N). "Divides by x" is the
-flat count of every scored period.
+flat count of every scored FB period. The ratio column in each table gives the range over the
+five DIVOUT periods fully inside the same scoring window.
 
 ### Frequency (`mos_tt`/125 C, N=127)
 
 | Point | Unit | N | word | verdict | CK edges per scored FB period | per scored period: ck/ck1/ck2/ck3/ck4/ck5/fb/divout | DIVOUT period ÷ CK period | engine s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `mos_tt`/125 C, 100 MHz | `n127_mos_tt_125c_f0100_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 127.001/127.001 | 1304 |
-| `mos_tt`/125 C, 200 MHz | `n127_mos_tt_125c_f0200_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 127.000/127.001 | 756 |
+| `mos_tt`/125 C, 100 MHz | `n127_mos_tt_125c_f0100_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 127.0005 | 1304 |
+| `mos_tt`/125 C, 200 MHz | `n127_mos_tt_125c_f0200_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 127.0000 | 756 |
 | *(320 and 480 MHz: not run — fleet capacity)* | — | | | | | | | |
-| `mos_tt`/125 C, 640 MHz | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.000/126.000 | 319 |
+| `mos_tt`/125 C, 640 MHz | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9968–126.0013 | 319 |
 
 ### MOS corner (125 C, N=127, 640 MHz)
 
 | Point | Unit | N | word | verdict | CK edges per scored FB period | per scored period: ck/ck1/ck2/ck3/ck4/ck5/fb/divout | DIVOUT period ÷ CK period | engine s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `mos_ff`/125 C, 640 MHz | `n127_mos_ff_125c_f0640_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 127.000/127.000 | 306 |
-| `mos_fs`/125 C, 640 MHz | `n127_mos_fs_125c_f0640_d` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.001/126.000 | 308 |
+| `mos_ff`/125 C, 640 MHz | `n127_mos_ff_125c_f0640_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 126.9952–127.0016 | 306 |
+| `mos_fs`/125 C, 640 MHz | `n127_mos_fs_125c_f0640_d` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9968–126.0000 | 308 |
 | *(`mos_ss`, `mos_sf`: not run — fleet capacity)* | — | | | | | | | | |
-| `mos_tt`/125 C, 640 MHz | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.000/126.000 | 319 |
+| `mos_tt`/125 C, 640 MHz | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9968–126.0013 | 319 |
 
 ### Temperature (`mos_tt`, N=127, 640 MHz)
 
@@ -183,46 +189,46 @@ flat count of every scored period.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | -40 C (RECORD-001 coarse unit) | `n127_mos_tt_m40c_f0640` | 127 | `111111` | exact: exact | 127 127 127 127 127 | — | — | 301 |
 | 27 C (RECORD-001 coarse unit) | `n127_mos_tt_27c_f0640` | 127 | `111111` | exact: exact | 127 127 127 127 127 | — | — | 266 |
-| 60 C | `n127_mos_tt_60c_f0640_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 126.999/127.000 | 392 |
-| 85 C | `n127_mos_tt_85c_f0640_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 127.000/127.000 | 309 |
-| 105 C | `n127_mos_tt_105c_f0640_d` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.000/126.000 | 314 |
-| 125 C | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.000/126.000 | 319 |
+| 60 C | `n127_mos_tt_60c_f0640_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 126.9971–127.0016 | 392 |
+| 85 C | `n127_mos_tt_85c_f0640_d` | 127 | `111111` | exact: exact | 127 127 127 127 127 | 127/63/31/15/7/3/1/1 | 126.9952–127.0016 | 309 |
+| 105 C | `n127_mos_tt_105c_f0640_d` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9994–126.0032 | 314 |
+| 125 C | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9968–126.0013 | 319 |
 
 ### Code (`mos_tt`/125 C, 640 MHz)
 
 | Point | Unit | N | word | verdict | CK edges per scored FB period | per scored period: ck/ck1/ck2/ck3/ck4/ck5/fb/divout | DIVOUT period ÷ CK period | engine s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | N=64 (RECORD-001 coarse unit) | `n64_mos_tt_125c_f0640` | 64 | `000000` | exact: exact | 64 64 64 64 64 | — | — | 150 |
-| N=65 | `n65_mos_tt_125c_f0640_d` | 65 | `000001` | miscount: **divides by 64** | 64 64 64 64 64 | 64/32/16/8/4/2/1/1 | 64.009/64.000 | 162 |
-| N=66 | `n66_mos_tt_125c_f0640_d` | 66 | `000010` | exact: exact | 66 66 66 66 66 | 66/33/16/8/4/2/1/1 | 66.007/66.000 | 166 |
-| N=68 | `n68_mos_tt_125c_f0640_d` | 68 | `000100` | exact: exact | 68 68 68 68 68 | 68/34/17/8/4/2/1/1 | 68.006/68.000 | 172 |
-| N=72 | `n72_mos_tt_125c_f0640_d` | 72 | `001000` | exact: exact | 72 72 72 72 72 | 72/36/18/9/4/2/1/1 | 72.004/72.000 | 183 |
-| N=80 | `n80_mos_tt_125c_f0640_d` | 80 | `010000` | exact: exact | 80 80 80 80 80 | 80/40/20/10/5/2/1/1 | 80.002/80.000 | 206 |
+| N=65 | `n65_mos_tt_125c_f0640_d` | 65 | `000001` | miscount: **divides by 64** | 64 64 64 64 64 | 64/32/16/8/4/2/1/1 | 64.0000 | 162 |
+| N=66 | `n66_mos_tt_125c_f0640_d` | 66 | `000010` | exact: exact | 66 66 66 66 66 | 66/33/16/8/4/2/1/1 | 66.0000 | 166 |
+| N=68 | `n68_mos_tt_125c_f0640_d` | 68 | `000100` | exact: exact | 68 68 68 68 68 | 68/34/17/8/4/2/1/1 | 68.0000 | 172 |
+| N=72 | `n72_mos_tt_125c_f0640_d` | 72 | `001000` | exact: exact | 72 72 72 72 72 | 72/36/18/9/4/2/1/1 | 72.0000 | 183 |
+| N=80 | `n80_mos_tt_125c_f0640_d` | 80 | `010000` | exact: exact | 80 80 80 80 80 | 80/40/20/10/5/2/1/1 | 80.0000 | 206 |
 | N=95 | *(not run — fleet capacity)* | 95 | `011111` | | | | | |
-| N=96 | `n96_mos_tt_125c_f0640_d` | 96 | `100000` | exact: exact | 96 96 96 96 96 | 96/48/24/12/6/3/1/1 | 96.001/96.000 | 239 |
-| N=126 | `n126_mos_tt_125c_f0640_d` | 126 | `111110` | exact: exact | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.001/126.000 | 306 |
-| N=127 | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 126.000/126.000 | 319 |
+| N=96 | `n96_mos_tt_125c_f0640_d` | 96 | `100000` | exact: exact | 96 96 96 96 96 | 96/48/24/12/6/3/1/1 | 96.0000–96.0013 | 239 |
+| N=126 | `n126_mos_tt_125c_f0640_d` | 126 | `111110` | exact: exact | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9968–126.0013 | 306 |
+| N=127 | `n127_mos_tt_125c_f0640_dw` | 127 | `111111` | miscount: **divides by 126** | 126 126 126 126 126 | 126/63/31/15/7/3/1/1 | 125.9968–126.0013 | 319 |
 
 ### 100 MHz controls and the reconciliation with RECORD-003 / RECORD-004
 
 `sg13cmos5l-divider-nrange-retiming` RECORD-003 reports N=127 exact (127.000) at `mos_ss`/125 C and
 `mos_ff`/−40 C in its 100 MHz functional bench. This bench reproduces the `mos_ss`/125 C point:
 `n127_mos_ss_125c_3v3_f0100_d` is `exact` (`127×5`) and RECORD-003's own score — a DIVOUT period over
-a clock period — read off the same trace is 127.000 / 127.001 (`divout_ratio` in
-`corners/edges_n127_mos_ss_125c_3v3_f0100_d.json`); `mos_tt`/125 C at 100 MHz is exact as well
-(127.001 / 127.001). The two benches therefore agree where they meet, and neither the functional
-deck's 60 ps / 0.44·T drive nor its period-ratio scoring hides anything: what separates RECORD-003's
-exact 127 from RECORD-001's 126 is **frequency**. At 100 MHz the launch chain has more than 8 ns of
-slack in a 10 ns period; at 640 MHz it is late. RECORD-003's `mos_ff`/−40 C point was not re-run
-here, and the one-condition-at-a-time drive control (`…_f0100_dv`) did not get fleet capacity.
+a clock period — is 127.0005 in all five settled DIVOUT periods (`divout_ratio` in
+`corners/edges_n127_mos_ss_125c_3v3_f0100_d.json`). The `mos_tt`/125 C trace at 100 MHz gives
+the same ratio and five FB counts of 127. The two benches agree on exact division at their
+shared `mos_ss`/125 C operating point. Within this bench, the `mos_tt`/125 C sweep establishes
+frequency dependence with the drive shape held fixed. RECORD-003's `mos_ff`/−40 C point and
+the one-condition-at-a-time functional-drive control (`…_f0100_dv`) remain unmeasured here.
 
 ## Causal and candidate probes (local, one operating point each)
 
 Host policy keeps corner grids on the fleet and allows a single-corner debug probe locally. Each
 probe below is one operating point, one `ngspice -b` on this worker (ngspice-47p1) on the staged
 pinned models, using the committed `_dw` wave deck of that point with only the DUT `.include`
-replaced by a variant netlist derived from the frozen snapshot. They are not fleet jobs and carry no
-batch id; the evidence is the event timing `diag_events.py` reads off each dump.
+replaced by a variant netlist derived from the frozen snapshot. The table transcribes local
+probe results. The two committed wave dumps cover the frozen DUT. The P1–P3 variant netlists
+and raw dumps are unavailable in this checkout, so the table's probe timings are provisional.
 
 | Probe (DUT delta) | Point | Verdict | `launch_chain` | `dmod_in` | master peak | Reading |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -233,18 +239,21 @@ batch id; the evidence is the event timing `diag_events.py` reads off each dump.
 
 ## Reading the bracket
 
-- **Frequency.** The failure is a fixed delay measured against a shrinking period, not a wrong
-  program: `mos_tt`/125 C is exact at 100 and 200 MHz and loses exactly one edge per FB period at
-  640 MHz, with the downstream cascade at the N=127 ideal in both states.
+- **Frequency.** At `mos_tt`/125 C, N=127 is exact at 100 and 200 MHz and loses one edge per FB
+  period at 640 MHz, with the downstream cascade at the N=127 ideal in both states. The onset
+  is bracketed by 200 MHz and 640 MHz, with 320 and 480 MHz outstanding. In RECORD-001's
+  `corners/maxfreq.csv`, the sampled 640, 704, 768 and 832 MHz points all count 126 in every
+  scored FB period. At 896 MHz the counts are 137, 136, 137, 136.
 - **Temperature and corner move the same chain.** At `mos_tt`/640 MHz the swallow survives to 85 C
   and is lost by 105 C; at 125 C/640 MHz it survives at `mos_ff` and is lost at `mos_fs` and
   `mos_tt`. The two wave dumps give the size of the temperature term: 27 → 125 C lengthens each
   clk-to-Q from 0.55 to 0.69 ns (+24 %) and moves `dmodout`'s arrival from 0.233 ns before the
   capture edge to 0.091 ns after it.
-- **Only the weight-1 bit is lost.** Every `P0 = 1` word needs exactly one XD0 swallow per FB period
-  (`N − 2·c1 = 1`); every `P0 = 0` word needs none. So N=65 → 64 and N=127 → 126 at the hot point
-  while N = 66, 68, 72, 80, 96, 126 are exact and N=64 (RECORD-001) is exact: at this corner the
-  chain divides by N−1 for odd N and by N for even N.
+- **The counts implicate the weight-1 bit.** A `P0 = 1` word needs one XD0 swallow per FB period
+  (`N − 2·c1 = 1`), and a `P0 = 0` word needs none. At the hot point, N=65 → 64 and N=127 → 126,
+  while N = 66, 68, 72, 80, 96, 126 and RECORD-001's N=64 are exact. This pattern predicts a
+  loss of one for other odd words and exact division for even words at this point. N=65 and N=127
+  are the measured odd words.
 - **The margin at 27 C is small.** `dmodout` arrives 0.233 ns before its capture edge; a 15 % slower
   launch chain would consume that (P1 does it by halving the drivers). RECORD-001's nominal-corner
   N=127 bound (752 MHz) and this diagnosis are the same limit seen from two sides.
@@ -261,10 +270,11 @@ batch id; the evidence is the event timing `diag_events.py` reads off each dump.
   chain, no bound lower than RECORD-001's, regenerated `max-freq-by-corner.csv`) stay open, and
   #514 owns the structural front-end redesign that should carry it. The requirement this record
   hands that work: MODIN of XD0 must be valid at XD0's MODOUT flop **before** the capture edge by
-  more than the latch's own closure margin at `mos_ss`/125 C, where the committed chain divides by 126 and
-  the P3 tap is still 0.127 ns late.
-- **Six bracket points were not run** — the fleet refused capacity for their shards on
-  three submissions: `n127_mos_sf_125c_f0640_d`, `n127_mos_ss_125c_f0100_dv`, `n127_mos_ss_125c_f0640_d`, `n127_mos_tt_125c_f0320_d`, `n127_mos_tt_125c_f0480_d`, `n95_mos_tt_125c_f0640_d`.
+  more than the latch's own closure margin at `mos_ss`/125 C. The reported +0.127 ns arrival
+  and divide-by-126 result at 640 MHz apply to the P3 variant. The frozen DUT's slow/hot unit
+  returned `batch_no_capacity`.
+- **Six bracket points remain open** following `batch_no_capacity` in the logged resume:
+  `n127_mos_sf_125c_f0640_d`, `n127_mos_ss_125c_f0100_dv`, `n127_mos_ss_125c_f0640_d`, `n127_mos_tt_125c_f0320_d`, `n127_mos_tt_125c_f0480_d`, `n95_mos_tt_125c_f0640_d`.
   They are the 320 and 480 MHz frequency points and `mos_ss` and `mos_sf` at 125 C/640 MHz and N=95 and the functional-drive control at 100 MHz; the conclusions above rest on the 16
   fleet units that did run (plus the local 27 C control) and do not assume them.
 - Waveform evidence exists only at the two 640 MHz `mos_tt` points; the other bracket points are
@@ -284,7 +294,40 @@ python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.p
 klt sim sim/sg13cmos5l-divider-max-frequency/testbench/maxfreq/diag.request.json --backend batch \
     --wait-for-capacity 600 -o <run-diag> --format json --report-out <diag.report.json>
 # if shards end batch_no_capacity: the same command with --resume on the same -o
-python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/collect_maxfreq.py <run-diag> <diag.report.json> --phase diag
+```
+
+To reconstruct the 17 measured rows, set `FLEET_RUN` to the original run directory containing the
+unit artifacts corresponding to the cumulative `diag-attempt2.report.json`. Collect its 16 passing
+units and the 27 C unit from a separate local run of the committed deck, with the pinned closure
+staged by the generator above. Run these commands from the repository root. A fresh run's duration
+and engine version reflect the engine used for that run.
+
+```bash
+bench="$PWD/sim/sg13cmos5l-divider-max-frequency"
+repro=$(mktemp -d)
+control=n127_mos_tt_27c_3v3_f0640_dw
+mkdir "$repro/corners"
+ln -s "$bench/testbench/maxfreq/decks" "$repro/decks"
+jq --arg uid "$control" \
+    '.backend = "local" | del(.batch) | .decks |= map(select(.id == $uid))' \
+    "$bench/testbench/maxfreq/diag.request.json" > "$repro/local.request.json"
+klt sim "$repro/local.request.json" --backend local -o "$repro/local" \
+    --format json --report-out "$repro/local.report.json"
+jq '.units |= map(select(.status == "pass"))' \
+    "$bench/testbench/maxfreq/diag-attempt2.report.json" > "$repro/fleet-passed.report.json"
+python3 -I "$bench/testbench/collect_maxfreq.py" "$FLEET_RUN" "$repro/fleet-passed.report.json" \
+    --phase diag --outdircorners "$repro/corners"
+python3 -I "$bench/testbench/collect_maxfreq.py" "$repro/local" "$repro/local.report.json" \
+    --phase diag --outdircorners "$repro/corners"
+```
+
+The resulting `maxfreq-diag.csv` has 17 rows in fleet-then-local order. The published CSV orders
+the same units by ID. If a later fleet report still lists the 27 C unit as `batch_no_capacity`,
+the collector preserves the completed local evidence already in the destination.
+
+The timing tables can be checked directly from the committed dumps.
+
+```bash
 python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/diag_events.py \
     sim/sg13cmos5l-divider-max-frequency/corners/waves-n127_mos_tt_125c_3v3_f0640_dw.csv.gz \
     sim/sg13cmos5l-divider-max-frequency/corners/waves-n127_mos_tt_27c_3v3_f0640_dw.csv.gz

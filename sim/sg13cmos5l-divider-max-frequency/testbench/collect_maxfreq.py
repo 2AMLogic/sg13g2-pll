@@ -113,11 +113,11 @@ def stage_counts(meas, bad, scored, nodes):
     return out
 
 
-def collect_unit(res, uid, m, waves_txt=None):
+def collect_unit(res, rep_unit, m):
+    uid = rep_unit["id"]
     ud = res / uid
     so = (ud / "stdout.bin").read_bytes().decode(errors="replace") if (ud / "stdout.bin").exists() else ""
     ok, bad = parse_stdout(so)
-    rep_unit = next((u for u in REPORT_UNITS if u["id"] == uid), {})
     clk = edges(ok, "tck", m["k_ck"])
     fb = edges(ok, "tfb", m["k_fb"])
     periods, scored = bucket(clk, fb, m["n_nominal"], m["t_settle_s"], m["t_score_end_s"])
@@ -146,8 +146,6 @@ def collect_unit(res, uid, m, waves_txt=None):
         art["stage_counts"] = stage_counts(ok, bad, scored, nodes)
         art["divout_ratio"] = divout_ratio(clk, edges(ok, "tdvo", m["k_fb"]),
                                            m["t_settle_s"], m["t_score_end_s"])
-    if waves_txt is not None:
-        art["waves_committed"] = f"corners/waves-{uid}.csv.gz"
     return art
 
 
@@ -182,13 +180,13 @@ def divout_ratio(clk, dvo, t_settle, t_score_end):
     RECORD-003: a DIVOUT period over a clock period) read off the SAME
     trace: per DIVOUT period inside the window, its CKIN edge count and its
     length in mean-CKIN-period units."""
-    periods, _ = bucket(clk, dvo, None, t_settle, t_score_end)
+    _, scored = bucket(clk, dvo, None, t_settle, t_score_end)
     ck = [x for x in clk if x is not None]
-    if len(ck) < 2 or not periods:
+    if len(ck) < 2 or not scored:
         return []
     tck = (ck[-1] - ck[0]) / (len(ck) - 1)
     return [{"t0": p["t0"], "t1": p["t1"], "count": p["count"],
-             "ratio": round((p["t1"] - p["t0"]) / tck, 4)} for p in periods]
+             "ratio": round((p["t1"] - p["t0"]) / tck, 4)} for p in scored]
 
 
 CSV_COLS = ("phase,unit,mos_corner,temp_c,vdd_v,p_word,n_nominal,fin_mhz,tstep_ps,"
@@ -218,27 +216,34 @@ def do_collect(res, report, phase, corners):
     man = json.loads((HERE / "maxfreq" / "manifest.json").read_text())
     units = [u for u in report["units"] if man[u["id"]]["phase"] == phase]
     out = corners / f"maxfreq-{phase}.csv"
-    rows = [CSV_COLS]
-    # Idempotent across partial reports: a later run with a subset of the
-    # phase's units must not clobber the rows already collected for the rest.
-    done = {u["id"] for u in units}
+    rows = {}
     if out.exists():
-        for r in csv.DictReader(out.open()):
-            if r["unit"] not in done:
-                rows.append(",".join(r[c] for c in CSV_COLS.split(",")))
+        with out.open() as fp:
+            rows = {r["unit"]: ",".join(r[c] for c in CSV_COLS.split(","))
+                    for r in csv.DictReader(fp)}
+    collected = 0
     for u in units:
         uid = u["id"]
         m = man[uid]
-        waves = True if m.get("waves") else None
+        art_path = corners / f"edges_{uid}.json"
+        # A capacity refusal cannot supersede a completed simulation.
+        if (u["status"] != "pass" and art_path.is_file()
+                and any(d["code"] == "batch_no_capacity" for d in u.get("diagnostics", []))):
+            previous = json.loads(art_path.read_text())
+            if previous["unit_status"] == "pass":
+                rows[uid] = csv_row(previous)
+                continue
+        art = collect_unit(res, u, m)
         if m.get("waves"):
-            waves = write_waves_gz(res, uid, corners, m)
-            if not waves:
+            if write_waves_gz(res, uid, corners, m):
+                art["waves_committed"] = f"corners/waves-{uid}.csv.gz"
+            else:
                 print(f"WARNING: {uid}: waves.txt not collected", file=sys.stderr)
-        art = collect_unit(res, uid, m, waves)
-        (corners / f"edges_{uid}.json").write_text(json.dumps(art, indent=1) + "\n")
-        rows.append(csv_row(art))
-    out.write_text("\n".join(rows) + "\n")
-    print(f"collected {len(units)} units -> {out}", file=sys.stderr)
+        art_path.write_text(json.dumps(art, indent=1) + "\n")
+        rows[uid] = csv_row(art)
+        collected += 1
+    out.write_text("\n".join([CSV_COLS, *rows.values()]) + "\n")
+    print(f"collected {collected} units -> {out}", file=sys.stderr)
 
 
 def do_merge(res, corners):
@@ -316,7 +321,6 @@ def main(argv=None):
         corners = pathlib.Path(argv[argv.index("--outdircorners") + 1])
     if report.get("mode") != "decks":
         raise SystemExit(f"{argv[1]}: not a deck report (mode={report.get('mode')!r})")
-    globals()["REPORT_UNITS"] = report["units"]
     do_collect(res, report, phase, corners)
 
 

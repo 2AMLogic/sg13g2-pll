@@ -19,6 +19,8 @@ line of timing from the CK edge the pulse is launched on.  All values are
                 the edge that captures it, or none
   modout0       MODOUT of XD0 rising relative to mod0 falling (positive =
                 launched after MODIN has ended)
+  modout_ck     MODOUT of XD0 rising relative to the intended capture edge
+  actual_ck     CK edge preceding that MODOUT rise, relative to the intended edge
   swallow       rising edges of the swallow term xd0_t1 inside the cycle
   q0_extra      Q rising edges one CK period after the sampling edge: 1 means
                 the swallow edge was not suppressed
@@ -86,6 +88,7 @@ def cycles(path):
         m = [x for x in crossings(rows, col[V("xd0_dffm_m")])
              if e1 is not None and e1 - t_ck / 4 <= x <= e1 + 1.75 * t_ck]
         mo_r = nxt(crossings(rows, col[V("modout0")]), e1 - t_ck / 4) if e1 else None
+        capture_ck = prev(ck, mo_r) if mo_r is not None else None
         sw = [x for x in crossings(rows, col[V("xd0_t1")])
               if e0 is not None and e0 <= x <= e0 + 4.5 * t_ck]
         qx = [x for x in q0r if e1 is not None and e1 + 0.5 * t_ck <= x <= e1 + 1.5 * t_ck]
@@ -97,7 +100,9 @@ def cycles(path):
             "dmod_in": relative(dm_r, e1),
             "dmod_w": f"{(dm_f - dm_r) * 1e9:.3f}" if dm_r and dm_f else None,
             "m_cap": relative(m[0], e1) if m else "none",
-            "modout0": relative(mo_r, mod0f), "swallow": len(sw), "q0_extra": len(qx),
+            "modout0": relative(mo_r, mod0f),
+            "modout_ck": relative(mo_r, e1), "actual_ck": relative(capture_ck, e1),
+            "swallow": len(sw), "q0_extra": len(qx),
             "t_ck_ns": round(t_ck * 1e9, 4),
         })
     return out
