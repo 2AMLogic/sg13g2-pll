@@ -475,9 +475,10 @@ def reduce_all(work, corners, nominal):
     retried = []
 
     def used_retry(phase, uid, tag):
-        _, r = stdout_of(work, phase, uid)
+        txt, r = stdout_of(work, phase, uid)
         if r:
             retried.append("%s (%s)" % (tag, uid))
+        return txt
 
     (corners / ("rc_extract_%s.csv" % out)).write_text(
         "kind,instance,corner,temp_c,w,l,m,value,source\n" + "\n".join(rc_rows) + "\n")
@@ -487,8 +488,8 @@ def reduce_all(work, corners, nominal):
     vs = variants(have)
     for mos, res, temp, vsup, fref, var in window_points(nominal, primary, vs):
         uid = "win_%s_%s_%sc_%sv_%s" % (mos, res, temp, vsup, var)
-        tr, tf = twin(work, mos, res, temp, vsup, var)
-        used_retry("phase1", uid, "window " + tag_of(mos, res, temp, vsup, fref, var))
+        txt = used_retry("phase1", uid, "window " + tag_of(mos, res, temp, vsup, fref, var))
+        tr, tf = scalar(txt, "twin_r"), scalar(txt, "twin_f")
         rows.append("%s,%s,%s,%s,%s,%s,%s,%s,%s" % (tag_of(mos, res, temp, vsup, fref, var), mos, res,
                                                     temp, vsup, fref, var, tr or "NA", tf or "NA"))
     (corners / ("window_%s.csv" % out)).write_text("\n".join(rows) + "\n")
@@ -501,8 +502,7 @@ def reduce_all(work, corners, nominal):
         for temp in temp_list:
             for vsup in svsup:
                 uid = "sch_%s_%s_%s" % (mos, temp, vsup)
-                txt, _ = stdout_of(work, "phase1", uid)
-                used_retry("phase1", uid, "schmitt " + uid)
+                txt = used_retry("phase1", uid, "schmitt " + uid)
                 u, d = scalar(txt, "vth_up"), scalar(txt, "vth_dn")
                 if u and d:
                     h = float(u) - float(d)
@@ -518,8 +518,7 @@ def reduce_all(work, corners, nominal):
     for tstep in tsteps:
         for mos, res, temp, var in probes:
             uid = "ts_%s_%s_%s_%s_%s" % (tstep, mos, res, temp, var)
-            txt, _ = stdout_of(work, "phase1", uid)
-            used_retry("phase1", uid, "tstep " + uid)
+            txt = used_retry("phase1", uid, "tstep " + uid)
             rows.append("%s,%s,%s,%s,%s,%s" % (mos, res, temp, var, tstep, scalar(txt, "twin_r") or "NA"))
     (corners / ("tstep_convergence_%s.csv" % out)).write_text("\n".join(rows) + "\n")
 
@@ -544,9 +543,7 @@ def reduce_all(work, corners, nominal):
             continue
         combined = ""
         for uid in ["lad_%s_base" % tag] + ["lad_%s_pt%02d" % (tag, k) for k in range(nfr)]:
-            txt, _ = stdout_of(work, "phase2", uid)
-            used_retry("phase2", uid, "ladder " + tag)
-            combined += txt
+            combined += used_retry("phase2", uid, "ladder " + tag)
         res_ = subprocess.run(
             [sys.executable, "-I", str(TOOLS / "gen_lock_ladder.py"), "reduce", "--tag", tag,
              "--vsup", vsup, "--fracs-set", LADDER_SET, "--twin", p["tr"], "--raw", str(rawf)],
