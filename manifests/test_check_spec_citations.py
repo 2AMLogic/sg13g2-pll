@@ -159,26 +159,26 @@ class Cit(unittest.TestCase):
         self.assertEqual(self.run_spec(SPEC), [])
 
     def test_roadmap_total_mismatch(self):
-        self.write_roadmap("The spec has 17 rows: 5 measured, 3 proposed, "
-                           "2 not specified, 8 open.")
+        self.write_roadmap("The spec has 17 rows: 4 measured, 3 proposed, "
+                           "2 not specified, 9 open.")
         errs = self.run_spec(SPEC)
         self.assertFails(errs, "roadmap:", "says 17 rows", "Row table has 18")
 
     def test_roadmap_status_count_mismatch(self):
-        self.write_roadmap("The spec has 18 rows: 6 measured, 3 proposed, "
-                           "2 not specified, 8 open.")
+        self.write_roadmap("The spec has 18 rows: 5 measured, 3 proposed, "
+                           "2 not specified, 9 open.")
         errs = self.run_spec(SPEC)
-        self.assertFails(errs, "roadmap:", "says 6 measured, Row table has 5")
+        self.assertFails(errs, "roadmap:", "says 5 measured, Row table has 4")
 
     def test_roadmap_sentence_absent_passes(self):
         self.write_roadmap("# Roadmap\n\nNo spec figures quoted here.\n")
         self.assertEqual(self.run_spec(SPEC), [])
 
     def test_roadmap_rewrapped_still_checked(self):
-        self.write_roadmap("The spec has 18 rows: 5 measured,\n3 proposed, "
-                           "2 not specified, 7 open.")
+        self.write_roadmap("The spec has 18 rows: 4 measured,\n3 proposed, "
+                           "2 not specified, 8 open.")
         errs = self.run_spec(SPEC)
-        self.assertFails(errs, "roadmap:", "says 7 open, Row table has 8")
+        self.assertFails(errs, "roadmap:", "says 8 open, Row table has 9")
 
 
 if __name__ == "__main__":
