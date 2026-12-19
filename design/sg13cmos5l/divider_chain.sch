@@ -12,13 +12,20 @@ matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.
 DR-001 Decision 3. SIMPLIFIED v1: the chain-length-termination and one-hot output mux described in gf180-pll's design/README.md ("divider_chain") -- the mechanism that covers the full N=4..64 range with NO holes using a variably-active shorter chain -- is deferred; this v1 hardwires all 6 cells always active (MODIN of the last cell tied high), giving continuous N coverage over the fixed chain's own natural range rather than the full programmable-length range. This is a documented scope reduction, not a silent one: DR-001 Decision 3 Consequences already states chain length and per-cell sizing are open until real divider-ratio design/sim work runs, which this issue's Non-goals exclude.
 SG13CMOS5L port (issue #22, DR-004): pure hierarchy, no direct PDK device instance in this cell -- nothing to substitute here; see the leaf cells this composes for the actual device-symbol path changes.
+Issue #515: the first stage is div23_cell_first, whose MODOUT flop's AND takes
+P instead of MODIN (one-shot MODOUT' = P.Q), so XD1's modulus launch no
+longer has to be captured inside one CKIN period (it missed by 0.09 ns at
+mos_tt/125 C/640 MHz and N=127 divided by 126;
+sim/sg13cmos5l-divider-max-frequency RECORD-002, RECORD-003). XD1..XD5 keep
+div23_cell: their MODOUT feeds the previous stage and gets two or more CKIN
+periods for that capture.
 }
 G {}
 K {}
 V {}
 S {}
 E {}
-C {div23_cell.sym} 0 -300 0 0 {name=XD0 }
+C {div23_cell_first.sym} 0 -300 0 0 {name=XD0 }
 C {lab_pin.sym} -40 -300 0 0 {name=l1 lab=P0}
 C {lab_pin.sym} -20 -420 0 0 {name=l2 lab=VDD_DIV}
 C {lab_pin.sym} 20 -180 0 0 {name=l3 lab=VSS}

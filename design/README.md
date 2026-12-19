@@ -47,6 +47,8 @@ design/
 
   # Feedback-divider-owned leaf cells
   div23_cell.sch/.sym       one /2//3 divider cell (Vaucher-style)
+  div23_cell_first.sch/.sym the chain's first /2//3 cell: div23_cell with the
+                            MODOUT flop's AND on P instead of MODIN (#515)
 
   # Shared static-CMOS logic library (used by 2+ blocks)
   inv_hv, inv2x_hv, nand2_hv, nand3_hv, nor2_hv, xor2_hv,
@@ -150,6 +152,17 @@ comment, not silently:
   range instead. DR-001 Decision 3's own Consequences already state chain
   length and per-cell sizing are open until real divider-ratio design/sim
   work runs (out of this issue's scope).
+- **`divider_chain.sch`'s first stage is `div23_cell_first`** (issue #515,
+  both PDK trees), not a sixth copy of `div23_cell`. It is `div23_cell` with
+  one input changed: the AND before the MODOUT flop takes `P` where
+  `div23_cell` takes `MODIN`, so the first stage's one-shot is `P.Q` instead
+  of `MODIN.Q`. In `div23_cell` that one-shot has to capture a signal which
+  is launched by the cell's own `Q` through the next cell's MODOUT flop —
+  two flop delays inside one CKIN period — and at `mos_tt`/125 C from
+  640 MHz it misses, which cost the weight-1 swallow (N=127 divided by 126;
+  `sim/sg13cmos5l-divider-max-frequency` RECORD-002, repair RECORD-003).
+  Stages XD1..XD5 keep `div23_cell`: their MODOUT feeds the previous stage
+  and has two or more CKIN periods for that capture.
 - **`lock_detector.sch`**'s integrating window (`VWIN`) uses a fixed
   `rhigh` pull-up + `WIDE`-gated NMOS pull-down + `cap_cmim` load, rather
   than a sized, corner-swept RC — same "topology now, numbers later"
