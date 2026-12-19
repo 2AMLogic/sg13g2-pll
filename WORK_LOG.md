@@ -9,6 +9,13 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-19
+
+- **PR #304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK
+- **PR #631**: refactor: reuse one stdout lookup per row in lock-detector reducers
+- **Issue #301** (closed): DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296)
+- **Issue #630** (closed): Reuse stdout reads when recording lock-detector solver retries
+
 ### 2026-12-17
 
 - **PR #628**: Bump Repo Skills 0.27.8 -> 0.29.20
