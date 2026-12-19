@@ -28,7 +28,7 @@ by this record ("What this record does not deliver").
    (exact at −40, 27, 60 and 85 C; 126 at 105 and 125 C), **corner-gated** at 125 C/640 MHz
    (`mos_ff` exact, `mos_fs` 126) and **code-specific**: only words with `P0 = 1` lose one (N=65 → 64,
    N=127 → 126); the six `P0 = 0` words probed (66, 68, 72, 80, 96, 126) are exact.
-   16 of the 23 fleet units ran: 6 ended `batch_no_capacity` on three
+   17 of the 23 fleet units ran: 5 ended `batch_no_capacity` on three
    submissions and are listed as owed under "What this record does not deliver" (the 27 C control's
    wave dump is a local run of the same deck).
 4. Three probes (four one-point runs) tie the failure to that chain alone: slowing it reproduces 126 at 27 C,
@@ -88,14 +88,14 @@ PDK ihp-sg13cmos5l revision 607e18d4bd9214a52575c194b4181ef449f9252f and PDK ihp
 Every unit ran through `klt sim maxfreq/diag.request.json --backend batch` with a capacity wait
 (`--wait-for-capacity` 600 s, then 1500 s and 900 s on the two `--resume` passes). The fleet's vCPU
 budget was oversubscribed throughout: the first submission ran 11 units and ended 12 shards
-`batch_no_capacity`; the resumes ran the rest except 6 (owed list below). 16 of the 23 units are
-fleet results; job ids are in `corners/batch-jobs.csv` (rows `diag-attempt1`, `diag-resume1`),
-the per-attempt reports in `testbench/maxfreq/diag-attempt1.report.json` and
-`diag-attempt2.report.json`. In every collected unit's `unit.json` the worker's own hash of each
+`batch_no_capacity`; the first resume ran five more and the second only the functional-drive control;
+the other 5 (owed list below) were refused on all three. 17 of the 23 units are
+fleet results; job ids are in `corners/batch-jobs.csv` (rows `diag-attempt1`,
+`diag-resume1`, `diag-resume2`), the per-attempt reports in
+`testbench/maxfreq/diag-attempt1.report.json` to `diag-attempt3.report.json`. In every collected unit's `unit.json` the worker's own hash of each
 staged include equals the pinned manifest's (`models/cornerMOShv.lib` `5a1f862d…`, `psp103.osdi`
 `2e4299c4…`, …): the pinned bytes are what ran. Tools: ngspice-47 on the fleet (`engine_version` 47),
-submitting client klt 0.10.8.dev181+g8f1595df284f. A third `--resume` submission was still waiting on fleet
-capacity for the owed units when this record was written; it is not logged.
+submitting client klt 0.10.8.dev181+g8f1595df284f.
 
 Per-unit deck sha256: `testbench/maxfreq/diag.decks.sha256.csv`.
 
@@ -214,7 +214,9 @@ a clock period — read off the same trace is 127.000 / 127.001 (`divout_ratio` 
 deck's 60 ps / 0.44·T drive nor its period-ratio scoring hides anything: what separates RECORD-003's
 exact 127 from RECORD-001's 126 is **frequency**. At 100 MHz the launch chain has more than 8 ns of
 slack in a 10 ns period; at 640 MHz it is late. RECORD-003's `mos_ff`/−40 C point was not re-run
-here, and the one-condition-at-a-time drive control (`…_f0100_dv`) did not get fleet capacity.
+here. Varying the drive alone changes nothing: the same `mos_ss`/125 C/100 MHz point with the
+functional deck's 60 ps / 0.44·T pulse (`n127_mos_ss_125c_3v3_f0100_dv`) is also `exact` (`127×5`,
+127.001 / 127.000).
 
 ## Causal and candidate probes (local, one operating point each)
 
@@ -263,9 +265,9 @@ batch id; the evidence is the event timing `diag_events.py` reads off each dump.
   hands that work: MODIN of XD0 must be valid at XD0's MODOUT flop **before** the capture edge by
   more than the latch's own closure margin at `mos_ss`/125 C, where the committed chain divides by 126 and
   the P3 tap is still 0.127 ns late.
-- **Six bracket points were not run** — the fleet refused capacity for their shards on
-  three submissions: `n127_mos_sf_125c_f0640_d`, `n127_mos_ss_125c_f0100_dv`, `n127_mos_ss_125c_f0640_d`, `n127_mos_tt_125c_f0320_d`, `n127_mos_tt_125c_f0480_d`, `n95_mos_tt_125c_f0640_d`.
-  They are the 320 and 480 MHz frequency points and `mos_ss` and `mos_sf` at 125 C/640 MHz and N=95 and the functional-drive control at 100 MHz; the conclusions above rest on the 16
+- **Five bracket points were not run** — the fleet refused capacity for their shards on
+  three submissions: `n127_mos_sf_125c_f0640_d`, `n127_mos_ss_125c_f0640_d`, `n127_mos_tt_125c_f0320_d`, `n127_mos_tt_125c_f0480_d`, `n95_mos_tt_125c_f0640_d`.
+  They are the 320 and 480 MHz frequency points and `mos_ss` and `mos_sf` at 125 C/640 MHz and N=95; the conclusions above rest on the 17
   fleet units that did run (plus the local 27 C control) and do not assume them.
 - Waveform evidence exists only at the two 640 MHz `mos_tt` points; the other bracket points are
   per-stage edge counts (`.meas`), which locate the stage but not the internal event timing.
