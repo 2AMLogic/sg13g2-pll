@@ -251,30 +251,28 @@ def reduce_all(work, corners):
     retried = []
 
     def used(phase, uid, tag):
-        _, r = bg.stdout_of(work, phase, uid)
+        txt, r = bg.stdout_of(work, phase, uid)
         if r:
             retried.append("%s (%s)" % (tag, uid))
+        return txt
 
     _, rc_rows = c_nominals(work)
     (corners / ("rc_extract_%s.csv" % out)).write_text("kind,instance,corner,temp_c,w,l,m,value\n" + "\n".join(rc_rows) + "\n")
 
     rows = ["corner_tag,mos_corner,res_corner,temp_c,vsup_v,fref_hz,dut_variant,twin_r_s,twin_f_s"]
     for mos, res, temp, vsup, fref, var in points():
-        txt, _ = bg.stdout_of(work, "phase1", win_uid(mos, res, temp, vsup, var))
+        txt = used("phase1", win_uid(mos, res, temp, vsup, var), "window " + tag_of(mos, res, temp, vsup, fref, var))
         tr, tf = bg.scalar(txt, "twin_r"), bg.scalar(txt, "twin_f")
         rows.append("%s,%s,%s,%s,%s,%s,%s,%s,%s" % (tag_of(mos, res, temp, vsup, fref, var), mos, res, temp,
                                                     vsup, fref, var, tr or "NA", tf or "NA"))
     (corners / ("window_%s.csv" % out)).write_text("\n".join(rows) + "\n")
-    for mos, res, temp, vsup, fref, var in points():
-        used("phase1", win_uid(mos, res, temp, vsup, var), "window " + tag_of(mos, res, temp, vsup, fref, var))
 
     rows = ["mos_corner,temp_c,vsup_v,vth_rising_v,vth_falling_v,hysteresis_v,hysteresis_pct_of_vdd"]
     for mos in ("mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"):
         for temp in TEMPS:
             for vsup in ("2.97", "3.3", "3.63"):
                 uid = "sch_%s_%s_%s" % (mos, temp, vsup)
-                txt, _ = bg.stdout_of(work, "phase1", uid)
-                used("phase1", uid, "schmitt " + uid)
+                txt = used("phase1", uid, "schmitt " + uid)
                 u, d = bg.scalar(txt, "vth_up"), bg.scalar(txt, "vth_dn")
                 r = ("%s,%s,%.6e,%.4f" % (u, d, float(u) - float(d), 100 * (float(u) - float(d)) / float(vsup))
                      if u and d else "NA,NA,NA,NA")
@@ -286,8 +284,7 @@ def reduce_all(work, corners):
     for tstep in tsteps:
         for mos, res, temp, var in probes:
             uid = "ts_%s_%s_%s_%s_%s" % (tstep, mos, res, temp, var)
-            txt, _ = bg.stdout_of(work, "phase1", uid)
-            used("phase1", uid, "tstep " + uid)
+            txt = used("phase1", uid, "tstep " + uid)
             rows.append("%s,%s,%s,%s,%s,%s" % (mos, res, temp, var, tstep, bg.scalar(txt, "twin_r") or "NA"))
     (corners / ("tstep_convergence_%s.csv" % out)).write_text("\n".join(rows) + "\n")
 
@@ -306,8 +303,7 @@ def reduce_all(work, corners):
             lrows.append(tag + ",NA" * 18)
             continue
         uid = "lad_%s" % tag
-        txt, _ = bg.stdout_of(work, "phase2", uid)
-        used("phase2", uid, "ladder " + tag)
+        txt = used("phase2", uid, "ladder " + tag)
         r = subprocess.run([sys.executable, "-I", str(tb / "gen_ladder.py"), "reduce", "--tag", tag,
                             "--vsup", vsup, "--twin", tw, "--raw", str(rawf)],
                            input=txt, capture_output=True, text=True, check=True)
