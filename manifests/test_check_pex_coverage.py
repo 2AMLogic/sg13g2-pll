@@ -94,7 +94,7 @@ class Pex(unittest.TestCase):
         leg.write_text(leg.read_text() + "* tampered\n")
         self.fails("pfd: schematic leg sha256", "pfd: committed schematic leg differs")
 
-    # STALE_PENDING is empty since #195; these tests inject an entry to keep the
+    # STALE_PENDING holds only divider_chain (#519); these tests inject cp to keep the
     # mechanism's negative coverage (tearDown restores the module state).
     def stale(self, b="cp", issue="#999"):
         chk.STALE_PENDING[b] = issue
@@ -106,9 +106,10 @@ class Pex(unittest.TestCase):
         self.assertIn("w=2u", txt)
         src.write_text(txt.replace("w=2u", "w=3u", 1))
 
-    def test_stale_pending_is_empty(self):
-        # #195 acceptance: no block is excused from the freshness checks.
-        self.assertEqual(ORIG_STALE, {})
+    def test_stale_pending_names_only_divider_chain(self):
+        # #195 acceptance: cp is not excused from the freshness checks. #515 moved
+        # divider_chain's export ahead of its layout; #519 refreshes it.
+        self.assertEqual(ORIG_STALE, {"divider_chain": "#519"})
 
     def test_altered_leg_of_stale_pending_block(self):
         # A STALE_PENDING block keeps its leg-integrity check.

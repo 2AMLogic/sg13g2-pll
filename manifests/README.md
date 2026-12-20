@@ -132,8 +132,9 @@ accepts only a `generic` attestation for items 1, 9 and 10, so the native
 `klt lvs` citations item 1 used to carry were refused (`unmet`/`wrong_kind`).
 `1.analog` and `1.digital` now both cite
 [`inventories/item-1.envelope.json`](inventories/item-1.envelope.json), bound to
-inventory [`inventories/item-1.json`](inventories/item-1.json) (`sources`: the 48
-`design/**/*.sch`; `derived`: the 12 committed netlists, 6 per PDK tree). The
+inventory [`inventories/item-1.json`](inventories/item-1.json) (`sources`: the 50
+`design/**/*.sch`, 25 per PDK tree since `div23_cell_first.sch` joined both with
+issue #515; `derived`: the 12 committed netlists, 6 per PDK tree). The
 envelope hashes every source and netlist, so a drifted schematic or netlist fails
 `klt signoff --attest 1 --check` in `signoff.yml`. Item 2 still accepts native
 citations and is unchanged.
@@ -270,7 +271,7 @@ Disclosures that travel with these envelopes (not softened):
   have been produced on the expected KLayout. (#195's record was produced
   with the same pin and engine, so this disclosure carries over unchanged.)
 
-### Item 7 — post-layout verification: `7.analog` and `7.digital` `met`, audit-first (#152)
+### Item 7 — post-layout verification: `7.analog` `met`, `7.digital` uncited (`STALE_PENDING` #519), audit-first (#152)
 
 **What is cited.** Item 7 accepts only a `klt pex` envelope. Six exist. Five
 were produced together (`klt 0.6.0+g1eb3e4bfd0f5`, KLayout 0.30.12, ngspice-46,
@@ -302,6 +303,16 @@ DR-010 redraw; this DC bench does not observe the dump buffer's tracking),
 `loop_filter` (NZ step-response t63, +29.6 %), and `lock_detector`
 (#157's RECORD-004: error-burst transition +33.6 %, RC recovery +16.9 %,
 settled supply current −91 % on a nanoamp scale).
+
+**`7.digital` is not cited since #515.** The repair made XD0 `div23_cell_first`
+(one input of `XN2`), so `design/sg13cmos5l/netlist/divider_chain.spice` moved
+ahead of `pll_divider_chain.gds`, which still implements six `div23_cell`. The
+committed `pex.divider_chain.json` therefore describes the previous netlist:
+`check_pex_coverage.py` lists the block in `STALE_PENDING` under #519 (its
+report checks and its leg-integrity check still apply, and a stale entry fails
+once the follow-up refreshes the leg), and the manifest may not cite a
+`STALE_PENDING` block. The envelope stays committed and uncited until #519
+re-draws the cell, re-runs LVS and PEX and retires the entry.
 
 **Body-bias audit (the step that decides what may be cited).** Each block's
 PEX netlist was checked for how device bodies are bound, and the netlist's
@@ -499,7 +510,8 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 | 5 (both rows) | `no_evidence` | No **ratified** spec table yet (prerequisite: draft + ratify through `spec/` per the two-key mechanism), so no corner campaign is gradeable "vs a ratified spec"; partial pre-layout PVT evidence exists as ngspice records, not `klt sim` envelopes. |
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
 | 6 (digital) | `no_evidence` | Deliberate. `divider_chain` has **no statistical spec row**, and nothing here fabricates one; see "Item 6" below for why the `not_applicable` outcome is not claimed either. |
-| 7 (both rows) | — | **No longer `unmet`: both rows `met`** (see "Item 7" above). Not cited: `pfd`, `cp`, `loop_filter`, `lock_detector` (analog envelopes committed but the analog row takes one citation; `lock_detector`'s landed with #157, so all five analog blocks are gate-checked). |
+| 7 (analog) | — | **No longer `unmet`: `met`** (see "Item 7" above). Not cited: `pfd`, `cp`, `loop_filter`, `lock_detector` (analog envelopes committed but the analog row takes one citation; `lock_detector`'s landed with #157, so all five analog blocks are gate-checked). |
+| 7 (digital) | `no_evidence` | **Uncited since #515**: the repair moved `divider_chain`'s design export ahead of `pll_divider_chain.gds`, so the committed `pex.divider_chain.json` is `STALE_PENDING` #519 in `check_pex_coverage.py` and may not be cited (see "Item 7" above). |
 | 8 | `no_evidence` | `characterization/SUMMARY.md` now exists (generated and CI-checked, #171), but it is **deliberately not cited**. See "Item 8 decision (#171)" below. |
 | 11 (analog) | — | **No longer `unmet`: `met`** (see "Item 11" above; all five blocks clean in CI). |
 

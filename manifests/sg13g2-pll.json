@@ -4,11 +4,11 @@
   "evidence": {
     "1.analog": {
       "file": "manifests/inventories/item-1.envelope.json",
-      "content_hash": "sha256:47b4834558b74e322ac26ed7643eb38a3c52b62f594f2cd358daf4ec7d448a38"
+      "content_hash": "sha256:a72771f34d842ba704137cf957c65ff646179e3d13536898f6b99b8fbe42e752"
     },
     "1.digital": {
       "file": "manifests/inventories/item-1.envelope.json",
-      "content_hash": "sha256:47b4834558b74e322ac26ed7643eb38a3c52b62f594f2cd358daf4ec7d448a38"
+      "content_hash": "sha256:a72771f34d842ba704137cf957c65ff646179e3d13536898f6b99b8fbe42e752"
     },
     "2.analog": {
       "file": "layout/sg13cmos5l-pll/reports/20261010-012952-a4ca1b8/extract.pll_lock_detector.json",
@@ -49,10 +49,6 @@
     "7.analog": {
       "file": "sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json",
       "content_hash": "sha256:21d0d72a7ca94dda5e739863d4dc7b65378096cf879a6ad15f6a7f5ea01818f7"
-    },
-    "7.digital": {
-      "file": "sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json",
-      "content_hash": "sha256:27149fd03a59d5f59ea23ae39b7f0ea7d61c765e79022184960ca04ec4ba5196"
     },
     "11.analog": [
       {
