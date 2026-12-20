@@ -42,7 +42,8 @@ orders the extracted `.SUBCKT` alphabetically, so any other order trips its
 its design export carries the #515 repair while the gated envelope and leg
 still describe the pre-repair layout. The regenerated leg and nominal
 envelope are archived, not promoted, under `reports/refresh519/` until the
-authoritative record can move (RECORD-005 §6, #646).
+successor layout passes six-block LVS (#646) and both legs pass all four
+640 MHz cases (RECORD-005 §§7–8).
 
 ## Integrity gate (issue #170)
 

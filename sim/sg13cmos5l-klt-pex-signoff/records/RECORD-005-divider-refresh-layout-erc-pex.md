@@ -168,34 +168,70 @@ What it needs, so the next step does not re-derive it:
   every internal net as a port; the maxfreq deck `.include`s a DUT file
   exposing `.subckt divider_chain CKIN CKIN_VCO P0 … P5 FB DIVOUT VDD_DIV
   VSS` and drives `.ic` on `xdiv.xd0.xdffq.m`-style nodes, which exist in
-  the extracted netlist as `XD0_XDFFQ_M` etc. A thin wrapper plus a
-  `.ic`/global (`vsubs` vs `sub!`) mapping is needed; `gen_maxfreq_requests.py
-  --dut-snapshot` then renders the four units per leg (`diag --units
-  n64_mos_tt_27c_3v3_f0640,n127_mos_tt_27c_3v3_f0640,n64_mos_tt_125c_3v3_f0640,n127_mos_tt_125c_3v3_f0640`).
-- Submit `klt sim … --backend batch --wait-for-capacity 600`; score with
-  `collect_maxfreq.py` (`SCORE_PERIODS = 4`), requiring the exact count in
-  every scored period on both legs — a hot N=127 period of 126 fails.
+  the extracted netlist as `XD0_XDFFQ_M` etc. Prepare a self-contained
+  extracted DUT snapshot with the port wrapper and the corresponding
+  `.ic` and substrate mappings (`vsubs` / `sub!`).
+
+From the repository root, set `PINNED_PDK` to the pinned `ihp-sg13cmos5l`
+tree, `EXTRACTED_DUT` to the repo-relative path of that snapshot, and
+`OUT` to a fresh comparison directory. Render the same four coarse-grid
+units in each leg's own directory.
+
+```sh
+bench=sim/sg13cmos5l-divider-max-frequency
+units=n64_mos_tt_27c_3v3_f0640,n127_mos_tt_27c_3v3_f0640,n64_mos_tt_125c_3v3_f0640,n127_mos_tt_125c_3v3_f0640
+python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+  --dut-snapshot "$bench/netlist-snapshots/divider_chain_repaired.spice" \
+  --outdir "$OUT/schematic" coarse --units "$units"
+python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+  --dut-snapshot "$EXTRACTED_DUT" --outdir "$OUT/extracted" coarse --units "$units"
+```
+
+Submit each leg's `coarse.request.json` with `klt sim --backend batch
+--wait-for-capacity 600`. Score each report with `collect_maxfreq.py
+--phase coarse`, using that leg's generator directory for `--manifestdir`
+and a separate `--outdircorners` for its results. Require an `exact`
+verdict for every point on both legs. Each needs at least four settled FB
+periods, with exactly N rising CKIN edges in every half-open interval
+`[FB rise, next FB rise)`. A hot N=127 count of 126 fails even if both
+legs agree. Archive the requests, decks, per-period counts, tool and PDK
+revisions, and layout and reference hashes alongside the comparison.
 
 ## 8. Remaining steps for #519, in order
 
-1. Resolve #646 (analog-block LVS at the pinned klt, and the gate's
-   acceptance of a deduplicated record's `objects/<sha256>` path).
-2. Move `4.analog`, `2.analog`, `2.digital`, `4.digital`, item 3,
-   `11.analog[1]`, `7.digital` and `11.digital` to
-   `20261220-143917-dab6b138` / `20261220-144505-dab6b138` with
-   `sha256:49c33ed0…3a9a` for the divider and `sha256:54bea524…2afc`
-   unchanged for lock_detector (the analog ERC reports in
-   `20261010-014035-a4ca1b8` stay valid: same GDS bytes).
-3. Promote `reports/refresh519/pll_divider_chain.schematic.sp` to `dut/`,
-   copy its `source_sha256`/`leg_sha256` into `leg-provenance.json`, empty
-   `STALE_PENDING`, re-run `run-klt-pex.sh` for all six blocks (every
-   `layout.path` changes), and promote `reports/refresh519/pex.divider_chain.json`'s
-   successor to `reports/pex.divider_chain.json`.
-4. Restore `"4.digital"` in `check_drc_coverage.py`'s citation tuple and
-   the two `STALE_PENDING`-dependent unit tests (inject the exception
-   rather than rely on the committed entry).
-5. §7, then `klt signoff` regrade, `check_pex_coverage.py`,
-   `scripts/run_gates.py`, and the `signoff.yml` byte-compare.
+1. After the #646 LVS fix, generate a new six-block SG13CMOS5L layout
+   record from the repaired design. Set `candidate` to its record directory
+   and require `python3 -B manifests/check_lvs_coverage.py --record "$candidate"`
+   to pass for all six blocks. The archived `20261220-143917-dab6b138`
+   records the three mismatches in §6 and cannot serve as the successor.
+2. Verify clean divider DRC and hash the candidate's `pll_divider_chain.gds`.
+   Its extraction, matching LVS, both clean §3 ERC reads and PEX input must
+   all name those bytes. Reuse the archived ERC reads only if their input
+   hash matches and the supply and well-tie specs still apply. Otherwise
+   regenerate them on the candidate and verify the rail and tie results in
+   §3. Use the candidate GDS for the retained parasitic extraction in §7.
+3. Run §7 with that extraction and the repaired schematic. Keep the divider
+   in `STALE_PENDING` and withhold `4.digital`, `7.digital` and `11.digital`
+   until all four points pass on both legs. Archive any failure on #519.
+4. After the comparison passes, stage the promotion as one change. Point
+   `4.analog` at the passing successor so `run-klt-pex.sh` selects it.
+   Re-flatten the repaired divider into `dut/`, refresh its source and leg
+   hashes in `leg-provenance.json`, and run the six single-corner PEX
+   envelopes against that record. Resolve the #646 PEX path check so it
+   accepts the candidate GDS's own object-store target (§6). Verify each
+   envelope's input path and hash against its block in the successor.
+5. Update `2.analog`, `2.digital`, item 3's DRC command and hash, and the
+   analog citations for nominal PEX and the ERC/LVS pair to match the
+   successor. Reuse analog ERC only for matching inputs. Restore
+   `4.digital` with the successor LVS, `7.digital` with its passing nominal
+   PEX envelope, and `11.digital` with the clean ERC and matching LVS on
+   the same divider hash. Remove only the divider
+   entry from `STALE_PENDING`, restore `4.digital` in the DRC gate's
+   citation tuple, and have the two stale-pending tests inject the exception.
+6. Regrade with `klt signoff` and confirm all three restored digital rows
+   grade met. Run `manifests/check_pex_coverage.py`, `scripts/run_gates.py`
+   and the `signoff.yml` tier-report byte comparison before publishing the
+   promotion. If any check fails, retain the pending state.
 
 ## Conditions
 
