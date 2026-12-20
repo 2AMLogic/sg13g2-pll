@@ -2,6 +2,11 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-20
+
+- **PR #270**: feat(signoff): attest T1 item 1 with klt signoff --attest 1
+- **Issue #267** (closed): T1 item 1: attest design sources with klt signoff --attest 1 (both partitions)
+
 ### 2026-10-17
 
 - **PR #268**: feat(signoff): attest T1 item 10 with klt signoff --attest and bump the grading pin
