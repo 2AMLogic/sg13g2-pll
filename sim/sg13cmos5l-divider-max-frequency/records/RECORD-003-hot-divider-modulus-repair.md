@@ -15,7 +15,7 @@ RECORD-002 (the diagnosis), which this record does not edit. Decision record: DR
    measures 100 MHz, where the same `mos_ss`/125 C point is exact in both benches.
 2. **The repair.** On both PDK trees the first stage of `divider_chain` is now `div23_cell_first`:
    `div23_cell` with the AND gate before the MODOUT flop on `P` instead of `MODIN`, so the swallow
-   one-shot is `P.Q` and XD0 no longer has to capture the next cell's modulus inside one CKIN period.
+   one-shot holds the sampled `P.Q` and XD0 no longer has to capture the next cell's modulus inside one CKIN period.
    Stages XD1..XD5 are unchanged. On the repaired chain (DUT sha256 `dbf50e9f…`) the wave dumps show
    `dmodout` arriving 0.45 to 0.84 ns **before** its capture edge where RECORD-002 measured 0.09 ns
    after it, and the swallow firing in every dumped cycle.
@@ -25,7 +25,7 @@ RECORD-002 (the diagnosis), which this record does not edit. Decision record: DR
    N=127's last-exact frequency rises at every corner: by 320 to 416 MHz, and from no exact point to
    864 MHz at `mos_tt`/125 C. No cell is one-sided. No swept N=127 unit counts N−1 any more
    (RECORD-001 held 52 units at a flat 126).
-5. **What now bounds odd words**, measured per stage at every corner's first failing point: the
+5. **What now bounds N=127**, measured per stage at every corner's first failing point: the
    cascade is `128/63/31/15/7/3/1/1`, so XD0 divides one cycle too many (two ÷3 cycles per FB
    period) and every later stage is exact. The record does not probe which edge inside XD0 loses
    that race; #514 owns it and the 1562 MHz closure.
@@ -78,9 +78,20 @@ objects beside the decks. `testbench/maxfreq-repair/staged_pdk.sha256.csv` is ro
 manifest (11 files, same sha256 values); the pinned tree was materialised for this run from the
 exact-commit tarball of `IHP-GmbH/ihp-sg13cmos5l` at `607e18d4` (sha256
 `a9f30df3b7c9e6eb12bd2fa5213651fa299841e9a39ed0c8f797ef99e0e8658e`), as in RECORD-002. The fleet
-image's own install is the later `f7bca326…` tree and is never read: every one of the 360 collected
-unit directories on the worker holds the staged models with the manifest's sha256 and the right DUT
-(`dbf50e9f…` for the 355 repaired-chain units, `1c72f238…` for the five frozen-DUT units). Tools:
+image identifies its own install as `f7bca326…`. The decks reference the staged files by relative path.
+
+The phase reports cover **367 distinct units**. Five complete the frozen-DUT bracket. The repaired
+chain accounts for 362 (288 coarse, 54 refine, three wave dumps, eight code checks and nine
+first-fail stage counts). The two extra coarse executions in `coarse-pool-width8.report.json`
+repeat existing unit IDs.
+
+The worker-side byte check recorded for this campaign covered **360 run directories**: the five
+frozen completions (DUT `1c72f238…`), the repaired coarse, refine, wave and code runs
+(353 directories with DUT `dbf50e9f…`), and the two pool-width repeats. Their staged PDK bytes
+matched the 11-file manifest. The nine first-fail units have passing reports, per-deck hashes and
+edge counts. The record contains no worker-side staged-file hash check for those nine directories.
+
+Tools:
 ngspice-47 on the fleet (`engine_version` 47, image install sha256 `2be84a2b…`, runner klt 0.10.0);
 the submitting client was klt 0.10.8 (`0.10.8.dev196+g9f3d9b03a87f` for the first 63 coarse units,
 `0.10.8.dev305+g5fda102ebe6b` for everything else).
@@ -256,7 +267,7 @@ coarse and 54 refine units. 16 MHz resolution, as RECORD-001's.
   on RECORD-001's chain; on the repaired chain 0 do, and none of the 171 swept N=127 points (coarse and refine) holds a single
   126 period. All 88 repaired N=127 units that still miscount count at or above N in every scored period (88 of 88).
 
-### What bounds odd words now: the first failing point, per stage
+### N=127 at the first failing point, per stage
 
 One per-stage-count unit at each corner's first failing frequency for N=127 (`128 − 2·c1` is the
 stage-0 count check: the commanded bit is `P0 = 1`).
@@ -329,7 +340,9 @@ this record repairs the in-band hole at 640 MHz and does not touch R-3.
   RECORD-001's (`corners/repair/maxfreq.csv`). R-3 stays open in #514.
 - **The edge that fails inside XD0** at the new N=127 bound (the stage is measured, above), and
   XD1..XD5's modulus captures at top of band. #514.
-- **The other 62 words on the grid.** They are measured at one point only (`mos_tt`/125 C/640 MHz).
+- **Intermediate words.** At `mos_tt`/125 C and 640 MHz the campaign measured eight:
+  N=65, 66, 68, 72, 80, 95, 96 and 126. The other 54 intermediate words were unmeasured.
+  Only N=64 and N=127 were swept across frequency and corners.
 - **Supply current** of the repaired chain, and the switching cost of XD0's MODOUT flop, which now
   follows `Q`. Not measured; #514 reports `VDD_DIV` current for the candidate it carries.
 - **Layout, LVS and PEX** of `div23_cell_first`: #519.
@@ -368,33 +381,54 @@ repair-firstfail-stages (1 jobs, all collected):
 
 ## Commands
 
-From the repository root. `PINNED` is an `ihp-sg13cmos5l` checkout at the PDK-PIN whose model
-and OSDI symlinks resolve into a sibling `ihp-sg13g2` tree at its pin (RECORD-002's procedure).
+From the repository root in Bash, set `PINNED` to the pinned `ihp-sg13cmos5l` tree with the
+model and compiled OSDI files described above. The commands render requests in a fresh directory
+and use the committed coarse measurements to reproduce the 54 refine decks.
 
 ```bash
 bench=sim/sg13cmos5l-divider-max-frequency
 dut=$bench/netlist-snapshots/divider_chain_repaired.spice
-out=$bench/testbench/maxfreq-repair
-# frozen-DUT completion: the five open RECORD-002 units
-python3 -I $bench/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED" diag --units \
-    n127_mos_tt_125c_3v3_f0320_d,n127_mos_tt_125c_3v3_f0480_d,n127_mos_ss_125c_3v3_f0640_d,\
-    n127_mos_sf_125c_3v3_f0640_d,n95_mos_tt_125c_3v3_f0640_d
-# repaired chain: every phase rendered with --dut-snapshot into its own outdir
-python3 -I $bench/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED" --outdir $out coarse --dut-snapshot $dut
-python3 -I $bench/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED" --outdir $out repair --dut-snapshot $dut
-python3 -I $bench/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED" --outdir $out diag --dut-snapshot $dut \
-    --units n65_mos_tt_125c_3v3_f0640_d,n66_mos_tt_125c_3v3_f0640_d,n68_mos_tt_125c_3v3_f0640_d,\
-    n72_mos_tt_125c_3v3_f0640_d,n80_mos_tt_125c_3v3_f0640_d,n96_mos_tt_125c_3v3_f0640_d,\
-    n95_mos_tt_125c_3v3_f0640_d,n126_mos_tt_125c_3v3_f0640_d
-# (this run submitted that request as single-job slices: see Batch route and pool width)
-klt sim $out/coarse.request.json --backend batch --wait-for-capacity 600 -o <run-coarse> --format json
-python3 -I $bench/testbench/collect_maxfreq.py <run-coarse> <coarse.report.json> --phase coarse \
-    --manifestdir $out --outdircorners $bench/corners/repair
-python3 -I $bench/testbench/collect_maxfreq.py --merge $out --manifestdir $out --outdircorners $bench/corners/repair
-python3 -I $bench/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED" --outdir $out refine --dut-snapshot $dut \
-    --brackets $out/brackets.json
-python3 -I $bench/testbench/diag_events.py $bench/corners/repair/waves-n127_mos_tt_125c_3v3_f0640_rw.csv.gz \
-    $bench/corners/repair/waves-n127_mos_ss_125c_3v3_f0640_rw.csv.gz
+replay=$(mktemp -d)
+out=$replay/repair
+corners=$replay/corners
+mkdir "$corners"
+
+frozen=n127_mos_tt_125c_3v3_f0320_d,n127_mos_tt_125c_3v3_f0480_d
+frozen+=,n127_mos_ss_125c_3v3_f0640_d,n127_mos_sf_125c_3v3_f0640_d,n95_mos_tt_125c_3v3_f0640_d
+python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED" \
+    --outdir "$replay/frozen" diag --units "$frozen"
+
+gen=(python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED"
+     --dut-snapshot "$dut" --outdir "$out")
+"${gen[@]}" coarse
+"${gen[@]}" repair
+printf -v codes 'n%s_mos_tt_125c_3v3_f0640_d,' 65 66 68 72 80 95 96 126
+"${gen[@]}" diag --units "${codes%,}"
+
+cp "$bench/corners/repair/maxfreq-coarse.csv" "$corners/"
+merge=(python3 -I "$bench/testbench/collect_maxfreq.py" --merge "$out"
+       --manifestdir "$out" --outdircorners "$corners")
+"${merge[@]}"
+"${gen[@]}" refine --brackets "$out/brackets.json"
+cmp "$out/refine.decks.sha256.csv" "$bench/testbench/maxfreq-repair/refine.decks.sha256.csv"
+
+# Add the measured refine points only after generating the refine request.
+cp "$bench/corners/repair/maxfreq-refine.csv" "$corners/"
+"${merge[@]}"
+cmp "$corners/max-freq-by-corner.csv" "$bench/corners/repair/max-freq-by-corner.csv"
+python3 -I "$bench/testbench/diag_events.py" "$bench/corners/repair/waves-n127_mos_tt_125c_3v3_f0640_rw.csv.gz" \
+    "$bench/corners/repair/waves-n127_mos_ss_125c_3v3_f0640_rw.csv.gz"
+```
+
+For a new batch run, replace each phase's `cp` above with the following two commands, setting
+`phase=coarse` before generating the refine request and `phase=refine` afterwards. The original
+campaign's job slices are listed under “Batch route and pool width”.
+
+```bash
+klt sim "$out/$phase.request.json" --backend batch --wait-for-capacity 600 \
+    -o "$out/run-$phase" --format json --report-out "$out/$phase.report.json"
+python3 -I "$bench/testbench/collect_maxfreq.py" "$out/run-$phase" "$out/$phase.report.json" \
+    --phase "$phase" --manifestdir "$out" --outdircorners "$corners"
 ```
 
 The first-fail stage units are the generator's `diag_meta` renderer (per-stage counts) called at

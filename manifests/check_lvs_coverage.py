@@ -13,8 +13,9 @@ lock_detector):
   * response.provenance.input.content_hash == "sha256:" + sha256 of the
     adjacent pll_<block>.gds (which must exist).
 
-It also checks the manifest's 4.analog / 4.digital citations resolve into that
-record with pointer "/response". Stdlib only. Exit 0 = pass, 1 = fail.
+It checks the cited LVS and extract envelopes resolve into that record with
+pointer "/response". While the divider layout predates its schematic, its
+archived match cannot support digital LVS or the ERC/LVS pair (items 4 and 11). Stdlib only. Exit 0 = pass, 1 = fail.
 
 Usage: check_lvs_coverage.py [--manifest PATH] [--record DIR]
 """
@@ -24,7 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from _common import check_hash_bound, open_envelope, record_from_manifest  # noqa: E402
+from _common import STALE_PENDING, check_hash_bound, open_envelope, record_from_manifest  # noqa: E402
 
 ANALOG_BLOCKS = ("pfd", "cp", "loop_filter", "vco", "lock_detector")
 DIGITAL_BLOCK = "divider_chain"
@@ -55,10 +56,18 @@ def check_manifest(manifest_path, record):
     ev = json.loads(Path(manifest_path).read_text()).get("evidence", {})
     # Items 1.* are not listed: since #267 they cite the item-1 attestation
     # envelope, not this record.
-    cites = (
+    cites = [
         ("2.analog", "extract", "lock_detector"), ("2.digital", "extract", DIGITAL_BLOCK),
-        ("4.analog", "lvs", "lock_detector"), ("4.digital", "lvs", DIGITAL_BLOCK),
-    )
+        ("4.analog", "lvs", "lock_detector"),
+    ]
+    if DIGITAL_BLOCK in STALE_PENDING:
+        # The grader uses the unqualified item as a fallback for either partition.
+        for key in ("4.digital", "4", "11.digital", "11"):
+            if key in ev:
+                errs.append(f"manifest: {key} claims digital LVS while {DIGITAL_BLOCK} "
+                            f"awaits {STALE_PENDING[DIGITAL_BLOCK]}")
+    else:
+        cites.append(("4.digital", "lvs", DIGITAL_BLOCK))
     for key, kind, block in cites:
         c = ev.get(key)
         if not isinstance(c, dict):

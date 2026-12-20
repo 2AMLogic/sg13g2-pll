@@ -54,6 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _common import (  # noqa: E402
+    STALE_PENDING,
     check_hash_bound,
     envelope_input_hash,
     load,
@@ -68,14 +69,6 @@ BLOCKS = ("pfd", "cp", "loop_filter", "vco", "divider_chain", "lock_detector")
 # mechanism stays: a report for a block the gate does not gate is an error
 # (the stray-report scan below), so future withholdings list themselves here.
 WITHHELD = {}
-# Block -> follow-up issue that re-draws its layout and re-runs its PEX.
-# #195 redrew pll_cp for DR-010 (#165) and refreshed its leg and envelope
-# (layout record 20261010-012952-a4ca1b8), retiring the cp entry.
-# divider_chain: the #515 repair made XD0 `div23_cell_first` (one XN2 input),
-# so design/sg13cmos5l/netlist/divider_chain.spice moved ahead of
-# pll_divider_chain.gds, which still implements six `div23_cell`. #519 re-draws
-# the cell, re-runs LVS and PEX and retires this entry.
-STALE_PENDING = {"divider_chain": "#519"}
 REQUESTS = {"pfd": ["pfd"], "cp": ["cp_up", "cp_dn"], "loop_filter": ["loop_filter"],
             "vco": ["vco"], "divider_chain": ["divider_chain"],
             "lock_detector": ["lock_detector"]}

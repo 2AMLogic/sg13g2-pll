@@ -91,7 +91,7 @@
    "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open",
    "issue": "#515 (repair landed), #514 (top of band)",
    "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md",
-   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 measured that the committed chain divides every odd word by N-1 at 125 C from 640 MHz (N=127 -> 126 at mos_ss, mos_sf, mos_fs and mos_tt; N=65 -> 64, N=95 -> 94 at mos_tt) because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners, no swept N=127 point counts N-1 any more, and the N=127 last-exact frequency rises at every corner. Odd and even words still miscount above each corner's bound (at or above N: the capture-rate family), so row 3's 1562 MHz closure stays unmet and is tracked in #514."
+   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners, no swept N=127 point counts N-1 any more, and the N=127 last-exact frequency rises at every corner. N=64 and N=127 still miscount above their measured bounds (at or above N: the capture-rate family), so row 3's 1562 MHz closure stays unmet and is tracked in #514."
   }
  ],
  "datasets": [
@@ -5511,13 +5511,13 @@
    "notes": [
     "N=64 holds RECORD-001's verdict at every coarse point; its scored FB edges move by at most one 20 ps timestep, because P0 = 0 leaves XD0's swallow term at 0 in both cells.",
     "No swept N=127 unit on the repaired chain counts N-1 (RECORD-001 held 52 units at a flat 126). The miscounts that remain are all at or above N.",
-    "Schematic-level and 3.3 V-band only at N=64 and N=127 on the grid; the other 62 words are measured at the hot point only. Supply current of the repaired chain is not measured here."
+    "The schematic-level grid covers N=64 and N=127. Eight intermediate words (65, 66, 68, 72, 80, 95, 96 and 126) were measured only at mos_tt/125 C/640 MHz. The other 54 words and the repaired chain's supply current were unmeasured."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "divider-hot-corner-odd-n-off-by-one"
    ],
-   "record_sha256": "fcb05fba4e39a0558d05916616558519458a69c50ba699a4f036041fb764b870"
+   "record_sha256": "fa108750f18b9fa51fec91dc1d491794219c99b0ebd16b018caf8f9621216c3c"
   }
  ]
 }

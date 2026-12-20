@@ -18,11 +18,13 @@ with `MODOUT' = MODIN.Q`: the stage re-times its own MODIN and ANDs it back into
 the swallow term `t1 = MODIN.P.MODOUT`. In the first stage MODIN is launched by
 that cell's own `Q`, through the next cell's MODOUT flop, so the capture has to
 fit one CKIN period: two `dff_tg_hv` clk-to-Q delays plus NAND2 and INV, 1.65 ns
-at `mos_tt`/125 C against the 1.5625 ns period at 640 MHz. It misses, the flop
-captures the pulse two CK periods late (after MODIN has de-asserted), the swallow
-term never asserts in the cycle, and every measured odd word divides by N−1
-(N=127 → 126, N=95 → 94, N=65 → 64) at 125 C and 640 MHz at four of the five MOS
-corners (`mos_ss`, `mos_sf`, `mos_fs`, `mos_tt`; `mos_ff` is exact).
+at `mos_tt`/125 C against the 1.5625 ns period at 640 MHz. The flop captures
+the pulse two CK periods late, after MODIN has de-asserted, so the swallow term
+never asserts in that cycle. At 125 C and 640 MHz, with N=127, the frozen chain
+counts 126 input cycles per feedback period at `mos_ss`, `mos_sf`, `mos_fs` and
+`mos_tt`, and 127 at `mos_ff`. The two additional odd-word spot checks were at
+`mos_tt`, where N=65 counted 64 and N=95 counted 94 (RECORD-002 and RECORD-003,
+Part A).
 
 ## Decision
 
@@ -32,10 +34,11 @@ No spec change. On both PDK trees the first stage of `divider_chain` (XD0) is
 - identical to `div23_cell` in logic, devices and sizing except that the AND
   gate before the MODOUT flop takes `P` where `div23_cell` takes `MODIN`, so
   the one-shot is `MODOUT' = P.Q`;
-- `t1 = MODIN.P.(P.Q) = MODIN.P.Q`, the same `MODIN.P.Q` that `div23_cell`
-  yields whenever its capture succeeds: `Q` is high for exactly one clock
-  period before each decision edge, so the one-shot window is unchanged and a
-  swallow is still limited to one cycle;
+- the swallow term remains `t1 = MODIN.P.MODOUT`. MODOUT holds the value of
+  `P.Q` sampled at the preceding active CK edge. With P asserted, sampling Q
+  high opens the one-cycle swallow window even after Q has fallen. In the
+  repaired `mos_tt`/125 C trace at 498.38 ns, Q is 0.0066 V while MODIN,
+  MODOUT and t1 are each about 3.30 V.
 - the next cell's modulus now reaches the swallow term through MODIN directly,
   with two CKIN periods instead of one;
 - with `P = 0` the MODOUT flop holds 0, where `div23_cell`'s follows
@@ -74,13 +77,13 @@ No spec change. On both PDK trees the first stage of `divider_chain` (XD0) is
 - The chain has two cells to verify instead of one. `design/lib/netlist-export.sh`
   lists `div23_cell_first` in the `divider_chain` export's expected subcircuits
   on both PDK trees, and `manifests/inventories/item-1.json` has 50 schematics.
-- Even words are unchanged within the bench's resolution (RECORD-003): N=64
-  holds RECORD-001's verdict at every coarse point of the 9-corner grid, and
-  its scored FB edges move by at most one 20 ps timestep.
-- Odd words lose the N−1 failure everywhere in the swept 640 to 1562 MHz grid
-  (RECORD-001 held 52 N=127 units at a flat 126; RECORD-003 holds none), N=127
-  is exact at 640 MHz at all nine corners, and its last-exact frequency rises
-  at every corner, to within one coarse step of N=64's at seven of them.
+- For N=64, the repaired chain matches RECORD-001's verdict at every coarse point
+  of the 9-corner grid. Its scored FB edges move by at most one 20 ps timestep.
+- N=127 has no N−1 failures in the swept 640 to 1562 MHz grid (RECORD-001
+  had 52 N=127 units at a flat 126). It is exact at 640 MHz at all nine
+  corners, and its last-exact frequency rises at every corner, to within one
+  coarse step of N=64's at seven of them. The N=65 and N=95 spot checks are
+  exact on the repaired chain at `mos_tt`/125 C and 640 MHz.
 - The remaining N=127 miscounts are all at or above N. At every corner's first
   failing point the per-stage cascade is `128/63/31/15/7/3/1/1` (RECORD-003):
   `128 - 2*63 = 2` where `P0 = 1`, so XD0 divides one cycle too many (two

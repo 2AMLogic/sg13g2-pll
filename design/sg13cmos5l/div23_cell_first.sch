@@ -14,8 +14,8 @@ period. Measured 1.65 ns at mos_tt/125 C against the 1.5625 ns period at
 fires and N=127 divides by 126. With MODOUT' = P.Q the one-shot is high for
 the same single period (Q is high for exactly one period before each
 decision edge) and the next cell's modulus reaches the swallow term through
-MODIN directly, with two CKIN periods to spare. t1 = MODIN.P.(P.Q) = MODIN.P.Q,
-the one-shot the original cell produces whenever its capture succeeds.
+MODIN directly. In t1 = MODIN.P.MODOUT, MODOUT holds P.Q sampled at
+the preceding active CK edge. It can still be high after Q has fallen.
 With P = 0 the MODOUT flop holds 0: div23_cell's MODOUT follows MODIN.Q
 there to no effect, since P = 0 already forces t1 = 0, so even words switch
 no more than before. MODOUT of this cell has no downstream consumer (the
