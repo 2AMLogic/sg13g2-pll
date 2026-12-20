@@ -20,14 +20,13 @@ BLOCKS = chk.ANALOG_BLOCKS + (chk.DIGITAL_BLOCK,)
 
 class Cov(unittest.TestCase):
     def setUp(self):
+        self.doCleanups()
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
         for b in BLOCKS:
             shutil.copy(REC / f"lvs.{b}.json", self.tmp)
             shutil.copy(REC / f"extract.pll_{b}.json", self.tmp)
             shutil.copy(REC / f"pll_{b}.gds", self.tmp)
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp)
 
     def edit(self, b, fn):
         p = self.tmp / f"lvs.{b}.json"
