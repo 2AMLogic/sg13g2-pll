@@ -204,6 +204,73 @@ non-monotonic in `XMPD`'s length, and the resulting narrowness of the
 admissible `XMPD` band — so they are read alongside the numbers rather than
 only in a commit message.
 
+### SG13G2 `lock_detector` at 50 MHz: positive-phase trips after resizing (issue #302, Part of #296)
+
+`2AMLogic/sg13g2-lc-pll` runs this block at a 50 MHz reference. The #82 sizing
+put release beyond half a period in many corners (DR-015 Decision 1).
+Issue #302 re-sized the block and graded the proposed DR-015 Decision 3
+band (assertion 11–25 %, release 18–37 % of the reference period).
+The positive-phase stimulus pulses UP before DN. [RECORD-003](../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
+
+| Instance | #82 | #302 | Why |
+|---|---|---|---|
+| `XDW.XC1` (`cap_cmim`) | `w=45u l=45u` | `w=37u l=37u` | the loaded comparator delay is 3.79–10.24 ns over the full PVT grid as #82 sized it; its slow-corner value alone exceeds the 50 MHz assertion ceiling (5.0 ns). at 37 µm both delays clear row 16's 2.5 ns floor at all 404 characterized corners (fastest loaded delay 2.64 ns). The loaded delay exceeds 5.0 ns at 102 corners |
+| `XMPD` (`sg13_hv_nmos`) | `w=0.25u l=12u` | `w=0.25u l=8u` | stronger pull-down shrinks the integrator term `g = I_RPU / I_MPD` so the trips stay near the window at 50 MHz |
+| `XRPU` (`rhigh`) | `w=0.5u l=500u` | `w=0.5u l=700u` | the measured `R·C` is 6.90 µs nominal and 3.705–11.037 µs across resistor/MIM corners and temperature (12.97–38.63 periods at 3.5 MHz) |
+| `XSCH` (`schmitt_hv.sch`) feedback devices | `MP3 w=5u`, `MN3 w=2u` (1:1) | `MP3 w=10u`, `MN3 w=4u` (2:1) | wider trip-point separation (nominal `V_TH+` 2.08 → 2.29 V, `V_TH-` 1.14 → 0.96 V) increases the modeled separation between assertion and release |
+
+`XCW` is unchanged (`w=45u l=45u m=1`, 3.04 pF).
+
+On the consumer's 45 corners (five MOS × three paired R/MIM × three
+temperatures at 3.3 V), the model puts both positive-phase trips within
+10 ns at **39/45**, up from 17/45 for #82. Of the 39, **35** also meet
+the hysteresis and delay floors and **18** meet the provisional band.
+The published current-balance sweep covered 23 of the 45 corners and bracketed both
+trips at 22. On the separate independent R/MIM grid at 27 °C, all 45
+modeled corners and all 40 measured corners reach both trips. Across
+all 77 paired rows, balance minus corrected model spans −0.249…+0.210 ns
+on assertion and −0.554…+0.046 ns on release. At 50 MHz the finite-time ladder intervals
+contain 7/7 modeled assertions and 5/7 releases. Four of the seven corners
+ran for less than four measured RC time constants. Settled trip bounds
+remain unresolved.
+Reverse-order edges remain unmeasured.
+
+The measured comparator delays exclude all eight swept capacitor sizes
+from full-grid band compliance. At 40 µm the delay floors pass everywhere
+and the loaded delay alone exceeds the 5.0 ns assertion ceiling at
+**201/404** corners. At 32 µm, 39 corners miss a delay floor and three exceed
+the ceiling. A positive integrator term can only increase the trip delay.
+RECORD-003 proposes a different delay element or a superseding decision.
+DR-006 and DR-015 continue to govern the design.
+
+At 3.5 MHz the model meets the delay floor, reach and hysteresis criteria at
+404/404 characterized corners. At 24.4 MHz all 404 meet the delay floors and
+hysteresis, but three hot, slow releases are 20.73–21.93 ns against a 20.49 ns
+half-period. These three cases lack settled confirmation. Each copy of
+`LOCK` stayed on one rail over the final two periods at all 82 completed
+ladder points across the three frequencies. Two failed points are ungraded.
+
+**Pin contract (DR-015 Decision 4).** With both inputs driven, settled
+`LOCK` is active-low below the assertion trip and high above release.
+Between the trips its state depends on history. Both PFD outputs idle low
+permit `XRPU` to precharge `VWIN` and drive `LOCK` low. With just one input
+idle, pulses on the other can still activate the pull-down. The cell has no
+clock-presence or reset input. A wrapper must qualify both clocks, discard
+prior acquisition at startup or clock loss, and export `LOCK_N` / `LOCKB`
+or invert the signal for a high-true pin.
+
+**Layout/extraction impact (not redone here).** `layout/pll` draws this block
+against the #82 values; `XDW.XC1` is now a 37 × 37 µm MIM (was 45 × 45 µm,
+`lock_detector_XDW.XC1`), `XMPD` is shorter (8 µm), `XRPU` longer (700 µm)
+and the two Schmitt feedback devices are twice as wide. The block's layout,
+its `klt extract` recognition and any post-layout trip measurement are owed
+against the new values; the committed sim evidence is schematic-level only.
+
+The SG13CMOS5L port (`design/sg13cmos5l/`) is not touched: #296 names the
+SG13G2 block, and that flavor keeps the #52/#66 sizing measured by its own
+RECORD-003/011. Its `lock_detector` has the same topology and will need the
+same rework if it is ever run at 50 MHz.
+
 None of these simplifications changes a DR-001/DR-002 architecture decision;
 each is a sizing/implementation-detail reduction explicitly flagged here and
 in the affected schematic's own header, consistent with `spec/porting-plan.md`'s

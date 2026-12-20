@@ -11,8 +11,8 @@ XXOR UP DN ERR VDD VSS xor2_hv
 XDW ERR ERRD VDD VSS delaywin_hv
 XNW ERR ERRD nwide VDD VSS nand2_hv
 XIW nwide WIDE VDD VSS inv_hv
-XRPU VDD VWIN sub! rhigh w=0.5u l=500u m=1 b=0
-XMPD VWIN WIDE VSS VSS sg13_hv_nmos w=0.25u l=12u ng=1 m=1
+XRPU VDD VWIN sub! rhigh w=0.5u l=700u m=1 b=0
+XMPD VWIN WIDE VSS VSS sg13_hv_nmos w=0.25u l=8u ng=1 m=1
 XCW VWIN VSS cap_cmim w=45u l=45u m=1
 XSCH VWIN LOCK VDD VSS schmitt_hv
 .ends
@@ -45,7 +45,7 @@ XI1 IN d1 VDD VSS inv_hv
 XI2 d1 d2 VDD VSS inv_hv
 XI3 d2 d3 VDD VSS inv_hv
 XI4 d3 OUT VDD VSS inv_hv
-XC1 OUT VSS cap_cmim w=45u l=45u m=1
+XC1 OUT VSS cap_cmim w=37u l=37u m=1
 .ends
 
 
@@ -88,9 +88,9 @@ XMN Y A VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 *.iopin VSS
 XMP1 np IN VDD VDD sg13_hv_pmos w=5u l=2u ng=1 m=1
 XMP2 OUT IN np VDD sg13_hv_pmos w=5u l=2u ng=1 m=1
-XMP3 VSS OUT np VDD sg13_hv_pmos w=5u l=2u ng=1 m=1
+XMP3 VSS OUT np VDD sg13_hv_pmos w=10u l=2u ng=1 m=1
 XMN1 OUT IN nn VSS sg13_hv_nmos w=2u l=2u ng=1 m=1
 XMN2 nn IN VSS VSS sg13_hv_nmos w=2u l=2u ng=1 m=1
-XMN3 VDD OUT nn VSS sg13_hv_nmos w=2u l=2u ng=1 m=1
+XMN3 VDD OUT nn VSS sg13_hv_nmos w=4u l=2u ng=1 m=1
 .ends
 
