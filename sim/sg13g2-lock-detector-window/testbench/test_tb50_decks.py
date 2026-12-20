@@ -10,9 +10,8 @@ PARSING and GRADING only.  Nothing is simulated and no measurement is claimed.
 Load-bearing properties:
   * `char_parse` reads the paginated `print` table ngspice emits for the DC
     sweep (a title line and page breaks between the marker and the rows) and
-    the `meas` lines after it, and reports an incomplete deck as incomplete
-    rather than inventing a value (issue #302: 46 fleet decks failed at the
-    solver and had to be told apart from complete ones).
+    the `meas` lines after it. The reducer requires the full 0..VDD sweep
+    and every requested current column, using a complete retry when needed.
   * The balance reducer requires a complete averaging window for every
     hold current and tries a complete retry before publishing a trip.
     `balance_trips` interpolates the zero crossing of the cycle-averaged
@@ -53,21 +52,25 @@ r = _load("run_tb50")
 CORNER = ("mos_tt", "res_typ", "cap_typ", 27, 3.3)
 
 
-def char_stdout(n_v=6, with_meas=True, with_dc=True):
+def char_stdout(n_v=None, with_meas=True, with_dc=True, vsup=3.3):
     """A synthetic char-deck stdout in ngspice's own layout."""
+    if n_v is None:
+        n_v = round(vsup / d.DC_STEP) + 1
+    header = "Index   v-sweep         v(vin)          " + "   ".join(d.DC_CURRENTS)
     L = ["* issue #302 lock_detector trip-model characterization deck: x", "", "DCMARK",
          " " * 80 + "* issue #302 ... title echoed by ngspice" + " " * 20,
          " " * 100,
-         "Index   v-sweep         v(vin)          ir0             ir1",
+         header,
          "-" * 40]
     if with_dc:
         for i in range(n_v):
-            cells = ["%.6e" % (0.5 * i), "0.000000e+00"]
-            cells += ["%.6e" % ((len(d.RL) - j) * 1e-6 - 1e-6 * i) for j in range(len(d.RL))]
+            v = d.DC_STEP * i
+            cells = ["%.6e" % v, "0.000000e+00"]
+            cells += ["%.6e" % ((len(d.RL) - j) * 1e-6 * (1 - v / vsup)) for j in range(len(d.RL))]
             cells += ["%.6e" % ((len(d.XM) - j) * 1e-6 + 0.0) for j in range(len(d.XM))]
+            if i and i % 55 == 0:  # ngspice re-prints the header between pages
+                L.extend(["", " " * 100, header, "-" * 40])
             L.append("%d\t%s\t" % (i, "\t".join(cells)))
-        if n_v > 3:        # ngspice re-prints the header every 55 rows
-            L[7:7] = ["", " " * 100, "Index   v-sweep         v(vin)", "-" * 40]
     L.append("Doing analysis at TEMP = 27.000000 and TNOM = 27.000000")
     if with_meas:
         for k in range(len(d.XC1)):
@@ -82,28 +85,89 @@ def char_stdout(n_v=6, with_meas=True, with_dc=True):
 class CharParse(unittest.TestCase):
     def test_complete_deck(self):
         out = d.char_parse(char_stdout())
-        self.assertTrue(d.char_complete(out))
+        self.assertTrue(d.char_complete(out, CORNER[4]))
         self.assertEqual(out["tbare"][:3], [1.0e-9, 2.1e-9, 3.2e-9])
         self.assertEqual(out["vthp"][2], 2.2)
         self.assertEqual(out["vthm"][2], 1.0)
         V, IR, IM = out["dc"]
-        self.assertEqual(len(V), 6)
-        self.assertEqual(V[3], 1.5)
-        self.assertAlmostEqual(IR[0][3], 3e-6)
-        self.assertAlmostEqual(IR[5][3], 2e-6)
+        self.assertEqual(len(V), 166)
+        self.assertEqual(V[75], 1.5)
+        self.assertEqual(V[-1], 3.3)
+        self.assertAlmostEqual(IR[0][75], 6e-6 * (1 - 1.5 / 3.3), places=12)
+        self.assertAlmostEqual(IR[5][75], 1e-6 * (1 - 1.5 / 3.3), places=12)
         self.assertAlmostEqual(IM[0][0], 35e-6)
         self.assertAlmostEqual(IM[34][0], 1e-6)
         self.assertEqual(len(IM), len(d.XM))
 
     def test_missing_meas_is_incomplete_not_invented(self):
         out = d.char_parse(char_stdout(with_meas=False))
-        self.assertFalse(d.char_complete(out))
+        self.assertFalse(d.char_complete(out, CORNER[4]))
         self.assertIsNone(out["tbare"][0])
 
     def test_missing_dc_table(self):
         out = d.char_parse(char_stdout(with_dc=False))
         self.assertIsNone(out["dc"])
-        self.assertFalse(d.char_complete(out))
+        self.assertFalse(d.char_complete(out, CORNER[4]))
+
+    def test_dc_requires_all_samples_and_current_columns(self):
+        for vsup in d.VSUP:
+            with self.subTest(vsup=vsup):
+                self.assertTrue(d.char_complete(d.char_parse(char_stdout(vsup=vsup)), vsup))
+        good = char_stdout()
+        lines = good.splitlines()
+        row = next(line for line in lines if line.startswith("55\t"))
+        malformed = [
+            char_stdout(n_v=56),  # DC stops at 1.10 V, transients report all measurements
+            char_stdout(n_v=165),  # only the last sample is missing
+            good.replace(row + "\n", ""),  # missing interior sample
+            good.replace(row, row.replace("1.100000e+00", "1.080000e+00", 1)),
+            good.replace(row, "\t".join(row.split()[:-1])),
+            good.replace(row, "\t".join(row.split()[:3])),
+            good.replace("im34", "unmeasured"),
+            good.replace(row, "\t".join(row.split()[:-1] + ["nan"])),
+            good.replace("vthp4               =  2.40000e+00", "vthp4 = 4.0"),
+        ]
+        for i, bad in enumerate(malformed):
+            with self.subTest(case=i):
+                self.assertFalse(d.char_complete(d.char_parse(bad), CORNER[4]))
+
+    def test_reducer_accepts_complete_retry_or_omits_corner(self):
+        tag = d.tag_of(CORNER)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = pathlib.Path(tmp)
+            (work / "meta.json").write_text(json.dumps({tag: CORNER}))
+            primary = work / "out" / tag / "stdout.bin"
+            retry = work / "retry/out" / tag / "stdout.txt"
+            for path in (primary, retry):
+                path.parent.mkdir(parents=True)
+            args = SimpleNamespace(work=work, out=work / "result.csv",
+                                   sizing="0.5u,700u,0.25u,8u,45u,45u,36u,2", side=None)
+
+            def reduce_rows():
+                r.cmd_char_reduce(args)
+                with args.out.open() as fh:
+                    return list(csv.DictReader(fh))
+
+            primary.write_text(char_stdout(n_v=56))
+            self.assertEqual(reduce_rows(), [])
+            with self.assertRaisesRegex(SystemExit, "No complete characterization"):
+                r.cmd_char_search(SimpleNamespace(work=work))
+            # Missing a current column also makes the retry unusable.
+            retry.write_text(char_stdout().replace("im34", "unmeasured"))
+            self.assertEqual(reduce_rows(), [])
+            retry.write_text(char_stdout())
+            row, = reduce_rows()
+            self.assertEqual(row["corner_tag"], tag)
+            self.assertAlmostEqual(float(row["i_rpu_at_vthp_a"]), 3e-6 * (1 - 2.4 / 3.3), places=12)
+            self.assertAlmostEqual(float(row["50MHz_a_s"]) * 1e9,
+                                   6.5 + 20 * 3e-6 * (1 - 2.4 / 3.3) / 24e-6, places=5)
+            # A complete primary still takes precedence over a complete retry.
+            primary.write_text(char_stdout().replace("vthp4               =  2.40000e+00", "vthp4 = 2.0"))
+            self.assertEqual(float(reduce_rows()[0]["vth_rising_v"]), 2.0)
+
+            args.sizing = args.sizing.replace("0.5u,", "1u,", 1)
+            with self.assertRaisesRegex(SystemExit, "Unsupported XRPU width 1u"):
+                r.cmd_char_reduce(args)
 
 
 class BalanceTrips(unittest.TestCase):

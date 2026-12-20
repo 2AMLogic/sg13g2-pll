@@ -57,6 +57,8 @@ XL = ["1u", "2u", "4u", "6u", "8u", "12u", "16u"]
 RL = ["200u", "300u", "500u", "700u", "1000u", "1500u"]
 RW = "0.5u"
 XM = list(itertools.product(XW, XL))
+DC_STEP = 0.02
+DC_CURRENTS = [f"ir{r}" for r in range(len(RL))] + [f"im{m}" for m in range(len(XM))]
 
 BASE = {"rw": "0.5u", "rl": "500u", "xw": "0.25u", "xl": "12u", "cw": "45u", "cl": "45u"}
 
@@ -201,14 +203,13 @@ def char_deck(corner, base=BASE, pdkv=PDKV_LOCAL):
     for m, (xw, xl) in enumerate(XM):
         L.append("Vsm%d vwin nm%d 0" % (m, m))
         L.append("Xm%d nm%d wgate 0 0 sg13_hv_nmos w=%s l=%s ng=1 m=1" % (m, m, xw, xl))
-    L += [SOLVER, ".control", "dc vvin 0 %s 0.02" % vsup]
+    L += [SOLVER, ".control", "dc vvin 0 %s %s" % (vsup, DC_STEP)]
     for r in range(len(RL)):
         L.append("let ir%d = -i(vsr%d)" % (r, r))
     for m in range(len(XM)):
         L.append("let im%d = -i(vsm%d)" % (m, m))
     L += ["echo DCMARK", "set width=4000",
-          "print v(vin) %s %s" % (" ".join("ir%d" % r for r in range(len(RL))),
-                                  " ".join("im%d" % m for m in range(len(XM)))),
+          "print v(vin) " + " ".join(DC_CURRENTS),
           "tran 20p 36n"]
     for k in range(len(XC1)):
         L.append("meas tran tload%d trig v(xl%d.err) val=%s rise=1 targ v(xl%d.errd) val=%s rise=1" % (k, k, vmid, k, vmid))
@@ -234,33 +235,50 @@ def char_parse(stdout):
         i0 = lines.index("DCMARK")
     except ValueError:
         return out
+    header = ["Index", "v-sweep", "v(vin)", *DC_CURRENTS]
     rows, started = [], False
     for ln in lines[i0 + 1:]:
         f = ln.split()
-        if not started:
-            started = bool(f) and f[0] == "Index"
-            continue
         if not f:
             continue
-        if f[0] == "Index" or f[0].startswith("-"):
+        if f[0] == "Index":
+            if f != header:
+                return out
+            started = True
+            continue
+        if not started or f[0].startswith("-"):
             continue
         if not re.match(r"^\d+$", f[0]):
             break
+        if len(f) != len(header) or int(f[0]) != len(rows):
+            return out
         try:
-            rows.append([float(x) for x in f[1:]])
+            row = [float(x) for x in f[1:]]
         except ValueError:
-            break
+            return out
+        if not all(math.isfinite(x) for x in row):
+            return out
+        rows.append(row)
     if rows:
-        w = min(len(r) for r in rows)
-        rows = [r[:w] for r in rows]
-        out["dc"] = ([abs(r[0]) for r in rows],
+        out["dc"] = ([r[0] for r in rows],
                      [[abs(r[2 + j]) for r in rows] for j in range(len(RL))],
-                     [[abs(r[2 + len(RL) + j]) for r in rows] for j in range(w - 2 - len(RL))])
+                     [[abs(r[2 + len(RL) + j]) for r in rows] for j in range(len(XM))])
     return out
 
 
-def char_complete(r):
-    return r["dc"] is not None and all(x is not None for x in r["tbare"] + r["tload"] + r["vthp"] + r["vthm"])
+def char_complete(r, vsup):
+    """Require every sample of the corner's 0..VDD DC sweep and all trip/delay measurements."""
+    if r["dc"] is None:
+        return False
+    voltages, _, _ = r["dc"]
+    # Use the requested supply from metadata, never the last measured voltage.
+    if len(voltages) != round(vsup / DC_STEP) + 1 or not all(
+            math.isclose(v, i * DC_STEP, rel_tol=0, abs_tol=1e-6)
+            for i, v in enumerate(voltages)):
+        return False
+    measures = r["tbare"] + r["tload"] + r["vthp"] + r["vthm"]
+    return (all(x is not None and math.isfinite(x) for x in measures)
+            and all(voltages[0] <= x <= voltages[-1] for x in r["vthp"] + r["vthm"]))
 
 
 # ------------------------------------------------------------- balance ------

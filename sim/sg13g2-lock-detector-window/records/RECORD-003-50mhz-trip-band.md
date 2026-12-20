@@ -101,6 +101,11 @@
   ```
   To rerun on the batch fleet, collect primary unit outputs in each work
   directory's `out/<unit>/` and any retries in `retry/out/<unit>/`.
+  The characterization loader requires every 20 mV DC sample from 0 V to
+  the corner's supply and every requested current column, using a complete
+  retry if needed. The model accepts the characterized XRPU width of
+  0.5 µm. The historical raw characterization logs were unavailable for
+  rechecking the 404 published rows against the full-sweep requirement.
   ```sh
   python3 "$bench" char-build W/char full405
   klt sim W/char/request/request.json --backend batch --wait-for-capacity 600 --max-workers 8 -o W/char/out --format json

@@ -1487,7 +1487,7 @@ the min/max.
 - **Context**: schematic
 - **Conditions**: MOS x resistor x MIM corner x temperature (-40/27/125 C) x supply (3.0/3.3/3.6 V); f_ref 3.5, 24.4 and 50 MHz; ngspice-47 on the batch fleet; IHP-Open-PDK 0.3.0
 - **Method**: per-corner delay, Schmitt-trip and DC-current characterization feeding a first-order trip model; current-balance trips with VWIN held at the trip point; two-start-state ladders reporting the final two periods on the committed netlist
-- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md` (sha256 `175ef13cc789c158471c3ec38f154b35ff6df66275bf3182131a7ea480d6a94d`)
+- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md` (sha256 `d1c130b333ed812d7fe1043d296f2931d0b8ef5af1a27b32143aeb2737bba0c7`)
 - **Table `model`**: `sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv` (sha256 `4026d78d9064904b67481b9cbe1a0e924bd63799157f9d80580dfbf93b0e2307`)
 - **Table `balance`**: `sim/sg13g2-lock-detector-window/corners/balance_50mhz.csv` (sha256 `66f91fd597f13312bdfafcdb0d2efcbb945f4387a21433f81c84249a5792a9f3`)
 - **Table `ladder50`**: `sim/sg13g2-lock-detector-window/corners/ladder_50mhz.csv` (sha256 `c9808547a2d85a169fab6f60ad4e28c343f32804dfaeed41758280d1c80136e7`)

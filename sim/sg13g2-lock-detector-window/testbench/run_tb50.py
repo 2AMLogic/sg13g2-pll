@@ -58,7 +58,7 @@ def load_char(char_work):
     for tag in meta:
         for out in (char_work / "out", char_work / "retry" / "out"):
             txt = d.stdout_of(out, tag)
-            if txt is not None and d.char_complete(r := d.char_parse(txt)):
+            if txt is not None and d.char_complete(r := d.char_parse(txt), meta[tag][4]):
                 data[tag] = r
                 break
         else:
@@ -161,8 +161,10 @@ def cmd_model_regrade(args):
 
 
 def cmd_char_reduce(args):
+    rw, rl, xw, xl, _, _, xc1w, fp = args.sizing.split(",")
+    if rw != d.RW:
+        raise SystemExit(f"Unsupported XRPU width {rw}: characterization covers only {d.RW}")
     meta, data, bad = load_char(args.work)
-    _, rl, xw, xl, _, _, xc1w, fp = args.sizing.split(",")
     side = args.side if args.side else float(xc1w[:-1])
     kf, kr, km = d.FP.index(fp), d.RL.index(rl), d.XM.index((xw, xl))
     rows, missing = [], list(bad)
@@ -373,6 +375,8 @@ def cmd_char_search(args):
     tref = 1 / 50e6
     al, ah, dl, dh = BAND
     print("corners with a complete char deck: %d (missing %d)" % (len(tags), len(bad)))
+    if not tags:
+        raise SystemExit("No complete characterization outputs to search.")
     print("\nXDW.XC1  t_bare_min  t_bare_max  t_loaded_min  t_loaded_max  spread  floor_fail  ceiling_fail  empty_window")
     rows = []
     for k, cw in enumerate(d.XC1):
@@ -455,7 +459,7 @@ def main():
     p = sp.add_parser("char-reduce")
     p.add_argument("work")
     p.add_argument("out")
-    p.add_argument("--sizing", required=True, help="rw,rl,xw,xl,cw,cl,xc1w,fp")
+    p.add_argument("--sizing", required=True, help=f"rw,rl,xw,xl,cw,cl,xc1w,fp (rw must be {d.RW})")
     p.add_argument("--side", type=float, default=None, help="XDW.XC1 square side in um (interpolated off the grid)")
     p.set_defaults(fn=cmd_char_reduce)
     p = sp.add_parser("model-regrade")
