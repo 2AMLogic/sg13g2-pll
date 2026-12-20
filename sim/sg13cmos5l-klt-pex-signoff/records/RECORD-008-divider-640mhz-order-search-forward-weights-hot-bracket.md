@@ -26,6 +26,7 @@
 | Group-order annealing inside the cell-locality pass (`_anneal_order`, `_SpanModel.reorder`) | `layout/bin/cmos5l_floorplan.py` |
 | Eight-device chunks, forward-path and keeper net weights, weight-aware track order | `layout/bin/pll_cmos5l_layout.py` |
 | Layout record (52 groups), divider GDS `sha256:5b6af326…117e` | `layout/sg13cmos5l-pll/reports/20261220-214103-bdb16ce5-dirty/` |
+| The same flow re-run from the committed tree, same GDS | `layout/sg13cmos5l-pll/reports/20261220-221427-8d323954/` |
 | ERC on that GDS (supply, well tie) | `layout/sg13cmos5l-pll/reports/20261220-215800-bdb16ce5-dirty/` |
 | Nominal PEX envelope on that GDS, archived uncited | `sim/sg13cmos5l-klt-pex-signoff/reports/refresh519/candidate-20261220-214103-bdb16ce5-dirty/` |
 | Matched comparison, both legs, strict scorer (6 of 8) | `sim/sg13cmos5l-klt-pex-signoff/compare640-r8/` |
@@ -121,9 +122,13 @@ The last line trades the divide-by-three path's `dmodout` and `net1` (now
 resolved 0.30.14; RECORD-007's run was 0.30.12 -- the ERC and PEX
 provenance below record the version actually used). Record
 `20261220-214103-bdb16ce5-dirty`: the record id says `-dirty` because the
-floorplan changes were uncommitted in the worktree when the flow ran; the
-flow is deterministic (`test_cell_locality_floorplan_is_deterministic`) and
-the compose record equals the harness run of the committed code.
+floorplan changes were uncommitted in the worktree when the flow ran, and
+this is the record the extraction, the envelope and the comparison below
+bind to. Re-run from the committed tree, the flow wrote
+`20261220-221427-8d323954` with the **same** divider GDS
+(`sha256:5b6af326…117e`) and byte-identical `plan.json`, `build.json` and
+every `compose.*.json`; both records pass
+`check_lvs_coverage.py --record` for all six blocks.
 
 - **divider_chain**: 52 groups, every group DRC-clean and re-extracted
   matching the schematic, block DRC clean with 0 violations, extraction 394

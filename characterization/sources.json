@@ -5093,7 +5093,7 @@
     "Sizing control on the same extracted DUT (a diagnostic control, not an extraction or a design): scaling the six devices of XD0.XDFFQ's clock inverters and Q driver by x1.25 restores the exact divide-by-two chain at 125 C and 640 MHz for both programming words in the 64 ns probe (ck1 20 edges against 14 unscaled; rise 0.547 -> 0.458 ns); x1.5 gives 0.403 ns, x2 0.341 ns. The probe covers the first stage's own division only; the sized design still needs its own extraction and the strict scorer.",
     "The archived nominal envelope pass is candidate evidence, and #519 remains STALE_PENDING until all eight points pass; the next remedy is localized sizing of XD0.XDFFQ's clock inverters and Q driver, sized at not less than the x1.25 this control measured."
    ],
-   "record_sha256": "93318dc2856ce695c777679c45511826e557260d942f0d126581f6c3019abaa6"
+   "record_sha256": "96311a28e765f3c0d5451d6f63a788f121c6db504d2b11a441399374f8adaae7"
   },
   {
    "id": "postlayout-pex-lock-detector-rerun157",
