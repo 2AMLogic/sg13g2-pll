@@ -241,17 +241,8 @@ class Pex(unittest.TestCase):
     # ../objects/<sha256 of its bytes> (setUp builds that store); klt then
     # records the resolved path as layout.path (#646). The gate accepts the
     # record's own path or exactly that verified store object -- nothing else.
-    def object_path(self, b="divider_chain", store_parent=None):
-        """Repo-relative path of <b>'s store object (in store_parent's objects/
-        dir when given, after relinking the record's GDS to it)."""
-        gds = self.root / REC / f"pll_{b}.gds"
-        digest = hashlib.sha256(gds.read_bytes()).hexdigest()
-        base = self.root / (store_parent or REC.parent)
-        (base / "objects").mkdir(parents=True, exist_ok=True)
-        if store_parent:
-            gds.unlink()
-            gds.symlink_to(Path(os.path.relpath(base / "objects" / digest, gds.parent)).as_posix())
-        return (base / "objects" / digest).relative_to(self.root).as_posix()
+    def object_path(self, b="divider_chain"):
+        return (self.root / REC / f"pll_{b}.gds").resolve().relative_to(self.root).as_posix()
 
     def test_object_store_path_passes(self):
         obj = self.object_path()
@@ -267,9 +258,7 @@ class Pex(unittest.TestCase):
         self.assertEqual(rc, 0, err)
 
     def test_other_block_object_path_fails(self):
-        self.object_path()
-        other = hashlib.sha256((self.root / REC / "pll_pfd.gds").read_bytes()).hexdigest()
-        p = f"{REC.parent}/objects/{other}"
+        p = self.object_path("pfd")
         self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(path=p))
         self.fails("divider_chain: layout.path", "expected one of")
 
@@ -280,14 +269,20 @@ class Pex(unittest.TestCase):
         self.fails("divider_chain: layout.path")
 
     def test_arbitrary_path_fails(self):
-        self.object_path()
         p = f"{REC.parent}/elsewhere/pll_divider_chain.gds"
         self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(path=p))
         self.fails("divider_chain: layout.path")
 
     def test_store_outside_record_tree_fails(self):
-        # The object must sit in the record tree's own store, not any objects/ dir.
-        p = self.object_path(store_parent="layout/other-pll/reports")
+        # All GDS links still resolve to the correct bytes through the store alias.
+        store = self.root / REC.parent / "objects"
+        foreign = self.root / "layout/other-pll/reports/objects"
+        foreign.parent.mkdir(parents=True)
+        store.rename(foreign)
+        store.symlink_to(foreign, target_is_directory=True)
+        p = self.object_path()
+        self.assertEqual((self.root / p).parent, foreign)
+        self.assertTrue((self.root / p).is_file())
         self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(path=p))
         self.fails("divider_chain: layout.path")
 

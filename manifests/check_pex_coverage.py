@@ -142,7 +142,7 @@ def gds_citations(root, record, block):
     paths = {gds.relative_to(root).as_posix()}
     if gds.is_symlink() and gds.is_file():
         target = gds.resolve()
-        if target.parent == (record.parent / "objects").resolve() \
+        if target.parent == record.parent / "objects" \
                 and target.name == sha256_file(gds).removeprefix("sha256:"):
             paths.add(target.relative_to(root).as_posix())
     return paths

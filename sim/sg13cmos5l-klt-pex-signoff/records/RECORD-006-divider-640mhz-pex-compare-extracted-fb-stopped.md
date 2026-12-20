@@ -72,8 +72,11 @@ directly (`.ic v(xdiv.XD0_XDFFQ_M)`, the form `dut/tb_divider_chain.sp`
 already drives this netlist with) all 26 resolve and the latch nodes start at
 exactly 0 V. Operating-point-only probes on the same deck pin this down: a
 wrapper, a PEX-first ordering, and a wrapper around any node (`ck1`, ports
-included) all drop the `.ic`; direct instantiation keeps it. `score.py` fails
-any unit whose stdout carries that warning, so a dropped `.ic` cannot pass.
+included) all drop the `.ic`; direct instantiation keeps it. The warning can
+appear only on stderr. For each unit, `score.py` reads the 26 latch nodes
+from the hash-checked deck and requires a 0 V entry for every one in
+stdout's initial transient solution. A missing table, missing node or wrong
+voltage fails the unit.
 
 The first extracted submission used that wrapper (jobs
 `klt-sim-16f193013f84`, `klt-sim-cb6a54c9a9da`). It was abandoned as soon as
@@ -122,11 +125,13 @@ Each leg was collected by `collect_maxfreq.py --phase coarse` into its own
 
 ## 5. Results
 
-The pass condition (`score.py`, exit 0): unit status `pass`; the fleet's deck
-sha256 equals the staged deck's; no `.ic` dropped; the collector's verdict
-`exact` on at least `SCORE_PERIODS = 4` settled FB periods; exactly N rising
-CKIN edges in every half-open interval `[FB rise, next FB rise)`; both legs
-agree at every point. A hot N=127 period of 126 fails even if both legs agree.
+To pass, each fleet unit must report `pass`. Its deck hash, the staged deck
+list and the collector CSV row must match the bytes of the archived deck.
+The scorer verifies the 26 latch voltages, then uses the collector to
+recompute the counts and verdict from stdout against the leg's scoring
+window. The CSV must agree. Both legs must be `exact` on at least
+`SCORE_PERIODS = 4` settled FB periods, with exactly N rising CKIN edges in
+every half-open interval `[FB rise, next FB rise)`. A hot N=127 period of 126 fails even if both legs agree.
 
 | Point | N | Schematic: verdict / scored periods / CKIN edges per period / engine s | Extracted: verdict / scored periods / CKIN edges per period / engine s |
 | --- | --- | --- | --- |
@@ -135,7 +140,7 @@ agree at every point. A hot N=127 period of 126 fails even if both legs agree.
 | `mos_tt` / 125 °C / 3.3 V, 640 MHz | 64 | `exact` / 5 / 64 64 64 64 64 / 166 s | `fb-stopped` / 0 / none / 1595 s |
 | `mos_tt` / 125 °C / 3.3 V, 640 MHz | 127 | `exact` / 5 / 127 127 127 127 127 / 337 s | `fb-stopped` / 0 / none / 2642 s |
 
-`score.py`: **COMPARISON FAIL** (exit 1), 4 of 8 leg/point results `exact`. Every unit ran to `TSTOP` with exit 0 and no `.ic` dropped (the archived `results/<leg>/stdout-<unit>.txt` carry no `IC on non-existent node` line); the four extracted units are `fb-stopped`. Engine time on the fleet: schematic 1008 s over four units, extracted 8221 s; the parasitic netlist costs about 8x the schematic's per point. `results/summary.json` holds the per-unit verdicts, counts, durations and deck hashes. `python3 -I sim/sg13cmos5l-klt-pex-signoff/compare640/score.py` reproduces the verdict from the committed files.
+`score.py`: **COMPARISON FAIL** (exit 1), 4 of 8 leg/point results `exact`. Every unit ran to `TSTOP` with exit 0. The initial transient tables in `results/<leg>/stdout-<unit>.txt` show all 26 latch nodes at the requested 0 V in all eight runs. All four extracted units are `fb-stopped`. Engine time on the fleet: schematic 1008 s over four units, extracted 8221 s; the parasitic netlist costs about 8x the schematic's per point. `results/summary.json` holds the per-unit verdicts, counts, durations and deck hashes. `python3 -I sim/sg13cmos5l-klt-pex-signoff/compare640/score.py` reproduces the verdict from the committed files.
 
 Corner coverage: two corners (`mos_tt` at 27 °C and 125 °C, 3.3 V), two
 programming words, one frequency, two legs -- eight leg/point results. This
@@ -150,7 +155,7 @@ window and records `fb-stopped`. This is not a 126-count modulus miss; the
 chain does not get as far as a wrong count.
 
 **Cause, isolated on the local host** (`compare640/diag/`: the N=64,
-`mos_tt`/27 °C deck with the transient cut to 64 ns and sixteen nodes dumped
+`mos_tt`/27 °C deck with the transient cut to 64 ns and fifteen nodes dumped
 at 20 ps; up-crossings of VDD/2 counted per node):
 
 | Leg | `ck` | `ck1` | `ck2` | `ck3` | `ck4` | `ck5` | `fb` | XD0 `dffq.m` |
@@ -163,8 +168,11 @@ at 20 ps; up-crossings of VDD/2 counted per node):
 
 The dumps are `compare640/diag/run/waves-*.txt.gz` (`summarize.py` reproduces
 the table, `summary.txt` is its output); `make_probes.py` re-renders the probe
-decks from the committed ones, and `diag/run/*.sp` are those decks. The
-100 MHz row divides by two at every stage, as the nominal envelope says.
+decks from the committed ones, and `diag/run/*.sp` are those decks. With
+the four schematic latch vectors addressed through the schematic hierarchy,
+ngspice-47 reproduced the decompressed `waves-schematic.txt.gz` byte for
+byte (sha256 `73b328623889a6f095ae9f9f13938ad7b3a89cff5f33d8898396bf399181ce22`).
+The 100 MHz row divides by two at every stage, as the nominal envelope says.
 
 With the PEX capacitances removed the extracted netlist toggles exactly like
 the schematic; with them the first stage's latch and output take about 7 ns
@@ -256,29 +264,69 @@ matched points passing on both legs, so none of it was applied:
 
 ## Reproduction
 
+Run from the root of a scratch checkout of this PR. The nominal runner reads
+the manifest and overwrites the local envelopes. Set `PDK_ROOT` to the parent
+of the nominal install listed above and `PINNED_PDK` to the §4 comparison
+tree. Export both variables. `KLT` selects the nominal klt 0.8.0 binary.
+The batch commands below use the dev client on `PATH`.
+
 ```sh
-# nominal envelopes (six blocks) on the candidate record: point 4.analog at it for the run only
-PDK_ROOT=<ihp-sg13cmos5l parent> KLT=layout/.venv/bin/klt \
-  PEX_WORK=<dir> ./sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh divider_chain
-# extracted leg's DUT and .ic map from the retained netlist
-python3 -I sim/sg13cmos5l-klt-pex-signoff/compare640/build-extracted-dut.py \
-  --pex <dir>/pll_divider_chain.pex.spice --out <out>/divider_chain.pex.spice --ic-map <out>/ic-map.json
-# both legs (PINNED_PDK = the 607e18d4 tree with ihp-sg13g2 beside it)
+signoff=sim/sg13cmos5l-klt-pex-signoff
+cmp=$signoff/compare640
+record=layout/sg13cmos5l-pll/reports/20261220-151915-125f9674
+gds=$record/pll_divider_chain.gds
+manifest=manifests/sg13g2-pll.json
+work=$(mktemp -d "$PWD/compare640.XXXXXX")
+
+# Select the candidate record and the repaired schematic for this scratch run.
+jq --arg file "$record/lvs.lock_detector.json" '.evidence["4.analog"].file = $file' \
+  "$manifest" > "$work/manifest.json"
+cp "$work/manifest.json" "$manifest"
+cp "$signoff/reports/refresh519/pll_divider_chain.schematic.sp" "$signoff/dut/"
+echo "37f31345c191883631695d035e59cd71bac6985cf18f380100e49d826d7cbeb6  $signoff/dut/pll_divider_chain.schematic.sp" | sha256sum -c -
+for block in pfd cp loop_filter vco divider_chain lock_detector; do
+  mkdir -p "$work/pex/$block"
+  PEX_WORK="$work/pex/$block" KLT="${KLT:-layout/.venv/bin/klt}" \
+    "$signoff/run-klt-pex.sh" "$block" || exit 1
+done
+
+# Both GDS arguments enter the header of the extracted DUT snapshot.
+digest=$(sha256sum "$gds" | cut -d' ' -f1)
+python3 -I "$cmp/build-extracted-dut.py" --pex "$work/pex/divider_chain/pll_divider_chain.pex.spice" \
+  --source-gds "$gds" --layout-gds "sha256:$digest" \
+  --out "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json"
+cmp "$work/dut/divider_chain.pex.spice" "$cmp/dut/divider_chain.pex.spice"
+cmp "$work/dut/ic-map.json" "$cmp/dut/ic-map.json"
+
 units=n64_mos_tt_27c_3v3_f0640,n127_mos_tt_27c_3v3_f0640,n64_mos_tt_125c_3v3_f0640,n127_mos_tt_125c_3v3_f0640
 bench=sim/sg13cmos5l-divider-max-frequency
-python3 -I $bench/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED_PDK" \
-  --dut-snapshot $bench/netlist-snapshots/divider_chain_repaired.spice --outdir <cmp>/schematic coarse --units "$units"
-python3 -I $bench/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED_PDK" \
-  --dut-snapshot <out>/divider_chain.pex.spice --outdir <cmp>/extracted coarse --units "$units" \
-  --ic-map <out>/ic-map.json --timeout-s 3000
-klt sim <cmp>/<leg>/coarse.request.json --backend batch --submit-only --wait-for-capacity 600 -o <cmp>/<leg>/run-coarse --format json
-klt sim <cmp>/<leg>/coarse.request.json --backend batch --attach <cmp>/<leg>/run-coarse/batch-shards.json \
-  -o <cmp>/<leg>/run-coarse --format json --report-out <cmp>/<leg>/coarse.report.json
-python3 -I $bench/testbench/collect_maxfreq.py <cmp>/<leg>/run-coarse <cmp>/<leg>/coarse.report.json \
-  --phase coarse --manifestdir <cmp>/<leg> --outdircorners <cmp>/results/<leg>
-cp <cmp>/<leg>/run-coarse/<unit>/stdout.bin <cmp>/results/<leg>/stdout-<unit>.txt
-python3 -I <cmp>/score.py
-# the §5 probes
-python3 -I <cmp>/diag/make_probes.py --compare640 <cmp> --out <probe-dir>   # then ngspice -b each deck
-python3 -I <cmp>/diag/summarize.py <probe-dir>/waves-*.txt
+python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+  --dut-snapshot "$bench/netlist-snapshots/divider_chain_repaired.spice" --outdir "$work/schematic" coarse --units "$units"
+python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+  --dut-snapshot "$work/dut/divider_chain.pex.spice" --outdir "$work/extracted" coarse --units "$units" \
+  --ic-map "$work/dut/ic-map.json" --timeout-s 3000
+for leg in schematic extracted; do
+  stage=$work/$leg
+  run=$stage/run-coarse
+  results=$work/results/$leg
+  mkdir -p "$results"
+  klt sim "$stage/coarse.request.json" --backend batch --submit-only --wait-for-capacity 600 -o "$run" --format json
+  klt sim "$stage/coarse.request.json" --backend batch --attach "$run/batch-shards.json" \
+    -o "$run" --format json --report-out "$stage/coarse.report.json"
+  python3 -I "$bench/testbench/collect_maxfreq.py" "$run" "$stage/coarse.report.json" \
+    --phase coarse --manifestdir "$stage" --outdircorners "$results"
+  # Keep the complete stdout, including the initial transient table and CKIN/FB measurements.
+  jq -r '.units[] | [.id, .stdout] | @tsv' "$stage/coarse.report.json" |
+    while read -r unit logfile; do cp "$run/$logfile" "$results/stdout-$unit.txt"; done
+done
+python3 -I "$cmp/score.py" --root "$work"   # recorded comparison exits 1
+```
+
+For the §5 probes, keep the generated decks and staged models from that run.
+
+```sh
+python3 -I "$cmp/diag/make_probes.py" --compare640 "$work" --out "$work/probes" \
+  --share-pdk "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice"
+for deck in "$work"/probes/waves-*.sp; do ngspice -b "$deck"; done
+python3 -I "$cmp/diag/summarize.py" "$work"/probes/waves-*.txt
 ```

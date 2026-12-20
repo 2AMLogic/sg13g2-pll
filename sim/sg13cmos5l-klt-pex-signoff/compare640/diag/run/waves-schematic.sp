@@ -21,7 +21,7 @@
 * the emitted per-edge .meas lines.
 *
 * PDK provenance: the deck names the PINNED model files relative to itself
-* (`/home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/models/`, `osdi/`). `klt sim`'s deck-list preservation contract stages
+* (`/workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/models/`, `osdi/`). `klt sim`'s deck-list preservation contract stages
 * those files from the submitting host -- the pinned
 * `ihp-sg13cmos5l 607e18d4...` checkout's bytes (staged by the generator,
 * which refuses to run without `--pinned-pdk`) -- so neither this deck nor
@@ -54,12 +54,12 @@
 * single transient, waves.txt written, .meas values identical to the
 * deck-level-.tran form). Every non-wave unit keeps the deck-level TRAN.
 
-.lib /home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/models/cornerMOShv.lib mos_tt
+.lib /workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/models/cornerMOShv.lib mos_tt
 .option scale=1 temp=27
 .options reltol=0.001 vntol=1e-4 abstol=1e-9 trtol=7
 .global sub!
 
-.include /home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/divider_chain.spice
+.include /workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/divider_chain.spice
 
 Vdd vdd 0 dc 3.3
 Vsub sub! 0 dc 0
@@ -81,17 +81,18 @@ Xdiv ck ck p0 p1 p2 p3 p4 p5 fb divout vdd 0 divider_chain
 .ic v(xdiv.xd5.xdffq.m)=0 v(xdiv.xd5.xdffq.s)=0 v(xdiv.xd5.xdffm.m)=0 v(xdiv.xd5.xdffm.s)=0
 .ic v(xdiv.xfrt.m)=0 v(xdiv.xfrt.s)=0
 
-.save v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0_nt) v(xdiv.xd0_t1) v(xdiv.xd0_dq) v(xdiv.xd0_xdffq_m) v(fb) v(divout)
+.save v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0.nt) v(xdiv.xd0.t1) v(xdiv.xd0.dq) v(xdiv.xd0.xdffq.m) v(fb) v(divout)
 
 
 .control
-pre_osdi /home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/osdi/psp103.osdi
-pre_osdi /home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/osdi/psp103_nqs.osdi
-pre_osdi /home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/osdi/mosvar.osdi
+pre_osdi /workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/osdi/psp103.osdi
+pre_osdi /workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/osdi/psp103_nqs.osdi
+pre_osdi /workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/schematic/decks/osdi/mosvar.osdi
 set num_threads=2
 tran 2e-11 64n 0 2e-11
-linearize v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0_nt) v(xdiv.xd0_t1) v(xdiv.xd0_dq) v(xdiv.xd0_xdffq_m) v(fb) v(divout)
-wrdata waves-schematic v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0_nt) v(xdiv.xd0_t1) v(xdiv.xd0_dq) v(xdiv.xd0_xdffq_m) v(fb) v(divout)
+linearize v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0.nt) v(xdiv.xd0.t1) v(xdiv.xd0.dq) v(xdiv.xd0.xdffq.m) v(fb) v(divout)
+wrdata '/workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/diag/run/waves-schematic.txt' v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0.nt) v(xdiv.xd0.t1) v(xdiv.xd0.dq) v(xdiv.xd0.xdffq.m) v(fb) v(divout)
+quit
 
 .endc
 

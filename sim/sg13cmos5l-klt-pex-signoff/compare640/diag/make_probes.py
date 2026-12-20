@@ -4,7 +4,7 @@
     python3 -I make_probes.py --compare640 <cmp> --out <probe-dir> [--device-only <spice>]
 
 Renders, from the committed N=64 `mos_tt`/27 C/640 MHz deck of each leg, deck
-variants whose transient stops at 64 ns and that dump sixteen nodes at 20 ps
+variants whose transient stops at 64 ns and that dump fifteen nodes at 20 ps
 (`linearize` + `wrdata`, as the bench's wave units do); the `.meas` cards are
 dropped. Run each with `ngspice -b` from anywhere (every path is absolute):
 
@@ -28,18 +28,23 @@ import pathlib
 import re
 import sys
 
-NODES = ["v(ck)", "v(xdiv.ck1)", "v(xdiv.ck2)", "v(xdiv.ck3)", "v(xdiv.ck4)", "v(xdiv.ck5)",
-         "v(xdiv.mod0)", "v(xdiv.mod1)", "v(xdiv.net1)", "v(xdiv.xd0_nt)", "v(xdiv.xd0_t1)",
-         "v(xdiv.xd0_dq)", "v(xdiv.xd0_xdffq_m)", "v(fb)", "v(divout)"]
+STAGE_NODES = ["ck", "xdiv.ck1", "xdiv.ck2", "xdiv.ck3", "xdiv.ck4", "xdiv.ck5",
+               "xdiv.mod0", "xdiv.mod1", "xdiv.net1"]
+LATCH_NODES = {
+    "schematic": ["xdiv.xd0.nt", "xdiv.xd0.t1", "xdiv.xd0.dq", "xdiv.xd0.xdffq.m"],
+    "extracted": ["xdiv.xd0_nt", "xdiv.xd0_t1", "xdiv.xd0_dq", "xdiv.xd0_xdffq_m"],
+}
 PINS = "CKIN CKIN_VCO P0 P1 P2 P3 P4 P5 FB DIVOUT VDD_DIV VSS"
 
 
-def wave_deck(text, decks, dut, waves):
+def wave_deck(text, leg, decks, dut, waves):
+    nodes = STAGE_NODES + LATCH_NODES[leg] + ["fb", "divout"]
+    vectors = " ".join(f"v({node})" for node in nodes)
     text = re.sub(r"(?m)^\.tran .*$", "", text)
-    text = re.sub(r"(?m)^\.save .*$", ".save " + " ".join(NODES), text)
+    text = re.sub(r"(?m)^\.save .*$", ".save " + vectors, text)
     text = text.replace("set num_threads=2",
-                        "set num_threads=2\ntran 2e-11 64n 0 2e-11\nlinearize " + " ".join(NODES)
-                        + "\nwrdata " + waves + " " + " ".join(NODES))
+                        "set num_threads=2\ntran 2e-11 64n 0 2e-11\nlinearize " + vectors
+                        + f"\nwrdata '{waves}' {vectors}\nquit")
     text = re.sub(r"(?m)^\.meas tran .*$", "", text)
     text = text.replace(".include divider_chain.spice", ".include " + str(dut))
     text = text.replace("models/", str(decks / "models") + "/")
@@ -62,7 +67,7 @@ def main(argv=None):
     def render(leg, name, dut=None, models=None, drive=None, stop=None):
         decks = cmp / leg / "decks"
         text = (decks / "n64_mos_tt_27c_3v3_f0640.sp").read_text()
-        text = wave_deck(text, decks, dut or decks / "divider_chain.spice", name)
+        text = wave_deck(text, leg, decks, dut or decks / "divider_chain.spice", out / f"{name}.txt")
         if models:
             text = text.replace(str(decks / "models" / "cornerMOShv.lib"), models + "/models/cornerMOShv.lib")
             text = re.sub(re.escape(str(decks / "osdi")) + r"/(\S+)", models + r"/osdi/\1", text)

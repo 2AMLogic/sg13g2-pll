@@ -21,7 +21,7 @@
 * the emitted per-edge .meas lines.
 *
 * PDK provenance: the deck names the PINNED model files relative to itself
-* (`/home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/extracted/decks/models/`, `osdi/`). `klt sim`'s deck-list preservation contract stages
+* (`/workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/extracted/decks/models/`, `osdi/`). `klt sim`'s deck-list preservation contract stages
 * those files from the submitting host -- the pinned
 * `ihp-sg13cmos5l 607e18d4...` checkout's bytes (staged by the generator,
 * which refuses to run without `--pinned-pdk`) -- so neither this deck nor
@@ -59,7 +59,7 @@
 .options reltol=0.001 vntol=1e-4 abstol=1e-9 trtol=7
 .global sub!
 
-.include /home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/extracted/decks/divider_chain.spice
+.include /workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/extracted/decks/divider_chain.spice
 
 Vdd vdd 0 dc 3.3
 Vsub sub! 0 dc 0
@@ -91,7 +91,8 @@ pre_osdi /home/ubuntu/share/pdk/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osd
 set num_threads=2
 tran 2e-11 64n 0 2e-11
 linearize v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0_nt) v(xdiv.xd0_t1) v(xdiv.xd0_dq) v(xdiv.xd0_xdffq_m) v(fb) v(divout)
-wrdata waves-e4-sharemodels v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0_nt) v(xdiv.xd0_t1) v(xdiv.xd0_dq) v(xdiv.xd0_xdffq_m) v(fb) v(divout)
+wrdata '/workspace/work/2amlogic-sg13g2-pll-6dedfc04/.loom/worktrees/2amlogic-sg13g2-pll-6dedfc04/issue-519/sim/sg13cmos5l-klt-pex-signoff/compare640/diag/run/waves-e4-sharemodels.txt' v(ck) v(xdiv.ck1) v(xdiv.ck2) v(xdiv.ck3) v(xdiv.ck4) v(xdiv.ck5) v(xdiv.mod0) v(xdiv.mod1) v(xdiv.net1) v(xdiv.xd0_nt) v(xdiv.xd0_t1) v(xdiv.xd0_dq) v(xdiv.xd0_xdffq_m) v(fb) v(divout)
+quit
 
 .endc
 

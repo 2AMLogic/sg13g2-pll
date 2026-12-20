@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score the issue-#519 640 MHz schematic-vs-PEX divider comparison.
 
-    python3 -I score.py [--root REPO_ROOT]
+    python3 -I score.py [--root COMPARE640_DIR]
 
 For each leg (`schematic`, `extracted`) and each of the four matched operating
 points (N in {64, 127} at mos_tt/27 C/3.3 V and mos_tt/125 C/3.3 V, 640 MHz)
@@ -11,10 +11,10 @@ each unit's archived ngspice stdout (results/<leg>/stdout-<unit>.txt) and the
 
   * the unit ran: report status `pass`, one deck report per leg with four
     units, and the fleet ran the deck this leg staged (`deck_sha256` equal to
-    the generator's manifest);
-  * ngspice applied every latch initial condition: no `IC on non-existent
-    node` line in the unit's stdout (a dropped `.ic` leaves the OP to gmin
-    stepping and the count it produces is not the bench's measurement);
+    the generator's manifest, the staged file and the collector row);
+  * the stdout initial transient solution records all 26 latch voltages
+    requested by this deck, and the counts and verdict recalculated from its
+    CKIN/FB measurements agree with the collector row;
   * the collector's verdict is `exact` on at least SCORE_PERIODS = 4 settled
     FB periods, each holding exactly N rising CKIN edges in its half-open
     `[FB rise, next FB rise)` interval -- a hot N=127 period with 126 counts
@@ -26,15 +26,20 @@ and writes results/summary.json. Stdlib only.
 """
 import argparse
 import csv
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "sg13cmos5l-divider-max-frequency/testbench"))
+import collect_maxfreq as collector
+
 LEGS = ("schematic", "extracted")
 POINTS = ((64, "mos_tt", 27, 640), (127, "mos_tt", 27, 640),
           (64, "mos_tt", 125, 640), (127, "mos_tt", 125, 640))
-SCORE_PERIODS = 4
+SCORE_PERIODS = collector.SCORE_PERIODS
 IC_WARNING = "IC on non-existent node"
 
 
@@ -50,6 +55,30 @@ def load_csv(path):
     return {(r.get("unit") or r.get("id")): r for r in rows}
 
 
+def verify_initial_voltages(deck, log, problems):
+    """Check this deck's latch nodes against ngspice's initial transient table."""
+    expected = {}
+    for line in deck.lower().splitlines():
+        if line.startswith(".ic "):
+            for node, value in re.findall(r"v\(([^)]+)\)=(\S+)", line):
+                expected[node] = float(value)
+    if len(expected) != 26 or any(expected.values()):
+        problems.append("expected 26 zero-volt latch initial conditions in the deck")
+
+    table = re.search(r"^Initial Transient Solution\n-+\n\nNode +Voltage\n-+ +-+\n((?:[^\n]+\n)+)",
+                      log, re.M)
+    voltages = {}
+    if table:
+        for line in table[1].splitlines():
+            fields = line.lower().split()
+            if len(fields) == 2 and fields[0] in expected:
+                voltages[fields[0]] = float(fields[1])
+    unverified = [node for node, value in expected.items() if voltages.get(node) != value]
+    if unverified:
+        problems.append("initial voltage missing or incorrect for " + ", ".join(unverified))
+    return len(expected) - len(unverified)
+
+
 def score_leg(root, leg):
     out = root / leg
     report = json.loads((out / "coarse.report.json").read_text())
@@ -57,6 +86,7 @@ def score_leg(root, leg):
         raise SystemExit(f"{leg}: not a batch deck report")
     units = {u["id"]: u for u in report.get("units", [])}
     rows = load_csv(root / "results" / leg / "maxfreq-coarse.csv")
+    manifest = json.loads((out / "manifest.json").read_text())
     staged = load_csv(out / "coarse.decks.sha256.csv")
     results, ok = [], True
     for n, mos, temp, fmhz in POINTS:
@@ -67,26 +97,44 @@ def score_leg(root, leg):
         problems = []
         if unit.get("status") != "pass":
             problems.append(f"unit status {unit.get('status')!r}")
-        if unit.get("deck_sha256") != staged[u]["deck_sha256"]:
+        deck = (out / "decks" / f"{u}.sp").read_bytes()
+        deck_hash = hashlib.sha256(deck).hexdigest()
+        if unit.get("deck_sha256") != deck_hash:
             problems.append("fleet deck sha256 differs from the staged deck")
+        if staged[u]["deck_sha256"] != deck_hash:
+            problems.append("deck list sha256 differs from the staged deck")
+        if r["deck_sha256"] != deck_hash:
+            problems.append("collector deck sha256 differs from the staged deck")
         stdout = root / "results" / leg / f"stdout-{u}.txt"
         if not stdout.is_file():
             raise SystemExit(f"{leg}: {stdout.name} missing (archive the unit's ngspice stdout with the counts)")
-        dropped = stdout.read_bytes().decode(errors="replace").count(IC_WARNING)
-        if dropped:
-            problems.append(f"{dropped} .ic node(s) not applied")
-        counts = [int(c) for c in r["counts"].split()] if r["counts"] not in ("", "NA") else []
-        if r["verdict"] != "exact":
-            problems.append(f"verdict {r['verdict']}")
+        log = stdout.read_text(errors="replace")
+        if IC_WARNING in log:
+            problems.append("ngspice reported an IC on a non-existent node")
+        verified = verify_initial_voltages(deck.decode(), log, problems)
+
+        # Recompute the settled periods from the measurements this unit actually printed.
+        m = manifest[u]
+        measurements, _ = collector.parse_stdout(log)
+        clk = collector.edges(measurements, "tck", m["k_ck"])
+        fb = collector.edges(measurements, "tfb", m["k_fb"])
+        _, scored = collector.bucket(clk, fb, n, m["t_settle_s"], m["t_score_end_s"])
+        counts = [period["count"] for period in scored]
+        verdict = collector.verdict_of(unit.get("status"), scored, n)
+        csv_counts = [int(c) for c in r["counts"].split()] if r["counts"] not in ("", "NA") else []
+        if (csv_counts, r["verdict"]) != (counts, verdict):
+            problems.append("collector counts or verdict differ from archived stdout")
+        if verdict != "exact":
+            problems.append(f"verdict {verdict}")
         if len(counts) < SCORE_PERIODS:
             problems.append(f"{len(counts)} scored periods < {SCORE_PERIODS}")
         if any(c != n for c in counts):
-            problems.append(f"counts {r['counts']} != {n}")
+            problems.append(f"counts {counts} != {n}")
         ok = ok and not problems
         results.append({"leg": leg, "unit": u, "n": n, "mos": mos, "temp_c": temp, "fin_mhz": fmhz,
-                        "verdict": r["verdict"], "scored_periods": len(counts), "counts": counts,
+                        "verdict": verdict, "scored_periods": len(counts), "counts": counts,
                         "duration_s": unit.get("duration_s"), "deck_sha256": unit.get("deck_sha256"),
-                        "ic_nodes_dropped": dropped, "pass": not problems, "problems": problems})
+                        "ic_nodes_verified": verified, "pass": not problems, "problems": problems})
     return results, ok, report
 
 
