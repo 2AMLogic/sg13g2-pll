@@ -1,4 +1,4 @@
-xc1_side,t_bare_min_s,t_bare_max_s,t_loaded_min_s,t_loaded_max_s,t_loaded_spread,corners_below_floor,corners_t_loaded_above_assert_ceiling,corners_with_empty_g_window
+xc1_side,t_bare_min_ns,t_bare_max_ns,t_loaded_min_ns,t_loaded_max_ns,t_loaded_spread,corners_below_floor,corners_t_loaded_above_assert_ceiling,corners_with_empty_g_window
 16u,0.6356,1.5957,0.6679,1.6809,2.517,404,0,404
 20u,0.8905,2.2932,0.9230,2.3786,2.577,404,0,404
 24u,1.2017,3.1452,1.2344,3.2307,2.617,368,0,368

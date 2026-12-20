@@ -13,7 +13,9 @@ through `klt sim <request> --backend batch --wait-for-capacity 600`).
                 XDW.XC1 square side between the grid's 36u and 40u points (the
                 delay is interpolated as t = t_int + k * side^2); default is the
                 grid point nearest xc1w.
+  model-regrade <model.csv> <out.csv>        -> regrade the published DC columns
   balance-build <work> <char_work> <sizing> <grid>
+  balance-extend <work> <balance.csv> <sizing>   -> 8.5 to 10 ns follow-up
                 current-balance decks for one sizing; V_TH+- per corner are read
                 from that corner's char deck at the sizing's feedback ratio.
   balance-reduce <out.csv> <work> [<work> ...]
@@ -54,29 +56,34 @@ def load_char(char_work):
     meta = json.loads((char_work / "meta.json").read_text())
     data, bad = {}, []
     for tag in meta:
-        txt = d.stdout_of(char_work / "out", tag)
-        if txt is None:
-            txt = d.stdout_of(char_work / "retry" / "out", tag)
-        r = d.char_parse(txt) if txt is not None else None
-        if r is None or not d.char_complete(r):
-            bad.append(tag)
+        for out in (char_work / "out", char_work / "retry" / "out"):
+            txt = d.stdout_of(out, tag)
+            if txt is not None and d.char_complete(r := d.char_parse(txt)):
+                data[tag] = r
+                break
         else:
-            data[tag] = r
+            bad.append(tag)
     return meta, data, bad
 
 
-def g_at(r, kf, kr, km):
-    """-> (gp, gm, ir_p, im_p, ir_m, im_m) for one corner at FP index kf."""
+def duty(ir, im):
+    # Mean integrator current is ir - duty * im. The DC deck measures
+    # the isolated on-state drain current, before subtracting the pull-up.
+    return ir / im
+
+
+def currents_at(r, kf, kr, km):
+    """Interpolate pull-up and on-state drain currents at the two Schmitt trips."""
     V, IR, IM = r["dc"]
     vp, vm = r["vthp"][kf], r["vthm"][kf]
     ir_p, im_p = interp(V, IR[kr], vp), interp(V, IM[km], vp)
     ir_m, im_m = interp(V, IR[kr], vm), interp(V, IM[km], vm)
-    return ir_p / (ir_p + im_p), ir_m / (ir_m + im_m), ir_p, im_p, ir_m, im_m
+    return ir_p, im_p, ir_m, im_m
 
 
 def delays(r, side_um):
     """t_bare, t_loaded for a square XC1 of side_um (grid point or interpolated)."""
-    s = "%du" % int(side_um)
+    s = "%gu" % side_um
     if s in d.XC1:
         k = d.XC1.index(s)
         return r["tbare"][k], r["tload"][k]
@@ -98,9 +105,9 @@ def grade(tref, tb, tl, a, dd):
     floor = tb >= T_FLOOR and tl >= T_FLOOR
     hys = (dd - a) / max(tb, tl)
     hys_ok = (dd - a) >= max(0.25 * tb, 0.25 * tl, 0.0275 * tref)
-    reach = floor and hys_ok and dd < tref / 2
+    reach = 0 <= a < dd <= tref / 2
     al, ah, dl, dh = BAND
-    band = reach and al * tref <= a <= ah * tref and dl * tref <= dd <= dh * tref
+    band = floor and reach and hys_ok and al * tref <= a <= ah * tref and dl * tref <= dd <= dh * tref
     return floor, reach, band, hys, hys_ok
 
 
@@ -116,16 +123,48 @@ def cmd_char_build(args):
     print("%d decks -> %s" % (len(units), p))
 
 
+MODEL_INPUTS = ["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "t_bare_s", "t_loaded_s",
+                "vth_rising_v", "vth_falling_v", "i_rpu_at_vthp_a", "i_mpd_at_vthp_a",
+                "i_rpu_at_vthm_a", "i_mpd_at_vthm_a"]
+MODEL_COLUMNS = MODEL_INPUTS + ["g_assert", "g_deassert"] + ["%s_%s" % (f, q) for f in ("3p5MHz", "24p4MHz", "50MHz")
+               for q in ("a_s", "d_s", "a_frac", "d_frac", "floor", "reach", "band", "hys_over_t", "hys_ok")]
+
+
+def model_row(inputs):
+    # Use the precision of the published DC/delay measurements so the
+    # released table can be regraded independently of fleet stdout.
+    tb, tl = map(float, inputs[6:8])
+    irp, imp, irm, imm = map(float, inputs[10:14])
+    gp, gm = duty(irp, imp), duty(irm, imm)
+    row = list(inputs) + ["%.6f" % gp, "%.6f" % gm]
+    for _, f in FREFS:
+        tref = 1 / f
+        a, dd = tl + tref * gp, tl + tref * gm
+        fl, rc, bd, hy, ho = grade(tref, tb, tl, a, dd)
+        row += ["%.6e" % a, "%.6e" % dd, "%.4f" % (a / tref), "%.4f" % (dd / tref),
+                int(fl), int(rc), int(bd), "%.4f" % hy, int(ho)]
+    return row
+
+
+def write_model(rows, out):
+    with open(out, "w", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(MODEL_COLUMNS)
+        w.writerows(rows)
+
+
+def cmd_model_regrade(args):
+    with open(args.model, newline="") as fh:
+        rows = [model_row([r[c] for c in MODEL_INPUTS]) for r in csv.DictReader(fh)]
+    write_model(rows, args.out)
+    summarize(rows, MODEL_COLUMNS, None, args.out)
+
+
 def cmd_char_reduce(args):
     meta, data, bad = load_char(args.work)
-    rw, rl, xw, xl, cw, cl, xc1w, fp = args.sizing.split(",")
+    _, rl, xw, xl, _, _, xc1w, fp = args.sizing.split(",")
     side = args.side if args.side else float(xc1w[:-1])
     kf, kr, km = d.FP.index(fp), d.RL.index(rl), d.XM.index((xw, xl))
-    cols = (["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "t_bare_s", "t_loaded_s",
-             "vth_rising_v", "vth_falling_v", "i_rpu_at_vthp_a", "i_mpd_at_vthp_a",
-             "i_rpu_at_vthm_a", "i_mpd_at_vthm_a", "g_assert", "g_deassert"]
-            + ["%s_%s" % (f, q) for f in ("3p5MHz", "24p4MHz", "50MHz")
-               for q in ("a_s", "d_s", "a_frac", "d_frac", "floor", "reach", "band", "hys_over_t", "hys_ok")])
     rows, missing = [], list(bad)
     for tag in sorted(meta):
         if tag not in data:
@@ -133,32 +172,25 @@ def cmd_char_reduce(args):
         cor = meta[tag]
         r = data[tag]
         tb, tl = delays(r, side)
-        gp, gm, irp, imp, irm, imm = g_at(r, kf, kr, km)
+        irp, imp, irm, imm = currents_at(r, kf, kr, km)
         row = [tag, cor[0], cor[1], cor[2], cor[3], cor[4], "%.6e" % tb, "%.6e" % tl,
                "%.6g" % r["vthp"][kf], "%.6g" % r["vthm"][kf], "%.6e" % irp, "%.6e" % imp,
-               "%.6e" % irm, "%.6e" % imm, "%.6f" % gp, "%.6f" % gm]
-        for _, f in FREFS:
-            tref = 1 / f
-            a, dd = tl + tref * gp, tl + tref * gm
-            fl, rc, bd, hy, ho = grade(tref, tb, tl, a, dd)
-            row += ["%.6e" % a, "%.6e" % dd, "%.4f" % (a / tref), "%.4f" % (dd / tref),
-                    int(fl), int(rc), int(bd), "%.4f" % hy, int(ho)]
-        rows.append(row)
-    with open(args.out, "w", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(cols)
-        w.writerows(rows)
-    summarize(rows, cols, missing, args.out)
+               "%.6e" % irm, "%.6e" % imm]
+        rows.append(model_row(row))
+    write_model(rows, args.out)
+    summarize(rows, MODEL_COLUMNS, missing, args.out)
 
 
 def summarize(rows, cols, missing, out):
     ix = {c: i for i, c in enumerate(cols)}
-    print("wrote %s: %d corners; %d corners without a complete char deck: %s"
-          % (out, len(rows), len(missing), " ".join(missing[:6]) + (" ..." if len(missing) > 6 else "")))
+    print("wrote %s: %d model rows" % (out, len(rows)))
+    if missing:
+        print("%d missing characterization outputs: %s" % (len(missing), ", ".join(sorted(missing))))
+    consumer = {d.tag_of(c) for c in d.corners("consumer45")}
     subsets = [("all", lambda r: True),
-               ("3.3V/27C model grid", lambda r: r[ix["vsup_v"]] == 3.3 and r[ix["temp_c"]] == 27),
-               ("3.3V/27C res_typ/cap_typ", lambda r: r[ix["vsup_v"]] == 3.3 and r[ix["temp_c"]] == 27
-                and r[ix["res"]] == "res_typ" and r[ix["cap"]] == "cap_typ")]
+               ("consumer grid", lambda r: r[ix["corner_tag"]] in consumer),
+               ("3.3V/27C independent R/C", lambda r: float(r[ix["vsup_v"]]) == 3.3
+                and float(r[ix["temp_c"]]) == 27)]
     for name, sel in subsets:
         sub = [r for r in rows if sel(r)]
         if not sub:
@@ -169,30 +201,53 @@ def summarize(rows, cols, missing, out):
         for f in ("3p5MHz", "24p4MHz", "50MHz"):
             a = [float(r[ix[f + "_a_s"]]) for r in sub]
             dd = [float(r[ix[f + "_d_s"]]) for r in sub]
-            print("    %-8s a %.2f..%.2f ns  d %.2f..%.2f ns  floor %d reach %d band %d hys_ok %d (of %d)" % (
+            print("    %-8s a %.2f..%.2f ns  d %.2f..%.2f ns  floor %d reach %d band %d hys_ok %d combined %d (of %d)" % (
                 f, min(a) * 1e9, max(a) * 1e9, min(dd) * 1e9, max(dd) * 1e9,
                 sum(int(r[ix[f + "_floor"]]) for r in sub), sum(int(r[ix[f + "_reach"]]) for r in sub),
-                sum(int(r[ix[f + "_band"]]) for r in sub), sum(int(r[ix[f + "_hys_ok"]]) for r in sub), len(sub)))
+                sum(int(r[ix[f + "_band"]]) for r in sub), sum(int(r[ix[f + "_hys_ok"]]) for r in sub),
+                sum(all(int(r[ix[f + suffix]]) for suffix in ("_floor", "_reach", "_hys_ok")) for r in sub), len(sub)))
 
 
 def cmd_balance_build(args):
-    meta_c, data, bad = load_char(args.char_work)
+    _, data, _ = load_char(args.char_work)
     sizing = args.sizing.split(",")
     kf = d.FP.index(sizing[7])
     side = float(sizing[6][:-1])
-    units, meta = [], {}
+    meta = {}
     for cor in d.corners(args.grid):
         tag = d.tag_of(cor)
         if tag not in data:
             continue
-        units.append((tag, d.balance_deck(cor, sizing, data[tag]["vthp"][kf], data[tag]["vthm"][kf], pdkv=d.PDKV_BATCH)))
         tb, tl = delays(data[tag], side)
         meta[tag] = dict(corner=list(cor), vthp=data[tag]["vthp"][kf], vthm=data[tag]["vthm"][kf],
-                         t_bare=tb, t_loaded=tl, sizing=sizing)
+                         t_bare=tb, t_loaded=tl, sizing=sizing, taus=d.BAL_TAUS)
+    write_balance_request(args, meta)
+
+
+def cmd_balance_extend(args):
+    # A merged balance CSV also identifies the original 9 ns misses.
+    sizing = args.sizing.split(",")
+    meta = {}
+    with open(args.balance, newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["d_s"] != "NA" and float(r["d_s"]) <= max(d.BAL_TAUS) * 1e-9:
+                continue
+            corner = [r["mos"], r["res"], r["cap"], int(r["temp_c"]), float(r["vsup_v"])]
+            meta[r["corner_tag"]] = dict(corner=corner, vthp=float(r["vth_rising_v"]),
+                                         vthm=float(r["vth_falling_v"]), t_bare=float(r["t_bare_s"]),
+                                         t_loaded=float(r["t_loaded_s"]), sizing=sizing,
+                                         taus=[8.5, 9.0, 9.5, 10.0])
+    if not meta:
+        raise SystemExit("All releases are bracketed by 9 ns; no follow-up decks needed.")
+    write_balance_request(args, meta)
+
+
+def write_balance_request(args, meta):
+    units = [(tag, d.balance_deck(m["corner"], m["sizing"], m["vthp"], m["vthm"],
+                                  pdkv=d.PDKV_BATCH, taus=m["taus"])) for tag, m in meta.items()]
     p = d.write_request(args.work, units, 3600, max_workers=args.max_workers)
-    Path(args.work).mkdir(parents=True, exist_ok=True)
     (Path(args.work) / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
-    print("%d decks -> %s (skipped %d corners without char data)" % (len(units), p, len(bad)))
+    print("%d decks -> %s" % (len(units), p))
 
 
 def cmd_balance_reduce(args):
@@ -245,7 +300,9 @@ def cmd_balance_reduce(args):
         w.writerows(rows)
     ok = [r for r in rows if r[11] != "NA" and r[12] != "NA"]
     print("wrote %s: %d corners, %d with both trips bracketed" % (args.out, len(rows), len(ok)))
+    consumer = {d.tag_of(c) for c in d.corners("consumer45")}
     for name, sel in (("all", lambda r: True),
+                      ("consumer grid", lambda r: r[0] in consumer),
                       ("3.3V/27C model grid", lambda r: r[5] == 3.3 and r[4] == 27),
                       ("supply/temp ends", lambda r: not (r[5] == 3.3 and r[4] == 27))):
         sub = [r for r in ok if sel(r)]
@@ -288,27 +345,22 @@ def cmd_ladder_reduce(args):
     rows = []
     for uid in sorted(meta):
         m = meta[uid]
-        txt = d.stdout_of(work / "out", uid)
-        if txt is None:
-            txt = d.stdout_of(work / "retry" / "out", uid)
-        if txt is None:
-            continue
-        g = d.ladder_parse(txt)
+        g = d.settled_measures(work, uid, m["tstop"] - 2 / m["fref"], m["tstop"])
         cor = m["corner"]
-        rows.append([uid, cor[0], cor[1], cor[2], cor[3], cor[4], "%.6g" % m["fref"], "%.4g" % m["tau_ns"],
-                     "%.4f" % (m["tau_ns"] * 1e-9 * m["fref"]),
-                     "%.6g" % g.get("va_avg", float("nan")), "%.6g" % g.get("vb_avg", float("nan")),
-                     d.ladder_state(g, "la", cor[4]), d.ladder_state(g, "lb", cor[4]),
-                     "%.6g" % g.get("la_min", float("nan")), "%.6g" % g.get("la_max", float("nan")),
-                     "%.6g" % g.get("lb_min", float("nan")), "%.6g" % g.get("lb_max", float("nan")), "%.6g" % m["tstop"]])
+        row = [uid, *cor, "%.6g" % m["fref"], "%.4g" % m["tau_ns"],
+               "%.4f" % (m["tau_ns"] * 1e-9 * m["fref"])]
+        if g is None:
+            row += ["NA"] * 8
+        else:
+            row += ["%.6g" % g["va_avg"], "%.6g" % g["vb_avg"],
+                    d.ladder_state(g, "la", cor[4]), d.ladder_state(g, "lb", cor[4])]
+            row += ["%.6g" % g[k] for k in ("la_min", "la_max", "lb_min", "lb_max")]
+        rows.append(row + ["%.6g" % m["tstop"]])
     with open(args.out, "w", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(cols)
         w.writerows(rows)
-    print("wrote %s: %d rows" % (args.out, len(rows)))
-    for r in rows:
-        print("  %-44s tau=%5.2f ns (%.3f T) VWIN d/c=%.3f/%.3f LOCK d/c=%s/%s" % (
-            r[0], float(r[7]), float(r[8]), float(r[9]), float(r[10]), r[11], r[12]))
+    print("wrote %s: %d points, %d ungraded" % (args.out, len(rows), sum(r[11] == "NA" for r in rows)))
 
 
 def cmd_char_search(args):
@@ -349,7 +401,8 @@ def cmd_char_search(args):
                     nb = nr = 0
                     for t in tags:
                         r = data[t]
-                        gp, gm, *_ = g_at(r, kf, kr, km)
+                        irp, imp, irm, imm = currents_at(r, kf, kr, km)
+                        gp, gm = duty(irp, imp), duty(irm, imm)
                         tb, tl = r["tbare"][k], r["tload"][k]
                         fl, rc, bd, hy, ho = grade(tref, tb, tl, tl + tref * gp, tl + tref * gm)
                         nb += bd
@@ -362,10 +415,10 @@ def cmd_char_search(args):
     if args.out:
         with open(args.out, "w", newline="") as fh:
             w = csv.writer(fh, lineterminator="\n")
-            w.writerow(["xc1_side", "t_bare_min_s", "t_bare_max_s", "t_loaded_min_s", "t_loaded_max_s",
+            w.writerow(["xc1_side", "t_bare_min_ns", "t_bare_max_ns", "t_loaded_min_ns", "t_loaded_max_ns",
                         "t_loaded_spread", "corners_below_floor", "corners_t_loaded_above_assert_ceiling",
-                        "corners_with_empty_g_window"] + [])
-            w.writerows([[r[0]] + r[1:5] + r[5:] for r in rows])
+                        "corners_with_empty_g_window"])
+            w.writerows(rows)
         print("delay table -> %s" % args.out)
     if args.out2:
         with open(args.out2, "w", newline="") as fh:
@@ -373,6 +426,21 @@ def cmd_char_search(args):
             w.writerow(["xc1_side", "band_pass_corners", "reach_pass_corners", "fp", "xrpu_l", "xmpd_w_l"])
             w.writerows(best_rows)
         print("best-per-XC1 table -> %s" % args.out2)
+
+
+def cmd_screen_sizings(args):
+    """Screen the all-corner objective from the measured delay extrema.
+    The DC term is nonnegative for every pull-up/pull-down/Schmitt choice."""
+    combinations = len(d.FP) * len(d.RL) * len(d.XM)
+    with open(args.spread, newline="") as source, open(args.out, "w", newline="") as dest:
+        writer = csv.writer(dest, lineterminator="\n")
+        writer.writerow(["xc1_side", "candidate_sizings", "below_floor_corners",
+                         "above_assert_ceiling_corners", "sizings_excluded_by_delay"])
+        for row in csv.DictReader(source):
+            floor = int(row["corners_below_floor"])
+            ceiling = int(row["corners_t_loaded_above_assert_ceiling"])
+            writer.writerow([row["xc1_side"], combinations, floor, ceiling,
+                             combinations if floor or ceiling else 0])
 
 
 def main():
@@ -388,11 +456,19 @@ def main():
     p.add_argument("--sizing", required=True, help="rw,rl,xw,xl,cw,cl,xc1w,fp")
     p.add_argument("--side", type=float, default=None, help="XDW.XC1 square side in um (interpolated off the grid)")
     p.set_defaults(fn=cmd_char_reduce)
+    p = sp.add_parser("model-regrade")
+    p.add_argument("model")
+    p.add_argument("out")
+    p.set_defaults(fn=cmd_model_regrade)
     p = sp.add_parser("char-search")
     p.add_argument("work")
     p.add_argument("--out", default=None, help="delay-spread table CSV")
     p.add_argument("--out2", default=None, help="best-sizing-per-XC1 CSV")
     p.set_defaults(fn=cmd_char_search)
+    p = sp.add_parser("screen-sizings", help="exclude infeasible sizings using the delay-spread CSV")
+    p.add_argument("spread")
+    p.add_argument("out")
+    p.set_defaults(fn=cmd_screen_sizings)
     p = sp.add_parser("balance-build")
     p.add_argument("work")
     p.add_argument("char_work")
@@ -400,6 +476,12 @@ def main():
     p.add_argument("grid")
     p.add_argument("--max-workers", type=int, default=8)
     p.set_defaults(fn=cmd_balance_build)
+    p = sp.add_parser("balance-extend", help="build the 8.5–10 ns follow-up from the balance CSV")
+    p.add_argument("work")
+    p.add_argument("balance")
+    p.add_argument("sizing")
+    p.add_argument("--max-workers", type=int, default=8)
+    p.set_defaults(fn=cmd_balance_extend)
     p = sp.add_parser("balance-reduce")
     p.add_argument("out")
     p.add_argument("work", nargs="+")

@@ -2,7 +2,7 @@ corner_tag,mos,res,cap,temp_c,vsup_v,fref_hz,tau_ns,tau_over_tref,vwin_discharge
 mos_ff_res_bcs_cap_bcs_27_3p3V_t0349,mos_ff,res_bcs,cap_bcs,27,3.3,2.44e+07,3.49,0.0852,3.1418,3.17049,IN,IN,-0.000537072,0.000429323,-0.000538599,0.00042843,2.31557e-05
 mos_ff_res_bcs_cap_bcs_27_3p3V_t0677,mos_ff,res_bcs,cap_bcs,27,3.3,2.44e+07,6.77,0.1652,1.52724,1.531,OUT,IN,3.29772,3.30019,-0.000265762,0.0011366,2.31557e-05
 mos_ff_res_bcs_cap_bcs_27_3p3V_t0714,mos_ff,res_bcs,cap_bcs,27,3.3,2.44e+07,7.14,0.1742,1.41353,1.41542,OUT,IN,3.29777,3.30019,-0.000268937,0.00116015,2.31557e-05
-mos_ff_res_bcs_cap_bcs_27_3p3V_t1042,mos_ff,res_bcs,cap_bcs,27,3.3,2.44e+07,10.42,0.2542,0,0,IN,IN,0,0,0,0,2.31557e-05
+mos_ff_res_bcs_cap_bcs_27_3p3V_t1042,mos_ff,res_bcs,cap_bcs,27,3.3,2.44e+07,10.42,0.2542,NA,NA,NA,NA,NA,NA,NA,NA,2.31557e-05
 mos_ff_res_bcs_cap_bcs_m40_3p6V_t0214,mos_ff,res_bcs,cap_bcs,-40,3.6,2.44e+07,2.14,0.0522,3.5381,3.6,IN,IN,8.57342e-07,9.96028e-07,-2.40007e-08,1.07898e-07,2.31557e-05
 mos_ff_res_bcs_cap_bcs_m40_3p6V_t0445,mos_ff,res_bcs,cap_bcs,-40,3.6,2.44e+07,4.45,0.1086,1.81594,1.83448,OUT,IN,3.59754,3.60013,-0.00035053,0.00121339,2.31557e-05
 mos_ff_res_bcs_cap_bcs_m40_3p6V_t0542,mos_ff,res_bcs,cap_bcs,-40,3.6,2.44e+07,5.42,0.1322,1.34401,1.34548,OUT,IN,3.59757,3.60013,-0.000257107,0.00128042,2.31557e-05

@@ -191,93 +191,58 @@ non-monotonic in `XMPD`'s length, and the resulting narrowness of the
 admissible `XMPD` band — so they are read alongside the numbers rather than
 only in a commit message.
 
-### SG13G2 `lock_detector` at 50 MHz: re-sized, both trips reachable, band not met (issue #302, Part of #296)
+### SG13G2 `lock_detector` at 50 MHz: positive-phase trips after resizing (issue #302, Part of #296)
 
 `2AMLogic/sg13g2-lc-pll` runs this block at a 50 MHz reference. The #82 sizing
-could not release there: its de-assert trip sat beyond half a reference period
-in roughly half the corners (DR-015 Decision 1). Issue #302 re-sized the four
-free devices and the readout Schmitt so both trips land inside half a 50 MHz
-period, and measured how far the result is from the DR-015 Decision 3 trip band
-(assertion 11–25 %, de-assertion 18–37 % of `T_ref` — provisional, not
-ratified). Evidence: `sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md`.
+put release beyond half a period in many corners (DR-015 Decision 1).
+Issue #302 re-sized the block and graded the proposed DR-015 Decision 3
+band (assertion 11–25 %, release 18–37 % of the reference period).
+The positive-phase stimulus pulses UP before DN. [RECORD-003](../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
 
 | Instance | #82 | #302 | Why |
 |---|---|---|---|
 | `XDW.XC1` (`cap_cmim`) | `w=45u l=45u` | `w=37u l=37u` | the loaded comparator delay is 3.79–10.24 ns over the full PVT grid as #82 sized it; its slow-corner value alone exceeds the 50 MHz assertion ceiling (5.0 ns). 37 µm is the smallest square that still clears row 16's 2.5 ns floor at the fast corner (loaded 2.64 ns at `mos_ff`/`res_bcs`/`cap_bcs`/−40 °C/3.6 V) |
-| `XMPD` (`sg13_hv_nmos`) | `w=0.25u l=12u` | `w=0.25u l=8u` | stronger pull-down shrinks the integrator term `g = I_RPU / (I_RPU + I_MPD)` so the trips stay near the window at 50 MHz |
+| `XMPD` (`sg13_hv_nmos`) | `w=0.25u l=12u` | `w=0.25u l=8u` | stronger pull-down shrinks the integrator term `g = I_RPU / I_MPD` so the trips stay near the window at 50 MHz |
 | `XRPU` (`rhigh`) | `w=0.5u l=500u` | `w=0.5u l=700u` | with the stronger `XMPD`, keeps `R·C` at 5.8 µs nominal and 4.1–10 µs over the resistor corner × temperature grid (14–35 × the 3.5 MHz period), so the 3.5 MHz end still integrates |
-| `XSCH` (`schmitt_hv.sch`) feedback devices | `MP3 w=5u`, `MN3 w=2u` (1:1) | `MP3 w=10u`, `MN3 w=4u` (2:1) | wider trip-point separation (nominal `V_TH+` 2.08 → 2.29 V, `V_TH-` 1.14 → 0.96 V) keeps de-assertion at least 25 % of the window after assertion at 50 MHz |
+| `XSCH` (`schmitt_hv.sch`) feedback devices | `MP3 w=5u`, `MN3 w=2u` (1:1) | `MP3 w=10u`, `MN3 w=4u` (2:1) | wider trip-point separation (nominal `V_TH+` 2.08 → 2.29 V, `V_TH-` 1.14 → 0.96 V) increases the modeled separation between assertion and release |
 
 `XCW` is unchanged (`w=45u l=45u m=1`, 3.04 pF).
 
-**What the rework buys, measured at 50 MHz** (current-balance trips on the
-committed netlist, `corners/balance_50mhz.csv`; the first-order trip model
-`corners/trip_model_50mhz.csv` agrees within ±0.3 ns on assertion and
-+0.2/−0.2 ns on de-assertion; settled-flag ladders at seven corners in
-`corners/ladder_50mhz.csv` bracket the same trips):
+On the consumer's 45 corners (five MOS × three paired R/MIM × three
+temperatures at 3.3 V), the model puts both positive-phase trips within
+10 ns at **39/45**, up from 17/45 for #82. Of the 39, **35** also meet
+the hysteresis and delay floors and **18** meet the provisional band.
+The current-balance sweep covered 23 of the 45 corners and bracketed both
+trips at 22. On the separate independent R/MIM grid at 27 °C, all 45
+modeled corners and all 40 measured corners reach both trips. Across
+all 77 paired rows, balance minus corrected model spans −0.249…+0.210 ns
+on assertion and −0.554…+0.046 ns on release. The settled 50 MHz ladders
+bracket the model's assertion at 7/7 corners and release at 5/7.
+Reverse-order edges remain unmeasured.
 
-- 3.3 V, 27 °C, MOS × resistor × MIM model grid: **both trips inside
-  `T_ref`/2 at every corner measured** — assertion 3.9–6.6 ns, de-assertion
-  5.1–9.0 ns on the 40 corners the current balance covers; the first-order
-  model agrees on 44 of the 45 corners (one `mos_fs` corner misses the 25 %-of-
-  window hysteresis floor by 0.4 %). The #82 sizing's de-assertion estimate was
-  7.5–12.9 ns, i.e. beyond `T_ref`/2 in about half of these corners.
-- Supply (3.0/3.6 V) and temperature (−40/125 °C) ends at `res_typ`: both
-  trips inside `T_ref`/2 at 37 of the 40 corners measured (assertion
-  3.3–7.0 ns, de-assertion 4.1–9.9 ns). At the three hottest (125 °C)
-  corners the de-assertion trip lies beyond 10 ns, so it is not reachable
-  there; see the record's corner table.
+The measured comparator delays exclude all eight swept capacitor sizes
+from full-grid band compliance. At 40 µm the delay floors pass everywhere
+and the loaded delay alone exceeds the 5.0 ns assertion ceiling at
+**201/404** corners. At 32 µm, 39 corners miss a delay floor and three exceed
+the ceiling. A positive integrator term can only increase the trip delay.
+RECORD-003 proposes a different delay element or a superseding decision.
+DR-006 and DR-015 continue to govern the design.
 
-**The DR-015 Decision 3 band is not met, and the four free devices cannot meet
-it** — a measured refutation, reported rather than relaxed:
+At 3.5 MHz the model meets the delay floor, reach and hysteresis criteria at
+404/404 characterized corners. At 24.4 MHz all 404 meet the delay floors and
+hysteresis, but three hot, slow releases are 20.73–21.93 ns against a 20.49 ns
+half-period. These three cases lack settled confirmation. Both copies of
+`LOCK` were steady at all 82 converged ladder points across the three
+frequencies. Two failed points are ungraded.
 
-- The band's assertion ceiling is 5.0 ns at 50 MHz. The comparator delay that
-  the 2.5 ns floor forces (`XDW.XC1` ≥ 37 µm square) is 2.6–7.1 ns loaded
-  across full PVT and 3.3–5.5 ns on the 3.3 V/27 °C model grid, before any
-  integrator term. On the model grid the rework lands in band at 23 of 45
-  corners by the model (22 of the 40 measured); the misses are the
-  `mos_ss`/`mos_sf`/`mos_fs` corners whose loaded delay alone is 4.1–5.5 ns.
-- Across the full grid no `XDW.XC1` in the swept set clears the floor at every
-  corner *and* keeps the loaded delay under 5.0 ns at every corner: 40 µm
-  clears the floor everywhere and exceeds 5.0 ns at 171 of 359 corners; 32 µm
-  stays under 5.0 ns almost everywhere and fails the floor at 39. The
-  spread is the inverter chain's own drive ratio (2.5–2.7× fast-corner to
-  slow-corner at every cap size), not a cap choice. `corners/trip50_delay_spread.csv`.
-- No `XRPU`/`XMPD`/Schmitt combination closes the gap: the best of 1,050
-  integrator/readout combinations per cap size reaches 279 of 404 corners at
-  32 µm (floor failing at 39 of them) and 188 of 404 at 36 µm.
-  `corners/trip50_search_best.csv`.
-- The band is also self-inconsistent across the range for this topology: at
-  3.5 MHz the landed sizing asserts at 4–7 % of `T_ref` (band floor 11 %)
-  because the integrator term that keeps 50 MHz inside `T_ref`/2 is a fixed
-  fraction of the period. DR-015 Decision 3's feasibility note predicted this
-  (`t_win` ≤ 3.01 ns required); the measurement is the evidence it asked for.
-
-The proposed change is a superseding decision record, not a resize: a
-comparator delay that tracks supply/process tightly enough to sit in
-2.5–3.0 ns at every corner, and an integrator ratio set by matched devices
-rather than by an `rhigh`-to-NMOS current ratio (DR-015 Decision 3, "what the
-band physically requires"). Until then DR-006's ratified `f_ref`-dependent
-disclosure stays in force, and 50 MHz support is "both trips reachable", not
-"in band". Row 16's other criteria hold on the committed sizing: loaded and
-bare delays ≥ 2.5 ns at every corner of the full grid, hysteresis ≥ 25 % of
-the window at 3.5 and 24.4 MHz at every corner of the full grid and at 50 MHz
-at every corner whose trips are reachable, and no chatter (settled `LOCK`
-steady on one rail at all 82 converged ladder points across the three
-frequencies; 2 of 84 decks did not converge at the solver and are retried
-with `trtol=1`).
-
-**`LOCK` polarity and pin contract (unchanged, DR-015 Decision 4).** `LOCK` is
-**active-low**: it reads 0 while the phase error is inside the de-assertion
-trip and VDD once the error grows past it. No inverter was added and the pin
-keeps its name. `LOCK` is meaningful only while **both** `UP` and `DN` carry
-edges: the cell has no clock-presence input and no reset, so with either input
-idle the pull-up charges `VWIN` and `LOCK` reads 0 ("locked"). A wrapper must
-detect reference and feedback clock presence itself, discard prior
-acquisition at startup and on clock loss, and export the pin as `LOCK_N` /
-`LOCKB` or invert it for a high-true product pin. Between the two trips the
-flag depends on history: a low `LOCK` retained from idle precharge is not a
-fresh acquisition.
+**Pin contract (DR-015 Decision 4).** With both inputs driven, settled
+`LOCK` is active-low below the assertion trip and high above release.
+Between the trips its state depends on history. Both PFD outputs idle low
+permit `XRPU` to precharge `VWIN` and drive `LOCK` low. With just one input
+idle, pulses on the other can still activate the pull-down. The cell has no
+clock-presence or reset input. A wrapper must qualify both clocks, discard
+prior acquisition at startup or clock loss, and export `LOCK_N` / `LOCKB`
+or invert the signal for a high-true pin.
 
 **Layout/extraction impact (not redone here).** `layout/pll` draws this block
 against the #82 values; `XDW.XC1` is now a 37 × 37 µm MIM (was 45 × 45 µm,

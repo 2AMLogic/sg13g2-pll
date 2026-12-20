@@ -70,12 +70,12 @@ re-derivation, not a port".
 Issue #302 (Part of #296) re-sized the same four devices plus the `schmitt_hv`
 feedback ratio for a 50 MHz reference and measured the result against
 DR-015's provisional trip band: `XDW.XC1` 45u → 37u, `XMPD` l=12u → 8u,
-`XRPU` l=500u → 700u, `MP3`/`MN3` 1:1 → 2:1. Both trips are reachable at
-50 MHz on the 3.3 V / 27 °C model grid, row 16 still holds at 3.5 and 24.4
-MHz, and the band is not met — the comparator delay's PVT spread cannot be
-both ≥ 2.5 ns and under the 50 MHz assertion ceiling at every corner. Read
-`records/RECORD-003-50mhz-trip-band.md` for the measurement and the proposed
-decision change.
+`XRPU` l=500u → 700u, `MP3`/`MN3` 1:1 → 2:1. On the original 45 consumer corners, 39 modeled positive-phase
+trip pairs fit within 10 ns, 35 also meet the hysteresis floor and 18
+meet the proposed band. The delay spread excludes full-grid band compliance.
+At 24.4 MHz three modeled releases exceed the half-period and remain
+unconfirmed by simulation. Read `records/RECORD-003-50mhz-trip-band.md` for
+the separate model, current-balance and settled-flag evidence.
 
 ## Directory layout
 
@@ -127,4 +127,4 @@ Phase 3 does not run locally: every #302 deck is a `klt sim` deck-list
 request on the batch fleet (`KLT_SIM_BACKEND=batch`, `--wait-for-capacity
 600`); `run_tb50.py` only builds the requests and reduces the returned stdout.
 `python3 testbench/run_tb50.py --help` lists the subcommands; RECORD-003
-"Command" is the sequence that produced the committed CSVs.
+includes the offline regrade and the batch reproduction commands.

@@ -25,11 +25,13 @@ Run from the repo root:
     python3 -B sim/sg13g2-lock-detector-window/testbench/test_tb50_decks.py
 """
 import importlib.util
+import csv
 import json
 import pathlib
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 sys.dont_write_bytecode = True
 
@@ -124,6 +126,25 @@ class BalanceTrips(unittest.TestCase):
 class Grade(unittest.TestCase):
     T = 1 / 50e6
 
+    def test_pullup_conducts_during_discharge(self):
+        dc = ([0, 1], [[1.0, 2.0]], [[4.0, 6.0]])
+        sample = {"dc": dc, "vthp": [1], "vthm": [0]}
+        irp, imp, irm, imm = r.currents_at(sample, 0, 0, 0)
+        gp, gm = r.duty(irp, imp), r.duty(irm, imm)
+        self.assertAlmostEqual(2 - gp * 6, 0)
+        self.assertAlmostEqual(1 - gm * 4, 0)
+
+    def test_hot_slow_releases_exceed_half_period(self):
+        with (HERE.parent / "corners/trip_model_50mhz.csv").open() as fh:
+            rows = [row for row in csv.DictReader(fh) if row["mos"] == "mos_ss" and
+                    row["res"] == "res_bcs" and row["temp_c"] == "125" and row["vsup_v"] == "3.0"]
+        self.assertEqual({row["cap"] for row in rows}, set(d.CAP))
+        for row in rows:
+            derived = dict(zip(r.MODEL_COLUMNS, r.model_row([row[c] for c in r.MODEL_INPUTS])))
+            self.assertTrue(20.73 < float(derived["24p4MHz_d_s"]) * 1e9 < 21.94)
+            self.assertEqual(derived["24p4MHz_reach"], 0)
+            self.assertEqual(derived["24p4MHz_hys_ok"], 1)
+
     def test_landed_nominal_point_is_reachable_and_in_band(self):
         # RECORD-003 §4 nominal: t=4.21 ns, a=4.93 ns, d=6.74 ns
         fl, rc, bd, hy, ho = r.grade(self.T, 4.16e-9, 4.21e-9, 4.93e-9, 6.74e-9)
@@ -131,8 +152,8 @@ class Grade(unittest.TestCase):
         self.assertAlmostEqual(hy, (6.74 - 4.93) / 4.21, places=6)
 
     def test_delay_floor_binds(self):
-        self.assertEqual(r.grade(self.T, 2.49e-9, 2.55e-9, 3.0e-9, 5.0e-9)[:3], (0, 0, 0))
-        self.assertEqual(r.grade(self.T, 2.5e-9, 2.49e-9, 3.0e-9, 5.0e-9)[:3], (0, 0, 0))
+        self.assertEqual(r.grade(self.T, 2.49e-9, 2.55e-9, 3.0e-9, 5.0e-9)[:3], (0, 1, 0))
+        self.assertEqual(r.grade(self.T, 2.5e-9, 2.49e-9, 3.0e-9, 5.0e-9)[:3], (0, 1, 0))
 
     def test_hysteresis_floor_is_max_of_three_terms(self):
         # d - a = 0.6 ns against t = 2.0 ns: clears 0.55 ns (2.75 % T) and 0.25 t
@@ -144,7 +165,9 @@ class Grade(unittest.TestCase):
 
     def test_reach_requires_both_trips_inside_half_period(self):
         self.assertEqual(r.grade(self.T, 3e-9, 3e-9, 5.0e-9, 9.9e-9)[1], 1)
-        self.assertEqual(r.grade(self.T, 3e-9, 3e-9, 5.0e-9, 10.0e-9)[1], 0)
+        self.assertEqual(r.grade(self.T, 3e-9, 3e-9, 5.0e-9, 10.0e-9)[1], 1)
+        self.assertEqual(r.grade(self.T, 3e-9, 3e-9, 5e-9, 10.001e-9)[1], 0)
+        self.assertEqual(r.grade(self.T, 3e-9, 3e-9, 5e-9, 5.1e-9)[1:3], (1, 0))
 
     def test_band_edges(self):
         al, ah, dl, dh = r.BAND
@@ -179,6 +202,20 @@ class Rendering(unittest.TestCase):
         self.assertEqual(t.count("rhigh w=0.5u l="), len(d.RL))
         self.assertIn("XMPD VWIN WIDE VSS VSS sg13_hv_nmos w={XW} l={XL} ng=1 m=1", t)
 
+    def test_extended_request_recovers_the_original_followup_grid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r.cmd_balance_extend(SimpleNamespace(
+                balance=HERE.parent / "corners/balance_50mhz.csv", max_workers=8, work=tmp,
+                sizing="0.5u,700u,0.25u,8u,45u,45u,37u,2"))
+            work = pathlib.Path(tmp)
+            meta = json.loads((work / "meta.json").read_text())
+            self.assertEqual(len(meta), 11)
+            for tag, m in meta.items():
+                self.assertEqual(m["taus"], [8.5, 9.0, 9.5, 10.0])
+                deck = (work / "request" / (tag + ".sp")).read_text()
+                self.assertEqual(deck.count("meas tran ih"), 8)
+                self.assertIn("10.5n 20n)", deck)
+
     def test_balance_deck_holds_vwin_without_schmitt(self):
         t = d.balance_deck(CORNER, ["0.5u", "700u", "0.25u", "8u", "45u", "45u", "37u", "2"], 2.29, 0.96)
         self.assertNotIn("lock_detector_p RW=", t)
@@ -193,6 +230,10 @@ class Rendering(unittest.TestCase):
 
     def test_corners(self):
         self.assertEqual(len(d.corners("full405")), 405)
+        grid = d.corners("consumer45")
+        self.assertEqual(len(set(grid)), 45)
+        self.assertEqual({(r, c) for m, r, c, t, v in grid}, set(zip(d.RES, d.CAP)))
+        self.assertEqual({(t, v) for m, r, c, t, v in grid}, {(t, 3.3) for t in d.TEMP})
         self.assertEqual(len(d.corners("model45")), 45)
         self.assertEqual(len(d.corners("pvt45")), 45)
         self.assertEqual(len(d.corners("valid82")), 85)
@@ -216,8 +257,36 @@ class Ladder(unittest.TestCase):
         self.assertEqual(d.ladder_state({"la_min": 0.0, "la_max": 0.1}, "la", 3.3), "IN")
         self.assertEqual(d.ladder_state({"la_min": 0.0, "la_max": 3.3}, "la", 3.3), "TOG")
         self.assertEqual(d.ladder_state({}, "la", 3.3), "NA")
-        g = d.ladder_parse("va_avg               =  3.2e+00\nlb_max               =  3.30000e+00\n")
-        self.assertEqual(g, {"va_avg": 3.2, "lb_max": 3.3})
+
+    def test_failed_window_and_retry(self):
+        good = "".join(f"{k} = 1.23e+00 from= 1.96e-06 to= 2e-06\n"
+                       for k in ("va_avg", "vb_avg", "la_avg", "lb_avg"))
+        good += "".join(f"{k} = 0 at= 2e-06\n" for k in ("la_min", "la_max", "lb_min", "lb_max"))
+        with tempfile.TemporaryDirectory() as tmp:
+            work = pathlib.Path(tmp)
+            for name in ("out", "retry/out"):
+                (work / name / "point").mkdir(parents=True)
+            (work / "meta.json").write_text(json.dumps({"point": {"corner": CORNER, "tstop": 2e-6,
+                                                                   "fref": 50e6, "tau_ns": 3}}))
+            primary = work / "out/point/stdout.bin"
+            primary.write_text(good.replace("2e-06", "1.98e-06"))
+            args = SimpleNamespace(work=work, out=work / "ladder.csv")
+
+            def row():
+                r.cmd_ladder_reduce(args)
+                with args.out.open() as fh:
+                    return next(csv.DictReader(fh))
+
+            self.assertEqual(row()["lock_charged_start_state"], "NA")
+            primary.write_text(good)
+            (work / "out/point/stderr.bin").write_text("Timestep too small")
+            self.assertEqual(row()["vwin_charged_start_avg_v"], "NA")
+            retry = work / "retry/out/point/stdout.txt"
+            retry.write_text(good)
+            self.assertEqual(row()["vwin_charged_start_avg_v"], "1.23")
+            self.assertEqual(row()["lock_charged_start_state"], "IN")
+            retry.write_text(good.replace("lb_max =", "unavailable ="))
+            self.assertEqual(row()["lock_charged_start_state"], "NA")
 
     def test_settling_budget(self):
         self.assertEqual(d.ladder_tstop(50e6, 5.78e-6), 1156 * 20e-9)

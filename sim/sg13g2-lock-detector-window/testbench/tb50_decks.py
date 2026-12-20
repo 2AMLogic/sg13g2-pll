@@ -16,7 +16,7 @@ char     one deck per PVT corner, for a GRID of candidate sizings at once:
          first-order trip model
              a = t_loaded + T_ref * g(V_TH+)   (assertion, LOCK goes low)
              d = t_loaded + T_ref * g(V_TH-)   (de-assertion, LOCK goes high)
-             g(V) = I_RPU(V) / (I_RPU(V) + I_MPD(V))
+             g(V) = I_RPU(V) / I_MPD(V)  (XRPU conducts for the whole period)
          is evaluated for every sizing x corner x frequency offline
          (run_tb50.py char-reduce).
 balance  one deck per PVT corner for ONE candidate sizing: a complete cell
@@ -148,6 +148,8 @@ def corners(grid):
         return [(m, "res_typ", "cap_typ", t, v) for m, t, v in itertools.product(MOS, TEMP, VSUP)]
     if grid == "red135":
         return [(m, r, "cap_typ", t, v) for m, r, t, v in itertools.product(MOS, RES, TEMP, VSUP)]
+    if grid == "consumer45":
+        return [(m, r, c, t, 3.3) for m in MOS for r, c in zip(RES, CAP) for t in TEMP]
     if grid == "model45":
         return [(m, r, cp, 27, 3.3) for m, r, cp in itertools.product(MOS, RES, CAP)]
     if grid == "valid82":      # model45 + pvt45 without duplicates
@@ -337,13 +339,43 @@ def ladder_deck(corner, tau_ns, fref, netlist_text, tstop, pdkv=PDKV_BATCH):
     return "".join(out)
 
 
-def ladder_parse(stdout):
-    g = {}
-    for ln in stdout.splitlines():
-        m = re.match(r"^(va_avg|vb_avg|la_avg|lb_avg|la_min|la_max|lb_min|lb_max)\s*=\s*([-0-9.eE+]+)", ln)
-        if m:
-            g[m.group(1)] = float(m.group(2))
-    return g
+def ladder_parse(stdout, tstart, tstop):
+    """Accept only a full two-period window. ngspice can print zero-valued
+    measurements after a timestep failure, or averages over a shorter run."""
+    averages = {"va_avg", "vb_avg", "la_avg", "lb_avg"}
+    extrema = {"la_min", "la_max", "lb_min", "lb_max"}
+    measures = {}
+    number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+    for line in stdout.splitlines():
+        name, sep, rest = line.partition("=")
+        name = name.strip()
+        if not sep or name not in averages | extrema:
+            continue
+        match = re.fullmatch(rf"\s*({number})\s+(.*)", rest)
+        if not match or not math.isfinite(value := float(match[1])):
+            return None
+        if name in averages:
+            window = re.fullmatch(rf"from=\s*({number})\s+to=\s*({number})\s*", match[2])
+            # ngspice prints these endpoints to six significant digits.
+            if not window or not (math.isclose(float(window[1]), tstart, rel_tol=5e-6)
+                                  and math.isclose(float(window[2]), tstop, rel_tol=5e-6)):
+                return None
+        measures[name] = value
+    return measures if measures.keys() == averages | extrema else None
+
+
+def settled_measures(work, uid, tstart, tstop):
+    for out in (work / "out", work / "retry" / "out"):
+        stdout = stdout_of(out, uid)
+        if stdout is None:
+            continue
+        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
+        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+            continue
+        measures = ladder_parse(stdout, tstart, tstop)
+        if measures is not None:
+            return measures
+    return None
 
 
 def ladder_state(g, prefix, vsup):

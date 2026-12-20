@@ -1,4 +1,4 @@
-# RECORD-003: 50 MHz trip-band measurement of the SG13G2 `lock_detector` — re-sized, both trips reachable, DR-015 band not met (issue #302)
+# RECORD-003: 50 MHz trip-band measurement of the SG13G2 `lock_detector` — positive-phase reach improves, DR-015 band not met (issue #302)
 
 - **Slug**: `sg13g2-lock-detector-window`
 - **Issue**: #302 (Part of #296, operator ruling r7-q30 option 2; graded
@@ -10,16 +10,13 @@
   inside `|phi| <= T_ref/2` at 50 MHz in every PVT corner, inside the
   proposed band (assertion 11–25 %, de-assertion 18–37 % of `T_ref`), without
   regressing row 16 at 3.5 and 24.4 MHz?
-- **Answer in one line**: both trips are reachable at 50 MHz at every corner
-  of the 3.3 V / 27 °C model grid after the re-size (40 of the 40 corners the
-  current balance covers; the model puts the remaining 5 in reach except one
-  `mos_fs` corner that misses the hysteresis floor by 0.4 %; the #82 sizing
-  reached 22 of 45), row 16 holds at 3.5 and 24.4 MHz on the full grid, and
-  **the band is not met: no `XDW.XC1` in the swept set clears the
-  2.5 ns floor at every corner while keeping the loaded delay under the 50 MHz
-  assertion ceiling at every corner** — the inverter chain's own PVT spread,
-  not a cap value or an integrator choice. A measured refutation, reported
-  per the issue's guidance; the spec is not relaxed and DR-015 is not edited.
+- **Result**. On the consumer's 45 corners at 50 MHz, the corrected model
+  puts both positive-phase trips within 10 ns at 39 corners. Of those, 35
+  also pass the hysteresis and delay floors and 18 meet the provisional band.
+  Current balance covers 23 of the 45 and brackets both trips at 22. The
+  measured delay spread excludes all eight swept capacitor sizes from meeting
+  the band across full PVT. At 24.4 MHz three modeled releases exceed half a
+  period and have no settled simulation at the same PVT.
 - **DUT — two netlists**: (a) the #82 sizing as committed at `8b2c82ad`
   (`design/netlist/lock_detector.spice` sha256 `c55bcfa480f6a640…`, the file
   the consumer's 50 MHz grids hashed), measured through the parameterized
@@ -62,10 +59,12 @@
      complete cell, `XNW` connected) for eight `XDW.XC1` square sides
      (16–45 µm), `V_TH+`/`V_TH-` for five Schmitt feedback ratios
      (0.5–2× the series devices), and the DC curves `I_RPU(V)` for six
-     `XRPU` lengths and `I_MPD(V)` for 35 `XMPD` W/L. These are separable, so
-     the first-order model `a = t_loaded + T_ref·g(V_TH+)`,
-     `d = t_loaded + T_ref·g(V_TH-)`, `g = I_RPU/(I_RPU + I_MPD)` is evaluated
-     for 8 × 5 × 6 × 35 = 8,400 sizings × corner × frequency offline.
+     `XRPU` lengths and `I_MPD(V)` for 35 `XMPD` W/L. At fixed `VWIN` the mean
+     charging current is `I_RPU − g·I_MPD`.
+     The resistor supplies current throughout the cycle and the DC deck
+     measures the isolated, fully conducting transistor. Setting the mean
+     to zero gives `g(V) = I_RPU(V)/I_MPD(V)`. The model predicts
+     `a = t_loaded + T_ref·g(V_TH+)` and `d = t_loaded + T_ref·g(V_TH−)`.
   2. *Current balance* (80 decks reduced here — the 3.3 V / 27 °C model grid
      minus the 5 `mos_fs` corners whose characterization arrived later, plus
      the res_typ/cap_typ supply × temperature ends; those 5 are submitted as
@@ -77,23 +76,57 @@
      NAND+INV drive of `XMPD`, i.e. RECORD-001's narrow-pulse knee that the
      DC model cannot see.
   3. *Settled-flag ladder* (84 decks: 7 corners × 4 τ points × 3 frequencies;
-     82 converged, 2 are retried with `trtol=1` as `klt-sim-33b6c72bb5f6`)
+     82 converged, two failed and have no completed retry in this record)
      on the committed netlist: discharged-start and charged-start copies,
      `tstop = 4·R·C` rounded up to whole periods, settled `VWIN` and `LOCK`
      over the last two periods.
-- **Command** (dispatch host, 2026-12-19/20, `KLT_SIM_BACKEND=batch`):
+- **Reproduction**. Run from `sim/sg13g2-lock-detector-window`. The first
+  commands use only the committed measurements. The extended request selects
+  the 11 releases absent or above 9 ns and records its 8.5, 9, 9.5 and 10 ns
+  grid in each deck's metadata.
+  ```sh
+  mkdir -p W
+  bench=testbench/run_tb50.py
+  sizing=0.5u,700u,0.25u,8u,45u,45u,37u,2
+  for table in trip_model_50mhz trip_model_50mhz_baseline82; do
+    python3 "$bench" model-regrade "corners/$table.csv" "W/$table.csv"
+    cmp "corners/$table.csv" "W/$table.csv"
+  done
+  python3 "$bench" screen-sizings corners/trip50_delay_spread.csv W/trip50_sizing_screen.csv
+  cmp corners/trip50_sizing_screen.csv W/trip50_sizing_screen.csv
+  python3 "$bench" balance-extend W/bal_ext corners/balance_50mhz.csv "$sizing"
   ```
-  python3 testbench/run_tb50.py char-build  W/char full405
-  klt sim W/char/request/request.json --backend batch --wait-for-capacity 600 -o W/char/out --format json
-  python3 testbench/run_tb50.py char-reduce W/char corners/trip_model_50mhz.csv --sizing 0.5u,700u,0.25u,8u,45u,45u,37u,2
-  python3 testbench/run_tb50.py char-reduce W/char corners/trip_model_50mhz_baseline82.csv --sizing 0.5u,500u,0.25u,12u,45u,45u,45u,1
-  python3 testbench/run_tb50.py char-search W/char --out corners/trip50_delay_spread.csv --out2 corners/trip50_search_best.csv
-  python3 testbench/run_tb50.py balance-build W/bal W/char 0.5u,700u,0.25u,8u,45u,45u,37u,2 valid82
-  klt sim W/bal/request/request.json --backend batch --wait-for-capacity 600 --max-workers 8 -o W/bal/out --format json
-  python3 testbench/run_tb50.py balance-reduce corners/balance_50mhz.csv W/bal W/bal_ext W/bal_fs
-  python3 testbench/run_tb50.py ladder-build W/lad_<f> <f> design/netlist/lock_detector.spice "<spec>" --rc 700,45   # f = 50e6, 24.4e6, 3.5e6
-  klt sim --batch-set W/lad_*/request/request.json --wait-for-capacity 600 --max-workers 8 -o W/lad_set --format json
-  python3 test_tb50.py ladder-reduce W/lad_<f> corners/ladder_<f>.csv
+  To rerun on the batch fleet, collect primary unit outputs in each work
+  directory's `out/<unit>/` and any retries in `retry/out/<unit>/`.
+  ```sh
+  python3 "$bench" char-build W/char full405
+  klt sim W/char/request/request.json --backend batch --wait-for-capacity 600 --max-workers 8 -o W/char/out --format json
+  python3 "$bench" char-reduce W/char W/trip_model_50mhz.csv --sizing "$sizing"
+  python3 "$bench" char-reduce W/char W/trip_model_50mhz_baseline82.csv --sizing 0.5u,500u,0.25u,12u,45u,45u,45u,1
+  python3 "$bench" char-search W/char --out W/trip50_delay_spread.csv --out2 W/best_by_band_count.csv
+  python3 "$bench" balance-build W/bal W/char "$sizing" valid82
+  klt sim W/bal/request/request.json --backend batch --wait-for-capacity 600 -o W/bal/out --format json
+  python3 "$bench" balance-reduce W/bal_first.csv W/bal
+  python3 "$bench" balance-extend W/bal_ext W/bal_first.csv "$sizing"
+  klt sim W/bal_ext/request/request.json --backend batch --wait-for-capacity 600 -o W/bal_ext/out --format json
+  python3 "$bench" balance-reduce W/balance_50mhz.csv W/bal W/bal_ext
+  ```
+  To reconstruct each ladder's exact positive-phase stimulus from its CSV,
+  group the four τ values for each corner. Rows with failed simulations
+  still identify the requested stimulus.
+  ```sh
+  for pair in 50:50e6 24p4:24.4e6 3p5:3.5e6; do
+    label=${pair%:*}
+    freq=${pair#*:}
+    csv=corners/ladder_${label}mhz.csv
+    spec=$(awk -F, 'NR>1 { k=$2 "," $3 "," $4 "," $5 "," $6
+      printf "%s%s%s", (k==prev ? "," : (NR==2 ? "" : ";")), (k==prev ? "" : k ":"), $8
+      prev=k }' "$csv")
+    work=W/lad_$label
+    python3 "$bench" ladder-build "$work" "$freq" ../../design/netlist/lock_detector.spice "$spec" --rc 700,45
+    klt sim "$work/request/request.json" --backend batch --wait-for-capacity 600 -o "$work/out" --format json
+    python3 testbench/run_tb50.py ladder-reduce "$work" "W/ladder_${label}mhz.csv"
+  done
   ```
 - **Host / job ids** (`corners/trip50_jobs.tsv`; submitted from the dispatch
   worker, instances varied, Spot): characterization `klt-sim-99c00c8d221d`
@@ -115,16 +148,17 @@
   (`mos_sf`/`res_typ`/`cap_wcs`/−40 °C/3.6 V: the 4 µs Schmitt-ramp transient
   stops with "timestep too small", also with `trtol=1`); it is the one corner
   without a characterization row (404 of 405). Two ladder decks (one at
-  24.4 MHz, one at 3.5 MHz) hit "timestep too small" and were rerun once
-  with `trtol=1` appended to the `.options reltol=` line, the retry the
-  slug's `run.sh` makes. No cell in any other output is `NA` except where a
-  trip is genuinely outside the swept τ range (listed below).
+  24.4 MHz, one at 3.5 MHz) stopped before the settling window. The
+  requested `trtol=1` retries were cancelled while queued. Those two rows
+  retain their stimulus and requested stop time with `NA` measurements and
+  states. The reducer requires all four averages to span the final two
+  periods and both LOCK extrema for each copy before grading a run.
 
 ## Result
 
 ### 1. The refutation: the comparator delay cannot be both ≥ 2.5 ns and short enough, across PVT
 
-`corners/trip50_delay_spread.csv` and `corners/trip50_search_best.csv`, 404
+`corners/trip50_delay_spread.csv` and `corners/trip50_sizing_screen.csv`, 404
 corners, `XDW.XC1` as a square MIM (the 37 µm row is interpolated as
 `t = t_int + k·side²` between the 36 and 40 µm grid points):
 
@@ -145,10 +179,14 @@ The 2.5 ns floor binds at the fast corner; the band's assertion ceiling
 (`g ≥ 0` always). A capacitor that clears the floor everywhere (≥ 37 µm)
 leaves 102 corners whose loaded delay alone exceeds the ceiling; one that
 keeps the delay under the ceiling almost everywhere (≤ 32 µm, 3 exceptions)
-fails the floor at 39. No `XRPU`/`XMPD`/Schmitt choice changes this —
-`corners/trip50_search_best.csv` is the best of 1,050 integrator/readout
-combinations per cap size: 279 of 404 corners in band at 32 µm (floor failing
-at 39), 188 at 36 µm, 79 at 40 µm.
+fails the floor at 39. At each of the eight measured sizes at least one
+corner already fails a necessary delay condition independent of `g`.
+This excludes all 1,050 resistor, pull-down and Schmitt combinations at
+each size (8,400 total) from the all-corner objective. The corrected
+`char-search` can additionally rank partial coverage from the two raw
+characterization jobs. The old per-size maxima used the superseded equation.
+The published DC columns cover only #82 and #302, so this revision withdraws
+those rankings and reports the reproducible all-corner screen.
 
 On the 3.3 V / 27 °C model grid alone the delay spans 3.3–5.5 ns loaded at
 37 µm; the slow corners (`mos_ss`, and the `mos_sf`/`mos_fs` skew corners
@@ -160,68 +198,62 @@ predicted "a topology change and a superseding record likely for #302".
 
 ### 2. What the re-size achieves (landed sizing, `XRPU l=700u`, `XMPD 0.25u/8u`, `XDW.XC1 37u`, feedback 2:1)
 
-First-order model (`corners/trip_model_50mhz.csv`, 404 corners) and
-current-balance trips (`corners/balance_50mhz.csv`, 85 corners) agree: the
-balance minus the model is −0.24…+0.30 ns (mean +0.02) on assertion and
-−0.16…+0.74 ns (mean +0.22) on de-assertion over the 77 corners with both
-trips bracketed. Settled ladders (`corners/ladder_50mhz.csv`) bracket the
-same trips at all 7 corners (table in §4).
+The consumer's original 45 corners pair the resistor and MIM by suffix
+(typ/typ, bcs/bcs, wcs/wcs) at 3.3 V and cross those pairs with five MOS
+corners and −40, 27 and 125 °C. The independent R/C grid holds temperature
+at 27 °C. The two sets overlap. [Consumer grid definition](https://github.com/2AMLogic/sg13g2-lc-pll/blob/63d34ac3ae4440eb199946715352ffb24f88701e/sim/lock-detector/records/20261103-013402-7fb70bf-dirty-grid1.md)
 
-| Corner set | Sizing | 50 MHz assertion (ns) | 50 MHz de-assertion (ns) | both trips < `T_ref`/2, floor and hysteresis met | in band |
-|---|---|---|---|---|---|
-| 3.3 V / 27 °C model grid, 45 corners | #82 | 6.10–10.55 | 7.51–12.94 | **22 / 45** | 0 / 45 |
-| | **#302** | 3.88–6.58 (balance 3.88–6.58) | 5.14–9.03 | **44 / 45** model, **40 / 40** balanced | 23 / 45 |
-| res_typ/cap_typ supply × temperature ends, 40 corners | #82 | 5.25–12.78 | 6.36–15.73 | 12 / 40 | 0 / 40 |
-| | **#302** | 3.33–7.94 (balance 3.27–7.01) | 4.20–10.74 (balance 4.10–9.94) | **37 / 40** | 19 / 40 |
-| full grid, 404 corners (model only) | #82 | 4.65–14.57 | 5.56–17.92 | 120 / 404 | 1 / 404 |
-| | **#302** | 2.98–8.99 | 3.68–12.39 | 334 / 404 | 149 / 404 |
+The decks drive UP first and DN second. All thresholds and grades below
+apply to **positive phase error**. Reverse-order edges, mismatch and the
+consumer's PFD-to-detector path have no grade here. In the model CSVs
+`reach` means `0 ≤ a < d ≤ T_ref/2`. The combined count additionally
+requires both 2.5 ns delay floors and
+`d − a ≥ max(0.25·t_bare, 0.25·t_loaded, 0.0275·T_ref)`.
+`band` adds the DR-015 assertion and release limits. Both delay floors
+pass at all 404 characterized corners for both sizings.
 
-(#82 rows are model values; #302 ranges are model values with the
-current-balance range in brackets where it covers the set; the reach and band
-counts are balance counts on the 77 corners whose trips are bracketed and
-model counts elsewhere. The three hot corners whose de-assertion lies beyond
-10 ns are `mos_fs`/125 °C/3.0 V, `mos_ss`/125 °C/3.0 V and `mos_ss`/125 °C/3.3 V,
-all `res_typ`/`cap_typ`: the balance did not bracket them up to 10 ns and the
-model puts them at 9.8–10.7 ns. On the model grid the model's one reach miss
-is `mos_fs`/`res_wcs`/`cap_wcs`/27 °C/3.3 V, where d − a = 1.24 ns against a
-1.245 ns hysteresis floor; its balance deck is in the pending job.)
+| 50 MHz model, grid (corners) | Sizing | Assertion (ns) | Release (ns) | Reach | Hysteresis | Combined | In band |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Consumer (45) | #82 | 5.75–12.80 | 7.09–19.09 | 17 | 40 | 12 | 0 |
+| Consumer (45) | #302 | 3.49–7.65 | 4.64–12.00 | 39 | 41 | 35 | 18 |
+| Independent R/C, 27 °C (45) | #82 | 6.20–10.93 | 7.96–14.59 | 13 | 45 | 13 | 0 |
+| Independent R/C, 27 °C (45) | #302 | 3.85–6.64 | 5.15–9.30 | 45 | 45 | 45 | 22 |
+| Typical R/C supply and temperature ends (40) | #302 | 3.34–8.06 | 4.29–11.91 | 34 | 40 | 34 | 18 |
+| Full grid (404) | #82 | 4.69–15.76 | 5.73–22.72 | 157 | 369 | 124 | 2 |
+| Full grid (404) | #302 | 2.98–9.19 | 3.74–14.32 | 342 | 380 | 318 | 159 |
 
-- **Reachability at 50 MHz**: fixed on the measured model grid (40 of 40
-  balanced, 44 of 45 by model, against 22 of 45 for #82), and on the
-  supply/temperature ends except the three hottest corners above, where the
-  de-assertion trip is 10–11 ns. At those corners the loaded
-  delay is 5.4–6.5 ns and the 25 %-of-window hysteresis alone needs 1.4–1.6 ns
-  more than half a period allows.
-- **Band**: missed at the slow corners of the model grid by the delay term
-  alone (§1). Of the 45 model-grid corners, 23 meet the assertion band
-  (2.2–5.0 ns), 36 the de-assertion band (3.6–7.4 ns; the 3.6 ns floor is met
-  everywhere, the 7.4 ns ceiling at 36), 23 both.
-- **The band is also self-inconsistent across 3.5–50 MHz for this topology**:
-  at 3.5 MHz the landed sizing asserts at 11–21 ns (4–7 % of `T_ref`, band
-  floor 11 %) and de-asserts at 28–51 ns (10–18 %, band floor 18 %), because
-  the integrator term is a fixed fraction of the period and the re-size
-  shrank that fraction to fit 50 MHz. The #82 sizing, with its larger term,
-  met the 3.5 MHz band floor at 26 of 45 model-grid corners and fails 50 MHz.
-  No single `g` serves both ends of a 14× period range with this topology;
-  DR-015 Decision 3 states the same tension.
+Current balance (`corners/balance_50mhz.csv`) covers **23 of the 45
+consumer corners**. At 22, both trips are bracketed and meet reach and
+hysteresis (13 in band). At `mos_ss/res_typ/cap_typ/125 °C/3.3 V` release
+remains unbracketed through 10 ns. The corrected model predicts 10.90 ns
+there. Across the independent 27 °C grid all 40 measured points meet reach
+and hysteresis, with 22 in band. Across all 80 balance rows, 77 bracket
+both trips. Balance minus corrected model over those same 77 rows is
+−0.249…+0.210 ns on assertion (mean −0.021) and −0.554…+0.046 ns on release
+(mean −0.118). These are observed discrepancies on paired rows.
 
-### 3. Row 16 at 3.5 and 24.4 MHz is not regressed
+### 3. Range ends at 3.5 and 24.4 MHz
 
-Model, full grid (404 corners), landed sizing: floor met 404/404, both trips
-inside `T_ref`/2 404/404, hysteresis ≥ 25 % of the window 404/404 at both
-frequencies (minimum 2.64× the window at 3.5 MHz, 0.38× at 24.4 MHz). The
-#82 sizing met the same three criteria at 404/404 for 3.5 MHz and 363/404
-for reach at 24.4 MHz (its de-assertion exceeds `T_ref`/2 at the 3.0 V /
-125 °C corners the #82 campaign did not sweep). Settled ladders on the
-committed netlist at 7 corners × 4 τ points (`corners/ladder_24p4mhz.csv`,
-`corners/ladder_3p5mhz.csv`; 27 of 28 points converged at each frequency, the
-two non-convergent decks are the pending `trtol=1` retry): every corner shows
-the IN → OUT/IN → OUT/IN → OUT/OUT sequence with both trips inside
-`T_ref`/2, `LOCK` steady on one rail at every converged point (no `TOG`). De-assertion brackets as a fraction of `T_ref`:
-13–39 % at 24.4 MHz, 7–26 % at 3.5 MHz. The DR-015 band at these two
-frequencies is met by the model at 291 of 404 corners (24.4 MHz) and 5 of
-404 (3.5 MHz) — the 3.5 MHz band floor is the §2 tension, not a row-16
-criterion.
+| #302 first-order model | Delay floors | Reach | Hysteresis | In band |
+|---|---:|---:|---:|---:|
+| 3.5 MHz | 404/404 | 404/404 | 404/404 | 13/404 |
+| 24.4 MHz | 404/404 | 401/404 | 404/404 | 269/404 |
+
+At 24.4 MHz the half-period is 20.492 ns. At `mos_ss/res_bcs/125 °C/3.0 V`
+the predicted releases are **20.731, 21.330 and 21.932 ns** for `cap_bcs`,
+`cap_typ` and `cap_wcs`. None of the seven ladder corners has this MOS,
+resistor, temperature and supply combination. Physical reach at these three
+corners remains unresolved. The #82 model puts both trips inside half a
+period at 367/404 corners at 3.5 MHz and 291/404 at 24.4 MHz.
+
+At each range end, 27/28 two-start ladder points converged and six of seven
+corners bracket both trips. At 24.4 MHz the 10.42 ns point failed at
+`mos_ff/res_bcs/cap_bcs/27 °C/3.3 V`. The surviving points bracket
+assertion at (3.49, 6.77] ns and put release above 7.14 ns with no upper
+bound. At 3.5 MHz the 13.57 ns point failed at
+`mos_tt/res_typ/cap_typ/125 °C/3.0 V`. Assertion has an upper bound of
+36.43 ns only, and release is bracketed at (50.89, 73.75] ns. Both LOCK
+copies stayed on a single rail at every graded constant-phase point.
 
 ### 4. Settled `LOCK` at 50 MHz on the committed netlist (`corners/ladder_50mhz.csv`)
 
@@ -232,37 +264,38 @@ criterion.
 | `mos_ff`/`res_bcs`/`cap_bcs`/−40 °C/3.6 V | 2.64 | 2.40 | 3.52, 4.00 | 5.12 | a ∈ (2.40, 3.52], d ∈ (4.00, 5.12] |
 | `mos_ss`/`res_wcs`/`cap_wcs`/27 °C/3.3 V | 5.49 | 5.36 | 6.75, 6.96 | 8.35 | a ∈ (5.36, 6.75], d ∈ (6.96, 8.35] |
 | `mos_ss`/`res_wcs`/`cap_wcs`/125 °C/3.0 V | 7.07 | 7.47 | 9.07, 9.84 | 11.44 | a ∈ (7.47, 9.07], d ∈ (9.84, 11.44] — d may exceed `T_ref`/2 |
-| `mos_tt`/`res_typ`/`cap_typ`/125 °C/3.0 V | 6.78 | 6.09 | 7.69, 8.71 | 10.31 | a ∈ (6.09, 7.69], d ∈ (8.71, 10.31] |
-| `mos_tt`/`res_wcs`/`cap_typ`/−40 °C/3.3 V | 4.03 | 3.30 | 4.14 | 4.90, 5.74 | a ∈ (3.30, 4.14], d ∈ (4.14, 4.90] |
+| `mos_tt`/`res_typ`/`cap_typ`/125 °C/3.0 V | 5.53 | 6.09 | 7.69, 8.71 | 10.31 | a ∈ (6.09, 7.69], d ∈ (8.71, 10.31] |
+| `mos_tt`/`res_wcs`/`cap_typ`/−40 °C/3.3 V | 3.69 | 3.30 | 4.14 | 4.90, 5.74 | a ∈ (3.30, 4.14], d ∈ (4.14, 4.90] |
 
-The model's trips fall inside every bracket (nominal a = 4.96, d = 6.50 ns;
-current balance 4.93 / 6.74 ns). `OUT/IN` is the hysteresis region: the
-discharged-start copy never reaches `V_TH+`, the charged-start copy never
-falls to `V_TH-`. No chatter: the settled flag is on one rail at all 28
-points.
+The corrected assertion estimates fall in all seven brackets. Release
+falls in five. At `mos_tt/res_wcs/cap_typ/−40 °C/3.3 V` the model predicts
+5.023 ns against (4.14, 4.90] ns. At `mos_tt/res_typ/cap_typ/125 °C/3.0 V`
+it predicts 10.492 ns against (8.71, 10.31] ns. The nominal modeled
+trips are 4.987 / 6.797 ns and the nominal balance trips are 4.93 / 6.74 ns.
+All 28 ladder points converged. Both copies stayed on one rail throughout
+the measured interval, including the points where their histories gave
+opposite outputs.
 
 ### 5. Polarity and pin contract (DR-015 Decision 4, unchanged by this issue)
 
-`LOCK` is active-low — low between the assertion and de-assertion trips, VDD
-beyond de-assertion — in every settled sample above. No inverter was added,
-the pin keeps its name. The cell has no clock-presence input and no reset:
-with `UP` and `DN` idle, `XRPU` charges `VWIN` and `LOCK` reads low, so the
-pin is meaningful only while both inputs carry edges (`design/README.md`).
+`LOCK` is active-low. With driven inputs it settles low below assertion,
+retains its prior state between the trips, and settles high above release.
+Both inputs idle low leave the pull-down off, permitting `XRPU` to precharge
+`VWIN` and indicate lock. With one input idle, pulses on the other can still
+drive the pull-down. A wrapper must verify both clocks and qualify fresh
+acquisition. The cell has no clock-presence or reset input.
 
 ## What this record does not bound
 
 - **One characterization corner** (`mos_sf`/`res_typ`/`cap_wcs`/−40 °C/3.6 V)
   has no model row (solver failure in the Schmitt ramp).
-- **Current balance** covers 80 of 405 corners here (40 of the 45 model-grid
-  corners and the res_typ/cap_typ supply × temperature ends); the other 325
-  corners rest on the first-order model, which the 77 bracketed balance
-  corners bound to −0.24/+0.30 ns (assertion) and −0.16/+0.74 ns
-  (de-assertion). The 5 remaining model-grid decks (`klt-sim-357efc8a70b2`)
-  and the 2 ladder retries (`klt-sim-33b6c72bb5f6`) were still queued for
-  fleet capacity when this record was written; their outcome is not claimed.
-- **Settled ladders** cover 7 corners; the 50 MHz brackets are 1.2–1.6 ns
-  wide (0.04 × `T_ref` either side of the model trip), not the ≤ 1 % of
-  `T_ref` DR-015 asks the #303 bench for.
+- **Current balance** brackets 77 of 80 measured corners. The other 325
+  requested PVT combinations have no balance evidence. One of those also
+  lacks a complete characterization deck. The five remaining 27 °C
+  model-grid decks and two ladder retries were cancelled before execution.
+- **Settled ladders** sample seven corners per frequency. Their positive
+  phase spacing cannot establish the ≤1 % of `T_ref` resolution requested
+  of the #303 bench. Negative phase remains unmeasured.
 - **Random mismatch** (the R-2 offset-margin Monte Carlo), post-layout
   parasitics, and the SG13CMOS5L flavor are not touched. The SG13CMOS5L
   `lock_detector` keeps its #52/#66 sizing; it has the same topology and
@@ -281,31 +314,21 @@ threshold mechanism, as DR-015 Decision 3 anticipates:
    production trim input as gf180-pll DR-014 uses. Either is a new cell, not
    a resize of `delaywin_hv`.
 2. **An integrator ratio set by matched devices.** `g` is
-   `I_RPU/(I_RPU + I_MPD)`, a resistor-to-NMOS ratio that moves about 2× over
-   the grid; a pull-up mirrored from the `XMPD` bias (or built from the same
+   `I_RPU/I_MPD`, a resistor-to-NMOS current ratio that varies over PVT; a pull-up mirrored from the `XMPD` bias (or built from the same
    device type) would hold it. DR-006's reference-gated integrator is not
    this (it gives a `T_ref`-independent trip).
 3. **Or re-derive the band** from the corner data with a stated physical
    justification, as DR-015 Decision 3 also allows, once the consumer
    publishes its phase-error and jitter budgets.
 
-Until a superseding record is ratified, DR-006's disclosure stands and the
-landed sizing supports 50 MHz as "both trips reachable on the 3.3 V / 27 °C
-model grid", not "in band".
+Until a superseding record is ratified, DR-006's disclosure stands. The
+consumer-grid and range-end limitations above apply to the re-sized cell.
 
 ## Consumers
 
 `design/lock_detector.sch`, `design/delaywin_hv.sch`, `design/schmitt_hv.sch`
 and `design/netlist/lock_detector.spice` carry the landed sizing;
 `design/README.md` states the 50 MHz result, the refutation, the polarity and
-the pin contract. `spec/` and `characterization/` are not edited. The
-`layout/pll` lock-detector geometry and any extraction are owed against the
+the pin contract. The characterization summary derives from this record and
+its CSVs. The `layout/pll` lock-detector geometry and any extraction are owed against the
 new values.
-
-## Reproduce
-
-```
-cd sim/sg13g2-lock-detector-window
-PDK_ROOT=<pdk-root> python3 testbench/run_tb50.py char-build W/char full405
-# submit each request.json as in "Command", then the matching reduce
-```

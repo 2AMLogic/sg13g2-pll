@@ -15,7 +15,7 @@ mos_ss_res_wcs_cap_wcs_27_3p3V_t0353,mos_ss,res_wcs,cap_wcs,27,3.3,3.5e+06,3.53,
 mos_ss_res_wcs_cap_wcs_27_3p3V_t2338,mos_ss,res_wcs,cap_wcs,27,3.3,3.5e+06,23.38,0.0818,1.53342,1.68238,OUT,IN,3.29806,3.3001,-0.000196054,0.000817372,2.31429e-05
 mos_ss_res_wcs_cap_wcs_27_3p3V_t2639,mos_ss,res_wcs,cap_wcs,27,3.3,3.5e+06,26.39,0.0924,1.36784,1.46546,OUT,IN,3.29825,3.30011,-0.000114463,0.000880433,2.31429e-05
 mos_ss_res_wcs_cap_wcs_27_3p3V_t4623,mos_ss,res_wcs,cap_wcs,27,3.3,3.5e+06,46.23,0.1618,0.776494,0.778697,OUT,OUT,3.29863,3.30013,3.29863,3.30013,2.31429e-05
-mos_tt_res_typ_cap_typ_125_3V_t1357,mos_tt,res_typ,cap_typ,125,3.0,3.5e+06,13.57,0.0475,0,0,IN,IN,0,0,0,0,2.31429e-05
+mos_tt_res_typ_cap_typ_125_3V_t1357,mos_tt,res_typ,cap_typ,125,3.0,3.5e+06,13.57,0.0475,NA,NA,NA,NA,NA,NA,NA,NA,2.31429e-05
 mos_tt_res_typ_cap_typ_125_3V_t3643,mos_tt,res_typ,cap_typ,125,3.0,3.5e+06,36.43,0.1275,1.7419,1.7715,OUT,IN,2.99755,3.00027,-0.000286668,0.000803434,2.31429e-05
 mos_tt_res_typ_cap_typ_125_3V_t5089,mos_tt,res_typ,cap_typ,125,3.0,3.5e+06,50.89,0.1781,1.3084,1.31485,OUT,IN,2.99832,3.00025,-0.000144156,0.000917692,2.31429e-05
 mos_tt_res_typ_cap_typ_125_3V_t7375,mos_tt,res_typ,cap_typ,125,3.0,3.5e+06,73.75,0.2581,0.920565,0.9209,OUT,OUT,2.99865,3.00025,2.99865,3.00025,2.31429e-05
