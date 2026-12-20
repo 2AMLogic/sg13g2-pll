@@ -1,0 +1,268 @@
+{
+  "cell_name": "pll_lock_detector",
+  "attempted": true,
+  "returncode": 0,
+  "ok": true,
+  "response": {
+    "schema_version": 1,
+    "generator": "gen-compose",
+    "cell_name": "pll_lock_detector",
+    "gds_path": "pll_lock_detector.gds",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "variant": "ihp-sg13g2",
+      "version": "fetched:0.3.0"
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+      "x0": 0.0,
+      "y0": -0.15,
+      "x1": 700.84,
+      "y1": 75.7
+    },
+    "ports": [],
+    "blocks": [
+      {
+        "id": "lock_detector_nfet_w2_l0p5",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "lock_detector_nfet_w2_l0p5",
+        "source_path": "lock_detector_nfet_w2_l0p5.gds",
+        "source_digest": "sha256:8d36c8acc7829a2f3174725688d6dbdc797e7c6c0aad03ce14cb3a9122705ebd",
+        "offset_um": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 0.0,
+          "y0": 0.0,
+          "x1": 8.3,
+          "y1": 9.56
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_nfet_w2_l2",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "lock_detector_nfet_w2_l2",
+        "source_path": "lock_detector_nfet_w2_l2.gds",
+        "source_digest": "sha256:e67a27b80628909acbebedf3752e2afc672083d7aad2abf1f6aa4262d21b80e2",
+        "offset_um": {
+          "x": 12.3,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 12.3,
+          "y0": 0.0,
+          "x1": 18.380000000000003,
+          "y1": 2.92
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_nfet_w4_l2",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "lock_detector_nfet_w4_l2",
+        "source_path": "lock_detector_nfet_w4_l2.gds",
+        "source_digest": "sha256:a68ecb88dfae5fa58bbee4a9d6ad2cfc022f724b5ef282f58ba409eb0994b8a5",
+        "offset_um": {
+          "x": 22.38,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 22.38,
+          "y0": 0.0,
+          "x1": 25.22,
+          "y1": 4.92
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_pfet_w5_l0p5",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "lock_detector_pfet_w5_l0p5",
+        "source_path": "lock_detector_pfet_w5_l0p5.gds",
+        "source_digest": "sha256:a6932eeb6cbf2db492648d5e23c918f9d9bca71324b66a647755e145402b2aae",
+        "offset_um": {
+          "x": 29.22,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 29.07,
+          "y0": -0.15,
+          "x1": 37.67,
+          "y1": 18.71
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_pfet_w5_l2",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "lock_detector_pfet_w5_l2",
+        "source_path": "lock_detector_pfet_w5_l2.gds",
+        "source_digest": "sha256:2556aae441197b4749797ef1c18e7b881f89cc1d58b2ea33979c2b9082b132ae",
+        "offset_um": {
+          "x": 41.82,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 41.67,
+          "y0": -0.15,
+          "x1": 48.05,
+          "y1": 6.07
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_pfet_w10_l2",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "lock_detector_pfet_w10_l2",
+        "source_path": "lock_detector_pfet_w10_l2.gds",
+        "source_digest": "sha256:148af313603c73675724607afc6dc373e20bbd8e097edf433db1c1a8dcf4b96f",
+        "offset_um": {
+          "x": 52.2,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 52.050000000000004,
+          "y0": -0.15,
+          "x1": 55.190000000000005,
+          "y1": 11.07
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_resrhigh_w0p5_l700",
+        "source": "generator_report",
+        "generator": "res_array",
+        "cell_name": "lock_detector_resrhigh_w0p5_l700",
+        "source_path": "lock_detector_resrhigh_w0p5_l700.gds",
+        "source_digest": "sha256:5a5b89a6c3dc1b20e733a1ce5c0142ace263afb5071199e3005ef8658b7fbb7f",
+        "offset_um": {
+          "x": 0.0,
+          "y": 22.86
+        },
+        "bbox_um": {
+          "x0": 0.0,
+          "y0": 22.86,
+          "x1": 700.84,
+          "y1": 23.36
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_XCW",
+        "source": "generator_report",
+        "generator": "cap_array",
+        "cell_name": "lock_detector_XCW",
+        "source_path": "lock_detector_XCW.gds",
+        "source_digest": "sha256:2ac3bf85b39e838ac380681317051bd1fbc45232e214b852602db894f29d389b",
+        "offset_um": {
+          "x": 0.0,
+          "y": 27.36
+        },
+        "bbox_um": {
+          "x0": 0.0,
+          "y0": 27.36,
+          "x1": 46.2,
+          "y1": 75.7
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "lock_detector_XDW.XC1",
+        "source": "generator_report",
+        "generator": "cap_array",
+        "cell_name": "lock_detector_XDW.XC1",
+        "source_path": "lock_detector_XDW.XC1.gds",
+        "source_digest": "sha256:a4d5ef64489eda99b7ea1f31c99c54dc3e5f52965bc983016493ca7d8ca4cae2",
+        "offset_um": {
+          "x": 50.2,
+          "y": 27.36
+        },
+        "bbox_um": {
+          "x0": 50.2,
+          "y0": 27.36,
+          "x1": 88.4,
+          "y1": 67.7
+        },
+        "orientation": "none",
+        "abuts": []
+      }
+    ],
+    "nets": [],
+    "pins": [],
+    "unrouted_nets": [],
+    "drc_hints": {
+      "min_spacing_um": null,
+      "matched_groups": [
+        {
+          "matched_group_id": "mos_array:3x5:array",
+          "blocks": [
+            "lock_detector_nfet_w2_l0p5",
+            "lock_detector_pfet_w5_l0p5"
+          ],
+          "placement_symmetric": null
+        },
+        {
+          "matched_group_id": "mos_array:1x2:common_centroid",
+          "blocks": [
+            "lock_detector_nfet_w2_l2",
+            "lock_detector_pfet_w5_l2"
+          ],
+          "placement_symmetric": null
+        },
+        {
+          "matched_group_id": "mos_array:1x1:array",
+          "blocks": [
+            "lock_detector_nfet_w4_l2",
+            "lock_detector_pfet_w10_l2"
+          ],
+          "placement_symmetric": null
+        },
+        {
+          "matched_group_id": "res_array:1",
+          "blocks": [
+            "lock_detector_resrhigh_w0p5_l700"
+          ],
+          "placement_symmetric": null
+        },
+        {
+          "matched_group_id": "cap_array:1",
+          "blocks": [
+            "lock_detector_XCW",
+            "lock_detector_XDW.XC1"
+          ],
+          "placement_symmetric": null
+        }
+      ],
+      "notes": []
+    },
+    "warnings": [],
+    "provenance": {
+      "klt_version": "0.8.0",
+      "klayout_version": "0.30.12",
+      "pdk": {
+        "name": "ihp-sg13g2",
+        "source": "PDK_ROOT environment variable",
+        "version": "fetched:0.3.0"
+      },
+      "deck": null,
+      "input": null
+    }
+  },
+  "stderr": ""
+}

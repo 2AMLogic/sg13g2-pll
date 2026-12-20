@@ -9,7 +9,7 @@
 * bench's input. Timescale: the campaign's TSTOP_MAX 16 us covers both the
 * fast transition (~0.8 us measured) and the RC recovery (~tau 4-5 us).
 .include pll_lock_detector.schematic.sp
-Xdut UP DN LOCK VDD VSS pll_lock_detector
+Xdut DN LOCK UP VDD VSS pll_lock_detector
 Vdd VDD 0 dc 3.3
 Vss VSS 0 dc 0
 Vsubs vsubs 0 dc 0

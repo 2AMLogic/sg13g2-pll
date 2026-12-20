@@ -93,13 +93,15 @@ the min/max.
 - **Status**: current
 - **DUT revision**: pll_lock_detector routed GDS layout/sg13cmos5l-pll/reports/20261010-012952-a4ca1b8 (sha256 54bea524...afc, byte-identical in 20261003-183059-dc5644a and the LATEST record; the #136 substrate-split re-route); schematic leg design/sg13cmos5l/netlist/lock_detector.spice
 - **Context**: extracted (klt pex) vs schematic; delta_pct is extracted relative to schematic
-- **Conditions**: mos_tt + res_typ + cap_typ, 27 C, 3.3 V; ngspice-47; klt 0.9.3.dev3+gd5d57daf9a14; KLayout 0.30.13; --backend local; one nominal corner
+- **Conditions**: mos_tt + res_typ + cap_typ, 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local; one nominal corner. Re-produced at the pinned build for #519 (RECORD-005): the leg's pins are declared in the extracted, alphabetical order (DN,LOCK,UP,VDD,VSS) so klt 0.8.0's pin_order_mismatch pre-flight passes; every delta reproduces RECORD-004 (klt 0.9.3.dev3, KLayout 0.30.13) to the printed digit
 - **Method**: klt pex envelope; top-level-pin bench (2 us error burst on UP, then release): lock_cross1_t (fast delaywin-chain transition), lock_cross2_t (XRPU/XCW integrating-node recovery), idd_lock_avg (settled supply current)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
-- **Table `pex_lock_detector`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.lock_detector.json` (sha256 `eb1da4444831102abfb786aedc96a53316b310dc1c4f2a71065bb5fcc8bd6332`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-005-divider-refresh-layout-erc-pex.md` (sha256 `318fa4a52b79279b3f5dc1fd9796dfc5275b2e9452c361a89fb4d74b226050fc`)
+- **Table `pex_lock_detector`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.lock_detector.json` (sha256 `81c27fd3c3d50046c1ac1c252649a202b14fb680f00896f26e782a7213fc5680`)
 - **Note**: Nominal PEX, one corner: NOT a PVT result. The PVT re-measurement on the current extraction is the postlayout-pex-pvt campaign's RECORD-009.
 - **Note**: model_mismatch is klt pex's benign count_only (the m=2 XDW.XC1 cap drawn as two cells; both family lists empty; item-4 LVS match 41/41 devices on the same GDS).
 - **Note**: body_bias.status biased, unbiased_device_count 0 -- the audit step #152 withheld the block for.
+- **Note**: RECORD-005 (#519) also archives, without promoting, the divider_chain leg and nominal klt pex envelope regenerated for the #515 div23_cell_first repair against layout record 20261220-143917-dab6b138 (reports/refresh519/; div_period_s -0.002 %, ck_period_s 0.0 %, klt 0.8.0). The gated pex.divider_chain.json still describes the pre-repair layout (STALE_PENDING) until a successor passes six-block LVS (#646) and the four 640 MHz points pass on both legs (#519).
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
