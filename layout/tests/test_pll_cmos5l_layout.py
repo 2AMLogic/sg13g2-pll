@@ -713,9 +713,9 @@ def test_committed_loop_filter_lvs_matches_the_derived_reference(tmp_path):
     reference pairs every device and every net, with the resistor's whole
     geometry inside the compare rather than disclosed as skipped.
 
-    `loop_filter` is the smallest block that regressed at the 0.8.0 pin -- its
-    bare-micron cap cards alone left 0 of 3 devices and 0 of 4 nets paired --
-    and it needs no PDK root: `klt lvs` extracts through the curated deck.
+    The full November reference paired 0 of 3 devices and 0 of 4 nets.
+    Restoring only its capacitor cards pairs 0 of 3 devices and 1 of 4 nets.
+    `klt lvs` extracts through the curated deck without a PDK root.
     """
     response = _committed_loop_filter_lvs(_reference("loop_filter"), tmp_path)
     assert response["status"] == "match"
@@ -787,6 +787,21 @@ def test_committed_loop_filter_lvs_rejects_the_bare_micron_cap_card(tmp_path):
     response = _committed_loop_filter_lvs(reference, tmp_path)
     assert response["status"] == "mismatch"
     assert _property_errors(response) == {("cap_cmomi", "w_um"), ("cap_cmomi", "l_um")}
+
+
+def test_committed_loop_filter_lvs_pairs_one_net_with_both_bare_micron_caps(tmp_path):
+    """Revert both capacitor cards while keeping the corrected resistor."""
+    reference = _reference("loop_filter")
+    for dimension in (40, 10):
+        suffixed = f"cap_cmomi W={dimension}U L={dimension}U"
+        assert suffixed in reference
+        reference = reference.replace(
+            suffixed, f"cap_cmomi PARAMS: W={dimension} L={dimension}"
+        )
+    response = _committed_loop_filter_lvs(reference, tmp_path)
+    assert response["status"] == "mismatch"
+    assert response["counts"]["devices"] == {"layout": 3, "reference": 3, "matched": 0}
+    assert response["counts"]["nets"] == {"layout": 4, "reference": 4, "matched": 1}
 
 
 # --- Routing ----------------------------------------------------------------

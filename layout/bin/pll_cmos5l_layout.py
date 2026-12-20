@@ -250,11 +250,10 @@ def _fill_resistor_values(converted: str) -> str:
 
     `A`/`P` ride along for the same reason: the extracted device reports them
     (a plain `L*W` / `2(L+W)` rectangle), while the converted card leaves
-    them unset. They are written in the reader's own SI units with an
-    explicit suffix -- `A=<um^2>P` (a square micron is a square picometre)
-    and `P=<um>U` -- because `kdb.NetlistSpiceReader` scales a resistor
-    card's `A`/`P` from square metres/metres exactly as it scales `L`/`W`
-    from metres: a bare `A=30` reads back as 3e13 um^2.
+    them unset. For resistor area, the SPICE suffix `P` scales the number
+    multiplying square metres by 1e-12, so `A=30P` means 30e-12 m^2 =
+    30 um^2. For perimeter, `P=<um>U` uses the same metre scaling as
+    `L`/`W`. A bare `A=30` reads back as 3e13 um^2.
     """
     from klayout_tools.extract import resistor_r_ohm_for_geometry
 

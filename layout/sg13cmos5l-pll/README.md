@@ -43,13 +43,12 @@ unmodified from a clean tree at `125f9674`, `klt 0.8.0` / `klayout
 left `loop_filter`, `vco` and `lock_detector` at **`mismatch`** — 3 / 6 —
 with `loop_filter` at 0 / 3 devices and 0 / 4 nets, `vco` 38 / 45 and 25 /
 33, `lock_detector` 37 / 41 and 19 / 23, on GDS byte-identical to the
-authoritative record. The cause was the reference encoding, not the
-layout: the pinned reader SI-scales card parameters (so the flow's
-bare-micron `cap_cmomi W`/`L` and resistor `A`/`P` read back 1e6 / 1e12
-times too large), and the deck's resistance model had gained an end term
-and a line-width delta that `_fill_resistor_values` did not follow (see
-"Reference encoding at the 0.8.0 pin" below). Both are corrected in the
-caller; no schematic, footprint, routing, deck or pin changed.
+authoritative record. The pinned reader treated the bare card lengths
+(`cap_cmomi W`/`L` and resistor `P`) as metres and the bare resistor area
+(`A`) as square metres. The deck's resistance model also gained an end
+term and a line-width delta that the reference calculation omitted.
+The caller now emits explicit units and uses the deck's model (see
+"Reference encoding at the 0.8.0 pin" below).
 
 This run's result: **6 / 6 `match` with full pairing** — `loop_filter`
 3 / 3 devices, 4 / 4 nets; `vco` 45 / 45, 33 / 33; `lock_detector` 41 / 41,
@@ -532,17 +531,21 @@ process), the convention the cards above must meet is:
 | --- | --- | --- | --- | --- |
 | `cap_cmomi` | `W=`, `L=` | metres → µm | `W=70U L=70U` | `70.0` µm |
 | resistor | `L=`, `W=` | metres → µm | `L=30U W=1U` | `30.0`, `1.0` µm |
-| resistor | `A=` | m² → µm² | `A=30P` (a square micron is a square picometre) | `30.0` µm² |
+| resistor | `A=` | m² → µm² | `A=30P` (30 × 10⁻¹² m²) | `30.0` µm² |
 | resistor | `P=` | metres → µm | `P=62U` | `62.0` µm |
 | resistor | value | ohms | `7823.47912524851` | `R` in Ω |
 
-A bare number is the SI unit: `W=70` reads back as 70,000,000 µm, `A=30`
-as 3e13 µm², `P=62` as 62,000,000 µm. The flow wrote exactly those bare
-microns for all three until #646, and at `klt 0.6.0+gdaf06a51afaf` they
-compared equal — the October record `20261010-012952-a4ca1b8` is `match`
-on the same reference bytes. At the 0.8.0 pin the same reference fails on
-every MoM and every resistor device, and on `loop_filter` the capacitor
-mismatch alone left **0 of 3 devices and 0 of 4 nets paired**.
+For `A=`, the SPICE suffix `P` scales the value in m² by 10⁻¹², so
+`A=30P` means 30 µm². The reader interprets a bare number in SI units,
+so `W=70` reads back as 70,000,000 µm, `A=30` as 3e13 µm², and `P=62`
+as 62,000,000 µm. The flow wrote those bare values until #646. The
+October record `20261010-012952-a4ca1b8` compared them successfully at
+`klt 0.6.0+gdaf06a51afaf`.
+
+At the 0.8.0 pin, restoring just the two November capacitor cards in the
+corrected `loop_filter` reference paired **0 of 3 devices and 1 of 4 nets**.
+The full November reference, which also used the old resistor card,
+paired **0 of 3 devices and 0 of 4 nets** on the same GDS.
 
 The resistance had a second, independent cause. `_fill_resistor_values`
 used to evaluate a bare `sheet * L / W`; the deck's model gained an end
