@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T12:14:24Z (snapshot; compare against live labels)_
+_Generated: 2026-12-20T15:00:10Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,6 +26,8 @@ _None._
 - **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326) *(held)*
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up)
+- **#519**: Refresh the divider layout, LVS and PEX for the registered modulus gate *(held)*
+- **#646**: klt 0.8.0 regresses LVS match on loop_filter, vco and lock_detector in the SG13CMOS5L layout flow
 
 ## Ready
 
@@ -44,7 +46,8 @@ Human-approved issues (`loom:issue`) ready for implementation — excluding held
 Issues currently being built (`loom:building`).
 
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
-- **#519**: Refresh the divider layout, LVS and PEX for the registered modulus gate
+- **#645**: Share the basic provenance-addendum parser between the two evidence gates
+- **#646**: klt 0.8.0 regresses LVS match on loop_filter, vco and lock_detector in the SG13CMOS5L layout flow
 
 ## PRs Awaiting Review
 
@@ -73,8 +76,9 @@ Issues carrying `loom:curated`.
 - **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(curated)* *(held)*
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(curated)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
-- **#519**: Refresh the divider layout, LVS and PEX for the registered modulus gate *(curated)*
+- **#519**: Refresh the divider layout, LVS and PEX for the registered modulus gate *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
+- **#646**: klt 0.8.0 regresses LVS match on loop_filter, vco and lock_detector in the SG13CMOS5L layout flow *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -94,13 +98,13 @@ Issues carrying `loom:curated`.
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 6 |
+| Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 6 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 13 |
+| Curated | 14 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->
