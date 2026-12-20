@@ -376,8 +376,3 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - **Issue #273** (closed): Remove unreferenced layout report dirs (~76 MB of superseded run records)
 
-### 2026-10-20
-
-- **PR #270**: feat(signoff): attest T1 item 1 with klt signoff --attest 1
-- **Issue #267** (closed): T1 item 1: attest design sources with klt signoff --attest 1 (both partitions)
-
