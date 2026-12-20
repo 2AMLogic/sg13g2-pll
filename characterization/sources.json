@@ -88,10 +88,10 @@
   },
   {
    "id": "divider-hot-corner-odd-n-off-by-one",
-   "title": "Committed divider_chain loses XD0's weight-1 swallow at mos_tt/125 C/640 MHz (N=65 and N=127, row 3 N-range hole)",
-   "issue": "#515",
-   "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-002-hot-divider-modulus-diagnosis.md",
-   "text": "Row 3 requires every integer N from 64 to 127. At mos_tt/125 C/3.3 V the committed chain divides N=127 by 126 at the sampled 640, 704, 768 and 832 MHz points. At 896 MHz the scored counts are 137, 136, 137, 136 (RECORD-001). At 640 MHz N=65 divides by 64 and the measured even words divide exactly. The counts support a lost weight-1 swallow for the tested odd words; behavior for other words is inferred. RECORD-002 measures a setup violation on XD0\u2019s MODOUT flop: the 1.65 ns launch path exceeds the 1.5625 ns CK period. The onset is bracketed by 200 MHz passing and 640 MHz failing, with 320 and 480 MHz outstanding. At 640 MHz and 125 C, mos_ff passes and mos_fs fails; mos_ss and mos_sf remain open for the frozen DUT. N=95 also remains open. The structural front-end redesign is tracked in #514."
+   "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open",
+   "issue": "#515 (repair landed), #514 (top of band)",
+   "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md",
+   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 measured that the committed chain divides every odd word by N-1 at 125 C from 640 MHz (N=127 -> 126 at mos_ss, mos_sf, mos_fs and mos_tt; N=65 -> 64, N=95 -> 94 at mos_tt) because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners, no swept N=127 point counts N-1 any more, and the N=127 last-exact frequency rises at every corner. Odd and even words still miscount above each corner's bound (at or above N: the capture-rate family), so row 3's 1562 MHz closure stays unmet and is tracked in #514."
   }
  ],
  "datasets": [
@@ -5367,14 +5367,14 @@
    "status": "current",
    "dut_revision": "the RECORD-001 snapshot, netlist-snapshots/divider_chain.spice frozen from design/sg13cmos5l/netlist/divider_chain.spice at commit 1b0f9c9 (no design change in this record)",
    "context": "schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO; a diagnosis bracket, not a bound",
-   "conditions": "Measured at 3.3 V: N=127 at mos_tt/125 C and 100, 200, 640 MHz; at mos_ff and mos_fs/125 C and 640 MHz; at mos_tt/27, 60, 85, 105 C and 640 MHz; and at mos_ss/125 C and 100 MHz with both the max-frequency bench and functional-deck drives. At mos_tt/125 C/640 MHz the additional measured words are N=65,66,68,72,80,96,126. Requested and unmeasured: 320 and 480 MHz, mos_ss and mos_sf at 125 C/640 MHz on the frozen DUT, and N=95. 20 ps timestep, reltol 0.001; 17 ngspice-47 fleet units and the local ngspice-47p1 27 C control used the staged PDK closure (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...)",
+   "conditions": "Measured at 3.3 V: N=127 at mos_tt/125 C and 100, 200, 320, 480 and 640 MHz; at mos_ss, mos_ff, mos_sf and mos_fs at 125 C and 640 MHz; at mos_tt at 27, 60, 85, 105 and 125 C and 640 MHz; and at mos_ss/125 C and 100 MHz with both the max-frequency bench and functional-deck drives. At mos_tt/125 C/640 MHz the additional measured words are N=65, 66, 68, 72, 80, 95, 96, 126. 20 ps timestep, reltol 0.001; 22 ngspice-47 fleet units and the local ngspice-47p1 27 C control used the staged PDK closure (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...). All 23 points of the planned bracket are measured.",
    "method": "the generator's diag phase: per-stage .meas VDD/2 edge counts per scored FB period as in RECORD-001, settled DIVOUT period ratios, plus a 19-vector wave dump of XD0/XD1's modulus path at the two 640 MHz mos_tt points, read back by testbench/diag_events.py as clk-to-Q, launch-chain and setup-margin timings",
    "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-002-hot-divider-modulus-diagnosis.md",
    "tables": [
     {
      "id": "diag",
      "path": "sim/sg13cmos5l-divider-max-frequency/corners/maxfreq-diag.csv",
-     "sha256": "1e194968e0e5df65dfb76a406916ad42e45a096e1f0fafa5848b16851c4deef4"
+     "sha256": "2f715e4540d6769e76827693d7ff1b2e3127a1e2dbbdda8064c39f5fe8501ea3"
     }
    ],
    "metrics": [
@@ -5400,19 +5400,124 @@
       "temp_c": "125",
       "n_nominal": "127"
      },
-     "quantity": "sampled diagnostic frequencies at which the committed chain miscounts N=127 at mos_tt/125 C/3.3 V (640 MHz failed; 100 and 200 MHz passed)",
+     "quantity": "sampled diagnostic frequencies at which the committed chain miscounts N=127 at mos_tt/125 C/3.3 V (640 MHz fails; 100, 200, 320 and 480 MHz pass)",
      "coverage_columns": []
     }
    ],
    "notes": [
     "Diagnosis only: no schematic, netlist or layout change, and max-freq-by-corner.csv (RECORD-001's bounds) is untouched.",
-    "At the failing points every scored FB period counts exactly N-1 with the downstream cascade at the N ideal: the weight-1 (P0) swallow of XD0 is lost once per FB period."
+    "At the failing points every scored FB period counts exactly N-1 with the downstream cascade at the N ideal: the weight-1 (P0) swallow of XD0 is lost once per FB period.",
+    "Every word with P0 = 1 that was measured at mos_tt/125 C/640 MHz loses one (N=65 -> 64, N=95 -> 94, N=127 -> 126) and every measured P0 = 0 word is exact.",
+    "The repair of this failure is dataset divider-hot-modulus-repair (RECORD-003)."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "divider-hot-corner-odd-n-off-by-one"
    ],
    "record_sha256": "9345b27eddb1a841297636ab450d022a99d67598f9c5fba84003d954f530c417"
+  },
+  {
+   "id": "divider-hot-modulus-repair",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "netlist-snapshots/divider_chain_repaired.spice (sha256 dbf50e9f...) frozen from design/sg13cmos5l/netlist/divider_chain.spice at commit 1815922: RECORD-001's chain with XD0 as div23_cell_first (MODOUT one-shot P.Q; DR-016, proposed); stages XD1..XD5 are RECORD-001's div23_cell",
+   "context": "schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT; evidence kept in corners/repair/, apart from RECORD-001's corners/",
+   "conditions": "RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x N in {64 (000000), 127 (111111)} x 640-1562 MHz (coarse 64 MHz, refine 16 MHz); the same decks as RECORD-001 (executable lines byte-identical; only template header comments differ); 20 ps timestep, reltol 0.001; 80 ps clock edges; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47; pool width 1 for the first 63 coarse units and 8 afterwards (two repeat units are bit-identical)",
+   "method": "RECORD-001's scoring unchanged: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings, scored against N over the FB periods inside [2.0*N/f, 7.5*N/f]; per-corner exact-N bound = last swept frequency with all scored periods == N; collect_maxfreq.py --merge against the repaired DUT's own manifest and evidence directory. The hot-point code bracket (eight words) and the 19-vector XD0 modulus-path wave dumps (diag_events.py) are re-run on the repaired chain",
+   "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md",
+   "tables": [
+    {
+     "id": "coarse",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-coarse.csv",
+     "sha256": "6ac60710b25a260e1d43352230d87c37fbb4152cd199723f1567976d4166cdba"
+    },
+    {
+     "id": "refine",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-refine.csv",
+     "sha256": "c08beae617c033c254db7407ed4b4c9dc6d234ad555c2cb011252c48acb30a4f"
+    },
+    {
+     "id": "per-unit",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq.csv",
+     "sha256": "8197f3e0a022fa550dd76f1704f9ffd8c3d94e902069b25dc66c9c087005984e"
+    },
+    {
+     "id": "by-corner",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/repair/max-freq-by-corner.csv",
+     "sha256": "1d0b3eb006455ddbad26da4915696d6ee4e0a96dbec32b73edb70b4ac5eb5683"
+    },
+    {
+     "id": "wave-units",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-repair.csv",
+     "sha256": "4c92b52fbd7a48ffff61bc45442d274191b7b77707c4056943162247d02b85d1"
+    },
+    {
+     "id": "code-bracket",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-diag.csv",
+     "sha256": "5772b1ee6e0ba0506048cfab8b987688f6edbab3e515b3e8a4d946eee7591464"
+    },
+    {
+     "id": "pool-width-check",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/repair/pool-width-check/maxfreq-coarse.csv",
+     "sha256": "db343274dc48ddaf38510d12d36ed87874e8506d37267066877dd5b053272fac"
+    },
+    {
+     "id": "batch-jobs",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/batch-jobs.csv",
+     "sha256": "cf6b81cffe301489574df6bbed69ab93661a16215638e2966329a9b427259aa0"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "by-corner",
+     "column": "last_exact_fin_mhz",
+     "units": "MHz",
+     "quantity": "highest swept input frequency where every scored FB period contains exactly N clock edges, repaired chain (all 18 cells are two-sided)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal"
+     ]
+    },
+    {
+     "table": "by-corner",
+     "column": "first_fail_fin_mhz",
+     "units": "MHz",
+     "quantity": "lowest swept input frequency where a scored FB period miscounts, repaired chain",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal"
+     ]
+    },
+    {
+     "table": "by-corner",
+     "column": "last_exact_fin_mhz",
+     "units": "MHz",
+     "where": {
+      "n_nominal": "127"
+     },
+     "quantity": "N=127 last-exact frequency on the repaired chain (RECORD-001: 656 to 880 MHz at eight corners, none at mos_tt/125 C)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    }
+   ],
+   "notes": [
+    "N=64 holds RECORD-001's verdict at every coarse point; its scored FB edges move by at most one 20 ps timestep, because P0 = 0 leaves XD0's swallow term at 0 in both cells.",
+    "No swept N=127 unit on the repaired chain counts N-1 (RECORD-001 held 52 units at a flat 126). The miscounts that remain are all at or above N.",
+    "Schematic-level and 3.3 V-band only at N=64 and N=127 on the grid; the other 62 words are measured at the hot point only. Supply current of the repaired chain is not measured here."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "divider-hot-corner-odd-n-off-by-one"
+   ],
+   "record_sha256": "fcb05fba4e39a0558d05916616558519458a69c50ba699a4f036041fb764b870"
   }
  ]
 }

@@ -1,0 +1,308 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 8,
+  "passed": 8,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n65_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 242.786,
+      "engine_version": "47",
+      "deck": "n65_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "488cbddc1301af77cfa1e8c0f9977a6cde762428dd3db6c85286afd537aa4a85",
+      "stdout": "n65_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n65_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n66_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 248.512,
+      "engine_version": "47",
+      "deck": "n66_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "3617edf2584cae15784b541dc35d311b004f1090429246ed628a3e93eac5587a",
+      "stdout": "n66_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n66_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n68_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 249.267,
+      "engine_version": "47",
+      "deck": "n68_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "c9146d1ba93f019cef9b9472e881295794841fb996ae9a3f6a51ecc17d230b4f",
+      "stdout": "n68_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n68_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n72_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 262.778,
+      "engine_version": "47",
+      "deck": "n72_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "a89475a22c8d6496c6a2ef5b615526f1157553cdf113d37d2e7e1b7a376a1574",
+      "stdout": "n72_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n72_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n80_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 281.373,
+      "engine_version": "47",
+      "deck": "n80_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "b1b3d5b8406e1d1f950e29f9534eed08001ffb3212b187a3526fb73bacb9f3ab",
+      "stdout": "n80_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n80_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n96_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 327.439,
+      "engine_version": "47",
+      "deck": "n96_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "01f3fe90de6746b8a66fc17818f93b613c841eea8ea0502f4cfa7fc631d59867",
+      "stdout": "n96_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n96_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n95_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 324.423,
+      "engine_version": "47",
+      "deck": "n95_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "28872fbfaecaa73828072d6ca52313dc3bdb1d6c66ed3da300781cbe5a6b6302",
+      "stdout": "n95_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n95_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n126_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 389.439,
+      "engine_version": "47",
+      "deck": "n126_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "2f6370e45dee6f2ebae753d1f981b772c7238dc7ca87c8e117b5a7cc1427492c",
+      "stdout": "n126_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n126_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.10.0",
+    "max_workers": 8,
+    "engine_host": "worker",
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-90cc656a5ebe",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "m6i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 399,
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.8.dev305+g5fda102ebe6b",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "decks"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+          "version_probe": "ok"
+        },
+        "pdk": {
+          "variant": "ihp-sg13cmos5l",
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": false,
+          "stamp_scope": "executed",
+          "install": {
+            "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+            "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+            "via": null,
+            "synced": null
+          },
+          "store_layout": "flat"
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": null,
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "pdk_stamp_comparison": {
+          "status": "not_comparable",
+          "reason": "worker_stamp_unavailable"
+        },
+        "ngspice_init": null,
+        "threads_per_worker": null
+      },
+      "runner_model_inputs": null,
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      },
+      "shard_count": 1,
+      "shards": [
+        {
+          "provider": "aws-batch-fleet",
+          "job_id": "klt-sim-90cc656a5ebe",
+          "image_profile": "sim",
+          "region": "us-east-1",
+          "instance_type": "m6i.4xlarge",
+          "lifecycle": "spot",
+          "spot": true,
+          "state": "collected",
+          "exit_code": "0",
+          "concurrency": "1",
+          "physical_cores": "8",
+          "elapsed_seconds": 399,
+          "runner_klt_version": "0.10.0",
+          "client_klt_version": "0.10.8.dev305+g5fda102ebe6b",
+          "runner_compatibility": "match",
+          "runner_request_features": {
+            "required": [
+              "decks"
+            ],
+            "missing": [],
+            "status": "supported"
+          },
+          "worker_environment": {
+            "capture": "ok",
+            "simulator": {
+              "requested_binary": "ngspice",
+              "binary_source": "PATH",
+              "selected_path": "/usr/local/bin/ngspice",
+              "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+              "version_probe": "ok"
+            },
+            "pdk": {
+              "variant": "ihp-sg13cmos5l",
+              "root": "/opt/pdk",
+              "stamp_scheme": null,
+              "stamp_sha256": null,
+              "stamp_text": null,
+              "models_staged": false,
+              "stamp_scope": "executed",
+              "install": {
+                "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+                "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+                "via": null,
+                "synced": null
+              },
+              "store_layout": "flat"
+            },
+            "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+            "omp_num_threads": null,
+            "image_manifest": null,
+            "model_inputs": null,
+            "diagnostics": [
+              "pdk stamp unreadable: FileNotFoundError"
+            ],
+            "pdk_stamp_comparison": {
+              "status": "not_comparable",
+              "reason": "worker_stamp_unavailable"
+            },
+            "ngspice_init": null,
+            "threads_per_worker": null
+          },
+          "runner_model_inputs": null,
+          "models_lib_comparison": {
+            "status": "not_comparable",
+            "reason": "runner_hash_unavailable"
+          },
+          "index": 0,
+          "max_workers": 8,
+          "units_per_job": 8,
+          "job_timeout_s": 1800,
+          "unit_ids": [
+            "n65_mos_tt_125c_3v3_f0640_d",
+            "n66_mos_tt_125c_3v3_f0640_d",
+            "n68_mos_tt_125c_3v3_f0640_d",
+            "n72_mos_tt_125c_3v3_f0640_d",
+            "n80_mos_tt_125c_3v3_f0640_d",
+            "n96_mos_tt_125c_3v3_f0640_d",
+            "n95_mos_tt_125c_3v3_f0640_d",
+            "n126_mos_tt_125c_3v3_f0640_d"
+          ]
+        }
+      ],
+      "shard_map": "testbench/maxfreq-repair/diag.batch-shards.json",
+      "note": "merged envelope: every shard was its own single-job request (a slice of the phase request's decks[]: same engine, models, per-deck timeout_s and capacity_wait_s), submitted with --submit-only --wait-for-capacity 600 and attached with --attach. Per-shard pool width, units per job and stated job bound are on each shard; (pool width, units per job, job_timeout_s) = [[8, 8, 1800]]"
+    }
+  }
+}
