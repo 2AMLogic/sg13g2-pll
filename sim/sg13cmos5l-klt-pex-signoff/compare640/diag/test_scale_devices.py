@@ -6,6 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scale_devices import TARGETS, logical_cards, scale_dut
 
+R8 = Path(__file__).resolve().parents[2] / "compare640-r8"
+
 DUT = """* header
 .SUBCKT divider_chain CKIN VDD_DIV VSS
 * device instance $13 r0 *1 2.3,3.11 nfet
@@ -54,10 +56,25 @@ class ScaleDevices(unittest.TestCase):
         self.assertIn("+ L=0.5U W=10U AS=4P AD=4P PS=21.6U PD=21.6U", text)
         self.assertEqual(text.count("W=2U AS=0.8P"), 2)
 
-    def test_alpha_one_is_the_identity(self):
-        text, count = scale_dut(DUT, 1.0)
-        self.assertEqual(count, 3)
-        self.assertEqual(text, DUT)
+    def test_alpha_one_preserves_logical_cards_on_archived_dut(self):
+        dut = (R8 / "dut" / "divider_chain.pex.spice").read_text()
+        text, count = scale_dut(dut, 1.0)
+        self.assertEqual(count, 6)
+        self.assertEqual(logical_cards(text), logical_cards(dut))
+
+    def test_archived_controls_change_only_the_six_device_cards(self):
+        dut = (R8 / "dut" / "divider_chain.pex.spice").read_text()
+        for alpha in (1.25, 1.5, 2):
+            with self.subTest(alpha=alpha):
+                text, count = scale_dut(dut, alpha)
+                self.assertEqual(count, 6)
+                self.assertEqual(text, (R8 / "diag" / "size" / f"dut-size{alpha}.spice").read_text())
+                changed = {
+                    original.split()[0]
+                    for original, sized in zip(logical_cards(dut), logical_cards(text), strict=True)
+                    if original != sized
+                }
+                self.assertEqual(changed, {"X$13", "X$14", "X$22", "X$209", "X$211", "X$218"})
 
 
 if __name__ == "__main__":

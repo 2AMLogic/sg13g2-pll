@@ -7,9 +7,9 @@ RECORD-008 §7 sized the first stage's bottleneck on the extracted netlist
 without touching the design: every `sg13_hv_nmos`/`sg13_hv_pmos` card of
 `XD0.XDFFQ`'s clock inverters (`XICLK`, `XICKBB`) and Q driver (`XBQ`) --
 six devices, found by the nets they join -- with W, AS, AD, PS and PD
-multiplied by a constant, every other line verbatim. The result is a control,
-not an extraction and not a design: it qualifies nothing, and says what the
-next (design-level) remedy has to be sized like. Stdlib only.
+multiplied by a constant. Other logical cards retain their content. The
+output drops blank lines and rewraps continuations. The result is an
+extracted-DUT diagnostic to guide design-level sizing. Stdlib only.
 """
 import argparse
 import re
@@ -65,8 +65,7 @@ def scale_card(card: str, alpha: float) -> str:
 
 
 def scale_dut(text: str, alpha: float, targets: dict[str, tuple[str, str]] | None = None) -> tuple[str, int]:
-    """Return `(netlist, scaled card count)`: every target card's geometry
-    scaled by `alpha`, the rest of the netlist byte-identical."""
+    """Return (netlist, scaled card count) with normalized card layout."""
     targets = TARGETS if targets is None else targets
     out: list[str] = []
     count = 0

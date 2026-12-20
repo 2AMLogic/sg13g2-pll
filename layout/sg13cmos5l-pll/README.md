@@ -360,9 +360,10 @@ weighted the first stage's forward paths above its latch keepers, and ranked
 tracks by net weight within a cell: the 640 MHz stage's forward-path wire
 286 -> 244 fF (`ck1` 38 -> 30 fF), DRC/LVS/ERC verdicts unchanged, the other
 five blocks' GDS byte-identical. The matched comparison stays 6/8; the new
-measurement is the hot bracket — at 125 °C the extracted first stage is
-exact to 608 MHz and fails at 640, 5.3 % short — so the next remedy is
-localized sizing, not more placement.
+measurement is the hot bracket. At 125 °C the extracted first stage passes
+at 608 MHz and fails at 640 MHz, with no tested point in between. The
+target is 5.3 % above the highest tested pass. For localized sizing, x1.25
+is the smallest tested passing width scale on the extracted DUT.
 
 **Why not `klt gen-compose --routing`.** `klt gen-compose` has a router, and
 this repo's SG13G2 flow already drives that verb for placement. Two separate,

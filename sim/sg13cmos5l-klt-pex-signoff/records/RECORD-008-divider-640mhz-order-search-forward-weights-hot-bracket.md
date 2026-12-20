@@ -9,11 +9,11 @@
   chain on the result (§4) and the matched comparison (§5), and measures the
   hot extracted frequency bracket the next remedy must be sized against (§6).
   The comparison is **still 6 of 8**, with the same two hot miscounts; the
-  new measurement is that the hot extracted first stage is exact to **608 MHz
-  and fails at 640 MHz**, so the layout-only route within this routing style
-  is 5.3 % short in frequency, not 10-15 % as estimated. A sizing control on
-  the same extraction (§7) measures the other side: x1.25 on six devices of
-  `XD0.XDFFQ` restores the exact chain for both programming words.
+  highest tested pass for the hot extracted first stage is **608 MHz** and
+  the first tested failure is **640 MHz**. The target is 5.3 % above that
+  passing point. On the same extraction (§7), x1.25 is the smallest tested
+  width scale on six devices of `XD0.XDFFQ` that restores the exact chain
+  for both programming words.
   RECORD-001..007 and the earlier layout records are unchanged.
 - **Status of #519**: **not delivered.** Nothing in the manifest, the gated
   leg, the nominal envelopes, `STALE_PENDING` or the digital citations moved.
@@ -227,37 +227,34 @@ median 10 %-90 % rise:
 | 512 | 33 | 16 | 16 | 0.389 | 0.546 |
 | 480 | 31 | 15 | 15 | 0.389 | 0.547 |
 
-The extracted first stage divides by two at every frequency up to 608 MHz
+The extracted first stage divides by two at each tested frequency through 608 MHz
 and drops every third edge at 640 MHz, exactly the RECORD-007 candidate's
 symptom (14 edges, 0.580 ns) with a 0.03 ns faster `ck1`. The same chain at
 27 °C and 640 MHz counts 41 / 20 / 10 / 5 / 3 / 2 with a 0.447 ns rise
 (`waves-extracted-27c-r8`, the candidate's 0.479). So:
 
-- the hot extracted first stage is **exact to 608 MHz and fails at 640**;
-  the 640 MHz target is 5.3 % above the bracket, where the schematic is
-  exact to 864 MHz (RECORD-003). The 10-15 % deficit RECORD-007 would not
-  rely on is measured at about 5 % in frequency.
+- The measured bracket at 125 °C is **608 MHz pass, 640 MHz fail**. No
+  frequencies were tested between those samples. The 640 MHz target is
+  5.3 % above the highest tested pass, so the increase needed by this probe
+  could be smaller. The schematic is exact at 864 MHz (RECORD-003).
 - `ck1`'s rise is 0.16 ns slower than the schematic's at every frequency and
   does not depend on frequency; it is a property of the node (30 fF of wire
   on a net whose only loads are six gates and two drains), not of the
-  period. The bracket bounds the loop that
-  closes the stage -- clock-to-Q plus the feedback path to the master node --
-  at more than 1.5625 ns (it fails at 640 MHz) and at most 1.645 ns (it
-  passes at 608 MHz) extracted, against a schematic loop that closes within
-  1.157 ns (exact at 864 MHz) and RECORD-007's third of a period of slack at
-  640 MHz.
+  period. The tested input periods are 1.5625 ns (fail) and 1.645 ns (pass)
+  for the extracted stage. The schematic stage passed at a 1.157 ns input
+  period in RECORD-003.
 
-## 7. The sizing control: what the next remedy has to be sized like
+## 7. Sizing control on the extracted DUT
 
 **These are diagnostic controls, not extractions and not a design; they
 qualify nothing.** The same 125 °C / 640 MHz probes, on both programming
 words, with every `sg13_hv_nmos`/`sg13_hv_pmos` card of `XD0.XDFFQ`'s clock
 inverters (`XICLK`, `XICKBB`) and Q driver (`XBQ`) -- six devices, found by
 the nets they join -- scaled by a constant in W, AS, AD, PS and PD on the
-*extracted* DUT of this record (`diag/scale_devices.py`, every other line
-verbatim; `diag/test_scale_devices.py`). The sized devices still carry this
-layout's wire, so the control answers "how much drive does this extraction
-need", not what a sized layout would extract.
+*extracted* DUT of this record. Other logical SPICE cards retain their
+content. The script drops blank lines and rewraps continuations, which
+can change the file hash even at x1 (`diag/scale_devices.py` and
+`diag/test_scale_devices.py`). The sized devices carry this layout's wire.
 
 | Scale | N | `ck` | `ck1` | `ck2` | `ck3` | `ck4` | `ck5` | `net1` | `ck1` 10-90 ns |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -270,33 +267,31 @@ need", not what a sized layout would extract.
 | x2 | 64 | 41 | 20 | 10 | 5 | 3 | 2 | 0 | 0.341 |
 | x2 | 127 | 41 | 20 | 10 | 5 | 3 | 2 | 20 | 0.343 |
 
-A quarter more width on six devices restores the exact divide-by-two chain
-at 125 °C and 640 MHz on this extraction for both programming words, and
-`net1` (`XDFFM`'s Q, the swallow path) toggles again for N=127. That is the
-same 5 % the bracket of §6 measured, arrived at from the other side. The
-64 ns probe covers only the first stage's own division, not the N=127 count
-over a full feedback period, so the x1.25 row is a screen for the sized
-design's first stage, not its verdict; the strict scorer on a sized
-extraction is. The scaled DUTs the decks ran are archived beside them
+x1.25 is the smallest tested passing width scale at 125 °C and 640 MHz
+for both programming words. The x1 control fails, and widths between x1
+and x1.25 are untested. At x1.25, `net1` (`XDFFM`'s Q, the swallow path)
+toggles again for N=127. The 64 ns probe screens the first stage. A new
+extraction and the strict scorer are required to verify the full feedback
+period counts. The scaled DUTs the decks ran are archived beside them
 (`diag/size/dut-size{1.25,1.5,2}.spice`, `sha256 d8a97b8e…`, `89ed771e…`,
 `2e535670…`).
 
 ## 8. What remains
 
-The 125 °C extracted points are the only failures, and the bracket puts
-them 5.3 % from passing. Of the stage's forward-path wire (244 fF), `ck1`
+The two 125 °C extracted points still fail the matched comparison. Of the
+stage's forward-path wire (244 fF), `ck1`
 (30 fF), `mod0` (36 fF), `dmodout` (27 fF) and `net1` (23 fF) are the four
 largest, and §2 says why no order of these groups shortens them much: each
 joins two chunks' n- and p-groups across at least one group width. Halving
-the divide-by-two loop's wire would move the loop's capacitance by about
-7 %, roughly the deficit -- and the placement search is within a few fF of
+the divide-by-two loop's wire would reduce the loop's capacitance by about
+7 %, and the placement search is within a few fF of
 what this routing style allows.
 
 The next remedy is therefore the one the issue names second: **localized
 sizing of the first stage, tied to this bracket** -- `XD0.XDFFQ`'s clock
-inverters and Q driver, sized at not less than the x1.25 §7 measured and
-with the x1.5 row's margin as the better target for a layout whose own
-extraction will differ. The screen is the 125 °C probe at 640 MHz on both
+inverters and Q driver. The x1.25 passing control and x1.5 rise time give
+starting points for a sized layout with its own extraction. The screen is
+the 125 °C probe at 640 MHz on both
 words (16 s per point locally) before any batch submission. That changes
 the design export, so it regenerates the matched schematic snapshot and the
 physical and extracted evidence together, and it widens the two placement
@@ -403,29 +398,48 @@ for leg in schematic extracted; do
   jq -r '.units[] | [.id, .stdout] | @tsv' "$stage/coarse.report.json" |
     while IFS=$'\t' read -r unit logfile; do cp "$run/$logfile" "$results/stdout-$unit.txt"; done
 done
+score_status=0
 python3 -I "$cmp/score.py" --root "$work" \
-  --extracted-dut "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json"
-
-# §6: the committed probes re-run from their decks (every path in them is absolute
-# to the producing worktree; re-render with make_probes.wave_deck to move them).
-for deck in "$cmp/../compare640-r8/diag/"waves-*.sp; do ngspice -b "$deck"; done
-python3 -I "$cmp/diag/summarize.py" "$cmp/../compare640-r8/diag/"waves-*.txt
-python3 -I "$cmp/diag/edge_stats.py" "$cmp/../compare640-r8/diag/"waves-*.txt
-
-# §7: the sizing controls from the committed DUT (the archived decks include the
-# archived copies of these three files; sha256 d8a97b8e..., 89ed771e..., 2e535670...).
-for a in 1.25 1.5 2; do
-  python3 -I "$cmp/diag/scale_devices.py" "$cmp/../compare640-r8/dut/divider_chain.pex.spice" \
-    --alpha "$a" --out "$work/dut-size$a.spice"
-  cmp "$work/dut-size$a.spice" "$cmp/../compare640-r8/diag/size/dut-size$a.spice"
-done
-for deck in "$cmp/../compare640-r8/diag/size/"waves-*.sp; do ngspice -b "$deck"; done
-python3 -I "$cmp/diag/summarize.py" "$cmp/../compare640-r8/diag/size/"waves-*.txt
-python3 -I "$cmp/diag/edge_stats.py" "$cmp/../compare640-r8/diag/size/"waves-*.txt
-python3 -I -m unittest discover -s "$cmp/diag" -p "test_*.py"
+  --extracted-dut "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json" || score_status=$?
+test "$score_status" -eq 1  # expected comparison failure at 6/8
+outcomes='[.results[] | {leg, unit, verdict, counts, problems}]'
+diff <(jq "$outcomes" "$signoff/compare640-r8/results/summary.json") \
+     <(jq "$outcomes" "$work/results/summary.json")
 ```
 
-The recorded comparison exits 1 at 6/8. To verify that the final command
-requires the fresh evidence, temporarily move one stdout file out of
-`compare640-r8/results/extracted/` and rerun that command; it must exit with
-a missing-stdout error naming that unit. Restore the file after the check.
+The missing-stdout check can be run on the scratch results. Move one
+`stdout-*.txt` file out of `$work/results/extracted/`, rerun the scorer, and
+verify the missing-stdout error names the unit. Restore the file afterward.
+
+### Replay the archived bracket and sizing probes
+
+Run from a fresh checkout using ngspice-47 and the pinned SG13G2 model tree
+with host-built `mosvar`, `psp103` and `psp103_nqs` OSDI files (see
+[`sim/README.md`'s cold-start instructions](../../README.md#cold-start)).
+The replay stages the model cards against the archived SHA-256 manifest and
+records the local OSDI hashes. It uses the archived DUTs and writes decks
+and waveforms under a scratch directory.
+
+```bash
+set -euo pipefail
+signoff=sim/sg13cmos5l-klt-pex-signoff
+diag=$signoff/compare640/diag
+archive=$signoff/compare640-r8
+probes=$(mktemp -d "$PWD/compare640-r8-probes.XXXXXX")
+
+# Verify the three sized DUTs from the archived unscaled extraction.
+for a in 1.25 1.5 2; do
+  python3 -I "$diag/scale_devices.py" "$archive/dut/divider_chain.pex.spice" \
+    --alpha "$a" --out "$probes/dut-size$a.spice"
+  cmp "$probes/dut-size$a.spice" "$archive/diag/size/dut-size$a.spice"
+done
+python3 -I "$diag/replay_probes.py" --pinned-pdk "$PDK_ROOT/ihp-sg13g2" --out "$probes" \
+  "$archive/diag/"waves-*.sp "$archive/diag/size/"waves-*.sp
+for series in bracket size; do
+  python3 -I "$diag/summarize.py" "$probes/$series/"waves-*.txt > "$probes/$series/summary.txt"
+  python3 -I "$diag/edge_stats.py" "$probes/$series/"waves-*.txt > "$probes/$series/edge_stats.txt"
+done
+diff "$archive/diag/summary.txt" "$probes/bracket/summary.txt"
+diff "$archive/diag/size/summary.txt" "$probes/size/summary.txt"
+python3 -I -m unittest discover -s "$diag" -p "test_*.py"
+```
