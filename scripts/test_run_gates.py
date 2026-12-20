@@ -38,32 +38,16 @@ def entry(name, script, *args):
 
 # The exact resolved lists the runner must produce on the committed tree:
 # the inventory's gates plus the one gate this issue adds (the runner's own
-# unit test, mandated into the tail by the issue). Tests first, then checks;
-# within each group the inventory's file order is preserved and the tail
-# entries come last. These are golden pins, not a second enumeration: when a
-# gate is added to item-10.json, extend them in inventory order; a tail gate
-# extends them in tail order.
-EXPECTED_TEST_PATHS = (
-    "characterization/test_check_records.py",
-    "characterization/test_gen_summary.py",
-    "manifests/test_check_lvs_coverage.py",
-    "manifests/test_check_drc_coverage.py",
-    "manifests/test_check_erc_coverage.py",
-    "manifests/test_check_pex_coverage.py",
-    "manifests/test_check_testbench_coverage.py",
-    "manifests/test_check_spec_citations.py",
-    "manifests/test_check_netlist_stamp.py",
-    "design/test_check_pfd_reset_parity.py",
-    "sim/sg13cmos5l-closed-loop-lock/testbench/test_cpdiag_metrics.py",
-    "sim/sg13cmos5l-closed-loop-lock/testbench/test_mismatch_gain_metrics.py",
-    "sim/sg13cmos5l-closed-loop-lock/testbench/test_collect_125c_acquisition.py",
-    "sim/sg13cmos5l-pfd-input-threshold/testbench/test_threshold_grid.py",
-    "sim/sg13cmos5l-postlayout-pex-pvt/extraction/test_run_pex_guard.py",
-    "sim/tools/test_stage_pinned_pdk.py",
-    "sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py",
-    RUNNER_TEST,
-)
-EXPECTED_FULL = (
+# unit test, mandated into the tail by the issue). Each gate is pinned once,
+# as the (name, argv) pair the runner emits, in the list for its group:
+# EXPECTED_TESTS is the `--tests` resolution, and EXPECTED_TESTS +
+# EXPECTED_CHECKS the full resolution -- tests first, then checks; within
+# each group the inventory's file order is preserved and the tail entries
+# come last. These are golden pins, not a second enumeration: a gate added
+# to item-10.json extends exactly one list in inventory order -- a test_*.py
+# gate in EXPECTED_TESTS, any other in EXPECTED_CHECKS; a tail gate extends
+# them in tail order.
+EXPECTED_TESTS = (
     ("records-unit-tests", g("characterization/test_check_records.py")),
     ("summary-unit-tests", g("characterization/test_gen_summary.py")),
     ("lvs-coverage-unit-tests", g("manifests/test_check_lvs_coverage.py")),
@@ -88,6 +72,8 @@ EXPECTED_FULL = (
     ("vco-period-jitter-extract-unit-tests",
      g("sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py")),
     ("stdlib-gates-runner-unit-tests", g(RUNNER_TEST)),
+)
+EXPECTED_CHECKS = (
     ("records-format", g("characterization/check_records.py")),
     ("summary-fresh", g("characterization/gen_summary.py", "--check")),
     ("lvs-coverage", g("manifests/check_lvs_coverage.py")),
@@ -112,13 +98,14 @@ class Pin(unittest.TestCase):
     def test_full_resolution_matches_expected_list(self):
         resolved = rg.resolve_commands(self.checks, tests_only=False)
         self.assertEqual(
-            [(name, argv) for name, argv in resolved], list(EXPECTED_FULL))
+            [(name, argv) for name, argv in resolved],
+            list(EXPECTED_TESTS + EXPECTED_CHECKS))
 
     def test_tests_selection_matches_expected_list(self):
         resolved = rg.resolve_commands(self.checks, tests_only=True)
         self.assertEqual(
-            [rg.script_token(argv) for _, argv in resolved],
-            list(EXPECTED_TEST_PATHS))
+            [(name, argv) for name, argv in resolved],
+            list(EXPECTED_TESTS))
 
     def test_tests_before_checks(self):
         resolved = rg.resolve_commands(self.checks, tests_only=False)
