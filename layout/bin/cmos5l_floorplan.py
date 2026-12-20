@@ -469,20 +469,25 @@ def locality_floorplan(
 # minimises total wire, which values a 300 um span on the 640 MHz stage's
 # clock exactly like 300 um anywhere else. Here every net carries a weight
 # (a floorplan priority -- the caller says which cells are fast; it is not a
-# timing model) and the objective is the weighted trunk-span sum. Only the
-# span is weighted because the riser term is invariant under everything this
-# pass permutes: the track order depends on pin counts and cell ranks alone,
-# which no permutation changes, so minimising the weighted span is exact for
-# the weighted wire length.
+# timing model) and the objective is the weighted trunk-span sum. The riser
+# term is invariant under everything this pass permutes except the track
+# order, which is assigned afterwards from pin counts and weights that no
+# permutation changes, so minimising the weighted span is exact for the
+# weighted wire length under that track order.
 #
 # Search: the member->slot assignment is a quadratic assignment problem per
 # pair of adjacent groups, and a first-improvement descent from the plan
 # order converges to a local optimum in which every repeated cell gets the
 # *same* member order (measured on `divider_chain`: ck1 at 637 um). So the
-# order is seeded by a deterministic simulated-annealing pass (fixed
+# slots are seeded by a deterministic simulated-annealing pass (fixed
 # iteration count, fixed RNG seed) before a weighted descent polishes it.
-# Both run on :class:`_SpanModel`, whose bookkeeping is checked against the
-# router's own terminal derivation at the end.
+# RECORD-008 found the *group* order just as stuck: from the brick seed the
+# descent alone kept every cell's chunks together and the first stage's clock
+# 510 um long, whatever the weights. So slot rounds now alternate with
+# group-order rounds (`_anneal_order`: swaps, reversals and reinsertions
+# within a window of positions, each evaluated incrementally), and the
+# descent polishes both. All run on :class:`_SpanModel`, whose bookkeeping is
+# checked against the router's own terminal derivation at the end.
 
 #: Member->slot annealing: iterations and RNG seed. Fixed, so the same plan
 #: and geometry always reach the same floorplan (the unit test asserts it).
@@ -745,6 +750,7 @@ class _SpanModel:
         self._undo: list[tuple[str, tuple[str, int, str], float]] = []
         self._old_spans: dict[str, float] = {}
         self._touched: set[str] = set()
+        self._reorder_undo: tuple | None = None
 
     # -- bookkeeping ------------------------------------------------------
 
@@ -858,6 +864,65 @@ class _SpanModel:
     def set_perm(self, gid: str, perm: Sequence[int]) -> None:
         self.perms[gid] = list(perm)
 
+    def reorder(self, order: Sequence[int]) -> float:
+        """Re-place the groups in `order` (a permutation of the current
+        one); return the weighted cost delta. :meth:`unreorder` restores the
+        previous placement exactly.
+
+        Only the groups whose origin moved have their terminals shifted, and
+        only the nets those terminals belong to have their span recomputed,
+        so an adjacent swap costs a handful of nets and a long reversal the
+        nets of the groups it moves.
+        """
+        previous_order = self.order
+        previous_origins = dict(self.origins)
+        self.place(order)
+        self.order = list(order)
+        moved: list[tuple[str, tuple, float]] = []
+        dirty: set[str] = set()
+        for gid, x in self.origins.items():
+            if abs(x - previous_origins[gid]) < 1e-12:
+                continue
+            entries = [
+                entry
+                for slot in range(len(self.perms[gid]))
+                for entry in self._slot_entries(gid, slot)
+            ]
+            entries.append(self._tie_entry(gid))
+            for net, key, new_x in entries:
+                moved.append((net, key, self.net_x[net][key]))
+                self.net_x[net][key] = new_x
+                dirty.add(net)
+        old_spans = {net: self.spans[net] for net in dirty}
+        for net in dirty:
+            values = self.net_x[net].values()
+            self.spans[net] = max(values) - min(values)
+        self._reorder_undo = (previous_order, previous_origins, moved, old_spans)
+        weights = self.weights
+        return sum(
+            weights.get(net, 1.0) * (self.spans[net] - old_spans[net])
+            for net in dirty
+        )
+
+    def unreorder(self) -> None:
+        previous_order, previous_origins, moved, old_spans = self._reorder_undo
+        for net, key, old_x in moved:
+            self.net_x[net][key] = old_x
+        self.spans.update(old_spans)
+        self.origins = previous_origins
+        self.order = previous_order
+
+
+#: Group-order annealing (RECORD-008): the share of each round's iterations
+#: spent on group moves, the position window a swap or reinsertion spans, the
+#: number of slot/order rounds, and the schedule's start (um of weighted
+#: span). A group move changes the cost by hundreds of um where a slot swap
+#: changes it by tens, so it starts hotter than the slot schedule.
+ORDER_MOVE_FRACTION = 0.5
+ORDER_SWAP_WINDOW = 8
+ORDER_ANNEAL_ROUNDS = 3
+ORDER_ANNEAL_T0_UM = 2000.0
+
 
 def _anneal_members(
     model: _SpanModel,
@@ -886,6 +951,52 @@ def _anneal_members(
         else:
             current += delta
     return current
+
+
+def _anneal_order(
+    model: _SpanModel,
+    order: list[int],
+    iterations: int,
+    seed: int,
+    t0: float = ORDER_ANNEAL_T0_UM,
+    t1: float = ANNEAL_T1_UM,
+) -> float:
+    """Simulated annealing over the group order, in place; returns the final
+    weighted cost. Deterministic: fixed iteration count and RNG seed.
+
+    Three move families, all evaluated incrementally through
+    :meth:`_SpanModel.reorder`: a swap of two groups within
+    :data:`ORDER_SWAP_WINDOW` positions, a reversal of such a segment (which
+    keeps the segment's width, so no group outside it moves), and a
+    reinsertion of one group into a nearby slot. Each accepted move updates
+    `order` in place.
+    """
+    rng = random.Random(seed)
+    count = len(order)
+    current = model.cost()
+    for iteration in range(iterations):
+        temperature = t0 * (t1 / t0) ** (iteration / iterations)
+        i = rng.randrange(count)
+        j = min(count - 1, i + rng.randrange(ORDER_SWAP_WINDOW))
+        if i == j:
+            continue
+        kind = rng.random()
+        candidate = list(order)
+        if kind < 0.4:
+            candidate[i], candidate[j] = candidate[j], candidate[i]
+        elif kind < 0.7:
+            candidate[i : j + 1] = reversed(candidate[i : j + 1])
+        else:
+            candidate.insert(j + 1, candidate.pop(i))
+        delta = model.reorder(candidate)
+        if delta > 0 and rng.random() >= math.exp(-delta / temperature):
+            model.unreorder()
+        else:
+            order[:] = candidate
+            current += delta
+    model.place(order)
+    model.rebuild()
+    return model.cost()
 
 
 def _weighted_descent(
@@ -1029,8 +1140,22 @@ def cell_locality_floorplan(
     model.place(seed_order)
     model.rebuild()
     weighted_seed = model.cost()
-    weighted_annealed = _anneal_members(model, seed_order, iterations, seed)
     order = list(seed_order)
+    # Slot and group-order searches alternate: a slot round from the seed,
+    # then ORDER_ANNEAL_ROUNDS times an order round and a slot round, so the
+    # member order is re-optimised for each new group order and vice versa.
+    # The slot rounds share `iterations` evenly; each order round spends
+    # ORDER_MOVE_FRACTION of its paired slot round's moves.
+    slot_round = iterations // (ORDER_ANNEAL_ROUNDS + 1)
+    move_round = int(slot_round * ORDER_MOVE_FRACTION / (1 - ORDER_MOVE_FRACTION))
+    weighted_annealed = _anneal_members(model, order, slot_round, seed)
+    for round_index in range(ORDER_ANNEAL_ROUNDS):
+        weighted_annealed = _anneal_order(
+            model, order, move_round, seed + 1 + round_index
+        )
+        weighted_annealed = _anneal_members(
+            model, order, slot_round, seed + 101 + round_index
+        )
     weighted_descended, passes = _weighted_descent(model, order, WEIGHTED_MAX_PASSES)
     model.place(order)
     ordered = [
@@ -1044,8 +1169,12 @@ def cell_locality_floorplan(
         pins[terminal.net] = pins.get(terminal.net, 0) + 1
     # Tracks: the earliest cell a net joins first (the fast cell's nets and
     # the stage clock it drives into the next cell ride the lowest tracks),
-    # then descending pin count, name as the deterministic tie-break.
-    track_order = sorted(pins, key=lambda net: (ranks[net], -pins[net], net))
+    # then descending net weight, so within a cell the forward-path nodes
+    # ride below the keeper nodes whatever their pin count, then descending
+    # pin count, name as the deterministic tie-break.
+    track_order = sorted(
+        pins, key=lambda net: (ranks[net], -weights[net], -pins[net], net)
+    )
     total, per_net = _wire_cost(channel_y0, terminals, track_order)
 
     return {
@@ -1060,7 +1189,7 @@ def cell_locality_floorplan(
             group["id"]: [m["device"] for m in group["members"]] for group in ordered
         },
         "track_order": track_order,
-        "track_order_source": "cell rank, then descending pin count",
+        "track_order_source": "cell rank, then descending net weight, then descending pin count",
         "per_net_pin_count": dict(sorted(pins.items())),
         "baseline_wire_length_um": round(baseline_total, 3),
         "baseline_per_net_wire_length_um": {
@@ -1077,6 +1206,11 @@ def cell_locality_floorplan(
         "anneal": {
             "iterations": iterations,
             "seed": seed,
+            "slot_moves_per_round": slot_round,
+            "order_rounds": ORDER_ANNEAL_ROUNDS,
+            "order_moves_per_round": move_round,
+            "order_window": ORDER_SWAP_WINDOW,
+            "order_t0_um": ORDER_ANNEAL_T0_UM,
             "weighted_span_um": {
                 "seed": round(weighted_seed, 3),
                 "annealed": round(weighted_annealed, 3),

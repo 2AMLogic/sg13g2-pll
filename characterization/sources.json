@@ -5033,6 +5033,69 @@
    "record_sha256": "b0f77ffc1ee3ef59591a9bc92c2b96970120f2e74b1dff05a780c77880838608"
   },
   {
+   "id": "divider-pex-640mhz-order-search-hot-bracket",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "RECORD-003's repaired divider_chain schematic and the full PEX netlist (sha256 9ae63699...) of layout record 20261220-214103-bdb16ce5-dirty (GDS sha256 5b6af326...117e; group-order annealing, 8-device chunks, forward-path weights)",
+   "context": "Matched 640 MHz comparison on the RECORD-008 candidate with each leg's own unmodified extraction, plus a 125 C frequency bracket (480-640 MHz) on both legs from the 64 ns diagnostic probe. Candidate evidence with signoff pending (issue #519).",
+   "conditions": "mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (bracket: 125 C, N=64, 480-640 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (bracket) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.",
+   "method": "RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each); RECORD-008 brackets the hot extracted first stage by counting VDD/2 up-crossings of ck1 against ck in the 64 ns probe at six CKIN frequencies, and screens a sizing control (scale_devices.py) on the extracted DUT.",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-008-divider-640mhz-order-search-forward-weights-hot-bracket.md",
+   "tables": [
+    {
+     "id": "r8-schematic",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r8/results/schematic/maxfreq-coarse.csv",
+     "sha256": "6d81dd40c2df6cd63b4f3eac1cd4e015ba134f3da6cd01364d45185f9cf2c5e1"
+    },
+    {
+     "id": "r8-extracted",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r8/results/extracted/maxfreq-coarse.csv",
+     "sha256": "4d78894437ee5ca3dda6a91a2efae8de6fa0720e2434872f951d7b71076ba76f"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "r8-schematic",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "r8-extracted",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    }
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "notes": [
+    "Group-order annealing, 8-device chunks and forward-path weights cut the first stage's forward-path wire from 286 to 244 fF (ck1 38.1 -> 30.2, XD0.dq 27.4 -> 11.5, XD0.XDFFQ.CLKB 13.9 -> 9.6 fF) at the cost of its divide-by-three path (dmodout 16.1 -> 26.7, net1 15.7 -> 23.3 fF); routed wire 77318 -> 78218 um over 52 groups. LVS matches 394/394 devices and 181/181 nets, DRC and both ERC specs are clean, the other five blocks' GDS are byte-identical.",
+    "Comparison: 6 of 8 exact, the same two failures as RECORD-007 (extracted 125 C N=64/127 miscount 96/191). Both extracted 27 C points are exact.",
+    "Hot bracket at 125 C: the extracted first stage is exact at 480, 512, 544, 576 and 608 MHz and drops every third edge at 640 MHz (ck1 14 edges against 20 in 64 ns); the schematic is exact at all six. ck1's 10-90 % rise is 0.547 ns extracted against 0.388 ns schematic at every frequency. The 640 MHz target is 5.3 % above the hot extracted bracket; the schematic is exact to 864 MHz (RECORD-003).",
+    "Sizing control on the same extracted DUT (a diagnostic control, not an extraction or a design): scaling the six devices of XD0.XDFFQ's clock inverters and Q driver by x1.25 restores the exact divide-by-two chain at 125 C and 640 MHz for both programming words in the 64 ns probe (ck1 20 edges against 14 unscaled; rise 0.547 -> 0.458 ns); x1.5 gives 0.403 ns, x2 0.341 ns. The probe covers the first stage's own division only; the sized design still needs its own extraction and the strict scorer.",
+    "The archived nominal envelope pass is candidate evidence, and #519 remains STALE_PENDING until all eight points pass; the next remedy is localized sizing of XD0.XDFFQ's clock inverters and Q driver, sized at not less than the x1.25 this control measured."
+   ],
+   "record_sha256": "93318dc2856ce695c777679c45511826e557260d942f0d126581f6c3019abaa6"
+  },
+  {
    "id": "postlayout-pex-lock-detector-rerun157",
    "section": "sg13cmos5l-postlayout-pex-pvt",
    "pdk": "SG13CMOS5L",

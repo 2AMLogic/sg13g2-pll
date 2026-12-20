@@ -1328,10 +1328,12 @@ def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
     placement group holds exactly one cell's devices, and the cells keep
     their netlist order."""
     block, builder, groups, geometries, sizes, lineage = divider_split
-    # 7 cells; the six divider cells cut into three sub-block chunks each
+    # 7 cells; the six divider cells cut into four sub-block chunks each
+    # (RECORD-008: the logic, `XDFFQ`, `XN2` with `XI2`, `XDFFM`) and the
+    # retime flip-flop, eleven sub-blocks of one device, into two
     assert {k: len(v) for k, v in lineage.items()} == {
-        "divider_chain_nfet_w2_l0p5": 19,
-        "divider_chain_pfet_w5_l0p5": 19,
+        "divider_chain_nfet_w2_l0p5": 26,
+        "divider_chain_pfet_w5_l0p5": 26,
     }
     assert sum(g["count"] for g in groups) == block["device_count"] == 394
     for group in groups:
@@ -1381,9 +1383,18 @@ def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
         )
     for chunks in by_chunk.values():
         assert len(chunks) == 2 and chunks[0][1] == chunks[1][1]
-    dffq = next(g for g in groups if g["id"].endswith("XD0_1"))
-    assert {m["device"].split(".")[1] for m in dffq["members"]} == {"XDFFQ", "XN2", "XI2"}
-    assert dffq["count"] == 14
+    # the first stage: its logic, each flip-flop alone, and the swallow path's
+    # gate with `XDFFQ`'s input inverter (RECORD-008)
+    expected = {
+        "XD0_0": ({"XN3", "XI1", "XNOR"}, 6),
+        "XD0_1": ({"XDFFQ"}, 11),
+        "XD0_2": ({"XN2", "XI2"}, 3),
+        "XD0_3": ({"XDFFM"}, 11),
+    }
+    for suffix, (subblocks, count) in expected.items():
+        chunk = next(g for g in groups if g["id"].endswith(suffix))
+        assert {m["device"].split(".")[1] for m in chunk["members"]} == subblocks
+        assert chunk["count"] == count
 
 
 def test_split_by_cell_leaves_a_single_cell_group_and_non_mos_groups_alone(divider_split):
@@ -1456,15 +1467,19 @@ def test_cell_locality_track_order_ranks_nets_by_the_earliest_cell_they_join(
 ):
     """Tracks go to the earliest cell a net joins first -- so the 640 MHz
     stage's nets, and the clock it drives into the next stage, ride below
-    every later cell's nets -- then by descending pin count within a rank."""
+    every later cell's nets -- then by descending net weight, so within a
+    cell the forward-path nodes ride below its keeper nodes whatever their
+    pin count, then by descending pin count within a weight."""
     block, builder, groups, geometries, sizes, lineage = divider_split
     result = _cell_floorplan(groups, geometries, sizes)
-    ranks = cmos5l_floorplan.net_cell_ranks(
-        groups, cmos5l_floorplan.cell_order(groups)
+    cells = cmos5l_floorplan.cell_order(groups)
+    ranks = cmos5l_floorplan.net_cell_ranks(groups, cells)
+    weights = cmos5l_floorplan.net_weights(
+        groups, flow.CELL_WEIGHTS["divider_chain"], flow.NET_WEIGHT_OVERRIDES["divider_chain"]
     )
     ordered = list(result["track_order"])
     counts = result["per_net_pin_count"]
-    keys = [(ranks[net], -counts[net], net) for net in ordered]
+    keys = [(ranks[net], -weights[net], -counts[net], net) for net in ordered]
     assert keys == sorted(keys)
     assert ranks["ck1"] == 0  # XD0's output is XD1's clock
     assert ranks["ck2"] == 1
@@ -1472,6 +1487,16 @@ def test_cell_locality_track_order_ranks_nets_by_the_earliest_cell_they_join(
     xd0_tracks = [ordered.index(net) for net in ordered if net.startswith("XD0.")]
     assert max(xd0_tracks) < min(
         ordered.index(net) for net in ordered if net.startswith("XD5.")
+    )
+    # the first stage's forward nodes ride below its keeper nodes: both have
+    # four pins, so only the weight separates them
+    keepers = [f"XD0.{net}" for net in flow.DIVIDER_KEEPER_NETS]
+    forward = [f"XD0.{net}" for net in flow.DIVIDER_FORWARD_NETS] + ["XD0.dq"]
+    assert max(ordered.index(net) for net in forward) < min(
+        ordered.index(net) for net in keepers
+    )
+    assert result["track_order_source"] == (
+        "cell rank, then descending net weight, then descending pin count"
     )
 
 
@@ -1485,6 +1510,47 @@ def test_cell_locality_floorplan_is_deterministic(divider_split):
     assert one["track_order"] == two["track_order"]
     assert one["wire_length_um"] == two["wire_length_um"]
     assert one["anneal"] == two["anneal"]
+
+
+def test_span_model_reorder_bookkeeping_is_exact(divider_split):
+    """A scored-and-undone group order leaves the model byte-identical, and
+    a kept one agrees with a full recomputation of every net's span -- for
+    every one of `_anneal_order`'s three move families."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    weights = cmos5l_floorplan.net_weights(
+        groups, flow.CELL_WEIGHTS["divider_chain"], flow.NET_WEIGHT_OVERRIDES["divider_chain"]
+    )
+    model = cmos5l_floorplan._SpanModel(
+        groups, geometries, sizes, flow.GROUP_SPACING_UM, weights
+    )
+    count = len(groups)
+    i, j = 1, min(count - 1, 1 + cmos5l_floorplan.ORDER_SWAP_WINDOW)
+    swaps, reversal, reinsertion = list(range(count)), list(range(count)), list(range(count))
+    swaps[i], swaps[j] = swaps[j], swaps[i]
+    reversal[i : j + 1] = reversed(reversal[i : j + 1])
+    reinsertion.insert(j + 1, reinsertion.pop(i))
+    for candidate in (swaps, reversal, reinsertion):
+        before = (model.cost(), dict(model.spans), {k: dict(v) for k, v in model.net_x.items()})
+        delta = model.reorder(candidate)
+        assert model.cost() == pytest.approx(before[0] + delta)
+        model.unreorder()
+        assert model.cost() == before[0]
+        assert model.spans == before[1]
+        assert model.net_x == before[2]
+        assert model.order == list(range(count))
+        delta = model.reorder(candidate)
+        model.rebuild()
+        assert model.cost() == pytest.approx(before[0] + delta)
+        assert model.order == candidate
+        model.reorder(list(range(count)))
+    # and the model still agrees with the router's own terminal derivation
+    model.reorder(reversal)
+    origins = {g["id"]: {"x": model.origins[g["id"]], "y": 0.0} for g in groups}
+    ordered = [
+        cmos5l_floorplan._relabeled_copy(g, model.perms[g["id"]]) for g in groups
+    ]
+    terminals, _notes = flow.collect_terminals(ordered, geometries, origins)
+    model.check(terminals)
 
 
 def test_span_model_swap_bookkeeping_is_exact(divider_split):
