@@ -9,7 +9,8 @@ PDK's own hierarchy still carried pre-#52/#66 sizing
 `XDW.XC1 cap_cmim w=4u l=4u m=1`, `XMPD w=2u l=0.5u`) with **no measurement
 behind any of it on this PDK**.
 
-The campaign ran in two phases, one issue each.
+The campaign ran in two phases, one issue each, and a third phase re-measured
+the block at 50 MHz (issue #302, `records/RECORD-003-50mhz-trip-band.md`).
 
 ## Phase 1 — issue #81: stand up the slug, extract R/C (no record)
 
@@ -64,6 +65,18 @@ Landed sizing, each number read off a committed CSV in `corners/`:
 None of these is the SG13CMOS5L sibling's number — see RECORD-001 §"This is a
 re-derivation, not a port".
 
+## Phase 3 — issue #302: 50 MHz trips, re-size, `records/RECORD-003`
+
+Issue #302 (Part of #296) re-sized the same four devices plus the `schmitt_hv`
+feedback ratio for a 50 MHz reference and measured the result against
+DR-015's provisional trip band: `XDW.XC1` 45u → 37u, `XMPD` l=12u → 8u,
+`XRPU` l=500u → 700u, `MP3`/`MN3` 1:1 → 2:1. Both trips are reachable at
+50 MHz on the 3.3 V / 27 °C model grid, row 16 still holds at 3.5 and 24.4
+MHz, and the band is not met — the comparator delay's PVT spread cannot be
+both ≥ 2.5 ns and under the 50 MHz assertion ceiling at every corner. Read
+`records/RECORD-003-50mhz-trip-band.md` for the measurement and the proposed
+decision change.
+
 ## Directory layout
 
 - `testbench/` — ngspice deck templates + `sim/tools/gen_lock_ladder.py` (shared with the SG13CMOS5L campaigns) + four drivers:
@@ -86,7 +99,12 @@ re-derivation, not a port".
 - `corners/` — the corner matrix definition (`matrix.md`), issue #81's
   unsuffixed CSVs, issue #82's `_resized` CSVs, and issue #82's three sizing /
   diagnostic CSVs.
-- `records/` — `RECORD-001`.
+- `testbench/tb50_decks.py`, `testbench/run_tb50.py` — the #302 decks
+  (characterization, current balance, settled ladder at `f_ref`), their
+  parsers, and the batch request build/reduce commands.
+- `records/` — `RECORD-001`, `RECORD-002` (#236 rerun), `RECORD-003` (#302).
+- `corners/trip_model_50mhz*.csv`, `trip50_*.csv`, `balance_50mhz.csv`,
+  `ladder_*mhz.csv` — #302 evidence (RECORD-003 names each).
 
 ## Running it
 
@@ -104,3 +122,9 @@ installed `ihp-sg13g2` tree. The `*_JOBS` variables are optional
 concurrency knobs (default 1 = serial); each script's own header states why
 concurrency is concatenation rather than a change of method, and RECORD-001
 states the values its committed data was produced with.
+
+Phase 3 does not run locally: every #302 deck is a `klt sim` deck-list
+request on the batch fleet (`KLT_SIM_BACKEND=batch`, `--wait-for-capacity
+600`); `run_tb50.py` only builds the requests and reduces the returned stdout.
+`python3 testbench/run_tb50.py --help` lists the subcommands; RECORD-003
+"Command" is the sequence that produced the committed CSVs.

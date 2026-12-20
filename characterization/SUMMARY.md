@@ -1479,6 +1479,30 @@ the min/max.
 | schmitt_hv hysteresis (`hysteresis_v`) | V | `schmitt` | - | 45 | 0 | 0.83314 | 1.03465 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
 | hysteresis as % of window (`hysteresis_pct_of_window`) | % of window | `ladder` | - | 21 | 0 | 25 | 800 | `corner_tag`: 21 distinct (mos_ff_res_typ_cap_typ_27c_3.3v_3p5MHz .. mos_tt_res_wcs_cap_typ_27c_3.3v_3p5MHz) |
 
+### g2-lock-detector-window-50mhz
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: design/netlist/lock_detector.spice as re-sized by issue #302 (XRPU l=700u, XMPD 0.25u/8u, XDW.XC1 37u, schmitt_hv feedback 2:1); the #82 sizing is measured alongside through the parameterized cell
+- **Context**: schematic
+- **Conditions**: MOS x resistor x MIM corner x temperature (-40/27/125 C) x supply (3.0/3.3/3.6 V); f_ref 3.5, 24.4 and 50 MHz; ngspice-47 on the batch fleet; IHP-Open-PDK 0.3.0
+- **Method**: per-corner delay, Schmitt-trip and DC-current characterization feeding a first-order trip model; current-balance trips with VWIN held at the trip point; settled two-start-state ladders on the committed netlist
+- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md` (sha256 `90481dff72687843dd4b08f02e7852bbe53d01b3f6c54235567e0ada5e0181f0`)
+- **Table `model`**: `sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv` (sha256 `539854062efb4f2d61db29557661c0d7b0b8f26eb17595669f66511172043709`)
+- **Table `balance`**: `sim/sg13g2-lock-detector-window/corners/balance_50mhz.csv` (sha256 `66f91fd597f13312bdfafcdb0d2efcbb945f4387a21433f81c84249a5792a9f3`)
+- **Table `ladder50`**: `sim/sg13g2-lock-detector-window/corners/ladder_50mhz.csv` (sha256 `c9808547a2d85a169fab6f60ad4e28c343f32804dfaeed41758280d1c80136e7`)
+- **Note**: Measured against DR-015 Decision 3's provisional trip band; the band is not met and the record states the measured refutation. The model and balance tables carry the band/reach grades as 0/1 columns.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| loaded comparator delay ERR to ERRD, XDW.XC1 37u (full grid) (`t_loaded_s`) | s | `model` | - | 404 | 0 | 2.63582e-09 | 7.06708e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz assertion trip, first-order model (full grid) (`50MHz_a_s`) | s | `model` | - | 404 | 0 | 2.97559e-09 | 8.98947e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz de-assertion trip, first-order model (full grid) (`50MHz_d_s`) | s | `model` | - | 404 | 0 | 3.68324e-09 | 1.23904e-08 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz assertion trip, current balance (NA where outside the 2-10 ns sweep) (`a_s`) | s | `balance` | - | 80 | 0 | 3.2677e-09 | 7.997e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz de-assertion trip, current balance (NA where outside the 2-10 ns sweep) (`d_s`) | s | `balance` | - | 80 | 3 | 4.104e-09 | 9.9378e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| settled VWIN from a charged start at 50 MHz (7 corners x 4 tau) (`vwin_charged_start_avg_v`) | V | `ladder50` | - | 28 | 0 | 0.536529 | 3.6 | `corner_tag`: 28 distinct (mos_ff_res_bcs_cap_bcs_27_3p3V_t0339 .. mos_tt_res_wcs_cap_typ_m40_3p3V_t0574); `tau_ns`: 28 distinct (2.4 .. 11.44) |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2
