@@ -1,5 +1,5 @@
 * flattened from ../../design/sg13cmos5l/netlist/lock_detector.spice subckt lock_detector by flatten-schematic.py (device cards verbatim)
-.subckt pll_lock_detector UP DN LOCK VDD VSS
+.subckt pll_lock_detector DN LOCK UP VDD VSS
 XXXOR_XN1_MP1 XXOR_n1 UP VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
 XXXOR_XN1_MP2 XXOR_n1 DN VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
 XXXOR_XN1_MN1 XXOR_n1 UP XXOR_XN1_mid1 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
