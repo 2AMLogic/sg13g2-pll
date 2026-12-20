@@ -51,7 +51,7 @@ C {lab_pin.sym} 610 -80 0 0 {name=l12 lab=t1}
 C {lab_pin.sym} 690 -100 0 0 {name=l13 lab=dq}
 C {lab_pin.sym} 630 -180 0 0 {name=l14 lab=VDD}
 C {lab_pin.sym} 670 -20 0 0 {name=l15 lab=VSS}
-C {dff_tg_hv.sym} 1000 -300 0 0 {name=XDFFQ }
+C {dff_tg_hv_first.sym} 1000 -300 0 0 {name=XDFFQ }
 C {lab_pin.sym} 960 -320 0 0 {name=l16 lab=dq}
 C {lab_pin.sym} 960 -280 0 0 {name=l17 lab=CKIN}
 C {lab_pin.sym} 1040 -300 0 0 {name=l18 lab=Q}

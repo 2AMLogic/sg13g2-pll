@@ -129,9 +129,10 @@ accepts only a `generic` attestation for items 1, 9 and 10, so the native
 `klt lvs` citations item 1 used to carry were refused (`unmet`/`wrong_kind`).
 `1.analog` and `1.digital` now both cite
 [`inventories/item-1.envelope.json`](inventories/item-1.envelope.json), bound to
-inventory [`inventories/item-1.json`](inventories/item-1.json) (`sources`: the 50
-`design/**/*.sch`, 25 per PDK tree since `div23_cell_first.sch` joined both with
-issue #515; `derived`: the 12 committed netlists, 6 per PDK tree). The
+inventory [`inventories/item-1.json`](inventories/item-1.json) (`sources`: the 54
+`design/**/*.sch`, 27 per PDK tree since `div23_cell_first.sch` joined both with
+issue #515 and `dff_tg_hv_first.sch` / `inv1p25x_hv.sch` with #519; `derived`:
+the 12 committed netlists, 6 per PDK tree). The
 envelope hashes every source and netlist, so a drifted schematic or netlist fails
 `klt signoff --attest 1 --check` in `signoff.yml`. Item 2 still accepts native
 citations and is unchanged.

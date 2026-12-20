@@ -1330,17 +1330,25 @@ def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
     block, builder, groups, geometries, sizes, lineage = divider_split
     # 7 cells; the six divider cells cut into four sub-block chunks each
     # (RECORD-008: the logic, `XDFFQ`, `XN2` with `XI2`, `XDFFM`) and the
-    # retime flip-flop, eleven sub-blocks of one device, into two
+    # retime flip-flop, eleven sub-blocks of one device, into two. The first
+    # stage's sized inverters (issue #519) are a width variant only XD0
+    # instantiates: one placement group per flavour, carrying their cell.
     assert {k: len(v) for k, v in lineage.items()} == {
         "divider_chain_nfet_w2_l0p5": 26,
+        "divider_chain_nfet_w2p5_l0p5": 1,
         "divider_chain_pfet_w5_l0p5": 26,
+        "divider_chain_pfet_w6p25_l0p5": 1,
     }
     assert sum(g["count"] for g in groups) == block["device_count"] == 394
     for group in groups:
         cells = {m["device"].split(".")[0] for m in group["members"]}
         assert cells == {group["cell"]}
         assert group["id"] in lineage[group["split_of"]]
-        assert group["id"].startswith(f"{group['split_of']}_{group['cell']}")
+        # a chunk is named for its cell and index; the first stage's width
+        # variant is its plan group, kept whole and only tagged with its cell
+        assert group["id"] == group["split_of"] or group["id"].startswith(
+            f"{group['split_of']}_{group['cell']}"
+        )
         assert group["count"] == group["expected"]["count"] == len(group["members"])
         assert [m["unit"] for m in group["members"]] == list(range(group["count"]))
         # ports are keyed by the slot the member now occupies
@@ -1367,12 +1375,15 @@ def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
     divider_split,
 ):
     """A sub-block is never cut, and the n- and the p-group of a chunk hold
-    the same sub-blocks: `XDFFQ`'s eleven NMOS and eleven PMOS land in the
-    same chunk index, so the flip-flop's nodes stay inside one group pair."""
+    the same sub-blocks: `XDFFQ`'s latch and gate NMOS and PMOS land in the
+    same chunk index, and its three sized inverters (a width variant only the
+    first stage's flip-flop instantiates, issue #519) in a matched pair of
+    their own, so the flip-flop's nodes stay inside one group pair."""
     block, builder, groups, geometries, sizes, lineage = divider_split
     by_chunk = {}
     for group in groups:
-        by_chunk.setdefault((group["cell"], group["id"].rsplit("_", 1)[1]), []).append(
+        chunk = group["id"][len(group["split_of"]) + 1 :]
+        by_chunk.setdefault((group["cell"], chunk), []).append(
             (group["id"], frozenset(m["device"].split(".")[1] for m in group["members"]))
         )
         # a chunk is a run of whole sub-blocks, never more than the cap
@@ -1383,11 +1394,13 @@ def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
         )
     for chunks in by_chunk.values():
         assert len(chunks) == 2 and chunks[0][1] == chunks[1][1]
-    # the first stage: its logic, each flip-flop alone, and the swallow path's
-    # gate with `XDFFQ`'s input inverter (RECORD-008)
+        assert {c[0].split("_")[2] for c in chunks} == {"nfet", "pfet"}
+    # the first stage: its logic, `XDFFQ`'s gates and latch inverters, the
+    # swallow path's gate with `XDFFQ`'s input inverter (RECORD-008), each
+    # MODOUT flop alone, and `XDFFQ`'s sized clock inverters and Q driver
     expected = {
         "XD0_0": ({"XN3", "XI1", "XNOR"}, 6),
-        "XD0_1": ({"XDFFQ"}, 11),
+        "XD0_1": ({"XDFFQ"}, 8),
         "XD0_2": ({"XN2", "XI2"}, 3),
         "XD0_3": ({"XDFFM"}, 11),
     }
@@ -1395,14 +1408,47 @@ def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
         chunk = next(g for g in groups if g["id"].endswith(suffix))
         assert {m["device"].split(".")[1] for m in chunk["members"]} == subblocks
         assert chunk["count"] == count
+    sized = [g for g in groups if g["id"] == g["split_of"]]
+    assert len(sized) == 2
+    for group in sized:
+        assert group["id"] in (
+            "divider_chain_nfet_w2p5_l0p5",
+            "divider_chain_pfet_w6p25_l0p5",
+        )
+        assert group["id"] == group["split_of"]
+        assert {m["device"].rsplit(".", 1)[0] for m in group["members"]} == {
+            "XD0.XDFFQ.XICLK", "XD0.XDFFQ.XICKBB", "XD0.XDFFQ.XBQ",
+        }
+    # every one of XDFFQ's 22 devices is in its chunk or in the sized pair
+    xdffq = Counter(
+        m["device"]
+        for g in groups
+        if g["cell"] == "XD0"
+        for m in g["members"]
+        if m["device"].split(".")[1] == "XDFFQ"
+    )
+    assert sum(xdffq.values()) == 22 and len(xdffq) == 22
+    for group in sized:
+        assert group["params"]["w_um"] == (2.5 if "w2p5" in group["id"] else 6.25)
 
 
 def test_split_by_cell_leaves_a_single_cell_group_and_non_mos_groups_alone(divider_split):
     """Nothing to interleave: a group whose members share one cell and one
-    chunk, and a resistor group, come back unchanged in a one-element list."""
+    chunk keeps its members and slot keys, but carries its cell so the
+    floorplan seeds it with that cell (a width variant one cell instantiates,
+    issue #519); a resistor group comes back unchanged."""
     block, builder, groups, geometries, sizes, lineage = divider_split
     one = groups[0]
     assert cmos5l_floorplan.split_group_by_cell(one, flow.CELL_GROUP_MAX_DEVICES) == [one]
+    planned = next(
+        g for g in _unsplit_divider_groups() if g["id"] == "divider_chain_nfet_w2p5_l0p5"
+    )
+    (single,) = cmos5l_floorplan.split_group_by_cell(
+        planned, flow.CELL_GROUP_MAX_DEVICES
+    )
+    assert single["cell"] == "XD0" and single["split_of"] == planned["id"]
+    for key in ("id", "count", "members", "params", "expected"):
+        assert single[key] == planned[key]
     resistor = {"id": "x_res", "kind": "res_array", "members": [{"device": "R.A", "unit": 0, "ports": {}}]}
     assert cmos5l_floorplan.split_group_by_cell(resistor) == [resistor]
 
@@ -1434,6 +1480,30 @@ def test_cell_locality_floorplan_shortens_the_fast_cells_nets_and_keeps_connecti
     assert result["anneal"]["weighted_span_um"]["descended"] < result[
         "anneal"
     ]["weighted_span_um"]["seed"]
+
+
+def test_cell_locality_floorplan_keeps_the_sized_inverters_with_their_flip_flop(
+    divider_split,
+):
+    """The width variant's two placement groups are seeded and weighted as the
+    first stage's, not left loose at the end of the row: both land inside
+    XD0's run of groups, beside `XDFFQ`'s own chunk, and the flip-flop's
+    clock nodes stay far shorter than the plan-order baseline."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    result = _cell_floorplan(groups, geometries, sizes)
+    order = result["group_order"]
+    cell_of = {g["id"]: g["cell"] for g in groups}
+    xd0 = [i for i, gid in enumerate(order) if cell_of[gid] == "XD0"]
+    assert len(xd0) == 10
+    assert xd0 == list(range(xd0[0], xd0[0] + 10))  # one run, no other cell inside
+    for gid in ("divider_chain_nfet_w2p5_l0p5", "divider_chain_pfet_w6p25_l0p5"):
+        at = order.index(gid)
+        assert xd0[0] < at < xd0[-1]
+        assert min(abs(at - i) for i, gid2 in enumerate(order) if gid2.endswith("_XD0_1")) <= 2
+    per_net = result["per_net_wire_length_um"]
+    baseline = result["baseline_per_net_wire_length_um"]
+    for net in ("XD0.XDFFQ.CLKB", "XD0.XDFFQ.CKBB"):
+        assert per_net[net] < baseline[net] / 2.5, net
 
 
 def test_cell_locality_floorplan_prediction_matches_the_router(divider_split):

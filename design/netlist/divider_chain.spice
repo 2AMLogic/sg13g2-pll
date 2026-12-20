@@ -37,7 +37,7 @@ XFRT DIVOUT CKIN_VCO FB VDD_DIV VSS dff_tg_hv
 XN3 MODIN P MODOUT nt VDD VSS nand3_hv
 XI1 nt t1 VDD VSS inv_hv
 XNOR Q t1 dq VDD VSS nor2_hv
-XDFFQ dq CKIN Q VDD VSS dff_tg_hv
+XDFFQ dq CKIN Q VDD VSS dff_tg_hv_first
 XN2 P Q nm VDD VSS nand2_hv
 XI2 nm dmodout VDD VSS inv_hv
 XDFFM dmodout CKIN MODOUT VDD VSS dff_tg_hv
@@ -136,6 +136,29 @@ XMN2 Y B VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 .ends
 
 
+* expanding   symbol:  dff_tg_hv_first.sym # of pins=5
+** sym_path: design/dff_tg_hv_first.sym
+** sch_path: design/dff_tg_hv_first.sch
+.subckt dff_tg_hv_first D CLK Q VDD VSS
+*.ipin D
+*.ipin CLK
+*.opin Q
+*.iopin VDD
+*.iopin VSS
+XICLK CLK CLKB VDD VSS inv1p25x_hv
+XICKBB CLKB CKBB VDD VSS inv1p25x_hv
+XTG1 D CLKB CKBB M VDD VSS tgate_hv
+XIM M MB VDD VSS inv_hv
+XIMF MB MFB VDD VSS inv_hv
+XTGFBM MFB CKBB CLKB M VDD VSS tgate_hv
+XTG2 M CKBB CLKB S VDD VSS tgate_hv
+XIS S SB VDD VSS inv_hv
+XISF SB SFB VDD VSS inv_hv
+XTGFBS SFB CLKB CKBB S VDD VSS tgate_hv
+XBQ SB Q VDD VSS inv1p25x_hv
+.ends
+
+
 * expanding   symbol:  nand2_hv.sym # of pins=5
 ** sym_path: design/nand2_hv.sym
 ** sch_path: design/nand2_hv.sch
@@ -164,5 +187,18 @@ XMN2 mid1 A2 VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 *.iopin VSS
 XMN A NG Y VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 XMP Y PG A VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  inv1p25x_hv.sym # of pins=4
+** sym_path: design/inv1p25x_hv.sym
+** sch_path: design/inv1p25x_hv.sch
+.subckt inv1p25x_hv A Y VDD VSS
+*.ipin A
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XMP Y A VDD VDD sg13_hv_pmos w=6.25u l=0.5u ng=1 m=1
+XMN Y A VSS VSS sg13_hv_nmos w=2.5u l=0.5u ng=1 m=1
 .ends
 
