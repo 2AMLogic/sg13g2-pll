@@ -4936,6 +4936,103 @@
    "record_sha256": "b4e8e9d431c8ab6e346effa26f51addc126ddd48a6782bb984e8ce1d68157c68"
   },
   {
+   "id": "divider-pex-640mhz-cell-locality-diagnostic",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "RECORD-003's repaired divider_chain schematic and full PEX netlists from layout records 20261220-193443-b2864e36 (per-cell floorplan) and 20261220-195731-5ed5d91f (cell and sub-block chunks)",
+   "context": "Matched 640 MHz comparisons on the two physical remedies for the RECORD-006 type-sorted route, with each layout's own unmodified extraction. Diagnostic candidate evidence with signoff pending (issue #519).",
+   "conditions": "mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz, 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.12, deck sg13cmos5l.",
+   "method": "RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each); RECORD-007 also prices routed wire with cap_model.py and brackets the loading with capacitor-scaled probe controls.",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-007-divider-640mhz-extracted-loading-diagnosis-cell-locality.md",
+   "tables": [
+    {
+     "id": "cell-schematic",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/schematic/maxfreq-coarse.csv",
+     "sha256": "297d55aaac0e6b92ef805ccb94ea1374ea19e7ebb6d6cef1192ee06166d40be5"
+    },
+    {
+     "id": "cell-extracted",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/extracted/maxfreq-coarse.csv",
+     "sha256": "813582140c1dbf49470b9d66789c0daccc16c687ff5a85e64eb84667c0134623"
+    },
+    {
+     "id": "chunk-schematic",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-cell-chunk/results/schematic/maxfreq-coarse.csv",
+     "sha256": "c8393ab356f3baf8644ed1996fc6b57fad8d9f5e0b429ff3b10e9ab9f6e43899"
+    },
+    {
+     "id": "chunk-extracted",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-cell-chunk/results/extracted/maxfreq-coarse.csv",
+     "sha256": "4a253e34275d21efeb1b88fc36abfea63beb93f6d971c0acd4b8d43ef674b1c0"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "cell-schematic",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "cell-extracted",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "chunk-schematic",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "chunk-extracted",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    }
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "notes": [
+    "The route-capacitance model reproduces each baseline signal net within 2 fF. Routed wire length falls from 234415 um (type-sorted) to 88264 um (per-cell) and 77318 um (chunked). Both candidate layouts have matching LVS (394/394 devices, 181/181 nets) and clean DRC/ERC.",
+    "Per-cell comparison: 5 of 8 exact. Both schematic legs are 4/4 exact. On the per-cell extraction, only N=64 at 27 C is exact; N=127 at 27 C counts 128, and at 125 C the N=64/127 counts are 96/189.",
+    "Chunked comparison: 6 of 8 exact. Both extracted 27 C points are exact (N=64 and N=127); at 125 C the extracted N=64/127 points miscount 96/191. The full comparison still fails. The archived nominal envelope pass is candidate evidence, and #519 remains STALE_PENDING until all eight points pass."
+   ],
+   "record_sha256": "b0f77ffc1ee3ef59591a9bc92c2b96970120f2e74b1dff05a780c77880838608"
+  },
+  {
    "id": "postlayout-pex-lock-detector-rerun157",
    "section": "sg13cmos5l-postlayout-pex-pvt",
    "pdk": "SG13CMOS5L",

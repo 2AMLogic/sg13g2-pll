@@ -39,10 +39,15 @@ BENCH = HERE.parents[1] / "sg13cmos5l-divider-max-frequency"
 sys.path.insert(0, str(BENCH / "testbench"))
 import collect_maxfreq as collector
 
+#: The two legs' DUT sources. `extracted` and `IC_MAP` are the defaults for
+#: this directory's own (RECORD-006) comparison; `--extracted-dut` and
+#: `--ic-map` point them at a successor's (issue #519), whose root then holds
+#: its own `pex/`, `dut/`, `schematic/`, `extracted/` and `results/`.
 DUT_SOURCES = {
     "schematic": BENCH / "netlist-snapshots/divider_chain_repaired.spice",
     "extracted": HERE / "dut/divider_chain.pex.spice",
 }
+IC_MAP = HERE / "dut/ic-map.json"
 POINTS = ((64, "mos_tt", 27, 640), (127, "mos_tt", 27, 640),
           (64, "mos_tt", 125, 640), (127, "mos_tt", 125, 640))
 SCORE_PERIODS = collector.SCORE_PERIODS
@@ -99,7 +104,7 @@ def score_leg(root, leg):
     dut = out / "decks/divider_chain.spice"
     expected_dut = DUT_SOURCES[leg]
     dut_matches = dut.is_file() and dut.read_bytes() == expected_dut.read_bytes()
-    ic_map = json.loads((HERE / "dut/ic-map.json").read_text())
+    ic_map = json.loads(IC_MAP.read_text())
     dut_nodes = {node.lower() for node in (ic_map.keys() if leg == "schematic" else ic_map.values())}
     results, ok = [], True
     for n, mos, temp, fmhz in POINTS:
@@ -161,8 +166,17 @@ def score_leg(root, leg):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=str(HERE))
+    ap.add_argument("--extracted-dut", default=None,
+                    help="the extracted leg's DUT snapshot (default: this directory's)")
+    ap.add_argument("--ic-map", default=None,
+                    help="the extracted leg's .ic map (default: this directory's)")
     a = ap.parse_args(argv)
+    global IC_MAP
     root = Path(a.root).resolve()
+    if a.extracted_dut:
+        DUT_SOURCES["extracted"] = Path(a.extracted_dut).resolve()
+    if a.ic_map:
+        IC_MAP = Path(a.ic_map).resolve()
     results, ok, jobs = [], True, {}
     for leg in DUT_SOURCES:
         r, leg_ok, report = score_leg(root, leg)
