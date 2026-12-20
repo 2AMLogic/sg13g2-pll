@@ -37,6 +37,36 @@ Per the current record (`reports/LATEST`):
 | `lock_detector` | 41 | 41 | 41 | 41 | yes | 124 | 23 | clean | yes | **`match`** — devices 41/41, nets 23/23 (#136: `RPU` body re-declared on `VSS`, and the `w=0.25u` `XMPD` footprint now contacted; all three `cap_cmomi` units match, #114) |
 | **Total** | **577** | **577** | **577** | **577** | **6/6** | **1752** | **299** | **6/6 clean** | **6/6** | **6/6 `match`** |
 
+**Re-run for issue #646** (record `20261220-151915-125f9674`, built
+unmodified from a clean tree at `125f9674`, `klt 0.8.0` / `klayout
+0.30.12`). The 0.8.0 pin bump (record `20261114-213457-ab6e9f1-dirty`) had
+left `loop_filter`, `vco` and `lock_detector` at **`mismatch`** — 3 / 6 —
+with `loop_filter` at 0 / 3 devices and 0 / 4 nets, `vco` 38 / 45 and 25 /
+33, `lock_detector` 37 / 41 and 19 / 23, on GDS byte-identical to the
+authoritative record. The pinned reader treated the bare card lengths
+(`cap_cmomi W`/`L` and resistor `P`) as metres and the bare resistor area
+(`A`) as square metres. The deck's resistance model also gained an end
+term and a line-width delta that the reference calculation omitted.
+The caller now emits explicit units and uses the deck's model (see
+"Reference encoding at the 0.8.0 pin" below).
+
+This run's result: **6 / 6 `match` with full pairing** — `loop_filter`
+3 / 3 devices, 4 / 4 nets; `vco` 45 / 45, 33 / 33; `lock_detector` 41 / 41,
+23 / 23 — and the `pfd`, `cp` and `divider_chain` matches preserved
+(66 / 66 + 37 / 37, 28 / 28 + 22 / 22, 394 / 394 + 181 / 181), every block
+DRC-clean, 577 / 577 devices drawn, 6 / 6 group and block re-extract
+matching. The five non-divider block GDS files are byte-identical
+(sha256) to `20261010-012952-a4ca1b8`; `pll_divider_chain.gds` differs
+because main's `divider_chain.spice` moved under it (`XD0` now
+instantiates `div23_cell_first`, the first-stage one-shot repair), and
+the block re-drew, re-extracted and matched against that netlist. Each
+resistor block's request now carries `options.compare_parameters` for
+its resistor classes, so `device.geometry_not_compared` no longer appears
+in any `lvs.<block>.json`; the remaining `mismatch_count` entries are
+the standing `topology.flattened` warning (and, on `loop_filter`, the two
+"no counterpart but none extracted" `nfet`/`pfet` notes). The manifest's
+citations still name `20261010-012952-a4ca1b8`; promoting them is #519's.
+
 **Re-run for issue #195** (record `20261010-012952-a4ca1b8`, built
 unmodified from a clean tree at `a4ca1b8`, same `klt` pin). #165 / DR-010
 replaced `cp_dumpbuf` (a 2-device NMOS source follower) with a complementary
@@ -196,8 +226,8 @@ The device count moved 490 → 491 because the planner now expands a
 capacitor card's `m=` multiplier into unit devices (#114):
 `lock_detector`'s `XC1 w=40u l=40u m=2` is drawn, extracted and compared as
 two 40×40 µm markers — the honest rendering of "two unit capacitors in
-parallel", and the reason its LVS reference carries two `X ... PARAMS:`
-cards.
+parallel", and the reason its LVS reference carries two unit-suffixed
+`X ... cap_cmomi W=40U L=40U` cards.
 
 The count moves again on this record, 491 → 569, because it is the first
 rebuilt after #121's `dff_tg_hv` hold-path fix: `divider_chain`'s
@@ -447,8 +477,10 @@ without anyone remembering to re-check.
 `klt lvs` is run per composed block against that block's own committed
 schematic netlist, derived into a plain-element reference this flow itself
 produces and commits as `<block>.reference.spice` (so the evidence is
-self-contained). All six blocks report `status: "match"` as of #136's
-record; see the status table above.
+self-contained). All six blocks report `status: "match"` as of #646's
+record at the `klayout-tools==0.8.0` pin (they had been `match` at #136
+and regressed to 3 / 6 at the 0.8.0 bump — see "Reference encoding at the
+0.8.0 pin" below); see the status table above.
 
 The reference derivation (`mom_cap_reference` in `pll_cmos5l_layout.py`,
 #114) is two caller-side rewrites, both recorded in each record's
@@ -463,36 +495,115 @@ The reference derivation (`mom_cap_reference` in `pll_cmos5l_layout.py`,
   (`REFERENCE_DEVICE_MAP`, filed against klayout-tools#1464) is deleted —
   retired by this very run, which passes no `device_map` and converts
   cleanly.
-- **Converted resistor cards get real values, not placeholders.** The
-  converter writes a literal `0` for a resistor's value because it carries
-  no PDK sheet-resistance table; `klt lvs`'s own subckt-call path then has
-  to *exclude* that parameter from the compare (issue #1907's
-  `device.placeholder_value` disclosure). This flow instead recomputes the
-  value from the deck's own curated `sheet_rho_ohm_sq`/`fixed_offset_ohm`
-  coefficients — the same numbers `klt extract` derives a drawn resistor's
-  reported resistance from — and carries `A`/`P` alongside, so the compare
-  verifies the resistance dimension rather than disclosing that it skipped
-  it. (`loop_filter`'s `rppd` now matches on `r`/`a`/`p` as well as
-  topology and geometry.)
-- **`cap_cmomi` cards → `X <name> <a> <b> cap_cmomi PARAMS: W=<um> L=<um>`**
-  — the exact card shape `klt lvs`'s custom-device-class reader
+- **Converted resistor cards get the extractor's own values, not
+  placeholders.** The converter writes a literal `0` for a resistor's value
+  because it carries no PDK sheet-resistance table; `klt lvs`'s own
+  subckt-call path then has to *exclude* that parameter from the compare
+  (issue #1907's `device.placeholder_value` disclosure). This flow instead
+  fills in the resistance through
+  `klayout_tools.extract.resistor_r_ohm_for_geometry` — the one function
+  `klt extract` itself reports a drawn resistor's `r_ohm` through
+  (klayout-tools#2905), so the two sides evaluate the same PDK closed-form
+  model with the same coefficients — and carries `A`/`P` alongside (the
+  plain `L*W` / `2(L+W)` rectangle the extractor reports for a straight
+  bar), so the compare verifies the resistance and the geometry rather than
+  disclosing that it skipped them.
+- **`cap_cmomi` cards → `X <name> <a> <b> cap_cmomi W=<um>U L=<um>U`** —
+  the exact card shape `klt lvs`'s custom-device-class reader
   (klayout-tools#1942, merged as #1944, carried at this repo's pin)
-  recognises when `reference.deck` is given. `W`/`L` are bare micron
-  numbers (the extractor reports the recognition marker's bbox in µm), and
-  an `m=` multiplier expands one card per unit to match the
-  one-marker-per-unit footprint. This rewrite retires what used to be the
-  `m=2` "documented, deliberate limitation" on `lock_detector`.
+  recognises when `reference.deck` is given, and the same unit-suffixed card
+  `klt extract` writes for a drawn MoM device (klayout-tools#2355). `W`/`L`
+  carry an explicit `U` suffix, and an `m=` multiplier expands one card per
+  unit to match the one-marker-per-unit footprint. This rewrite retires
+  what used to be the `m=2` "documented, deliberate limitation" on
+  `lock_detector`.
+
+### Reference encoding at the 0.8.0 pin (#646)
+
+The pinned reader (`kdb.NetlistSpiceReader` plus klt's recovery delegate)
+SI-scales every parameter it reads and converts lengths to microns, and its
+resistor-card handler does the same for area. Verified against the reader
+itself (`layout/tests/test_pll_cmos5l_layout.py` decodes each committed
+block's derived reference and compares the committed `loop_filter` GDS in
+process), the convention the cards above must meet is:
+
+| Card | Token | Reader's unit | Written as | Reads back as |
+| --- | --- | --- | --- | --- |
+| `cap_cmomi` | `W=`, `L=` | metres → µm | `W=70U L=70U` | `70.0` µm |
+| resistor | `L=`, `W=` | metres → µm | `L=30U W=1U` | `30.0`, `1.0` µm |
+| resistor | `A=` | m² → µm² | `A=30P` (30 × 10⁻¹² m²) | `30.0` µm² |
+| resistor | `P=` | metres → µm | `P=62U` | `62.0` µm |
+| resistor | value | ohms | `7823.47912524851` | `R` in Ω |
+
+For `A=`, the SPICE suffix `P` scales the value in m² by 10⁻¹², so
+`A=30P` means 30 µm². The reader interprets a bare number in SI units,
+so `W=70` reads back as 70,000,000 µm, `A=30` as 3e13 µm², and `P=62`
+as 62,000,000 µm. The flow wrote those bare values until #646. The
+October record `20261010-012952-a4ca1b8` compared them successfully at
+`klt 0.6.0+gdaf06a51afaf`.
+
+At the 0.8.0 pin, restoring just the two November capacitor cards in the
+corrected `loop_filter` reference paired **0 of 3 devices and 1 of 4 nets**.
+The full November reference, which also used the old resistor card,
+paired **0 of 3 devices and 0 of 4 nets** on the same GDS.
+
+The resistance had a second, independent cause. `_fill_resistor_values`
+used to evaluate a bare `sheet * L / W`; the deck's model gained an end
+term and a line-width delta in klayout-tools#2660 (between the two pins),
+and `klt extract` followed it, so the reference sat off the extracted
+device on every resistor:
+
+| Block | Device | `L`×`W` (µm) | old reference `sheet*L/W` (Ω) | PDK model = extracted (Ω) | old reference vs extracted |
+| --- | --- | --- | --- | --- | --- |
+| `vco` | `rppd` `RS`, `RDEGB2` | 30 × 1 | 7800 | 7823.479 | −0.30 % |
+| `vco` | `rppd` `RDEGA/B0/B1` | 60 × 1 | 15600 | 15576.958 | +0.15 % |
+| `vco` | `rhigh` `RSTART` | 8 × 0.5 | 21760 | 23972.174 | −9.2 % |
+| `loop_filter` | `rppd` `R1` | 810 × 0.6 | 351000 | 347641.419 | +0.97 % |
+| `lock_detector` | `rhigh` `PU` | 700 × 0.5 | 1904000 | 2069885.217 | −8.0 % |
+
+No tolerance was introduced: the schematic declares only `w`/`l` on these
+cards, the extracted value is the PDK's own model of that geometry, and
+the reference now evaluates the same model through the same function, so
+the compare is exact. A wrong dimension still fails — a resistor at the
+wrong `W` is reported on `w_um`, and one 1 % off in value on `r`.
+
+**Resistor geometry is compared, not disclosed.** KLayout declares a
+resistor class's `L`/`W`/`A`/`P` *secondary* and compares only `R` unless
+asked; the 0.6.0 and 0.8.0 records alike carried the
+`device.geometry_not_compared` warning ("this resistor's geometry could
+differ between the two sides by any amount and this run would still report
+'match'"). Each resistor block's request now names
+`options.compare_parameters` for exactly the drawn-resistor classes its
+reference carries (`{"rppd": ["R", "L", "W", "A", "P"]}`, `rhigh` likewise
+— `resistor_compare_parameters` reads the set off the reference, since the
+option rejects a class present on neither side). Blocks without resistors
+(`pfd`, `cp`, `divider_chain`) carry no entry and their requests are
+unchanged.
+
+**Net identity.** The six `topology` "name/identity conflict" errors on
+`vco` (`XBIAS_dega` vs `BIAS_DEGA`, …) and the one on `loop_filter`
+(`vsubs` vs `SUB!`) were collateral of the resistor mismatch, not a
+renaming problem: KLayout's comparer reports the nets around a device whose
+parameters differ. With the values agreeing, the same labels pair with no
+finding — the layout keeps the plan's `<instance>_<net>` names and the
+flattened reference keeps KLayout's upper-cased ones, and no `same_nets`
+hint or label rewrite is involved. `loop_filter`'s `R1` body stays on the
+schematic's own `sub!` global, paired to the extractor's `vsubs` exactly as
+it was at 0.6.0. A connectivity error is still an error: the tests move
+either capacitor or the resistor onto a different net and the compare
+reports the unmatched devices.
 
 The whole derivation is caller-side by necessity, not by workaround:
-`reference.form: "subckt-call"`'s converter no longer rejects the
-`PARAMS:` card — **[klayout-tools#2327](https://github.com/2AMLogic/klayout-tools/issues/2327)
+`reference.form: "subckt-call"`'s converter no longer rejects the cap card
+— **[klayout-tools#2327](https://github.com/2AMLogic/klayout-tools/issues/2327)
 closed 2026-09-22 via [PR #2334](https://github.com/2AMLogic/klayout-tools/pull/2334)**,
 present at this repo's `klayout-tools==0.8.0` pin — but no `klt lvs` request
-shape *performs* the derivation itself (bare-micron `W`/`L`, `m=` expansion,
-generator-param stripping), so `mom_cap_reference` still rewrites the cap
-cards — now in place, handing the whole text to the normalizer in one pass.
-The lift/splice scaffolding that used to keep the rewritten cards away from
-the converter was deleted when #2327 landed (see the friction row below).
+shape *performs* the derivation itself (unit-suffixed `W`/`L`, `m=`
+expansion, generator-param stripping, the resistor value and `A`/`P`), so
+`mom_cap_reference` still rewrites the cards — now in place, handing the
+whole text to the normalizer in one pass. The lift/splice scaffolding that
+used to keep the rewritten cards away from the converter was deleted when
+#2327 landed (see the friction row below).
 
 One compare finding is **not** capacitor-attributable and the records call
 it out rather than absorbing it: the resistor-carrying blocks' poly
@@ -766,7 +877,7 @@ first and filed there — generic tool-gap description only, no design content.
 | `klt gen mos_array --flavor pfet` draws the shared `NWell` but **no well tap and no `NWell.pin`**, and declares no body port, so every generated PMOS body extracts onto an anonymous net — `klt extract` reports it in `unbiased_pmos_body_nets[]`. Distinct from the closed deck-side #1414: the deck's tie derivation works fine, the generator just draws nothing for it to recognise. | [klayout-tools#1473](https://github.com/2AMLogic/klayout-tools/issues/1473) (new, filed by #35's pass) | open | The other reason the MOS footprints stay local: `draw_pfet_array_well` draws the tap and names the well with the *schematic's* own body net, which is what keeps `unbiased_pmos_body_nets[]` empty and gives LVS a body net to match. |
 | The curated `sg13cmos5l` deck's `EXTRACTION_DECK.capacitors` is empty — and CMOS5L has **no MIM at all**, so MoM is the only capacitor the technology offers and there is no fallback class. | [klayout-tools#1463](https://github.com/2AMLogic/klayout-tools/issues/1463) (filed by #24's pass) | **closed 2026-08-30**, with [#1466](https://github.com/2AMLogic/klayout-tools/issues/1466) closed by [#1475](https://github.com/2AMLogic/klayout-tools/pull/1475): the deck now carries a `mom_capacitors` entry for `cap_cmomi`/`cap_cmomf`. The LVS half closed with [#1942](https://github.com/2AMLogic/klayout-tools/issues/1942) (merged as #1944): a round-tripped `X ... PARAMS:` card is read as a real device of that class | **Retired for this port by issue #114's pin bump + local footprint.** All five `cap_cmomi` devices draw (`cmos5l_devices.draw_mom_cap`, DRC-clean at every instantiated size), extract as `cap_cmomi` with the schematic's own `w`/`l`, and LVS-match through `mom_cap_reference`'s reference rewrite. What remains local *by decision*, not by gap: no `klt gen` MoM generator exists on any family — `cap_array` still rejects `ihp-sg13cmos5l` with *"PDK family 'sg13cmos5l' has no MiM capacitor plate layers configured -- supported families: sky130, gf180mcu, sg13g2"*, re-verified at `klt 0.6.0+gdaf06a51a` for #114's bump |
 | `klt lvs`'s `reference.deck` subckt-call conversion table is MOS-only, so a deck's own recognised `rppd`/`rhigh` resistors still need an explicit `reference.device_map`. | [klayout-tools#1464](https://github.com/2AMLogic/klayout-tools/issues/1464) | **closed 2026-08-30 as completed** (status corrected by #30's pass — the row said `open`) | **Retired by #114's run.** The deck's own curated table resolves `rppd`/`rhigh` (and the MOS subcircuits) at this repo's pin, verified live by the #114 record's references, which pass **no** `device_map` — `REFERENCE_DEVICE_MAP`/`CAPACITOR_PROBE_DEVICE_MAP` are deleted from `pll_cmos5l_layout.py`. The successor gap that made the deletion non-trivial is the #2327 row below |
-| `klt lvs` cannot carry a custom-device-class `X ... PARAMS:` card through `reference.form: "subckt-call"`: the converter tokenizes `PARAMS:` as the subcircuit name and rejects the card, while the custom-class reader (#1942/#1944) only runs on the plain-element form — so a netlist mixing curated subckt devices *and* a `mom_capacitors` device has no single-request LVS shape. Reproduced at `klt 0.6.0+gdaf06a51a` on `sg13cmos5l`. | [klayout-tools#2327](https://github.com/2AMLogic/klayout-tools/issues/2327) (new, filed by #114's pass) | **closed upstream as completed 2026-09-22** via [PR #2334](https://github.com/2AMLogic/klayout-tools/pull/2334), present at this repo's `klayout-tools==0.8.0` pin (status corrected by #421's pass — the row said `open`) | **Workaround deleted by #421's pass**, per this row's own deletion trigger. At the pin the converter passes a rewritten `PARAMS:` card through untouched, so `mom_cap_reference` now rewrites the cap cards in place and hands the whole text to `normalize_reference_netlist` once — reference output verified byte-identical to the lift/splice version on every committed netlist that instantiates a MoM cap, and #421's refreshed flow record reports unchanged LVS verdicts and mismatch profiles for all six blocks. What stays in `mom_cap_reference` is caller-side *by necessity*, not by gap: no request shape derives the card itself (bare-micron `W`/`L`, `m=` expansion, generator-param stripping), and converted resistor cards still get their real values from the deck's own sheet-rho coefficients, so no compare rests on the #1907 placeholder-value disclosure |
+| `klt lvs` cannot carry a custom-device-class `X ... PARAMS:` card through `reference.form: "subckt-call"`: the converter tokenizes `PARAMS:` as the subcircuit name and rejects the card, while the custom-class reader (#1942/#1944) only runs on the plain-element form — so a netlist mixing curated subckt devices *and* a `mom_capacitors` device has no single-request LVS shape. Reproduced at `klt 0.6.0+gdaf06a51a` on `sg13cmos5l`. | [klayout-tools#2327](https://github.com/2AMLogic/klayout-tools/issues/2327) (new, filed by #114's pass) | **closed upstream as completed 2026-09-22** via [PR #2334](https://github.com/2AMLogic/klayout-tools/pull/2334), present at this repo's `klayout-tools==0.8.0` pin (status corrected by #421's pass — the row said `open`) | **Workaround deleted by #421's pass**, per this row's own deletion trigger. At the pin the converter passes a rewritten `PARAMS:` card through untouched, so `mom_cap_reference` now rewrites the cap cards in place and hands the whole text to `normalize_reference_netlist` once — reference output verified byte-identical to the lift/splice version on every committed netlist that instantiates a MoM cap, and #421's refreshed flow record reports unchanged LVS verdicts and mismatch profiles for all six blocks. What stays in `mom_cap_reference` is caller-side *by necessity*, not by gap: no request shape derives the card itself (unit-suffixed `W`/`L`, `m=` expansion, generator-param stripping), and converted resistor cards still get their real values from the extractor's own resistance model, so no compare rests on the #1907 placeholder-value disclosure. The bare-micron `PARAMS:` card this row's pass wrote compared equal only at `0.6.0`; #646 re-encoded it for the 0.8.0 reader (see "Reference encoding at the 0.8.0 pin") |
 | `klt extract --parasitics` rejects the `sg13cmos5l` deck as "unknown" despite its own `PARASITICS` being defined. | [klayout-tools#1440](https://github.com/2AMLogic/klayout-tools/issues/1440) | **closed 2026-09-19 via #2012** (deck registered in the parasitics registry) | Was half the reason post-layout PVT was scoped out. Retired — see "Post-layout PVT" above. |
 | Registering the deck was necessary but not sufficient: `--parasitics` then *succeeded* while reporting `r_count`/`c_count` of 0 and listing all five metal levels in `metals_without_coefficient` — a "post-layout" netlist with no wire parasitics in it, disclosed but easy to miss. | [klayout-tools#2113](https://github.com/2AMLogic/klayout-tools/issues/2113) (filed by #30's Curator pass) | **closed 2026-09-19 via #2126** (curated Metal1–TopMetal1 `LayerRC` + 4 overlap pairs, each citing its public source line) | The reason `sim/sg13cmos5l-postlayout-pex-pvt/` can say real parasitics were modelled. Its `extraction/run-pex.sh` still hard-fails on a `klt` without them, so a silently-zero extraction cannot be produced by accident. |
 | `klt extract --parasitics` emits **three-terminal `R` cards** for deck-recognised `rppd`/`rhigh` resistors (`R$39 a b bulk 7800 rppd L=30U W=1U`). ngspice's `R` card takes two nodes, so the extracted netlist is unparseable as written. | the already-filed [klayout-tools#1157](https://github.com/2AMLogic/klayout-tools/issues/1157) (*"klt extract's bare (non-`--pdk`) output for a 3-terminal drawn-resistor class is not ngspice-simulatable"*) — #30's pass recorded a [confirmation comment](https://github.com/2AMLogic/klayout-tools/issues/1157#issuecomment-5740464634) on it (2026-09-19) rather than opening a duplicate, **narrowing that issue's own scope condition**: the 3-node `R` card is emitted *with* `--pdk` supplied too, so it is not limited to bare mode | **closed 2026-09-23 via [#2336](https://github.com/2AMLogic/klayout-tools/pull/2336)** (status corrected by #422's pass — the row said `open`; the fix is in this repo's 0.8.0 pin) | `sim/sg13cmos5l-postlayout-pex-pvt/testbench/pex-to-ngspice.py` (transform 2) rebinds them to the PDK's own resistor subcircuit call — the identical binding the schematic netlist uses — and self-checks that no parasitic R/C card count changes. Needed only to replay the committed **pre-fix** snapshots now: at the pin the extraction emits the subckt calls itself (all six blocks extract with 0 three-terminal `R` cards), so transform 2 no longer fires on fresh output. |
@@ -786,10 +897,10 @@ first and filed there — generic tool-gap description only, no design content.
   records.
 - ~~`klt lvs`'s refusal to convert a `cap_cmomi` card with `m=2`~~ —
   **retired by #114**: the caller-side reference rewrite expands `m=`
-  one `X ... PARAMS:` card per drawn marker, and `lock_detector`'s `m=2`
-  unit now compares (both units matched). The refusal itself was a
+  one `X ... cap_cmomi W= U L= U` card per drawn marker, and `lock_detector`'s
+  `m=2` unit now compares (both units matched). The refusal itself was a
   documented, deliberate limitation of the plain-element conversion, never
-  filed; the new `PARAMS:`-card path makes it moot.
+  filed; the rewritten-card path makes it moot.
 - `klt deck info --deck sg13cmos5l` reports `nfet, pfet, resistor,
   cap_cmomi, cap_cmomf` — every class this port's drawn devices need is
   covered, capacitors included as of #1466/#1475.

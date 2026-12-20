@@ -83,9 +83,9 @@ drawn by this flow as of issue #114 -- locally, because no `klt gen`
 generator draws MoM geometry on this family (see
 `pll_layout.BLOCKED_REASONS["cap_cmomi"]` for the tracked upstream state),
 and LVS-compared through a caller-side reference rewrite (see
-`mom_cap_reference`) that emits the `X ... cap_cmomi PARAMS: W= L=` card
-shape `klt lvs`'s custom-device-class reader (klayout-tools#1942/#1944)
-recognises.
+`mom_cap_reference`) that emits the unit-suffixed `X ... cap_cmomi W= U
+L= U` card shape `klt lvs`'s custom-device-class reader
+(klayout-tools#1942/#1944) recognises.
 
 Nothing here relaxes a claim to make it pass: every `klt` invocation's raw
 JSON response is written into the record directory, and the summary is derived
@@ -183,33 +183,50 @@ def _parse_mom_cap_um(value: str) -> float:
     return float(value) * 1e6
 
 
-#: A converted resistor card: `R<name> <nets...> 0 <class> L=<l>U W=<w>U` --
-#: `_convert_geometry_card`'s own output shape (value `0` placeholder,
-#: uppercase-suffixed geometry). The value is the first positional token
-#: after the nets, immediately before the class name.
+#: A plain-element resistor card naming one of this deck's drawn-resistor
+#: classes: `R<name> <nets...> <value> <class> L=<l>U W=<w>U[ A=<a>P P=<p>U]`.
+#: `_convert_geometry_card`'s own output is the prefix of it with the
+#: literal `0` placeholder value and no `A`/`P`; :func:`_fill_resistor_values`
+#: completes the card. The value is the first positional token after the
+#: nets, immediately before the class name.
 _RESISTOR_CARD_RE = re.compile(
-    r"^(?P<name>R\S+)\s+(?P<nets>\S+(?:\s+\S+)*?)\s+(?P<value>0)\s+"
-    r"(?P<model>rppd|rhigh|rsil)\s+(?P<params>L=\S+\s+W=\S+)\s*$"
+    r"^(?P<name>R\S+)\s+(?P<nets>\S+(?:\s+\S+)*?)\s+(?P<value>\S+)\s+"
+    r"(?P<model>rppd|rhigh|rsil)\s+(?P<params>L=\S+\s+W=\S+)"
+    r"(?:\s+A=\S+\s+P=\S+)?\s*$"
 )
 
+#: Every parameter a drawn-resistor device class declares. What an LVS
+#: request names in `options.compare_parameters` for such a class
+#: (:func:`resistor_compare_parameters`): KLayout declares a resistor's
+#: `L`/`W`/`A`/`P` *secondary* and compares only `R` unless asked.
+RESISTOR_COMPARE_PARAMETERS = ["R", "L", "W", "A", "P"]
 
-def _deck_resistor_sheet_ohm_per_sq() -> dict[str, tuple[float, float]]:
-    """`{class: (sheet_ohm_per_sq, fixed_offset_ohm)}` for this deck's
-    resistors -- the same curated coefficients `klt extract` computes a drawn
-    resistor's reported resistance from, read straight out of the deck so the
-    reference value and the extracted value cannot drift apart."""
+
+def _format_reference_number(value: float) -> str:
+    """`'70'`, `'1621.2'`, `'7823.47912524851'` -- 15 significant digits.
+
+    Enough that no digit a compare at KLayout's parameter tolerance could
+    see is ever rounded away, few enough to strip double-precision noise
+    (`810 * 0.6` is `486.00000000000006`, and a reference card should read
+    `486`).
+    """
+    return f"{value:.15g}"
+
+
+def _deck_resistors() -> dict[str, Any]:
+    """`{class: ResistorDevice}` for this deck's resistors -- the same curated
+    coefficients `klt extract` computes a drawn resistor's reported
+    resistance from, read straight out of the deck so the reference value and
+    the extracted value cannot drift apart."""
     from klayout_tools.decks import get_extraction_deck
 
     deck = get_extraction_deck(DEFAULT_DECK)
-    return {
-        resistor.name: (resistor.sheet_rho_ohm_sq, resistor.fixed_offset_ohm)
-        for resistor in deck.resistors
-    }
+    return {resistor.name: resistor for resistor in deck.resistors}
 
 
 def _fill_resistor_values(converted: str) -> str:
     """Replace converted resistor cards' `0` value placeholder with the real
-    resistance (and area/perimeter) the deck's own coefficients compute.
+    resistance and the area/perimeter of the card's own `L`/`W` rectangle.
 
     `netlist_normalize`'s converter writes the literal `0` because it
     deliberately carries no PDK sheet-resistance table; `klt lvs`'s own
@@ -218,15 +235,37 @@ def _fill_resistor_values(converted: str) -> str:
     `device.placeholder_value` disclosure). This flow has the deck one call
     away, so it computes the real value instead -- which means the compare
     verifies the resistance dimension too, rather than disclosing that it
-    skipped it. `A`/`P` ride along for the same reason: the extracted device
-    reports them (a plain `L*W` / `2(L+W)` rectangle), while the converted
-    card leaves them unset.
+    skipped it.
+
+    The value comes from `klayout_tools.extract.resistor_r_ohm_for_geometry`
+    (klayout-tools#2905): the one function `klt extract` itself reports a
+    drawn resistor's `r_ohm` through, so the two sides evaluate the PDK's
+    closed-form model -- `end_term_ohm_um / W + sheet * L / (W +
+    width_offset_um) + fixed_offset_ohm` -- with the same coefficients on the
+    same geometry. This flow used to evaluate a bare `sheet * L / W` of its
+    own, which was the deck's whole model until klayout-tools#2660 added the
+    end term and the line-width delta: after that bump the reference sat
+    0.3 % off the extracted `rppd` and up to 9 % off the narrow `rhigh`
+    (issue #646).
+
+    `A`/`P` ride along for the same reason: the extracted device reports them
+    (a plain `L*W` / `2(L+W)` rectangle), while the converted card leaves
+    them unset. For resistor area, the SPICE suffix `P` scales the number
+    multiplying square metres by 1e-12, so `A=30P` means 30e-12 m^2 =
+    30 um^2. For perimeter, `P=<um>U` uses the same metre scaling as
+    `L`/`W`. A bare `A=30` reads back as 3e13 um^2.
     """
-    sheets = _deck_resistor_sheet_ohm_per_sq()
+    from klayout_tools.extract import resistor_r_ohm_for_geometry
+
+    resistors = _deck_resistors()
     out: list[str] = []
     for raw in converted.splitlines():
         match = _RESISTOR_CARD_RE.match(raw.strip())
-        if match is None or match.group("model") not in sheets:
+        if (
+            match is None
+            or match.group("model") not in resistors
+            or match.group("value") != "0"
+        ):
             out.append(raw)
             continue
         params = dict(
@@ -234,16 +273,39 @@ def _fill_resistor_values(converted: str) -> str:
         )
         l_um = _parse_mom_cap_um(params["L"])
         w_um = _parse_mom_cap_um(params["W"])
-        sheet, offset = sheets[match.group("model")]
-        value = sheet * l_um / w_um + offset
+        model = match.group("model")
+        value = resistor_r_ohm_for_geometry(resistors[model], l_um, w_um)
         area = l_um * w_um
         perim = 2.0 * (l_um + w_um)
         out.append(
-            f"{match.group('name')} {match.group('nets')} {value:g} "
-            f"{match.group('model')} {match.group('params')} "
-            f"A={area:g} P={perim:g}"
+            f"{match.group('name')} {match.group('nets')} "
+            f"{_format_reference_number(value)} {model} {match.group('params')} "
+            f"A={_format_reference_number(area)}P "
+            f"P={_format_reference_number(perim)}U"
         )
     return "\n".join(out) + "\n"
+
+
+def resistor_compare_parameters(reference: str) -> dict[str, list[str]]:
+    """`options.compare_parameters` for the resistor cards a plain-element
+    `reference` carries: every drawn-resistor class it instantiates, each
+    scoped to every parameter that class declares.
+
+    KLayout compares only a resistor class's primary `R` and discloses the
+    rest as `device.geometry_not_compared` -- "this resistor's geometry
+    could differ between the two sides by any amount and this run would
+    still report 'match'". Naming all five here puts the card's `L`/`W`/`A`/
+    `P` into the compare itself, so a resistor drawn at the wrong width fails
+    on `w_um` and not only on whatever that does to `r`. The class set is
+    read off the reference because the option rejects a class present on
+    neither side.
+    """
+    classes: list[str] = []
+    for raw in reference.splitlines():
+        match = _RESISTOR_CARD_RE.match(raw.strip())
+        if match is not None and match.group("model") not in classes:
+            classes.append(match.group("model"))
+    return {name: list(RESISTOR_COMPARE_PARAMETERS) for name in classes}
 
 
 def mom_cap_reference(text: str) -> str:
@@ -251,36 +313,41 @@ def mom_cap_reference(text: str) -> str:
 
     Two rewrites, both caller-side by necessity rather than by workaround:
 
-    * Every ``X<name> <a> <b> cap_cmomi w= l= ... m=M ...`` card becomes `M`
-      cards of the exact shape that reader recognises --
-      ``X<name>__<k> <a> <b> cap_cmomi PARAMS: W=<w_um> L=<l_um>`` -- with
-      `W`/`L` in **microns as bare numbers** (the extractor reports the
-      marker bbox in um; a `40u` suffix would parse as SI metres and
-      mismatch by 1e6) and the `m=` multiplier expanded one card per unit,
-      matching the one-marker-per-unit layout the footprint draws. The
-      PDK-cell parameters the card also carries (`mmin`/`mmax`/`feed`/
-      `subblock`/`mm_ok`) describe the *generator's* geometry; the
-      extracted device's only matched parameters are `W`/`L`, so the card
-      carries exactly those. This expansion is caller-side because no `klt
-      lvs` request shape performs it: the normalizer converts curated
-      subckt calls, not custom-device-class cards, so a raw
-      ``w=40u ... m=3`` cap card rides through untouched. (The gap that
-      once forced the cap cards to be *lifted out* of the text entirely --
-      klayout-tools#2327, the converter rejecting the rewritten
-      `PARAMS:` card -- closed 2026-09-22 via upstream PR #2334, present
-      at this repo's `klayout-tools==0.8.0` pin, so the rewritten cards
-      now normalize in place.)
+    * Every ``X<name> <a> <b> cap_cmomi w= l= ... m=M ...`` card becomes
+      ``M`` cards of the exact shape the custom-device-class reader
+      recognises -- ``X<name>__<k> <a> <b> cap_cmomi W=<w>U L=<l>U`` -- which
+      is the card `klt extract` itself writes for a drawn MoM device
+      (klayout-tools#1942/#1944, unit-suffixed and ``PARAMS:``-free since
+      klayout-tools#2355). The suffix is load-bearing: the reader's
+      parameter parsing SI-scales every value it reads and converts `W`/`L`
+      to microns by ``* 1e6``, so ``70U`` lands on the marker's own 70 um
+      while a bare ``70`` reads back as 70,000,000 um (issue #646 -- the
+      bare-micron form this function once emitted compared equal at
+      `klt 0.6.0` and regressed to a 1e6 mismatch at the 0.8.0 pin). The
+      `m=` multiplier is expanded one card per unit, matching the
+      one-marker-per-unit layout the footprint draws. The PDK-cell parameters
+      the card also carries (`mmin`/`mmax`/`feed`/`subblock`/`mm_ok`)
+      describe the *generator's* geometry; the extracted device's only
+      primary parameters are `W`/`L`, so the card carries exactly those.
+      This expansion is caller-side because no `klt lvs` request shape
+      performs it: the normalizer converts curated subckt calls, not
+      custom-device-class cards, so a raw ``w=40u ... m=3`` cap card rides
+      through untouched. (The gap that once forced the cap cards to be
+      *lifted out* of the text entirely -- klayout-tools#2327, the converter
+      rejecting the rewritten card -- closed 2026-09-22 via upstream PR
+      #2334, present at this repo's `klayout-tools==0.8.0` pin, so the
+      rewritten cards now normalize in place.)
     * Everything else (MOS `sg13_hv_*` X cards, `rppd`/`rhigh` resistor X
       cards, the `.subckt` hierarchy itself) is converted to plain-element
       form by `klayout_tools.netlist_normalize.normalize_reference_netlist`
       -- the same conversion `reference.form: "subckt-call"` performs --
-      run once over the whole rewritten text, whose cap `PARAMS:` cards
-      pass through untouched. Converted resistor cards then get their `0`
-      value placeholder replaced with the real resistance/area/perimeter
-      the deck's own curated coefficients compute
-      (:func:`_fill_resistor_values`), so nothing in the final reference
-      relies on `klt lvs`'s placeholder-exclusion disclosure -- the compare
-      verifies the resistance dimension instead of skipping it.
+      run once over the whole rewritten text, whose cap cards pass through
+      untouched. Converted resistor cards then get their `0` value
+      placeholder replaced with the real resistance/area/perimeter the
+      deck's own model computes (:func:`_fill_resistor_values`), so nothing
+      in the final reference relies on `klt lvs`'s placeholder-exclusion
+      disclosure -- the compare verifies the resistance dimension instead
+      of skipping it.
 
     The returned text is a `form: "plain-element"` reference: `klt lvs`
     reads it with `reference.deck` set, and that deck's `mom_capacitors`
@@ -323,7 +390,8 @@ def mom_cap_reference(text: str) -> str:
             suffix = "" if multiplicity == 1 else f"__{k}"
             rewritten.append(
                 f"{name}{suffix} {net_a} {net_b} {MOM_CAP_MODEL} "
-                f"PARAMS: W={w_um:g} L={l_um:g}"
+                f"W={_format_reference_number(w_um)}U "
+                f"L={_format_reference_number(l_um)}U"
             )
 
     converted = normalize_reference_netlist(
@@ -643,12 +711,13 @@ class Verifier:
         reference: str,
         request_name: str,
         report_name: str,
+        compare_parameters: dict[str, list[str]] | None = None,
     ) -> dict[str, Any]:
         """Compare one composed block against its own schematic netlist.
 
         `reference` is already the **plain-element** text
         :func:`mom_cap_reference` produced (MOS/resistor X cards converted,
-        `cap_cmomi` cards in the `X ... PARAMS: W= L=` shape the
+        `cap_cmomi` cards in the `X ... W= U L= U` shape the
         custom-device-class reader of klayout-tools#1942/#1944 recognises),
         so the request reads it with `form: "plain-element"` plus
         `reference.deck` -- the deck is what makes both the curated
@@ -657,7 +726,16 @@ class Verifier:
         device-set-vs-device-set: the reference is hierarchical (six
         `.subckt` levels deep in places) while the composed layout is one
         flat cell of per-group instances.
+
+        `compare_parameters` (:func:`resistor_compare_parameters`) names,
+        per drawn-resistor class the reference carries, every parameter of
+        that class -- KLayout's default compares a resistor's `R` alone and
+        discloses `L`/`W`/`A`/`P` as not compared. It rides in the committed
+        request, so the record shows the compare that was actually run.
         """
+        options: dict[str, Any] = {"flatten_layout": True, "flatten_reference": True}
+        if compare_parameters:
+            options["compare_parameters"] = compare_parameters
         request = {
             "schema": "klt.lvs.request/1",
             "engine": "klayout",
@@ -666,7 +744,7 @@ class Verifier:
                 "netlist": reference,
                 "deck": self.deck,
             },
-            "options": {"flatten_layout": True, "flatten_reference": True},
+            "options": options,
         }
         (self.out_dir / request_name).write_text(json.dumps(request, indent=2) + "\n")
         result = self._run(["lvs", request_name, "--format", "json"])
@@ -1062,9 +1140,10 @@ def build_block(
         # evidence is self-contained and `klt lvs --check` can re-hash it
         # later without reaching back out of the record directory.
         reference_name = f"{block['name']}.reference.spice"
-        (out_dir / reference_name).write_text(
-            mom_cap_reference((netlist_dir / f"{block['name']}.spice").read_text())
+        reference = mom_cap_reference(
+            (netlist_dir / f"{block['name']}.spice").read_text()
         )
+        (out_dir / reference_name).write_text(reference)
         block_lvs = _lvs_summary(
             verifier.lvs(
                 gds_name,
@@ -1072,6 +1151,7 @@ def build_block(
                 reference_name,
                 f"lvs.{block['name']}.request.json",
                 f"lvs.{block['name']}.json",
+                compare_parameters=resistor_compare_parameters(reference),
             )
         )
 

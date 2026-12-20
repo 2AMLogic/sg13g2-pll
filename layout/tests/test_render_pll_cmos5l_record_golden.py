@@ -44,7 +44,8 @@ LAYOUT_DIR = Path(__file__).resolve().parents[1]
 BIN_DIR = LAYOUT_DIR / "bin"
 REPORTS_DIR = LAYOUT_DIR / "sg13cmos5l-pll" / "reports"
 
-GOLDEN_RECORDS = ("20261220-143917-dab6b138",)
+# Issue #646 changed the LVS prose. This record uses the updated renderer.
+GOLDEN_RECORDS = ("20261220-151915-125f9674",)
 
 
 def _load_renderer():

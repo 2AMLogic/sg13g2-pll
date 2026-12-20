@@ -8,10 +8,15 @@ Split the same way `test_pll_layout_plan.py` splits the SG13G2 side:
   but still no PDK and no `klt` subprocess: it checks the geometry
   `cmos5l_devices.py` emits, and the packer/drawer agreement that the composed
   floorplan depends on.
+* The **LVS reference** half (issue #646) pins the encoding the pinned
+  reader expects and proves it with the reader itself: `klayout_tools`' own
+  reference reader decodes each card, and `klt lvs`'s in-process `run_lvs`
+  compares the committed `loop_filter` GDS against the derived reference --
+  still no PDK and no `klt` subprocess.
 
-What is deliberately *not* covered here: `klt drc`/`klt extract`/`klt lvs`
-results. Those are real tool output, not something a unit test should
-simulate -- they live in the committed record under
+What is deliberately *not* covered here: `klt drc`/`klt extract` results and
+the six-block `klt lvs` sweep. Those are real tool output, not something a
+unit test should simulate -- they live in the committed record under
 `layout/sg13cmos5l-pll/reports/` and are produced by
 `layout/bin/run-pll-cmos5l-layout-flow.sh`.
 """
@@ -19,6 +24,7 @@ simulate -- they live in the committed record under
 from __future__ import annotations
 
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -402,11 +408,16 @@ def test_promote_local_mom_caps_promotes_exactly_the_cap_cmomi_groups(cmos5l_pla
 
 def test_mom_cap_reference_rewrites_only_the_capacitor_cards():
     """`mom_cap_reference` is the caller-side rewrite that replaced the
-    capacitor probe: it emits the `X <name> <a> <b> cap_cmomi PARAMS: W= L=`
-    card shape `klt lvs`'s custom-device-class reader recognises, with W/L in
-    **bare-number microns** (a `40u` suffix parses as SI metres and would
-    mismatch the extracted marker bbox by 1e6) and `m=` expanded one card per
-    drawn marker.
+    capacitor probe: it emits the `X <name> <a> <b> cap_cmomi W=<um>U
+    L=<um>U` card shape `klt lvs`'s custom-device-class reader recognises --
+    the same unit-suffixed card `klt extract` writes for a drawn MoM device
+    -- with `m=` expanded one card per drawn marker.
+
+    The suffix is the point (issue #646): the reader SI-scales every value
+    it reads and converts `W`/`L` to microns, so `40U` is the marker's own
+    40 um and the bare `40` this flow used to emit reads back as 40,000,000
+    um -- compared equal at `klt 0.6.0`, a mismatch on every MoM device at
+    the 0.8.0 pin.
 
     Everything that is not a `cap_cmomi` card is left to the normalizer's own
     `subckt-call` conversion -- which is the modern form of "differs in
@@ -430,15 +441,15 @@ def test_mom_cap_reference_rewrites_only_the_capacitor_cards():
 
     cap_cards = [line for line in lines if "cap_cmomi" in line]
     assert cap_cards == [
-        "XC1 A VSS cap_cmomi PARAMS: W=40 L=40",
-        "XC2__0 B VSS cap_cmomi PARAMS: W=10 L=20",
-        "XC2__1 B VSS cap_cmomi PARAMS: W=10 L=20",
-        "XC2__2 B VSS cap_cmomi PARAMS: W=10 L=20",
+        "XC1 A VSS cap_cmomi W=40U L=40U",
+        "XC2__0 B VSS cap_cmomi W=10U L=20U",
+        "XC2__1 B VSS cap_cmomi W=10U L=20U",
+        "XC2__2 B VSS cap_cmomi W=10U L=20U",
     ]
     # The resistor needs no caller-side device map any more: the normalizer
-    # converts it to plain-element form and the deck's own sheet-rho fills a
-    # real value in, so the compare verifies resistance rather than skipping
-    # it on the `0` placeholder.
+    # converts it to plain-element form and the deck's own resistance model
+    # fills a real value in, so the compare verifies resistance rather than
+    # skipping it on the `0` placeholder.
     resistor = next(line for line in lines if line.startswith("R1 ")).split()
     assert "rppd" in resistor
     value = resistor[resistor.index("rppd") - 1]  # the token right before the class
@@ -456,6 +467,341 @@ def test_mom_cap_reference_rejects_a_card_it_cannot_carry_faithfully():
         flow.mom_cap_reference("XC1 A B cap_cmomi w=40u m=1\n")
     with pytest.raises(ValueError):
         flow.mom_cap_reference("XC1 A B cap_cmomi w=40u l=40u m=0\n")
+
+
+# --- LVS reference encoding (issue #646) ------------------------------------
+
+#: The record `manifests/sg13g2-pll.json`'s `4.analog` citation resolves to.
+#: Its `pll_loop_filter.gds` is a committed plain file whose sha256 is bound
+#: into its own LVS envelope, so the compares below run against exactly the
+#: layout the authoritative evidence names.
+AUTHORITATIVE_RECORD = (
+    REPO_ROOT / "layout" / "sg13cmos5l-pll" / "reports" / "20261010-012952-a4ca1b8"
+)
+
+
+def _reference(block: str) -> str:
+    return flow.mom_cap_reference((CMOS5L_NETLIST_DIR / f"{block}.spice").read_text())
+
+
+def _deck_resistor(name: str):
+    from klayout_tools.decks import get_extraction_deck
+
+    return next(
+        r for r in get_extraction_deck(flow.DEFAULT_DECK).resistors if r.name == name
+    )
+
+
+def _reference_resistor_cards(block: str) -> dict[str, list[tuple[float, ...]]]:
+    """`{class: [(l_um, w_um, r_ohm, a_um2, p_um)]}` -- every plain-element
+    resistor card of `block`'s derived reference, decoded."""
+    cards: dict[str, list[tuple[float, ...]]] = {}
+    for raw in _reference(block).splitlines():
+        match = flow._RESISTOR_CARD_RE.match(raw.strip())
+        if match is None:
+            continue
+        params = dict(t.split("=", 1) for t in match.group("params").split())
+        a_token, p_token = raw.split()[-2:]
+        assert a_token.startswith("A=") and a_token.endswith("P"), a_token
+        assert p_token.startswith("P=") and p_token.endswith("U"), p_token
+        cards.setdefault(match.group("model"), []).append(
+            (
+                flow._parse_mom_cap_um(params["L"]),
+                flow._parse_mom_cap_um(params["W"]),
+                float(match.group("value")),
+                float(a_token[2:-1]),  # `<n>P` square metres is `<n>` um^2
+                float(p_token[2:-1]),  # `<n>U` metres is `<n>` um
+            )
+        )
+    return cards
+
+
+@pytest.mark.parametrize("block", ["vco", "loop_filter", "lock_detector"])
+def test_reference_resistor_values_follow_the_extractors_own_model(block):
+    """Every reference resistor carries the resistance `klt extract` reports
+    for the card's own `L`/`W`, through the extractor's own function.
+
+    The PDK's closed-form model is `end_term / W + sheet * L / (W + lwd)`,
+    and `klt extract` evaluates it through
+    `klayout_tools.extract.resistor_r_ohm_for_geometry`. This flow used to
+    evaluate a bare `sheet * L / W` of its own -- the deck's whole model
+    until klayout-tools#2660 added the end term and the line-width delta --
+    so at the 0.8.0 pin every reference sat off the extracted device: by
+    0.3 % on `rppd` and by 8-9 % on the narrow `rhigh`, which the compare
+    graded as a `device.property` error on `r` (issue #646).
+    """
+    from klayout_tools.extract import resistor_r_ohm_for_geometry
+
+    cards = _reference_resistor_cards(block)
+    assert cards, f"{block} commits drawn resistors"
+    for name, devices in cards.items():
+        resistor = _deck_resistor(name)
+        for l_um, w_um, r_ohm, a_um2, p_um in devices:
+            # `_format_reference_number` writes 15 significant digits: no
+            # digit a compare at KLayout's 1e-6 parameter tolerance reads is
+            # rounded away.
+            assert r_ohm == pytest.approx(
+                resistor_r_ohm_for_geometry(resistor, l_um, w_um), rel=1e-12
+            )
+            assert abs(r_ohm - resistor.sheet_rho_ohm_sq * l_um / w_um) > 1e-6 * r_ohm, (
+                f"{name} {l_um}x{w_um}: the bare sheet-rho product is the "
+                "pre-#646 reference, 0.3-10 % off the extracted device"
+            )
+            # `A`/`P` are the plain `L*W` / `2(L+W)` rectangle the extractor
+            # reports for a straight bar, stated in the reader's own units.
+            assert a_um2 == pytest.approx(l_um * w_um)
+            assert p_um == pytest.approx(2.0 * (l_um + w_um))
+
+
+def test_pinned_reader_decodes_every_reference_in_microns(tmp_path):
+    """Read the three regressed blocks' references back with the reader `klt
+    lvs` builds for a `reference.deck` plain-element netlist, and check every
+    device parameter lands on the schematic's own micrometre numbers.
+
+    This is the reader-level statement of issue #646's unit convention: a
+    `cap_cmomi` card's `W`/`L` and a resistor card's `L`/`W` arrive SI-scaled
+    by the reader's parameter parsing and are converted to microns; a
+    resistor's `A` arrives in square metres (x1e12) and its `P` in metres
+    (x1e6). The bare numbers this flow once wrote read back as 70,000,000 um,
+    3e13 um^2 and 62,000,000 um -- each a `device.property` error against
+    the extracted device. The negative controls at the end re-encode the
+    pre-#646 cards and show the reader doing exactly that.
+    """
+    import klayout.db as kdb
+    from klayout_tools.decks import get_extraction_deck
+    from klayout_tools.netlist_capacitor_recovery import (
+        custom_device_classes_for_deck,
+        make_capacitor_class_recovery_reader,
+        parse_capacitor_class_comments,
+        resistor_classes_for_deck,
+    )
+
+    deck = get_extraction_deck(flow.DEFAULT_DECK)
+
+    def read(reference: str) -> list[tuple[str, dict[str, float]]]:
+        path = tmp_path / "reference.spice"
+        path.write_text(reference)
+        reader = make_capacitor_class_recovery_reader(
+            parse_capacitor_class_comments(reference),
+            custom_device_classes=custom_device_classes_for_deck(deck),
+            resistor_classes=resistor_classes_for_deck(deck),
+        )
+        netlist = kdb.Netlist()
+        netlist.read(str(path), reader)
+        return [
+            (
+                device.device_class().name.lower(),
+                {
+                    p.name: device.parameter(p.name)
+                    for p in device.device_class().parameter_definitions()
+                },
+            )
+            for circuit in netlist.each_circuit()
+            for device in circuit.each_device()
+        ]
+
+    def caps(devices: list[tuple[str, dict[str, float]]]) -> set[tuple[float, float]]:
+        return {(p["W"], p["L"]) for name, p in devices if name == flow.MOM_CAP_MODEL}
+
+    for block, want_caps in (
+        ("vco", {(70.0, 70.0)}),
+        ("loop_filter", {(40.0, 40.0), (10.0, 10.0)}),
+        ("lock_detector", {(40.0, 40.0)}),  # `CW` plus the two `C1__k` units
+    ):
+        devices = read(_reference(block))
+        assert caps(devices) == want_caps, block
+        cards = _reference_resistor_cards(block)
+        resistors = [(n, p) for n, p in devices if n in cards]
+        assert len(resistors) == sum(len(v) for v in cards.values()), block
+        for name, params in resistors:
+            card = next(
+                c
+                for c in cards[name]
+                if c[0] == pytest.approx(params["L"]) and c[1] == pytest.approx(params["W"])
+            )
+            l_um, w_um, r_ohm, a_um2, p_um = card
+            assert params == {
+                "R": pytest.approx(r_ohm),
+                "L": pytest.approx(l_um),
+                "W": pytest.approx(w_um),
+                "A": pytest.approx(a_um2),
+                "P": pytest.approx(p_um),
+            }
+
+    # Negative controls: the pre-#646 encodings, read by the same reader.
+    assert caps(
+        read(".subckt t A VSS\nXA A VSS cap_cmomi PARAMS: W=40 L=40\n.ends\n")
+    ) == {(40.0e6, 40.0e6)}
+    bare = read(
+        ".subckt t A B VSS\nR1 A B VSS 7800 rppd L=30U W=1U A=30 P=62\n.ends\n"
+    )[0][1]
+    assert (bare["L"], bare["W"]) == (30.0, 1.0)
+    assert (bare["A"], bare["P"]) == (30.0e12, 62.0e6)
+
+
+def test_resistor_compare_parameters_covers_exactly_the_reference_resistors():
+    """`options.compare_parameters` is scoped to the drawn-resistor classes a
+    reference actually carries -- the option rejects a class present on
+    neither side, so a block without resistors must produce no entry -- and
+    names every parameter the class declares, so no dimension of the drawn
+    device is left in the `device.geometry_not_compared` gap."""
+    for block, want in (
+        ("vco", {"rppd", "rhigh"}),
+        ("loop_filter", {"rppd"}),
+        ("lock_detector", {"rhigh"}),
+        ("pfd", set()),
+        ("cp", set()),
+        ("divider_chain", set()),
+    ):
+        spec = flow.resistor_compare_parameters(_reference(block))
+        assert set(spec) == want, block
+        for params in spec.values():
+            assert params == ["R", "L", "W", "A", "P"]
+    # A card that already carries a real value is recognised too; one naming
+    # a class this deck does not draw is nobody's to compare.
+    assert flow.resistor_compare_parameters("R1 A B W 10 rppd L=1U W=1U\n") == {
+        "rppd": ["R", "L", "W", "A", "P"]
+    }
+    assert flow.resistor_compare_parameters("R1 A B 10 rnet L=1U W=1U\n") == {}
+
+
+class _InProcessVerifier(flow.Verifier):
+    """`Verifier` whose `klt lvs` is the CLI's own in-process `run_lvs` --
+    the request-building under test is the flow's real code, and no `klt`
+    binary is needed."""
+
+    def _run(self, args):
+        from klayout_tools.lvs import run_lvs
+
+        # The CLI runs with the record directory as its cwd; `run_lvs` takes
+        # an explicit path instead, so anchor the request the same way.
+        report = run_lvs(str(Path(self.out_dir, args[1])))
+        return {"returncode": 0, "ok": True, "response": report, "stderr": ""}
+
+
+def _committed_loop_filter_lvs(reference: str, tmp_path: Path) -> dict:
+    """The committed `pll_loop_filter.gds` compared against `reference`,
+    through `Verifier.lvs` exactly as the flow runs it."""
+    gds = AUTHORITATIVE_RECORD / "pll_loop_filter.gds"
+    if not gds.exists():  # pragma: no cover - record is committed
+        pytest.skip(f"no committed record at {gds}")
+    # `build_block` commits the derived reference beside the request; the
+    # request resolves its relative paths against its own directory.
+    (tmp_path / "loop_filter.reference.spice").write_text(reference)
+    verifier = _InProcessVerifier("klt", flow.DEFAULT_DECK, flow.DEFAULT_PDK, None, tmp_path)
+    return verifier.lvs(
+        str(gds),
+        "pll_loop_filter",
+        "loop_filter.reference.spice",
+        "lvs.loop_filter.request.json",
+        "lvs.loop_filter.json",
+        compare_parameters=flow.resistor_compare_parameters(reference),
+    )["response"]
+
+
+def _property_errors(response: dict) -> set[tuple[str, str]]:
+    """`{(class, parameter)}` of every `device.property` error."""
+    return {
+        (m["device"]["class"], m["property"]["name"])
+        for m in response["mismatches"]
+        if m["category"] == "device.property" and m["severity"] == "error"
+    }
+
+
+def test_committed_loop_filter_lvs_matches_the_derived_reference(tmp_path):
+    """The pinned reader's full compare on the committed layout: the derived
+    reference pairs every device and every net, with the resistor's whole
+    geometry inside the compare rather than disclosed as skipped.
+
+    The full November reference paired 0 of 3 devices and 0 of 4 nets.
+    Restoring only its capacitor cards pairs 0 of 3 devices and 1 of 4 nets.
+    `klt lvs` extracts through the curated deck without a PDK root.
+    """
+    response = _committed_loop_filter_lvs(_reference("loop_filter"), tmp_path)
+    assert response["status"] == "match"
+    assert response["counts"]["devices"] == {"layout": 3, "reference": 3, "matched": 3}
+    assert response["counts"]["nets"] == {"layout": 4, "reference": 4, "matched": 4}
+    categories = response["category_counts"]
+    assert "device.geometry_not_compared" not in categories
+    assert "device.parameter_excluded" not in categories
+    request = json.loads((tmp_path / "lvs.loop_filter.request.json").read_text())
+    assert request["options"]["compare_parameters"] == {
+        "rppd": ["R", "L", "W", "A", "P"]
+    }
+
+
+@pytest.mark.parametrize(
+    ("label", "edit", "expected"),
+    [
+        # A materially wrong resistance (1 % off): the compare still reads `r`.
+        (
+            "resistance",
+            ("347641.419141914 rppd", "351000 rppd"),
+            {("rppd", "r")},
+        ),
+        # A wrong resistor width: caught on `w_um` itself, not only on `r`.
+        ("width", ("W=0.6U", "W=0.5U"), {("rppd", "w_um")}),
+        # A wrong capacitor dimension.
+        ("capacitor", ("cap_cmomi W=10U L=10U", "cap_cmomi W=9U L=10U"), {("cap_cmomi", "w_um")}),
+    ],
+)
+def test_committed_loop_filter_lvs_rejects_a_wrong_value_or_dimension(
+    tmp_path, label, edit, expected
+):
+    """Negative controls for the compare the scoping put in place: a wrong
+    value or a wrong dimension in the reference is a mismatch naming the
+    parameter it differs on."""
+    reference = _reference("loop_filter")
+    assert edit[0] in reference, label
+    response = _committed_loop_filter_lvs(reference.replace(*edit), tmp_path)
+    assert response["status"] == "mismatch", label
+    assert _property_errors(response) == expected, label
+
+
+@pytest.mark.parametrize(
+    ("label", "edit"),
+    [
+        ("swapped-capacitor-net", ("XC1 NZ VSS", "XC1 VCTRL VSS")),
+        ("resistor-on-the-wrong-net", ("R1 VCTRL NZ", "R1 VSS NZ")),
+    ],
+)
+def test_committed_loop_filter_lvs_rejects_a_connectivity_error(tmp_path, label, edit):
+    """No renaming is accepted anywhere in the fix, so a real connectivity
+    error must still fail: moving either capacitor or the resistor onto a
+    different net leaves the two sides' graphs non-isomorphic."""
+    reference = _reference("loop_filter")
+    assert edit[0] in reference, label
+    response = _committed_loop_filter_lvs(reference.replace(*edit), tmp_path)
+    assert response["status"] == "mismatch", label
+    assert response["counts"]["devices"]["matched"] < 3, label
+    assert any(
+        m["category"] in {"device.unmatched", "net.unmatched"} and m["severity"] == "error"
+        for m in response["mismatches"]
+    ), label
+
+
+def test_committed_loop_filter_lvs_rejects_the_bare_micron_cap_card(tmp_path):
+    """The pre-#646 cap encoding, compared for real: the pinned reader scales
+    a bare `W=40` to 40,000,000 um and the compare fails on `w_um`/`l_um`."""
+    reference = _reference("loop_filter").replace("W=40U L=40U", "PARAMS: W=40 L=40")
+    response = _committed_loop_filter_lvs(reference, tmp_path)
+    assert response["status"] == "mismatch"
+    assert _property_errors(response) == {("cap_cmomi", "w_um"), ("cap_cmomi", "l_um")}
+
+
+def test_committed_loop_filter_lvs_pairs_one_net_with_both_bare_micron_caps(tmp_path):
+    """Revert both capacitor cards while keeping the corrected resistor."""
+    reference = _reference("loop_filter")
+    for dimension in (40, 10):
+        suffixed = f"cap_cmomi W={dimension}U L={dimension}U"
+        assert suffixed in reference
+        reference = reference.replace(
+            suffixed, f"cap_cmomi PARAMS: W={dimension} L={dimension}"
+        )
+    response = _committed_loop_filter_lvs(reference, tmp_path)
+    assert response["status"] == "mismatch"
+    assert response["counts"]["devices"] == {"layout": 3, "reference": 3, "matched": 0}
+    assert response["counts"]["nets"] == {"layout": 4, "reference": 4, "matched": 1}
 
 
 # --- Routing ----------------------------------------------------------------
