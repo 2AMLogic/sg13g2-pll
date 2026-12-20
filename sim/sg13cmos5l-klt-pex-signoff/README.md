@@ -13,16 +13,20 @@ dut/        schematic legs (flattened from design/sg13cmos5l/netlist/ by
 requests/   klt sim request JSONs (one nominal corner each)
 reports/    verbatim `klt pex --format json` envelopes -- what the manifest cites
 records/    RECORD-NNN, append-only
+compare640/ issue #519's matched 640 MHz schematic-vs-PEX divider comparison (RECORD-006)
 run-klt-pex.sh          regenerates one reports/pex.<block>.json
 flatten-schematic.py    hierarchical design netlist -> one flat .subckt
 ```
 
-`PDK_ROOT=<parent of ihp-sg13cmos5l> [KLT=<klt>] ./run-klt-pex.sh <pfd|cp|loop_filter|vco|divider_chain|lock_detector>`
+`PDK_ROOT=<parent of ihp-sg13cmos5l> [KLT=<klt>] [PEX_WORK=<dir>] ./run-klt-pex.sh <pfd|cp|loop_filter|vco|divider_chain|lock_detector>`
 
 The runner binds to the directory of the manifest's `4.analog` citation, the
 same derivation the gate uses, so it cannot run against a record the gate does
-not check. The committed envelopes were produced with
-`klt 0.6.0+g1eb3e4bfd0f5` and ngspice-46 (see each RECORD). The installed
+not check. `PEX_WORK` keeps klt's working directory (the extracted
+`pll_<block>.pex.spice`) instead of deleting it. The committed envelopes were
+produced with `klt 0.6.0+g1eb3e4bfd0f5` and ngspice-46 (see each RECORD);
+pin `klayout==0.30.12` in the venv after `setup-venv.sh`, which resolves a
+newer wheel, when an envelope must name the engine the grade job pins. The installed
 `psp103`/`psp103_nqs`/`mosvar` OSDI objects target OSDI v0.4. ngspice-46
 loads them. ngspice-42 (OSDI v0.3 only) fails at model load. `--backend batch`
 refuses `osdi_preload`.
@@ -43,16 +47,31 @@ its design export carries the #515 repair while the gated envelope and leg
 still describe the pre-repair layout. The regenerated leg and nominal
 envelope are archived, not promoted, under `reports/refresh519/` until the
 successor layout passes six-block LVS (#646) and both legs pass all four
-640 MHz cases (RECORD-005 §§7–8).
+640 MHz cases (RECORD-005 §§7–8). The successor record `20261220-151915-125f9674`
+passes six-block LVS (#650), and RECORD-006 ran the comparison: the repaired
+schematic divides by 64 and by 127 at all four points, the parasitic-extracted
+chain does not toggle FB at 640 MHz, so the entry stays and the manifest is
+unchanged. `reports/refresh519/successor-20261220-151915-125f9674/` keeps the
+six nominal envelopes RECORD-006 re-produced on that record, uncited, for the
+promotion once the extracted leg passes.
+
+`compare640/` is that comparison: the retained PEX netlist of the candidate
+GDS, its presentation as the max-frequency bench's DUT (`build-extracted-dut.py`),
+the `.ic` map, both legs' staged decks and requests, the per-period counts and
+`score.py`, the pass criterion. It is two legs at four operating points, not a
+single-corner `klt pex` delta, so it is not an item-7 envelope and cannot be
+cited by the manifest; the record carries it.
 
 ## Integrity gate (issue #170)
 
 `manifests/check_pex_coverage.py` (run in `.github/workflows/signoff.yml`,
-negative-tested by `manifests/test_check_pex_coverage.py`) validates all five
+negative-tested by `manifests/test_check_pex_coverage.py`) validates all six
 envelopes, not just the two the manifest cites: status pass, body bias
 `biased` with zero unbiased devices, block identity and
 `provenance.input.content_hash` against the GDS in the authoritative layout
-record, and that each `dut/pll_<block>.schematic.sp` leg equals a fresh
+record (the record's own GDS path, or the exact `reports/objects/<sha256>`
+store target its `record_store.py` symlink resolves to -- the path klt records
+for a deduplicated record, #646), and that each `dut/pll_<block>.schematic.sp` leg equals a fresh
 re-flatten of its `design/sg13cmos5l/netlist/` export. `leg-provenance.json`
 records the export, leg and flattener hashes. When a design export changes the
 gate fails and names the block: the evidence is stale and must be regenerated

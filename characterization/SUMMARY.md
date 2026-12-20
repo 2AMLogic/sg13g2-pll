@@ -367,6 +367,30 @@ the min/max.
 | divider_chain output period (tdiv_b), postlayout arm (rerun) (`tdiv_b_s`) | s | `div_results` | arm=postlayout | 14 | 0 | 1.30012e-06 | 2.5686e-06 | `tag`: baseline, code, edge; `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `p_word`: 10 distinct (000000 .. 111111) |
 | divider_chain supply current, postlayout arm (rerun) (`idd_a`) | A (ngspice source sign: negative = drawn from supply) | `div_results` | arm=postlayout | 14 | 0 | -0.000860848 | -0.000809456 | `tag`: baseline, code, edge; `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `p_word`: 10 distinct (000000 .. 111111) |
 
+### divider-pex-640mhz-compare
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: two legs on one layout: the repaired schematic sim/sg13cmos5l-divider-max-frequency/netlist-snapshots/divider_chain_repaired.spice (sha256 dbf50e9f..., RECORD-003's chain) and the klt pex extraction of pll_divider_chain.gds from layout/sg13cmos5l-pll/reports/20261220-151915-125f9674 (GDS sha256 49c33ed0...3a9a; retained netlist sim/sg13cmos5l-klt-pex-signoff/compare640/pex/pll_divider_chain.pex.spice, sha256 a112e375...)
+- **Context**: schematic vs parasitic-extracted (klt pex, lumped RC) on the same drive, programming word, timestep, scoring window and latch initial conditions; divider alone, ideal pulse clock on CKIN=CKIN_VCO, 80 ps edges; evidence under sim/sg13cmos5l-klt-pex-signoff/compare640/results/, apart from every other chain
+- **Conditions**: mos_tt at 27 C and 125 C, 3.3 V; N in {64 (000000), 127 (111111)}; 640 MHz only; 20 ps timestep, reltol 0.001; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...; staged manifest row for row RECORD-003's); ngspice-47; extraction klt 0.8.0 / KLayout 0.30.12, deck sg13cmos5l
+- **Method**: RECORD-003's scoring unchanged: per-FB-period rising CKIN edges from ngspice .meas VDD/2 crossings, counted in the half-open interval [FB rise, next FB rise), scored over the FB periods inside [2.0*N/f, 7.5*N/f]; a point passes only with verdict exact on at least 4 settled periods (score.py); the extracted leg's decks differ from the schematic leg's in the 26 .ic node names only (gen_maxfreq_requests.py --ic-map)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-006-divider-640mhz-pex-compare-extracted-fb-stopped.md` (sha256 `7f991c0b6e53864a0e69f8530fe6b416dbd8f27e8a27e12c49fb6e2307d5a01a`)
+- **Table `schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640/results/schematic/maxfreq-coarse.csv` (sha256 `8055f2f33727a8c62ed590bb6025e40f25c5dfefbb9cfedd248b5b8df28ddd0a`)
+- **Table `extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640/results/extracted/maxfreq-coarse.csv` (sha256 `31a74e76861e7eb9bea8c7a253bbbd7ff7477fd3425cc54ec817eb45dafb2673`)
+- **Note**: Result: the schematic leg is exact at all four points (5 settled periods each, exactly N edges); the extracted leg produces no FB edge at any of them (collector verdict fb-stopped; score.py exits 1, 4 of 8). The divider_chain sign-off evidence therefore stays stale-pending and digital items 4, 7 and 11 stay uncited (issue #519).
+- **Note**: Cause isolated locally (RECORD-006 section 5): with every capacitor of the PEX netlist removed the extracted chain toggles like the schematic; with them the first stage takes about 7 ns per transition instead of 2.5 ns. The PEX netlist carries 16.3 pF to vsubs over 181 nets. Whether that is the silicon or the sg13cmos5l deck's parasitic model is open.
+- **Note**: Two temperatures at one MOS corner, one supply and one frequency: a modulus check of the #515 repair with parasitics, not a maximum-frequency sweep. Top of band belongs to #514.
+- **Note**: The extracted leg is a different netlist from the schematic leg (31 758 PEX lines, R/C parasitics, vsubs tied to 0 V); its 26 latch .ic nodes are renamed onto the flat PEX nets, the form the nominal klt pex testbench already uses.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point, schematic leg (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point, extracted leg (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `extracted` | - | 4 | 0 | 0 | 0 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| ngspice engine seconds per point on the fleet, schematic leg (`duration_s`) | s | `schematic` | - | 4 | 0 | 166.273 | 337.092 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `n_nominal`: 64, 127 |
+| ngspice engine seconds per point on the fleet, extracted leg (`duration_s`) | s | `extracted` | - | 4 | 0 | 1388.37 | 2641.86 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `n_nominal`: 64, 127 |
+
 ### postlayout-pex-lock-detector-rerun157
 
 - **PDK**: SG13CMOS5L

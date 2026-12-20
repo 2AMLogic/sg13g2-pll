@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Score the issue-#519 640 MHz schematic-vs-PEX divider comparison.
+
+    python3 -I score.py [--root REPO_ROOT]
+
+For each leg (`schematic`, `extracted`) and each of the four matched operating
+points (N in {64, 127} at mos_tt/27 C/3.3 V and mos_tt/125 C/3.3 V, 640 MHz)
+this reads what `collect_maxfreq.py` wrote into results/<leg>/maxfreq-coarse.csv,
+each unit's archived ngspice stdout (results/<leg>/stdout-<unit>.txt) and the
+`klt sim` deck reports, and requires all of:
+
+  * the unit ran: report status `pass`, one deck report per leg with four
+    units, and the fleet ran the deck this leg staged (`deck_sha256` equal to
+    the generator's manifest);
+  * ngspice applied every latch initial condition: no `IC on non-existent
+    node` line in the unit's stdout (a dropped `.ic` leaves the OP to gmin
+    stepping and the count it produces is not the bench's measurement);
+  * the collector's verdict is `exact` on at least SCORE_PERIODS = 4 settled
+    FB periods, each holding exactly N rising CKIN edges in its half-open
+    `[FB rise, next FB rise)` interval -- a hot N=127 period with 126 counts
+    fails even if both legs agree;
+  * both legs saw the same verdict at every point.
+
+Exit 0 only when all eight leg/point results pass; prints one line per result
+and writes results/summary.json. Stdlib only.
+"""
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+LEGS = ("schematic", "extracted")
+POINTS = ((64, "mos_tt", 27, 640), (127, "mos_tt", 27, 640),
+          (64, "mos_tt", 125, 640), (127, "mos_tt", 125, 640))
+SCORE_PERIODS = 4
+IC_WARNING = "IC on non-existent node"
+
+
+def uid(n, mos, temp, fmhz):
+    return f"n{n}_{mos}_{temp}c_3v3_f{fmhz:04d}"
+
+
+def load_csv(path):
+    """Rows of a CSV keyed by unit id (`unit` in the collector's CSV, `id` in
+    the generator's deck list)."""
+    with open(path, newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    return {(r.get("unit") or r.get("id")): r for r in rows}
+
+
+def score_leg(root, leg):
+    out = root / leg
+    report = json.loads((out / "coarse.report.json").read_text())
+    if report.get("mode") != "decks" or report.get("backend") != "batch":
+        raise SystemExit(f"{leg}: not a batch deck report")
+    units = {u["id"]: u for u in report.get("units", [])}
+    rows = load_csv(root / "results" / leg / "maxfreq-coarse.csv")
+    staged = load_csv(out / "coarse.decks.sha256.csv")
+    results, ok = [], True
+    for n, mos, temp, fmhz in POINTS:
+        u = uid(n, mos, temp, fmhz)
+        r, unit = rows.get(u), units.get(u)
+        if r is None or unit is None or u not in staged:
+            raise SystemExit(f"{leg}: {u} missing from the report, deck list or collector CSV")
+        problems = []
+        if unit.get("status") != "pass":
+            problems.append(f"unit status {unit.get('status')!r}")
+        if unit.get("deck_sha256") != staged[u]["deck_sha256"]:
+            problems.append("fleet deck sha256 differs from the staged deck")
+        stdout = root / "results" / leg / f"stdout-{u}.txt"
+        if not stdout.is_file():
+            raise SystemExit(f"{leg}: {stdout.name} missing (archive the unit's ngspice stdout with the counts)")
+        dropped = stdout.read_bytes().decode(errors="replace").count(IC_WARNING)
+        if dropped:
+            problems.append(f"{dropped} .ic node(s) not applied")
+        counts = [int(c) for c in r["counts"].split()] if r["counts"] not in ("", "NA") else []
+        if r["verdict"] != "exact":
+            problems.append(f"verdict {r['verdict']}")
+        if len(counts) < SCORE_PERIODS:
+            problems.append(f"{len(counts)} scored periods < {SCORE_PERIODS}")
+        if any(c != n for c in counts):
+            problems.append(f"counts {r['counts']} != {n}")
+        ok = ok and not problems
+        results.append({"leg": leg, "unit": u, "n": n, "mos": mos, "temp_c": temp, "fin_mhz": fmhz,
+                        "verdict": r["verdict"], "scored_periods": len(counts), "counts": counts,
+                        "duration_s": unit.get("duration_s"), "deck_sha256": unit.get("deck_sha256"),
+                        "ic_nodes_dropped": dropped, "pass": not problems, "problems": problems})
+    return results, ok, report
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--root", default=str(HERE))
+    a = ap.parse_args(argv)
+    root = Path(a.root).resolve()
+    results, ok, jobs = [], True, {}
+    for leg in LEGS:
+        r, leg_ok, report = score_leg(root, leg)
+        results += r
+        ok = ok and leg_ok
+        jobs[leg] = {k: report.get(k) for k in ("status", "backend", "passed", "errored")}
+    for n, mos, temp, fmhz in POINTS:
+        pair = [r for r in results if r["unit"] == uid(n, mos, temp, fmhz)]
+        if len(pair) != 2 or len({r["verdict"] for r in pair}) != 1 or any(not r["pass"] for r in pair):
+            ok = False
+    for r in results:
+        print(f"{'PASS' if r['pass'] else 'FAIL'} {r['leg']:9} {r['unit']:26} "
+              f"verdict={r['verdict']:9} periods={r['scored_periods']} counts={r['counts']}"
+              + (f"  <- {'; '.join(r['problems'])}" if r["problems"] else ""))
+    summary = {"pass": ok, "score_periods": SCORE_PERIODS, "legs": jobs, "results": results}
+    (root / "results").mkdir(exist_ok=True)
+    (root / "results" / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print("COMPARISON PASS" if ok else "COMPARISON FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
