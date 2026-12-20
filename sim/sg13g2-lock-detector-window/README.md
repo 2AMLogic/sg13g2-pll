@@ -75,7 +75,8 @@ trip pairs fit within 10 ns, 35 also meet the hysteresis floor and 18
 meet the proposed band. The delay spread excludes full-grid band compliance.
 At 24.4 MHz three modeled releases exceed the half-period and remain
 unconfirmed by simulation. Read `records/RECORD-003-50mhz-trip-band.md` for
-the separate model, current-balance and settled-flag evidence.
+the model, current-balance results and final two-period flag observations.
+The ladder runs leave settled trip bounds unresolved.
 
 ## Directory layout
 
@@ -100,7 +101,7 @@ the separate model, current-balance and settled-flag evidence.
   unsuffixed CSVs, issue #82's `_resized` CSVs, and issue #82's three sizing /
   diagnostic CSVs.
 - `testbench/tb50_decks.py`, `testbench/run_tb50.py` — the #302 decks
-  (characterization, current balance, settled ladder at `f_ref`), their
+  (characterization, current balance, two-start ladder at `f_ref`), their
   parsers, and the batch request build/reduce commands.
 - `records/` — `RECORD-001`, `RECORD-002` (#236 rerun), `RECORD-003` (#302).
 - `corners/trip_model_50mhz*.csv`, `trip50_*.csv`, `balance_50mhz.csv`,

@@ -13,7 +13,9 @@ Load-bearing properties:
     the `meas` lines after it, and reports an incomplete deck as incomplete
     rather than inventing a value (issue #302: 46 fleet decks failed at the
     solver and had to be told apart from complete ones).
-  * `balance_trips` interpolates the zero crossing of the cycle-averaged
+  * The balance reducer requires a complete averaging window for every
+    hold current and tries a complete retry before publishing a trip.
+    `balance_trips` interpolates the zero crossing of the cycle-averaged
     hold current and returns None where the tau grid does not bracket it.
   * `grade` encodes row 16's floor and hysteresis and the DR-015 Decision 3
     band exactly as RECORD-003 states them, including the 2.75 % of `T_ref`
@@ -118,9 +120,44 @@ class BalanceTrips(unittest.TestCase):
         self.assertEqual(d.balance_trips({0: 1.0, 1: 1.0}, taus), (None, None))
         self.assertEqual(d.balance_trips({}, taus), (None, None))
 
-    def test_parse_measures(self):
-        self.assertEqual(d.balance_parse("ih3   =  -1.5e-07 from=1e-07 to=2e-07\nih0 = 2e-07\n"),
-                         {3: -1.5e-07, 0: 2e-07})
+    def test_reducer_requires_complete_measurements_before_interpolating(self):
+        tag = d.tag_of(CORNER)
+        meta = {tag: dict(corner=CORNER, vthp=2.29, vthm=0.96, t_bare=4e-9,
+                          t_loaded=4.2e-9, taus=[8.5, 9.0])}
+        # Equal and opposite currents give a crossing halfway between the samples.
+        primary_lines = [f"ih{i} = {v} from= 1.40000e-07 to= 2.00000e-07\n"
+                         for i, v in enumerate([1e-6, 2e-6, -1e-6, -2e-6])]
+        with tempfile.TemporaryDirectory() as tmp:
+            work = pathlib.Path(tmp)
+            (work / "meta.json").write_text(json.dumps(meta))
+            primary = work / "out" / tag / "stdout.bin"
+            retry = work / "retry/out" / tag / "stdout.txt"
+            for path in (primary, retry):
+                path.parent.mkdir(parents=True)
+            args = SimpleNamespace(work=[work], out=work / "result.csv")
+
+            def reduce_row():
+                r.cmd_balance_reduce(args)
+                with args.out.open() as fh:
+                    return next(csv.DictReader(fh))
+
+            for bad in ("".join(primary_lines).replace("2.00000e-07", "1.50000e-07"),
+                        primary_lines[0].replace("1.40000e-07", "1.41000e-07")
+                        + "".join(primary_lines[1:]), "".join(primary_lines[:-1])):
+                primary.write_text(bad)
+                row = reduce_row()
+                self.assertEqual([row[k] for k in ("a_s", "d_s", "reach", "band")], ["NA"] * 4)
+
+            # A complete retry shifts the first zero to one quarter of the interval.
+            primary.write_text("".join(primary_lines).replace("2.00000e-07", "1.50000e-07"))
+            retry.write_text("".join(primary_lines).replace("-1e-06", "-3e-06"))
+            self.assertAlmostEqual(float(reduce_row()["a_s"]) * 1e9, 8.625)
+            primary.write_text("".join(primary_lines))
+            self.assertAlmostEqual(float(reduce_row()["a_s"]) * 1e9, 8.75)
+            primary.with_name("stderr.bin").write_text("doAnalyses: TRAN: Timestep too small")
+            self.assertAlmostEqual(float(reduce_row()["a_s"]) * 1e9, 8.625)
+            retry.write_text(retry.read_text() + "tran simulation aborted\n")
+            self.assertEqual(reduce_row()["hys_ok"], "NA")
 
 
 class Grade(unittest.TestCase):
@@ -288,9 +325,29 @@ class Ladder(unittest.TestCase):
             retry.write_text(good.replace("lb_max =", "unavailable ="))
             self.assertEqual(row()["lock_charged_start_state"], "NA")
 
-    def test_settling_budget(self):
-        self.assertEqual(d.ladder_tstop(50e6, 5.78e-6), 1156 * 20e-9)
-        self.assertAlmostEqual(d.rc_time_constant(700, 45), 5.783e-6)
+    def test_build_uses_measured_rc_for_each_corner(self):
+        cold = ("mos_tt", "res_wcs", "cap_typ", -40, 3.3)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = pathlib.Path(tmp)
+            netlist = HERE.parents[2] / "design/netlist/lock_detector.spice"
+            spec = ";".join(",".join(map(str, cor)) + ":4.14" for cor in (CORNER, cold))
+            r.cmd_ladder_build(SimpleNamespace(work=work, netlist=netlist, fref=50e6,
+                                               spec=spec, rc="700,45", max_workers=8))
+            meta = json.loads((work / "meta.json").read_text())
+            self.assertEqual(len(meta), 2)
+            for cor, rc in ((CORNER, 6.9022709613e-6), (cold, 10.036090580895e-6)):
+                uid = d.tag_of(cor) + "_t0414"
+                m = meta[uid]
+                self.assertAlmostEqual(m["rc_s"] / rc, 1)
+                start = m["tstop"] - 2 / m["fref"]
+                self.assertGreaterEqual(start, 4 * rc)
+                self.assertLess(start, 4 * rc + 1 / m["fref"])
+                deck = (work / "request" / (uid + ".sp")).read_text()
+                self.assertIn(f"from={start} to={m['tstop']}", deck)
+
+    def test_unmeasured_geometry_refuses_a_settling_estimate(self):
+        with self.assertRaisesRegex(ValueError, "Missing measured RC"):
+            d.rc_time_constant(CORNER, 701, 45)
 
 
 if __name__ == "__main__":

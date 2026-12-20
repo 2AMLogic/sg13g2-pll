@@ -8,14 +8,13 @@ device-characterization / tuning-range campaign (T1 items 8-9, out of
 this issue's scope per spec/porting-plan.md and issue #7's Non-goals)
 re-derives every number here, per spec/decision-records/DR-001-pll-architecture.md.
 EXCEPTION (issue #82, re-sized by issue #302): XC1 is no longer a placeholder.
-w=37u l=37u m=1 is read off sim/sg13g2-lock-detector-window/corners/
-trip_model_50mhz.csv (issue #302): the smallest square whose worst-case
-(fast-stack) loaded rising delay still clears spec/target-spec.md row 16's
-2.5 ns floor across the full PVT grid, leaving room for the integrator term
-inside the 50 MHz assertion ceiling. #82's 45u x 45u cleared the floor with
-more margin (3.73-10.25 ns bare) but its slow-corner delay alone exceeded
-that ceiling. The four inverters are untouched and remain provisional.
-The four inverters are untouched and remain provisional.
+RECORD-003 interpolates the 37u x 37u m=1 capacitor between the 36u and
+40u delay measurements. Across 404 characterized corners the bare delay is
+2.60-6.98 ns and the loaded delay is 2.64-7.07 ns. Both clear the 2.5 ns
+floor. The loaded delay alone exceeds the 50 MHz assertion ceiling of 5 ns
+at 102 corners (342 with the previous 45u x 45u capacitor).
+See sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv.
+The four inverters remain provisional.
 Connectivity is label-driven (lab_pin stubs on every device terminal),
 matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.

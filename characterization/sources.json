@@ -2796,7 +2796,7 @@
    "dut_revision": "design/netlist/lock_detector.spice as re-sized by issue #302 (XRPU l=700u, XMPD 0.25u/8u, XDW.XC1 37u, schmitt_hv feedback 2:1); the #82 sizing is measured alongside through the parameterized cell",
    "context": "schematic",
    "conditions": "MOS x resistor x MIM corner x temperature (-40/27/125 C) x supply (3.0/3.3/3.6 V); f_ref 3.5, 24.4 and 50 MHz; ngspice-47 on the batch fleet; IHP-Open-PDK 0.3.0",
-   "method": "per-corner delay, Schmitt-trip and DC-current characterization feeding a first-order trip model; current-balance trips with VWIN held at the trip point; settled two-start-state ladders on the committed netlist",
+   "method": "per-corner delay, Schmitt-trip and DC-current characterization feeding a first-order trip model; current-balance trips with VWIN held at the trip point; two-start-state ladders reporting the final two periods on the committed netlist",
    "record": "sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md",
    "tables": [
     {
@@ -2872,7 +2872,7 @@
      "table": "balance",
      "column": "d_s",
      "units": "s",
-     "quantity": "50 MHz de-assertion trip, current balance (NA where outside the 2-10 ns sweep)",
+     "quantity": "50 MHz de-assertion trip, current balance (NA where the published sweep gives no bracket)",
      "coverage_columns": [
       "mos",
       "res",
@@ -2885,7 +2885,7 @@
      "table": "ladder50",
      "column": "vwin_charged_start_avg_v",
      "units": "V",
-     "quantity": "settled VWIN from a charged start at 50 MHz (7 corners x 4 tau)",
+     "quantity": "final two-period mean VWIN from a charged start at 50 MHz (7 corners x 4 tau)",
      "coverage_columns": [
       "corner_tag",
       "tau_ns"
@@ -2893,13 +2893,13 @@
     }
    ],
    "notes": [
-    "Measured against DR-015 Decision 3's provisional trip band; the band is not met and the record states the measured refutation. The model and balance tables carry the band/reach grades as 0/1 columns."
+    "Measured against DR-015 Decision 3's provisional trip band; the band is not met and the record states the measured refutation. The model and balance tables carry the band/reach grades as 0/1 columns. Four of seven ladder corners ran for less than four measured RC time constants. Settled trip bounds remain unresolved. The published balance CSV omits the averaging windows, which have not been revalidated from raw logs."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "e003dbfe4043468b5e26906a68306e194ece33f1e8b9646184452f654838eb0b"
+   "record_sha256": "175ef13cc789c158471c3ec38f154b35ff6df66275bf3182131a7ea480d6a94d"
   },
   {
    "id": "g2-divider-repair",

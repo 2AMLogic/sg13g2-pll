@@ -201,9 +201,9 @@ The positive-phase stimulus pulses UP before DN. [RECORD-003](../sim/sg13g2-lock
 
 | Instance | #82 | #302 | Why |
 |---|---|---|---|
-| `XDW.XC1` (`cap_cmim`) | `w=45u l=45u` | `w=37u l=37u` | the loaded comparator delay is 3.79–10.24 ns over the full PVT grid as #82 sized it; its slow-corner value alone exceeds the 50 MHz assertion ceiling (5.0 ns). 37 µm is the smallest square that still clears row 16's 2.5 ns floor at the fast corner (loaded 2.64 ns at `mos_ff`/`res_bcs`/`cap_bcs`/−40 °C/3.6 V) |
+| `XDW.XC1` (`cap_cmim`) | `w=45u l=45u` | `w=37u l=37u` | the loaded comparator delay is 3.79–10.24 ns over the full PVT grid as #82 sized it; its slow-corner value alone exceeds the 50 MHz assertion ceiling (5.0 ns). at 37 µm both delays clear row 16's 2.5 ns floor at all 404 characterized corners (fastest loaded delay 2.64 ns). The loaded delay exceeds 5.0 ns at 102 corners |
 | `XMPD` (`sg13_hv_nmos`) | `w=0.25u l=12u` | `w=0.25u l=8u` | stronger pull-down shrinks the integrator term `g = I_RPU / I_MPD` so the trips stay near the window at 50 MHz |
-| `XRPU` (`rhigh`) | `w=0.5u l=500u` | `w=0.5u l=700u` | with the stronger `XMPD`, keeps `R·C` at 5.8 µs nominal and 4.1–10 µs over the resistor corner × temperature grid (14–35 × the 3.5 MHz period), so the 3.5 MHz end still integrates |
+| `XRPU` (`rhigh`) | `w=0.5u l=500u` | `w=0.5u l=700u` | the measured `R·C` is 6.90 µs nominal and 3.705–11.037 µs across resistor/MIM corners and temperature (12.97–38.63 periods at 3.5 MHz) |
 | `XSCH` (`schmitt_hv.sch`) feedback devices | `MP3 w=5u`, `MN3 w=2u` (1:1) | `MP3 w=10u`, `MN3 w=4u` (2:1) | wider trip-point separation (nominal `V_TH+` 2.08 → 2.29 V, `V_TH-` 1.14 → 0.96 V) increases the modeled separation between assertion and release |
 
 `XCW` is unchanged (`w=45u l=45u m=1`, 3.04 pF).
@@ -212,12 +212,14 @@ On the consumer's 45 corners (five MOS × three paired R/MIM × three
 temperatures at 3.3 V), the model puts both positive-phase trips within
 10 ns at **39/45**, up from 17/45 for #82. Of the 39, **35** also meet
 the hysteresis and delay floors and **18** meet the provisional band.
-The current-balance sweep covered 23 of the 45 corners and bracketed both
+The published current-balance sweep covered 23 of the 45 corners and bracketed both
 trips at 22. On the separate independent R/MIM grid at 27 °C, all 45
 modeled corners and all 40 measured corners reach both trips. Across
 all 77 paired rows, balance minus corrected model spans −0.249…+0.210 ns
-on assertion and −0.554…+0.046 ns on release. The settled 50 MHz ladders
-bracket the model's assertion at 7/7 corners and release at 5/7.
+on assertion and −0.554…+0.046 ns on release. At 50 MHz the finite-time ladder intervals
+contain 7/7 modeled assertions and 5/7 releases. Four of the seven corners
+ran for less than four measured RC time constants. Settled trip bounds
+remain unresolved.
 Reverse-order edges remain unmeasured.
 
 The measured comparator delays exclude all eight swept capacitor sizes
@@ -231,9 +233,9 @@ DR-006 and DR-015 continue to govern the design.
 At 3.5 MHz the model meets the delay floor, reach and hysteresis criteria at
 404/404 characterized corners. At 24.4 MHz all 404 meet the delay floors and
 hysteresis, but three hot, slow releases are 20.73–21.93 ns against a 20.49 ns
-half-period. These three cases lack settled confirmation. Both copies of
-`LOCK` were steady at all 82 converged ladder points across the three
-frequencies. Two failed points are ungraded.
+half-period. These three cases lack settled confirmation. Each copy of
+`LOCK` stayed on one rail over the final two periods at all 82 completed
+ladder points across the three frequencies. Two failed points are ungraded.
 
 **Pin contract (DR-015 Decision 4).** With both inputs driven, settled
 `LOCK` is active-low below the assertion trip and high above release.

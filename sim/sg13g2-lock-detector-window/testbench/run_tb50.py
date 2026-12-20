@@ -19,7 +19,7 @@ through `klt sim <request> --backend batch --wait-for-capacity 600`).
                 current-balance decks for one sizing; V_TH+- per corner are read
                 from that corner's char deck at the sizing's feedback ratio.
   balance-reduce <out.csv> <work> [<work> ...]
-  ladder-build  <work> <fref> <netlist> <corner:tau,tau;...>
+  ladder-build  <work> <fref> <netlist> <corner:tau,tau;...> --rc xrpu_l_um,xcw_side_um
   ladder-reduce <work> <out.csv>
 
 <work> holds meta.json (unit id -> corner) beside request/ and out/.
@@ -259,14 +259,13 @@ def cmd_balance_reduce(args):
         meta = json.loads((work / "meta.json").read_text())
         for tag in sorted(meta):
             m = meta[tag]
-            txt = d.stdout_of(work / "out", tag)
-            if txt is None:
-                txt = d.stdout_of(work / "retry" / "out", tag)
-            if txt is None:
-                continue
             taus = m.get("taus", d.BAL_TAUS)
-            a, dd = d.balance_trips(d.balance_parse(txt), taus)
-            cor = m["corner"]
+            names = [f"ih{i}" for i in range(2 * len(taus))]
+            measured = d.complete_measures(work, tag, *d.balance_window(d.BAL_FREF), set(names))
+            a, dd = None, None
+            if measured is not None:
+                currents = {i: measured[name] for i, name in enumerate(names)}
+                a, dd = d.balance_trips(currents, taus)
             prev = by_tag.get(tag)
             if prev is not None:
                 if prev["a"] is not None and prev["d"] is not None:
@@ -319,16 +318,17 @@ def cmd_ladder_build(args):
     fref = float(args.fref)
     netlist_text = Path(args.netlist).read_text()
     units, meta = [], {}
+    xrpu_l_um, xcw_side_um = map(float, args.rc.split(","))
     for item in args.spec.split(";"):
         cor_s, taus = item.split(":")
         cor = d.parse_corner(cor_s)
-        rc = d.rc_time_constant(float(args.rc.split(",")[0]), float(args.rc.split(",")[1]))
+        rc = d.rc_time_constant(cor, xrpu_l_um, xcw_side_um)
         tstop = d.ladder_tstop(fref, rc)
         for tau in taus.split(","):
             tau = float(tau)
             uid = "%s_t%04d" % (d.tag_of(cor), round(tau * 100))
             units.append((uid, d.ladder_deck(cor, tau, fref, netlist_text, tstop)))
-            meta[uid] = dict(corner=list(cor), tau_ns=tau, fref=fref, tstop=tstop)
+            meta[uid] = dict(corner=list(cor), tau_ns=tau, fref=fref, rc_s=rc, tstop=tstop)
     p = d.write_request(args.work, units, 7200, max_workers=args.max_workers)
     Path(args.work).mkdir(parents=True, exist_ok=True)
     (Path(args.work) / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
@@ -345,7 +345,9 @@ def cmd_ladder_reduce(args):
     rows = []
     for uid in sorted(meta):
         m = meta[uid]
-        g = d.settled_measures(work, uid, m["tstop"] - 2 / m["fref"], m["tstop"])
+        g = d.complete_measures(work, uid, m["tstop"] - 2 / m["fref"], m["tstop"],
+                                {"va_avg", "vb_avg", "la_avg", "lb_avg"},
+                                {"la_min", "la_max", "lb_min", "lb_max"})
         cor = m["corner"]
         row = [uid, *cor, "%.6g" % m["fref"], "%.4g" % m["tau_ns"],
                "%.4f" % (m["tau_ns"] * 1e-9 * m["fref"])]

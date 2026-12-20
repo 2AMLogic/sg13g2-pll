@@ -11,13 +11,13 @@ EXCEPTION (issue #82, re-sized by issue #302): RPU, CW, MPD and XDW.C1 in
 delaywin_hv.sch are measured, not placeholders -- see sim/sg13g2-lock-detector-window
 (corners/rc_sizing.csv, rc_pairing.csv, xmpd_sizing.csv, RECORD-001 for the #82
 sizing; RECORD-003 and corners/trip_model_50mhz.csv for the #302 rework).
-RPU w=0.5u l=700u and CW w=45u l=45u m=1 keep R*C well above the slowest
-reference period; MPD w=0.25u l=8u (was l=12u) and the Schmitt feedback
-ratio (schmitt_hv.sch, was 1:1) set the integrator term so both trips stay
-inside half a 50 MHz reference period; XDW.C1 is w=37u l=37u m=1 (was 45u)
-so the loaded comparator delay clears the 2.5 ns floor at the fast corner
-without eating the 50 MHz assertion ceiling at the slow corner. XXOR, the
-XDW inverter chain, XNW and XIW remain provisional.
+RPU w=0.5u l=700u and CW w=45u l=45u m=1 give a measured R*C of 6.90 us
+nominal (3.705-11.037 us across R/MIM corners and temperature). With MPD
+w=0.25u l=8u and 2:1 Schmitt feedback, the positive-phase model puts both
+50 MHz trips inside 10 ns at 39 of the 45 consumer corners. XDW.C1 at
+37u x 37u clears both 2.5 ns delay floors at all 404 characterized corners.
+Its loaded delay alone exceeds the 5 ns assertion ceiling at 102 of them.
+XXOR, the XDW inverter chain, XNW and XIW remain provisional.
 Connectivity is label-driven (lab_pin stubs on every device terminal),
 matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.

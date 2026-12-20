@@ -45,7 +45,7 @@
         "role": "source",
         "path": "design/delaywin_hv.sch",
         "passed": true,
-        "content_hash": "sha256:379c6661c93108ecf32f7b9055130938802a0bcda94bf827a3e118092aec2806"
+        "content_hash": "sha256:a8d67f7b1847ee170efb45bced8a9a033205831ccf342d991e579abaef4f8d72"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "source",
         "path": "design/lock_detector.sch",
         "passed": true,
-        "content_hash": "sha256:c39a68f6f51e20da03dda877a76d3a73e8c9bd523f886f4b0ad4e98cf5cdb5db"
+        "content_hash": "sha256:4500da3c76255864fc1973fbf917e9a6e4f95947a56f035b67fc739ce8173eff"
       },
       {
         "check": "present",
@@ -136,7 +136,7 @@
         "role": "source",
         "path": "design/schmitt_hv.sch",
         "passed": true,
-        "content_hash": "sha256:69b6b33280c7dc584110920503ee5b189e03db92259aa250b548e2bb7ce4d4da"
+        "content_hash": "sha256:353693a373f4040d036f8319b2847f3cc2d31189730d86c09a9c0f3cf418804b"
       },
       {
         "check": "present",

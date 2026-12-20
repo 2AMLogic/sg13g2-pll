@@ -29,9 +29,10 @@ balance  one deck per PVT corner for ONE candidate sizing: a complete cell
          copies: it draws no DC current from VWIN, and held exactly at a
          trip point it chatters and stalls the solver.
 ladder   the slug's own tb_hyst_diag.sp.tmpl (two copies, discharged and
-         charged start, settled VWIN and LOCK) against the COMMITTED
+         charged start, final-window VWIN and LOCK) against the COMMITTED
          netlist at f_ref, with the DUT inlined for a deck-list request.
 """
+import csv
 import itertools
 import math
 import os
@@ -263,6 +264,10 @@ def char_complete(r):
 
 
 # ------------------------------------------------------------- balance ------
+def balance_window(fref):
+    return 7 / fref, (5 + BAL_NCYC) / fref
+
+
 def balance_deck(corner, sizing, vthp, vthm, pdkv=PDKV_LOCAL, taus=BAL_TAUS, fref=BAL_FREF):
     mos, res, cap, temp, vsup = corner
     tref = 1 / fref
@@ -280,21 +285,12 @@ def balance_deck(corner, sizing, vthp, vthm, pdkv=PDKV_LOCAL, taus=BAL_TAUS, fre
             L.append("X%d up%d dn%d vdd 0 lock_detector_nb RW=%s RL=%s XW=%s XL=%s CW=%s CL=%s XC1=%s"
                      % (i, i, i, rw, rl, xw, xl, cw, cl, xc1w))
             L.append("Vh%d x%d.vwin 0 dc %.6g" % (i, i, vt))
-    tstop = (5 + BAL_NCYC) * tref
+    tstart, tstop = balance_window(fref)
     L += [SOLVER, ".control", "tran %s %.6gn" % (BAL_TSTEP, tstop * 1e9)]
     for i in range(n):
-        L.append("meas tran ih%d avg i(vh%d) from=%.6gn to=%.6gn" % (i, i, 7 * tref * 1e9, tstop * 1e9))
+        L.append("meas tran ih%d avg i(vh%d) from=%.6gn to=%.6gn" % (i, i, tstart * 1e9, tstop * 1e9))
     L += [".endc", ".end"]
     return "\n".join(L) + "\n"
-
-
-def balance_parse(stdout):
-    out = {}
-    for ln in stdout.splitlines():
-        m = re.match(r"^ih(\d+)\s*=\s*([-0-9.eE+]+)", ln)
-        if m:
-            out[int(m.group(1))] = float(m.group(2))
-    return out
 
 
 def balance_trips(ih, taus=BAL_TAUS):
@@ -339,20 +335,18 @@ def ladder_deck(corner, tau_ns, fref, netlist_text, tstop, pdkv=PDKV_BATCH):
     return "".join(out)
 
 
-def ladder_parse(stdout, tstart, tstop):
-    """Accept only a full two-period window. ngspice can print zero-valued
-    measurements after a timestep failure, or averages over a shorter run."""
-    averages = {"va_avg", "vb_avg", "la_avg", "lb_avg"}
-    extrema = {"la_min", "la_max", "lb_min", "lb_max"}
+def parse_measures(stdout, tstart, tstop, averages, extrema):
+    """Require finite readings and a complete averaging window for every copy."""
     measures = {}
     number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+    expected = averages | extrema
     for line in stdout.splitlines():
         name, sep, rest = line.partition("=")
         name = name.strip()
-        if not sep or name not in averages | extrema:
+        if not sep or name not in expected:
             continue
         match = re.fullmatch(rf"\s*({number})\s+(.*)", rest)
-        if not match or not math.isfinite(value := float(match[1])):
+        if name in measures or not match or not math.isfinite(value := float(match[1])):
             return None
         if name in averages:
             window = re.fullmatch(rf"from=\s*({number})\s+to=\s*({number})\s*", match[2])
@@ -361,10 +355,11 @@ def ladder_parse(stdout, tstart, tstop):
                                   and math.isclose(float(window[2]), tstop, rel_tol=5e-6)):
                 return None
         measures[name] = value
-    return measures if measures.keys() == averages | extrema else None
+    return measures if measures.keys() == expected else None
 
 
-def settled_measures(work, uid, tstart, tstop):
+def complete_measures(work, uid, tstart, tstop, averages, extrema=frozenset()):
+    """Use one successful run for the whole deck, giving the primary priority."""
     for out in (work / "out", work / "retry" / "out"):
         stdout = stdout_of(out, uid)
         if stdout is None:
@@ -372,7 +367,7 @@ def settled_measures(work, uid, tstart, tstop):
         errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
         if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
             continue
-        measures = ladder_parse(stdout, tstart, tstop)
+        measures = parse_measures(stdout, tstart, tstop, averages, extrema)
         if measures is not None:
             return measures
     return None
@@ -431,10 +426,24 @@ def run_local(deck_text, work, name):
     return p.returncode, p.stdout
 
 
-def rc_time_constant(xrpu_l_um, xcw_side_um, r_ohm_per_sq=1360.0, c_f_per_um2=1.5e-15):
-    return (xrpu_l_um / 0.5 * r_ohm_per_sq) * (c_f_per_um2 * xcw_side_um ** 2)
+def rc_time_constant(corner, xrpu_l_um, xcw_side_um):
+    """Use the measured XRPU and XCW at this geometry, process and temperature."""
+    _, res, cap, temp, _ = corner
+    devices = {
+        ("R(rhigh)", "0.5u", f"{xrpu_l_um:g}u", res),
+        ("C(cap_cmim)", f"{xcw_side_um:g}u", f"{xcw_side_um:g}u", cap),
+    }
+    values = {}
+    with (HERE.parent / "corners/rc_sizing.csv").open(newline="") as fh:
+        for row in csv.DictReader(fh):
+            key = (row["kind"], row["geom_w"], row["geom_l"], row["corner"])
+            if key in devices and row["geom_m"] == "1" and float(row["temp_c"]) == float(temp):
+                values[key] = float(row["value"])
+    if missing := devices - values.keys():
+        raise ValueError(f"Missing measured RC data at {temp} C for {sorted(missing)}")
+    return math.prod(values.values())
 
 
-def ladder_tstop(fref, rc, k_settle=4.0, tstop_max=40e-6):
-    tref = 1 / fref
-    return int(math.ceil(min(k_settle * rc, tstop_max) / tref)) * tref
+def ladder_tstop(fref, rc):
+    # Round the four-RC settling budget up, then observe two complete periods.
+    return (math.ceil(4 * rc * fref) + 2) / fref
