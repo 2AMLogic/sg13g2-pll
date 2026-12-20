@@ -1,11 +1,11 @@
 # RECORD-005: divider-chain layout, ERC and PEX regenerated for the `div23_cell_first` repair (issue #519) — evidence archived, record move blocked by #646
 
 - **Slug**: `sg13cmos5l-klt-pex-signoff`
-- **Issue**: #519. Append-only: nothing in RECORD-001..004, the gated
-  `reports/pex.*.json` envelopes other than `lock_detector`'s (below), the
-  committed `divider_chain` leg or `leg-provenance.json` is edited. New
-  outputs live under `reports/refresh519/` and the three new layout-side
-  records named below.
+- **Issue**: #519. The refresh preserves RECORD-001..004, the gated divider
+  leg and its `divider_chain` entry in `leg-provenance.json`. Only
+  `lock_detector` has an updated gated PEX envelope and provenance entry
+  (§5). The new divider evidence lives under `reports/refresh519/` and in
+  the three layout records named below.
 - **Status of #519**: **partially delivered.** The divider's physical
   evidence is regenerated and clean on both PDKs, and the ERC reads are
   refreshed on the new GDS. The authoritative layout record has **not**
@@ -162,15 +162,29 @@ What it needs, so the next step does not re-derive it:
   layout record's `pll_divider_chain.extracted.spice` is the device-level
   LVS extraction (`X$` devices only, 0 `R$`/`C$`), and `run-klt-pex.sh`
   writes `pll_divider_chain.pex.spice` into a `mktemp -d` it deletes.
-  Re-run `klt pex` with a kept `--outdir` (about 11 min locally at two
-  cores) or add an extract-only form.
-- That netlist is `.SUBCKT pll_divider_chain` with alphabetical pins and
-  every internal net as a port; the maxfreq deck `.include`s a DUT file
-  exposing `.subckt divider_chain CKIN CKIN_VCO P0 … P5 FB DIVOUT VDD_DIV
-  VSS` and drives `.ic` on `xdiv.xd0.xdffq.m`-style nodes, which exist in
-  the extracted netlist as `XD0_XDFFQ_M` etc. Prepare a self-contained
-  extracted DUT snapshot with the port wrapper and the corresponding
-  `.ic` and substrate mappings (`vsubs` / `sub!`).
+  Run `klt pex --extract-only` on the routed GDS with the runner's deck,
+  top and `--pins` list. Keep the output netlist. In extract-only mode,
+  klt 0.8.0 reports `not_checked` (exit 4) because it skips measurement.
+  The archived extraction declares these 12 ports in order.
+
+  ```spice
+  .SUBCKT pll_divider_chain CKIN CKIN_VCO DIVOUT FB P0 P1 P2 P3 P4 P5 VDD_DIV VSS
+  ```
+
+- Include the PEX netlist in the self-contained DUT snapshot. This wrapper
+  exposes the max-frequency deck's `divider_chain` interface.
+
+  ```spice
+  .subckt divider_chain CKIN CKIN_VCO P0 P1 P2 P3 P4 P5 FB DIVOUT VDD_DIV VSS
+  Xpex CKIN CKIN_VCO DIVOUT FB P0 P1 P2 P3 P4 P5 VDD_DIV VSS pll_divider_chain
+  .ends divider_chain
+  ```
+
+  Map each extracted-leg `.ic` through the wrapper to the corresponding
+  internal PEX node. For example, the schematic's `v(xdiv.xd0.xdffq.m)`
+  becomes `v(xdiv.xpex.XD0_XDFFQ_M)`. Apply the same mapping to the other
+  latch states. Tie the PEX global `vsubs` to 0 V, the same bias the
+  max-frequency deck applies to `sub!`.
 
 From the repository root, set `PINNED_PDK` to the pinned `ihp-sg13cmos5l`
 tree, `EXTRACTED_DUT` to the repo-relative path of that snapshot, and

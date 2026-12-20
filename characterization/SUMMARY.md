@@ -96,7 +96,7 @@ the min/max.
 - **Conditions**: mos_tt + res_typ + cap_typ, 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local; one nominal corner. Re-produced at the pinned build for #519 (RECORD-005): the leg's pins are declared in the extracted, alphabetical order (DN,LOCK,UP,VDD,VSS) so klt 0.8.0's pin_order_mismatch pre-flight passes; every delta reproduces RECORD-004 (klt 0.9.3.dev3, KLayout 0.30.13) to the printed digit
 - **Method**: klt pex envelope; top-level-pin bench (2 us error burst on UP, then release): lock_cross1_t (fast delaywin-chain transition), lock_cross2_t (XRPU/XCW integrating-node recovery), idd_lock_avg (settled supply current)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
-- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-005-divider-refresh-layout-erc-pex.md` (sha256 `e74c6753dddfdad7300df7cb667efc971de2aaa14655326b78372f86fc9fe5a2`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-005-divider-refresh-layout-erc-pex.md` (sha256 `318fa4a52b79279b3f5dc1fd9796dfc5275b2e9452c361a89fb4d74b226050fc`)
 - **Table `pex_lock_detector`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.lock_detector.json` (sha256 `81c27fd3c3d50046c1ac1c252649a202b14fb680f00896f26e782a7213fc5680`)
 - **Note**: Nominal PEX, one corner: NOT a PVT result. The PVT re-measurement on the current extraction is the postlayout-pex-pvt campaign's RECORD-009.
 - **Note**: model_mismatch is klt pex's benign count_only (the m=2 XDW.XC1 cap drawn as two cells; both family lists empty; item-4 LVS match 41/41 devices on the same GDS).
