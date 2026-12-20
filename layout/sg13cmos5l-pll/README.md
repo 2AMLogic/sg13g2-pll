@@ -353,6 +353,17 @@ routed wire 234.4 -> 77.3 mm, the 640 MHz stage's nodes 60–180 -> 9–16 fF,
 and the matched 640 MHz comparison 4/8 -> 6/8 (both 27 °C points exact on
 the full extraction; 125 °C still miscounts) —
 `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-007`.
+RECORD-008 (same issue) found the *group* order had never been searched
+past one descent and added an interleaved group-order annealing
+(`cmos5l_floorplan._anneal_order`), cut the chunks to 8 devices (52 groups),
+weighted the first stage's forward paths above its latch keepers, and ranked
+tracks by net weight within a cell: the 640 MHz stage's forward-path wire
+286 -> 244 fF (`ck1` 38 -> 30 fF), DRC/LVS/ERC verdicts unchanged, the other
+five blocks' GDS byte-identical. The matched comparison stays 6/8; the new
+measurement is the hot bracket. At 125 °C the extracted first stage passes
+at 608 MHz and fails at 640 MHz, with no tested point in between. The
+target is 5.3 % above the highest tested pass. For localized sizing, x1.25
+is the smallest tested passing width scale on the extracted DUT.
 
 **Why not `klt gen-compose --routing`.** `klt gen-compose` has a router, and
 this repo's SG13G2 flow already drives that verb for placement. Two separate,

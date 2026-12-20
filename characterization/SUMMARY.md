@@ -416,6 +416,29 @@ the min/max.
 | settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `chunk-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
 | settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `chunk-extracted` | - | 4 | 0 | 2 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
 
+### divider-pex-640mhz-order-search-hot-bracket
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: RECORD-003's repaired divider_chain schematic and the full PEX netlist (sha256 9ae63699...) of layout record 20261220-214103-bdb16ce5-dirty (GDS sha256 5b6af326...117e; group-order annealing, 8-device chunks, forward-path weights)
+- **Context**: Matched 640 MHz comparison on the RECORD-008 candidate with each leg's own unmodified extraction, plus a 125 C frequency bracket (480-640 MHz) on both legs from the 64 ns diagnostic probe. Candidate evidence with signoff pending (issue #519).
+- **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (bracket: 125 C, N=64, 480-640 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (bracket) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.
+- **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each); RECORD-008 brackets the hot extracted first stage by counting VDD/2 up-crossings of ck1 against ck in the 64 ns probe at six CKIN frequencies, and screens a sizing control (scale_devices.py) on the extracted DUT.
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-008-divider-640mhz-order-search-forward-weights-hot-bracket.md` (sha256 `1b1fc62c4ae7d8d8b5b55699df84b6c5a1f9bc39b2e23eaf5a2022470f411ea7`)
+- **Table `r8-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r8/results/schematic/maxfreq-coarse.csv` (sha256 `6d81dd40c2df6cd63b4f3eac1cd4e015ba134f3da6cd01364d45185f9cf2c5e1`)
+- **Table `r8-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r8/results/extracted/maxfreq-coarse.csv` (sha256 `4d78894437ee5ca3dda6a91a2efae8de6fa0720e2434872f951d7b71076ba76f`)
+- **Note**: Group-order annealing, 8-device chunks and forward-path weights cut the first stage's forward-path wire from 286 to 244 fF (ck1 38.1 -> 30.2, XD0.dq 27.4 -> 11.5, XD0.XDFFQ.CLKB 13.9 -> 9.6 fF) at the cost of its divide-by-three path (dmodout 16.1 -> 26.7, net1 15.7 -> 23.3 fF); routed wire 77318 -> 78218 um over 52 groups. LVS matches 394/394 devices and 181/181 nets, DRC and both ERC specs are clean, the other five blocks' GDS are byte-identical.
+- **Note**: Comparison: 6 of 8 exact, the same two failures as RECORD-007 (extracted 125 C N=64/127 miscount 96/191). Both extracted 27 C points are exact.
+- **Note**: At 125 C the extracted first stage passes at 480, 512, 544, 576 and 608 MHz. At 640 MHz it drops every third edge (ck1 14 edges against 20 in 64 ns). No points lie between the tested pass at 608 MHz and failure at 640 MHz. The target is 5.3 % above the highest tested pass, and the increase needed by this probe could be smaller. The schematic passes at all six points and at 864 MHz (RECORD-003).
+- **Note**: For the six devices in XD0.XDFFQ's clock inverters and Q driver, x1.25 is the smallest tested passing width scale on the extracted DUT. At 125 C and 640 MHz both programming words pass the 64 ns probe with x1.25. For N=64, ck1 rises in 0.458 ns versus 0.547 ns at x1, 0.403 ns at x1.5 and 0.341 ns at x2. The sized design needs its own extraction and strict scoring over full feedback periods.
+- **Note**: The archived nominal envelope pass is candidate evidence. #519 remains STALE_PENDING until all eight points pass. The width controls give starting points for localized sizing of XD0.XDFFQ's clock inverters and Q driver.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r8-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r8-extracted` | - | 4 | 0 | 2 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+
 ### postlayout-pex-lock-detector-rerun157
 
 - **PDK**: SG13CMOS5L

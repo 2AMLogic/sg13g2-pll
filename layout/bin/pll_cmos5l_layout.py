@@ -865,28 +865,60 @@ FLOORPLAN_STRATEGIES: dict[str, str] = {
 #: members are cut into chunks of consecutive sub-blocks up to this size, so
 #: a flip-flop's own nodes stay inside a group a few tens of microns wide
 #: instead of a whole cell's. Below the divider's largest sub-block (the
-#: 14-device `XDFFQ`/`XDFFM` pairs) it would cut a flip-flop in two; far
-#: above it the chunks are whole cells again.
-CELL_GROUP_MAX_DEVICES = 16
+#: 14-device `XDFFQ`/`XN2`/`XI2` run at the earlier cap of 16) it would cut
+#: a flip-flop in two; far above it the chunks are whole cells again. At 8
+#: the first stage's chunks are its combinational logic (`XN3`, `XI1`,
+#: `XNOR`), `XDFFQ` alone, `XN2` with `XI2`, and `XDFFM` alone (RECORD-008).
+CELL_GROUP_MAX_DEVICES = 8
 
 #: Floorplan priority per schematic cell for the `cell_locality` blocks: the
 #: weighted span a net is minimised under is the largest weight of the cells
 #: it joins. On `divider_chain` XD0 is clocked at the full input frequency
-#: and must complete clock-to-Q plus its own feedback path within two input
-#: periods; XD1 has twice that budget and every later cell at least four
-#: times, so the first two cells carry the weight and the rest none. A net
-#: weight is a placement priority, not a timing model; the extracted
-#: comparison is the evidence.
+#: and must complete clock-to-Q plus its own feedback path within one input
+#: period; every later cell has at least twice that budget, so the first
+#: cell carries the weight and the rest none. A net weight is a placement
+#: priority, not a timing model; the extracted comparison is the evidence.
 CELL_WEIGHTS: dict[str, dict[str, float]] = {
-    "divider_chain": {"XD0": 4.0, "XD1": 2.0},
+    "divider_chain": {"XD0": 4.0},
 }
+
+#: The first stage's nets on its forward paths (RECORD-008), per schematic
+#: net name. In divide-by-two the loop is `CKIN` -> `CLKB` -> `CKBB` -> `S`
+#: -> `SB` -> `Q` -> `XNOR` -> `dq` -> the master node; in divide-by-three
+#: `Q` -> `XN2` -> `XI2` -> `dmodout` and `XDFFM`'s `Q` -> `XN3` -> `XI1` ->
+#: `XNOR` -> `dq` are on it too. The latch-keeper nodes (`MB`, `MFB`,
+#: `SFB`) are on no forward path: a slow keeper loop only weakens the
+#: feedback the input must overpower while the latch is transparent.
+DIVIDER_FORWARD_NETS: tuple[str, ...] = (
+    "XDFFQ.CLKB", "XDFFQ.CKBB", "XDFFQ.M", "XDFFQ.S", "XDFFQ.SB",
+    "XDFFM.CLKB", "XDFFM.CKBB", "XDFFM.M", "XDFFM.S", "XDFFM.SB",
+    "dq", "dmodout", "nm", "nt", "t1",
+)
+DIVIDER_KEEPER_NETS: tuple[str, ...] = (
+    "XDFFQ.MB", "XDFFQ.MFB", "XDFFQ.SFB",
+    "XDFFM.MB", "XDFFM.MFB", "XDFFM.SFB",
+)
 
 #: Multipliers on named nets, on top of the cell weight. The stage clocks
 #: `ck1`..`ck5` are one cell's Q output and the next cell's clock: their
 #: wire is the first cell's output load, so they rank with the cell that
-#: drives them.
+#: drives them. The first stage's forward-path nodes rank at twice their
+#: cell, its keeper nodes at a quarter, and the input clock and the program
+#: bit its first stage takes directly (`XICLK`, `XN3`, `XN2`) at twice.
 NET_WEIGHT_OVERRIDES: dict[str, dict[str, float]] = {
-    "divider_chain": {f"ck{n}": 4.0 for n in range(1, 6)},
+    "divider_chain": {
+        **{f"ck{n}": 4.0 for n in range(1, 6)},
+        **{f"XD0.{net}": 2.0 for net in DIVIDER_FORWARD_NETS},
+        **{f"XD0.{net}": 0.25 for net in DIVIDER_KEEPER_NETS},
+        # The first stage's Q and its `XNOR` output sit on every loop the
+        # stage closes, in both modulus modes, so they rank above its other
+        # forward nodes.
+        "ck1": 8.0,
+        "XD0.dq": 4.0,
+        "net1": 2.0,
+        "CKIN": 4.0,
+        "P0": 2.0,
+    },
 }
 
 
