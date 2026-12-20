@@ -13,11 +13,10 @@ only stimulus).  Stdlib only; nothing is simulated.
     python3 testbench/grade_pinned303.py RAW.csv                    -> prints, writes nothing
     python3 testbench/grade_pinned303.py RAW.csv --out OUT.csv     -> one row per ladder
 """
+import argparse
 import collections
 import csv
-import pathlib
 import re
-import sys
 
 BAND = (0.11, 0.25, 0.18, 0.37)
 FREQ = {"3p5MHz": 3.5e6, "24p4MHz": 24.4e6}
@@ -43,9 +42,12 @@ def grade(lo, hi, low, high):
 def bracket(points):
     """points: [(tau_s, state)] by increasing tau from one start.  A TOG point
     is neither IN nor OUT, so it widens the bracket it falls inside."""
-    ins = [t for t, s in points if s == "IN"]
-    outs = [t for t, s in points if s == "OUT"]
-    return (ins[-1] if ins else None), (outs[0] if outs else None)
+    last_in = max((tau for tau, state in points if state == "IN"), default=None)
+    next_out = next(
+        (tau for tau, state in points if state == "OUT" and (last_in is None or tau > last_in)),
+        None,
+    )
+    return last_in, next_out
 
 
 def ladders(raw):
@@ -56,12 +58,11 @@ def ladders(raw):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    out = None
-    if "--out" in sys.argv:
-        out = sys.argv[sys.argv.index("--out") + 1]
-        args.remove(out)
-    with open(args[0], newline="") as fh:
+    parser = argparse.ArgumentParser(description="Grade one raw trip ladder against DR-015.")
+    parser.add_argument("raw", help="raw ladder CSV")
+    parser.add_argument("--out", help="write one grade row per ladder to this CSV")
+    args = parser.parse_args()
+    with open(args.raw, newline="") as fh:
         raw = ladders(csv.DictReader(fh))
     rows = []
     for tag, pts in sorted(raw.items()):
@@ -79,12 +80,12 @@ def main():
         pair = "miss" if "miss" in (a_g, d_g) else ("pass" if a_g == d_g == "pass" else "unresolved")
         rows.append([tag, m.group(2), "%.6g" % (1 / tref), len(pts), tog, ns(al), ns(ah), fr(al), fr(ah), ns(dl), ns(dh),
                      fr(dl), fr(dh), a_g, d_g, pair, fr(al), fr(dl)])
-    if out:
-        with open(out, "w", newline="") as fh:
+    if args.out:
+        with open(args.out, "w", newline="") as fh:
             w = csv.writer(fh, lineterminator="\n")
             w.writerow(COLS)
             w.writerows(rows)
-        print("wrote %s: %d ladders" % (out, len(rows)))
+        print("wrote %s: %d ladders" % (args.out, len(rows)))
     for var in ("real", "ideal-0.20", "ideal0.20"):
         sub = [r for r in rows if r[1] == var]
         if not sub:

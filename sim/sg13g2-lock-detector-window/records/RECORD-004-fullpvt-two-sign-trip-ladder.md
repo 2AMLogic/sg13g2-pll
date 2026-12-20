@@ -192,7 +192,7 @@ flag never left its rail inside an observation window at any of 9,149 settled co
 | `sl50_5` | 50 MHz anchors | klt-sim-777d0c07e899 | 175 | 1 | 176 | c7i.4xlarge | 1368 | units errored |
 | `rf3p5` | 3.5 MHz refinement | klt-sim-9e288ea68423 | 534 | 6 | 540 | m6i.4xlarge | 808 | units errored |
 | `rf24_0` | 24.4 MHz refinement | klt-sim-26f6bb82d41b | 269 | 3 | 272 | m6i.4xlarge | 1872 | units errored; 1 earlier launches refused or failed (batch_no_capacity) |
-| `rf24_1` | pending | | | | | | 4 refused or failed launches before it |
+| `rf24_1` | 24.4 MHz refinement (67 planned corners) | | | | | | Four refused or failed launches reported. Job ID and terminal status unverified. No output used. |
 | `rf50_0` | 50 MHz refinement | klt-sim-bed4eb7c46f9 | 135 | 1 | 136 | m6i.4xlarge | 1427 | units errored; 1 earlier launches refused or failed (batch_no_capacity) |
 | `rf50_1` | 50 MHz refinement | klt-sim-7d79518bc037 | 135 | 1 | 136 | m6i.4xlarge | 1451 | units errored |
 | `rf50_2` | 50 MHz refinement | klt-sim-9f4c6ff374ad | 135 | 1 | 136 | m6i.4xlarge | 1452 | units errored; 1 earlier launches refused or failed (batch_no_capacity) |

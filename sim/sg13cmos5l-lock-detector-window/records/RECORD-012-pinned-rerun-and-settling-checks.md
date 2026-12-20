@@ -116,6 +116,11 @@ resistor card, and ngspice-47 against -46 does not move it.
 | RECORD-011, fleet card (`ladder_raw_bodyfix_batch.csv`) | 7 | 6 | 6 | 1 | 7.17..45.98 % / 12.30..58.26 % |
 | this run, pinned card (`ladder_raw_pinned303.csv`) | 7 | 5 | 7 | 1 | 6.15..45.98 % / 12.30..58.26 % |
 
+The historical RECORD-003 ladder (`ladder_raw_hystfix.csv`) independently
+reproduces DR-015's 7 / 5 / 7 grade. Its `mos_ss/res_typ` sample at 27 °C,
+3.3 V and 3.5 MHz returns to IN at 47.8826 ns. The assertion bracket ends
+at the next OUT sample, giving (47.8826, 55.8631] ns.
+
 Raw flag states over the 19 × 21 real-DUT points, discharged/charged (RECORD-011 in
 brackets): IN/IN 182 (185), OUT/IN 59 (62), OUT/OUT 157 (151), TOG/IN 1 (1). The reduced
 ladder's own row-16 verdicts (`ladder_pinned303.csv`): `steady` 21 of 21, hysteresis 50.0–800.0 % of the

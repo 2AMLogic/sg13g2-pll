@@ -688,7 +688,7 @@ the min/max.
 - **Context**: schematic, pre-layout
 - **Conditions**: Reference-leading ladders at 3.5 and 24.4 MHz across 19 real-DUT cases and two ideal-capacitor controls. Fleet ngspice-47 used staged ihp-sg13cmos5l 607e18d4 and ihp-sg13g2 5cccb161 model bytes. The historical single-point extension used ngspice-47 locally with the same pinned cards and rebuilt SG13G2 OSDI objects.
 - **Method**: Repeat the RECORD-011 bench on pinned models. Compare both initial states through 60 us at 3.5 MHz, mos_tt/res_bcs, 3.3 V: 27 C bodyfix and 125 C hystfix, with a 125 C bodyfix control. Observe all cycles from 20 to 60 us on hystfix.
-- **Record**: `sim/sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md` (sha256 `5d4dec7620bcc2c2a8f249d1340829018126c21600a12c919a1e8c2a357c001b`)
+- **Record**: `sim/sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md` (sha256 `3d1d924230786b9c602552d3fa646290b1264f40b0a7b9014de2dabeab2f3951`)
 - **Table `window`**: `sim/sg13cmos5l-lock-detector-window/corners/window_pinned303.csv` (sha256 `2ee284dfacde951f0fbc1f9f183c533d652755280902f9d484f313481d2bf8fc`)
 - **Table `grades`**: `sim/sg13cmos5l-lock-detector-window/corners/ladder_grades_pinned303.csv` (sha256 `c2976aa4b0b72e9ec9d0a2d5a467cbcacb1f2fa033f72a035af41cb0099ea7f8`)
 - **Table `settling`**: `sim/sg13cmos5l-lock-detector-window/corners/settling_checks_pinned303.csv` (sha256 `610f4a1f21735238da1e01e992784cc1a19e22ede415c2abb0c1d0594754f5d2`)
@@ -1533,7 +1533,7 @@ the min/max.
 - **Context**: schematic, pre-layout
 - **Conditions**: 135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used image-resolved SG13G2 models. The dispatch host was checked against 5cccb161. The runner revision is unverified.
 - **Method**: One bare and loaded rising-delay measurement per combination. PFD-style pulses bracket assertion from a discharged start and release from a charged start using the settled flag.
-- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md` (sha256 `c0dccf3e7e4a43b648c8711aa592e6f2e32afbb1a6e31fcf82e234bb9b077a9a`)
+- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md` (sha256 `10b4724f3eb439801b7a7e20bfe1027fbd09a7e6f0b9c834cac74e9bf8a79064`)
 - **Table `delay`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_delay.csv` (sha256 `5830d35eff28bcbefc9dd0fb06c171245da2dd65e6649dca441ed66d0f0e1e6c`)
 - **Table `trips_3p5mhz`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_trips_3p5mhz.csv` (sha256 `2618b947b6c4f257161edd23274b504281fe86a86428612c529ec997d7d711d1`)
 - **Table `trips_24p4mhz`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_trips_24p4mhz.csv` (sha256 `383a40598029899c312d3bf9b6433e6257ff1a2bdb9d4b3fd0a7691cd191c39c`)
