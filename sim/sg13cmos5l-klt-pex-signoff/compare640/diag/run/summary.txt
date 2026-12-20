@@ -1,0 +1,6 @@
+dump | t_end ns | ck | ck1 | ck2 | ck3 | ck4 | ck5 | mod0 | mod1 | net1 | xd0_nt | xd0_t1 | xd0_dq | xd0_xdffq_m | fb | divout
+waves-e3-100mhz.txt | 128 | 13 | 6 | 3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 7 | 7 | 1 | 1
+waves-e4-sharemodels.txt | 64 | 41 | 5 | 3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 6 | 15 | 0 | 1
+waves-e5-nocap.txt | 64 | 41 | 20 | 10 | 5 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 21 | 21 | 1 | 1
+waves-extracted.txt | 64 | 41 | 5 | 3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 6 | 15 | 0 | 1
+waves-schematic.txt | 64 | 41 | 20 | 10 | 5 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 21 | 21 | 1 | 1

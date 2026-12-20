@@ -24,6 +24,15 @@ sim/sg13cmos5l-loop-bandwidth-pm/testbench/probe319.request.json
 # collection scratch: per-unit attach/collect dirs, re-derivable from the
 # job ids recorded in the records via `klt sim <chunk.request.json> --attach`
 sim/sg13cmos5l-loop-bandwidth-pm/testbench/rerun319-*/
+# sim/sg13cmos5l-klt-pex-signoff/compare640 (issue #519): the per-unit
+# attach/collect directories and the pinned-PDK model/OSDI copies the generator
+# stages beside the decks are re-derivable from the committed requests and
+# manifests (job ids in run-coarse/batch-shards.json, hashes in
+# staged_pdk.sha256.csv); the decks, requests, reports and per-period counts
+# are committed.
+sim/sg13cmos5l-klt-pex-signoff/compare640/*/run-coarse/*/
+sim/sg13cmos5l-klt-pex-signoff/compare640/*/decks/models/
+sim/sg13cmos5l-klt-pex-signoff/compare640/*/decks/osdi/
 # synthesis / P&R scratch
 flow/build/
 # local klt install, created by the setup script

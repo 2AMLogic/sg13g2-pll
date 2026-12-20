@@ -36,7 +36,10 @@ esac
 # The schematic leg dut/pll_<block>.schematic.sp is regenerated from the design
 # netlist by flatten-schematic.py (see the README); it is committed, not rebuilt here.
 args=(); for r in "${reqs[@]}"; do args+=("sim/sg13cmos5l-klt-pex-signoff/requests/$r.request.json"); done
-work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+# PEX_WORK=<retained dir> keeps klt's own working directory (the extracted
+# pll_<block>.pex.spice with parasitics, the per-side testbench copies) instead
+# of deleting it, so a post-layout netlist can be archived for another bench.
+work="${PEX_WORK:-$(mktemp -d)}"; [ -n "${PEX_WORK:-}" ] || trap 'rm -rf "$work"' EXIT
 cd "$REPO"
 "$KLT" pex "$REC/pll_$block.gds" "${args[@]}" --deck sg13cmos5l --top "pll_$block" \
   --pdk ihp-sg13cmos5l --pdk-root "$PDK_ROOT" --pins "$pins" --backend local \
