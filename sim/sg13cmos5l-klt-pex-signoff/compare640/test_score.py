@@ -4,6 +4,7 @@ import io
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -94,6 +95,56 @@ class ScoreEvidence(unittest.TestCase):
                 self.assertFalse(row["pass"])
                 self.assertIn(node, " ".join(row["problems"]))
                 self.assertEqual(row["ic_nodes_verified"], 25)
+
+
+class SuccessorEvidence(unittest.TestCase):
+    def test_missing_stdout_in_fresh_comparison_root(self):
+        archive = HERE.parent / "compare640-cell-chunk"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(archive / "dut", root / "dut")
+            for leg in ("schematic", "extracted"):
+                stage = root / leg
+                shutil.copytree(archive / leg, stage)
+                report_path = stage / "coarse.report.json"
+                report = json.loads(report_path.read_text())
+                run = stage / "run-coarse"
+                results = root / "results" / leg
+                results.mkdir(parents=True)
+
+                # Replay the archived unit stdout through the real collector
+                # into a fresh result tree, as the reproduction loop does.
+                for unit in report["units"]:
+                    name = f"stdout-{unit['id']}.txt"
+                    stdout = run / unit["stdout"]
+                    stdout.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(archive / "results" / leg / name, stdout)
+                    shutil.copyfile(stdout, results / name)
+                collector_result = subprocess.run([
+                    sys.executable, "-I", str(score.BENCH / "testbench/collect_maxfreq.py"),
+                    str(run), str(report_path), "--phase", "coarse",
+                    "--manifestdir", str(stage), "--outdircorners", str(results),
+                ], capture_output=True, text=True)
+                self.assertEqual(collector_result.returncode, 0, collector_result.stderr)
+
+            command = [
+                sys.executable, "-I", str(HERE / "score.py"),
+                "--root", str(root),
+                "--extracted-dut", str(root / "dut/divider_chain.pex.spice"),
+                "--ic-map", str(root / "dut/ic-map.json"),
+            ]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("COMPARISON FAIL", result.stdout)
+            summary = json.loads((root / "results/summary.json").read_text())
+            self.assertEqual(sum(row["pass"] for row in summary["results"]), 6)
+
+            missing = root / "results/extracted/stdout-n64_mos_tt_27c_3v3_f0640.txt"
+            missing.unlink()
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(f"{missing.name} missing", result.stderr)
+            self.assertNotIn("COMPARISON FAIL", result.stdout)
 
 
 if __name__ == "__main__":

@@ -852,7 +852,8 @@ class Verifier:
 #: on the lowest tracks. It exists because a per-type group cell leaves every
 #: net that joins an n- and a p-device spanning the two type cells, which is
 #: what stopped the extracted `divider_chain` at 640 MHz (RECORD-006). The
-#: same invariants hold: a split adds no device, no net and no terminal.
+#: split preserves every schematic device, net and device-terminal connection.
+#: Extra placement groups carry extra physical supply-tie terminals.
 DEFAULT_FLOORPLAN_STRATEGY = "single_row"
 
 FLOORPLAN_STRATEGIES: dict[str, str] = {

@@ -5030,7 +5030,7 @@
     "Per-cell comparison: 5 of 8 exact. Both schematic legs are 4/4 exact. On the per-cell extraction, only N=64 at 27 C is exact; N=127 at 27 C counts 128, and at 125 C the N=64/127 counts are 96/189.",
     "Chunked comparison: 6 of 8 exact. Both extracted 27 C points are exact (N=64 and N=127); at 125 C the extracted N=64/127 points miscount 96/191. The full comparison still fails. The archived nominal envelope pass is candidate evidence, and #519 remains STALE_PENDING until all eight points pass."
    ],
-   "record_sha256": "d56cf96cbaa5aecd0caada86ff9c7906b05e29162bbc9b9f18c87847e173b439"
+   "record_sha256": "b0f77ffc1ee3ef59591a9bc92c2b96970120f2e74b1dff05a780c77880838608"
   },
   {
    "id": "postlayout-pex-lock-detector-rerun157",

@@ -104,8 +104,12 @@ The two original rows reproduce RECORD-006 §5 (1.064 and 0.316 ns).
 The route is long because `cmos5l_floorplan`'s one placement group is one
 device *type*: both of the divider's group cells hold 197 devices, and
 every net that joins an NMOS and a PMOS -- every gate output, every latch
-node, every clock -- spans the two. The remedy is structural, changes no
-device, no net and no terminal, and is what a standard-cell floorplan does:
+node, every clock -- spans the two. The structural remedy preserves every
+schematic device, net and device-terminal connection, as in a standard-cell
+floorplan. Splitting the groups adds physical supply ties. The compose
+records count 1,184, 1,196 and 1,220 routed terminals respectively (6 then
+18 extra terminals on each of VDD_DIV and VSS relative to the type-sorted
+layout).
 
 1. **Split each type group per schematic cell**
    (`split_group_by_cell`, keyed by the first component of each device's
@@ -211,9 +215,10 @@ at 125 °C (`compare640/diag/run-r7/waves-125c-chunk.txt.gz`) the chunked
 extraction counts 41 CKIN edges but 14 `ck1` edges where the schematic's
 27 °C probe counts 20, with `ck1`'s 10 %–90 % rise at 0.580 ns. XD0's nodes
 now carry 9-16 fF of wire (27 fF on `dq`) on gate loads of 20-45 fF; the
-schematic passes 125 °C with about a third of a period of slack (RECORD-003:
-exact to 864 MHz at `mos_tt`/125 °C), so the extracted first stage is
-roughly 10-15 % too slow there. Of the 9.8 fF on a median XD0 node
+schematic is exact to 864 MHz at `mos_tt`/125 °C (RECORD-003). The
+extracted first stage misses edges at 640 MHz. A 10-15 % extracted timing
+deficit is an unverified estimate. An extracted delay measurement or
+frequency bracket is needed to quantify it. Of the 9.8 fF on a median XD0 node
 (`cap_model.py` on the candidate's own `compose.divider_chain.json`), 5.3 fF
 is trunk (a median 82 um span) and 4.5 fF is riser (a median 59 um over the
 node's terminals, the nets riding tracks 2-29 of a 181-track channel): the
@@ -222,8 +227,8 @@ two terms are now comparable, and neither is near zero.
 Next remedies, in the order the evidence supports: shorter trunks and
 risers for the first stage's nets (a finer interleave, or a channel on both
 sides of the row), and failing that the localized sizing the issue allows,
-tied to this measurement -- XD0's clock inverters and Q driver. Both change the
-candidate, so the §5 sequence is repeated from `compare640/`. The
+guided by further timing measurements on XD0's clock inverters and Q
+driver. Both change the candidate, so the §5 sequence is repeated from `compare640/`. The
 promotion sequence (RECORD-005 §8) waits for 8 of 8.
 
 ## 7. Friction, disclosed
@@ -255,48 +260,99 @@ promotion sequence (RECORD-005 §8) waits for 8 of 8.
 
 ## Reproduction
 
-From the root of a checkout of this commit, with `PDK_ROOT` set to the
-nominal install's parent, `PINNED_PDK` to the `607e18d4` tree and `KLT`
-to the worktree venv's klt 0.8.0 (KLayout 0.30.12):
+Run from the root of a scratch checkout of this commit. The nominal runner
+reads the manifest and overwrites the local envelope; the ERC scripts also
+write their report files. Set and export `PDK_ROOT` to the nominal install's
+parent and `PINNED_PDK` to the comparison pin. Set `KLT` to the worktree
+venv's klt 0.8.0 (KLayout 0.30.12). The batch commands use the dev client on
+`PATH`. The layout flow can be regenerated independently with
+`layout/bin/run-pll-cmos5l-layout-flow.sh`; for this reproduction use the
+archived candidate GDS identified by its hash below.
 
-```sh
+```bash
+set -euo pipefail
 signoff=sim/sg13cmos5l-klt-pex-signoff
 cmp=$signoff/compare640
 record=layout/sg13cmos5l-pll/reports/20261220-195731-5ed5d91f
+gds=$record/pll_divider_chain.gds
+manifest=manifests/sg13g2-pll.json
+bench=sim/sg13cmos5l-divider-max-frequency
+work=$(mktemp -d "$PWD/compare640-r7.XXXXXX")
 
 # §2: the extraction is geometry x deck coefficients
-python3 -I $cmp/diag/cap_model.py \
+layout/.venv/bin/python -I "$cmp/diag/cap_model.py" \
   layout/sg13cmos5l-pll/reports/20261220-151915-125f9674/compose.divider_chain.json \
-  $cmp/pex/pll_divider_chain.pex.spice --deck-module klayout_tools.decks.sg13cmos5l
-python3 -I $cmp/diag/cap_model.py $record/compose.divider_chain.json \
-  $signoff/compare640-cell-chunk/pex/pll_divider_chain.pex.spice
+  "$cmp/pex/pll_divider_chain.pex.spice" --deck-module klayout_tools.decks.sg13cmos5l
+layout/.venv/bin/python -I "$cmp/diag/cap_model.py" "$record/compose.divider_chain.json" \
+  "$signoff/compare640-cell-chunk/pex/pll_divider_chain.pex.spice" --deck-module klayout_tools.decks.sg13cmos5l
 
-# §4: layout, ERC, PEX of the candidate
-layout/bin/run-pll-cmos5l-layout-flow.sh
-KLT=$KLT layout/sg13cmos5l-pll/reports/20261220-201000-5ed5d91f/run-erc.sh
-mkdir -p "$PWD/pexwork" && PEX_WORK="$PWD/pexwork" KLT=$KLT PDK_ROOT=$PDK_ROOT \
-  $signoff/run-klt-pex.sh divider_chain      # with the manifest's 4.analog on $record, restored after
+# §4: select the candidate layout and repaired schematic in the scratch checkout.
+jq --arg file "$record/lvs.lock_detector.json" '.evidence["4.analog"].file = $file' \
+  "$manifest" > "$work/manifest.json"
+cp "$work/manifest.json" "$manifest"
+cp "$signoff/reports/refresh519/pll_divider_chain.schematic.sp" "$signoff/dut/"
+gds_sha=28c3b3de412fa592f3a072b6a9d2b5eb4232915d95da79555e8a21cf9623b4b1
+schematic_sha=37f31345c191883631695d035e59cd71bac6985cf18f380100e49d826d7cbeb6
+printf '%s  %s\n' "$gds_sha" "$gds" \
+  "$schematic_sha" "$signoff/dut/pll_divider_chain.schematic.sp" | sha256sum -c -
 
-# §3: the probes (stage the pinned models beside the decks first, as RECORD-006 does)
-python3 -I $cmp/diag/make_probes.py --compare640 $signoff/compare640 --out probes \
+KLT="$KLT" layout/sg13cmos5l-pll/reports/20261220-201000-5ed5d91f/run-erc.sh
+mkdir -p "$work/pex"
+PEX_WORK="$work/pex" KLT="$KLT" PDK_ROOT="$PDK_ROOT" "$signoff/run-klt-pex.sh" divider_chain
+# Verify that the actual envelope binds the two selected inputs before
+# recording the GDS provenance in the extracted DUT.
+jq -e --arg gds "sha256:$gds_sha" --arg schematic "sha256:$schematic_sha" \
+  '.status == "pass" and .provenance.input.content_hash == $gds and
+   .reference_netlist_sha256 == $schematic' "$signoff/reports/pex.divider_chain.json"
+pex_sha=$(jq -er '.extraction.netlist_sha256' "$signoff/reports/pex.divider_chain.json")
+printf '%s  %s\n' "$pex_sha" "$work/pex/pll_divider_chain.pex.spice" | sha256sum -c -
+
+# §5: generate both matched legs and retain all outputs in the fresh root.
+python3 -I "$cmp/build-extracted-dut.py" --pex "$work/pex/pll_divider_chain.pex.spice" \
+  --source-gds "$gds" --layout-gds "sha256:$gds_sha" \
+  --out "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json"
+
+units=n64_mos_tt_27c_3v3_f0640,n127_mos_tt_27c_3v3_f0640,n64_mos_tt_125c_3v3_f0640,n127_mos_tt_125c_3v3_f0640
+python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+  --dut-snapshot "$bench/netlist-snapshots/divider_chain_repaired.spice" \
+  --outdir "$work/schematic" coarse --units "$units"
+python3 -I "$bench/testbench/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+  --dut-snapshot "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json" \
+  --outdir "$work/extracted" coarse --units "$units" --timeout-s 1800
+
+# §3: stage the same pinned models beside scratch copies of the baseline decks.
+for leg in schematic extracted; do
+  mkdir -p "$work/probe-source/$leg"
+  cp -a "$cmp/$leg/decks" "$work/probe-source/$leg/"
+  cp -a "$work/$leg/decks/models" "$work/$leg/decks/osdi" "$work/probe-source/$leg/decks/"
+done
+python3 -I "$cmp/diag/make_probes.py" --compare640 "$work/probe-source" --out "$work/probes" \
   --cap-scale 0.5:e6-scale0p5 --cap-scale 0.25:e7-scale0p25 \
-  --dut e8-cell=$signoff/compare640-cell/dut/divider_chain.pex.spice \
-  --dut e9-cell-chunk=$signoff/compare640-cell-chunk/dut/divider_chain.pex.spice
-for deck in probes/waves-e[6-9]*.sp; do ngspice -b "$deck"; done
-python3 -I $cmp/diag/summarize.py probes/waves-e[6-9]*.txt
-python3 -I $cmp/diag/edge_stats.py probes/waves-e[6-9]*.txt
+  --dut "e8-cell=$signoff/compare640-cell/dut/divider_chain.pex.spice" \
+  --dut "e9-cell-chunk=$work/dut/divider_chain.pex.spice"
+for deck in "$work"/probes/waves-e[6-9]*.sp; do ngspice -b "$deck"; done
+python3 -I "$cmp/diag/summarize.py" "$work"/probes/waves-e[6-9]*.txt
+python3 -I "$cmp/diag/edge_stats.py" "$work"/probes/waves-e[6-9]*.txt
 
-# §5: the comparison (RECORD-006's sequence with the new DUT and root)
-python3 -I $cmp/build-extracted-dut.py --pex pexwork/pll_divider_chain.pex.spice \
-  --source-gds $record/pll_divider_chain.gds --layout-gds "sha256:$(sha256sum $record/pll_divider_chain.gds | cut -d' ' -f1)" \
-  --out $signoff/compare640-cell-chunk/dut/divider_chain.pex.spice --ic-map $signoff/compare640-cell-chunk/dut/ic-map.json
-python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py --pinned-pdk "$PINNED_PDK" \
-  --dut-snapshot $signoff/compare640-cell-chunk/dut/divider_chain.pex.spice \
-  --outdir extracted coarse --units n64_mos_tt_27c_3v3_f0640,n127_mos_tt_27c_3v3_f0640,n64_mos_tt_125c_3v3_f0640,n127_mos_tt_125c_3v3_f0640 \
-  --ic-map $signoff/compare640-cell-chunk/dut/ic-map.json --timeout-s 1800
-klt sim extracted/coarse.request.json --backend batch --wait-for-capacity 600 -o run --format json --report-out report.json
-python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/collect_maxfreq.py run report.json --phase coarse --manifestdir extracted --outdircorners results
-python3 -I $cmp/score.py --root $signoff/compare640-cell-chunk \
-  --extracted-dut $signoff/compare640-cell-chunk/dut/divider_chain.pex.spice \
-  --ic-map $signoff/compare640-cell-chunk/dut/ic-map.json        # recorded comparison exits 1
+# §5 continued: submit and collect both fresh legs.
+for leg in schematic extracted; do
+  stage=$work/$leg
+  run=$stage/run-coarse
+  results=$work/results/$leg
+  mkdir -p "$results"
+  klt sim "$stage/coarse.request.json" --backend batch --submit-only --wait-for-capacity 600 -o "$run" --format json
+  klt sim "$stage/coarse.request.json" --backend batch --attach "$run/batch-shards.json" \
+    -o "$run" --format json --report-out "$stage/coarse.report.json"
+  python3 -I "$bench/testbench/collect_maxfreq.py" "$run" "$stage/coarse.report.json" \
+    --phase coarse --manifestdir "$stage" --outdircorners "$results"
+  jq -r '.units[] | [.id, .stdout] | @tsv' "$stage/coarse.report.json" |
+    while IFS=$'\t' read -r unit logfile; do cp "$run/$logfile" "$results/stdout-$unit.txt"; done
+done
+python3 -I "$cmp/score.py" --root "$work" \
+  --extracted-dut "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json"
 ```
+
+The recorded comparison exits 1 at 6/8. To verify that the final command
+requires the fresh evidence, temporarily move one stdout file out of
+`$work/results/extracted/` and rerun that command. It must exit with a
+missing-stdout error naming that unit. Restore the file after the check.

@@ -345,8 +345,10 @@ carried 60–180 fF and the extracted chain stopped toggling at 640 MHz
 each type group into one placement group per schematic cell and sub-block
 chunk (2 -> 38 groups), searches the member->slot and group orders under a
 weighted span (XD0 and XD1, and the stage clocks, weigh most), and ranks the
-Metal3 tracks by the earliest cell a net joins. Same invariants (a split
-adds no device, net or terminal), DRC clean and LVS `match` unchanged;
+Metal3 tracks by the earliest cell a net joins. The split preserves every
+schematic device, net and device-terminal connection. The extra group cells
+add physical supply ties (1,184 -> 1,220 routed terminals, 18 extra on each
+of VDD_DIV and VSS). DRC remains clean and LVS remains a `match`;
 routed wire 234.4 -> 77.3 mm, the 640 MHz stage's nodes 60–180 -> 9–16 fF,
 and the matched 640 MHz comparison 4/8 -> 6/8 (both 27 °C points exact on
 the full extraction; 125 °C still miscounts) —

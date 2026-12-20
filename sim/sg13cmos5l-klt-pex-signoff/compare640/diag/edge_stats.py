@@ -43,22 +43,25 @@ def crossing(times, values, level, start=0):
 
 
 def rise_stats(times, values):
-    t10, k10 = crossing(times, values, V10)
-    if t10 is None:
-        return None, []
     first = None
     rises = []
-    k = k10
-    while True:
-        t90, k90 = crossing(times, values, V90, k)
-        if t90 is None:
-            break
-        rises.append(t90 - t10)
-        if first is None:
-            first = t10
-        t10, k = crossing(times, values, V10, k90)
-        if t10 is None:
-            break
+    t10 = None
+    for k in range(len(values) - 1):
+        lo, hi = values[k], values[k + 1]
+        dt = times[k + 1] - times[k]
+        if hi < V10:
+            # An incomplete pulse cannot supply the start of a later rise.
+            t10 = None
+        elif lo < V10:
+            t10 = times[k] + (V10 - lo) / (hi - lo) * dt
+
+        # Both thresholds can be crossed in the very same sample interval.
+        if t10 is not None and lo < V90 <= hi:
+            t90 = times[k] + (V90 - lo) / (hi - lo) * dt
+            rises.append(t90 - t10)
+            if first is None:
+                first = t10
+            t10 = None
     return first, rises
 
 

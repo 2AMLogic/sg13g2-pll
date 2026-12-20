@@ -399,7 +399,7 @@ the min/max.
 - **Context**: Matched 640 MHz comparisons on the two physical remedies for the RECORD-006 type-sorted route, with each layout's own unmodified extraction. Diagnostic candidate evidence with signoff pending (issue #519).
 - **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz, 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.12, deck sg13cmos5l.
 - **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each); RECORD-007 also prices routed wire with cap_model.py and brackets the loading with capacitor-scaled probe controls.
-- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-007-divider-640mhz-extracted-loading-diagnosis-cell-locality.md` (sha256 `d56cf96cbaa5aecd0caada86ff9c7906b05e29162bbc9b9f18c87847e173b439`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-007-divider-640mhz-extracted-loading-diagnosis-cell-locality.md` (sha256 `b0f77ffc1ee3ef59591a9bc92c2b96970120f2e74b1dff05a780c77880838608`)
 - **Table `cell-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/schematic/maxfreq-coarse.csv` (sha256 `297d55aaac0e6b92ef805ccb94ea1374ea19e7ebb6d6cef1192ee06166d40be5`)
 - **Table `cell-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/extracted/maxfreq-coarse.csv` (sha256 `813582140c1dbf49470b9d66789c0daccc16c687ff5a85e64eb84667c0134623`)
 - **Table `chunk-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell-chunk/results/schematic/maxfreq-coarse.csv` (sha256 `c8393ab356f3baf8644ed1996fc6b57fad8d9f5e0b429ff3b10e9ab9f6e43899`)
