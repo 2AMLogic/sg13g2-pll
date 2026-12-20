@@ -26,6 +26,7 @@ from __future__ import annotations
 import copy
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -1283,7 +1284,9 @@ def test_locality_floorplan_never_worsens_a_single_group_block(vco_composed):
 def divider_split(cmos5l_plan):
     """The plan's divider block split per schematic cell and drawn once."""
     block = copy.deepcopy(next(b for b in cmos5l_plan["blocks"] if b["name"] == "divider_chain"))
-    lineage = cmos5l_floorplan.split_block_groups_by_cell(block)
+    lineage = cmos5l_floorplan.split_block_groups_by_cell(
+        block, flow.CELL_GROUP_MAX_DEVICES
+    )
     builder = dev.Builder()
     groups, geometries = [], {}
     for group in block["groups"]:
@@ -1325,16 +1328,17 @@ def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
     placement group holds exactly one cell's devices, and the cells keep
     their netlist order."""
     block, builder, groups, geometries, sizes, lineage = divider_split
+    # 7 cells; the six divider cells cut into three sub-block chunks each
     assert {k: len(v) for k, v in lineage.items()} == {
-        "divider_chain_nfet_w2_l0p5": 7,
-        "divider_chain_pfet_w5_l0p5": 7,
+        "divider_chain_nfet_w2_l0p5": 19,
+        "divider_chain_pfet_w5_l0p5": 19,
     }
     assert sum(g["count"] for g in groups) == block["device_count"] == 394
     for group in groups:
         cells = {m["device"].split(".")[0] for m in group["members"]}
         assert cells == {group["cell"]}
         assert group["id"] in lineage[group["split_of"]]
-        assert group["id"] == f"{group['split_of']}_{group['cell']}"
+        assert group["id"].startswith(f"{group['split_of']}_{group['cell']}")
         assert group["count"] == group["expected"]["count"] == len(group["members"])
         assert [m["unit"] for m in group["members"]] == list(range(group["count"]))
         # ports are keyed by the slot the member now occupies
@@ -1357,12 +1361,37 @@ def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
     ]
 
 
+def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
+    divider_split,
+):
+    """A sub-block is never cut, and the n- and the p-group of a chunk hold
+    the same sub-blocks: `XDFFQ`'s eleven NMOS and eleven PMOS land in the
+    same chunk index, so the flip-flop's nodes stay inside one group pair."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    by_chunk = {}
+    for group in groups:
+        by_chunk.setdefault((group["cell"], group["id"].rsplit("_", 1)[1]), []).append(
+            (group["id"], frozenset(m["device"].split(".")[1] for m in group["members"]))
+        )
+        # a chunk is a run of whole sub-blocks, never more than the cap
+        # unless a single sub-block is larger than it
+        subblocks = Counter(m["device"].split(".")[1] for m in group["members"])
+        assert group["count"] <= flow.CELL_GROUP_MAX_DEVICES or (
+            len(subblocks) == 1 and group["count"] == max(subblocks.values())
+        )
+    for chunks in by_chunk.values():
+        assert len(chunks) == 2 and chunks[0][1] == chunks[1][1]
+    dffq = next(g for g in groups if g["id"].endswith("XD0_1"))
+    assert {m["device"].split(".")[1] for m in dffq["members"]} == {"XDFFQ", "XN2", "XI2"}
+    assert dffq["count"] == 14
+
+
 def test_split_by_cell_leaves_a_single_cell_group_and_non_mos_groups_alone(divider_split):
-    """Nothing to interleave: a group whose members share one cell, and a
-    resistor group, come back unchanged in a one-element list."""
+    """Nothing to interleave: a group whose members share one cell and one
+    chunk, and a resistor group, come back unchanged in a one-element list."""
     block, builder, groups, geometries, sizes, lineage = divider_split
     one = groups[0]
-    assert cmos5l_floorplan.split_group_by_cell(one) == [one]
+    assert cmos5l_floorplan.split_group_by_cell(one, flow.CELL_GROUP_MAX_DEVICES) == [one]
     resistor = {"id": "x_res", "kind": "res_array", "members": [{"device": "R.A", "unit": 0, "ports": {}}]}
     assert cmos5l_floorplan.split_group_by_cell(resistor) == [resistor]
 

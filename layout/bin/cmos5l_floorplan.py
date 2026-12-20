@@ -496,58 +496,98 @@ ANNEAL_T1_UM = 1.0
 WEIGHTED_MAX_PASSES = 64
 
 
-def split_group_by_cell(group: dict[str, Any]) -> list[dict[str, Any]]:
-    """Split one matched MOS group into one placement group per schematic cell.
+def _chunks_by_subblock(
+    members: Sequence[dict[str, Any]], max_devices: int | None
+) -> list[list[dict[str, Any]]]:
+    """Consecutive sub-blocks of one cell's members, packed up to
+    `max_devices` devices each.
+
+    A member's sub-block is the second `.`-separated component of its device
+    path (`XD0.XDFFQ.XBQ.XMN` -> `XDFFQ`), in first-appearance order. A
+    sub-block is never cut: one larger than `max_devices` becomes a chunk of
+    its own. `None` returns the members as a single chunk.
+    """
+    if max_devices is None:
+        return [list(members)]
+    blocks: dict[str, list[dict[str, Any]]] = {}
+    for member in members:
+        path = member["device"].split(".")
+        blocks.setdefault(path[1] if len(path) > 1 else "", []).append(member)
+    chunks: list[list[dict[str, Any]]] = []
+    current: list[dict[str, Any]] = []
+    for block in blocks.values():
+        if current and len(current) + len(block) > max_devices:
+            chunks.append(current)
+            current = []
+        current.extend(block)
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def split_group_by_cell(
+    group: dict[str, Any], max_devices_per_group: int | None = None
+) -> list[dict[str, Any]]:
+    """Split one matched MOS group into placement groups per schematic cell.
 
     A member's cell is the first `.`-separated component of its device path
     (`XD0.XN3.XMN1` -> `XD0`), i.e. the schematic instance that owns the
     device; cells keep their first-appearance order, which is the netlist's
-    own. Each placement group is the source group with a relabelled member
-    list (slot indices `0..n-1` via :func:`_rekey_port`), its own `id`,
-    `count` and `expected.count`, and two audit keys, `cell` and `split_of`.
-    Nothing else moves: flavour, W/L, body net, every member's nets and the
-    total device count are the source group's.
+    own. With `max_devices_per_group`, each cell's members are further cut
+    into chunks of consecutive sub-blocks (:func:`_chunks_by_subblock`), so a
+    cell's flip-flop sits next to its own logic rather than a whole cell
+    width away. Each placement group is the source group with a relabelled
+    member list (slot indices `0..n-1` via :func:`_rekey_port`), its own
+    `id`, `count` and `expected.count`, and the audit keys `cell` and
+    `split_of`. Nothing else moves: flavour, W/L, body net, every member's
+    nets and the total device count are the source group's.
 
-    A group whose members all belong to one cell, and any non-MOS group, is
-    returned unchanged in a one-element list.
+    A group whose members all belong to one cell and one chunk, and any
+    non-MOS group, is returned unchanged in a one-element list.
     """
     if group["kind"] != "mos_array":
         return [group]
     by_cell: dict[str, list[dict[str, Any]]] = {}
     for member in group["members"]:
         by_cell.setdefault(member["device"].split(".")[0], []).append(member)
-    if len(by_cell) <= 1:
+    if len(by_cell) <= 1 and (
+        max_devices_per_group is None or len(group["members"]) <= max_devices_per_group
+    ):
         return [group]
     placement_groups: list[dict[str, Any]] = []
     for cell, members in by_cell.items():
-        placed = [
-            {
-                "device": source["device"],
-                "unit": slot,
-                "ports": {
-                    _rekey_port(port, slot): net
-                    for port, net in source["ports"].items()
-                },
-            }
-            for slot, source in enumerate(members)
-        ]
-        placement_group = dict(group)
-        placement_group.update(
-            {
-                "id": f"{group['id']}_{cell}",
-                "count": len(members),
-                "params": {**group["params"], "rows": 1, "cols": len(members)},
-                "expected": {**group["expected"], "count": len(members)},
-                "members": placed,
-                "cell": cell,
-                "split_of": group["id"],
-            }
-        )
-        placement_groups.append(placement_group)
+        chunks = _chunks_by_subblock(members, max_devices_per_group)
+        for index, chunk in enumerate(chunks):
+            placed = [
+                {
+                    "device": source["device"],
+                    "unit": slot,
+                    "ports": {
+                        _rekey_port(port, slot): net
+                        for port, net in source["ports"].items()
+                    },
+                }
+                for slot, source in enumerate(chunk)
+            ]
+            placement_group = dict(group)
+            placement_group.update(
+                {
+                    "id": f"{group['id']}_{cell}" + (f"_{index}" if len(chunks) > 1 else ""),
+                    "count": len(chunk),
+                    "params": {**group["params"], "rows": 1, "cols": len(chunk)},
+                    "expected": {**group["expected"], "count": len(chunk)},
+                    "members": placed,
+                    "cell": cell,
+                    "split_of": group["id"],
+                }
+            )
+            placement_groups.append(placement_group)
     return placement_groups
 
 
-def split_block_groups_by_cell(block: dict[str, Any]) -> dict[str, list[str]]:
+def split_block_groups_by_cell(
+    block: dict[str, Any], max_devices_per_group: int | None = None
+) -> dict[str, list[str]]:
     """Apply :func:`split_group_by_cell` to every group of `block`, in place.
 
     Returns `plan group id -> placement group ids`. Blocks are only split,
@@ -556,7 +596,7 @@ def split_block_groups_by_cell(block: dict[str, Any]) -> dict[str, list[str]]:
     split: list[dict[str, Any]] = []
     lineage: dict[str, list[str]] = {}
     for group in block["groups"]:
-        parts = split_group_by_cell(group)
+        parts = split_group_by_cell(group, max_devices_per_group)
         split.extend(parts)
         lineage[group["id"]] = [part["id"] for part in parts]
     block["groups"] = split
@@ -875,7 +915,8 @@ def _weighted_descent(
                 candidate[i], candidate[j] = candidate[j], candidate[i]
                 total = cost_of(candidate)
                 if total < best - IMPROVEMENT_EPS_UM:
-                    order, best = candidate, total
+                    order[:] = candidate
+                    best = total
                     improved = True
         for i in range(group_count):
             for j in range(group_count):
@@ -886,7 +927,8 @@ def _weighted_descent(
                 candidate.insert(j, moved)
                 total = cost_of(candidate)
                 if total < best - IMPROVEMENT_EPS_UM:
-                    order, best = candidate, total
+                    order[:] = candidate
+                    best = total
                     improved = True
         model.place(order)
         model.rebuild()

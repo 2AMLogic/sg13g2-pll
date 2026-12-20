@@ -860,6 +860,14 @@ FLOORPLAN_STRATEGIES: dict[str, str] = {
     "divider_chain": "cell_locality",
 }
 
+#: Largest placement group the cell split draws, in devices. A cell's
+#: members are cut into chunks of consecutive sub-blocks up to this size, so
+#: a flip-flop's own nodes stay inside a group a few tens of microns wide
+#: instead of a whole cell's. Below the divider's largest sub-block (the
+#: 14-device `XDFFQ`/`XDFFM` pairs) it would cut a flip-flop in two; far
+#: above it the chunks are whole cells again.
+CELL_GROUP_MAX_DEVICES = 16
+
 #: Floorplan priority per schematic cell for the `cell_locality` blocks: the
 #: weighted span a net is minimised under is the largest weight of the cells
 #: it joins. On `divider_chain` XD0 is clocked at the full input frequency
@@ -1304,7 +1312,9 @@ def main(argv: list[str] | None = None) -> int:
     cell_splits = {}
     for block in plan["blocks"]:
         if FLOORPLAN_STRATEGIES.get(block["name"]) == "cell_locality":
-            lineage = cmos5l_floorplan.split_block_groups_by_cell(block)
+            lineage = cmos5l_floorplan.split_block_groups_by_cell(
+                block, CELL_GROUP_MAX_DEVICES
+            )
             block["cell_split_groups"] = lineage
             cell_splits[block["name"]] = lineage
     plan["schema"] = "sg13g2-pll.pll_cmos5l_layout_plan/1"
