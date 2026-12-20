@@ -29,7 +29,7 @@ Chronological record of recently merged pull requests and closed issues. This fi
 - **PR #635**: docs(spec): note DR-006's row-16 premise is superseded by DR-015
 - **PR #634**: docs(spec): date row 16's GF180 miss and cite its conditional result
 - **Issue #391** (closed): test_cpdiag_metrics.py is a stdlib test no workflow runs
-- **Issue #524** (closed): batch-fleet launches refused from loom-worker-4: IAM UnauthorizedOperation on ec2:RunInstances (blocks #514 divider campaign)
+- **Issue #524** (closed): [title redacted]
 - **Issue #625** (closed): DR-006's "row 16 is fully met" premise goes stale when DR-015 demotes row 16 to open
 - **Issue #632** (closed): spec: update the GF180 lock-detector comparison in porting-plan row 16
 - **PR #304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK
