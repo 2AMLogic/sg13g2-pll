@@ -48,6 +48,11 @@ the same bench through ``KEY: value`` lines (format: sim/README.md,
     "a committed scratch dir is superseded and not evidence"); it may target
     a defect-free record, never resolves a defect, and must not carry
     ``ADDENDUM-PDK``/``ADDENDUM-TOOL``/``ADDENDUM-RERUN``.
+The ``ADDENDUM-<KEY>: <value>`` line grammar, the four keys every kind
+carries, the supported kinds and the same-bench record target are read once
+for this gate and the records gate (characterization/addendum.py, #645); the
+kind-specific payloads, the hash binding and the resolution rules are this
+gate's own.
 A valid association resolves the original's defect (the KNOWN_DEFECTS entry
 stays until a human removes it; it is then reported as resolved). Missing,
 contradictory, dangling, cyclic, cross-bench, duplicate or hash-mismatched
@@ -66,6 +71,9 @@ import os
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "characterization"))
+import addendum  # noqa: E402
 
 FOLLOWUP = 182  # backfill of PDK revision for pre-gate records
 
@@ -122,16 +130,17 @@ TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
 TREE_REV_RE = re.compile(
     r"\b(ihp-sg13g2|ihp-sg13cmos5l)\b[\s:=@`]{0,4}(?:(?:revision|commit|rev)\b[\s:=@`]{0,4})?([0-9a-f]{12,40})\b",
     re.I)
-ADD_RE = re.compile(r"^ADDENDUM-([A-Z0-9]+):[ \t]*(.*?)[ \t]*$", re.M)
 SINGLE = ("FOR", "KIND", "SHA256", "EVIDENCE", "TOOL", "RERUN")
 
 
 def parse_addendum(path, sim):
-    """Return (assoc dict | None, errors). Pure syntax/field checks."""
+    """Return (assoc dict | None, errors): the field rules this gate adds to
+    the shared header checks (addendum.py)."""
     rel = path.relative_to(sim).as_posix()
     errs = []
     fields, pdk = {}, []
-    for k, v in ADD_RE.findall(path.read_text(errors="replace")):
+    pairs, problems = addendum.check(path, sim)
+    for k, v in pairs:
         if k == "PDK":
             m = re.fullmatch(r"(\S+) ([0-9a-f]{40})", v)
             if not m:
@@ -144,9 +153,15 @@ def parse_addendum(path, sim):
             fields[k] = v
         else:
             errs.append(f"{rel}: unknown field ADDENDUM-{k}")
-    for k in ("FOR", "KIND", "SHA256", "EVIDENCE"):
-        if not fields.get(k):
-            errs.append(f"{rel}: missing ADDENDUM-{k}")
+    for code, detail in problems:
+        if code == addendum.MISSING:
+            errs.append(f"{rel}: missing ADDENDUM-{detail}")
+        elif code == addendum.BAD_KIND:
+            errs.append(f"{rel}: ADDENDUM-KIND must be recovered|superseded|note, got {detail!r}")
+        elif code == addendum.CROSS_BENCH:
+            errs.append(f"{rel}: ADDENDUM-FOR {detail} is not a record in the same bench")
+        else:
+            errs.append(f"{rel}: dangling ADDENDUM-FOR {detail}")
     kind = fields.get("KIND")
     if kind == "recovered":
         if not pdk:
@@ -174,8 +189,6 @@ def parse_addendum(path, sim):
             errs.append(f"{rel}: note addendum must not assert a tool version (ADDENDUM-TOOL)")
         if "RERUN" in fields:
             errs.append(f"{rel}: note addendum must not name a rerun (ADDENDUM-RERUN)")
-    elif kind is not None:
-        errs.append(f"{rel}: ADDENDUM-KIND must be recovered|superseded|note, got {kind!r}")
     if errs:
         return None, errs
     return dict(fields, pdk=dict(pdk), addendum=rel), []
@@ -191,14 +204,7 @@ def load_associations(sim, on_disk):
             if a is None:
                 continue
             tgt = a["FOR"]
-            if not tgt.startswith(s + "/records/") or "/" in tgt[len(s) + 9:] or ".." in tgt:
-                errs.append(f"{a['addendum']}: ADDENDUM-FOR {tgt} is not a record in the same bench")
-                continue
-            orig = sim / tgt
-            if not (orig.is_file() and Path(tgt).name.startswith("RECORD-")):
-                errs.append(f"{a['addendum']}: dangling ADDENDUM-FOR {tgt}")
-                continue
-            if hashlib.sha256(orig.read_bytes()).hexdigest() != a["SHA256"].lower():
+            if hashlib.sha256((sim / tgt).read_bytes()).hexdigest() != a["SHA256"].lower():
                 errs.append(f"{a['addendum']}: ADDENDUM-SHA256 does not match the bytes of {tgt}")
                 continue
             if a["KIND"] == "note":
