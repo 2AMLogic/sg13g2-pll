@@ -1076,12 +1076,21 @@ def vco_composed(cmos5l_plan):
     return block, builder, groups, geometries, sizes
 
 
-def test_only_the_vco_block_uses_the_locality_strategy():
-    """The floorplan pass is opted in per block name: `vco` (issue #101)
-    reaps it, and every other block keeps the single-row composition its
+def test_floorplan_strategies_are_opted_in_per_block():
+    """Each floorplan pass is opted in per block name: `vco` (issue #101)
+    takes the locality pass, `divider_chain` (issue #519) the cell-locality
+    pass, and every other block keeps the single-row composition its
     committed record and PEX evidence were produced from."""
-    assert flow.FLOORPLAN_STRATEGIES == {"vco": "locality"}
+    assert flow.FLOORPLAN_STRATEGIES == {
+        "vco": "locality",
+        "divider_chain": "cell_locality",
+    }
     assert flow.DEFAULT_FLOORPLAN_STRATEGY == "single_row"
+    # every cell-locality block states its priorities
+    assert set(flow.CELL_WEIGHTS) == set(flow.NET_WEIGHT_OVERRIDES) == {
+        name for name, strategy in flow.FLOORPLAN_STRATEGIES.items()
+        if strategy == "cell_locality"
+    }
 
 
 def test_locality_floorplan_shortens_vco_wire_and_keeps_connectivity(
@@ -1251,6 +1260,236 @@ def test_locality_floorplan_never_worsens_a_single_group_block(vco_composed):
         m["device"] for m in groups[0]["members"]
     ]
     assert result["wire_length_um"] <= result["baseline_wire_length_um"]
+
+
+# --- Cell-locality floorplan pass (issue #519) --------------------------------
+#
+# `divider_chain` is the block whose extracted netlist stopped toggling at
+# 640 MHz because every net that joins an NMOS and a PMOS spanned the two
+# type-sorted group cells (RECORD-006). The cell-locality pass splits each
+# type group per schematic cell, searches the member->slot and group orders
+# under a weighted span objective, and orders the tracks by cell rank. The
+# invariants unit-tested here:
+#
+# * the split invents and drops nothing -- same devices, same nets per
+#   member, same per-net pin multiset -- and keeps the netlist's cell order;
+# * the reported wire length is the router's arithmetic for the returned
+#   order and track order (the span model is checked against `collect`);
+# * the fast cell's nets ride lower tracks than the slow cells' nets;
+# * the pass is deterministic and never worse than its own seed order.
+
+
+@pytest.fixture(scope="module")
+def divider_split(cmos5l_plan):
+    """The plan's divider block split per schematic cell and drawn once."""
+    block = copy.deepcopy(next(b for b in cmos5l_plan["blocks"] if b["name"] == "divider_chain"))
+    lineage = cmos5l_floorplan.split_block_groups_by_cell(block)
+    builder = dev.Builder()
+    groups, geometries = [], {}
+    for group in block["groups"]:
+        geometries[group["id"]] = flow.draw_mos_group(builder, group)
+        groups.append(group)
+    sizes = [(g["id"], *flow.group_size_um(g)) for g in groups]
+    return block, builder, groups, geometries, sizes, lineage
+
+
+def _unsplit_divider_groups():
+    """The divider's two type groups straight from the planner."""
+    block = next(
+        b for b in pll_layout.build_plan(CMOS5L_NETLIST_DIR)["blocks"]
+        if b["name"] == "divider_chain"
+    )
+    return block["groups"]
+
+
+def _cell_floorplan(groups, geometries, sizes, **overrides):
+    kwargs = dict(
+        cell_weights=flow.CELL_WEIGHTS["divider_chain"],
+        net_weight_overrides=flow.NET_WEIGHT_OVERRIDES["divider_chain"],
+        iterations=20000,
+    )
+    kwargs.update(overrides)
+    return cmos5l_floorplan.cell_locality_floorplan(
+        groups,
+        geometries,
+        sizes,
+        flow.GROUP_SPACING_UM,
+        collect=flow.collect_terminals,
+        **kwargs,
+    )
+
+
+def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
+    """Two type groups become one placement group per schematic cell: every
+    device, every member's nets and every net's pin count survive, each
+    placement group holds exactly one cell's devices, and the cells keep
+    their netlist order."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    assert {k: len(v) for k, v in lineage.items()} == {
+        "divider_chain_nfet_w2_l0p5": 7,
+        "divider_chain_pfet_w5_l0p5": 7,
+    }
+    assert sum(g["count"] for g in groups) == block["device_count"] == 394
+    for group in groups:
+        cells = {m["device"].split(".")[0] for m in group["members"]}
+        assert cells == {group["cell"]}
+        assert group["id"] in lineage[group["split_of"]]
+        assert group["id"] == f"{group['split_of']}_{group['cell']}"
+        assert group["count"] == group["expected"]["count"] == len(group["members"])
+        assert [m["unit"] for m in group["members"]] == list(range(group["count"]))
+        # ports are keyed by the slot the member now occupies
+        for member in group["members"]:
+            assert set(member["ports"]) == {
+                f"U{member['unit']}_{suffix}" for suffix in ("D", "G", "S", "B")
+            }
+    plan_pins = sorted(
+        net
+        for g in _unsplit_divider_groups()
+        for m in g["members"]
+        for net in m["ports"].values()
+    )
+    split_pins = sorted(
+        net for g in groups for m in g["members"] for net in m["ports"].values()
+    )
+    assert plan_pins == split_pins
+    assert cmos5l_floorplan.cell_order(groups) == [
+        "XD0", "XD1", "XD2", "XD3", "XD4", "XD5", "XFRT",
+    ]
+
+
+def test_split_by_cell_leaves_a_single_cell_group_and_non_mos_groups_alone(divider_split):
+    """Nothing to interleave: a group whose members share one cell, and a
+    resistor group, come back unchanged in a one-element list."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    one = groups[0]
+    assert cmos5l_floorplan.split_group_by_cell(one) == [one]
+    resistor = {"id": "x_res", "kind": "res_array", "members": [{"device": "R.A", "unit": 0, "ports": {}}]}
+    assert cmos5l_floorplan.split_group_by_cell(resistor) == [resistor]
+
+
+def test_cell_locality_floorplan_shortens_the_fast_cells_nets_and_keeps_connectivity(
+    divider_split,
+):
+    """Against the same placement groups in plan order with by-name tracks,
+    the pass must cut the total wire, cut the 640 MHz stage's clock and
+    latch nodes many-fold, and conserve every device, net and pin."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    result = _cell_floorplan(groups, geometries, sizes)
+    assert result["wire_length_um"] < result["baseline_wire_length_um"]
+    assert result["strategy"] == "cell_locality"
+    assert {g["id"] for g in result["ordered_groups"]} == {g["id"] for g in groups}
+    for placed in result["ordered_groups"]:
+        source = next(g for g in groups if g["id"] == placed["id"])
+        assert sorted(m["device"] for m in placed["members"]) == sorted(
+            m["device"] for m in source["members"]
+        )
+        assert sorted(
+            tuple(sorted(m["ports"].values())) for m in placed["members"]
+        ) == sorted(tuple(sorted(m["ports"].values())) for m in source["members"])
+    per_net = result["per_net_wire_length_um"]
+    baseline = result["baseline_per_net_wire_length_um"]
+    for net in ("ck1", "XD0.XDFFQ.CLKB", "XD0.XDFFQ.M", "XD0.XDFFQ.S", "XD0.dq"):
+        assert per_net[net] < baseline[net] / 2.5, net
+    # the members actually moved (the plan order is not already optimal)
+    assert result["anneal"]["weighted_span_um"]["descended"] < result[
+        "anneal"
+    ]["weighted_span_um"]["seed"]
+
+
+def test_cell_locality_floorplan_prediction_matches_the_router(divider_split):
+    """The reported wire length is what `route()` draws from the returned
+    order and track order: same terminals, same span + riser arithmetic."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    result = _cell_floorplan(groups, geometries, sizes)
+    cell = builder.open_cell("pll_divider_chain_cell_probe")
+    origins = flow.single_row_pack(
+        [(g["id"], *flow.group_size_um(g)) for g in result["ordered_groups"]],
+        flow.GROUP_SPACING_UM,
+    )
+    for placed in result["ordered_groups"]:
+        builder.instantiate(
+            cell, builder.layout.cell(placed["id"]), origins[placed["id"]]["x"], 0.0
+        )
+    terminals, _notes = flow.collect_terminals(
+        result["ordered_groups"], geometries, origins
+    )
+    channel_y0 = max(h for _id, _w, h in sizes) + route.CHANNEL_GAP_UM
+    drawn = route.route(
+        builder, cell, terminals, channel_y0, track_order=result["track_order"]
+    )
+    assert drawn.wire_length_um == pytest.approx(result["wire_length_um"], abs=1e-6)
+    # every riser column still unique: the structural no-short invariant
+    route.check_riser_columns(terminals)
+
+
+def test_cell_locality_track_order_ranks_nets_by_the_earliest_cell_they_join(
+    divider_split,
+):
+    """Tracks go to the earliest cell a net joins first -- so the 640 MHz
+    stage's nets, and the clock it drives into the next stage, ride below
+    every later cell's nets -- then by descending pin count within a rank."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    result = _cell_floorplan(groups, geometries, sizes)
+    ranks = cmos5l_floorplan.net_cell_ranks(
+        groups, cmos5l_floorplan.cell_order(groups)
+    )
+    ordered = list(result["track_order"])
+    counts = result["per_net_pin_count"]
+    keys = [(ranks[net], -counts[net], net) for net in ordered]
+    assert keys == sorted(keys)
+    assert ranks["ck1"] == 0  # XD0's output is XD1's clock
+    assert ranks["ck2"] == 1
+    assert ranks["P0"] == 0  # XD0's NAND3 takes the program bit directly
+    xd0_tracks = [ordered.index(net) for net in ordered if net.startswith("XD0.")]
+    assert max(xd0_tracks) < min(
+        ordered.index(net) for net in ordered if net.startswith("XD5.")
+    )
+
+
+def test_cell_locality_floorplan_is_deterministic(divider_split):
+    """Same plan, same groups, same geometry, same seed: same floorplan."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    one = _cell_floorplan(groups, geometries, sizes)
+    two = _cell_floorplan(groups, geometries, sizes)
+    assert one["group_order"] == two["group_order"]
+    assert one["member_slots"] == two["member_slots"]
+    assert one["track_order"] == two["track_order"]
+    assert one["wire_length_um"] == two["wire_length_um"]
+    assert one["anneal"] == two["anneal"]
+
+
+def test_span_model_swap_bookkeeping_is_exact(divider_split):
+    """A scored-and-undone swap leaves the model byte-identical, and a kept
+    one agrees with a full recomputation of every net's span."""
+    block, builder, groups, geometries, sizes, lineage = divider_split
+    weights = cmos5l_floorplan.net_weights(
+        groups, flow.CELL_WEIGHTS["divider_chain"], flow.NET_WEIGHT_OVERRIDES["divider_chain"]
+    )
+    model = cmos5l_floorplan._SpanModel(
+        groups, geometries, sizes, flow.GROUP_SPACING_UM, weights
+    )
+    gid = groups[0]["id"]
+    count = len(groups[0]["members"])
+    before = (model.cost(), dict(model.spans), {k: dict(v) for k, v in model.net_x.items()})
+    delta = model.swap(0, 0, count - 1)
+    model.unswap(0, 0, count - 1)
+    assert model.cost() == before[0]
+    assert model.spans == before[1]
+    assert model.net_x == before[2]
+    delta = model.swap(0, 0, count - 1)
+    model.rebuild()
+    assert model.cost() == pytest.approx(before[0] + delta)
+    assert model.perms[gid][0] == count - 1 and model.perms[gid][count - 1] == 0
+    # and the model agrees with the router's own terminal derivation
+    origins = {g["id"]: {"x": model.origins[g["id"]], "y": 0.0} for g in groups}
+    ordered = [
+        cmos5l_floorplan._relabeled_copy(g, model.perms[g["id"]])
+        if model.origins[g["id"]] is not None
+        else g
+        for g in groups
+    ]
+    terminals, _notes = flow.collect_terminals(ordered, geometries, origins)
+    model.check(terminals)
 
 
 def test_route_honours_an_explicit_track_order():

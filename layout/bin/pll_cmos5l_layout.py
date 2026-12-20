@@ -841,9 +841,44 @@ class Verifier:
 #: comparisons are unchanged; only the wire length moves. Applied per block
 #: by name: a block not listed here keeps byte-for-byte the composition its
 #: committed record and PEX netlist were produced from.
+#:
+#: ``"cell_locality"`` (issue #519) first splits every matched MOS group of
+#: the block into one placement group per schematic cell
+#: (:func:`cmos5l_floorplan.split_block_groups_by_cell`, applied to the plan
+#: before anything is drawn, so each placement group is drawn, DRC'd and
+#: extracted as the cell it is), then hands those groups to
+#: :func:`cmos5l_floorplan.cell_locality_floorplan`: a weighted member->slot
+#: and group-order search under a track order that puts the fast cells' nets
+#: on the lowest tracks. It exists because a per-type group cell leaves every
+#: net that joins an n- and a p-device spanning the two type cells, which is
+#: what stopped the extracted `divider_chain` at 640 MHz (RECORD-006). The
+#: same invariants hold: a split adds no device, no net and no terminal.
 DEFAULT_FLOORPLAN_STRATEGY = "single_row"
 
-FLOORPLAN_STRATEGIES: dict[str, str] = {"vco": "locality"}
+FLOORPLAN_STRATEGIES: dict[str, str] = {
+    "vco": "locality",
+    "divider_chain": "cell_locality",
+}
+
+#: Floorplan priority per schematic cell for the `cell_locality` blocks: the
+#: weighted span a net is minimised under is the largest weight of the cells
+#: it joins. On `divider_chain` XD0 is clocked at the full input frequency
+#: and must complete clock-to-Q plus its own feedback path within two input
+#: periods; XD1 has twice that budget and every later cell at least four
+#: times, so the first two cells carry the weight and the rest none. A net
+#: weight is a placement priority, not a timing model; the extracted
+#: comparison is the evidence.
+CELL_WEIGHTS: dict[str, dict[str, float]] = {
+    "divider_chain": {"XD0": 4.0, "XD1": 2.0},
+}
+
+#: Multipliers on named nets, on top of the cell weight. The stage clocks
+#: `ck1`..`ck5` are one cell's Q output and the next cell's clock: their
+#: wire is the first cell's output load, so they rank with the cell that
+#: drives them.
+NET_WEIGHT_OVERRIDES: dict[str, dict[str, float]] = {
+    "divider_chain": {f"ck{n}": 4.0 for n in range(1, 6)},
+}
 
 
 def single_row_pack(
@@ -1061,17 +1096,28 @@ def build_block(
         floorplan: dict[str, Any] | None = None
         track_order: list[str] | None = None
         ordered_groups = drawn_groups
-        if strategy == "locality":
+        if strategy in ("locality", "cell_locality"):
             sizes_for_plan = [
                 (g["id"], *group_size_um(g)) for g in drawn_groups
             ]
-            floorplan = cmos5l_floorplan.locality_floorplan(
-                drawn_groups,
-                geometries,
-                sizes_for_plan,
-                GROUP_SPACING_UM,
-                collect=collect_terminals,
-            )
+            if strategy == "cell_locality":
+                floorplan = cmos5l_floorplan.cell_locality_floorplan(
+                    drawn_groups,
+                    geometries,
+                    sizes_for_plan,
+                    GROUP_SPACING_UM,
+                    collect=collect_terminals,
+                    cell_weights=CELL_WEIGHTS[block["name"]],
+                    net_weight_overrides=NET_WEIGHT_OVERRIDES[block["name"]],
+                )
+            else:
+                floorplan = cmos5l_floorplan.locality_floorplan(
+                    drawn_groups,
+                    geometries,
+                    sizes_for_plan,
+                    GROUP_SPACING_UM,
+                    collect=collect_terminals,
+                )
             ordered_groups = floorplan["ordered_groups"]
             track_order = floorplan["track_order"]
         sizes = [(g["id"], *group_size_um(g)) for g in ordered_groups]
@@ -1106,7 +1152,11 @@ def build_block(
         }
         if floorplan is not None:
             compose["floorplan"] = {
-                "pass": "cmos5l_floorplan.locality_floorplan",
+                "pass": (
+                    "cmos5l_floorplan.cell_locality_floorplan"
+                    if strategy == "cell_locality"
+                    else "cmos5l_floorplan.locality_floorplan"
+                ),
                 "baseline_wire_length_um": floorplan["baseline_wire_length_um"],
                 "baseline_per_net_wire_length_um": floorplan[
                     "baseline_per_net_wire_length_um"
@@ -1122,6 +1172,19 @@ def build_block(
                 "track_order": floorplan["track_order"],
                 "passes": floorplan["passes"],
             }
+            if strategy == "cell_locality":
+                # The cell pass's own audit: what was split, what was
+                # weighted, how the member order was searched.
+                for key in (
+                    "cells",
+                    "cell_weights",
+                    "net_weight_overrides",
+                    "net_weights",
+                    "track_order_source",
+                    "anneal",
+                ):
+                    compose["floorplan"][key] = floorplan[key]
+                compose["cell_split_groups"] = block.get("cell_split_groups")
         (out_dir / f"compose.{block['name']}.json").write_text(
             json.dumps(compose, indent=2) + "\n"
         )
@@ -1234,10 +1297,21 @@ def main(argv: list[str] | None = None) -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     plan = pll_layout.build_plan(args.netlist_dir)
     promoted = promote_local_mom_caps(plan)
+    # The cell-locality blocks are split per schematic cell before anything
+    # is drawn, so `plan.json` shows the placement groups the record is
+    # built from and every group cell is drawn, DRC'd and extracted as the
+    # cell it is (issue #519).
+    cell_splits = {}
+    for block in plan["blocks"]:
+        if FLOORPLAN_STRATEGIES.get(block["name"]) == "cell_locality":
+            lineage = cmos5l_floorplan.split_block_groups_by_cell(block)
+            block["cell_split_groups"] = lineage
+            cell_splits[block["name"]] = lineage
     plan["schema"] = "sg13g2-pll.pll_cmos5l_layout_plan/1"
     plan["pdk"] = args.pdk
     plan["deck"] = args.deck
     plan["local_mom_cap_groups"] = promoted
+    plan["cell_split_groups"] = cell_splits
     (args.out_dir / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     print(f"plan: {sum(b['device_count'] for b in plan['blocks'])} device(s) planned")
     if args.plan_only:
