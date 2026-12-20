@@ -24,13 +24,12 @@ REC = record_from_manifest(MANIFEST)
 
 class Cov(unittest.TestCase):
     def setUp(self):
+        self.doCleanups()
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
         for b in chk.BLOCKS:
             shutil.copy(REC / f"drc.pll_{b}.json", self.tmp)
             shutil.copy(REC / f"pll_{b}.gds", self.tmp)
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp)
 
     def edit(self, b, fn):
         p = self.tmp / f"drc.pll_{b}.json"
