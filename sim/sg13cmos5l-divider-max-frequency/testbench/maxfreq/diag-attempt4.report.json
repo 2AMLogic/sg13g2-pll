@@ -1,0 +1,342 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 5,
+  "passed": 5,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n127_mos_sf_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 311.006,
+      "engine_version": "47",
+      "deck": "n127_mos_sf_125c_3v3_f0640_d.sp",
+      "deck_sha256": "11265ef9a12629e51a179b3e15a0c2e30d372575be7447d0aec388c5b3d7ec6d",
+      "stdout": "n127_mos_sf_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_sf_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_ss_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 307.577,
+      "engine_version": "47",
+      "deck": "n127_mos_ss_125c_3v3_f0640_d.sp",
+      "deck_sha256": "3aca34b4d442ce53cb4c74ab561bd7d77dbd75211688f569efd61d498189740b",
+      "stdout": "n127_mos_ss_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_ss_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0320_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 442.758,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_125c_3v3_f0320_d.sp",
+      "deck_sha256": "0e0ddd547568c19f192dd715ff81d7b9b5f6dc9caaa3773f400994e756a492fb",
+      "stdout": "n127_mos_tt_125c_3v3_f0320_d/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0320_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0480_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 322.535,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_125c_3v3_f0480_d.sp",
+      "deck_sha256": "c27cb0a3dd21438092f67199295aaa0e7fb11518cb87f0d8798fd0afa8ab5e28",
+      "stdout": "n127_mos_tt_125c_3v3_f0480_d/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0480_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n95_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 192.661,
+      "engine_version": "47",
+      "deck": "n95_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "28872fbfaecaa73828072d6ca52313dc3bdb1d6c66ed3da300781cbe5a6b6302",
+      "stdout": "n95_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n95_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.10.0",
+    "max_workers": 1,
+    "engine_host": "worker",
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-84c62cdaef5f",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "m6i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 328,
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.8.dev196+g9f3d9b03a87f",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "decks"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+          "version_probe": "ok"
+        },
+        "pdk": {
+          "variant": "ihp-sg13cmos5l",
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": false,
+          "stamp_scope": "executed",
+          "install": {
+            "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+            "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+            "via": null,
+            "synced": null
+          },
+          "store_layout": "flat"
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": null,
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "pdk_stamp_comparison": {
+          "status": "not_comparable",
+          "reason": "worker_stamp_unavailable"
+        },
+        "ngspice_init": null,
+        "threads_per_worker": null
+      },
+      "runner_model_inputs": null,
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      },
+      "shard_count": 5,
+      "shards": [
+        {
+          "provider": "aws-batch-fleet",
+          "job_id": "klt-sim-84c62cdaef5f",
+          "image_profile": "sim",
+          "region": "us-east-1",
+          "instance_type": "m6i.4xlarge",
+          "lifecycle": "spot",
+          "spot": true,
+          "state": "collected",
+          "exit_code": "0",
+          "concurrency": "1",
+          "physical_cores": "8",
+          "elapsed_seconds": 328,
+          "runner_klt_version": "0.10.0",
+          "client_klt_version": "0.10.8.dev196+g9f3d9b03a87f",
+          "runner_compatibility": "match",
+          "runner_request_features": {
+            "required": [
+              "decks"
+            ],
+            "missing": [],
+            "status": "supported"
+          },
+          "runner_model_inputs": null,
+          "models_lib_comparison": {
+            "status": "not_comparable",
+            "reason": "runner_hash_unavailable"
+          },
+          "index": 0,
+          "unit_ids": [
+            "n127_mos_sf_125c_3v3_f0640_d"
+          ]
+        },
+        {
+          "provider": "aws-batch-fleet",
+          "job_id": "klt-sim-a7bd1c5b2f4c",
+          "image_profile": "sim",
+          "region": "us-east-1",
+          "instance_type": "m6i.4xlarge",
+          "lifecycle": "spot",
+          "spot": true,
+          "state": "collected",
+          "exit_code": "0",
+          "concurrency": "1",
+          "physical_cores": "8",
+          "elapsed_seconds": 322,
+          "runner_klt_version": "0.10.0",
+          "client_klt_version": "0.10.8.dev196+g9f3d9b03a87f",
+          "runner_compatibility": "match",
+          "runner_request_features": {
+            "required": [
+              "decks"
+            ],
+            "missing": [],
+            "status": "supported"
+          },
+          "runner_model_inputs": null,
+          "models_lib_comparison": {
+            "status": "not_comparable",
+            "reason": "runner_hash_unavailable"
+          },
+          "index": 1,
+          "unit_ids": [
+            "n127_mos_ss_125c_3v3_f0640_d"
+          ]
+        },
+        {
+          "provider": "aws-batch-fleet",
+          "job_id": "klt-sim-6dee2ed18368",
+          "image_profile": "sim",
+          "region": "us-east-1",
+          "instance_type": "c7i.4xlarge",
+          "lifecycle": "spot",
+          "spot": true,
+          "state": "collected",
+          "exit_code": "0",
+          "concurrency": "1",
+          "physical_cores": "8",
+          "elapsed_seconds": 459,
+          "runner_klt_version": "0.10.0",
+          "client_klt_version": "0.10.8.dev196+g9f3d9b03a87f",
+          "runner_compatibility": "match",
+          "runner_request_features": {
+            "required": [
+              "decks"
+            ],
+            "missing": [],
+            "status": "supported"
+          },
+          "runner_model_inputs": null,
+          "models_lib_comparison": {
+            "status": "not_comparable",
+            "reason": "runner_hash_unavailable"
+          },
+          "index": 2,
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0320_d"
+          ]
+        },
+        {
+          "provider": "aws-batch-fleet",
+          "job_id": "klt-sim-059362955bf5",
+          "image_profile": "sim",
+          "region": "us-east-1",
+          "instance_type": "c7i.4xlarge",
+          "lifecycle": "spot",
+          "spot": true,
+          "state": "collected",
+          "exit_code": "0",
+          "concurrency": "1",
+          "physical_cores": "8",
+          "elapsed_seconds": 346,
+          "runner_klt_version": "0.10.0",
+          "client_klt_version": "0.10.8.dev196+g9f3d9b03a87f",
+          "runner_compatibility": "match",
+          "runner_request_features": {
+            "required": [
+              "decks"
+            ],
+            "missing": [],
+            "status": "supported"
+          },
+          "runner_model_inputs": null,
+          "models_lib_comparison": {
+            "status": "not_comparable",
+            "reason": "runner_hash_unavailable"
+          },
+          "index": 3,
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0480_d"
+          ]
+        },
+        {
+          "provider": "aws-batch-fleet",
+          "job_id": "klt-sim-ae8106f259b2",
+          "image_profile": "sim",
+          "region": "us-east-1",
+          "instance_type": "c7i.4xlarge",
+          "lifecycle": "spot",
+          "spot": true,
+          "state": "collected",
+          "exit_code": "0",
+          "concurrency": "1",
+          "physical_cores": "8",
+          "elapsed_seconds": 242,
+          "runner_klt_version": "0.10.0",
+          "client_klt_version": "0.10.8.dev196+g9f3d9b03a87f",
+          "runner_compatibility": "match",
+          "runner_request_features": {
+            "required": [
+              "decks"
+            ],
+            "missing": [],
+            "status": "supported"
+          },
+          "runner_model_inputs": null,
+          "models_lib_comparison": {
+            "status": "not_comparable",
+            "reason": "runner_hash_unavailable"
+          },
+          "index": 4,
+          "unit_ids": [
+            "n95_mos_tt_125c_3v3_f0640_d"
+          ]
+        }
+      ],
+      "note": "merged envelope: each of the five units was its own single-job request (--submit-only, pool width 1), attached with --attach; completion of RECORD-002 step 2 after three batch_no_capacity rounds"
+    }
+  }
+}

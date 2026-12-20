@@ -2,8 +2,8 @@
 """Collect a `klt sim` decks run of sim/sg13cmos5l-divider-max-frequency
 (issue #402) into ../corners/ evidence.
 
-    python3 -I collect_maxfreq.py OUTDIR REPORT --phase anchors|coarse|refine|controls|diag \
-        [--outdircorners ../corners]
+    python3 -I collect_maxfreq.py OUTDIR REPORT --phase anchors|coarse|refine|controls|diag|repair \
+        [--outdircorners ../corners] [--manifestdir ../maxfreq]
 
 For every unit of `phase` in REPORT (a `mode: "decks"` report):
 
@@ -27,13 +27,20 @@ Verdicts: exact (>= SCORE_PERIODS scored periods, all == N), exact-partial
 (any scored period != N), fb-stopped (< 2 FB edges in the window),
 engine-error (unit status not "pass").
 
-    python3 -I collect_maxfreq.py --merge OUTDIR [--outdircorners ../corners]
+    python3 -I collect_maxfreq.py --merge OUTDIR [--outdircorners ../corners] \
+        [--manifestdir ../maxfreq]
 
-merges the coarse+refine phase CSVs into ../corners/maxfreq.csv,
-../corners/max-freq-by-corner.csv (per-corner exact/fail bounds) and
-OUTDIR/brackets.json (the refine-phase input). Anchor, wave and
+merges the coarse+refine phase CSVs into maxfreq.csv,
+max-freq-by-corner.csv (per-corner exact/fail bounds, in --outdircorners)
+and OUTDIR/brackets.json (the refine-phase input). Anchor, wave and
 resolution-control units are harness evidence and are excluded from the
 bounds (their frequencies duplicate grid points).
+
+--manifestdir names the generator --outdir whose manifest.json describes
+the units (default: this bench's maxfreq/). A run against another DUT
+(--dut-snapshot, a separate generator --outdir) is collected with that
+outdir and its own --outdircorners, so two chains' evidence never share a
+directory: a unit id names an operating point, not a DUT.
 
 The per-period LIST is always reported, never a single ratio: an adjacent
 N-1, N+1 pair summing to 2N is the signature of a sampling-boundary artifact,
@@ -212,8 +219,8 @@ def csv_row(art):
         art["engine_version"], art["deck_sha256"]))
 
 
-def do_collect(res, report, phase, corners):
-    man = json.loads((HERE / "maxfreq" / "manifest.json").read_text())
+def do_collect(res, report, phase, corners, manifestdir):
+    man = json.loads((manifestdir / "manifest.json").read_text())
     units = [u for u in report["units"] if man[u["id"]]["phase"] == phase]
     out = corners / f"maxfreq-{phase}.csv"
     rows = {}
@@ -236,7 +243,11 @@ def do_collect(res, report, phase, corners):
         art = collect_unit(res, u, m)
         if m.get("waves"):
             if write_waves_gz(res, uid, corners, m):
-                art["waves_committed"] = f"corners/waves-{uid}.csv.gz"
+                try:
+                    where = corners.resolve().relative_to(RECORD).as_posix()
+                except ValueError:
+                    where = corners.resolve().as_posix()
+                art["waves_committed"] = f"{where}/waves-{uid}.csv.gz"
             else:
                 print(f"WARNING: {uid}: waves.txt not collected", file=sys.stderr)
         art_path.write_text(json.dumps(art, indent=1) + "\n")
@@ -246,8 +257,8 @@ def do_collect(res, report, phase, corners):
     print(f"collected {collected} units -> {out}", file=sys.stderr)
 
 
-def do_merge(res, corners):
-    man = json.loads((HERE / "maxfreq" / "manifest.json").read_text())
+def do_merge(res, corners, manifestdir):
+    man = json.loads((manifestdir / "manifest.json").read_text())
     cells = {}
     allrows = []
     for phase in ("coarse", "refine"):
@@ -306,13 +317,16 @@ def do_merge(res, corners):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    manifestdir = HERE / "maxfreq"
+    if "--manifestdir" in argv:
+        manifestdir = pathlib.Path(argv[argv.index("--manifestdir") + 1]).resolve()
     if argv and argv[0] == "--merge":
         rest = argv[1:]
-        res = pathlib.Path(rest[0]) if rest else pathlib.Path(HERE) / "maxfreq"
+        res = pathlib.Path(rest[0]) if rest else manifestdir
         corners = RECORD / "corners"
         if "--outdircorners" in rest:
             corners = pathlib.Path(rest[rest.index("--outdircorners") + 1])
-        return do_merge(res.resolve(), corners.resolve())
+        return do_merge(res.resolve(), corners.resolve(), manifestdir)
     res = pathlib.Path(argv[0]).resolve()
     report = json.loads(pathlib.Path(argv[1]).read_text())
     phase = argv[argv.index("--phase") + 1]
@@ -321,7 +335,7 @@ def main(argv=None):
         corners = pathlib.Path(argv[argv.index("--outdircorners") + 1])
     if report.get("mode") != "decks":
         raise SystemExit(f"{argv[1]}: not a deck report (mode={report.get('mode')!r})")
-    do_collect(res, report, phase, corners)
+    do_collect(res, report, phase, corners, manifestdir)
 
 
 if __name__ == "__main__":
