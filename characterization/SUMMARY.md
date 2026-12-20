@@ -391,6 +391,31 @@ the min/max.
 | ngspice engine seconds per point on the fleet, schematic leg (`duration_s`) | s | `schematic` | - | 4 | 0 | 166.273 | 337.092 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `n_nominal`: 64, 127 |
 | ngspice engine seconds per point on the fleet, extracted leg (`duration_s`) | s | `extracted` | - | 4 | 0 | 1388.37 | 2641.86 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `n_nominal`: 64, 127 |
 
+### divider-pex-640mhz-cell-locality-diagnostic
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: RECORD-003's repaired divider_chain schematic and full PEX netlists from layout records 20261220-193443-b2864e36 (per-cell floorplan) and 20261220-195731-5ed5d91f (cell and sub-block chunks)
+- **Context**: Matched 640 MHz comparisons on the two physical remedies for the RECORD-006 type-sorted route, with each layout's own unmodified extraction. Diagnostic candidate evidence with signoff pending (issue #519).
+- **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz, 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.12, deck sg13cmos5l.
+- **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each); RECORD-007 also prices routed wire with cap_model.py and brackets the loading with capacitor-scaled probe controls.
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-007-divider-640mhz-extracted-loading-diagnosis-cell-locality.md` (sha256 `d56cf96cbaa5aecd0caada86ff9c7906b05e29162bbc9b9f18c87847e173b439`)
+- **Table `cell-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/schematic/maxfreq-coarse.csv` (sha256 `297d55aaac0e6b92ef805ccb94ea1374ea19e7ebb6d6cef1192ee06166d40be5`)
+- **Table `cell-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/extracted/maxfreq-coarse.csv` (sha256 `813582140c1dbf49470b9d66789c0daccc16c687ff5a85e64eb84667c0134623`)
+- **Table `chunk-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell-chunk/results/schematic/maxfreq-coarse.csv` (sha256 `c8393ab356f3baf8644ed1996fc6b57fad8d9f5e0b429ff3b10e9ab9f6e43899`)
+- **Table `chunk-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell-chunk/results/extracted/maxfreq-coarse.csv` (sha256 `4a253e34275d21efeb1b88fc36abfea63beb93f6d971c0acd4b8d43ef674b1c0`)
+- **Note**: The route-capacitance model reproduces each baseline signal net within 2 fF. Routed wire length falls from 234415 um (type-sorted) to 88264 um (per-cell) and 77318 um (chunked). Both candidate layouts have matching LVS (394/394 devices, 181/181 nets) and clean DRC/ERC.
+- **Note**: Per-cell comparison: 5 of 8 exact. Both schematic legs are 4/4 exact. On the per-cell extraction, only N=64 at 27 C is exact; N=127 at 27 C counts 128, and at 125 C the N=64/127 counts are 96/189.
+- **Note**: Chunked comparison: 6 of 8 exact. Both extracted 27 C points are exact (N=64 and N=127); at 125 C the extracted N=64/127 points miscount 96/191. The full comparison still fails. The archived nominal envelope pass is candidate evidence, and #519 remains STALE_PENDING until all eight points pass.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `cell-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `cell-extracted` | - | 4 | 0 | 2 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `chunk-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `chunk-extracted` | - | 4 | 0 | 2 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+
 ### postlayout-pex-lock-detector-rerun157
 
 - **PDK**: SG13CMOS5L
