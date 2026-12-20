@@ -4929,11 +4929,11 @@
    ],
    "notes": [
     "Result: the schematic leg is exact at all four points (5 settled periods each, exactly N edges); the extracted leg produces no FB edge at any of them (collector verdict fb-stopped; score.py exits 1, 4 of 8). The divider_chain sign-off evidence therefore stays stale-pending and digital items 4, 7 and 11 stay uncited (issue #519).",
-    "Cause isolated locally (RECORD-006 section 5): with every capacitor of the PEX netlist removed the extracted chain toggles like the schematic; with them the first stage takes about 7 ns per transition instead of 2.5 ns. The PEX netlist carries 16.3 pF to vsubs over 181 nets. Whether that is the silicon or the sg13cmos5l deck's parasitic model is open.",
+    "Removing all PEX capacitors restores the schematic edge counts (RECORD-006 section 5). In the 64 ns, 640 MHz traces, linear interpolation at 0.33 V and 2.97 V gives a median 10%\u201390% rise time at xdiv.ck1 of 1.064 ns for five extracted rises and 0.316 ns for twenty schematic rises. The PEX netlist carries 16.3 pF to vsubs over 181 nets. Whether that capacitance represents the silicon remains open.",
     "Two temperatures at one MOS corner, one supply and one frequency: a modulus check of the #515 repair with parasitics, not a maximum-frequency sweep. Top of band belongs to #514.",
     "The extracted leg is a different netlist from the schematic leg (31 758 PEX lines, R/C parasitics, vsubs tied to 0 V); its 26 latch .ic nodes are renamed onto the flat PEX nets, the form the nominal klt pex testbench already uses."
    ],
-   "record_sha256": "c9174275ae5731efd187f028b9711465a5e1819b68f8d170033b8380e523862c"
+   "record_sha256": "b4e8e9d431c8ab6e346effa26f51addc126ddd48a6782bb984e8ce1d68157c68"
   },
   {
    "id": "postlayout-pex-lock-detector-rerun157",

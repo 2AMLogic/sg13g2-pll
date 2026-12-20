@@ -9,8 +9,8 @@
 - **Status of #519**: **not delivered.** The schematic leg is `exact` at all
   four points. The extracted leg produces no FB edge at any of them (`fb-stopped`
   in the collector; CKIN runs, the first stage misses clocks): under the `klt pex`
-  lumped-RC model the redrawn divider's own wire capacitance slows `div23_cell_first`
-  about threefold, and at 640 MHz the chain never reaches FB (§5). The issue's own
+  lumped-RC model the median 10%–90% rise time at the first stage's output
+  (`xdiv.ck1`) increases from 0.316 ns to 1.064 ns (§5). The issue's own
   gate -- "retain pending status until fresh evidence supports restoration" --
   therefore holds: `4.analog`, the leg, the nominal envelopes, `STALE_PENDING`
   and the digital citations are exactly as RECORD-005 left them (§6).
@@ -127,7 +127,9 @@ Each leg was collected by `collect_maxfreq.py --phase coarse` into its own
 
 To pass, each fleet unit must report `pass`. Its deck hash, the staged deck
 list and the collector CSV row must match the bytes of the archived deck.
-The scorer verifies the 26 latch voltages, then uses the collector to
+The included `decks/divider_chain.spice` must match the leg's source in §2
+byte for byte. The scorer checks ngspice's reported analysis temperature
+against the point and verifies the 26 latch voltages, then uses the collector to
 recompute the counts and verdict from stdout against the leg's scoring
 window. The CSV must agree. Both legs must be `exact` on at least
 `SCORE_PERIODS = 4` settled FB periods, with exactly N rising CKIN edges in
@@ -174,10 +176,13 @@ ngspice-47 reproduced the decompressed `waves-schematic.txt.gz` byte for
 byte (sha256 `73b328623889a6f095ae9f9f13938ad7b3a89cff5f33d8898396bf399181ce22`).
 The 100 MHz row divides by two at every stage, as the nominal envelope says.
 
-With the PEX capacitances removed the extracted netlist toggles exactly like
-the schematic; with them the first stage's latch and output take about 7 ns
-per transition where the schematic takes 2.5 ns, XD0 misses clock edges, and
-the chain's divide-by-two stages free-run at a fraction of their rate. The
+Removing the PEX capacitances restores the schematic edge counts. With
+capacitances present, XD0 misses clock edges. In the two 64 ns, 640 MHz
+as-submitted traces, the first rising 1.65 V crossing at `xdiv.ck1` occurs
+7.902 ns after transient start for the extracted leg and 2.157 ns for the
+schematic. The median rise time from 0.33 V to 2.97 V (10%–90% of VDD) is
+1.064 ns over five extracted rises and 0.316 ns over twenty schematic rises.
+Each crossing time is linearly interpolated between adjacent 20 ps samples. The
 model files are not the cause: the install's set, the one the nominal
 envelope ran, gives the same counts as the staged pin. The slowdown is the
 extracted wire capacitance, not the device cards: the PEX
@@ -191,7 +196,7 @@ question; it is a PDK/deck/tool question before it is a circuit one
 
 The same PEX netlist divides by 64 at 100 MHz with the install's models in the
 nominal envelope (RECORD-005 §4, `-0.002 %`), so the extracted chain works
-where it has ten times the clock period.
+with a 10 ns clock period, 6.4 times the 1.5625 ns period at 640 MHz.
 
 ## 6. What is deliberately unchanged
 

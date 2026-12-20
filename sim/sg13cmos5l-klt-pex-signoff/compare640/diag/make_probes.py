@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local probes for RECORD-006 §5: where the extracted divider stops toggling.
 
-    python3 -I make_probes.py --compare640 <cmp> --out <probe-dir> [--device-only <spice>]
+    python3 -I make_probes.py --compare640 <cmp> --out <probe-dir>
 
 Renders, from the committed N=64 `mos_tt`/27 C/640 MHz deck of each leg, deck
 variants whose transient stops at 64 ns and that dump fifteen nodes at 20 ps
@@ -16,8 +16,6 @@ dropped. Run each with `ngspice -b` from anywhere (every path is absolute):
                                (what the nominal envelope ran) instead of the
                                staged pin
   waves-e3-100mhz.txt          the extracted leg at a 100 MHz CKIN, 128 ns
-  waves-e1-deviceonly.txt      with --device-only: the layout record's LVS
-                               extraction renamed to divider_chain
 
 `summarize.py <probe-dir>/waves-*.txt` counts each node's VDD/2 up-crossings.
 The deck variants other than the drive line, the stop time, the model paths
@@ -34,7 +32,6 @@ LATCH_NODES = {
     "schematic": ["xdiv.xd0.nt", "xdiv.xd0.t1", "xdiv.xd0.dq", "xdiv.xd0.xdffq.m"],
     "extracted": ["xdiv.xd0_nt", "xdiv.xd0_t1", "xdiv.xd0_dq", "xdiv.xd0_xdffq_m"],
 }
-PINS = "CKIN CKIN_VCO P0 P1 P2 P3 P4 P5 FB DIVOUT VDD_DIV VSS"
 
 
 def wave_deck(text, leg, decks, dut, waves):
@@ -56,8 +53,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--compare640", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--device-only", default=None,
-                    help="the layout record's pll_divider_chain.extracted.spice")
     ap.add_argument("--share-pdk", default="/home/ubuntu/share/pdk/ihp-sg13cmos5l/libs.tech/ngspice")
     a = ap.parse_args(argv)
     cmp = pathlib.Path(a.compare640).resolve()
@@ -87,15 +82,6 @@ def main(argv=None):
     render("extracted", "waves-e5-nocap", dut=nocap)
     render("extracted", "waves-e4-sharemodels", models=a.share_pdk)
     render("extracted", "waves-e3-100mhz", drive="Vck ck 0 pulse(0 3.3 0 80p 80p 4.4n 10n)", stop="128n")
-    if a.device_only:
-        t = pathlib.Path(a.device_only).read_text()
-        t, n1 = re.subn(r"(?im)^\.SUBCKT\s+pll_divider_chain[^\n]*$", ".SUBCKT divider_chain " + PINS, t)
-        t, n2 = re.subn(r"(?im)^\.ENDS\s+pll_divider_chain\s*$", ".ENDS divider_chain", t)
-        if (n1, n2) != (1, 1):
-            raise SystemExit(f"{a.device_only}: expected one .SUBCKT/.ENDS pair")
-        dev = out / "dut-deviceonly.spice"
-        dev.write_text("* the layout record's LVS extraction, renamed to divider_chain\n" + t)
-        render("extracted", "waves-e1-deviceonly", dut=dev)
     return 0
 
 

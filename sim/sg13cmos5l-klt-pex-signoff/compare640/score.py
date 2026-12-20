@@ -11,8 +11,10 @@ each unit's archived ngspice stdout (results/<leg>/stdout-<unit>.txt) and the
 
   * the unit ran: report status `pass`, one deck report per leg with four
     units, and the fleet ran the deck this leg staged (`deck_sha256` equal to
-    the generator's manifest, the staged file and the collector row);
-  * the stdout initial transient solution records all 26 latch voltages
+    the generator's manifest, the staged file and the collector row). The
+    included DUT must match the intended source for this leg byte for byte;
+  * ngspice reports the point's analysis temperature in stdout. Its
+    initial transient solution records all 26 latch voltages
     requested by this deck, and the counts and verdict recalculated from its
     CKIN/FB measurements agree with the collector row;
   * the collector's verdict is `exact` on at least SCORE_PERIODS = 4 settled
@@ -33,10 +35,14 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "sg13cmos5l-divider-max-frequency/testbench"))
+BENCH = HERE.parents[1] / "sg13cmos5l-divider-max-frequency"
+sys.path.insert(0, str(BENCH / "testbench"))
 import collect_maxfreq as collector
 
-LEGS = ("schematic", "extracted")
+DUT_SOURCES = {
+    "schematic": BENCH / "netlist-snapshots/divider_chain_repaired.spice",
+    "extracted": HERE / "dut/divider_chain.pex.spice",
+}
 POINTS = ((64, "mos_tt", 27, 640), (127, "mos_tt", 27, 640),
           (64, "mos_tt", 125, 640), (127, "mos_tt", 125, 640))
 SCORE_PERIODS = collector.SCORE_PERIODS
@@ -55,7 +61,7 @@ def load_csv(path):
     return {(r.get("unit") or r.get("id")): r for r in rows}
 
 
-def verify_initial_voltages(deck, log, problems):
+def verify_initial_voltages(deck, log, dut_nodes, problems):
     """Check this deck's latch nodes against ngspice's initial transient table."""
     expected = {}
     for line in deck.lower().splitlines():
@@ -64,6 +70,8 @@ def verify_initial_voltages(deck, log, problems):
                 expected[node] = float(value)
     if len(expected) != 26 or any(expected.values()):
         problems.append("expected 26 zero-volt latch initial conditions in the deck")
+    if expected.keys() != dut_nodes:
+        problems.append("deck latch nodes differ from the intended DUT hierarchy")
 
     table = re.search(r"^Initial Transient Solution\n-+\n\nNode +Voltage\n-+ +-+\n((?:[^\n]+\n)+)",
                       log, re.M)
@@ -88,6 +96,11 @@ def score_leg(root, leg):
     rows = load_csv(root / "results" / leg / "maxfreq-coarse.csv")
     manifest = json.loads((out / "manifest.json").read_text())
     staged = load_csv(out / "coarse.decks.sha256.csv")
+    dut = out / "decks/divider_chain.spice"
+    expected_dut = DUT_SOURCES[leg]
+    dut_matches = dut.is_file() and dut.read_bytes() == expected_dut.read_bytes()
+    ic_map = json.loads((HERE / "dut/ic-map.json").read_text())
+    dut_nodes = {node.lower() for node in (ic_map.keys() if leg == "schematic" else ic_map.values())}
     results, ok = [], True
     for n, mos, temp, fmhz in POINTS:
         u = uid(n, mos, temp, fmhz)
@@ -98,6 +111,10 @@ def score_leg(root, leg):
         if unit.get("status") != "pass":
             problems.append(f"unit status {unit.get('status')!r}")
         deck = (out / "decks" / f"{u}.sp").read_bytes()
+        if not dut_matches:
+            problems.append(f"staged DUT missing or different from {expected_dut.name}")
+        if b".include divider_chain.spice" not in deck.splitlines():
+            problems.append("deck does not include the staged DUT")
         deck_hash = hashlib.sha256(deck).hexdigest()
         if unit.get("deck_sha256") != deck_hash:
             problems.append("fleet deck sha256 differs from the staged deck")
@@ -109,9 +126,12 @@ def score_leg(root, leg):
         if not stdout.is_file():
             raise SystemExit(f"{leg}: {stdout.name} missing (archive the unit's ngspice stdout with the counts)")
         log = stdout.read_text(errors="replace")
+        temperatures = re.findall(r"^Doing analysis at TEMP = ([-+]?\d+(?:\.\d+)?) and TNOM =", log, re.M)
+        if len(temperatures) != 1 or float(temperatures[0]) != temp:
+            problems.append(f"expected one analysis temperature of {temp} C in stdout, found {temperatures}")
         if IC_WARNING in log:
             problems.append("ngspice reported an IC on a non-existent node")
-        verified = verify_initial_voltages(deck.decode(), log, problems)
+        verified = verify_initial_voltages(deck.decode(), log, dut_nodes, problems)
 
         # Recompute the settled periods from the measurements this unit actually printed.
         m = manifest[u]
@@ -144,7 +164,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
     results, ok, jobs = [], True, {}
-    for leg in LEGS:
+    for leg in DUT_SOURCES:
         r, leg_ok, report = score_leg(root, leg)
         results += r
         ok = ok and leg_ok

@@ -20,7 +20,7 @@ class ScoreEvidence(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         shutil.copytree(HERE / "results", self.root / "results")
-        for leg in score.LEGS:
+        for leg in score.DUT_SOURCES:
             (self.root / leg).symlink_to(HERE / leg, target_is_directory=True)
 
     def evaluate(self):
@@ -46,6 +46,36 @@ class ScoreEvidence(unittest.TestCase):
             self.assertFalse(row["pass"])
             self.assertIn("collector deck sha256", " ".join(row["problems"]))
             self.assertIn("archived stdout", " ".join(row["problems"]))
+
+    def test_schematic_stage_and_results_used_for_both_legs(self):
+        (self.root / "extracted").unlink()
+        (self.root / "extracted").symlink_to(HERE / "schematic", target_is_directory=True)
+        results = self.root / "results"
+        shutil.copytree(results / "schematic", results / "extracted", dirs_exist_ok=True)
+        rc, rows = self.evaluate()
+        self.assertEqual(rc, 1)
+        for row in rows:
+            self.assertEqual(row["verdict"], "exact")
+            self.assertEqual(row["pass"], row["leg"] == "schematic")
+            if row["leg"] == "extracted":
+                self.assertIn("staged DUT", " ".join(row["problems"]))
+                self.assertIn("intended DUT hierarchy", " ".join(row["problems"]))
+
+    def test_cold_stdout_for_hot_points(self):
+        for leg in score.DUT_SOURCES:
+            results = self.root / "results" / leg
+            for n in (64, 127):
+                cold = results / f"stdout-n{n}_mos_tt_27c_3v3_f0640.txt"
+                hot = results / f"stdout-n{n}_mos_tt_125c_3v3_f0640.txt"
+                shutil.copyfile(cold, hot)
+        _, rows = self.evaluate()
+        for row in rows:
+            with self.subTest(leg=row["leg"], unit=row["unit"]):
+                if row["temp_c"] == 125:
+                    self.assertFalse(row["pass"])
+                    self.assertIn("analysis temperature", " ".join(row["problems"]))
+                else:
+                    self.assertEqual(row["pass"], row["leg"] == "schematic")
 
     def test_missing_or_wrong_initial_voltage(self):
         unit = "n64_mos_tt_27c_3v3_f0640"
