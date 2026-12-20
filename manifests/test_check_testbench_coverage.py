@@ -16,6 +16,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "characterization"))
+import check_records as cr  # noqa: E402
 import check_testbench_coverage as chk  # noqa: E402
 
 PIN = "607e18d4bd9214a52575c194b4181ef449f9252f"
@@ -403,6 +405,12 @@ class NoteAddenda(AddendaBase):
         self.assertEqual(rc, 1)
         self.assertIn("SHA256", err)
 
+    def test_note_one_character_evidence_passes(self):
+        _, rel = self.orig()
+        self.addendum(rel, "note", EVIDENCE="x")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+
     def test_note_dangling_and_cross_bench_for_fail(self):
         p, rel = self.orig()
         self.addendum(rel, "note", FOR=f"{SLUG}/records/RECORD-777-none.md")
@@ -428,6 +436,82 @@ class NoteAddenda(AddendaBase):
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
         self.assertIn("note addendum must not name a rerun", err)
+
+
+class SharedAddendumGrammar(AddendaBase):
+    """The header checks both gates take from characterization/addendum.py
+    (#645): one addendum file is accepted or rejected by the records gate
+    (check_records.check_addendum) and by the item-9 gate
+    (load_associations) together, on the value grammar, the four required
+    keys, the three kinds and the same-bench record target."""
+
+    def gates(self, text):
+        """`(records errors, coverage errors)` of one addendum file."""
+        p, _ = self.orig()
+        add = p.parent / "ADDENDUM-001-x.md"
+        add.write_text(text)
+        _, errs = chk.load_associations(self.sim, chk.benches(self.sim))
+        return cr.check_addendum(self.tmp, add), errs
+
+    def header(self, **fields):
+        """A complete note addendum as ``ADDENDUM-<KEY>: <value>`` lines; `None`
+        drops a line, other keys add one."""
+        p, rel = self.orig()
+        f = {"FOR": rel, "KIND": "note", "SHA256": hashlib.sha256(p.read_bytes()).hexdigest(),
+             "EVIDENCE": "host checkout log"}
+        f.update(fields)
+        return "".join(f"ADDENDUM-{k}: {v}\n" for k, v in f.items() if v is not None)
+
+    def test_one_character_values_pass_both_gates(self):
+        self.assertEqual(self.gates(self.header(EVIDENCE="x")), ([], []))
+
+    def test_every_kind_passes_both_gates(self):
+        _, rel = self.orig()
+        bodies = {"recovered": self.header(KIND="recovered", PDK=f"{tree_for(rel)} {PIN}",
+                                           TOOL="ngspice-46"),
+                  "superseded": self.header(KIND="superseded", RERUN=self.rerun(rel)),
+                  "note": self.header()}
+        for kind, text in bodies.items():
+            with self.subTest(kind=kind):
+                self.assertEqual(self.gates(text), ([], []))
+
+    def test_missing_required_key_fails_both_gates(self):
+        for key in ("FOR", "KIND", "SHA256", "EVIDENCE"):
+            with self.subTest(missing=key):
+                records, coverage = self.gates(self.header(**{key: None}))
+                self.assertEqual(len(records), 1, records)
+                self.assertEqual(len(coverage), 1, coverage)
+                self.assertIn(f"missing ADDENDUM-{key}", records[0])
+                self.assertIn(f"missing ADDENDUM-{key}", coverage[0])
+
+    def test_unknown_kind_fails_both_gates(self):
+        records, coverage = self.gates(self.header(KIND="bogus"))
+        self.assertEqual(len(records), 1, records)
+        self.assertEqual(len(coverage), 1, coverage)
+        self.assertIn("ADDENDUM-KIND must be", records[0])
+        self.assertIn("ADDENDUM-KIND must be recovered|superseded|note, got 'bogus'", coverage[0])
+
+    def test_invalid_target_fails_both_gates(self):
+        p, _ = self.orig()
+        _, other = self.orig(SG)
+        nested = f"{SLUG}/records/sub/RECORD-001-nested.md"
+        (self.sim / nested).parent.mkdir(parents=True)
+        (self.sim / nested).write_text(GOOD)
+        (self.sim / SLUG / "records" / "notes.md").write_text("x")
+        wrong_suffix = f"{SLUG}/records/RECORD-001-example.txt"
+        (self.sim / wrong_suffix).write_text(GOOD)
+        for target in (f"{SLUG}/records/RECORD-777-none.md", other, nested,
+                       f"{SLUG}/records/../records/{p.name}", f"{SLUG}/records/notes.md",
+                       wrong_suffix):
+            with self.subTest(target=target):
+                path = self.sim / target
+                sha = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "0" * 64
+                records, coverage = self.gates(self.header(FOR=target, SHA256=sha))
+                expected = (f"sim/{SLUG}/records/ADDENDUM-001-x.md: ADDENDUM-FOR {target} "
+                            "is not an existing record of the same bench")
+                self.assertEqual(records, [expected], records)
+                self.assertEqual(len(coverage), 1, coverage)
+                self.assertIn(f"ADDENDUM-FOR {target}", coverage[0])
 
 
 def tree_for(rel):
