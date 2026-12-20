@@ -68,3 +68,26 @@ RECORD-005/006, and the ladder rows are not reproducible against the current
 PDK until #139 re-baselines; the batch route itself reproduced every
 R-independent number exactly. `XRPU`'s R drives `R·C`, so #139's full-grid
 record must state which PDK revision it ran on.
+
+## Pinned-model route (issue #303, `run_pinned303.sh`)
+
+`batch_grid_pinned303.py` is a profile over `batch_grid.py` that reruns the
+RECORD-011 grid with nothing resolved on the runner's PDK image: every
+`$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/{models,osdi}/...` reference in a
+rendered deck becomes the relative `models/...` / `osdi/...`, and
+`sim/tools/stage_pinned_pdk.py` copies the pinned closure (seeded from
+`cornerMOShv.lib`, `cornerRES.lib`, `cap_cmomi.lib` plus the five OSDI
+objects) into `<phase>/decks/`.  `klt sim` stages a deck's relative targets
+from the submitting host, so the bytes that run are the bytes hashed in
+`<phase>/staged_pdk.sha256.csv`.  Output suffix `pinned303`.
+
+```
+PINNED_PDK=<ihp-sg13cmos5l tree at sim/README.md's PDK-PIN, with its sibling ihp-sg13g2 at ITS pin> \
+  sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh --dry-run   # phase0 only
+PINNED_PDK=... sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh # full grid -> corners/*_pinned303.*
+```
+
+`settle303.py` renders the two 3.5 MHz row-16 settling samples
+(`mos_tt`/`res_bcs`/3.3 V at 7x and 10x the comparator delay) from
+`tb_hyst_diag.sp.tmpl` to 60 us with a two-period window every 2 us, through
+the same staging (`build` / `reduce`).  See `records/RECORD-012`.

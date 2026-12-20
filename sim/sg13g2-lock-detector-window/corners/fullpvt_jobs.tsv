@@ -1,0 +1,23 @@
+# every batch submission made for issue #303's SG13G2 grid; refused or failed launches are listed in the note and are NOT evidence
+work	content	job_id	passed	errored	units	instance_type	elapsed_s	result_and_refused_launches
+delay	row-16 delay floors	klt-sim-ef7f97874504	135	0	135	m6i.4xlarge	38	pass; 1 earlier launches refused or failed (batch_no_capacity)
+sl3p5_0	3.5 MHz anchors	klt-sim-410fc4a5579e	535	9	544	m6i.4xlarge	790	units errored; 1 earlier launches refused or failed (fleet launch error)
+sl3p5_1	3.5 MHz anchors	klt-sim-bd568f27e9eb	532	4	536	m6i.4xlarge	784	units errored
+sl24_0	24.4 MHz anchors	klt-sim-36660b50e154	269	3	272	m6i.4xlarge	1903	units errored; 2 earlier launches refused or failed (batch_no_capacity, fleet launch error)
+sl24_1	24.4 MHz anchors	klt-sim-2b8ce004662b	270	2	272	m6i.4xlarge	1887	units errored; 3 earlier launches refused or failed (batch_no_capacity, batch_no_capacity, fleet launch error)
+sl24_2	24.4 MHz anchors	klt-sim-b6ab4b9a9ebf	272	0	272	m6i.4xlarge	1941	pass
+sl24_3	24.4 MHz anchors	klt-sim-b8960b03d6e3	259	5	264	c7i.4xlarge	1305	units errored
+sl50_0	50 MHz anchors	klt-sim-47f8a57ad64b	184	0	184	m6i.4xlarge	1931	pass; 1 earlier launches refused or failed (fleet launch error)
+sl50_1	50 MHz anchors	klt-sim-3bf9a552c05a	184	0	184	c7i.4xlarge	1352	pass; 4 earlier launches refused or failed (fleet launch error, batch_launch_credentials, batch_no_capacity, batch_no_capacity)
+sl50_2	50 MHz anchors	klt-sim-dbdcfc71b022	184	0	184	m6i.4xlarge	1905	pass; 3 earlier launches refused or failed (fleet launch error, fleet launch error, fleet launch error)
+sl50_3	50 MHz anchors	klt-sim-6bc0ea973900	176	0	176	m6i.4xlarge	1847	pass; 1 earlier launches refused or failed (batch_no_capacity)
+sl50_4	50 MHz anchors	klt-sim-384e78c49e1c	174	2	176	m6i.4xlarge	1807	units errored; 4 earlier launches refused or failed (fleet launch error, batch_launch_credentials, batch_no_capacity, batch_no_capacity)
+sl50_5	50 MHz anchors	klt-sim-777d0c07e899	175	1	176	c7i.4xlarge	1368	units errored
+rf3p5	3.5 MHz refinement	klt-sim-9e288ea68423	534	6	540	m6i.4xlarge	808	units errored
+rf24_0	24.4 MHz refinement	klt-sim-26f6bb82d41b	269	3	272	m6i.4xlarge	1872	units errored; 1 earlier launches refused or failed (batch_no_capacity)
+rf24_1	pending						4 refused or failed launches before it
+rf50_0	50 MHz refinement	klt-sim-bed4eb7c46f9	135	1	136	m6i.4xlarge	1427	units errored; 1 earlier launches refused or failed (batch_no_capacity)
+rf50_1	50 MHz refinement	klt-sim-7d79518bc037	135	1	136	m6i.4xlarge	1451	units errored
+rf50_2	50 MHz refinement	klt-sim-9f4c6ff374ad	135	1	136	m6i.4xlarge	1452	units errored; 1 earlier launches refused or failed (batch_no_capacity)
+rf50_3	50 MHz refinement	klt-sim-5ba7479a9d7a	132	0	132	m6i.4xlarge	1397	pass
+retry	trtol=1` retry of every errored anchor/refinement unit	klt-sim-86969e4deebf	21	1	22	m6i.4xlarge	248	units errored

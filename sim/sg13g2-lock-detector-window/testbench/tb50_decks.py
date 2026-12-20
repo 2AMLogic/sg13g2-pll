@@ -155,6 +155,8 @@ def corners(grid):
         return [(m, r, c, t, 3.3) for m in MOS for r, c in zip(RES, CAP) for t in TEMP]
     if grid == "model45":
         return [(m, r, cp, 27, 3.3) for m, r, cp in itertools.product(MOS, RES, CAP)]
+    if grid == "consumer135":  # the 45 consumer corners at each supply (issue #303)
+        return [(m, r, c, t, v) for (m, r, c, t, _), v in itertools.product(corners("consumer45"), VSUP)]
     if grid == "valid82":      # model45 + pvt45 without duplicates
         seen, out = set(), []
         for cor in corners("model45") + corners("pvt45"):
@@ -165,10 +167,10 @@ def corners(grid):
     raise SystemExit("unknown grid " + grid)
 
 
-def _header(corner, title, pdkv):
+def _header(corner, title, pdkv, issue="#302"):
     mos, res, cap, temp, vsup = corner
     return [
-        "* sg13g2-pll :: sim/sg13g2-lock-detector-window (issue #302) -- %s: %s" % (title, tag_of(corner)),
+        "* sg13g2-pll :: sim/sg13g2-lock-detector-window (issue %s) -- %s: %s" % (issue, title, tag_of(corner)),
         ".lib %s/libs.tech/ngspice/models/cornerMOShv.lib %s" % (pdkv, mos),
         ".lib %s/libs.tech/ngspice/models/cornerRES.lib %s" % (pdkv, res),
         ".lib %s/libs.tech/ngspice/models/cornerCAP.lib %s" % (pdkv, cap),
@@ -402,6 +404,157 @@ def ladder_state(g, prefix, vsup):
     return "TOG"
 
 
+# ---------------------------------------------------------- sign ladder ----
+# issue #303: one deck per (corner, f_ref, start, tau) holding TWO copies of
+# the committed cell at the same phase-error magnitude: positive (UP leads DN)
+# and negative (DN leads UP) PFD stimulus, both from the same start.  A
+# discharged start (VWIN = 0, unlocked) gives the inward assertion sweep: LOCK
+# goes low when tau falls below `a`.  A charged start (VWIN = VDD, locked)
+# gives the outward release sweep: LOCK goes high when tau rises above `d`.
+# The tau anchors are the DR-015 band edges of the trip each start grades,
+# each +- 1 % of T_ref.  Every copy reports its final-window VWIN average, the
+# same average one window earlier (the drift, extrapolated to rest, is
+# compared with the corner's measured Schmitt trips to decide whether the rail
+# is settled) and the LOCK rail extrema over the final two periods.
+SIGNL_STARTS = {"discharged": ["pa", "na"], "charged": ["pb", "nb"]}   # <sign><start>: p/n, a discharged / b charged
+SIGNL_ANCHORS = {"discharged": [0.10, 0.12, 0.24, 0.26],       # assertion band 11..25 % of T_ref
+                 "charged": [0.17, 0.19, 0.36, 0.38]}          # release band 18..37 % of T_ref
+
+
+def signl_windows(tstop, fref):
+    """(t1, t2, t3): the drift window [t1, t2] precedes the observation window [t2, t3]."""
+    tref = 1 / fref
+    return tstop - 4 * tref, tstop - 2 * tref, tstop
+
+
+def signladder_deck(corner, tau_ns, fref, netlist_text, tstop, start, pdkv=PDKV_BATCH):
+    mos, res, cap, temp, vsup = corner
+    copies = SIGNL_STARTS[start]
+    L = _header(corner, "two-sign ladder point, %s start" % start, pdkv, issue="#303") + [netlist_text,
+        ".param vsup=%g tref=%r trst=%s tau=%r ttr=100p ttd=%r" % (vsup, 1 / fref, BAL_TRST, tau_ns * 1e-9, 1 / fref),
+        "Vsub sub! 0 0",
+        "Vdd vdd 0 dc %g" % vsup]
+    for c in copies:
+        lead, lag = (c + "_up", c + "_dn") if c[0] == "p" else (c + "_dn", c + "_up")   # p: UP leads, n: DN leads
+        L += ["V%s %s 0 pulse(0 %g 'ttd' 'ttr' 'ttr' 'tau+trst' 'tref')" % (lead, lead, vsup),
+              "V%s %s 0 pulse(0 %g 'ttd+tau' 'ttr' 'ttr' 'trst' 'tref')" % (lag, lag, vsup),
+              "X%s %s_up %s_dn lk_%s vdd 0 lock_detector" % (c, c, c, c)]
+    v0 = "0" if start == "discharged" else "%g" % vsup
+    L.append(".ic " + " ".join("v(x%s.vwin)=%s" % (c, v0) for c in copies))
+    t1, t2, t3 = signl_windows(tstop, fref)
+    L += [SOLVER, ".tran %r %r" % (1 / fref / 25.0, tstop), ".control",
+          "save " + " ".join(["lk_%s" % c for c in copies] + ["x%s.vwin" % c for c in copies]),
+          "run"]
+    for c in copies:
+        L.append("meas tran %s_vwin1 avg v(x%s.vwin) from=%r to=%r" % (c, c, t1, t2))
+        L.append("meas tran %s_vwin2 avg v(x%s.vwin) from=%r to=%r" % (c, c, t2, t3))
+        L.append("meas tran %s_lock_min min v(lk_%s) from=%r to=%r" % (c, c, t2, t3))
+        L.append("meas tran %s_lock_max max v(lk_%s) from=%r to=%r" % (c, c, t2, t3))
+    L += [".endc", ".end"]
+    return "\n".join(L) + "\n"
+
+
+def signl_parse(stdout, t1, t2, t3, copies):
+    """-> {measure: value} for every copy, or None when any reading is
+    missing, non-finite, duplicated or does not span its requested window."""
+    out = {}
+    windows = ((t1, t2, {f"{c}_vwin1" for c in copies}, set()),
+               (t2, t3, {f"{c}_vwin2" for c in copies}, set()),
+               (t2, t3, set(), {f"{c}_{k}" for c in copies for k in ("lock_min", "lock_max")}))
+    for ta, tb, averages, extrema in windows:
+        got = parse_measures(stdout, ta, tb, averages, extrema)
+        if got is None:
+            return None
+        out.update(got)
+    return out
+
+
+def signl_measures(work, uid, t1, t2, t3, copies):
+    """One successful run grades the whole deck: the primary output unless it
+    aborted or is incomplete, else the retry."""
+    for out in (work / "out", work / "retry" / "out"):
+        stdout = stdout_of(out, uid)
+        if stdout is None:
+            continue
+        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
+        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+            continue
+        measures = signl_parse(stdout, t1, t2, t3, copies)
+        if measures is not None:
+            return measures
+    return None
+
+
+def signl_extrapolated(v1, v2, rc, fref):
+    """VWIN average extrapolated to rest: for an exponential approach with
+    time constant rc, consecutive two-period window averages differ by C(1-q)
+    and C q^2 remains after the second one, q = exp(-2 T_ref / rc).  The
+    reducer calls a flag settled when its rail is clean and this value cannot
+    carry VWIN across the trip that would flip it."""
+    q = math.exp(-2 / (fref * rc))
+    return v2 + (v2 - v1) * q * q / (1 - q)
+
+
+def signl_copy_state(g, c, vsup):
+    return ladder_state({c + "_min": g[c + "_lock_min"], c + "_max": g[c + "_lock_max"]}, c, vsup)
+
+
+def unit_status(work, uid):
+    """Failure class of a unit whose measures did not load, read from the
+    primary output first: aborted | incomplete | missing."""
+    for out in (work / "out", work / "retry" / "out"):
+        stdout = stdout_of(out, uid)
+        if stdout is None:
+            continue
+        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
+        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+            return "aborted"
+        return "incomplete"
+    return "missing"
+
+
+# ---------------------------------------------------------------- delay ----
+def delay_deck(corner, netlist_text, pdkv=PDKV_BATCH):
+    """Row-16 delay floors of the committed cell at one PVT/supply point: the
+    bare rising delay of the isolated delaywin_hv (ideal step) and the loaded
+    rising ERR->ERRD delay with XNW connected, driven by one PFD-style UP/DN
+    pair (UP leads by 14 ns, so ERR stays high past both crossings).  Nothing
+    in the deck depends on f_ref: one unit serves every frequency row."""
+    mos, res, cap, temp, vsup = corner
+    vmid = "%r" % (vsup / 2)
+    L = _header(corner, "row-16 delay floors", pdkv, issue="#303") + [netlist_text,
+        "Vsub sub! 0 0", "Vdd vdd 0 dc %g" % vsup,
+        "Vstep wstep 0 pulse(0 %g 10n 100p 100p 20n 1000n)" % vsup,
+        "Xw wstep wout vdd 0 delaywin_hv",
+        "Vup up 0 pulse(0 %g 60n 100p 100p 15n 1000n)" % vsup,
+        "Vdn dn 0 pulse(0 %g 74n 100p 100p 1n 1000n)" % vsup,
+        "Xd up dn lkd vdd 0 lock_detector",
+        SOLVER, ".tran 20p 90n", ".control", "run",
+        "meas tran t_bare trig v(wstep) val=%s rise=1 targ v(wout) val=%s rise=1" % (vmid, vmid),
+        "meas tran t_loaded trig v(xd.err) val=%s rise=1 targ v(xd.errd) val=%s rise=1" % (vmid, vmid),
+        "meas tran t_xor trig v(up) val=%s rise=1 targ v(xd.err) val=%s rise=1" % (vmid, vmid),
+        "meas tran w_err trig v(xd.err) val=%s rise=1 targ v(xd.err) val=%s fall=1" % (vmid, vmid),
+        ".endc", ".end"]
+    return "\n".join(L) + "\n"
+
+
+DELAY_MEASURES = {"t_bare", "t_loaded", "t_xor", "w_err"}
+
+
+def delay_measures(work, uid):
+    for out in (work / "out", work / "retry" / "out"):
+        stdout = stdout_of(out, uid)
+        if stdout is None:
+            continue
+        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
+        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+            continue
+        measures = parse_measures(stdout, 0, 0, set(), DELAY_MEASURES)
+        if measures is not None:
+            return measures
+    return None
+
+
 # --------------------------------------------------------------- request ----
 def write_request(rdir, units, timeout_s, max_workers=None):
     """units: list of (id, deck_text).  Writes <rdir>/request/{spiceinit.txt,
@@ -462,6 +615,6 @@ def rc_time_constant(corner, xrpu_l_um, xcw_side_um):
     return math.prod(values.values())
 
 
-def ladder_tstop(fref, rc):
+def ladder_tstop(fref, rc, n_rc=4):
     # Round the four-RC settling budget up, then observe two complete periods.
-    return (math.ceil(4 * rc * fref) + 2) / fref
+    return (math.ceil(n_rc * rc * fref) + 2) / fref
