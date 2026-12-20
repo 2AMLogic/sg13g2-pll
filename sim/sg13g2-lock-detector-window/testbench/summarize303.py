@@ -38,12 +38,12 @@ def extent(rows, col, scale=1.0):
 
 
 def sign_symmetry(pos, neg):
-    """Corners where the two signs' grades or bracket edges differ."""
+    """Corners where at least one graded criterion differs between signs."""
     n = {r["corner_tag"]: r for r in neg}
     diff = []
     for p in pos:
         q = n[p["corner_tag"]]
-        if p["a_grade"] != q["a_grade"] or p["d_grade"] != q["d_grade"]:
+        if any(p[k] != q[k] for k in ("a_grade", "d_grade", "reach", "hys_ok", "steady", "verdict")):
             diff.append(p["corner_tag"])
     return diff
 
@@ -100,7 +100,15 @@ def main():
         print("  corners with any aborted copy: %s" % sorted({r["corner_tag"] for r in raw if r["unit_status"] == "aborted"}))
         print("  TOG copies: %s" % [(r["corner_tag"], r["sign"], r["start"][0], r["tau_ns"]) for r in raw if r["state"] == "TOG"])
         print("  signs differ in grade at: %s" % sign_symmetry(pos, neg))
-        both = [r for r in pos if r["a_hi_frac"] not in ("NA",) and r["d_lo_frac"] not in ("NA",)]
+        both = [r for r in trips if r["a_grade"] == r["d_grade"] == "pass"]
+        print("  both trip bands pass: %d rows across %d corners" % (len(both), len({r["corner_tag"] for r in both})))
+        reach_gaps = collections.Counter()
+        for r in trips:
+            if r["reach"] == "NA":
+                kind = ("non-monotonic" if "non-monotonic" in r["note"] else
+                        "open upper edge" if "NA" in (r["a_hi_ns"], r["d_hi_ns"]) else "finite, crossing half-period")
+                reach_gaps[kind] += 1
+        print("  unknown reach:", dict(reach_gaps))
         hys = [r for r in trips if r["hys_ok"] == "1"]
         if hys:
             print("  hysteresis lower bound d_lo - a_hi where it clears the floor: %s ns; smallest %s" % (
@@ -119,9 +127,7 @@ def main():
                 print("    %-34s now a (%s,%s] %s d (%s,%s] %s %s | #82 a %.3f d %.3f hys %s%% %s twin %.2f ns" % (
                     r["corner_tag"], r["a_lo_frac"], r["a_hi_frac"], r["a_grade"][:4], r["d_lo_frac"], r["d_hi_frac"],
                     r["d_grade"][:4], r["verdict"][:4], float(o["tau_assert_s"]) / tref, float(o["tau_deassert_s"]) / tref,
-                    o["hysteresis_pct_of_window"].split(".")[0], o["chatter"], float(o["twin_r_s"]) * 1e9))
-            for r, o in shared:
-                pass
+                    f'{float(o["hysteresis_pct_of_window"]):g}', o["chatter"], float(o["twin_r_s"]) * 1e9))
 
 
 if __name__ == "__main__":

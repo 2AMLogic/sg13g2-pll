@@ -488,11 +488,11 @@ def signl_measures(work, uid, t1, t2, t3, copies):
 def signl_extrapolated(v1, v2, rc, fref):
     """VWIN average extrapolated to rest: for an exponential approach with
     time constant rc, consecutive two-period window averages differ by C(1-q)
-    and C q^2 remains after the second one, q = exp(-2 T_ref / rc).  The
+    and C q remains after the second one, q = exp(-2 T_ref / rc).  The
     reducer calls a flag settled when its rail is clean and this value cannot
     carry VWIN across the trip that would flip it."""
     q = math.exp(-2 / (fref * rc))
-    return v2 + (v2 - v1) * q * q / (1 - q)
+    return v2 + (v2 - v1) * q / -math.expm1(-2 / (fref * rc))
 
 
 def signl_copy_state(g, c, vsup):

@@ -15,17 +15,16 @@ the resistor card it ran on: the pinned `rhigh` is 4.7–9.5 % larger, which
 moves the ladder's timing and trips but not its verdicts in substance (7 / 5 / 7 on
 the real-DUT ladders against RECORD-011's 7 / 6 / 6, pass / miss / unresolved).
 Row 16's delay floor holds (4.565 ns minimum at the `real` variant), the flag is
-`steady` at all 21 corners, and the low in-window rail reproduces at 21 of 21. Of the
-two settling samples, both settle; the 27 °C 7× point is a settled
-between-trips state whose high flag sags 0.1 V every cycle without
-acquiring — a chatter finding on the committed cell that the 16 µs window
-had only shown as `TOG` — and the 125 °C 10× point is a settled `OUT`/`IN`
-pair with a 0.06 V sag.
+`steady` at all 21 corners, and the low in-window rail reproduces at 21 of 21. At 27 °C the body-fixed 7× discharged flag stays above 3.161 V in all
+30 sampled windows. At 125 °C the historical 10× discharged flag dips to 2.249 V at
+40.928 µs, below the 2.31 V high threshold. The charged start holds the low rail.
 - **DUT**: `../netlist-snapshots/lock_detector_bodyfix.spice`, sha256
   `3fa570b22d3bbdb7f91092048dc6961cee4412646352d6474952da06b34abbe1`
   (the `XRPU`-bulk-on-`VSS` cell RECORD-011 measured; `XRPU l=700u`,
-  `XMPD l=16u`, MOM capacitors). No design change is made or implied.
-- **Command** (no local `ngspice`; every unit through `klt sim --backend
+  `XMPD l=16u`, MOM capacitors). The historical 125 °C extension uses RECORD-003's
+  `lock_detector_hystfix.spice` from `a5957724`, SHA-256
+  `b350ed40c0ecf3f9e14f6a1b5f32fa55e9b3f40eaf99d25227a645f255275431`.
+- **Grid command** (all multi-corner phases through `klt sim --backend
   batch --wait-for-capacity 600` inside `testbench/run_pinned303.sh`, which
   drives `testbench/batch_grid_pinned303.py`, a profile over RECORD-011's
   `batch_grid.py`):
@@ -60,7 +59,7 @@ pair with a 0.06 V sag.
 | window, Schmitt, tstep, 159 decks | `klt-sim-5f017ef8cb25` | pass | m6i.4xlarge | 159 pass, 0 errored of 159 | 46 s |
 | ladder recovery + points, 462 decks | `klt-sim-83da0048be6f` | error | m6i.4xlarge | 456 pass, 6 errored of 462 | 619 s |
 | trtol=1 retry of the 6 errored phase2 units | `klt-sim-6df7b6c760ea` | pass | m6i.4xlarge | 6 pass, 0 errored of 6 | 71 s |
-| the two 3.5 MHz settling samples to 60 us, 2 decks | `klt-sim-d10937ba8059` | pass | c7i.4xlarge | 2 pass, 0 errored of 2 | 32 s |
+| bodyfix 27 °C and bodyfix 125 °C control to 60 µs, 2 decks | `klt-sim-d10937ba8059` | pass | c7i.4xlarge | 2 pass, 0 errored of 2 | 32 s |
 
 The driver was entered nine times across two loops: every earlier entry was refused by the fleet's vCPU budget (`batch_no_capacity`, 600 s wait each) while this record's own SG13G2 jobs held it, or by the transient S3/AWS read failures of the launch path that RECORD-004 lists. Phases 0–2 completed once each; the only units that ran twice are the six phase2 units of the `trtol=1` retry. A third re-entry re-rendered phase2 (its report reads `error`, not `pass`, so the driver's resume check does not skip it) and was cancelled while still queued for capacity, before any unit ran — the resume check is a driver defect worth fixing before the next rerun.
 - **Deviations from RECORD-011's run, disclosed**: (1) the pinned model bytes
@@ -132,42 +131,57 @@ The two ideal-capacitor controls pass in both runs.
 
 ### 4. The two 3.5 MHz settling checks (`corners/settling_checks_pinned303.csv`)
 
-VWIN average and `LOCK` extrema per two-period window on the pinned models (job `klt-sim-d10937ba8059`):
+Each row of `corners/settling_checks_pinned303.csv` identifies the DUT, start and
+observation interval. At 3.3 V the bench counts `OUT` when the minimum LOCK
+voltage exceeds 2.31 V and `IN` when its maximum is below 0.99 V. A window
+that meets neither condition scores `TOG`.
 
-| sample | start | 4 µs | 8 µs | 12 µs | 16 µs (RECORD-011's window) | 22 µs | 32 µs | 60 µs |
-|---|---|---|---|---|---|---|---|---|
-| 27 °C, 7× = 46.68 ns (16.3 % of `T_ref`) | discharged | 1.588 V, OUT 3.2960..3.3010 V | 1.902 V, OUT 3.2946..3.3003 V | 1.976 V, OUT 3.2476..3.2995 V | 1.995 V, OUT 3.2002..3.2978 V | 2.000 V, OUT 3.1688..3.2968 V | 1.999 V, OUT 3.1612..3.2974 V | 1.997 V, OUT 3.1778..3.2976 V |
-| 27 °C, 7× = 46.68 ns (16.3 % of `T_ref`) | charged | 2.395 V, IN -0.003..0.0010 V | 2.102 V, IN -0.003..0.0011 V | 2.026 V, IN -0.003..0.0012 V | 2.008 V, IN -0.003..0.0012 V | 2.002 V, IN -0.003..0.0012 V | 1.999 V, IN -0.003..0.0012 V | 1.997 V, IN -0.003..0.0012 V |
-| 125 °C, 10× = 79.59 ns (27.9 % of `T_ref`) | discharged | 1.682 V, OUT 3.2964..3.3009 V | 1.909 V, OUT 3.2768..3.3002 V | 1.944 V, OUT 3.2459..3.2989 V | 1.950 V, OUT 3.2379..3.2984 V | 1.951 V, OUT 3.2362..3.2983 V | 1.950 V, OUT 3.2360..3.2985 V | 1.950 V, OUT 3.2370..3.2986 V |
-| 125 °C, 10× = 79.59 ns (27.9 % of `T_ref`) | charged | 2.229 V, IN -0.002..0.0010 V | 1.997 V, IN -0.002..0.0010 V | 1.959 V, IN -0.002..0.0010 V | 1.953 V, IN -0.002..0.0010 V | 1.952 V, IN -0.002..0.0010 V | 1.950 V, IN -0.002..0.0010 V | 1.950 V, IN -0.002..0.0010 V |
+| DUT and sample | Measurement | Discharged LOCK | Charged LOCK |
+|---|---|---|---|
+| RECORD-011 bodyfix, 27 °C, 7× = 46.6766 ns | Extrema across 30 two-period windows to 60 µs | 3.16121–3.30157 V, OUT in all 30 | −0.00318–0.00122 V, IN in all 30 |
+| RECORD-003 hystfix, 125 °C, 10× = 79.5914 ns | Original window at cycles 30–32 (8.571–9.143 µs), extended run | 3.28712–3.29996 V, OUT | −0.00023–0.00049 V, IN |
+| Same hystfix run | Continuous 20–60 µs (140 periods) | 2.24870–3.29994 V, TOG | −0.00042–0.00059 V, IN |
+| Bodyfix comparison, 125 °C, 10× | Extrema across 30 two-period windows to 60 µs | 3.23604–3.30151 V, OUT in all 30 | −0.00295–0.00108 V, IN in all 30 |
 
-Both samples **settle**: from about 20 µs to 60 µs the VWIN average is
-stationary (27 °C: 1.995–2.001 V; 125 °C: 1.948–1.952 V) under either start,
-and the two starts converge on the same VWIN while their flags stay opposite.
-That is the between-trips state — the equilibrium lies inside the Schmitt's
-hysteresis band, so the flag keeps the state it arrived with.
+At **27 °C**, the pinned body-fixed cell exhibits high-rail ripple. Every observed
+window holds its assigned rail. RECORD-011 measured −0.046 to 3.109 V on the
+earlier fleet card in the last two of 39 cycles. The pinned measurements sample
+two periods every 2 µs, leaving five periods between windows.
 
-- **27 °C, 7×** is the assertion trip's neighbourhood (RECORD-011's own
-  ladder brackets assertion between 6× and 7× and release between 12× and
-  14×). The discharged start does not acquire: its flag stays high but sags
-  to 3.16–3.21 V every cycle, without ever reaching the low rail through
-  60 µs. On RECORD-011's card the same point read `TOG` (LOCK to −0.046 V)
-  inside its 16 µs window; on the pinned card, whose 9.5 % larger R·C moves
-  the equilibrium a few millivolts, the Schmitt output only partially
-  switches. Either way the flag is **not on a clean rail at this constant
-  phase error**: the row-16 chatter criterion fails here, and it is a
-  settled failure, not an artefact of the observation window.
-- **125 °C, 10×** sits between the trips (RECORD-011: assertion 8–10×,
-  release 16–18×). The discharged start stays high with a 0.06 V sag
-  (3.24–3.30 V); the charged start stays low (−3 to +1 mV). RECORD-011's
-  `OUT` reading is confirmed settled. The historical 10× `TOG` reading DR-015
-  quotes is the pre-body-fix RECORD-003 block, which this bench does not
-  re-run; for the body-fixed cell the 10× point is not a chatter point.
+At **125 °C**, RECORD-003 originally measured −0.093 to 3.300 V in its discharged
+window. The pinned extension reads OUT in that window and in all 30 regularly
+sampled discharged windows. The continuous late observation captures a minimum
+at **40.928 µs**, between those windows. This excursion fails the steady-high
+criterion while remaining above the low threshold. The final two-period window
+reads OUT (3.27624–3.29985 V) with VWIN averaging 1.95031 V. The long-window
+extrema establish a rail violation during the extended run. They give no count
+of excursions or evidence of sustained periodic oscillation.
 
-The per-cycle sag of the high flag at these two points (0.06–0.14 V) is the
-Schmitt's output stage responding to VWIN's ripple touching its threshold
-region without regenerating. A wrapper that thresholds `LOCK` at 0.7·VDD
-sees a steady high; one that requires a rail-to-rail flag does not.
+**Historical extension provenance.** The one-point batch submission
+`klt-sim-d1d618815bcf` stopped at the input upload (missing `batch-runner-submit`
+profile, zero units launched). This single operating point ran on the dispatch
+worker with `klt sim --backend local`, ngspice-47 and klt
+`0.9.2.dev111+g978f7464fae1`. Its unit passed in 13.562 s with
+`host_resolved: []`. The final deck SHA-256 is
+`3414277eaa01458a6655f04018f772ec11505ae2b0749cf1d30fa9c09c56ff50`.
+The cards and `cap_cmomi.osdi` match `staged_pdk_pinned303.sha256.csv`.
+The four SG13G2 OSDI objects were compiled from the `5cccb161` Verilog-A
+sources using OpenVAF-R v24.0.1mob (`-D__NGSPICE__`). Their SHA-256 values are
+
+| Object | SHA-256 on the historical extension |
+|---|---|
+| `psp103` | `a2c4b1c3bcb15fe65a1a66639da281d4bfe7bef5da4df3cbcd191ee892b5c2fa` |
+| `psp103_nqs` | `bc2e222211b20b2799c668a1553332d8798f7069ca3935c7a8bb61d7c23e3395` |
+| `mosvar` | `0268c04272f59f747e4195fc8ea382b5026feff05e7b84629ae7ffc9ecfd213e` |
+| `r3_cmc` | `cafa1a035fbe21e65c0c99304f1d6ef0ebb03ac97cbec190e797013e75086e4d` |
+
+Build just this comparison with `settle303.py build WORK --historical-only`,
+run `klt sim WORK/settle/request.json --backend local -o WORK/settle/out --format json`
+and then `settle303.py reduce WORK OUT.csv`. To reproduce the 64 historical CSV rows
+without simulation, extract `corners/hystfix_settling_pinned303.tgz` into WORK and run the
+same reduction. The archive contains the actual klt report, model manifest,
+unit record and simulator output. The full build includes the two original
+bodyfix samples and the hystfix sample, each with its own snapshot.
 
 ### 5. Coverage of the committed SG13CMOS5L bench against DR-015
 
@@ -198,9 +212,8 @@ evidence; its 3.5–24.4 MHz evidence is now on pinned models.
   delay in 0.25×–1× steps above 4×): the pass/miss/unresolved split is
   limited by it, in RECORD-011 as here.
 - The paired static-offset margin (R-2), Monte Carlo, post-layout.
-- The runner's own PDK image was not consulted for any model byte; the
-  ngspice-47 binary and the OSDI loader on the fleet are RECORD-004's
-  disclosure and apply here unchanged (RECORD-011 ran ngspice-46).
+- Every job used staged model inputs. Section 4 identifies the OSDI build and
+  host of the historical extension. RECORD-011 ran ngspice-46.
 
 ## Consumers
 

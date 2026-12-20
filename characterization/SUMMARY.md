@@ -684,14 +684,14 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: current
-- **DUT revision**: lock_detector_bodyfix.spice, the frozen RECORD-011 cell with XRPU bulk on VSS
+- **DUT revision**: lock_detector_bodyfix.spice, the frozen RECORD-011 cell with XRPU bulk on VSS; historical 125 C check on lock_detector_hystfix.spice (RECORD-003)
 - **Context**: schematic, pre-layout
-- **Conditions**: Reference-leading ladders at 3.5 and 24.4 MHz across 19 real-DUT cases and two ideal-capacitor controls. Fleet ngspice-47 used staged ihp-sg13cmos5l 607e18d4 and ihp-sg13g2 5cccb161 model bytes.
-- **Method**: Repeat the RECORD-011 bench on pinned models. Extend both starting states to 60 us for the 3.5 MHz mos_tt/res_bcs samples at 27 and 125 C, 3.3 V.
-- **Record**: `sim/sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md` (sha256 `5d56ca49d5cb57a934d8d7f640e8688647c49ad7cb71f02eaf6d12e2910ffb32`)
+- **Conditions**: Reference-leading ladders at 3.5 and 24.4 MHz across 19 real-DUT cases and two ideal-capacitor controls. Fleet ngspice-47 used staged ihp-sg13cmos5l 607e18d4 and ihp-sg13g2 5cccb161 model bytes. The historical single-point extension used ngspice-47 locally with the same pinned cards and rebuilt SG13G2 OSDI objects.
+- **Method**: Repeat the RECORD-011 bench on pinned models. Compare both initial states through 60 us at 3.5 MHz, mos_tt/res_bcs, 3.3 V: 27 C bodyfix and 125 C hystfix, with a 125 C bodyfix control. Observe all cycles from 20 to 60 us on hystfix.
+- **Record**: `sim/sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md` (sha256 `5d4dec7620bcc2c2a8f249d1340829018126c21600a12c919a1e8c2a357c001b`)
 - **Table `window`**: `sim/sg13cmos5l-lock-detector-window/corners/window_pinned303.csv` (sha256 `2ee284dfacde951f0fbc1f9f183c533d652755280902f9d484f313481d2bf8fc`)
 - **Table `grades`**: `sim/sg13cmos5l-lock-detector-window/corners/ladder_grades_pinned303.csv` (sha256 `c2976aa4b0b72e9ec9d0a2d5a467cbcacb1f2fa033f72a035af41cb0099ea7f8`)
-- **Table `settling`**: `sim/sg13cmos5l-lock-detector-window/corners/settling_checks_pinned303.csv` (sha256 `3babcaf5567d2ad58ab5be6032487677096cfcc2b5b7c9901db0570a87d321a9`)
+- **Table `settling`**: `sim/sg13cmos5l-lock-detector-window/corners/settling_checks_pinned303.csv` (sha256 `610f4a1f21735238da1e01e992784cc1a19e22ede415c2abb0c1d0594754f5d2`)
 - **Note**: The ladder covers the reference-leading sign only. The 50 MHz point and interior frequencies remain open.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
@@ -700,7 +700,7 @@ the min/max.
 | real-DUT rising window width (`twin_r_s`) | s | `window` | dut_variant=real | 31 | 0 | 4.56486e-09 | 9.42309e-09 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
 | upper edge of the assertion bracket (`a_hi_ns`) | ns | `grades` | dut_variant=real | 19 | 0 | 7.5107 | 79.5914 | `corner_tag`: 19 distinct (mos_ff_res_typ_27c_3.3v_3p5MHz_real .. mos_tt_res_wcs_27c_3.3v_3p5MHz_real); `fref_hz`: 3.5e+06, 2.44e+07 |
 | upper edge of the release bracket (`d_hi_ns`) | ns | `grades` | dut_variant=real | 19 | 0 | 10.0143 | 143.264 | `corner_tag`: 19 distinct (mos_ff_res_typ_27c_3.3v_3p5MHz_real .. mos_tt_res_wcs_27c_3.3v_3p5MHz_real); `fref_hz`: 3.5e+06, 2.44e+07 |
-| minimum LOCK voltage in the final observation window from a discharged start (`lock_min_v`) | V | `settling` | to_s=6e-05, start=discharged | 2 | 0 | 3.17786 | 3.23704 | `temp_c`: 27, 125; `tau_ns`: 46.6766, 79.5914 |
+| minimum LOCK voltage in the final observation window from a discharged start (`lock_min_v`) | V | `settling` | to_s=6e-05, start=discharged, window=29 | 3 | 0 | 3.17786 | 3.27624 | `temp_c`: 27, 125; `tau_ns`: 46.6766, 79.5914; `dut`: lock_detector_bodyfix.spice, lock_detector_hystfix.spice |
 
 ### divider-retiming-sizing-sweep
 
@@ -1531,13 +1531,13 @@ the min/max.
 - **Status**: current
 - **DUT revision**: design/netlist/lock_detector.spice at 4221ad54, with the issue #302 sizing
 - **Context**: schematic, pre-layout
-- **Conditions**: 135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used image-resolved SG13G2 models. The dispatch host was checked against 5cccb161.
+- **Conditions**: 135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used image-resolved SG13G2 models. The dispatch host was checked against 5cccb161. The runner revision is unverified.
 - **Method**: One bare and loaded rising-delay measurement per combination. PFD-style pulses bracket assertion from a discharged start and release from a charged start using the settled flag.
-- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md` (sha256 `57b7c6b9e0b2ce1aaa4089440fdbf03221f40bbf70a52d20a8f508d8a65a7a61`)
+- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md` (sha256 `c0dccf3e7e4a43b648c8711aa592e6f2e32afbb1a6e31fcf82e234bb9b077a9a`)
 - **Table `delay`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_delay.csv` (sha256 `5830d35eff28bcbefc9dd0fb06c171245da2dd65e6649dca441ed66d0f0e1e6c`)
 - **Table `trips_3p5mhz`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_trips_3p5mhz.csv` (sha256 `2618b947b6c4f257161edd23274b504281fe86a86428612c529ec997d7d711d1`)
-- **Table `trips_24p4mhz`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_trips_24p4mhz.csv` (sha256 `45e18641c8660d98394f75269cf88dc0703cbfb33b232c5b9c96cd030a95b635`)
-- **Table `trips_50mhz`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_trips_50mhz.csv` (sha256 `88534003ff18b02797084b0d8e0e4e85e39864eb8189ddbc4abc60f35ac2a100`)
+- **Table `trips_24p4mhz`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_trips_24p4mhz.csv` (sha256 `383a40598029899c312d3bf9b6433e6257ff1a2bdb9d4b3fd0a7691cd191c39c`)
+- **Table `trips_50mhz`**: `sim/sg13g2-lock-detector-window/corners/fullpvt_trips_50mhz.csv` (sha256 `f3338e493287b69fc7192b972e4474a8082683b92d5773bb6e762926e07809b2`)
 - **Note**: An open upper bracket has no numeric upper edge. The trip tables identify unresolved rows, including solver failures and partial refinement at 24.4 MHz.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
@@ -1549,7 +1549,7 @@ the min/max.
 | upper edge of the release bracket (`d_hi_ns`) | ns | `trips_3p5mhz` | - | 270 | 0 | 21.83 | 102.9 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 3.5e+06 |
 | upper edge of the assertion bracket (`a_hi_ns`) | ns | `trips_24p4mhz` | - | 270 | 0 | 4.098 | 10.66 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 2.44e+07 |
 | upper edge of the release bracket (`d_hi_ns`) | ns | `trips_24p4mhz` | - | 270 | 12 | 5.783 | 20.32 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 2.44e+07 |
-| upper edge of the assertion bracket (`a_hi_ns`) | ns | `trips_50mhz` | - | 270 | 16 | 3.012 | 8.544 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 5e+07 |
+| upper edge of the assertion bracket (`a_hi_ns`) | ns | `trips_50mhz` | - | 270 | 17 | 3.012 | 8.544 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 5e+07 |
 | upper edge of the release bracket (`d_hi_ns`) | ns | `trips_50mhz` | - | 270 | 0 | 4.078 | 12.92 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 5e+07 |
 
 ### g2-divider-repair

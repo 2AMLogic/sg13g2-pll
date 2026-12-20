@@ -26,6 +26,8 @@ Run from the repo root:
     python3 -B sim/sg13g2-lock-detector-window/testbench/test_tb50_decks.py
 """
 import csv
+from contextlib import redirect_stdout
+import io
 import hashlib
 import importlib.util
 import json
@@ -460,7 +462,7 @@ class SignLadder(unittest.TestCase):
         good = self.stdout_for(["pa", "na"], t1, t2, t3)
         g = d.signl_parse(good, t1, t2, t3, ["pa", "na"])
         self.assertEqual(d.signl_copy_state(g, "pa", 3.3), "OUT")
-        self.assertAlmostEqual(d.signl_copy_state(g, "na", 3.3), "OUT")
+        self.assertEqual(d.signl_copy_state(g, "na", 3.3), "OUT")
         self.assertIsNone(d.signl_parse(good.replace("na_vwin2", "nb_vwin2"), t1, t2, t3, ["pa", "na"]))
         self.assertIsNone(d.signl_parse(good + good, t1, t2, t3, ["pa", "na"]))
         self.assertIsNone(d.signl_parse(good.replace("from= 1.200000e-06 to= 1.400000e-06", "from= 1.100000e-06 to= 1.400000e-06"),
@@ -469,8 +471,10 @@ class SignLadder(unittest.TestCase):
 
     def test_extrapolates_vwin_to_rest(self):
         rc, fref = 6.9e-6, 50e6
-        q = math.exp(-2 / (fref * rc))
-        self.assertAlmostEqual(d.signl_extrapolated(2.12234, 2.12252, rc, fref), 2.12252 + 1.8e-4 * q * q / (1 - q))
+        # Consecutive residuals halve, approaching 2 V from either direction.
+        half_life_rc = 2 / (fref * math.log(2))
+        for v1, v2 in ((1.5, 1.75), (2.5, 2.25)):
+            self.assertAlmostEqual(d.signl_extrapolated(v1, v2, half_life_rc, fref), 2.0)
         # the nominal 50 MHz probe's 0.18 mV drift extrapolates 31 mV further: still below V_TH+ (2.287 V)
         self.assertLess(d.signl_extrapolated(2.12234, 2.12252, rc, fref), 2.287)
 
@@ -497,18 +501,20 @@ class SignLadder(unittest.TestCase):
         self.assertEqual(grade(0.19, 0.36, 0.18, 0.37), "pass")
         self.assertEqual(grade(0.12, 0.17, 0.18, 0.37), "miss")             # release bracket wholly below its floor
 
-    def test_build_and_reduce_grade_the_settled_rails(self):
-        work = pathlib.Path(tempfile.mkdtemp())
+    def render_ladder_fixture(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        work = pathlib.Path(temp.name)
         netlist = HERE.parents[2] / "design/netlist/lock_detector.spice"
         r3.cmd_signl_build(SimpleNamespace(work=work, fref=50e6, netlist=netlist, grid=None, corners=",".join(map(str, CORNER)),
-                                          rc="700,45", settle_rc=4.0, shard=(0, 1), max_workers=8, timeout=600))
+                                          rc="700,45", settle_rc=4.0, refine=None, shard=(0, 1), max_workers=8, timeout=600))
         meta = json.loads((work / "meta.json").read_text())
         self.assertEqual(len(meta), 8)
         dut = json.loads((work / "dut.json").read_text())
         self.assertEqual(dut["sha256"], hashlib.sha256(netlist.read_bytes()).hexdigest())
         fracs = sorted(m["tau_frac"] for m in meta.values())
         self.assertEqual(fracs, sorted(sum(d.SIGNL_ANCHORS.values(), [])))
-        # rails: assertion trip between 0.12 and 0.24 T, release between 0.36 and 0.38 T, both signs alike
+        # rails: assertion trip between 0.12 and 0.24 T, release between 0.19 and 0.36 T, both signs alike
         rails = {0.10: "IN", 0.12: "IN", 0.24: "OUT", 0.26: "OUT", 0.17: "IN", 0.19: "IN", 0.36: "OUT", 0.38: "OUT"}
         for uid, m in meta.items():
             out = work / "out" / uid
@@ -523,6 +529,10 @@ class SignLadder(unittest.TestCase):
         args = SimpleNamespace(raw=work / "raw.csv", out=work / "trips.csv", work=[work], delay=delay,
                                model=r3.HERE.parent / "corners/trip_model_50mhz.csv")
         r3.cmd_signl_reduce(args)
+        return work, args, meta
+
+    def test_build_and_reduce_grade_the_settled_rails(self):
+        work, args, meta = self.render_ladder_fixture()
         with args.out.open() as fh:
             trips = list(csv.DictReader(fh))
         self.assertEqual([t["sign"] for t in trips], ["neg", "pos"])
@@ -574,6 +584,61 @@ class SignLadder(unittest.TestCase):
         self.assertEqual((pos["a_grade"], pos["a_hi_frac"], pos["verdict"]), ("pass", "0.24", "unresolved"))
         self.assertIn("missing 5.2", pos["note"])
 
+
+    def test_regrade_floor_one_sided_and_inverted_brackets(self):
+        work, args, _ = self.render_ladder_fixture()
+        delay = args.delay
+        with args.raw.open() as fh:
+            raw = list(csv.DictReader(fh))
+        replay = SimpleNamespace(input=work / "input.csv", raw=work / "replayed.csv",
+                                 out=args.out, rc="700,45", delay=delay)
+
+        def regrade(rows):
+            with replay.input.open("w", newline="") as fh:
+                writer = csv.DictWriter(fh, fieldnames=r3.RAW_COLS)
+                writer.writeheader()
+                writer.writerows(rows)
+            log = io.StringIO()
+            with redirect_stdout(log):
+                r3.cmd_signl_regrade(replay)
+            with replay.out.open() as fh:
+                return list(csv.DictReader(fh)), log.getvalue()
+
+        def at_tau(row, ns):
+            return dict(row, tau_ns=str(ns), tau_frac=str(ns / 20))
+
+        narrow = [at_tau(r, 2.6) if r["tau_frac"] == "0.2400" else r for r in raw]
+        passed, log = regrade(narrow)
+        self.assertEqual([r["verdict"] for r in passed], ["pass", "pass"])
+        self.assertIn("verdict 2/0/0, a 2/0/0, d 2/0/0; reach 1/0/NA 2/0/0; steady 2; hys_ok 2", log)
+
+        # A 2.4 ns bare delay fails even when both trip bands and separation pass.
+        good_delay = delay.read_text()
+        delay.write_text(good_delay.replace("4.2e-09", "2.4e-09").replace(",1,ok", ",0,ok"))
+        failed, log = regrade(narrow)
+        self.assertEqual([(r["floor"], r["verdict"]) for r in failed], [("0", "miss")] * 2)
+        self.assertIn("verdict 0/2/0", log)
+        delay.write_text(good_delay)
+
+        # No release upper edge is needed for a separation lower bound.
+        open_release = [r for r in narrow if r["start"] != "charged" or r["state"] == "IN"]
+        bounded, _ = regrade(open_release)
+        for row in bounded:
+            self.assertEqual((row["d_hi_ns"], row["hysteresis_lo_ns"], row["hys_ok"]), ("NA", "1.2", "1"))
+        # Conversely, an upper bound alone can prove a hysteresis miss.
+        open_assert = [at_tau(r, 7) if r["tau_frac"] == "0.1200" else r for r in raw
+                       if r["start"] != "discharged" or r["state"] == "IN"]
+        bounded, _ = regrade(open_assert)
+        for row in bounded:
+            self.assertEqual((row["a_hi_ns"], row["hysteresis_lo_ns"], row["hys_ok"]), ("NA", "NA", "0"))
+
+        # Move the last discharged IN past its first OUT. The charged ladder is independent.
+        inverted = [at_tau(r, 5.4) if r["tau_frac"] == "0.1200" else r for r in raw]
+        bounded, _ = regrade(inverted)
+        for row in bounded:
+            self.assertEqual((row["a_lo_ns"], row["a_hi_ns"], row["a_grade"]), ("NA", "NA", "unresolved"))
+            self.assertEqual((row["d_grade"], row["hys_ok"], row["reach"]), ("pass", "NA", "NA"))
+            self.assertIn("discharged: non-monotonic", row["note"])
 
 class DelayFloors(unittest.TestCase):
     def test_deck_measures_bare_and_loaded_rising_delay_through_the_pfd(self):

@@ -13,18 +13,17 @@
   RECORD-003 measured at 50 MHz move the 3.5 and 24.4 MHz range ends?
 - **Result**. One delay deck per combination clears the 2.5 ns floor at all
   135 (loaded 2.636–7.067 ns). The settled-flag ladders meet DR-015's band at few of the 135 combinations at any frequency,
-and the unresolved remainder is limited by bracket resolution, not by near-passes. Verdicts
+and bracket resolution limits the remaining grades. Verdicts
 over the 270 corner × sign rows per frequency (pass / miss / unresolved): **50 MHz 21 / 143 /
 106, 24.4 MHz 51 / 70 / 149, 3.5 MHz 8 / 246 / 16**. At 50 MHz both trips lie inside their
-bands at 124 rows (11 of 135 corner/supply combinations, seven at 3.6 V): 21 also clear
+bands at 124 rows (62 of 135 corner/supply combinations): 21 also clear
 hysteresis and reach, 8 fail hysteresis
 outright (`d_hi − a_lo` under the floor), and 95 have a hysteresis the brackets cannot resolve.
-131 rows assert above the 25 % ceiling or below the 11 % floor and 100 release outside 18–37 %.
+131 rows assert above the 25 % ceiling and 100 release above 37 %.
 At 3.5 MHz the #302 sizing asserts below 10 % of `T_ref` at 121 corners and releases below 17 %
 at 86, where RECORD-002's #82 sizing asserted at 7.4–20.2 % and released at 14.8–35.3 % at the
 shared corners: the 50 MHz re-size moved the slow range end further below the band's floors. The
-flag never left its rail inside an observation window at any of 9,149 settled copies, both signs
-grade alike at every corner but four, and the 2.5 ns delay floor holds at all 135 combinations.
+flag never left its rail inside an observation window at any of 9,149 settled copies, the signs give different overall verdicts at three corner/frequency combinations, and the 2.5 ns delay floor holds at all 135 combinations.
 - **DUT — one netlist**: the #302 sizing as committed,
   `design/netlist/lock_detector.spice` sha256
   `7f531a74d7bcaa6cc9b636f70208f15fefe5083dd5fc6fa963291a92531f1403` (last
@@ -38,17 +37,16 @@ grade alike at every corner but four, and the 2.5 ns delay floor holds at all 13
   options (`reltol=1e-3 abstol=1e-10 vntol=1e-5 chgtol=1e-13 itl4=5000
   gmin=1e-11`), `tstep = T_ref/25`, `.ic` starts and the four-RC settling
   budget; only the copies per deck and the reported windows differ.
-- **PDK revision**: PDK ihp-sg13g2 revision
-  `5cccb161f7492697cfa52eb14dc03beb00bdca9e` (upstream v0.3.0, the
-  `sim/README.md` pin), resolved on the fleet image through `$PDK_ROOT` as in
-  RECORD-003, with the same limit: the dispatch host's seven model/OSDI files
-  hash to RECORD-003's values (`cornerMOShv.lib` `5a1f862d…`,
-  `cornerRES.lib` `2c185021…`, `cornerCAP.lib` `4fc4a0f1…`, `psp103.osdi`
-  `2e4299c4…`, `psp103_nqs.osdi` `839b1644…`, `mosvar.osdi` `25e64a37…`,
-  `r3_cmc.osdi` `4fead17b…`); the fleet-side bytes were not re-read for these
-  jobs. Model cards: `cornerMOShv.lib`, `cornerRES.lib`, `cornerCAP.lib`,
-  OSDI `psp103`/`psp103_nqs`/`mosvar`/`r3_cmc` through the declared
-  `.spiceinit` input.
+- **Model provenance (open)**. The original jobs resolved `cornerMOShv.lib`,
+  `cornerRES.lib`, `cornerCAP.lib` and the `psp103`, `psp103_nqs`, `mosvar`
+  and `r3_cmc` OSDI objects on each runner through `$PDK_ROOT/ihp-sg13g2`.
+  The dispatch host and staged replacement request used PDK ihp-sg13g2 revision
+  `5cccb161f7492697cfa52eb14dc03beb00bdca9e` (IHP-Open-PDK v0.3.0). The retained job ledger
+  identifies the jobs and instance types but supplies no image ID or manifest
+  associating those model bytes with the jobs. The runner revision remains
+  unverified. A replacement 135-unit delay request staged the closure from
+  the pin, passed the batch dry run, and stopped on upload (`klt-sim-d4b62a0b1727`,
+  missing `batch-runner-submit` profile). It produced no measurements.
 - **Tools**: ngspice-47 on the fleet (`engine_version` 47), runner klt
   0.10.0, client `klt` 0.10.8.dev231+g8dc62a87db67. Two single-unit debug
   probes on the dispatch host (ngspice-47p1) reproduced the deck's measures
@@ -78,7 +76,7 @@ grade alike at every corner but four, and the 2.5 ns delay floor holds at all 13
      the VWIN average over `[tstop − 4T, tstop − 2T]` and over
      `[tstop − 2T, tstop]`, and the `LOCK` extrema over the second. A copy
      is *settled* when its rail is clean (`LOCK` min > 0.7 VDD or max <
-     0.3 VDD) and VWIN extrapolated to rest (`v₂ + (v₂ − v₁)·q²/(1 − q)`,
+     0.3 VDD) and VWIN extrapolated to rest (`v₂ + (v₂ − v₁)·q/(1 − q)`,
      `q = exp(−2T_ref/RC)`) cannot carry it across the trip that would flip
      it (`> V_TH−` for IN, `< V_TH+` for OUT; the trips are RECORD-003's
      measured `vth_rising_v`/`vth_falling_v` of the same Schmitt). TOG and
@@ -94,25 +92,88 @@ grade alike at every corner but four, and the 2.5 ns delay floor holds at all 13
      *unresolved* when the brackets straddle that limit. The verdict is a
      *miss* on any definite miss (a floor, a band edge, hysteresis, reach, a
      TOG rail anywhere on the ladder), *unresolved* while any criterion is
-     unresolved, *pass* only when every criterion passes.
-- **Reproduction**. Run from `sim/sg13g2-lock-detector-window` with
-  `PDK_ROOT` set; the work directories hold `meta.json` beside `request/`
-  and `out/` (collect primary unit outputs in `out/<unit>/` and retries in
-  `retry/out/<unit>/`).
-  ```sh
-  B=testbench/run_tb303.py; N=../../design/netlist/lock_detector.spice
-  python3 $B delay-build W/delay $N consumer135
-  klt sim W/delay/request/request.json --backend batch --wait-for-capacity 600 -o W/delay/out --format json
-  python3 $B delay-reduce W/delay corners/fullpvt_delay.csv --compare corners/trip_model_50mhz.csv
-  for pair in 3p5:3.5e6:6:2 24p4:24.4e6:5:4 50:50e6:4:6; do IFS=: read l f n s <<< "$pair"
-    for i in $(seq 0 $((s-1))); do python3 $B signl-build W/sl_${l}_$i $f $N --grid consumer135 --rc 700,45 --settle-rc $n --shard $i/$s
-      klt sim W/sl_${l}_$i/request/request.json --backend batch --wait-for-capacity 600 -o W/sl_${l}_$i/out --format json; done
-    python3 $B signl-retry-build W/retry_$l W/sl_${l}_*; klt sim W/retry_$l/request/request.json --backend batch --wait-for-capacity 600 -o W/retry_$l/out --format json
-    python3 $B signl-retry-collect W/retry_$l
-    python3 $B signl-reduce corners/fullpvt_ladder_raw_${l}mhz.csv corners/fullpvt_trips_${l}mhz.csv W/sl_${l}_* --delay corners/fullpvt_delay.csv
+     unresolved, *pass* only when every criterion passes. The starts are graded
+     independently. Conflicting IN/OUT order invalidates that start's edges.
+     A separation pass needs only `d_lo − a_hi` and a fail needs only
+     `d_hi − a_lo`. An invalid edge supplies neither bound.
+- **Reproduce the published grades** from the saved window averages, measured
+  RC, Schmitt thresholds, rail states and delay measurements. From
+  `sim/sg13g2-lock-detector-window`, these commands reproduce both the raw
+  table (including the calculated asymptote and settled flag) and trip table
+  at the published precision. No simulator or fleet access is needed.
+
+  ```bash
+  B=testbench/run_tb303.py
+  mkdir -p W/replay
+  for l in 3p5 24p4 50; do
+    raw=fullpvt_ladder_raw_${l}mhz.csv
+    trips=fullpvt_trips_${l}mhz.csv
+    python3 "$B" signl-regrade "corners/$raw" "W/replay/$raw" "W/replay/$trips" \
+      --rc 700,45 --delay corners/fullpvt_delay.csv
+    cmp "corners/$raw" "W/replay/$raw" && cmp "corners/$trips" "W/replay/$trips" || exit 1
   done
   python3 testbench/summarize303.py
   ```
+
+- **Rebuild the job inputs** from the same directory. Work names below match
+  `corners/fullpvt_jobs.tsv`. Each directory holds `meta.json` and
+  `request/request.json`. The original refinement used RECORD-003's per-corner
+  model, offset by ±1 % of the period, with the same RC budget as the anchors.
+
+  ```bash
+  B=testbench/run_tb303.py
+  N=../../design/netlist/lock_detector.spice
+  M=corners/trip_model_50mhz.csv
+  python3 "$B" delay-build W/delay "$N" consumer135
+  for args in 3p5:3.5e6:6:2:1 24:24.4e6:5:4:2 50:50e6:4:6:4; do
+    IFS=: read -r l f n anchors refinements <<< "$args"
+    opts=(--grid consumer135 --rc 700,45 --settle-rc "$n")
+    for ((i=0; i<anchors; i++)); do
+      python3 "$B" signl-build "W/sl${l}_$i" "$f" "$N" "${opts[@]}" --shard "$i/$anchors"
+    done
+    for ((i=0; i<refinements; i++)); do
+      rf="W/rf${l}_$i"; if [[ $l == 3p5 ]]; then rf=W/rf3p5; fi
+      python3 "$B" signl-build "$rf" "$f" "$N" "${opts[@]}" --shard "$i/$refinements" --refine "$M"
+    done
+  done
+  ```
+
+  For a new fleet run use fresh output directories. For each work `w`
+  (including a retry built by `signl-retry-build`), stage the pinned
+  SG13G2 tree and retain the manifest and job report:
+
+  ```bash
+  python3 "$B" stage-models "$w" "$PINNED_SG13G2"
+  mkdir -p "$w/out"
+  klt sim "$w/pinned-request/request.json" --backend batch --wait-for-capacity 600 \
+    -o "$w/out" --report-out "$w/out/report.json" --format json
+  ```
+
+  For the **historical reduction**, use the original job's outputs under
+  each named work's `out/<unit>/`. `sl24_1` and `sl50_4` are the two
+  primary shards whose failed units were omitted from the 22-unit retry.
+  With the primary reports in place, rebuild its unit mapping and place
+  the collected outputs of `klt-sim-86969e4deebf` in `W/retry/out`. Keep
+  the report as `out/report.json`. No refinement retry contributed rows.
+  The following commands name every reduction input explicitly.
+
+  ```bash
+  python3 "$B" signl-retry-build W/retry W/sl3p5_{0,1} W/sl24_{0,2,3} W/sl50_{0,1,2,3,5}
+  python3 "$B" signl-retry-collect W/retry
+  python3 "$B" delay-reduce W/delay W/delay.csv --compare "$M"
+  reduce() {
+    local l=$1; shift
+    python3 "$B" signl-reduce "W/fullpvt_ladder_raw_${l}mhz.csv" "W/fullpvt_trips_${l}mhz.csv" \
+      "$@" --delay W/delay.csv --model "$M"
+  }
+  reduce 3p5 W/sl3p5_{0,1} W/rf3p5
+  reduce 24p4 W/sl24_{0,1,2,3} W/rf24_0
+  reduce 50 W/sl50_{0,1,2,3,4,5} W/rf50_{0,1,2,3}
+  ```
+
+  `rf24_1` (67 corners) was absent at reduction. A fresh run may change
+  convergence or extend coverage. Keep its outputs and model manifest
+  identifiable by job ID.
 - **Host / job ids** (`corners/fullpvt_jobs.tsv`; submitted from the dispatch
   worker, instances varied, Spot): | work | content | job id | passed | errored | units | instance | elapsed s | result |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -136,27 +197,31 @@ grade alike at every corner but four, and the 2.5 ns delay floor holds at all 13
 | `rf50_1` | 50 MHz refinement | klt-sim-7d79518bc037 | 135 | 1 | 136 | m6i.4xlarge | 1451 | units errored |
 | `rf50_2` | 50 MHz refinement | klt-sim-9f4c6ff374ad | 135 | 1 | 136 | m6i.4xlarge | 1452 | units errored; 1 earlier launches refused or failed (batch_no_capacity) |
 | `rf50_3` | 50 MHz refinement | klt-sim-5ba7479a9d7a | 132 | 0 | 132 | m6i.4xlarge | 1397 | pass |
-| `retry` | `trtol=1` retry of every errored anchor/refinement unit | klt-sim-86969e4deebf | 21 | 1 | 22 | m6i.4xlarge | 248 | units errored |
-- **Failed submissions — not evidence**: batch_no_capacity: 16 launch attempts; fleet launch error: 9 launch attempts; batch_launch_credentials: 2 launch attempts. Every refusal was resubmitted and produced no unit output. `batch_no_capacity` is the fleet's shared vCPU budget (`BATCH_MAX_VCPU=224`) while 6-10 of this record's own jobs held 16 vCPU each; the launch errors and the credential error are transient S3/AWS read failures of `batch-fleet-provision.sh` (cannot read `job.json`/`status.json`, `describe-instances` throttling, one subnet resolution failure), all on the burst of 13 submissions sent within 20 s and on later re-entries. Each refused launch has its own job id in the client log; none ran a unit.
-- **Convergence**: 34 copies aborted at the solver ("timestep too small", on the XOR/NAND internal nodes of the
-skewed `mos_sf`/`mos_fs` and −40 °C corners): 3.5 MHz 12 at `mos_ff_res_bcs_cap_bcs_m40_3V`,
-`mos_ff_res_wcs_cap_wcs_m40_3V`, `mos_fs_res_bcs_cap_bcs_m40_3p6V`, `mos_sf_res_bcs_cap_bcs_125_3p6V`,
-`mos_sf_res_typ_cap_typ_27_3p6V`, `mos_sf_res_wcs_cap_wcs_m40_3p6V` (all refinement units); 24.4 MHz
-12 at `mos_ff_res_bcs_cap_bcs_m40_3p3V`, `mos_ff_res_typ_cap_typ_m40_3p6V`,
-`mos_fs_res_bcs_cap_bcs_27_3p3V`, `mos_fs_res_bcs_cap_bcs_m40_3p6V`, `mos_fs_res_typ_cap_typ_m40_3p3V`;
-50 MHz 10 at `mos_ff_res_bcs_cap_bcs_125_3p3V`, `mos_sf_res_bcs_cap_bcs_m40_3V`,
-`mos_sf_res_wcs_cap_wcs_125_3p3V`, `mos_ss_res_wcs_cap_wcs_27_3V`, `mos_tt_res_typ_cap_typ_m40_3V`.
-A `trtol=1` retry of every errored anchor-grid unit (`retry`) recovered 21 of 22; the one that
-still fails is the 7.79 ns release anchor of `mos_ff/res_bcs/cap_bcs/−40 °C/3.3 V` at 24.4 MHz
-("timestep too small" at 9.9 µs on `xpb.xxor.n2`, with and without `trtol=1`). The refinement
-pass's errored units were submitted as `retry2` after this record was reduced; their rows stand as
-aborted. One copy (`mos_ff/res_typ/cap_typ/−40 °C/3.3 V`, 50 MHz, 3.43 ns discharged) was still
-drifting toward `V_TH+` at the end of its run and grades nothing. Every other completed copy
-settled by the rule of Method 3: the largest extrapolated correction to the final-window VWIN
-average is 45 mV at 3.5 MHz, 185 mV at 24.4 MHz and 87 mV at 50 MHz, and in every case the
-extrapolated value stays on the rail's side of the trip. A slow creep of VWIN toward VDD at
-125 °C (about 0.4 mV per two periods with the pull-down idle) is what that correction expresses
-at the slow corners; the flag there is IN with `LOCK` under 10 µV.
+| `retry` | `trtol=1` retry of 22 errored anchor units | klt-sim-86969e4deebf | 21 | 1 | 22 | m6i.4xlarge | 248 | units errored |
+- **Failed submissions — not evidence**: batch_no_capacity: 16 launch attempts; fleet launch error: 9 launch attempts; batch_launch_credentials: 2 launch attempts. These launch attempts produced no unit output. `batch_no_capacity` is the fleet's shared vCPU budget (`BATCH_MAX_VCPU=224`) while 6-10 of this record's own jobs held 16 vCPU each; the launch errors and the credential error are transient S3/AWS read failures of `batch-fleet-provision.sh` (cannot read `job.json`/`status.json`, `describe-instances` throttling, one subnet resolution failure), all on the burst of 13 submissions sent within 20 s and on later re-entries. Each refused launch has its own job id in the client log; none ran a unit.
+- **Convergence and unit accounting.** The primary anchor jobs failed 26 units
+  (13 at 3.5, 10 at 24.4 and three at 50 MHz). The `trtol=1` retry
+  `klt-sim-86969e4deebf` recovered 21 of 22. The charged
+  `mos_ff_res_bcs_cap_bcs_m40_3p3V_24p4M_c_t0007787` failed both attempts.
+  Four primary failures in two shards were absent from that retry:
+
+  | Primary shard | Unit ID |
+  |---|---|
+  | `sl24_1` | `mos_fs_res_bcs_cap_bcs_27_3p3V_24p4M_c_t0014754` |
+  | `sl24_1` | `mos_fs_res_bcs_cap_bcs_27_3p3V_24p4M_d_t0010656` |
+  | `sl50_4` | `mos_sf_res_bcs_cap_bcs_m40_3V_50M_c_t0007200` |
+  | `sl50_4` | `mos_ss_res_wcs_cap_wcs_27_3V_50M_c_t0007200` |
+
+  Twelve primary refinement units also aborted (6 / 3 / 3 by increasing
+  frequency). Thus the raw tables contain 17 failed units × 2 signs = 34
+  aborted copies. Filtering `unit_status=aborted` lists every unit. The
+  earlier run note mentions a later `retry2` submission. No job ID or
+  completion report was retained here, so launch and outcome are unverified.
+  No rows from it are used. Among 9,150 completed copies, one 50 MHz
+  discharged copy at `mos_ff/res_typ/cap_typ/−40 °C/3.3 V` was drifting.
+  Regrading all windows with the corrected exponential limit gives maximum
+  absolute corrections of 50.3, 186.8 and 88.2 mV at 3.5, 24.4 and 50 MHz.
+  All 9,149 settled flags and the one drifting flag reproduce.
 
 ## Result
 
@@ -174,7 +239,7 @@ combination, so `t_loaded` is a settled reading; it exceeds `t_bare` by 33–86 
 load). The floor's binding quantity is the bare chain at the fast corner: its margin over 2.5 ns
 is 1.041× (`mos_ff/res_bcs/cap_bcs/−40 °C/3.6 V`, `t_bare` 2.603 ns, `t_loaded` 2.636 ns, the
 lowest loaded delay of the grid). The highest loaded delay is 7.067 ns at
-`mos_ss/res_wcs/cap_wcs/125 °C/3.0 V` (2.83× the minimum). Both readings agree with
+`mos_ss/res_wcs/cap_wcs/125 °C/3.0 V` (2.68× the minimum). Both readings agree with
 RECORD-003's characterization (`corners/trip_model_50mhz.csv`, interpolated at 37 µm) to
 within 1 ps on all 135 shared corners, which also confirms that the delay does not depend on
 `f_ref`: the same unit serves the three frequency rows.
@@ -187,29 +252,29 @@ completed, 10 aborted, 1 drifting; no TOG.
 
 | Rows (corner × sign) | verdict pass / miss / unresolved | assertion | release | hysteresis ok / fail / unresolved | reach inside `T_ref/2` | steady |
 |---|---|---|---|---|---|---|
-| all 270 | 21 / 143 / 106 | 124 / 131 / 15 | 155 / 100 / 15 | 72 / 12 / 170 (16 NA) | 224 (46 NA) | 270 |
-| 3.0 V (90) | 2 / 59 / 29 | 28 / 55 / 7 | 45 / 42 / 3 | | | |
+| all 270 | 21 / 143 / 106 | 124 / 131 / 15 | 156 / 100 / 14 | 72 / 12 / 185 (1 NA) | 223 (47 NA) | 270 |
+| 3.0 V (90) | 2 / 59 / 29 | 28 / 55 / 7 | 46 / 42 / 2 | | | |
 | 3.3 V (90) | 6 / 44 / 40 | 42 / 42 / 6 | 54 / 32 / 4 | | | |
 | 3.6 V (90) | 13 / 40 / 37 | 54 / 34 / 2 | 56 / 26 / 8 | | | |
 
-Positive-sign brackets as fractions of `T_ref` from the anchors alone: assertion (0.12, 0.24]
-61, (0.24, 0.26] 10, (0.26, ∞) 64; release (0.19, 0.36] 77, (0.36, 0.38] 7, (0.38, ∞) 50. With
-the refinement, 86 assertion and 30 release brackets are ≤ 2 % of `T_ref` wide (median 0.40 and
-1.66 ns); the rest stay anchor-spaced because the measured trip fell outside the model-predicted
-±1 % window (model inside the measured bracket: assertion 72, release 20 of 135 — the
-first-order model over-predicts release by about 1 % of `T_ref`, the refinement's
-half-width, at most corners and by up to 5 % at the hot slow ones).
+At 50 MHz 124 rows across 62 distinct corners have both trips in band. Among
+the positive-sign ladders, 85 valid assertion and 30 valid release brackets
+are at most 2 % of the period wide (using the published fractional edges).
+At `mos_sf/res_typ/cap_typ/27 °C/3.0 V` the positive discharged ladder
+contains an OUT at 5.0 ns followed by an IN at 5.4 ns. Its assertion edges
+are unassigned. The charged release at (3.8, 7.018] ns independently passes.
 
 The 21 passing rows are `mos_ff/res_typ/cap_typ/27 °C` at 3.0, 3.3 and 3.6 V;
 `mos_ff/res_bcs/cap_bcs/−40 °C/3.6 V`; `mos_sf/res_typ/cap_typ/27 °C` at 3.3 and 3.6 V;
 `mos_sf/res_bcs/cap_bcs/27 °C/3.6 V`; `mos_tt/res_typ/cap_typ/−40 °C` at 3.3 and 3.6 V;
 `mos_tt/res_bcs/cap_bcs/27 °C/3.6 V`; `mos_tt/res_wcs/cap_wcs/27 °C/3.6 V` — eleven corner/supply
 combinations, seven of them at 3.6 V, none at 125 °C or `mos_ss`. The smallest separation lower bound among
-them is 0.788 ns (`mos_ff/res_bcs/cap_bcs/−40 °C/3.6 V`, floor 0.55 ns). The 12 hysteresis fails
-are `mos_ss/res_wcs/cap_wcs` at −40 °C and 27 °C, 3.0 and 3.3 V (`d_hi − a_lo` −2.19 to −1.40 ns):
-the two trips coincide there within the brackets. Half a period is 10 ns: every bracketed trip
-lies inside it; the 46 reach rows marked NA are band misses whose release was still IN at the
-outermost anchor, so reach is unresolved there and not claimed.
+them is 0.788 ns (`mos_ff/res_bcs/cap_bcs/−40 °C/3.6 V`, floor 0.55 ns). The 12 hysteresis misses occur on
+both signs at six −40 °C `res_wcs/cap_wcs` corners: `mos_ff` at 3.3 and 3.6 V,
+`mos_sf` at 3.0 V and `mos_ss` at all three supplies. At each, even the
+upper bound `d_hi − a_lo` is below the separation floor. Of the 47 unknown
+reach rows, 30 have finite brackets crossing 10 ns, 16 have an open upper
+edge and one has the inconsistent assertion ladder described above.
 
 ### 3. 24.4 MHz (`corners/fullpvt_trips_24p4mhz.csv`)
 
@@ -220,22 +285,23 @@ aborted; no TOG, none drifting.
 
 | Rows (corner × sign) | verdict pass / miss / unresolved | assertion | release | hysteresis ok / fail / unresolved | reach inside `T_ref/2` | steady |
 |---|---|---|---|---|---|---|
-| all 270 | 51 / 70 / 149 | 206 / 18 / 46 | 159 / 70 / 41 | 109 / 0 / 149 (12 NA) | 258 (12 NA) | 270 |
+| all 270 | 51 / 70 / 149 | 206 / 18 / 46 | 159 / 70 / 41 | 121 / 0 / 149 | 258 (12 NA) | 270 |
 | 3.0 V (90) | 21 / 22 / 47 | 78 / 2 / 10 | 55 / 22 / 13 | | | |
 | 3.3 V (90) | 18 / 22 / 50 | 68 / 4 / 18 | 52 / 22 / 16 | | | |
 | 3.6 V (90) | 12 / 26 / 52 | 60 / 12 / 18 | 52 / 26 / 12 | | | |
 
-Positive-sign brackets from the anchors alone: assertion (0, 0.10] 8, (0.10, 0.12] 25,
-(0.12, 0.24] 100, (0.24, 0.26] 2; release (0, 0.17] 24, (0.17, 0.19] 16, (0.19, 0.36] 78,
-(0.19, 0.38] 1, (0.36, 0.38] 5, (0.38, ∞) 11. Half a period is 20.5 ns. The assertion band is
-met at 206 rows; the misses split between fast corners asserting under 11 % (`mos_ff`/`mos_fs`,
-125 °C, 3.0 V: e.g. `mos_ff/res_bcs/cap_bcs/125 °C/3.0 V` ≤ 4.10 ns) and a few `mos_ss` corners
-above 25 %. Release misses are 70: eleven corners release above 0.38 `T_ref` (RECORD-003
-predicted 20.7–21.9 ns at `mos_ss/res_bcs/125 °C/3.0 V`; here that corner's release bracket is
-(0.38 `T_ref`, ∞), a definite miss) and the rest below 0.17 `T_ref`. The smallest resolved
-separation lower bound is 1.205 ns (`mos_sf/res_wcs/cap_wcs/27 °C/3.0 V`). The aborted units
-(12 copies at the five corners named under Convergence) were retried with `trtol=1`; the
-`mos_ff/res_bcs/cap_bcs/−40 °C/3.3 V` release anchor fails in both tiers.
+The 18 assertion misses lie below 11 %. Of the 70 release misses, 48 lie below
+18 % and 22 above 37 %. At `mos_fs/res_bcs/cap_bcs/125 °C/3.0 V`, the last
+charged IN and first discharged OUT establish a 5.738 ns minimum separation
+against a 1.346 ns floor. This proves hysteresis while release is open above
+the tested grid. Twelve rows give that one-sided hysteresis pass. The smallest
+passing lower bound is 1.205 ns (`mos_sf/res_wcs/cap_wcs/27 °C/3.0 V`).
+
+At the shared nominal 24.4 MHz corner, RECORD-002's reference-leading
+assertion/release samples were 22.1 % and 33.1 % of the period. The present
+positive brackets are (12, 24] % and (19, 36] %. Both pass their respective
+bands. Their overlap leaves hysteresis unresolved. The new detector's
+observed rail stays steady here.
 
 ### 4. 3.5 MHz and the range-end regression (`corners/fullpvt_trips_3p5mhz.csv`)
 
@@ -254,11 +320,8 @@ Positive-sign brackets from the anchors alone: assertion (0, 0.10] 121, (0.10, 0
 (0.12, 0.24] 5; release (0, 0.17] 86, (0.17, 0.19] 13, (0.19, 0.36] 36. With the refinement
 132 assertion and 65 release brackets are ≤ 2 % of `T_ref` wide (5.7 ns); assertion lower
 edges run from 5.26 ns (1.8 % of `T_ref`) and release upper edges to 102.9 ns (36 %).
-The eight passing rows are `mos_tt/res_bcs/cap_bcs/125 °C` and `mos_sf/res_bcs/cap_bcs/125 °C`
-at 3.0 and 3.3 V and `mos_ss/res_bcs/cap_bcs/125 °C/3.3 V` with their other sign — four corners,
-all at 125 °C with `res_bcs`, the only corners whose trips reach into the band at this
-frequency. RECORD-003's first-order model over-predicts release here: it lies inside the
-measured bracket for 126 assertions but only 52 releases, by 1–2 % of `T_ref` (3–6 ns).
+The eight passing rows represent both signs at four 125 °C `res_bcs/cap_bcs`
+corners: `mos_tt` at 3.0 and 3.3 V, `mos_sf` at 3.0 V and `mos_ss` at 3.3 V.
 
 **Range-end regression.** Against RECORD-002's #82 sizing at the five corners both records
 share (`corners/ladder_resized_rerun236.csv`, reference-leading, one start each, 3.3 V):
@@ -271,14 +334,10 @@ share (`corners/ladder_resized_rerun236.csv`, reference-leading, one start each,
 | `res_typ/cap_typ/27 °C`, `mos_ss` | 12.6, 25.2; 500 %; steady | `a` ≤ 10.0, `d` ≤ 17.0 (miss) |
 | `res_typ/cap_typ/27 °C`, `mos_ff` | 10.9, 18.1; 400 %; steady | `a` ≤ 10.0, `d` ≤ 17.0 (miss) |
 
-Neither sizing meets the 11 % / 18 % floors at these corners; the #302 cell sits further below
-them (its `XMPD` is weaker and its `XRPU` longer, so the integrator term per period is smaller),
-and its hysteresis, still ≥ 25 % of the delay everywhere it could be bounded (smallest lower
-bound 8.03 ns), no longer reaches the band. RECORD-003's own four-point 3.5 MHz ladders agree
-with these brackets at all six shared corners (nominal: RECORD-003 read IN at 3.52 ns and OUT
-from 25.6 ns on the discharged start, IN through 48.4 ns on the charged start; here `a` ≤ 28.57 ns
-and `d` ∈ (48.4, 48.57] ns). RECORD-002's `steady` at 21/21 and `lo` in-window rail are
-reproduced: 0 TOG in 3228 copies.
+The present assertion lies below the band at all five shared corners. At
+nominal it lies in (12.51, 18.23] ns and release in (0, 38.37] ns. RECORD-002
+reported a steady flag at the shared corners. The present grid had zero TOG
+among its 3,228 completed copies at 3.5 MHz.
 
 ### 5. Sign symmetry, chatter and what the brackets resolve
 
@@ -288,28 +347,26 @@ positive and negative copies of one deck differ by a median of 0.67 mV (50 MHz),
 144 and 25 mV. The asymmetry is the XOR's: its `n1 = NAND(A,B)` node is loaded differently from
 the `n2`/`n3` paths, so swapping which input leads moves `ERR`'s edges by tens of ps; it is
 largest at 24.4 MHz on charged copies near release (`mos_ss/res_wcs/cap_wcs/27 °C/3.0 V`,
-7.79 ns: 144 mV). It changes a grade at four corners: `mos_sf/res_typ/cap_typ/27 °C/3.0 V` at
-50 MHz (negative: release pass, overall miss on assertion; positive: both unresolved);
-`mos_tt/res_wcs/cap_wcs/27 °C/3.6 V` at 50 MHz (negative passes, positive's hysteresis is
-unresolved); `mos_ss/res_wcs/cap_wcs/27 °C/3.0 V` at 24.4 MHz (negative passes, positive's
-hysteresis unresolved); `mos_fs/res_typ/cap_typ/−40 °C/3.0 V` at 24.4 MHz (positive's release
-unresolved, negative's passes). No corner passes on one sign and misses on the other.
-**Chatter.** No settled copy left its rail inside the final two periods: 0 TOG in 9,150 settled
-copies. The refinement anchors sit 1 % of `T_ref` from the predicted trips, so this covers
-near-trip points at the corners where the model was right (86 assertion and 30 release
-brackets within 2 % of `T_ref` at 50 MHz).
-**Hysteresis.** Resolved wherever both brackets are tight: lower bound `d_lo − a_hi` clears the
-floor in 72 rows at 50 MHz (smallest 0.788 ns), 109 at 24.4 MHz (1.205 ns) and 178 at 3.5 MHz
-(8.03 ns); it fails outright in 12 rows at 50 MHz, all `mos_ss/res_wcs/cap_wcs` at −40 °C and
-27 °C, where the trips coincide within the brackets. Elsewhere it is unresolved by the
-brackets, not failed.
+7.79 ns: 144 mV). The overall verdict differs between signs at three points.
+At 50 MHz, `mos_sf/res_typ/cap_typ/27 °C/3.0 V` misses on negative assertion
+and is unresolved on positive assertion. At `mos_tt/res_wcs/cap_wcs/27 °C/3.6 V`,
+negative passes while positive hysteresis is unresolved. The same latter
+distinction occurs at `mos_ss/res_wcs/cap_wcs/27 °C/3.0 V` at 24.4 MHz.
+Two additional corners differ on individual criteria: 24.4 MHz
+`mos_fs/res_typ/cap_typ/−40 °C/3.0 V` (release), and 50 MHz
+`mos_sf/res_wcs/cap_wcs/125 °C/3.6 V` (hysteresis and reach).
+**Chatter.** No completed copy left its rail inside the final two periods.
+Of the 9,150 completed copies, 9,149 also met the VWIN settling criterion.
+**Hysteresis.** The separation lower bound clears the floor in 72 rows at
+50 MHz (minimum 0.788 ns), 121 at 24.4 MHz (1.205 ns) and 178 at 3.5 MHz
+(8.03 ns). Twelve 50 MHz rows have an upper bound below the floor.
 
 ### 6. Coverage and gaps
 
 - **PVT/supply**: all 135 scheduled combinations have result rows at each frequency; the gaps
   are the aborted units named under Convergence (34 copies) and the anchors' resolution. The
   consumer's grid pairs resistor and MIM corners by name; the independent combinations
-  (`res_wcs` with `cap_typ`, `res_typ` with `cap_wcs`, and the other six) are **not** in the
+  (`res_wcs` with `cap_typ`, `res_typ` with `cap_wcs`, and the other four) are **not** in the
   requested 135 and were not run. RECORD-003's own ladder corner
   `mos_tt/res_wcs/cap_typ/−40 °C/3.3 V` is one of them and has no row here.
 - **Frequency**: three points (3.5, 24.4, 50 MHz). Nothing between them is characterized;
@@ -329,11 +386,11 @@ brackets, not failed.
 ## What this record does not bound
 
 - The exact trip in ns at the corners whose brackets stay anchor-spaced.
-- Hysteresis where `d_lo − a_hi` is negative (149 rows at 24.4 MHz, 170 at 50 MHz, 92 at
-  3.5 MHz).
-- Reach for the releases still IN at the outermost anchor (46 rows at 50 MHz, 12 at 24.4 MHz).
-- The 34 aborted copies, one 24.4 MHz unit in every solver tier, and the 24.4 MHz refinement
-  shard that had not run.
+- Hysteresis remains undecided on 149 rows at 24.4 MHz, 186 at 50 MHz
+  (including the inconsistent ladder), and 92 at 3.5 MHz.
+- Reach remains undecided on 47 rows at 50 MHz and 12 at 24.4 MHz.
+- The 34 aborted copies, the unmeasured second 24.4 MHz refinement shard,
+  the ultimate disposition of `retry2` and the original runner model bytes.
 - Anything in "Coverage and gaps".
 
 ## Consumers

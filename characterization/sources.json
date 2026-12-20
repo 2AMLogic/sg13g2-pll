@@ -2908,7 +2908,7 @@
    "status": "current",
    "dut_revision": "design/netlist/lock_detector.spice at 4221ad54, with the issue #302 sizing",
    "context": "schematic, pre-layout",
-   "conditions": "135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used image-resolved SG13G2 models. The dispatch host was checked against 5cccb161.",
+   "conditions": "135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used image-resolved SG13G2 models. The dispatch host was checked against 5cccb161. The runner revision is unverified.",
    "method": "One bare and loaded rising-delay measurement per combination. PFD-style pulses bracket assertion from a discharged start and release from a charged start using the settled flag.",
    "record": "sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md",
    "tables": [
@@ -2925,12 +2925,12 @@
     {
      "id": "trips_24p4mhz",
      "path": "sim/sg13g2-lock-detector-window/corners/fullpvt_trips_24p4mhz.csv",
-     "sha256": "45e18641c8660d98394f75269cf88dc0703cbfb33b232c5b9c96cd030a95b635"
+     "sha256": "383a40598029899c312d3bf9b6433e6257ff1a2bdb9d4b3fd0a7691cd191c39c"
     },
     {
      "id": "trips_50mhz",
      "path": "sim/sg13g2-lock-detector-window/corners/fullpvt_trips_50mhz.csv",
-     "sha256": "88534003ff18b02797084b0d8e0e4e85e39864eb8189ddbc4abc60f35ac2a100"
+     "sha256": "f3338e493287b69fc7192b972e4474a8082683b92d5773bb6e762926e07809b2"
     }
    ],
    "metrics": [
@@ -3034,7 +3034,7 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "57b7c6b9e0b2ce1aaa4089440fdbf03221f40bbf70a52d20a8f508d8a65a7a61"
+   "record_sha256": "c0dccf3e7e4a43b648c8711aa592e6f2e32afbb1a6e31fcf82e234bb9b077a9a"
   },
   {
    "id": "g2-divider-repair",
@@ -4041,10 +4041,10 @@
    "section": "sg13cmos5l-schematic-pvt",
    "pdk": "SG13CMOS5L",
    "status": "current",
-   "dut_revision": "lock_detector_bodyfix.spice, the frozen RECORD-011 cell with XRPU bulk on VSS",
+   "dut_revision": "lock_detector_bodyfix.spice, the frozen RECORD-011 cell with XRPU bulk on VSS; historical 125 C check on lock_detector_hystfix.spice (RECORD-003)",
    "context": "schematic, pre-layout",
-   "conditions": "Reference-leading ladders at 3.5 and 24.4 MHz across 19 real-DUT cases and two ideal-capacitor controls. Fleet ngspice-47 used staged ihp-sg13cmos5l 607e18d4 and ihp-sg13g2 5cccb161 model bytes.",
-   "method": "Repeat the RECORD-011 bench on pinned models. Extend both starting states to 60 us for the 3.5 MHz mos_tt/res_bcs samples at 27 and 125 C, 3.3 V.",
+   "conditions": "Reference-leading ladders at 3.5 and 24.4 MHz across 19 real-DUT cases and two ideal-capacitor controls. Fleet ngspice-47 used staged ihp-sg13cmos5l 607e18d4 and ihp-sg13g2 5cccb161 model bytes. The historical single-point extension used ngspice-47 locally with the same pinned cards and rebuilt SG13G2 OSDI objects.",
+   "method": "Repeat the RECORD-011 bench on pinned models. Compare both initial states through 60 us at 3.5 MHz, mos_tt/res_bcs, 3.3 V: 27 C bodyfix and 125 C hystfix, with a 125 C bodyfix control. Observe all cycles from 20 to 60 us on hystfix.",
    "record": "sim/sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md",
    "tables": [
     {
@@ -4060,7 +4060,7 @@
     {
      "id": "settling",
      "path": "sim/sg13cmos5l-lock-detector-window/corners/settling_checks_pinned303.csv",
-     "sha256": "3babcaf5567d2ad58ab5be6032487677096cfcc2b5b7c9901db0570a87d321a9"
+     "sha256": "610f4a1f21735238da1e01e992784cc1a19e22ede415c2abb0c1d0594754f5d2"
     }
    ],
    "metrics": [
@@ -4112,11 +4112,13 @@
      "quantity": "minimum LOCK voltage in the final observation window from a discharged start",
      "coverage_columns": [
       "temp_c",
-      "tau_ns"
+      "tau_ns",
+      "dut"
      ],
      "where": {
       "to_s": "6e-05",
-      "start": "discharged"
+      "start": "discharged",
+      "window": "29"
      }
     }
    ],
@@ -4127,7 +4129,7 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "5d56ca49d5cb57a934d8d7f640e8688647c49ad7cb71f02eaf6d12e2910ffb32"
+   "record_sha256": "5d4dec7620bcc2c2a8f249d1340829018126c21600a12c919a1e8c2a357c001b"
   },
   {
    "id": "divider-retiming-sizing-sweep",

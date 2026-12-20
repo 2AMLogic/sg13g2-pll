@@ -90,4 +90,7 @@ PINNED_PDK=... sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh # 
 `settle303.py` renders the two 3.5 MHz row-16 settling samples
 (`mos_tt`/`res_bcs`/3.3 V at 7x and 10x the comparator delay) from
 `tb_hyst_diag.sp.tmpl` to 60 us with a two-period window every 2 us, through
-the same staging (`build` / `reduce`).  See `records/RECORD-012`.
+the same staging (`build` / `reduce`). The 27 °C sample uses bodyfix. The
+125 °C sample uses historical hystfix with an additional continuous 20–60 µs
+rail check. The 125 °C bodyfix point is retained as a control. Use
+`build WORK --historical-only` to select the single historical point.  See `records/RECORD-012`.

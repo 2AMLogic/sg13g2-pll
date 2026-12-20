@@ -17,6 +17,7 @@ here runs ngspice (host policy: `klt sim <request> --backend batch
                 [--settle-rc N] [--shard i/n]
                 two-sign ladder decks: every corner x both starts x the DR-015 band-edge anchors.
   signl-reduce  <raw.csv> <trips.csv> <work> [<work>...] [--delay <delay.csv>]
+  stage-models <work> <pinned ihp-sg13g2 tree> -> <work>/pinned-request/request.json
   signl-retry-build <retry_work> <work> [<work>...]   trtol=1 retry of every errored unit
   signl-retry-collect <retry_work>                   copy completed retries into <work>/retry/out
 
@@ -25,6 +26,7 @@ out/.  The tau grid defaults to the four DR-015 band edges +- 1 % of T_ref.
 """
 import argparse
 import csv
+from collections import Counter
 import hashlib
 import json
 import re
@@ -36,6 +38,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tb50_decks as d  # noqa: E402
 from run_tb50 import BAND, T_FLOOR  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
+from stage_pinned_pdk import stage_pinned_pdk, write_staged_manifest  # noqa: E402
 
 FLABEL = {3.5e6: "3p5M", 24.4e6: "24p4M", 50e6: "50M"}
 DELAY_COLS = ["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "t_bare_s", "t_loaded_s", "t_xor_s",
@@ -74,6 +78,28 @@ def write_csv(out, cols, rows):
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(cols)
         w.writerows(rows)
+
+
+def cmd_stage_models(args):
+    """Stage a self-contained copy of a rendered delay, ladder or retry request."""
+    source = Path(args.work) / "request"
+    dest = Path(args.work) / "pinned-request"
+    dest.mkdir(exist_ok=True)
+    osdi = ["psp103", "psp103_nqs", "mosvar", "r3_cmc"]
+    manifest = stage_pinned_pdk(Path(args.pdk), dest,
+                                ["cornerMOShv.lib", "cornerRES.lib", "cornerCAP.lib"], osdi)
+    write_staged_manifest(dest / "staged_pdk.sha256.csv", manifest)
+    req = json.loads((source / "request.json").read_text())
+    init = [".control", *[f"pre_osdi osdi/{name}.osdi" for name in osdi], "set num_threads=1", ".endc"]
+    for unit in req["decks"]:
+        if unit.pop("inputs") != [{"path": "spiceinit.txt", "name": ".spiceinit"}]:
+            raise ValueError("Expected the SG13G2 bench startup file")
+        title, body = (source / unit["deck"]).read_text().split("\n", 1)
+        body = body.replace(d.PDKV_BATCH + "/libs.tech/ngspice/models/", "models/")
+        if "$PDK_ROOT" in body:
+            raise ValueError(f"{unit['id']} still references a runner model")
+        (dest / unit["deck"]).write_text("\n".join([title, *init, body]))
+    (dest / "request.json").write_text(json.dumps(req, indent=2) + "\n")
 
 
 def cmd_delay_build(args):
@@ -170,10 +196,10 @@ def band_grade(lo, hi, tref, low, high):
     if hi is None:
         return "miss" if lo is not None and lo >= ce else "unresolved"
     if lo is None:
-        return "miss" if hi <= fl else "unresolved"
+        return "miss" if hi < fl else "unresolved"
     if lo >= fl and hi <= ce:
         return "pass"
-    if lo >= ce or hi <= fl:
+    if lo >= ce or hi < fl:
         return "miss"
     return "unresolved"
 
@@ -196,7 +222,7 @@ def cmd_signl_reduce(args):
     meta = load_meta(args.work)
     with open(args.model, newline="") as fh:
         trips_of = {r["corner_tag"]: (float(r["vth_rising_v"]), float(r["vth_falling_v"])) for r in csv.DictReader(fh)}
-    rows, by_key = [], {}
+    rows = []
     for uid, (work, m) in sorted(meta.items()):
         cor = m["corner"]
         copies = d.SIGNL_STARTS[m["start"]]
@@ -210,15 +236,50 @@ def cmd_signl_reduce(args):
                                                           d.unit_status(work, uid)]
             else:
                 v1, v2 = g[c + "_vwin1"], g[c + "_vwin2"]
-                veq = d.signl_extrapolated(v1, v2, m["rc_s"], m["fref"])
                 state = d.signl_copy_state(g, c, cor[4])
-                # IN needs VWIN to stay above the falling trip; OUT needs it to stay below the rising one.
-                settled = int(vthp is not None and ((state == "IN" and veq > vthm) or (state == "OUT" and veq < vthp)))
-                row = head + [sign, start, "%.6g" % v1, "%.6g" % v2, "%.6g" % veq, "%.6g" % vthp, "%.6g" % vthm,
-                              "%.6g" % g[c + "_lock_min"], "%.6g" % g[c + "_lock_max"], state, settled,
+                thresholds = ["NA", "NA"] if vthp is None else ["%.6g" % vthp, "%.6g" % vthm]
+                row = head + [sign, start, "%.6g" % v1, "%.6g" % v2, "NA", *thresholds,
+                              "%.6g" % g[c + "_lock_min"], "%.6g" % g[c + "_lock_max"], state, "NA",
                               "%.6g" % m["tstop"], "%.6g" % m["windows"][1], "ok"]
+                grade_settling(row, m["rc_s"])
             rows.append(row)
-            by_key.setdefault((d.tag_of(cor), sign, m["fref"]), []).append(row)
+    write_ladder_tables(args, rows)
+
+
+def grade_settling(row, rc):
+    # Use the saved window averages and thresholds so the CSV reproduces the decision.
+    v1, v2 = (float(row[IX[name]]) for name in ("vwin_prev_avg_v", "vwin_final_avg_v"))
+    veq = d.signl_extrapolated(v1, v2, rc, float(row[IX["fref_hz"]]))
+    state = row[IX["state"]]
+    vp, vm = row[IX["vth_rising_v"]], row[IX["vth_falling_v"]]
+    row[IX["vwin_extrapolated_v"]] = "%.6g" % veq
+    row[IX["settled"]] = int((state == "IN" and vm != "NA" and veq > float(vm))
+                             or (state == "OUT" and vp != "NA" and veq < float(vp)))
+
+
+def cmd_signl_regrade(args):
+    """Replay the saved measurements, keeping missing/aborted copies intact."""
+    with open(args.input, newline="") as fh:
+        reader = csv.reader(fh)
+        if next(reader) != RAW_COLS:
+            raise ValueError("Unexpected raw ladder columns")
+        rows = list(reader)
+    geometry = tuple(map(float, args.rc.split(",")))
+    rc = {}
+    for row in rows:
+        if row[IX["unit_status"]] == "ok":
+            tag = row[IX["corner_tag"]]
+            if tag not in rc:
+                rc[tag] = d.rc_time_constant(row[2:7], *geometry)
+            grade_settling(row, rc[tag])
+    write_ladder_tables(args, rows)
+
+
+def write_ladder_tables(args, rows):
+    by_key = {}
+    for row in rows:
+        key = row[IX["corner_tag"]], row[IX["sign"]], float(row[IX["fref_hz"]])
+        by_key.setdefault(key, []).append(row)
     write_csv(args.raw, RAW_COLS, rows)
     delay = {}
     if args.delay:
@@ -236,32 +297,42 @@ def cmd_signl_reduce(args):
             bad = [(float(r[IX["tau_ns"]]), r[IX["state"]], r[IX["settled"]], r[IX["unit_status"]]) for r in mine
                    if r[IX["settled"]] != 1 or r[IX["state"]] not in ("IN", "OUT")]
             for kind in ("TOG", "drifting", "aborted", "incomplete", "missing"):
-                sel = [t for t, s, k, u in bad if (kind == "TOG" and s == "TOG") or (kind == "drifting" and s != "NA" and k == 0)
+                sel = [t for t, s, k, u in bad if (kind == "TOG" and s == "TOG") or (kind == "drifting" and s in ("IN", "OUT") and k == 0)
                        or (kind not in ("TOG", "drifting") and u == kind)]
                 if sel:
                     note.append("%s: %s %s" % (start[0], kind, ", ".join("%.4g" % t for t in sorted(sel))))
-            ins = [t for t, s in settled if s == "IN"]
-            outs = [t for t, s in settled if s == "OUT"]
-            if ins and outs and max(ins) > min(outs):
-                note.append("%s: non-monotonic" % start[0])
-            brackets.append(ladder_bracket(settled))
+            lo, hi = ladder_bracket(settled)
+            if hi is not None and lo >= hi:
+                note.append("%s: non-monotonic" % start)
+                lo, hi = None, None
+            elif hi is None:
+                note.append("%s: %s" % (start, "no settled OUT" if lo is not None else "no settled rail"))
+            brackets.append((lo, hi))
         (al, ah), (dl, dh) = brackets
-        mono = "non-monotonic" not in "; ".join(note)
-        a_g = band_grade(al, ah, tref, *BAND[:2]) if mono else "unresolved"
-        d_g = band_grade(dl, dh, tref, *BAND[2:]) if mono else "unresolved"
+        a_g = band_grade(al, ah, tref, *BAND[:2])
+        d_g = band_grade(dl, dh, tref, *BAND[2:])
         dlv = delay.get(tag, {})
-        floor, tb, tl = dlv.get("floor", "NA"), dlv.get("t_bare_s", "NA"), dlv.get("t_loaded_s", "NA")
-        hys_lo, hys_ok = "NA", "NA"
-        if None not in brackets[0] + brackets[1] and floor != "NA":
+        floor = dlv.get("floor", "NA")
+        if floor != "NA":
+            floor = int(floor)
+        tb, tl = dlv.get("t_bare_s", "NA"), dlv.get("t_loaded_s", "NA")
+        hys_lo = None if dl is None or ah is None else dl - ah
+        hys_hi = None if dh is None or al is None else dh - al
+        hys_ok = "NA"
+        if floor != "NA":
             limit = max(0.25 * float(tb), 0.25 * float(tl), 0.0275 * tref)
-            hys_lo = dl - ah                       # DR-015: lower release edge minus upper assertion edge
-            hys_ok = 1 if hys_lo >= limit else (0 if dh - al < limit else "unresolved")
+            if hys_lo is not None and hys_lo >= limit:
+                hys_ok = 1
+            elif hys_hi is not None and hys_hi < limit:
+                hys_ok = 0
+            elif hys_lo is not None or hys_hi is not None:
+                hys_ok = "unresolved"
         graded = [r for r in copies if r[IX["settled"]] == 1]
         # a flag that leaves both rails inside the observation window is chatter wherever it happens
         steady = 0 if any(r[IX["state"]] == "TOG" for r in copies) else (1 if graded else "NA")
         if ah is not None and dh is not None and ah <= tref / 2 and dh <= tref / 2:
             reach = 1
-        elif (al is not None and al > tref / 2) or (dl is not None and dl > tref / 2):
+        elif (al is not None and al >= tref / 2) or (dl is not None and dl >= tref / 2):
             reach = 0
         else:
             reach = "NA"
@@ -275,7 +346,7 @@ def cmd_signl_reduce(args):
         fmt = lambda x, k: "NA" if x is None else "%.4g" % (x * 1e9 if k else x / tref)
         trips.append([tag, *first[2:7], "%.6g" % fref, sign, ";".join("%.4g" % t for t in taus),
                       fmt(al, 1), fmt(ah, 1), fmt(al, 0), fmt(ah, 0), fmt(dl, 1), fmt(dh, 1), fmt(dl, 0), fmt(dh, 0),
-                      a_g, d_g, tb, tl, floor, reach, "NA" if hys_lo == "NA" else "%.4g" % (hys_lo * 1e9),
+                      a_g, d_g, tb, tl, floor, reach, fmt(hys_lo, 1),
                       hys_ok, steady, verdict, "; ".join(note)])
     write_csv(args.out, TRIP_COLS, trips)
     print("wrote %s: %d copy rows, %s" % (args.raw, len(rows), {
@@ -283,11 +354,13 @@ def cmd_signl_reduce(args):
     print("wrote %s: %d corner x sign x f_ref rows" % (args.out, len(trips)))
     for fref in sorted({t[6] for t in trips}):
         sub = [t for t in trips if t[6] == fref]
-        count = lambda k: "/".join(str(sum(str(t[k]) == v for t in sub)) for v in ("pass", "miss", "unresolved"))
-        print("  %s Hz, %d rows: pass/miss/unresolved verdict %s, a %s, d %s; reach 1/0/NA %s; steady %d; hys_ok %d" % (
-            fref, len(sub), count(25), count(17), count(18),
-            "/".join(str(sum(str(t[21]) == v for t in sub)) for v in ("1", "0", "NA")),
-            sum(str(t[23]) == "1" for t in sub), sum(str(t[22]) == "1" for t in sub)))
+        def counts(column, values):
+            totals = Counter(t[TRIP_COLS.index(column)] for t in sub)
+            return "/".join(str(totals[v]) for v in values)
+        grades = ("pass", "miss", "unresolved")
+        print("  %s Hz, %d rows: pass/miss/unresolved verdict %s, a %s, d %s; reach 1/0/NA %s; steady %s; hys_ok %s" % (
+            fref, len(sub), counts("verdict", grades), counts("a_grade", grades), counts("d_grade", grades),
+            counts("reach", (1, 0, "NA")), counts("steady", (1,)), counts("hys_ok", (1,))))
 
 
 def cmd_signl_retry_build(args):
@@ -333,6 +406,10 @@ def cmd_signl_retry_collect(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("stage-models", help="stage pinned model inputs for a fresh fleet run")
+    p.add_argument("work")
+    p.add_argument("pdk", help="ihp-sg13g2 at the sim/README.md pin with compiled OSDI objects")
+    p.set_defaults(fn=cmd_stage_models)
     p = sp.add_parser("delay-build")
     p.add_argument("work")
     p.add_argument("netlist")
@@ -369,6 +446,13 @@ def main():
     p.add_argument("--model", default=str(HERE.parent / "corners/trip_model_50mhz.csv"),
                    help="RECORD-003 model CSV: the measured Schmitt trips vth_rising_v / vth_falling_v per corner")
     p.set_defaults(fn=cmd_signl_reduce)
+    p = sp.add_parser("signl-regrade", help="recompute estimates and grades from a published raw ladder CSV")
+    p.add_argument("input")
+    p.add_argument("raw")
+    p.add_argument("out")
+    p.add_argument("--rc", required=True, help="XRPU length and XCW side (um), as used in signl-build")
+    p.add_argument("--delay", required=True)
+    p.set_defaults(fn=cmd_signl_regrade)
     p = sp.add_parser("signl-retry-build", help="trtol=1 retry of every errored unit")
     p.add_argument("retry")
     p.add_argument("work", nargs="+")

@@ -4,4 +4,5 @@ phase0	klt-sim-5f7545143b40	pass	15	0	15	m6i.4xlarge	15	R/C extraction, 15 decks
 phase1	klt-sim-5f017ef8cb25	pass	159	0	159	m6i.4xlarge	46	window, Schmitt, tstep, 159 decks
 phase2	klt-sim-83da0048be6f	error	456	6	462	m6i.4xlarge	619	ladder recovery + points, 462 decks
 phase2_retry	klt-sim-6df7b6c760ea	pass	6	0	6	m6i.4xlarge	71	trtol=1 retry of the 6 errored phase2 units
-settle303	klt-sim-d10937ba8059	pass	2	0	2	c7i.4xlarge	32	the two 3.5 MHz settling samples to 60 us, 2 decks
+settle303	klt-sim-d10937ba8059	pass	2	0	2	c7i.4xlarge	32	bodyfix only: 27 and 125 C settling to 60 us
+settle303_hystfix	klt-sim-d1d618815bcf	upload refused			0			batch-runner-submit profile unavailable; single-point local result in RECORD-012 section 4
