@@ -23,8 +23,8 @@ requires, per block:
     byte for byte. A changed design export therefore marks the evidence stale;
     the fix is to re-flatten, re-run run-klt-pex.sh and re-verify -- editing
     hashes alone cannot pass because the regeneration compare is independent.
-  * the manifest's 7.* citations (when present) point at one of these reports
-    and pin the block GDS hash.
+  * the manifest's item 7 citations (when present) point at one of these
+    reports and pin the block GDS hash.
 
 lock_detector joined the gated blocks (#157): its envelope was produced against
 the same authoritative record as the other five (issue #152 withheld it because
@@ -37,7 +37,9 @@ such a block every report check and the leg-integrity check (committed leg ==
 the leg the PEX run used) still apply; the export and a fresh re-flatten must
 genuinely DIFFER from the provenance (the staleness is real), and once the
 follow-up refreshes the leg the gate fails until the entry is removed. The
-manifest's 7.* citations may not name a STALE_PENDING block.
+manifest's item 7 citations may not name a STALE_PENDING block. While
+divider_chain is stale, both 7.digital and the unqualified item 7 fallback
+must be absent, since either can supply the grader's digital evidence.
 
 SCOPE: this proves nominal evidence integrity (the envelopes are real, pass,
 body-biased, bound to the right GDS and fresh legs). It is NOT a PVT or spec
@@ -213,8 +215,15 @@ def main(argv=None):
     for p in sorted((root / SIGNOFF / "reports").glob("*.json")):
         if p.name not in known and p.name.removeprefix("pex.").removesuffix(".json") not in WITHHELD:
             errs.append(f"unexpected report {p.name} not covered by the gate")
-    for key in ("7.analog", "7.digital"):
-        c = ev.get(key)
+    digital_pending = STALE_PENDING.get("divider_chain")
+    for key in ("7.analog", "7.digital", "7"):
+        if key not in ev:
+            continue
+        # The grader uses the unqualified item as a fallback for either partition.
+        if key != "7.analog" and digital_pending:
+            errs.append(f"manifest: {key} claims digital PEX while divider_chain awaits {digital_pending}")
+            continue
+        c = ev[key]
         if c is None:
             continue
         blk = next((b for b in BLOCKS if c.get("file") == f"{SIGNOFF}/reports/pex.{b}.json"), None)

@@ -138,6 +138,22 @@ class Pex(unittest.TestCase):
         self.edit(mp, lambda d: d["evidence"]["7.analog"].update(file=f"{S}/reports/pex.{b}.json"))
         self.fails(f"manifest: 7.analog cites {b}")
 
+    def test_stale_divider_cannot_be_cited_by_fallback(self):
+        mp = self.root / MANIFEST
+        report = json.loads(self.rep("divider_chain").read_text())
+        citation = {"file": f"{S}/reports/pex.divider_chain.json",
+                    "content_hash": chk.envelope_input_hash(report)}
+        self.edit(mp, lambda d: d["evidence"].update({"7": citation}))
+        self.fails("manifest: 7 claims digital PEX", "#519")
+
+    def test_analog_report_cannot_supply_stale_digital_pex(self):
+        mp = self.root / MANIFEST
+        for key in ("7.digital", "7"):
+            with self.subTest(key=key):
+                self.edit(mp, lambda d: d["evidence"].update({key: d["evidence"]["7.analog"]}))
+                self.fails(f"manifest: {key} claims digital PEX", "#519")
+                self.edit(mp, lambda d: d["evidence"].pop(key))
+
     def test_cp_export_change_is_stale(self):
         # Without an exception, a moved cp export fails closed (the pre-#195 state).
         self.make_export_stale("cp")

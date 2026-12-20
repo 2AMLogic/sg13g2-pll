@@ -307,8 +307,10 @@ committed `pex.divider_chain.json` therefore describes the previous netlist:
 `check_pex_coverage.py` lists the block in `STALE_PENDING` under #519 (its
 report checks and its leg-integrity check still apply, and a stale entry fails
 once the follow-up refreshes the leg), and the manifest may not cite a
-`STALE_PENDING` block. The envelope stays committed and uncited until #519
-re-draws the cell, re-runs LVS and PEX and retires the entry.
+`STALE_PENDING` block. While the divider awaits #519, the gate requires both
+`7.digital` and the unqualified `7` fallback to be absent, regardless of the
+report cited. The envelope stays committed and uncited until #519 re-draws
+the cell, re-runs LVS and PEX and retires the entry.
 
 **Body-bias audit (the step that decides what may be cited).** Each block's
 PEX netlist was checked for how device bodies are bound, and the netlist's

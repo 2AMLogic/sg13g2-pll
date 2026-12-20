@@ -338,15 +338,20 @@ def stage_pinned(pdk, decks_dir, dut=None):
     decks (sim/tools/stage_pinned_pdk.py, issue #544) plus the DUT snapshot
     (`dut`, a repo-relative path; the RECORD-001 chain by default), and
     record the staged DUT's sha256 beside the PDK manifest.  Returns the
-    PDK manifest rows.  Idempotent: skips files already staged with the
-    right bytes (the phases share one decks/ directory)."""
-    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI)
+    PDK manifest rows. All phases sharing a decks/ directory must use
+    the same DUT bytes; the recorded hash also pins a missing staged DUT."""
     dst = decks_dir / DUT
     snap = REPO / (dut or (RECORD / "netlist-snapshots" / DUT))
-    if not dst.exists() or sha256(dst) != sha256(snap):
+    snap_hash = sha256(snap)
+    stamp = decks_dir.parent / "staged_dut.sha256"
+    recorded_mismatch = stamp.exists() and stamp.read_text().split(maxsplit=1)[:1] != [snap_hash]
+    if recorded_mismatch or (dst.exists() and sha256(dst) != snap_hash):
+        raise SystemExit(f"{decks_dir.parent}: different DUT already staged or recorded; "
+                         "use a separate --outdir for this snapshot")
+    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI)
+    if not dst.exists():
         shutil.copyfile(snap, dst)
-    (decks_dir.parent / "staged_dut.sha256").write_text(
-        f"{sha256(dst)}  {snap.relative_to(REPO).as_posix()}\n")
+    stamp.write_text(f"{sha256(dst)}  {snap.relative_to(REPO).as_posix()}\n")
     return staged
 
 
