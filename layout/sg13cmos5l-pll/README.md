@@ -33,9 +33,9 @@ Per the current record (`reports/LATEST`):
 | `cp` | 28 | 28 | 28 | 28 | yes | 97 | 22 | clean | yes | **`match`** — devices 28/28, nets 22/22 (#195: DR-010 two-OTA `cp_dumpbuf`; `MP1`/`MP2` bulk on `XBUF_PSRC` in its own NWell) |
 | `loop_filter` | 3 | 3 | 3 | 3 | yes | 6 | 3 | clean | yes | **`match`** — devices 3/3, nets 4/4 (#114) |
 | `vco` | 45 | 45 | 45 | 45 | yes | 139 | 33 | clean | yes | **`match`** — devices 45/45, nets 33/33 (#113: schematic `XBIAS` resistor bodies re-declared on `VSS`; `pll_vco.gds` unchanged) |
-| `divider_chain` | 394 | 394 | 394 | 394 | yes | 1184 | 181 | clean | yes | **`match`** — devices 394/394, nets 181/181 (absorbs #121's `dff_tg_hv` fix via the #113 record rebuild) |
+| `divider_chain` | 394 | 394 | 394 | 394 | yes | 1220 | 181 | clean | yes | **`match`** — devices 394/394, nets 181/181 (absorbs #121's `dff_tg_hv` fix via the #113 record rebuild; 38 placement groups since the #519 cell-locality pass) |
 | `lock_detector` | 41 | 41 | 41 | 41 | yes | 124 | 23 | clean | yes | **`match`** — devices 41/41, nets 23/23 (#136: `RPU` body re-declared on `VSS`, and the `w=0.25u` `XMPD` footprint now contacted; all three `cap_cmomi` units match, #114) |
-| **Total** | **577** | **577** | **577** | **577** | **6/6** | **1752** | **299** | **6/6 clean** | **6/6** | **6/6 `match`** |
+| **Total** | **577** | **577** | **577** | **577** | **6/6** | **1788** | **299** | **6/6 clean** | **6/6** | **6/6 `match`** |
 
 **Re-run for issue #646** (record `20261220-151915-125f9674`, built
 unmodified from a clean tree at `125f9674`, `klt 0.8.0` / `klayout
@@ -337,6 +337,20 @@ with the drawn caps) with its DRC, extraction and LVS verdicts unchanged.
 The measured PVT consequence lives in
 [`sim/sg13cmos5l-postlayout-pex-pvt/records/`](../../sim/sg13cmos5l-postlayout-pex-pvt/records/)
 — RECORD-002.
+`divider_chain` has its own pass since issue #519: a per-type group cell
+put every NMOS 0.8 mm from every PMOS, so each net that joins the two
+carried 60–180 fF and the extracted chain stopped toggling at 640 MHz
+(RECORD-006). The **cell-locality** pass
+(`cmos5l_floorplan.split_group_by_cell` + `cell_locality_floorplan`) splits
+each type group into one placement group per schematic cell and sub-block
+chunk (2 -> 38 groups), searches the member->slot and group orders under a
+weighted span (XD0 and XD1, and the stage clocks, weigh most), and ranks the
+Metal3 tracks by the earliest cell a net joins. Same invariants (a split
+adds no device, net or terminal), DRC clean and LVS `match` unchanged;
+routed wire 234.4 -> 77.3 mm, the 640 MHz stage's nodes 60–180 -> 9–16 fF,
+and the matched 640 MHz comparison 4/8 -> 6/8 (both 27 °C points exact on
+the full extraction; 125 °C still miscounts) —
+`sim/sg13cmos5l-klt-pex-signoff/records/RECORD-007`.
 
 **Why not `klt gen-compose --routing`.** `klt gen-compose` has a router, and
 this repo's SG13G2 flow already drives that verb for placement. Two separate,

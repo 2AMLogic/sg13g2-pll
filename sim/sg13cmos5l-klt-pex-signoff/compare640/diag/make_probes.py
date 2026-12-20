@@ -49,11 +49,24 @@ def wave_deck(text, leg, decks, dut, waves):
     return text
 
 
+def _scaled_card(line: str, alpha: float) -> str:
+    """A PEX netlist line with its capacitor value multiplied by `alpha`
+    (every other line, device and resistor card verbatim)."""
+    if not line.startswith("C"):
+        return line
+    parts = line.split()
+    if len(parts) != 4:
+        return line
+    return f"{parts[0]} {parts[1]} {parts[2]} {float(parts[3]) * alpha:.8e}"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--compare640", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--share-pdk", default="/home/ubuntu/share/pdk/ihp-sg13cmos5l/libs.tech/ngspice")
+    ap.add_argument("--cap-scale", action="append", default=[], metavar="A:NAME")
+    ap.add_argument("--dut", action="append", default=[], metavar="NAME=PATH")
     a = ap.parse_args(argv)
     cmp = pathlib.Path(a.compare640).resolve()
     out = pathlib.Path(a.out).resolve()
@@ -82,6 +95,20 @@ def main(argv=None):
     render("extracted", "waves-e5-nocap", dut=nocap)
     render("extracted", "waves-e4-sharemodels", models=a.share_pdk)
     render("extracted", "waves-e3-100mhz", drive="Vck ck 0 pulse(0 3.3 0 80p 80p 4.4n 10n)", stop="128n")
+    source = (cmp / "extracted" / "decks" / "divider_chain.spice").read_text().splitlines()
+    for spec in a.cap_scale:
+        alpha, name = spec.split(":", 1)
+        alpha = float(alpha)
+        scaled = out / f"dut-scale-{name}.spice"
+        scaled.write_text(
+            "".join(
+                _scaled_card(line, alpha) + "\n" for line in source
+            )
+        )
+        render("extracted", f"waves-{name}", dut=scaled)
+    for spec in a.dut:
+        name, path = spec.split("=", 1)
+        render("extracted", f"waves-{name}", dut=pathlib.Path(path).resolve())
     return 0
 
 
