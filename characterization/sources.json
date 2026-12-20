@@ -2789,6 +2789,119 @@
    "record_sha256": "f159402fa4686f56823ae2d0f91f2e7241362c1270dac0bc21446f9b9ed0a1fe"
   },
   {
+   "id": "g2-lock-detector-window-50mhz",
+   "section": "sg13g2",
+   "pdk": "SG13G2",
+   "status": "current",
+   "dut_revision": "design/netlist/lock_detector.spice as re-sized by issue #302 (XRPU l=700u, XMPD 0.25u/8u, XDW.XC1 37u, schmitt_hv feedback 2:1); the #82 sizing is measured alongside through the parameterized cell",
+   "context": "schematic",
+   "conditions": "MOS x resistor x MIM corner x temperature (-40/27/125 C) x supply (3.0/3.3/3.6 V); f_ref 3.5, 24.4 and 50 MHz; ngspice-47 on the batch fleet; IHP-Open-PDK 0.3.0",
+   "method": "per-corner delay, Schmitt-trip and DC-current characterization feeding a first-order trip model; current-balance trips with VWIN held at the trip point; two-start-state ladders reporting the final two periods on the committed netlist",
+   "record": "sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md",
+   "tables": [
+    {
+     "id": "model",
+     "path": "sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv",
+     "sha256": "4026d78d9064904b67481b9cbe1a0e924bd63799157f9d80580dfbf93b0e2307"
+    },
+    {
+     "id": "balance",
+     "path": "sim/sg13g2-lock-detector-window/corners/balance_50mhz.csv",
+     "sha256": "66f91fd597f13312bdfafcdb0d2efcbb945f4387a21433f81c84249a5792a9f3"
+    },
+    {
+     "id": "ladder50",
+     "path": "sim/sg13g2-lock-detector-window/corners/ladder_50mhz.csv",
+     "sha256": "c9808547a2d85a169fab6f60ad4e28c343f32804dfaeed41758280d1c80136e7"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "model",
+     "column": "t_loaded_s",
+     "units": "s",
+     "quantity": "loaded comparator delay ERR to ERRD, XDW.XC1 37u (full grid)",
+     "coverage_columns": [
+      "mos",
+      "res",
+      "cap",
+      "temp_c",
+      "vsup_v"
+     ]
+    },
+    {
+     "table": "model",
+     "column": "50MHz_a_s",
+     "units": "s",
+     "quantity": "50 MHz assertion trip, first-order model (full grid)",
+     "coverage_columns": [
+      "mos",
+      "res",
+      "cap",
+      "temp_c",
+      "vsup_v"
+     ]
+    },
+    {
+     "table": "model",
+     "column": "50MHz_d_s",
+     "units": "s",
+     "quantity": "50 MHz de-assertion trip, first-order model (full grid)",
+     "coverage_columns": [
+      "mos",
+      "res",
+      "cap",
+      "temp_c",
+      "vsup_v"
+     ]
+    },
+    {
+     "table": "balance",
+     "column": "a_s",
+     "units": "s",
+     "quantity": "50 MHz assertion trip, current balance (NA where outside the 2-10 ns sweep)",
+     "coverage_columns": [
+      "mos",
+      "res",
+      "cap",
+      "temp_c",
+      "vsup_v"
+     ]
+    },
+    {
+     "table": "balance",
+     "column": "d_s",
+     "units": "s",
+     "quantity": "50 MHz de-assertion trip, current balance (NA where the published sweep gives no bracket)",
+     "coverage_columns": [
+      "mos",
+      "res",
+      "cap",
+      "temp_c",
+      "vsup_v"
+     ]
+    },
+    {
+     "table": "ladder50",
+     "column": "vwin_charged_start_avg_v",
+     "units": "V",
+     "quantity": "final two-period mean VWIN from a charged start at 50 MHz (7 corners x 4 tau)",
+     "coverage_columns": [
+      "corner_tag",
+      "tau_ns"
+     ]
+    }
+   ],
+   "notes": [
+    "Measured against DR-015 Decision 3's provisional trip band; the band is not met and the record states the measured refutation. The model and balance tables carry the band/reach grades as 0/1 columns. Four of seven ladder corners ran for less than four measured RC time constants. Settled trip bounds remain unresolved. The published balance CSV omits the averaging windows, which have not been revalidated from raw logs."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "record_sha256": "d1c130b333ed812d7fe1043d296f2931d0b8ef5af1a27b32143aeb2737bba0c7"
+  },
+  {
    "id": "g2-divider-repair",
    "section": "sg13g2",
    "pdk": "SG13G2",
