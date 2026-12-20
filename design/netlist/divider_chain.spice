@@ -14,7 +14,7 @@
 *.opin DIVOUT
 *.iopin VDD_DIV
 *.iopin VSS
-XD0 mod0 P0 CKIN ck1 net1 VDD_DIV VSS div23_cell
+XD0 mod0 P0 CKIN ck1 net1 VDD_DIV VSS div23_cell_first
 XD1 mod1 P1 ck1 ck2 mod0 VDD_DIV VSS div23_cell
 XD2 mod2 P2 ck2 ck3 mod1 VDD_DIV VSS div23_cell
 XD3 mod3 P3 ck3 ck4 mod2 VDD_DIV VSS div23_cell
@@ -22,6 +22,27 @@ XD4 mod4 P4 ck4 ck5 mod3 VDD_DIV VSS div23_cell
 XD5 VDD_DIV P5 ck5 DIVOUT mod4 VDD_DIV VSS div23_cell
 XFRT DIVOUT CKIN_VCO FB VDD_DIV VSS dff_tg_hv
 .ends
+
+* expanding   symbol:  div23_cell_first.sym # of pins=7
+** sym_path: design/div23_cell_first.sym
+** sch_path: design/div23_cell_first.sch
+.subckt div23_cell_first MODIN P CKIN Q MODOUT VDD VSS
+*.ipin MODIN
+*.ipin P
+*.ipin CKIN
+*.opin Q
+*.opin MODOUT
+*.iopin VDD
+*.iopin VSS
+XN3 MODIN P MODOUT nt VDD VSS nand3_hv
+XI1 nt t1 VDD VSS inv_hv
+XNOR Q t1 dq VDD VSS nor2_hv
+XDFFQ dq CKIN Q VDD VSS dff_tg_hv
+XN2 P Q nm VDD VSS nand2_hv
+XI2 nm dmodout VDD VSS inv_hv
+XDFFM dmodout CKIN MODOUT VDD VSS dff_tg_hv
+.ends
+
 
 * expanding   symbol:  div23_cell.sym # of pins=7
 ** sym_path: design/div23_cell.sym

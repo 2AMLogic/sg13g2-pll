@@ -94,7 +94,7 @@ class Pex(unittest.TestCase):
         leg.write_text(leg.read_text() + "* tampered\n")
         self.fails("pfd: schematic leg sha256", "pfd: committed schematic leg differs")
 
-    # STALE_PENDING is empty since #195; these tests inject an entry to keep the
+    # STALE_PENDING holds only divider_chain (#519); these tests inject cp to keep the
     # mechanism's negative coverage (tearDown restores the module state).
     def stale(self, b="cp", issue="#999"):
         chk.STALE_PENDING[b] = issue
@@ -106,9 +106,10 @@ class Pex(unittest.TestCase):
         self.assertIn("w=2u", txt)
         src.write_text(txt.replace("w=2u", "w=3u", 1))
 
-    def test_stale_pending_is_empty(self):
-        # #195 acceptance: no block is excused from the freshness checks.
-        self.assertEqual(ORIG_STALE, {})
+    def test_stale_pending_names_only_divider_chain(self):
+        # #195 acceptance: cp is not excused from the freshness checks. #515 moved
+        # divider_chain's export ahead of its layout; #519 refreshes it.
+        self.assertEqual(ORIG_STALE, {"divider_chain": "#519"})
 
     def test_altered_leg_of_stale_pending_block(self):
         # A STALE_PENDING block keeps its leg-integrity check.
@@ -136,6 +137,22 @@ class Pex(unittest.TestCase):
         mp = self.root / MANIFEST
         self.edit(mp, lambda d: d["evidence"]["7.analog"].update(file=f"{S}/reports/pex.{b}.json"))
         self.fails(f"manifest: 7.analog cites {b}")
+
+    def test_stale_divider_cannot_be_cited_by_fallback(self):
+        mp = self.root / MANIFEST
+        report = json.loads(self.rep("divider_chain").read_text())
+        citation = {"file": f"{S}/reports/pex.divider_chain.json",
+                    "content_hash": chk.envelope_input_hash(report)}
+        self.edit(mp, lambda d: d["evidence"].update({"7": citation}))
+        self.fails("manifest: 7 claims digital PEX", "#519")
+
+    def test_analog_report_cannot_supply_stale_digital_pex(self):
+        mp = self.root / MANIFEST
+        for key in ("7.digital", "7"):
+            with self.subTest(key=key):
+                self.edit(mp, lambda d: d["evidence"].update({key: d["evidence"]["7.analog"]}))
+                self.fails(f"manifest: {key} claims digital PEX", "#519")
+                self.edit(mp, lambda d: d["evidence"].pop(key))
 
     def test_cp_export_change_is_stale(self):
         # Without an exception, a moved cp export fails closed (the pre-#195 state).

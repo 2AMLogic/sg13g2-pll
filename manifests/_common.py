@@ -41,6 +41,11 @@ import sys
 from pathlib import Path
 
 
+# Physical evidence whose layout predates the current schematic. The tracking
+# issue refreshes the layout, LVS and PEX before the block can be cited again.
+STALE_PENDING = {"divider_chain": "#519"}
+
+
 def sha256_file(path):
     """`"sha256:" + sha256` of the file at `path`, read in chunks."""
     h = hashlib.sha256()

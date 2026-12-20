@@ -404,6 +404,45 @@ class GeneratorsEndToEnd(unittest.TestCase):
             self.assertTrue((out / "decks" / "divider_chain.spice").exists())
             self.assertTrue((out / "anchors.request.json").exists())
 
+    def test_gen_maxfreq_rejects_switching_dut_in_existing_campaign(self):
+        with TemporaryDirectory() as td:
+            pdk = make_synthetic_pdk(Path(td))
+            out = Path(td) / "out"
+            cmd = [sys.executable, "-I", str(DIVIDER / "gen_maxfreq_requests.py"),
+                   "--pinned-pdk", str(pdk), "--outdir", str(out)]
+            snapshot = (DIVIDER.parent / "netlist-snapshots"
+                        / "divider_chain_repaired.spice").relative_to(REPO)
+            repaired = ["--dut-snapshot", str(snapshot)]
+            subprocess.run(cmd + repaired + ["repair"], check=True)
+            coarse = ["coarse", "--units", "n64_mos_tt_27c_3v3_f0640"]
+            subprocess.run(cmd + repaired + coarse, check=True)
+            before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+            result = subprocess.run(cmd + coarse, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("different DUT", result.stderr)
+            self.assertEqual({p: p.read_bytes() for p in out.rglob("*") if p.is_file()}, before)
+
+            # Older campaigns have staged DUT bytes but no hash record.
+            stamp = out / "staged_dut.sha256"
+            dut = out / "decks" / "divider_chain.spice"
+            stamp.unlink()
+            result = subprocess.run(cmd + coarse, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("different DUT", result.stderr)
+            self.assertFalse(stamp.exists())
+            self.assertEqual(dut.read_bytes(), before[dut])
+            subprocess.run(cmd + repaired + coarse, check=True)
+
+            # The recorded hash still pins a campaign if its DUT needs restaging.
+            dut.unlink()
+            result = subprocess.run(cmd + coarse, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("different DUT", result.stderr)
+            self.assertFalse(dut.exists())
+            subprocess.run(cmd + repaired + coarse, check=True)
+            self.assertEqual(dut.read_bytes(), before[dut])
+
     def test_gen_pvt_probe_only_cli_and_env(self):
         with TemporaryDirectory() as td:
             pdk = make_synthetic_pdk(Path(td))

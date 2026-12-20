@@ -43,6 +43,17 @@ class Cov(unittest.TestCase):
     def test_committed_record(self):
         self.assertEqual(chk.main([]), 0)
 
+    def test_stale_divider_lvs_citations(self):
+        manifest = json.loads(Path("manifests/sg13g2-pll.json").read_text())
+        path = self.tmp / "manifest.json"
+        for key in ("4.digital", "4", "11.digital", "11"):
+            with self.subTest(key=key):
+                manifest["evidence"][key] = manifest["evidence"][key.split(".")[0] + ".analog"]
+                path.write_text(json.dumps(manifest))
+                self.assertTrue(any(f"{key} claims digital LVS" in err
+                                    for err in chk.check_manifest(path, REC)))
+                del manifest["evidence"][key]
+
     def test_each_mismatch(self):
         for b in BLOCKS:
             with self.subTest(b):

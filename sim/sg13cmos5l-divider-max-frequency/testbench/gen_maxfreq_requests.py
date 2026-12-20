@@ -4,7 +4,7 @@ requests that run against the **pinned** `ihp-sg13cmos5l` tree.
 
     python3 -I gen_maxfreq_requests.py --pinned-pdk DIR [--outdir DIR] PHASE
         [--units UID[,UID...]] [--brackets FILE] [--first-fail-mhz F --neighbor-mhz F]
-        [--timeout-s S]
+        [--timeout-s S] [--dut-snapshot FILE]
 
 PHASE is one of:
 
@@ -31,6 +31,14 @@ PHASE is one of:
             and its 27 C passing control, the frequency / MOS-corner /
             temperature / code bracket around it, and the 100 MHz controls
             (one with the functional deck's drive shape). Batch fleet.
+  repair    issue #515's fix evidence: the same 19-vector XD0 modulus-path
+            wave dump of the diag step-1 units (N=127, 640 MHz) at the hot
+            point, its 27 C control and the slow/hot point RECORD-002's
+            probes still missed (mos_ss/125 C), rendered against the
+            REPAIRED chain (`--dut-snapshot`, mandatory for this phase).
+            Batch fleet. The repaired chain's coarse/refine sweep is the
+            ordinary coarse/refine phase rendered with `--dut-snapshot`
+            into a separate --outdir, so RECORD-001's decks stay untouched.
 
 Why the pinned tree, and how: the fleet image's
 `/opt/pdk/ihp-sg13cmos5l` is the post-2026-10-15 `f7bca326...` install, not
@@ -42,20 +50,24 @@ the pinned tree's corner-library closure and OSDI objects are
 copied BESIDE the decks (`decks/models/`, `decks/osdi/`) and the decks name
 them by relative path, which `klt sim`'s deck-list preservation contract
 stages from the submitting host -- so the pinned bytes ship with the job
-and `$PDK_ROOT` is never read. The DUT itself is the frozen snapshot
-(../netlist-snapshots/divider_chain.spice) staged beside the decks the same
-way.
+and `$PDK_ROOT` is never read. The DUT itself is a frozen snapshot
+(../netlist-snapshots/, `divider_chain.spice` unless --dut-snapshot names
+another) staged beside the decks the same way, as `decks/divider_chain.spice`
+with its sha256 in `staged_dut.sha256`; the deck text does not depend on
+which DUT is staged (the deck only `.include`s that name), so a unit's deck
+sha256 is comparable across DUTs.
 
 The deck, per-unit timing and the drive shape (80 ps edges, ~50 % duty)
 are documented in tb_div_maxfreq.sp.tmpl's header. Outputs per phase:
 
   OUTDIR/decks/<uid>.sp          one rendered deck per unit (shipped byte for byte)
-  OUTDIR/decks/divider_chain.spice  the DUT, beside the decks (`​.include` resolves there)
+  OUTDIR/decks/divider_chain.spice  the DUT, beside the decks (`.include` resolves there)
   OUTDIR/decks/models/, osdi/    the staged pinned-PDK files
   OUTDIR/<phase>.request.json    one `decks[]` request per phase
   OUTDIR/manifest.json           uid -> unit metadata (read by collect_maxfreq.py)
-  OUTDIR/decks.sha256.csv        per-unit deck sha256 (attested independently by klt)
+  OUTDIR/<phase>.decks.sha256.csv  per-unit deck sha256 (attested independently by klt)
   OUTDIR/staged_pdk.sha256.csv   per-file sha256 of every staged pinned-PDK file
+  OUTDIR/staged_dut.sha256       sha256 and source of the staged DUT snapshot
 
 Submit with (host policy: grids go to the batch fleet, never local loops):
 
@@ -321,17 +333,53 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
     print(f"wrote {len(decks)} decks -> {name} (backend {backend})", flush=True)
 
 
-def stage_pinned(pdk, decks_dir):
+def stage_pinned(pdk, decks_dir, dut=None):
     """Stage the pinned tree's model closure and OSDI objects beside the
-    decks (sim/tools/stage_pinned_pdk.py, issue #544) plus the DUT snapshot.
-    Returns the manifest rows.  Idempotent: skips files already staged with
-    the right bytes (the phases share one decks/ directory)."""
-    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI)
+    decks (sim/tools/stage_pinned_pdk.py, issue #544) plus the DUT snapshot
+    (`dut`, a repo-relative path; the RECORD-001 chain by default), and
+    record the staged DUT's sha256 beside the PDK manifest.  Returns the
+    PDK manifest rows. All phases sharing a decks/ directory must use
+    the same DUT bytes; the recorded hash also pins a missing staged DUT."""
     dst = decks_dir / DUT
-    snap = RECORD / "netlist-snapshots" / DUT
-    if not dst.exists() or sha256(dst) != sha256(snap):
+    snap = REPO / (dut or (RECORD / "netlist-snapshots" / DUT))
+    snap_hash = sha256(snap)
+    stamp = decks_dir.parent / "staged_dut.sha256"
+    recorded_mismatch = stamp.exists() and stamp.read_text().split(maxsplit=1)[:1] != [snap_hash]
+    if recorded_mismatch or (dst.exists() and sha256(dst) != snap_hash):
+        raise SystemExit(f"{decks_dir.parent}: different DUT already staged or recorded; "
+                         "use a separate --outdir for this snapshot")
+    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI)
+    if not dst.exists():
         shutil.copyfile(snap, dst)
+    stamp.write_text(f"{sha256(dst)}  {snap.relative_to(REPO).as_posix()}\n")
     return staged
+
+
+def diag_meta(n, mos, temp, fmhz, suffix, **extra):
+    """A 3.3 V per-stage-count unit at an arbitrary programming word
+    (six bits of N - 64), with the diag phase's per-unit timeout tier."""
+    f = fmhz * 1e6
+    tstop = max(START_PERIODS * n / f + SETTLE_GUARD_S, MIN_TSTOP_S)
+    meta = {"unit": unit_id(n, mos, temp, 3.3, fmhz, suffix),
+            "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
+            "temp": temp, "vdd": 3.3, "fin_mhz": float(fmhz),
+            "tstep_ps": 20.0, "stage_counts": True,
+            "timeout_s": next(to for lim, to in DIAG_TIMEOUT_TIERS
+                              if tstop <= lim)}
+    meta.update(extra)
+    return meta
+
+
+def diag_wave(meta):
+    """Add the 19-vector XD0/XD1 modulus-path dump to a diag_meta unit."""
+    f = meta["fin_mhz"] * 1e6
+    return dict(meta, waves=True,
+                wave_nodes=STAGE_NODES + [v for v, _ in DIAG_PROBES],
+                wave_names=["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb",
+                            "divout"] + [c for _, c in DIAG_PROBES],
+                wave_window_s=[SETTLE_PERIODS * meta["n_nominal"] / f
+                               - 1.0 / f,
+                               4.0 * meta["n_nominal"] / f + 1.0 / f])
 
 
 def diag_units():
@@ -342,44 +390,31 @@ def diag_units():
     RECORD-003's exact `mos_ss`/125 C point, the latter once more with the
     functional deck's drive shape (`_dv`)."""
     units = []
-
-    def add(n, mos, temp, fmhz, suffix, **extra):
-        f = fmhz * 1e6
-        tstop = max(START_PERIODS * n / f + SETTLE_GUARD_S, MIN_TSTOP_S)
-        meta = {"unit": unit_id(n, mos, temp, 3.3, fmhz, suffix),
-                "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
-                "temp": temp, "vdd": 3.3, "fin_mhz": float(fmhz),
-                "tstep_ps": 20.0, "stage_counts": True,
-                "timeout_s": next(to for lim, to in DIAG_TIMEOUT_TIERS
-                                  if tstop <= lim)}
-        meta.update(extra)
-        return meta
-
-    def wave(meta):
-        f = meta["fin_mhz"] * 1e6
-        return dict(meta, waves=True,
-                    wave_nodes=STAGE_NODES + [v for v, _ in DIAG_PROBES],
-                    wave_names=["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb",
-                                "divout"] + [c for _, c in DIAG_PROBES],
-                    wave_window_s=[SETTLE_PERIODS * meta["n_nominal"] / f
-                                   - 1.0 / f,
-                                   4.0 * meta["n_nominal"] / f + 1.0 / f])
-
     hot = dict(mos="mos_tt", temp=125, fmhz=640)
     for temp in (125, 27):
-        units.append(wave(add(127, "mos_tt", temp, 640, "_dw")))
+        units.append(diag_wave(diag_meta(127, "mos_tt", temp, 640, "_dw")))
     for fmhz in (200, 320, 480):
-        units.append(add(127, suffix="_d", **dict(hot, fmhz=fmhz)))
+        units.append(diag_meta(127, suffix="_d", **dict(hot, fmhz=fmhz)))
     for mos in ("mos_ss", "mos_ff", "mos_sf", "mos_fs"):
-        units.append(add(127, mos, 125, 640, "_d"))
+        units.append(diag_meta(127, mos, 125, 640, "_d"))
     for temp in (60, 85, 105):
-        units.append(add(127, "mos_tt", temp, 640, "_d"))
+        units.append(diag_meta(127, "mos_tt", temp, 640, "_d"))
     for n in (65, 66, 68, 72, 80, 96, 95, 126):
-        units.append(add(n, suffix="_d", **hot))
-    units.append(add(127, "mos_tt", 125, 100, "_d"))
-    units.append(add(127, "mos_ss", 125, 100, "_d"))
-    units.append(add(127, "mos_ss", 125, 100, "_dv", drive="func"))
+        units.append(diag_meta(n, suffix="_d", **hot))
+    units.append(diag_meta(127, "mos_tt", 125, 100, "_d"))
+    units.append(diag_meta(127, "mos_ss", 125, 100, "_d"))
+    units.append(diag_meta(127, "mos_ss", 125, 100, "_dv", drive="func"))
     return units
+
+
+def repair_units():
+    """Issue #515's fix evidence on the repaired chain (`--dut-snapshot`):
+    the diag wave dump (same 19 vectors, so testbench/diag_events.py reads
+    both chains alike) of N=127 at 640 MHz at RECORD-002's failing point
+    (`mos_tt`/125 C), its 27 C passing control and the slow/hot point
+    (`mos_ss`/125 C) where the same 1.65 ns launch path is longest."""
+    return [diag_wave(diag_meta(127, mos, temp, 640, "_rw"))
+            for mos, temp in (("mos_tt", 125), ("mos_ss", 125), ("mos_tt", 27))]
 
 
 def main():
@@ -388,7 +423,14 @@ def main():
                     help="the ihp-sg13cmos5l tree at sim/README.md's PDK-PIN "
                          "revision 607e18d4... (required)")
     ap.add_argument("--outdir", default=str(pathlib.Path(HERE) / "maxfreq"))
-    ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag"])
+    ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag",
+                                      "repair"])
+    ap.add_argument("--dut-snapshot", default=None,
+                    help="repo-relative DUT netlist staged beside the decks as "
+                         "divider_chain.spice; default netlist-snapshots/"
+                         "divider_chain.spice (RECORD-001's chain). Required by the "
+                         "repair phase; use a separate --outdir with it so the "
+                         "default chain's decks are not restaged.")
     ap.add_argument("--units", default=None,
                     help="emit a request with only these unit ids (comma-separated); "
                          "manifest gains the phase's other units only when they are "
@@ -414,7 +456,10 @@ def main():
     out = pathlib.Path(args.outdir).resolve()
     decks_dir = out / "decks"
     decks_dir.mkdir(parents=True, exist_ok=True)
-    staged = stage_pinned(pdk, decks_dir)
+    if args.phase == "repair" and not args.dut_snapshot:
+        raise SystemExit("the repair phase measures the repaired chain: pass "
+                         "--dut-snapshot netlist-snapshots/<repaired>.spice")
+    staged = stage_pinned(pdk, decks_dir, args.dut_snapshot)
     write_staged_manifest(out / "staged_pdk.sha256.csv", staged,
                           sort_rows=True)
 
@@ -446,6 +491,14 @@ def main():
         # sum of every deck's timeout, which this bracket's span overflows.
         metas = filt(diag_units())
         emit(out, decks_dir, "diag", metas, "batch", args.timeout_s, 1, 8,
+             max(m["timeout_s"] for m in metas))
+        return
+
+    if args.phase == "repair":
+        # one unit per job, as diag: the whole-job bound is the largest
+        # per-unit timeout, not the serial sum of the decks'.
+        metas = filt(repair_units())
+        emit(out, decks_dir, "repair", metas, "batch", args.timeout_s, 1, 3,
              max(m["timeout_s"] for m in metas))
         return
 

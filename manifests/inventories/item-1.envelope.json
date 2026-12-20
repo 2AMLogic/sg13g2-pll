@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 1,
-  "summary": "T1 item 1 (Design sources): 72/72 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 1 (Design sources): 74/74 attestation checks passed (klt signoff --attest)",
   "source": "manifests/inventories/item-1.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 72,
-    "passed_count": 72,
+    "check_count": 74,
+    "passed_count": 74,
     "checks": [
       {
         "check": "present",
@@ -64,9 +64,16 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/div23_cell_first.sch",
+        "passed": true,
+        "content_hash": "sha256:21794594a30f129ed25d4ec7a73b4c155680334ccdddf960ed986ebd0adb3c9d"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/divider_chain.sch",
         "passed": true,
-        "content_hash": "sha256:f6f052d57c5c26b7b5e0ff155b00ff3653fb9bf389645ba8301eff1bcec6bc0c"
+        "content_hash": "sha256:cd4ead4307bcfe8629797d8f71f8e4aea7c9affcd3b35c483308c86020ed892e"
       },
       {
         "check": "present",
@@ -190,9 +197,16 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/sg13cmos5l/div23_cell_first.sch",
+        "passed": true,
+        "content_hash": "sha256:21794594a30f129ed25d4ec7a73b4c155680334ccdddf960ed986ebd0adb3c9d"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/sg13cmos5l/divider_chain.sch",
         "passed": true,
-        "content_hash": "sha256:0ff0a1b12e5ccd8dbf94d69488f4b679b527ba6166c3076c11c1ac71fb86c761"
+        "content_hash": "sha256:7f21faff6a2a9ac0a3640361e26a5849474824dd4bfbab49a53d90bf3f0f6ae9"
       },
       {
         "check": "present",
@@ -360,7 +374,7 @@
         "role": "derived",
         "path": "design/netlist/divider_chain.spice",
         "passed": true,
-        "content_hash": "sha256:ce2b944631dfbd4e367ce8504d50f5c86ae74658743c1ee10c64438a3ee6bc90"
+        "content_hash": "sha256:e2024fe85ab020f5f36f4d2eb5573704d0de78513af21273c439b88014799603"
       },
       {
         "check": "present",
@@ -402,7 +416,7 @@
         "role": "derived",
         "path": "design/sg13cmos5l/netlist/divider_chain.spice",
         "passed": true,
-        "content_hash": "sha256:455546435c76782041228f6e10ee53841b91a6c501aa647ecf9338e2feaddf9c"
+        "content_hash": "sha256:eb91753a3fcf893958e8dec9456f88bad6cae3c11a4790a728bf8aea7d0628b0"
       },
       {
         "check": "present",
@@ -636,7 +650,7 @@
         "path": "manifests/inventories/item-1.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:47b4834558b74e322ac26ed7643eb38a3c52b62f594f2cd358daf4ec7d448a38"
+      "content_hash": "sha256:a72771f34d842ba704137cf957c65ff646179e3d13536898f6b99b8fbe42e752"
     }
   }
 }

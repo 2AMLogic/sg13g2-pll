@@ -2,12 +2,12 @@
   "schema_version": 1,
   "trees": {
     "design": {
-      "source_files": 48,
-      "sources_sha256": "da85539d9aad9424b682a7ed16721534ab4e33d2f99c3511742a68b71c2dc381"
+      "source_files": 50,
+      "sources_sha256": "7736fbe6524d008d04861450dcec3954892824a664080b1c759b25f8b266abdc"
     },
     "design/sg13cmos5l": {
-      "source_files": 48,
-      "sources_sha256": "587f18bb5b8b944b23b27a5f19263a0d8180d836be425fb8b9561c06c9465021"
+      "source_files": 50,
+      "sources_sha256": "40344519b070497aed19f0f6989934b2cca5043ab8481f5338c7128460900667"
     }
   },
   "netlists": {
@@ -17,7 +17,7 @@
     },
     "design/netlist/divider_chain.spice": {
       "tree": "design",
-      "sha256": "ce2b944631dfbd4e367ce8504d50f5c86ae74658743c1ee10c64438a3ee6bc90"
+      "sha256": "e2024fe85ab020f5f36f4d2eb5573704d0de78513af21273c439b88014799603"
     },
     "design/netlist/lock_detector.spice": {
       "tree": "design",
@@ -41,7 +41,7 @@
     },
     "design/sg13cmos5l/netlist/divider_chain.spice": {
       "tree": "design/sg13cmos5l",
-      "sha256": "455546435c76782041228f6e10ee53841b91a6c501aa647ecf9338e2feaddf9c"
+      "sha256": "eb91753a3fcf893958e8dec9456f88bad6cae3c11a4790a728bf8aea7d0628b0"
     },
     "design/sg13cmos5l/netlist/lock_detector.spice": {
       "tree": "design/sg13cmos5l",
