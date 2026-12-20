@@ -498,15 +498,20 @@ class SharedAddendumGrammar(AddendaBase):
         (self.sim / nested).parent.mkdir(parents=True)
         (self.sim / nested).write_text(GOOD)
         (self.sim / SLUG / "records" / "notes.md").write_text("x")
+        wrong_suffix = f"{SLUG}/records/RECORD-001-example.txt"
+        (self.sim / wrong_suffix).write_text(GOOD)
         for target in (f"{SLUG}/records/RECORD-777-none.md", other, nested,
-                       f"{SLUG}/records/../records/{p.name}", f"{SLUG}/records/notes.md"):
+                       f"{SLUG}/records/../records/{p.name}", f"{SLUG}/records/notes.md",
+                       wrong_suffix):
             with self.subTest(target=target):
-                records, coverage = self.gates(self.header(FOR=target))
+                path = self.sim / target
+                sha = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "0" * 64
+                records, coverage = self.gates(self.header(FOR=target, SHA256=sha))
                 expected = (f"sim/{SLUG}/records/ADDENDUM-001-x.md: ADDENDUM-FOR {target} "
                             "is not an existing record of the same bench")
                 self.assertEqual(records, [expected], records)
                 self.assertEqual(len(coverage), 1, coverage)
-                self.assertIn(target, coverage[0])
+                self.assertIn(f"ADDENDUM-FOR {target}", coverage[0])
 
 
 def tree_for(rel):

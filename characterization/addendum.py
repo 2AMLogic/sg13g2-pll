@@ -84,6 +84,7 @@ def target_problem(target, sim, bench):
     name = target[len(prefix):] if target.startswith(prefix) else None
     if name is None or "/" in name or ".." in target:
         return CROSS_BENCH, target
-    if not name.startswith("RECORD-") or not (Path(sim) / target).is_file():
+    record = Path(sim) / target
+    if not record.match("RECORD-*.md") or not record.is_file():
         return DANGLING, target
     return None
