@@ -4,7 +4,12 @@ requests that run against the **pinned** `ihp-sg13cmos5l` tree.
 
     python3 -I gen_maxfreq_requests.py --pinned-pdk DIR [--outdir DIR] PHASE
         [--units UID[,UID...]] [--brackets FILE] [--first-fail-mhz F --neighbor-mhz F]
-        [--timeout-s S] [--dut-snapshot FILE]
+        [--timeout-s S] [--dut-snapshot FILE] [--ic-map FILE]
+
+A DUT snapshot that is not the schematic hierarchy (a flattened or PEX
+netlist renamed to `divider_chain`) names its latch states differently from
+the `.ic` lines the template carries: `--ic-map FILE` (JSON {template node:
+DUT node}) renames exactly those 26 nodes, and nothing else in the deck.
 
 PHASE is one of:
 
@@ -135,6 +140,9 @@ SCORE_PERIODS = 4
 EDGE_P = 80e-12          # clock edge rate: the tb_div_speed.sp.tmpl convention
 FUNC_EDGE_P = 60e-12     # tb_div_func.sp.tmpl's drive: 60 ps edges and a
 FUNC_PW = 0.44           # pulse width of 0.44*T (RECORD-003's functional bench)
+# The template's `.ic <v(node)=value> ...` lines (the latch symmetry break).
+IC_LINE_RE = re.compile(r"(?m)^(\.ic\s+)(.*)$")
+IC_NODE_RE = re.compile(r"v\(([^)]+)\)")
 
 TIMEOUT_S = 900
 # diag: per-unit timeout by transient length. RECORD-001's 1.6 us N=127 units
@@ -222,7 +230,38 @@ def meas_lines(t, stage_counts, tstep_s):
     return lines
 
 
-def render_deck(meta, t):
+def ic_remap(text, ic_map):
+    """Rewrite the `.ic` lines' node names through `ic_map`.
+
+    `ic_map` is {template node: DUT node}, e.g. `xdiv.xd0.xdffq.m` ->
+    `xdiv.XD0_XDFFQ_M` for a DUT snapshot whose latch states sit under
+    another hierarchy than the one the template addresses (a PEX netlist,
+    flat inside one subcircuit, renamed to `divider_chain`). Only the `.ic` lines change: the drive, the
+    programming sources, the save list and the `.meas` nodes are top-level and
+    stay byte-identical, so both DUTs get the same stimulus and window. Every
+    `.ic` node must be mapped -- an unmapped one would address a node the DUT
+    does not have -- so a partial map is an error, not a smaller `.ic`.
+    """
+    if not ic_map:
+        return text
+    unmapped = []
+
+    def line(m):
+        def node(v):
+            name = v.group(1).lower()
+            if name not in ic_map:
+                unmapped.append(v.group(1))
+                return v.group(0)
+            return f"v({ic_map[name]})"
+        return m.group(1) + IC_NODE_RE.sub(node, m.group(2))
+
+    out = IC_LINE_RE.sub(line, text)
+    if unmapped:
+        raise SystemExit(f"ic map has no entry for .ic node(s) {sorted(set(unmapped))}")
+    return out
+
+
+def render_deck(meta, t, ic_map=None):
     mos, temp, vdd = meta["mos"], meta["temp"], meta["vdd"]
     word = meta["p_word"]
     pv = {i: (vdd if word[5 - i] == "1" else 0) for i in range(6)}
@@ -242,7 +281,7 @@ def render_deck(meta, t):
         post = (f"tran {g(tstep)} {g(t['tstop'])} 0 {g(tstep)}\n"
                 "linearize " + " ".join(nodes) + "\n"
                 "wrdata waves.txt " + " ".join(nodes))
-    text = (HERE / TMPL).read_text()
+    text = ic_remap((HERE / TMPL).read_text(), ic_map)
     # render_deck substitutes with a global replace, so a token that injects
     # MULTI-LINE deck syntax (@POST@, @MEAS@) must occur exactly once in the
     # template: a second occurrence -- e.g. mentioned in this header comment
@@ -275,7 +314,7 @@ def render_deck(meta, t):
 
 
 def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_conc=None,
-         job_timeout_s=None):
+         job_timeout_s=None, ic_map=None, ic_map_sha=None):
     decks, rows, manifest = [], [], {}
     mpath = pathlib.Path(out) / "manifest.json"
     if mpath.exists():
@@ -286,7 +325,7 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
                    edge_p, high)
         t["vdd50"] = 0.5 * meta["vdd"]
         t["edge"] = f"{round(edge_p * 1e12)}p"
-        text = render_deck(meta, t)
+        text = render_deck(meta, t, ic_map)
         uid = meta["unit"]
         (decks_dir / f"{uid}.sp").write_text(text)
         u_to = meta.get("timeout_s", timeout_s)
@@ -297,7 +336,7 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
         m = dict(meta, tper_s=t["tper"], ch_s=t["ch"], tstop_s=t["tstop"],
                  t_settle_s=t["t_settle"], t_score_end_s=t["t_score_end"],
                  k_ck=t["k_ck"], k_fb=t["k_fb"],
-                 reltol=RELTOL, timeout_s=u_to, phase=phase)
+                 reltol=RELTOL, timeout_s=u_to, phase=phase, ic_map_sha256=ic_map_sha)
         manifest[uid] = m
         rows.append((uid, meta["n_nominal"], meta["mos"], meta["temp"], meta["vdd"],
                      meta["p_word"], meta["fin_mhz"], meta["tstep_ps"],
@@ -353,6 +392,20 @@ def stage_pinned(pdk, decks_dir, dut=None):
         shutil.copyfile(snap, dst)
     stamp.write_text(f"{sha256(dst)}  {snap.relative_to(REPO).as_posix()}\n")
     return staged
+
+
+def load_ic_map(path):
+    """(ic_map, sha256 | None) of the --ic-map JSON: keys lowered (SPICE node
+    names are case-insensitive), so a map may spell the template's nodes in
+    any case."""
+    if not path:
+        return None, None
+    raw = pathlib.Path(path).read_bytes()
+    doc = json.loads(raw)
+    if not isinstance(doc, dict) or not doc or not all(
+            isinstance(k, str) and isinstance(v, str) and v for k, v in doc.items()):
+        raise SystemExit(f"--ic-map {path}: expected a non-empty {{node: node}} JSON object")
+    return {k.lower(): v for k, v in doc.items()}, sha256(pathlib.Path(path))
 
 
 def diag_meta(n, mos, temp, fmhz, suffix, **extra):
@@ -446,6 +499,12 @@ def main():
                     help="controls: extra resolution-control points at half the "
                          "sweep timestep (comma-separated MHz), e.g. the nominal "
                          "cell's exact/fail boundary pair")
+    ap.add_argument("--ic-map", default=None,
+                    help="JSON {template .ic node: DUT node} renaming the latch "
+                         "initial-condition nodes for a --dut-snapshot whose states "
+                         "sit under another hierarchy (e.g. a PEX netlist renamed "
+                         "to divider_chain: xdiv.xd0.xdffq.m -> xdiv.XD0_XDFFQ_M). "
+                         "Only the .ic lines change; every .ic node must be mapped.")
     ap.add_argument("--timeout-s", type=int, default=TIMEOUT_S)
     ap.add_argument("--max-units-per-job", type=int, default=None,
                     help="batch shard size; default floor((3600-120)/timeout-s)")
@@ -474,6 +533,13 @@ def main():
             raise SystemExit(f"--units: none of {sorted(keep)} is a {args.phase} unit")
         return sel
 
+    ic_map, ic_sha = load_ic_map(args.ic_map)
+
+    def emit_phase(*a, **k):
+        k.setdefault("ic_map", ic_map)
+        k.setdefault("ic_map_sha", ic_sha)
+        return emit(*a, **k)
+
     if args.phase == "anchors":
         metas = []
         for fmhz in (640, 1280):
@@ -482,7 +548,7 @@ def main():
                           "n_nominal": 64, "p_word": WORDS[64], "mos": mos,
                           "temp": temp, "vdd": vdd, "fin_mhz": float(fmhz),
                           "tstep_ps": 20.0, "stage_counts": True})
-        emit(out, decks_dir, "anchors", filt(metas), "local", args.timeout_s)
+        emit_phase(out, decks_dir, "anchors", filt(metas), "local", args.timeout_s)
         return
 
     if args.phase == "diag":
@@ -490,7 +556,7 @@ def main():
         # per-unit timeout: a deck-list request's default bound is the serial
         # sum of every deck's timeout, which this bracket's span overflows.
         metas = filt(diag_units())
-        emit(out, decks_dir, "diag", metas, "batch", args.timeout_s, 1, 8,
+        emit_phase(out, decks_dir, "diag", metas, "batch", args.timeout_s, 1, 8,
              max(m["timeout_s"] for m in metas))
         return
 
@@ -498,7 +564,7 @@ def main():
         # one unit per job, as diag: the whole-job bound is the largest
         # per-unit timeout, not the serial sum of the decks'.
         metas = filt(repair_units())
-        emit(out, decks_dir, "repair", metas, "batch", args.timeout_s, 1, 3,
+        emit_phase(out, decks_dir, "repair", metas, "batch", args.timeout_s, 1, 3,
              max(m["timeout_s"] for m in metas))
         return
 
@@ -511,7 +577,7 @@ def main():
                                   "n_nominal": n, "p_word": WORDS[n], "mos": mos,
                                   "temp": temp, "vdd": vdd, "fin_mhz": float(fmhz),
                                   "tstep_ps": 20.0})
-        emit(out, decks_dir, "coarse", filt(metas), "batch", args.timeout_s, max_upj, 6)
+        emit_phase(out, decks_dir, "coarse", filt(metas), "batch", args.timeout_s, max_upj, 6)
         return
 
     if args.phase == "refine":
@@ -531,7 +597,7 @@ def main():
                               "mos": b["mos"], "temp": b["temp"], "vdd": b["vdd"],
                               "fin_mhz": round(f, 3), "tstep_ps": 20.0})
                 f += REFINE_STEP_MHZ
-        emit(out, decks_dir, "refine", filt(metas), "batch", args.timeout_s, max_upj, 4)
+        emit_phase(out, decks_dir, "refine", filt(metas), "batch", args.timeout_s, max_upj, 4)
         return
 
     # controls
@@ -561,7 +627,7 @@ def main():
                           "n_nominal": 64, "p_word": WORDS[64], "mos": mos,
                           "temp": temp, "vdd": vdd, "fin_mhz": fmhz,
                           "tstep_ps": 10.0})
-    emit(out, decks_dir, "controls", filt(metas), "batch", args.timeout_s, max_upj, 4)
+    emit_phase(out, decks_dir, "controls", filt(metas), "batch", args.timeout_s, max_upj, 4)
 
 
 if __name__ == "__main__":
