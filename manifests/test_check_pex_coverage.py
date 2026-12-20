@@ -4,8 +4,10 @@ Run from the repo root: python3 manifests/test_check_pex_coverage.py
 The committed evidence is never modified: a minimal repo tree is rebuilt in a
 temp dir (GDS symlinked read-only, everything else copied and edited there).
 """
+import hashlib
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -33,8 +35,20 @@ class Pex(unittest.TestCase):
         shutil.copytree(REPO / "design/sg13cmos5l/netlist", self.root / "design/sg13cmos5l/netlist")
         rec = self.root / REC
         rec.mkdir(parents=True)
+        # Mirror the record tree as record_store.py deduplicates it (#646): the
+        # GDS are symlinks into the sibling reports/objects/<sha256> store, the
+        # path klt then records. The objects are hard links to the committed
+        # GDS bytes (a copy across filesystems), never edited here.
+        store = rec.parent / "objects"
+        store.mkdir()
         for b in chk.BLOCKS:
-            (rec / f"pll_{b}.gds").symlink_to((REPO / REC / f"pll_{b}.gds").resolve())
+            src = (REPO / REC / f"pll_{b}.gds").resolve()
+            obj = store / hashlib.sha256(src.read_bytes()).hexdigest()
+            try:
+                os.link(src, obj)
+            except OSError:
+                shutil.copyfile(src, obj)
+            (rec / f"pll_{b}.gds").symlink_to(Path(os.path.relpath(obj, rec)).as_posix())
         (rec / "lvs.lock_detector.json").write_text("{}")
 
     def tearDown(self):
@@ -94,8 +108,8 @@ class Pex(unittest.TestCase):
         leg.write_text(leg.read_text() + "* tampered\n")
         self.fails("pfd: schematic leg sha256", "pfd: committed schematic leg differs")
 
-    # STALE_PENDING holds only divider_chain (#519); these tests inject cp to keep the
-    # mechanism's negative coverage (tearDown restores the module state).
+    # These tests inject a block to keep the stale-pending mechanism's negative
+    # coverage (tearDown restores the module state).
     def stale(self, b="cp", issue="#999"):
         chk.STALE_PENDING[b] = issue
         return b
@@ -222,6 +236,68 @@ class Pex(unittest.TestCase):
         mp = self.root / MANIFEST
         self.edit(mp, lambda d: d["evidence"]["7.analog"].update(content_hash="sha256:" + "1" * 64))
         self.fails("manifest: 7.analog pinned to")
+
+    # record_store.py deduplicates a record by symlinking pll_<block>.gds to
+    # ../objects/<sha256 of its bytes> (setUp builds that store); klt then
+    # records the resolved path as layout.path (#646). The gate accepts the
+    # record's own path or exactly that verified store object -- nothing else.
+    def object_path(self, b="divider_chain", store_parent=None):
+        """Repo-relative path of <b>'s store object (in store_parent's objects/
+        dir when given, after relinking the record's GDS to it)."""
+        gds = self.root / REC / f"pll_{b}.gds"
+        digest = hashlib.sha256(gds.read_bytes()).hexdigest()
+        base = self.root / (store_parent or REC.parent)
+        (base / "objects").mkdir(parents=True, exist_ok=True)
+        if store_parent:
+            gds.unlink()
+            gds.symlink_to(Path(os.path.relpath(base / "objects" / digest, gds.parent)).as_posix())
+        return (base / "objects" / digest).relative_to(self.root).as_posix()
+
+    def test_object_store_path_passes(self):
+        obj = self.object_path()
+        self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(path=obj))
+        rc, err = self.run_chk()
+        self.assertEqual(rc, 0, err)
+
+    def test_own_gds_path_passes_alongside_store_symlink(self):
+        for b in chk.BLOCKS:
+            self.edit(self.rep(b), lambda d: d["layout"].update(
+                path=f"{REC}/pll_{b}.gds"))
+        rc, err = self.run_chk()
+        self.assertEqual(rc, 0, err)
+
+    def test_other_block_object_path_fails(self):
+        self.object_path()
+        other = hashlib.sha256((self.root / REC / "pll_pfd.gds").read_bytes()).hexdigest()
+        p = f"{REC.parent}/objects/{other}"
+        self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(path=p))
+        self.fails("divider_chain: layout.path", "expected one of")
+
+    def test_arbitrary_object_name_fails(self):
+        p = self.object_path()
+        self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(
+            path=p[:-1] + ("0" if p[-1] != "0" else "1")))
+        self.fails("divider_chain: layout.path")
+
+    def test_arbitrary_path_fails(self):
+        self.object_path()
+        p = f"{REC.parent}/elsewhere/pll_divider_chain.gds"
+        self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(path=p))
+        self.fails("divider_chain: layout.path")
+
+    def test_store_outside_record_tree_fails(self):
+        # The object must sit in the record tree's own store, not any objects/ dir.
+        p = self.object_path(store_parent="layout/other-pll/reports")
+        self.edit(self.rep("divider_chain"), lambda d: d["layout"].update(path=p))
+        self.fails("divider_chain: layout.path")
+
+    def test_object_store_path_keeps_hash_check(self):
+        # A verified path does not excuse a stale recorded hash.
+        p = self.object_path()
+        self.edit(self.rep("divider_chain"), lambda d: (d["layout"].update(path=p),
+                                                        d["provenance"]["input"].update(
+                                                            content_hash="sha256:" + "2" * 64)))
+        self.fails("divider_chain: provenance input hash")
 
 
 if __name__ == "__main__":

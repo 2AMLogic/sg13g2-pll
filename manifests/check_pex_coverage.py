@@ -12,9 +12,12 @@ requires, per block:
     extraction deck sg13cmos5l;
   * body_bias.status "biased", unbiased_device_count 0, no unbiased nets;
   * block identity: layout.path is pll_<block>.gds in the authoritative layout
-    record (the directory of the manifest's 4.analog citation), and
-    provenance.input.content_hash equals sha256 of that GDS (a stale or
-    foreign-block report fails; the five input hashes are distinct);
+    record (the directory of the manifest's 4.analog citation), or the exact
+    object-store target that GDS's record_store.py symlink resolves to
+    (`<reports>/objects/<sha256 of the GDS>`, the path klt records for a
+    deduplicated record, #646), and provenance.input.content_hash equals sha256
+    of that GDS (a stale or foreign-block report fails; the six input hashes
+    are distinct);
   * reference_netlist and every testbench schematic_netlist is the committed
     leg dut/pll_<block>.schematic.sp, whose sha256 matches
     leg-provenance.json, and whose requests exist;
@@ -123,6 +126,28 @@ def check_leg(root, block, prov):
     return errs
 
 
+def gds_citations(root, record, block):
+    """Repo-relative paths a report's `layout.path` may carry for `block`.
+
+    The record's own `pll_<block>.gds`, plus -- when that file is a
+    record_store.py symlink into the record tree's `objects/` store -- the
+    resolved target klt records instead (it names `os.path.realpath` of its
+    input, #646). The target counts only as that store object: a sibling of
+    the record directory (`<reports>/objects/<name>`) whose name is the sha256
+    of the GDS bytes -- the same digest `check_hash_bound` holds the recorded
+    input hash to. Another block's object, an object under any other
+    directory, an arbitrary path, or a stale recorded hash still fails.
+    """
+    gds = record / f"pll_{block}.gds"
+    paths = {gds.relative_to(root).as_posix()}
+    if gds.is_symlink() and gds.is_file():
+        target = gds.resolve()
+        if target.parent == (record.parent / "objects").resolve() \
+                and target.name == sha256_file(gds).removeprefix("sha256:"):
+            paths.add(target.relative_to(root).as_posix())
+    return paths
+
+
 def check_report(root, record, block):
     """Return (errors, input_hash)."""
     rep = root / f"{SIGNOFF}/reports/pex.{block}.json"
@@ -160,8 +185,10 @@ def check_report(root, record, block):
             or not cov.get("checked"):
         errs.append(f"{block}: comparison coverage not clean (known/nothing_checked/skipped/unknown)")
     gds = record / f"pll_{block}.gds"
-    if (d.get("layout") or {}).get("path") != gds.relative_to(root).as_posix():
-        errs.append(f"{block}: layout.path {(d.get('layout') or {}).get('path')!r}, expected {gds.relative_to(root).as_posix()}")
+    paths = gds_citations(root, record, block)
+    if (d.get("layout") or {}).get("path") not in paths:
+        errs.append(f"{block}: layout.path {(d.get('layout') or {}).get('path')!r}, "
+                    f"expected one of {sorted(paths)}")
     h = envelope_input_hash(d)
     errs += check_hash_bound(d, gds, block,
                              "provenance input hash {h} != sha256 of {name} {sha} "
