@@ -37,6 +37,37 @@ Per the current record (`reports/LATEST`):
 | `lock_detector` | 41 | 41 | 41 | 41 | yes | 124 | 23 | clean | yes | **`match`** — devices 41/41, nets 23/23 (#136: `RPU` body re-declared on `VSS`, and the `w=0.25u` `XMPD` footprint now contacted; all three `cap_cmomi` units match, #114) |
 | **Total** | **577** | **577** | **577** | **577** | **6/6** | **1752** | **299** | **6/6 clean** | **6/6** | **6/6 `match`** |
 
+**Re-run for issue #646** (record `20261220-151915-125f9674`, built
+unmodified from a clean tree at `125f9674`, `klt 0.8.0` / `klayout
+0.30.12`). The 0.8.0 pin bump (record `20261114-213457-ab6e9f1-dirty`) had
+left `loop_filter`, `vco` and `lock_detector` at **`mismatch`** — 3 / 6 —
+with `loop_filter` at 0 / 3 devices and 0 / 4 nets, `vco` 38 / 45 and 25 /
+33, `lock_detector` 37 / 41 and 19 / 23, on GDS byte-identical to the
+authoritative record. The cause was the reference encoding, not the
+layout: the pinned reader SI-scales card parameters (so the flow's
+bare-micron `cap_cmomi W`/`L` and resistor `A`/`P` read back 1e6 / 1e12
+times too large), and the deck's resistance model had gained an end term
+and a line-width delta that `_fill_resistor_values` did not follow (see
+"Reference encoding at the 0.8.0 pin" below). Both are corrected in the
+caller; no schematic, footprint, routing, deck or pin changed.
+
+This run's result: **6 / 6 `match` with full pairing** — `loop_filter`
+3 / 3 devices, 4 / 4 nets; `vco` 45 / 45, 33 / 33; `lock_detector` 41 / 41,
+23 / 23 — and the `pfd`, `cp` and `divider_chain` matches preserved
+(66 / 66 + 37 / 37, 28 / 28 + 22 / 22, 394 / 394 + 181 / 181), every block
+DRC-clean, 577 / 577 devices drawn, 6 / 6 group and block re-extract
+matching. The five non-divider block GDS files are byte-identical
+(sha256) to `20261010-012952-a4ca1b8`; `pll_divider_chain.gds` differs
+because main's `divider_chain.spice` moved under it (`XD0` now
+instantiates `div23_cell_first`, the first-stage one-shot repair), and
+the block re-drew, re-extracted and matched against that netlist. Each
+resistor block's request now carries `options.compare_parameters` for
+its resistor classes, so `device.geometry_not_compared` no longer appears
+in any `lvs.<block>.json`; the remaining `mismatch_count` entries are
+the standing `topology.flattened` warning (and, on `loop_filter`, the two
+"no counterpart but none extracted" `nfet`/`pfet` notes). The manifest's
+citations still name `20261010-012952-a4ca1b8`; promoting them is #519's.
+
 **Re-run for issue #195** (record `20261010-012952-a4ca1b8`, built
 unmodified from a clean tree at `a4ca1b8`, same `klt` pin). #165 / DR-010
 replaced `cp_dumpbuf` (a 2-device NMOS source follower) with a complementary
