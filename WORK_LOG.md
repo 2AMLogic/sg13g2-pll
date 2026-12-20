@@ -9,8 +9,29 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-20
+
+- **PR #650**: fix: encode SG13CMOS5L LVS references for the klt 0.8.0 reader
+- **PR #647**: signoff: regenerate divider layout, ERC and PEX evidence for the div23_cell_first repair
+- **PR #649**: refactor: share the provenance-addendum grammar between both gates
+- **PR #643**: fix(divider): repair the hot-corner odd-N off-by-one in the first ÷2/3 cell and re-verify all 9 corners
+- **PR #642**: test: release superseded temp fixtures in LVS and DRC coverage tests
+- **PR #637**: feat: re-size lock_detector for 50 MHz and record trip-band refutation
+- **Issue #646** (closed): klt 0.8.0 regresses LVS match on loop_filter, vco and lock_detector in the SG13CMOS5L layout flow
+- **Issue #645** (closed): Share the basic provenance-addendum parser between the two evidence gates
+- **Issue #515** (closed): divider_chain divides by 126 instead of 127 at mos_tt/125 C from 640 MHz (bottom of band): isolate the stage and fix the modulus path (row 3)
+- **Issue #641** (closed): Release superseded temporary GDS fixtures in LVS and DRC coverage tests
+- **Issue #302** (closed): lock_detector: rework trips to be reachable at 50 MHz across full PVT without regressing 3.5-24.4 MHz (part of #296)
+
 ### 2026-12-19
 
+- **PR #636**: sim(divider-max-frequency): diagnose hot N=127 divide-by-126 as XD0 modulus-launch setup violation
+- **PR #635**: docs(spec): note DR-006's row-16 premise is superseded by DR-015
+- **PR #634**: docs(spec): date row 16's GF180 miss and cite its conditional result
+- **Issue #391** (closed): test_cpdiag_metrics.py is a stdlib test no workflow runs
+- **Issue #524** (closed): [title redacted]
+- **Issue #625** (closed): DR-006's "row 16 is fully met" premise goes stale when DR-015 demotes row 16 to open
+- **Issue #632** (closed): spec: update the GF180 lock-detector comparison in porting-plan row 16
 - **PR #304**: docs(spec): DR-015 lock_detector 50 MHz range, trip band, active-low LOCK
 - **PR #631**: refactor: reuse one stdout lookup per row in lock-detector reducers
 - **Issue #301** (closed): DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296)
