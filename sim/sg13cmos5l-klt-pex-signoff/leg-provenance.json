@@ -52,9 +52,9 @@
       "source_sha256": "sha256:0730a067c2a37041a1814be8d31177986da1d0b0c5583f8ca0b04986e27cc1a9",
       "top": "lock_detector",
       "new_name": "pll_lock_detector",
-      "pins": "UP,DN,LOCK,VDD,VSS",
+      "pins": "DN,LOCK,UP,VDD,VSS",
       "leg": "sim/sg13cmos5l-klt-pex-signoff/dut/pll_lock_detector.schematic.sp",
-      "leg_sha256": "sha256:64a76e7b45d737c064a2821ce6efb22aa017870b40795d4c8f0ace8dfc7cc995"
+      "leg_sha256": "sha256:0c8979120498b10bee26b5cbab41d6fcb2f3d48075c3155489fef3b700e3479b"
     }
   },
   "flattener_sha256": "sha256:1dbb3810da427485578001cee6ae410ee6f72c213db035aaf055d53595227155"

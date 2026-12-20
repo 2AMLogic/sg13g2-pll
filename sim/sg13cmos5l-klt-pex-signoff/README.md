@@ -32,7 +32,18 @@ multi-corner or Monte Carlo version must be expressed as `klt sim` corners /
 `monte_carlo` and dispatched to the batch fleet; none was run here.
 `lock_detector`'s envelope landed in #157 (RECORD-004) — it was withheld
 through #152's audit because the committed PEX snapshot predated the #136
-substrate-split re-route.
+substrate-split re-route. Since #519 (RECORD-005) its leg declares the pins
+in the extracted, alphabetical order (`DN,LOCK,UP,VDD,VSS`): `klt pex` reuses
+the testbench's positional `Xdut` line on both legs, and the pinned klt 0.8.0
+orders the extracted `.SUBCKT` alphabetically, so any other order trips its
+`pin_order_mismatch` pre-flight.
+
+`divider_chain`'s evidence is **stale-pending** (#519 in `STALE_PENDING`):
+its design export carries the #515 repair while the gated envelope and leg
+still describe the pre-repair layout. The regenerated leg and nominal
+envelope are archived, not promoted, under `reports/refresh519/` until the
+successor layout passes six-block LVS (#646) and both legs pass all four
+640 MHz cases (RECORD-005 §§7–8).
 
 ## Integrity gate (issue #170)
 

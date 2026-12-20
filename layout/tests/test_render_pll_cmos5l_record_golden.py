@@ -29,17 +29,6 @@ oracle, and auto-skipping mismatches would make this file pass vacuously.
 Maintaining it: after a flow re-run that changes rendered prose, add the new
 record id here and drop any id that no longer round-trips. Never edit a
 committed `record.md` to make this test pass.
-
-**No cuts.** Records `20260923-020931-a95a887-dirty` through
-`20261114-213457-ab6e9f1-dirty` were compared with two prose cuts (#381's
-real-block probe section, #397's verdict attribution line) because their
-committed wording predated those corrections. #646's re-run changed the
-LVS-section prose, which none of them round-trips through any more, so the
-list was reset to that one record under the rule above and both cuts were
-retired together with it -- exactly the retirement condition #397 recorded.
-Every comparison below is whole-file again, and the prose the cuts used to
-exclude is covered by the committed-`build.json` cases in
-`test_render_pll_cmos5l_record_sections.py` as before.
 """
 
 from __future__ import annotations
@@ -55,12 +44,7 @@ LAYOUT_DIR = Path(__file__).resolve().parents[1]
 BIN_DIR = LAYOUT_DIR / "bin"
 REPORTS_DIR = LAYOUT_DIR / "sg13cmos5l-pll" / "reports"
 
-#: Committed records the renderer reproduces byte-for-byte at its current
-#: prose. #646's re-run rewrote the LVS-section paragraph (unit-suffixed
-#: cap cards, the extractor's own resistor values, `compare_parameters`),
-#: so every earlier record -- through `20261114-213457-ab6e9f1-dirty` -- is
-#: deliberately NOT listed: each keeps the wording of its own day and fails
-#: on exactly that paragraph. See the module docstring.
+# Issue #646 changed the LVS prose. This record uses the updated renderer.
 GOLDEN_RECORDS = ("20261220-151915-125f9674",)
 
 
@@ -130,8 +114,8 @@ def _header_values(record_md: str) -> dict:
     }
 
 
-def _render(record_dir: Path, committed: str) -> str:
-    header = _header_values(committed)
+def _render(record_dir: Path, committed: bytes) -> str:
+    header = _header_values(committed.decode("utf-8"))
     return RENDERER.render(
         record_dir.name,
         json.loads((record_dir / "plan.json").read_text()),
@@ -167,8 +151,9 @@ def test_latest_record_is_a_golden():
 @pytest.mark.parametrize("record_id", GOLDEN_RECORDS)
 def test_committed_record_rerenders_byte_identically(record_id: str):
     record_dir = REPORTS_DIR / record_id
-    committed = (record_dir / "record.md").read_text()
-    assert _render(record_dir, committed) == committed
+    committed = (record_dir / "record.md").read_bytes()
+    rendered = _render(record_dir, committed)
+    assert rendered.encode("utf-8") == committed
 
 
 @pytest.mark.parametrize("record_id", GOLDEN_RECORDS)
@@ -190,14 +175,15 @@ def test_render_shells_out_to_nothing(record_id: str, monkeypatch):
     monkeypatch.setattr(subprocess, "check_output", forbidden)
 
     record_dir = REPORTS_DIR / record_id
-    committed = (record_dir / "record.md").read_text()
-    assert _render(record_dir, committed) == committed
+    committed = (record_dir / "record.md").read_bytes()
+    rendered = _render(record_dir, committed)
+    assert rendered.encode("utf-8") == committed
 
 
 def test_render_writes_nothing(tmp_path, monkeypatch):
     """`render()` returns text; only `main()` touches the filesystem."""
     record_dir = REPORTS_DIR / GOLDEN_RECORDS[-1]
-    committed = (record_dir / "record.md").read_text()
+    committed = (record_dir / "record.md").read_bytes()
 
     real_write_text = Path.write_text
 
@@ -209,4 +195,4 @@ def test_render_writes_nothing(tmp_path, monkeypatch):
         rendered = _render(record_dir, committed)
     finally:
         monkeypatch.setattr(Path, "write_text", real_write_text)
-    assert rendered == committed
+    assert rendered.encode("utf-8") == committed
