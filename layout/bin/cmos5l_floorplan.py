@@ -547,8 +547,12 @@ def split_group_by_cell(
     `split_of`. Nothing else moves: flavour, W/L, body net, every member's
     nets and the total device count are the source group's.
 
-    A group whose members all belong to one cell and one chunk, and any
-    non-MOS group, is returned unchanged in a one-element list.
+    A group whose members all belong to one cell and one chunk is returned
+    as it was planned -- same members, same slot keys -- but carrying its
+    `cell` and `split_of`, so the floorplan seeds and weights it with that
+    cell's other groups instead of leaving it loose at the end of the row
+    (a width variant only one cell instantiates, issue #519). Any non-MOS
+    group is returned unchanged in a one-element list.
     """
     if group["kind"] != "mos_array":
         return [group]
@@ -558,7 +562,10 @@ def split_group_by_cell(
     if len(by_cell) <= 1 and (
         max_devices_per_group is None or len(group["members"]) <= max_devices_per_group
     ):
-        return [group]
+        single = dict(group)
+        single["cell"] = next(iter(by_cell))
+        single["split_of"] = group.get("split_of", group["id"])
+        return [single]
     placement_groups: list[dict[str, Any]] = []
     for cell, members in by_cell.items():
         chunks = _chunks_by_subblock(members, max_devices_per_group)

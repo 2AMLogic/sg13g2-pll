@@ -1,0 +1,491 @@
+* extracted by klt extract --deck sg13g2
+
+* cell divider_chain_nfet_w2_l0p5
+* pin vsubs
+.SUBCKT divider_chain_nfet_w2_l0p5 vsubs
+* device instance $1 r0 *1 0.67,1 nfet
+M$1 \$99 \$1 \$98 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $2 r0 *1 2.41,1 nfet
+M$2 \$101 \$2 \$100 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $3 r0 *1 4.15,1 nfet
+M$3 \$103 \$3 \$102 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $4 r0 *1 5.89,1 nfet
+M$4 \$105 \$4 \$104 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $5 r0 *1 7.63,1 nfet
+M$5 \$107 \$5 \$106 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $6 r0 *1 9.37,1 nfet
+M$6 \$109 \$6 \$108 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $7 r0 *1 11.11,1 nfet
+M$7 \$111 \$7 \$110 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $8 r0 *1 12.85,1 nfet
+M$8 \$113 \$8 \$112 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $9 r0 *1 14.59,1 nfet
+M$9 \$115 \$9 \$114 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $10 r0 *1 16.33,1 nfet
+M$10 \$117 \$10 \$116 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $11 r0 *1 18.07,1 nfet
+M$11 \$119 \$11 \$118 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $12 r0 *1 19.81,1 nfet
+M$12 \$121 \$12 \$120 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $13 r0 *1 21.55,1 nfet
+M$13 \$123 \$13 \$122 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $14 r0 *1 23.29,1 nfet
+M$14 \$125 \$14 \$124 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $15 r0 *1 25.03,1 nfet
+M$15 \$127 \$15 \$126 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $16 r0 *1 26.77,1 nfet
+M$16 \$129 \$16 \$128 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $17 r0 *1 28.51,1 nfet
+M$17 \$131 \$17 \$130 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $18 r0 *1 30.25,1 nfet
+M$18 \$133 \$18 \$132 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $19 r0 *1 31.99,1 nfet
+M$19 \$135 \$19 \$134 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $20 r0 *1 33.73,1 nfet
+M$20 \$137 \$20 \$136 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $21 r0 *1 35.47,1 nfet
+M$21 \$139 \$21 \$138 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $22 r0 *1 37.21,1 nfet
+M$22 \$141 \$22 \$140 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $23 r0 *1 38.95,1 nfet
+M$23 \$143 \$23 \$142 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $24 r0 *1 40.69,1 nfet
+M$24 \$145 \$24 \$144 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $25 r0 *1 42.43,1 nfet
+M$25 \$147 \$25 \$146 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $26 r0 *1 44.17,1 nfet
+M$26 \$149 \$26 \$148 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $27 r0 *1 45.91,1 nfet
+M$27 \$151 \$27 \$150 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $28 r0 *1 47.65,1 nfet
+M$28 \$153 \$28 \$152 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $29 r0 *1 49.39,1 nfet
+M$29 \$155 \$29 \$154 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $30 r0 *1 51.13,1 nfet
+M$30 \$157 \$30 \$156 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $31 r0 *1 52.87,1 nfet
+M$31 \$159 \$31 \$158 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $32 r0 *1 54.61,1 nfet
+M$32 \$161 \$32 \$160 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $33 r0 *1 56.35,1 nfet
+M$33 \$163 \$33 \$162 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $34 r0 *1 58.09,1 nfet
+M$34 \$165 \$34 \$164 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $35 r0 *1 59.83,1 nfet
+M$35 \$167 \$35 \$166 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $36 r0 *1 61.57,1 nfet
+M$36 \$169 \$36 \$168 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $37 r0 *1 63.31,1 nfet
+M$37 \$171 \$37 \$170 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $38 r0 *1 65.05,1 nfet
+M$38 \$173 \$38 \$172 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $39 r0 *1 66.79,1 nfet
+M$39 \$175 \$39 \$174 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $40 r0 *1 68.53,1 nfet
+M$40 \$177 \$40 \$176 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $41 r0 *1 70.27,1 nfet
+M$41 \$179 \$41 \$178 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $42 r0 *1 72.01,1 nfet
+M$42 \$181 \$42 \$180 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $43 r0 *1 73.75,1 nfet
+M$43 \$183 \$43 \$182 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $44 r0 *1 75.49,1 nfet
+M$44 \$185 \$44 \$184 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $45 r0 *1 77.23,1 nfet
+M$45 \$187 \$45 \$186 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $46 r0 *1 78.97,1 nfet
+M$46 \$189 \$46 \$188 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $47 r0 *1 80.71,1 nfet
+M$47 \$191 \$47 \$190 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $48 r0 *1 82.45,1 nfet
+M$48 \$193 \$48 \$192 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $49 r0 *1 84.19,1 nfet
+M$49 \$195 \$49 \$194 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $50 r0 *1 85.93,1 nfet
+M$50 \$197 \$50 \$196 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $51 r0 *1 87.67,1 nfet
+M$51 \$199 \$51 \$198 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $52 r0 *1 89.41,1 nfet
+M$52 \$201 \$52 \$200 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $53 r0 *1 91.15,1 nfet
+M$53 \$203 \$53 \$202 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $54 r0 *1 92.89,1 nfet
+M$54 \$205 \$54 \$204 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $55 r0 *1 94.63,1 nfet
+M$55 \$207 \$55 \$206 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $56 r0 *1 96.37,1 nfet
+M$56 \$209 \$56 \$208 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $57 r0 *1 98.11,1 nfet
+M$57 \$211 \$57 \$210 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $58 r0 *1 99.85,1 nfet
+M$58 \$213 \$58 \$212 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $59 r0 *1 101.59,1 nfet
+M$59 \$215 \$59 \$214 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $60 r0 *1 103.33,1 nfet
+M$60 \$217 \$60 \$216 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $61 r0 *1 105.07,1 nfet
+M$61 \$219 \$61 \$218 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $62 r0 *1 106.81,1 nfet
+M$62 \$221 \$62 \$220 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $63 r0 *1 108.55,1 nfet
+M$63 \$223 \$63 \$222 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $64 r0 *1 110.29,1 nfet
+M$64 \$225 \$64 \$224 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $65 r0 *1 112.03,1 nfet
+M$65 \$227 \$65 \$226 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $66 r0 *1 113.77,1 nfet
+M$66 \$229 \$66 \$228 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $67 r0 *1 115.51,1 nfet
+M$67 \$231 \$67 \$230 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $68 r0 *1 117.25,1 nfet
+M$68 \$233 \$68 \$232 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $69 r0 *1 118.99,1 nfet
+M$69 \$235 \$69 \$234 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $70 r0 *1 120.73,1 nfet
+M$70 \$237 \$70 \$236 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $71 r0 *1 122.47,1 nfet
+M$71 \$239 \$71 \$238 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $72 r0 *1 124.21,1 nfet
+M$72 \$241 \$72 \$240 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $73 r0 *1 125.95,1 nfet
+M$73 \$243 \$73 \$242 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $74 r0 *1 127.69,1 nfet
+M$74 \$245 \$74 \$244 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $75 r0 *1 129.43,1 nfet
+M$75 \$247 \$75 \$246 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $76 r0 *1 131.17,1 nfet
+M$76 \$249 \$76 \$248 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $77 r0 *1 132.91,1 nfet
+M$77 \$251 \$77 \$250 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $78 r0 *1 134.65,1 nfet
+M$78 \$253 \$78 \$252 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $79 r0 *1 136.39,1 nfet
+M$79 \$255 \$79 \$254 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $80 r0 *1 138.13,1 nfet
+M$80 \$257 \$80 \$256 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $81 r0 *1 139.87,1 nfet
+M$81 \$259 \$81 \$258 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $82 r0 *1 141.61,1 nfet
+M$82 \$261 \$82 \$260 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $83 r0 *1 143.35,1 nfet
+M$83 \$263 \$83 \$262 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $84 r0 *1 145.09,1 nfet
+M$84 \$265 \$84 \$264 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $85 r0 *1 146.83,1 nfet
+M$85 \$267 \$85 \$266 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $86 r0 *1 148.57,1 nfet
+M$86 \$269 \$86 \$268 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $87 r0 *1 150.31,1 nfet
+M$87 \$271 \$87 \$270 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $88 r0 *1 152.05,1 nfet
+M$88 \$273 \$88 \$272 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $89 r0 *1 153.79,1 nfet
+M$89 \$275 \$89 \$274 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $90 r0 *1 155.53,1 nfet
+M$90 \$277 \$90 \$276 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $91 r0 *1 157.27,1 nfet
+M$91 \$279 \$91 \$278 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $92 r0 *1 159.01,1 nfet
+M$92 \$281 \$92 \$280 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $93 r0 *1 160.75,1 nfet
+M$93 \$283 \$93 \$282 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $94 r0 *1 162.49,1 nfet
+M$94 \$285 \$94 \$284 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $95 r0 *1 164.23,1 nfet
+M$95 \$287 \$95 \$286 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $96 r0 *1 165.97,1 nfet
+M$96 \$289 \$96 \$288 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $97 r0 *1 167.71,1 nfet
+M$97 \$291 \$97 \$290 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $98 r0 *1 0.67,4.32 nfet
+M$98 \$390 \$292 \$389 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $99 r0 *1 2.41,4.32 nfet
+M$99 \$392 \$293 \$391 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $100 r0 *1 4.15,4.32 nfet
+M$100 \$394 \$294 \$393 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $101 r0 *1 5.89,4.32 nfet
+M$101 \$396 \$295 \$395 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $102 r0 *1 7.63,4.32 nfet
+M$102 \$398 \$296 \$397 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $103 r0 *1 9.37,4.32 nfet
+M$103 \$400 \$297 \$399 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $104 r0 *1 11.11,4.32 nfet
+M$104 \$402 \$298 \$401 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $105 r0 *1 12.85,4.32 nfet
+M$105 \$404 \$299 \$403 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $106 r0 *1 14.59,4.32 nfet
+M$106 \$406 \$300 \$405 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $107 r0 *1 16.33,4.32 nfet
+M$107 \$408 \$301 \$407 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $108 r0 *1 18.07,4.32 nfet
+M$108 \$410 \$302 \$409 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $109 r0 *1 19.81,4.32 nfet
+M$109 \$412 \$303 \$411 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $110 r0 *1 21.55,4.32 nfet
+M$110 \$414 \$304 \$413 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $111 r0 *1 23.29,4.32 nfet
+M$111 \$416 \$305 \$415 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $112 r0 *1 25.03,4.32 nfet
+M$112 \$418 \$306 \$417 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $113 r0 *1 26.77,4.32 nfet
+M$113 \$420 \$307 \$419 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $114 r0 *1 28.51,4.32 nfet
+M$114 \$422 \$308 \$421 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $115 r0 *1 30.25,4.32 nfet
+M$115 \$424 \$309 \$423 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $116 r0 *1 31.99,4.32 nfet
+M$116 \$426 \$310 \$425 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $117 r0 *1 33.73,4.32 nfet
+M$117 \$428 \$311 \$427 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $118 r0 *1 35.47,4.32 nfet
+M$118 \$430 \$312 \$429 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $119 r0 *1 37.21,4.32 nfet
+M$119 \$432 \$313 \$431 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $120 r0 *1 38.95,4.32 nfet
+M$120 \$434 \$314 \$433 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $121 r0 *1 40.69,4.32 nfet
+M$121 \$436 \$315 \$435 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $122 r0 *1 42.43,4.32 nfet
+M$122 \$438 \$316 \$437 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $123 r0 *1 44.17,4.32 nfet
+M$123 \$440 \$317 \$439 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $124 r0 *1 45.91,4.32 nfet
+M$124 \$442 \$318 \$441 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $125 r0 *1 47.65,4.32 nfet
+M$125 \$444 \$319 \$443 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $126 r0 *1 49.39,4.32 nfet
+M$126 \$446 \$320 \$445 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $127 r0 *1 51.13,4.32 nfet
+M$127 \$448 \$321 \$447 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $128 r0 *1 52.87,4.32 nfet
+M$128 \$450 \$322 \$449 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $129 r0 *1 54.61,4.32 nfet
+M$129 \$452 \$323 \$451 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $130 r0 *1 56.35,4.32 nfet
+M$130 \$454 \$324 \$453 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $131 r0 *1 58.09,4.32 nfet
+M$131 \$456 \$325 \$455 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $132 r0 *1 59.83,4.32 nfet
+M$132 \$458 \$326 \$457 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $133 r0 *1 61.57,4.32 nfet
+M$133 \$460 \$327 \$459 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $134 r0 *1 63.31,4.32 nfet
+M$134 \$462 \$328 \$461 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $135 r0 *1 65.05,4.32 nfet
+M$135 \$464 \$329 \$463 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $136 r0 *1 66.79,4.32 nfet
+M$136 \$466 \$330 \$465 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $137 r0 *1 68.53,4.32 nfet
+M$137 \$468 \$331 \$467 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $138 r0 *1 70.27,4.32 nfet
+M$138 \$470 \$332 \$469 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $139 r0 *1 72.01,4.32 nfet
+M$139 \$472 \$333 \$471 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $140 r0 *1 73.75,4.32 nfet
+M$140 \$474 \$334 \$473 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $141 r0 *1 75.49,4.32 nfet
+M$141 \$476 \$335 \$475 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $142 r0 *1 77.23,4.32 nfet
+M$142 \$478 \$336 \$477 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $143 r0 *1 78.97,4.32 nfet
+M$143 \$480 \$337 \$479 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $144 r0 *1 80.71,4.32 nfet
+M$144 \$482 \$338 \$481 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $145 r0 *1 82.45,4.32 nfet
+M$145 \$484 \$339 \$483 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $146 r0 *1 84.19,4.32 nfet
+M$146 \$486 \$340 \$485 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $147 r0 *1 85.93,4.32 nfet
+M$147 \$488 \$341 \$487 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $148 r0 *1 87.67,4.32 nfet
+M$148 \$490 \$342 \$489 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $149 r0 *1 89.41,4.32 nfet
+M$149 \$492 \$343 \$491 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $150 r0 *1 91.15,4.32 nfet
+M$150 \$494 \$344 \$493 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $151 r0 *1 92.89,4.32 nfet
+M$151 \$496 \$345 \$495 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $152 r0 *1 94.63,4.32 nfet
+M$152 \$498 \$346 \$497 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $153 r0 *1 96.37,4.32 nfet
+M$153 \$500 \$347 \$499 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $154 r0 *1 98.11,4.32 nfet
+M$154 \$502 \$348 \$501 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $155 r0 *1 99.85,4.32 nfet
+M$155 \$504 \$349 \$503 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $156 r0 *1 101.59,4.32 nfet
+M$156 \$506 \$350 \$505 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $157 r0 *1 103.33,4.32 nfet
+M$157 \$508 \$351 \$507 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $158 r0 *1 105.07,4.32 nfet
+M$158 \$510 \$352 \$509 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $159 r0 *1 106.81,4.32 nfet
+M$159 \$512 \$353 \$511 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $160 r0 *1 108.55,4.32 nfet
+M$160 \$514 \$354 \$513 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $161 r0 *1 110.29,4.32 nfet
+M$161 \$516 \$355 \$515 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $162 r0 *1 112.03,4.32 nfet
+M$162 \$518 \$356 \$517 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $163 r0 *1 113.77,4.32 nfet
+M$163 \$520 \$357 \$519 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $164 r0 *1 115.51,4.32 nfet
+M$164 \$522 \$358 \$521 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $165 r0 *1 117.25,4.32 nfet
+M$165 \$524 \$359 \$523 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $166 r0 *1 118.99,4.32 nfet
+M$166 \$526 \$360 \$525 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $167 r0 *1 120.73,4.32 nfet
+M$167 \$528 \$361 \$527 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $168 r0 *1 122.47,4.32 nfet
+M$168 \$530 \$362 \$529 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $169 r0 *1 124.21,4.32 nfet
+M$169 \$532 \$363 \$531 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $170 r0 *1 125.95,4.32 nfet
+M$170 \$534 \$364 \$533 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $171 r0 *1 127.69,4.32 nfet
+M$171 \$536 \$365 \$535 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $172 r0 *1 129.43,4.32 nfet
+M$172 \$538 \$366 \$537 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $173 r0 *1 131.17,4.32 nfet
+M$173 \$540 \$367 \$539 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $174 r0 *1 132.91,4.32 nfet
+M$174 \$542 \$368 \$541 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $175 r0 *1 134.65,4.32 nfet
+M$175 \$544 \$369 \$543 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $176 r0 *1 136.39,4.32 nfet
+M$176 \$546 \$370 \$545 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $177 r0 *1 138.13,4.32 nfet
+M$177 \$548 \$371 \$547 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $178 r0 *1 139.87,4.32 nfet
+M$178 \$550 \$372 \$549 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $179 r0 *1 141.61,4.32 nfet
+M$179 \$552 \$373 \$551 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $180 r0 *1 143.35,4.32 nfet
+M$180 \$554 \$374 \$553 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $181 r0 *1 145.09,4.32 nfet
+M$181 \$556 \$375 \$555 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $182 r0 *1 146.83,4.32 nfet
+M$182 \$558 \$376 \$557 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $183 r0 *1 148.57,4.32 nfet
+M$183 \$560 \$377 \$559 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $184 r0 *1 150.31,4.32 nfet
+M$184 \$562 \$378 \$561 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $185 r0 *1 152.05,4.32 nfet
+M$185 \$564 \$379 \$563 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $186 r0 *1 153.79,4.32 nfet
+M$186 \$566 \$380 \$565 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $187 r0 *1 155.53,4.32 nfet
+M$187 \$568 \$381 \$567 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $188 r0 *1 157.27,4.32 nfet
+M$188 \$570 \$382 \$569 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $189 r0 *1 159.01,4.32 nfet
+M$189 \$572 \$383 \$571 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $190 r0 *1 160.75,4.32 nfet
+M$190 \$574 \$384 \$573 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $191 r0 *1 162.49,4.32 nfet
+M$191 \$576 \$385 \$575 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $192 r0 *1 164.23,4.32 nfet
+M$192 \$578 \$386 \$577 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $193 r0 *1 165.97,4.32 nfet
+M$193 \$580 \$387 \$579 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+* device instance $194 r0 *1 167.71,4.32 nfet
+M$194 \$582 \$388 \$581 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U
++ PD=4.84U
+.ENDS divider_chain_nfet_w2_l0p5

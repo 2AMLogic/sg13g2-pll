@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 1,
-  "summary": "T1 item 1 (Design sources): 74/74 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 1 (Design sources): 78/78 attestation checks passed (klt signoff --attest)",
   "source": "manifests/inventories/item-1.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 74,
-    "passed_count": 74,
+    "check_count": 78,
+    "passed_count": 78,
     "checks": [
       {
         "check": "present",
@@ -57,6 +57,13 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/dff_tg_hv_first.sch",
+        "passed": true,
+        "content_hash": "sha256:00fe768da82101c45733c30cc21dd8be574922677170d66eb397b0451584d80e"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/div23_cell.sch",
         "passed": true,
         "content_hash": "sha256:2f51152571cafd5afb2ae877a39a3373903e190123a74c97a3ea36e458e654cd"
@@ -66,7 +73,7 @@
         "role": "source",
         "path": "design/div23_cell_first.sch",
         "passed": true,
-        "content_hash": "sha256:21794594a30f129ed25d4ec7a73b4c155680334ccdddf960ed986ebd0adb3c9d"
+        "content_hash": "sha256:4234d958b7d589690213501ae51bf2fa3706177d2be1a3b6cbc62c387a5f306f"
       },
       {
         "check": "present",
@@ -81,6 +88,13 @@
         "path": "design/edgedet.sch",
         "passed": true,
         "content_hash": "sha256:ebb49a2ae24fa33b1fd2363d316bb93f7d9f00e687903e59ec88dacffa82c79f"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/inv1p25x_hv.sch",
+        "passed": true,
+        "content_hash": "sha256:58e2fa31de7dcbd01d850fb96a51c25dbdc298b023b18284c681ce7b41a610c3"
       },
       {
         "check": "present",
@@ -190,6 +204,13 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/sg13cmos5l/dff_tg_hv_first.sch",
+        "passed": true,
+        "content_hash": "sha256:9b5de29b1203ac1605b61ed2c8843a96ec72ffc5217bbe02ae2d3474516ce76d"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/sg13cmos5l/div23_cell.sch",
         "passed": true,
         "content_hash": "sha256:1a42064b6bf67419b97de6e542aaccb0bae1f8577f5743a50112987ff28231f8"
@@ -199,7 +220,7 @@
         "role": "source",
         "path": "design/sg13cmos5l/div23_cell_first.sch",
         "passed": true,
-        "content_hash": "sha256:21794594a30f129ed25d4ec7a73b4c155680334ccdddf960ed986ebd0adb3c9d"
+        "content_hash": "sha256:4234d958b7d589690213501ae51bf2fa3706177d2be1a3b6cbc62c387a5f306f"
       },
       {
         "check": "present",
@@ -214,6 +235,13 @@
         "path": "design/sg13cmos5l/edgedet.sch",
         "passed": true,
         "content_hash": "sha256:ac11ef1a19332668e7e0f30915e7f4d6d1a3e6666899332abd49f1ac77912f3a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/sg13cmos5l/inv1p25x_hv.sch",
+        "passed": true,
+        "content_hash": "sha256:0930289353bb49041c81263fcb17f48a7880fc4cfe29ca5a6ecde404201c35b0"
       },
       {
         "check": "present",
@@ -374,7 +402,7 @@
         "role": "derived",
         "path": "design/netlist/divider_chain.spice",
         "passed": true,
-        "content_hash": "sha256:e2024fe85ab020f5f36f4d2eb5573704d0de78513af21273c439b88014799603"
+        "content_hash": "sha256:12d88faf4d81137280d86cf1a1187b3781e41bf979d3e49d48f790fc6bc961b4"
       },
       {
         "check": "present",
@@ -416,7 +444,7 @@
         "role": "derived",
         "path": "design/sg13cmos5l/netlist/divider_chain.spice",
         "passed": true,
-        "content_hash": "sha256:eb91753a3fcf893958e8dec9456f88bad6cae3c11a4790a728bf8aea7d0628b0"
+        "content_hash": "sha256:0c97ce28d5631b617f0e0c5d3b961ee5a883e2cb509c2fd8f6a95fa1e289fe9e"
       },
       {
         "check": "present",
@@ -650,7 +678,7 @@
         "path": "manifests/inventories/item-1.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a72771f34d842ba704137cf957c65ff646179e3d13536898f6b99b8fbe42e752"
+      "content_hash": "sha256:06152177f094ed62dd7f350e6c9e272ce293592646f4c8d95f715291959f8448"
     }
   }
 }

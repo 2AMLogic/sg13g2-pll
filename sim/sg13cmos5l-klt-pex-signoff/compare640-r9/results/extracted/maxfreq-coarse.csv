@@ -1,0 +1,5 @@
+phase,unit,mos_corner,temp_c,vdd_v,p_word,n_nominal,fin_mhz,tstep_ps,tstop_s,t_settle_s,t_score_end_s,reltol,verdict,scored_periods,counts,first_bad_period,unit_status,duration_s,engine_version,deck_sha256
+coarse,n64_mos_tt_27c_3v3_f0640,mos_tt,27,3.3,000000,64,640.0,20.0,8.200199999999999e-07,2e-07,7.5e-07,0.001,exact,5,64 64 64 64 64,NA,pass,193.969,47,f15fc2b9c9a768b39a052f379943bfaebc0e0d0234e7eebef1e0de501675ed5d
+coarse,n127_mos_tt_27c_3v3_f0640,mos_tt,27,3.3,111111,127,640.0,20.0,1.60752e-06,3.96875e-07,1.48828125e-06,0.001,exact,5,127 127 127 127 127,NA,pass,380.969,47,e2439c44cae7092a90509cef537ff8c2352c444d3e0d0a3b3c2158d139551fb7
+coarse,n64_mos_tt_125c_3v3_f0640,mos_tt,125,3.3,000000,64,640.0,20.0,8.200199999999999e-07,2e-07,7.5e-07,0.001,exact,5,64 64 64 64 64,NA,pass,191.354,47,66292a1fa23adc7623392d60df1492c1b33bdafaaf108603d05650c5176fdf5a
+coarse,n127_mos_tt_125c_3v3_f0640,mos_tt,125,3.3,111111,127,640.0,20.0,1.60752e-06,3.96875e-07,1.48828125e-06,0.001,miscount,5,128 128 128 128 128,3,pass,520.904,47,7b4f7f5fbd62095992e512991bf1f953c4ce5abf22ea719f8fdfaa666fa831e8

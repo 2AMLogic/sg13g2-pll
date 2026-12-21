@@ -15,15 +15,50 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import Sequence
 
 #: target -> (drain-net prefix, gate-net prefix) of each device class, in the
 #: PEX netlist's naming (`XD0_XDFFQ_CLKB__t4`, `CKIN__t3`); the source is
-#: VSS or VDD_DIV and is not matched.
+#: VSS or VDD_DIV and is not matched. `XDFFQ.*` are RECORD-008's control; the
+#: others are XD0's swallow path, which the 64 ns probe cannot see because
+#: the modulus chain has not settled inside it (RECORD-009).
 TARGETS: dict[str, tuple[str, str]] = {
     "XDFFQ.XICLK": ("XD0_XDFFQ_CLKB__", "CKIN__"),
     "XDFFQ.XICKBB": ("XD0_XDFFQ_CKBB__", "XD0_XDFFQ_CLKB__"),
     "XDFFQ.XBQ": ("ck1__", "XD0_XDFFQ_SB__"),
+    "XDFFM.XICLK": ("XD0_XDFFM_CLKB__", "CKIN__"),
+    "XDFFM.XICKBB": ("XD0_XDFFM_CKBB__", "XD0_XDFFM_CLKB__"),
+    "XDFFM.XBQ": ("net1__", "XD0_XDFFM_SB__"),
+    "XN2.QN": ("XD0_XN2_mid1__", "ck1__"),
+    "XN2.QP": ("XD0_nm__", "ck1__"),
+    "XI2": ("XD0_dmodout__", "XD0_nm__"),
+    "XN3.MODOUT_N": ("XD0_XN3_mid2__", "net1__"),
+    "XN3.MODOUT_P": ("XD0_nt__", "net1__"),
+    "XN3.MODIN_N": ("XD0_XN3_mid1__", "mod0__"),
+    "XN3.MODIN_P": ("XD0_nt__", "mod0__"),
+    "XI1": ("XD0_t1__", "XD0_nt__"),
+    "XNOR.Q_N": ("XD0_dq__", "ck1__"),
+    "XNOR.Q_P": ("XD0_XNOR_midp__", "ck1__"),
 }
+
+#: Named groups of targets, as `--targets` names them. `xdffq` is the toggle
+#: flop's clock chain and Q driver (the default); `xdffm` the same three
+#: inverters of the MODOUT flop; `launch` the path from Q to the MODOUT
+#: flop's D (`XN2`'s Q branch and `XI2`); `term` the swallow term's gates
+#: (`XN3`'s MODOUT and MODIN branches and `XI1`); `xnor` the XOR input of
+#: the toggle flop's D (`XNOR`'s Q branch).
+GROUPS: dict[str, tuple[str, ...]] = {
+    "xdffq": ("XDFFQ.XICLK", "XDFFQ.XICKBB", "XDFFQ.XBQ"),
+    "xdffm": ("XDFFM.XICLK", "XDFFM.XICKBB", "XDFFM.XBQ"),
+    "launch": ("XN2.QN", "XN2.QP", "XI2"),
+    "term": ("XN3.MODOUT_N", "XN3.MODOUT_P", "XN3.MODIN_N", "XN3.MODIN_P", "XI1"),
+    "xnor": ("XNOR.Q_N", "XNOR.Q_P"),
+}
+
+
+def targets_of(groups: Sequence[str]) -> dict[str, tuple[str, str]]:
+    """The target table of the named `groups`, in a fixed order."""
+    return {name: TARGETS[name] for group in groups for name in GROUPS[group]}
 
 
 def logical_cards(text: str) -> list[str]:
@@ -66,7 +101,7 @@ def scale_card(card: str, alpha: float) -> str:
 
 def scale_dut(text: str, alpha: float, targets: dict[str, tuple[str, str]] | None = None) -> tuple[str, int]:
     """Return (netlist, scaled card count) with normalized card layout."""
-    targets = TARGETS if targets is None else targets
+    targets = targets_of(["xdffq"]) if targets is None else targets
     out: list[str] = []
     count = 0
     for card in logical_cards(text):
@@ -83,8 +118,10 @@ def main(argv=None) -> int:
     parser.add_argument("dut", type=Path, help="the extracted DUT (build-extracted-dut.py output)")
     parser.add_argument("--alpha", type=float, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--targets", default="xdffq",
+                        help="comma-separated device groups (default: xdffq)")
     args = parser.parse_args(argv)
-    text, count = scale_dut(args.dut.read_text(), args.alpha)
+    text, count = scale_dut(args.dut.read_text(), args.alpha, targets_of(args.targets.split(",")))
     args.out.write_text(text)
     print(f"wrote {args.out} ({count} device(s) scaled x{args.alpha:g})")
     return 0

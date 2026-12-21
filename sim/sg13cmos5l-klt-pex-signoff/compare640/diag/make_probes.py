@@ -19,9 +19,10 @@ dropped. Run each with `ngspice -b` from anywhere (every path is absolute):
 
 `summarize.py <probe-dir>/waves-*.txt` counts each node's VDD/2 up-crossings.
 The deck variants other than the drive line, the stop time, the model paths
-and the DUT file are the submitted deck, unedited.
+and the DUT include (with its SHA-256 comment) are the submitted deck, unedited.
 """
 import argparse
+import hashlib
 import pathlib
 import re
 import sys
@@ -43,9 +44,15 @@ def wave_deck(text, leg, decks, dut, waves):
                         "set num_threads=2\ntran 2e-11 64n 0 2e-11\nlinearize " + vectors
                         + f"\nwrdata '{waves}' {vectors}\nquit")
     text = re.sub(r"(?m)^\.meas tran .*$", "", text)
-    text = text.replace(".include divider_chain.spice", ".include " + str(dut))
     text = text.replace("models/", str(decks / "models") + "/")
     text = re.sub(r"(?m)^(pre_osdi )osdi/", r"\1" + str(decks / "osdi") + "/", text)
+    dut = pathlib.Path(dut).resolve()
+    digest = hashlib.sha256(dut.read_bytes()).hexdigest()
+    # Only DUTs inside the comparison tree have a known archive-relative path.
+    root = decks.resolve().parents[1]
+    relative = f" {dut.relative_to(root)}" if dut.is_relative_to(root) else ""
+    text = text.replace(".include divider_chain.spice",
+                        f"* probe-dut-sha256: {digest}{relative}\n.include {dut}")
     return text
 
 

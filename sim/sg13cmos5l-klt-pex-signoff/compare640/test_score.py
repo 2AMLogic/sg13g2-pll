@@ -139,12 +139,34 @@ class SuccessorEvidence(unittest.TestCase):
             summary = json.loads((root / "results/summary.json").read_text())
             self.assertEqual(sum(row["pass"] for row in summary["results"]), 6)
 
+            before = json.loads((root / "results/summary.json").read_text())["results"]
+            extracted_pass = [row["pass"] for row in before if row["leg"] == "extracted"]
+
             missing = root / "results/extracted/stdout-n64_mos_tt_27c_3v3_f0640.txt"
+            stdout = missing.read_bytes()
             missing.unlink()
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
             self.assertIn(f"{missing.name} missing", result.stderr)
             self.assertNotIn("COMPARISON FAIL", result.stdout)
+
+            # --schematic-dut names the schematic leg's own snapshot: pointed
+            # at any other file, the four schematic rows fail on their staged
+            # DUT and the extracted rows are untouched.
+            missing.write_bytes(stdout)
+            foreign = root / "dut/divider_chain.pex.spice"
+            result = subprocess.run(command + ["--schematic-dut", str(foreign)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("COMPARISON FAIL", result.stdout)
+            summary = json.loads((root / "results/summary.json").read_text())
+            schematic = [row for row in summary["results"] if row["leg"] == "schematic"]
+            self.assertEqual(len(schematic), 4)
+            for row in schematic:
+                self.assertFalse(row["pass"])
+                self.assertIn("staged DUT missing or different", " ".join(row["problems"]))
+            self.assertEqual([row["pass"] for row in summary["results"] if row["leg"] == "extracted"],
+                             extracted_pass)
 
 
 if __name__ == "__main__":

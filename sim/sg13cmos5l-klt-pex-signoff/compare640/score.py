@@ -42,7 +42,9 @@ import collect_maxfreq as collector
 #: The two legs' DUT sources. `extracted` and `IC_MAP` are the defaults for
 #: this directory's own (RECORD-006) comparison; `--extracted-dut` and
 #: `--ic-map` point them at a successor's (issue #519), whose root then holds
-#: its own `pex/`, `dut/`, `schematic/`, `extracted/` and `results/`.
+#: its own `pex/`, `dut/`, `schematic/`, `extracted/` and `results/`. The
+#: schematic leg is RECORD-003's repaired chain unless `--schematic-dut` names
+#: the snapshot a design change regenerated (the sized first stage).
 DUT_SOURCES = {
     "schematic": BENCH / "netlist-snapshots/divider_chain_repaired.spice",
     "extracted": HERE / "dut/divider_chain.pex.spice",
@@ -170,11 +172,15 @@ def main(argv=None):
                     help="the extracted leg's DUT snapshot (default: this directory's)")
     ap.add_argument("--ic-map", default=None,
                     help="the extracted leg's .ic map (default: this directory's)")
+    ap.add_argument("--schematic-dut", default=None,
+                    help="the schematic leg's DUT snapshot (default: the repaired chain's)")
     a = ap.parse_args(argv)
     global IC_MAP
     root = Path(a.root).resolve()
     if a.extracted_dut:
         DUT_SOURCES["extracted"] = Path(a.extracted_dut).resolve()
+    if a.schematic_dut:
+        DUT_SOURCES["schematic"] = Path(a.schematic_dut).resolve()
     if a.ic_map:
         IC_MAP = Path(a.ic_map).resolve()
     results, ok, jobs = [], True, {}

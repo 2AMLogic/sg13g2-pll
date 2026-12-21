@@ -49,6 +49,9 @@ design/
   div23_cell.sch/.sym       one /2//3 divider cell (Vaucher-style)
   div23_cell_first.sch/.sym the chain's first /2//3 cell: div23_cell with the
                             MODOUT flop's AND on P instead of MODIN (#515)
+  dff_tg_hv_first.sch/.sym  div23_cell_first's toggle flop: dff_tg_hv with its
+                            clock inverters and Q driver on inv1p25x_hv (#519)
+  inv1p25x_hv.sch/.sym      1.25x inverter, instantiated only by dff_tg_hv_first
 
   # Shared static-CMOS logic library (used by 2+ blocks)
   inv_hv, inv2x_hv, nand2_hv, nand3_hv, nor2_hv, xor2_hv,
@@ -163,6 +166,23 @@ comment, not silently:
   `sim/sg13cmos5l-divider-max-frequency` RECORD-002, repair RECORD-003).
   Stages XD1..XD5 keep `div23_cell`: their MODOUT feeds the previous stage
   and has two or more CKIN periods for that capture.
+- **`div23_cell_first`'s toggle flop is `dff_tg_hv_first`** (issue #519,
+  both PDK trees,
+  [DR-017](../spec/decision-records/DR-017-divider-first-stage-flop-sizing.md)),
+  not a thirteenth copy of `dff_tg_hv`. It is `dff_tg_hv` with three
+  inverters widened: the clock inverters `XICLK` and `XICKBB` and the Q
+  driver `XBQ` are `inv1p25x_hv` (PMOS 6.25u, NMOS 2.5u — `inv_hv`'s 5u/2u
+  scaled by 1.25); the four latch inverters, the four transmission gates,
+  every instance name and the pin interface are `dff_tg_hv`'s. The size is
+  measured, not provisional: on the extracted first stage at
+  `mos_tt`/125 C and 640 MHz the unit inverters miss clock edges
+  (`sim/sg13cmos5l-klt-pex-signoff` RECORD-006 to RECORD-008), and x1.25 is
+  the smallest tested width scale that restores its divide-by-two. It is
+  necessary, not sufficient: the matched comparison's hot N=127 point still
+  counts 128 because the swallow's return path is too slow (RECORD-009),
+  which sizes the rest of XD0's swallow path, not this flop. Every other
+  `dff_tg_hv` instance (XD0's `XDFFM`, XD1..XD5 and the retime flop) keeps
+  `inv_hv` throughout.
 - **`lock_detector.sch`**'s integrating window (`VWIN`) uses a fixed
   `rhigh` pull-up + `WIDE`-gated NMOS pull-down + `cap_cmim` load, rather
   than a sized, corner-swept RC — same "topology now, numbers later"

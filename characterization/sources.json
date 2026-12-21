@@ -5096,6 +5096,69 @@
    "record_sha256": "1b1fc62c4ae7d8d8b5b55699df84b6c5a1f9bc39b2e23eaf5a2022470f411ea7"
   },
   {
+   "id": "divider-pex-640mhz-first-stage-sizing",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "the sized divider_chain export (sha256 0c97ce28..., frozen as netlist-snapshots/divider_chain_sized.spice): RECORD-003's repaired chain with XD0's toggle flop as dff_tg_hv_first, its clock inverters and Q driver at 1.25x inv_hv (DR-017, proposed); and the full PEX netlist (sha256 b7cb8b8c...) of layout record 20261220-234004-bbec8b04 (GDS sha256 1dd299cd...374e)",
+   "context": "Matched 640 MHz comparison on the sized first stage's own extraction, the 64 ns hot probes at 640-768 MHz on both legs, and the settled-window controls and XD0 swallow-path timing that locate the remaining hot N=127 miscount. Candidate evidence with signoff pending (issue #519).",
+   "conditions": "mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (probes and controls: 125 C, 640-768 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (probes, controls) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.",
+   "method": "RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each) with the sized export as the schematic leg; make_hot_probes.py counts VDD/2 up-crossings of ck1 against ck in the 64 ns probe; settled_counts.py scores the hot N=127 unit's settled periods on control DUTs (scale_devices.py --targets); modulus_path.py times XD0's swallow path against the CKIN edge that samples it.",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-009-divider-640mhz-first-stage-sizing-matched-comparison.md",
+   "tables": [
+    {
+     "id": "r9-schematic",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r9/results/schematic/maxfreq-coarse.csv",
+     "sha256": "84ab2b932881c0e235cb034ee6876fc4b53f434619d48510c087901459e6756c"
+    },
+    {
+     "id": "r9-extracted",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r9/results/extracted/maxfreq-coarse.csv",
+     "sha256": "a896d6e4545fe6c5edcd5e1c63bd59f889fa467a22fda762543d6d5d304bcb9e"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "r9-schematic",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "r9-extracted",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    }
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "notes": [
+    "On the RECORD-008 extraction, x1.05, x1.10, x1.15 and x1.20 scales of XDFFQ's six devices give 16, 17, 18 and 20 rising ck1 crossings at 1.65 V against 41 on both words in the 64 ns probe. At x1.10, N=64 completes 16 rises from 0.33 V to 2.97 V. At x1.20, net1 toggles twice at N=127 against 20 at x1.25. The x1.25 short probe gives the exact cascade on both words (RECORD-008).",
+    "Sized layout: 54 placement groups, the sized pair directly after XDFFQ's chunk; LVS matches 394/394 devices and 181/181 nets, block DRC and both ERC specs are clean, the other five blocks' GDS are byte-identical; routed wire 78350 um. ck1 30.2 -> 27.0 fF, CKIN 11.2 -> 15.8 fF, XD0.XDFFQ.CLKB 9.6 -> 12.3 fF against RECORD-008.",
+    "Hot probes at 125 C on the sized extraction: at 640 MHz ck1 gives 20 edges against 41 for both words (10-90 % rise 0.446 and 0.452 ns). At x1.25 overall, 672, 704, 736 and 768 MHz give 15, 15, 16 and 12. At 672 MHz, x1.375 and x1.5 overall recover edges, giving 17 and 18 rising ck1 crossings per 43 CKIN crossings on both words. Both still fail the short probe, and the limiting path at 672 MHz remains undetermined.",
+    "Comparison: 7 of 8 exact. Both 27 C points and the 125 C N=64 point are exact on the extracted leg (5 settled periods each); the 125 C N=127 point counts 128 on all five settled periods.",
+    "The remaining miscount is the swallow's return path: after the swallowing CKIN edge MODOUT falls at 939 ps and the toggle flop's D rises through mid-supply at 1567 ps against the next edge at 1562 ps, and Q first rises at 4024 ps, after the following CKIN edge at 3125 ps, consistent with a missed toggle. Scaling XDFFQ's six devices to x1.5 or x2 overall still counts 128. The x1.25 swallow-path control on the same extraction counts 127 on all five settled periods. It widens 18 MOS devices across one flop and five gates. That includes six in XDFFM (clock inverters and Q driver), two in XN2 (Q branch), two in XI2, four in XN3 (MODOUT and MODIN branches), two in XI1 and two in XNOR (Q branch). The tested smaller controls (xdffm, launch, term, and xdffm,launch) count 128. Standalone xnor and three-group combinations remain untested, so the minimum sufficient sizing remains undetermined. The 18-device control is the candidate for a separate sizing decision under #519. The divider remains STALE_PENDING until all eight points pass on an extraction."
+   ],
+   "record_sha256": "9a7de1a0444ab1781e87874af584f460fcf556644ac0c993b98ba67b87ee6c92"
+  },
+  {
    "id": "postlayout-pex-lock-detector-rerun157",
    "section": "sg13cmos5l-postlayout-pex-pvt",
    "pdk": "SG13CMOS5L",
