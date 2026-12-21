@@ -1419,11 +1419,11 @@ the min/max.
 | NEGATIVE CONTROL (pre-#165 source follower): max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code (`value`) | mV | `control` | name=ofs_off_max_mv_40 | 1 | 0 | 1065.41 | 1065.41 | `name`: ofs_off_max_mv_40 |
 | NEGATIVE CONTROL (pre-#165 source follower): max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code (`value`) | mV | `control` | name=ofs_off_max_mv_80 | 1 | 0 | 1125.95 | 1125.95 | `name`: ofs_off_max_mv_80 |
 | buffer-added VOUT capacitance over VOUT 0.3-2.9 V (one row per VOUT point) (`value`) | fF | `cin` | - | 14 | 0 | 3.72779 | 10.4602 | `name`: 14 distinct (cin_ff_0p3 .. cin_ff_2p9) |
-| buffer loop phase margin at VDUMP = 0.5 V (`value`) | rad | `loopgain` | name=pm_rad_0p5 | 1 | 0 | 1.30048 | 1.30048 | `name`: pm_rad_0p5 |
-| buffer loop phase margin at VDUMP = 1 V (`value`) | rad | `loopgain` | name=pm_rad_1 | 1 | 0 | 1.34506 | 1.34506 | `name`: pm_rad_1 |
-| buffer loop phase margin at VDUMP = 1.65 V (`value`) | rad | `loopgain` | name=pm_rad_1p65 | 1 | 0 | 1.28203 | 1.28203 | `name`: pm_rad_1p65 |
-| buffer loop phase margin at VDUMP = 2.4 V (`value`) | rad | `loopgain` | name=pm_rad_2p4 | 1 | 0 | 1.30931 | 1.30931 | `name`: pm_rad_2p4 |
-| buffer loop phase margin at VDUMP = 2.7 V (`value`) | rad | `loopgain` | name=pm_rad_2p7 | 1 | 0 | 1.32612 | 1.32612 | `name`: pm_rad_2p7 |
+| buffer loop phase margin at VOUT = 0.5 V (`value`) | rad | `loopgain` | name=pm_rad_0p5 | 1 | 0 | 1.30048 | 1.30048 | `name`: pm_rad_0p5 |
+| buffer loop phase margin at VOUT = 1 V (`value`) | rad | `loopgain` | name=pm_rad_1 | 1 | 0 | 1.34506 | 1.34506 | `name`: pm_rad_1 |
+| buffer loop phase margin at VOUT = 1.65 V (`value`) | rad | `loopgain` | name=pm_rad_1p65 | 1 | 0 | 1.28203 | 1.28203 | `name`: pm_rad_1p65 |
+| buffer loop phase margin at VOUT = 2.4 V (`value`) | rad | `loopgain` | name=pm_rad_2p4 | 1 | 0 | 1.30931 | 1.30931 | `name`: pm_rad_2p4 |
+| buffer loop phase margin at VOUT = 2.7 V (`value`) | rad | `loopgain` | name=pm_rad_2p7 | 1 | 0 | 1.32612 | 1.32612 | `name`: pm_rad_2p7 |
 
 ### closed-loop-tracking-dumpbuf
 
