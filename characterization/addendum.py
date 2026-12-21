@@ -77,9 +77,9 @@ def check(path, sim):
 
 
 def target_problem(target, sim, bench):
-    """The shared finding on an ``ADDENDUM-FOR`` value, or None when it names a
-    record of `bench`: an existing ``RECORD-*.md`` directly under
-    ``<bench>/records/``."""
+    """The shared finding on a record-target value (``ADDENDUM-FOR``, and the
+    item-9 gate's ``ADDENDUM-RERUN``), or None when it names a record of
+    `bench`: an existing ``RECORD-*.md`` directly under ``<bench>/records/``."""
     prefix = bench + "/records/"
     name = target[len(prefix):] if target.startswith(prefix) else None
     if name is None or "/" in name or ".." in target:

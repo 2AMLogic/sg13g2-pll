@@ -316,6 +316,19 @@ class Addenda(AddendaBase):
         rc, err = self.run_main()
         self.assertEqual(rc, 0, err)
 
+    def test_non_markdown_rerun_fails_markdown_rerun_resolves(self):
+        p, rel = self.orig()
+        body = f"Supersedes {Path(rel).name}.\n{GOOD}"
+        rr = self.rerun(rel, body=body, name="RECORD-098-rerun.txt")
+        self.addendum(rel, "superseded", RERUN=rr)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("dangling ADDENDUM-RERUN", err)
+        rr = self.rerun(rel, body=body)
+        self.addendum(rel, "superseded", RERUN=rr)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+
     def test_superseded_must_not_assert_old_environment(self):
         p, rel = self.orig()
         rr = self.rerun(rel)
