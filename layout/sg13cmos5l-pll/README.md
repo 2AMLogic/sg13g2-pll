@@ -364,6 +364,25 @@ measurement is the hot bracket. At 125 °C the extracted first stage passes
 at 608 MHz and fails at 640 MHz, with no tested point in between. The
 target is 5.3 % above the highest tested pass. For localized sizing, x1.25
 is the smallest tested passing width scale on the extracted DUT.
+RECORD-009's sized first stage added a width variant only XD0
+instantiates, which the split kept whole and tagged with its cell so the
+search seeded it inside that cell. RECORD-010 (same issue) sized the rest of
+XD0's swallow path (DR-018) and found a sized design is only as good as its
+wire: with the variant's twelve devices per flavour packed to the cap, the
+piece holding `XI2` with `XDFFM`'s sized inverters landed two groups from
+`XN2`, `XD0.nm` grew from 28 to 322 um of trunk, the launch into the MODOUT
+flop missed its capture by 21 ps and the hot N=127 point counted 126 where a
+control on RECORD-009's wire had counted 127. The split now cuts every group
+of a cell on that cell's own sub-block boundaries
+(`cmos5l_floorplan.cell_subblock_chunks`), so a width variant's pieces match
+the unit-width pieces of the same sub-blocks and are seeded right behind
+them (60 groups), and the first stage's launch and return nets rank with its
+toggle loop. On that placement `XD0.nm` is 46 um / 6.3 fF, `net1` 80 um /
+10.5 fF, DRC/LVS/ERC verdicts unchanged, the other five blocks' GDS
+byte-identical, and the matched comparison is **8 of 8** — the hot N=127
+point exact at `mos_tt`/125 C and 640 MHz on the full extraction —
+`sim/sg13cmos5l-klt-pex-signoff/records/RECORD-010`. `ck1` paid for the
+chunk order (27 -> 39 fF), which the sized Q driver carries.
 
 **Why not `klt gen-compose --routing`.** `klt gen-compose` has a router, and
 this repo's SG13G2 flow already drives that verb for placement. Two separate,
