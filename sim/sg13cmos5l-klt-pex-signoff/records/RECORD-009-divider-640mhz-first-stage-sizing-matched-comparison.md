@@ -249,16 +249,19 @@ and 640 MHz, five settled periods each:
 | `xdffm,launch,term,xnor` x1.25 (the whole swallow path) | 18 | **127 127 127 127 127** |
 
 No device of `XDFFQ` is on the path that keeps N=127 at 128, and doubling
-`XDFFQ`'s drive does not reach it. No single group of the swallow path
-restores 127 either; the whole path at the same x1.25 does. This control
-retains this record's wire and is not an extraction; it qualifies nothing.
+`XDFFQ`'s drive does not reach it. The tested smaller swallow-path controls
+(`xdffm`, `launch`, `term`, and `xdffm,launch`) count 128; the whole path at
+the same x1.25 counts 127. Standalone `xnor` and three-group combinations
+are untested, so the minimum sufficient sizing remains undetermined. The
+passing control retains this record's wire; qualification requires its own
+extraction.
 
 ### Which edge loses (`diag/modulus/`)
 
 `modulus_path.py` renders the same deck with twenty XD0 modulus-path nodes
 dumped over two settled periods and times the crossings against the CKIN
 edge that swallows -- the first rising edge after `mod0` rises with Q low and
-MODOUT high -- and the next edge, one 1.5625 ns period later:
+MODOUT high -- and the next two measured CKIN edges:
 
 | After the swallowing edge | 10 % | 50 % | 90 % |
 | --- | --- | --- | --- |
@@ -268,9 +271,10 @@ MODOUT high -- and the next edge, one 1.5625 ns period later:
 | `XD0_t1` (swallow term) falls | 1174 ps | 1251 ps | 1325 ps |
 | `XD0_dq` (the toggle flop's D) rises | 1343 ps | **1567 ps** | 1856 ps |
 
-The next CKIN edge is at 1562 ps: `dq` crosses mid-supply at the edge that
-should sample it high, the toggle is missed, and Q first rises 4024 ps after
-the swallowing edge instead of at the next one. MODOUT's clk-to-Q alone is
+The measured next CKIN edge is at 1562 ps and the following edge is at
+3125 ps. `dq` crosses mid-supply at the edge that should sample it high.
+Q first rises 4024 ps after the swallowing edge, after the following CKIN
+edge, consistent with a missed toggle. MODOUT's clk-to-Q alone is
 0.94 ns at 125 C on this extraction (the MODOUT flop's unit Q driver on
 24 fF), and the three gates behind it need a further 0.63 ns. This is the
 loop DR-016 named and left unprobed: MODOUT (clk-to-Q) -> NAND3 -> INV ->
@@ -281,8 +285,8 @@ the flop's master node at 1462 ps, 100 ps before the edge that samples it.
 
 ## 8. What remains
 
-1. **Size XD0's swallow path.** The measured remedy is x1.25 on 18 devices
-   of `div23_cell_first`: the MODOUT flop's clock inverters and Q driver,
+1. **Consider sizing XD0's swallow path.** The passing control uses x1.25 on
+   18 devices of `div23_cell_first`: the MODOUT flop's clock inverters and Q driver,
    `XN2`'s Q branch, `XI2`, `XN3`, `XI1` and `XNOR`'s Q branch, on top of the
    x1.25 this record lands. That sizes a second flop and four gates, beyond
    the `XDFFQ` sizing issue #519 scoped, so it is a decision for the issue,
@@ -350,9 +354,11 @@ the flop's master node at 1462 ps, 100 ps before the edge that samples it.
 
 Run from the root of a checkout of this commit, with `PDK_ROOT` set to the
 nominal install's parent, `KLT` to the worktree venv's klt 0.8.0, `LOCAL` to
-a tree whose three MOS OSDI objects run on the host (Friction) and
-`CI_LAYOUT_PDK_ROOT` to a PDK root laid out as `netlist.yml` builds it
-(section 2). The batch commands use the dev client on `PATH`. The archived
+a tree whose three MOS OSDI objects run on the host (Friction),
+`PINNED_PDK` to the pinned `ihp-sg13cmos5l` tree (with its sibling pinned
+`ihp-sg13g2` model files and the eleven staged inputs matching the archived
+manifest hashes in §6), and `CI_LAYOUT_PDK_ROOT` to a PDK root laid out as
+`netlist.yml` builds it (section 2). The batch commands use the dev client on `PATH`. The archived
 decks name the absolute path of the checkout they were rendered in, so a
 replay compares summaries, not deck bytes.
 
@@ -374,9 +380,9 @@ python3 -B manifests/check_netlist_stamp.py
 # 3: the flow regenerates the record (the compose record is deterministic).
 PDK_ROOT="$PDK_ROOT" layout/bin/run-pll-cmos5l-layout-flow.sh
 python3 -B manifests/check_lvs_coverage.py --record "$record"
-KLT="$KLT" PDK_ROOT="$PDK_ROOT" layout/sg13cmos5l-pll/reports/20261220-234800-bbec8b04-erc/run-erc.sh
+KLT="$KLT" PDK_ROOT="$PDK_ROOT" bash layout/sg13cmos5l-pll/reports/20261220-234800-bbec8b04-erc/run-erc.sh
 gds=sha256:1dd299cd448aa1690aaab1776f8ee66dcb892ca215e25fc719abcc25a3b1374e
-printf '%s  %s\n' "$gds" "$record/pll_divider_chain.gds" | sha256sum -c -
+printf '%s  %s\n' "${gds#sha256:}" "$record/pll_divider_chain.gds" | sha256sum -c -
 (cd "$signoff" && python3 -I flatten-schematic.py ../../design/sg13cmos5l/netlist/divider_chain.spice \
   divider_chain pll_divider_chain CKIN,CKIN_VCO,DIVOUT,FB,P0,P1,P2,P3,P4,P5,VDD_DIV,VSS > "$work/leg.sp")
 printf '%s  %s\n' 6abbcb6e1bb7f4ccac65a273b03c2748679d404de56921ad3d65e3d25c11eefb "$work/leg.sp" | sha256sum -c -
@@ -393,7 +399,21 @@ python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.p
 python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py \
   --pinned-pdk "$PINNED_PDK" --dut-snapshot "$work/dut/divider_chain.pex.spice" \
   --ic-map "$work/dut/ic-map.json" --outdir "$work/extracted" coarse --units "$units" --timeout-s 1800
-cmp "$work/extracted/staged_pdk.sha256.csv" "$root/extracted/staged_pdk.sha256.csv"
+# Compare staged names and hashes on both legs. Source paths depend on the host.
+python3 - "$root" "$work" <<'PY'
+import csv
+import sys
+from pathlib import Path
+
+def hashes(root, leg):
+    with (root / leg / "staged_pdk.sha256.csv").open(newline="") as stream:
+        return {row["staged_name"]: row["sha256"] for row in csv.DictReader(stream)}
+
+archive, generated = map(Path, sys.argv[1:])
+for leg in ("schematic", "extracted"):
+    if hashes(generated, leg) != hashes(archive, leg):
+        raise SystemExit(f"{leg}: staged PDK bytes differ from the archive")
+PY
 cmp "$work/schematic/decks/divider_chain.spice" "$root/schematic/decks/divider_chain.spice"
 for leg in schematic extracted; do
   stage=$work/$leg; run=$stage/run-coarse; results=$work/results/$leg; mkdir -p "$results"

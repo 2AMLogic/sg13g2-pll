@@ -14,9 +14,12 @@ less 80 ps, as the generator writes it). The DUT is the one the deck already
 includes (`<leg>/decks/divider_chain.spice`: the leg's staged snapshot, or
 its extracted DUT) unless `--dut` names another for a leg (a diagnostic
 control). Decks are named as RECORD-008's, so `replay_probes.py --root` runs
-them: `waves-<leg>-125c[-n<N>][-f<FFFF>]-<tag>.sp`. Stdlib only.
+them: `waves-<leg>-125c[-n<N>][-f<FFFF>]-<tag>.sp`. Integer frequencies retain
+the original names; fractional frequencies include the fractional MHz value.
+Stdlib only.
 """
 import argparse
+import math
 import pathlib
 import re
 import sys
@@ -42,7 +45,8 @@ def drive_at(text, fmhz):
 
 def probe_name(leg, n, fmhz, tag):
     word = "" if n == 64 else f"-n{n}"
-    freq = "" if fmhz == 640 else f"-f{int(fmhz):04d}"
+    freq_label = f"{int(fmhz):04d}" if fmhz == int(fmhz) else str(fmhz)
+    freq = "" if fmhz == 640 else f"-f{freq_label}"
     return f"waves-{leg}-125c{word}{freq}-{tag}"
 
 
@@ -56,6 +60,12 @@ def main(argv=None):
     ap.add_argument("--freqs-mhz", default="640")
     ap.add_argument("--dut", action="append", default=[], metavar="LEG=PATH")
     a = ap.parse_args(argv)
+    try:
+        frequencies = [float(f) for f in a.freqs_mhz.split(",")]
+    except ValueError:
+        ap.error("--freqs-mhz must be a comma-separated list of frequencies")
+    if any(not math.isfinite(f) or f <= 0 for f in frequencies):
+        ap.error("--freqs-mhz values must be finite and positive")
     root = pathlib.Path(a.compare640).resolve()
     out = pathlib.Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -65,7 +75,7 @@ def main(argv=None):
         dut = pathlib.Path(duts[leg]).resolve() if leg in duts else decks / "divider_chain.spice"
         for n in (int(w) for w in a.words.split(",")):
             text = (decks / f"n{n}_mos_tt_125c_3v3_f0640.sp").read_text()
-            for fmhz in (float(f) for f in a.freqs_mhz.split(",")):
+            for fmhz in frequencies:
                 name = probe_name(leg, n, fmhz, a.tag)
                 deck = wave_deck(text, leg, decks, dut, out / f"{name}.txt")
                 if fmhz != 640:

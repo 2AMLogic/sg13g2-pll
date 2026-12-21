@@ -15,11 +15,13 @@ host's OSDI objects staged beside it, and scores the settled FB periods
 exactly as `collect_maxfreq.py` and `score.py` do: the rising CKIN edges
 inside each half-open `[FB rise, next FB rise)` interval from the unit's
 `t_settle_s` to `t_score_end_s`. Prints one line per control and keeps each
-control's deck and ngspice stdout under `<out>/<name>/`; a control whose
-stdout is already there is re-scored, not re-run. Stdlib only.
+control's deck and ngspice stdout under `<out>/<name>/`. Each invocation
+re-stages its inputs and runs ngspice, even when reusing a control name.
+Stdlib only.
 """
 import argparse
 import concurrent.futures
+import fcntl
 import re
 import shutil
 import subprocess
@@ -49,32 +51,29 @@ def score(log, meta):
     return verdict, [p["count"] for p in scored], [p["count"] for p in periods]
 
 
-def complete(log, meta):
-    """True once the stdout holds the deck's last CKIN edge card."""
-    ok, _bad = collector.parse_stdout(log)
-    return f"tck_{meta['k_ck']}" in ok
-
-
-def run(name, dut, deck, out, pinned, expected, meta):
+def run(name, dut, deck, out, pinned, expected):
     work = out / name
     work.mkdir(exist_ok=True)
-    log = work / "stdout.log"
-    if log.is_file() and complete(log.read_text(errors="replace"), meta):
-        return name, log.read_text(errors="replace")  # an earlier run of this control
-    shutil.copyfile(dut, work / "divider_chain.spice")
-    rows = stage_pinned_pdk(pinned, work / "pdk", ["cornerMOShv.lib"], OSDI, label=f"settled {name}")
-    write_staged_manifest(work / "staged_pdk.sha256.csv", rows, sort_rows=True)
-    for staged_name, _, digest in rows:
-        if staged_name.startswith("models/") and digest != expected[staged_name]:
-            raise SystemExit(f"{name}: {staged_name} differs from the leg's pinned model card")
-    text = re.sub(r"^(\.lib |pre_osdi )(models|osdi)/", r"\1pdk/\2/", deck, flags=re.M)
-    (work / "unit.sp").write_text(text)
-    with log.open("w") as stream:
-        result = subprocess.run(["ngspice", "-n", "-b", "unit.sp"], cwd=work,
-                                stdout=stream, stderr=subprocess.STDOUT)
-    if result.returncode:
-        raise SystemExit(f"{name}: ngspice exit {result.returncode}, see {log}")
-    return name, log.read_text(errors="replace")
+    # Keep the staged inputs and stdout together when another invocation
+    # uses the same output name while this simulation is running.
+    with (work / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        log = work / "stdout.log"
+        log.unlink(missing_ok=True)
+        shutil.copyfile(dut, work / "divider_chain.spice")
+        rows = stage_pinned_pdk(pinned, work / "pdk", ["cornerMOShv.lib"], OSDI, label=f"settled {name}")
+        write_staged_manifest(work / "staged_pdk.sha256.csv", rows, sort_rows=True)
+        for staged_name, _, digest in rows:
+            if staged_name.startswith("models/") and digest != expected[staged_name]:
+                raise SystemExit(f"{name}: {staged_name} differs from the leg's pinned model card")
+        text = re.sub(r"^(\.lib |pre_osdi )(models|osdi)/", r"\1pdk/\2/", deck, flags=re.M)
+        (work / "unit.sp").write_text(text)
+        with log.open("w") as stream:
+            result = subprocess.run(["ngspice", "-n", "-b", "unit.sp"], cwd=work,
+                                    stdout=stream, stderr=subprocess.STDOUT)
+        if result.returncode:
+            raise SystemExit(f"{name}: ngspice exit {result.returncode}, see {log}")
+        return name, log.read_text(errors="replace")
 
 
 def main(argv=None):
@@ -99,7 +98,7 @@ def main(argv=None):
     duts = dict(spec.split("=", 1) for spec in a.dut) or {a.leg: str(stage / "decks" / "divider_chain.spice")}
     verdicts = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
-        futures = [pool.submit(run, name, Path(path).resolve(), deck, out, a.pinned_pdk, expected, meta)
+        futures = [pool.submit(run, name, Path(path).resolve(), deck, out, a.pinned_pdk, expected)
                    for name, path in duts.items()]
         for future in concurrent.futures.as_completed(futures):
             name, log = future.result()

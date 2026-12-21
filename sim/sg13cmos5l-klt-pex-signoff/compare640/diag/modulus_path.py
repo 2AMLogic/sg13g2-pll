@@ -14,7 +14,7 @@ MODOUT, which asserts only once the modulus chain has settled.
 
 `analyze` reads the dump and times, against the CKIN edge that swallows (the
 first rising edge after MODIN rises with Q low and MODOUT high) and the next
-edge one period later, the 10/50/90 % crossings of the MODOUT flop's slave
+measured CKIN edge, the 10/50/90 % crossings of the MODOUT flop's slave
 node, MODOUT, the swallow term's NAND3 and inverter, and the toggle flop's D;
 then the launch path (Q -> NAND2 -> inverter -> the MODOUT flop's master node)
 on the ordinary toggle before it. Stdlib only.
@@ -88,10 +88,11 @@ def analyze(path):
     t_mod0 = next(t for t, v in zip(times, col["mod0"]) if v > 1.65)
     swallow = next(t for t in edges("ck", t_mod0, t_mod0 + 4 * period)
                    if col["ck1"][at(t - 0.03e-9)] < 1.0 and col["net1"][at(t - 0.03e-9)] > 2.5)
-    nxt = swallow + period
-    rise = cross("ck1", swallow + 0.2e-9, swallow + 4 * period, 1.65, True)
+    nxt, following = edges("ck", swallow + 0.5 * period, swallow + 2.5 * period)
+    rise = cross("ck1", swallow, swallow + 4 * period, 1.65, True)
     print(f"MODIN of XD0 (mod0) rises at {t_mod0 * 1e9:.3f} ns; the swallowing CKIN edge follows at "
-          f"+{(swallow - t_mod0) * 1e12:.0f} ps; the next edge at +{period * 1e12:.0f} ps")
+          f"+{(swallow - t_mod0) * 1e12:.0f} ps; the next edge at +{(nxt - swallow) * 1e12:.0f} ps; "
+          f"the following edge at +{(following - swallow) * 1e12:.0f} ps")
     print(f"{'swallow path after the edge':22} {'10 %':>7} {'50 %':>7} {'90 %':>7}   (ps)")
     for node, rising in (("XDFFM_S", False), ("net1", False), ("nt", True), ("t1", False), ("dq", True)):
         t10 = cross(node, swallow - 0.1e-9, nxt + 0.8e-9, 0.33 if rising else 2.97, rising)
@@ -100,12 +101,15 @@ def analyze(path):
         shown = lambda t: f"{(t - swallow) * 1e12:7.0f}" if t else "      -"  # noqa: E731
         print(f"{node:22} {shown(t10)} {shown(t50)} {shown(t90)}")
     if rise is None:
-        print("Q (ck1) does not rise in the three periods after the swallowing edge")
-    elif rise > nxt + 0.2e-9:
-        print(f"Q (ck1) first rises at +{(rise - swallow) * 1e12:.0f} ps, after the edge at "
-              f"+{period * 1e12:.0f} ps: that edge's toggle is missed")
+        print("Q (ck1) does not rise in the four periods after the swallowing edge")
     else:
-        print(f"Q (ck1) rises at +{(rise - swallow) * 1e12:.0f} ps, at the next edge as it should")
+        if rise < nxt:
+            cycle = "before the next CKIN edge"
+        elif rise < following:
+            cycle = "within the next CKIN cycle"
+        else:
+            cycle = "at or after the following CKIN edge"
+        print(f"Q (ck1) first rises at +{(rise - swallow) * 1e12:.0f} ps, {cycle}")
     ordinary = swallow - 3 * period
     print(f"\nlaunch path after the ordinary toggle {3} periods earlier (Q falls):")
     for node, rising in (("XDFFQ_S", False), ("ck1", False), ("nm", True), ("dmodout", False), ("XDFFM_M", False)):
