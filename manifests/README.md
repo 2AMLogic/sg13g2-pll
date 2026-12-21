@@ -787,9 +787,15 @@ hand):
 - divider speed evidence on the current design (no tracking issue filed; the
   #168 follow-on retained edge counts but they are not selected into the
   summary);
-- the charge-pump PVT evidence for the DR-010 dump buffer (no tracking issue
-  filed — the up/dn mismatch Monte Carlo now exists, see "Item 6", but the
-  dump buffer itself is still nominal-only), the real-cp loop PM re-check
+- the charge-pump PVT evidence for the DR-010 dump buffer — the systematic
+  grids now exist
+  ([`RECORD-008`](../sim/sg13cmos5l-cp-icp-trim/records/RECORD-008-issue517-tracking-dumpbuf-pvt-pinned.md),
+  issue #517: 15 PVT corners, both supply endpoints, buffer loading and
+  buffer loop gain, on the pinned model closure; the 80 uA idle offset fails
+  its 100 mV bound at `mos_ss`/125 C and `mos_sf`/125 C, re-sizing tracked in
+  #671) — but the buffer's Monte Carlo offset, low `Icp*Tref`, post-layout
+  tracking and row 7 across PVT are still owed (#672; the up/dn mismatch
+  Monte Carlo exists, see "Item 6"), the real-cp loop PM re-check
   across the fast/slow grid (#203), and a closed loop that acquires across
   all of PVT (the real-divider loop now locks at 16 of 17 PVT corners —
   [`RECORD-002`](../sim/sg13cmos5l-closed-loop-real-divider/records/RECORD-002-divider-compatible-operating-point-nominal.md)
