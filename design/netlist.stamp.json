@@ -3,7 +3,7 @@
   "trees": {
     "design": {
       "source_files": 60,
-      "sources_sha256": "af5766ce78eecdd980c3a1cc5d02421b58a1be3da7d2692dee63952a5171e2b7"
+      "sources_sha256": "2dd0e4a8982dfa39fa9a9b9155720f00811399dc9ce69013b13a6ed493d02d01"
     },
     "design/sg13cmos5l": {
       "source_files": 60,
@@ -21,7 +21,7 @@
     },
     "design/netlist/lock_detector.spice": {
       "tree": "design",
-      "sha256": "7f531a74d7bcaa6cc9b636f70208f15fefe5083dd5fc6fa963291a92531f1403"
+      "sha256": "80dc8dc951d39f49e3341b2ff6afbfe226b5429f4394cd43b116687d83c6e807"
     },
     "design/netlist/loop_filter.spice": {
       "tree": "design",
