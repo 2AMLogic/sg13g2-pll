@@ -550,7 +550,10 @@ cmp "$PEX_WORK/pll_divider_chain.pex.spice" "$root/pex/pll_divider_chain.pex.spi
 python3 -I "$cmp/build-extracted-dut.py" --pex "$PEX_WORK/pll_divider_chain.pex.spice" \
   --source-gds "$divider_gds" --layout-gds "$gds" \
   --out "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json"
-cmp "$work/dut/divider_chain.pex.spice" "$root/dut/divider_chain.pex.spice"
+# The generated DUT records the fresh GDS path. Compare its digest and netlist.
+normalize_dut() { sed '4s#^\* .* (sha256:#* (sha256:#' "$1"; }
+diff <(normalize_dut "$work/dut/divider_chain.pex.spice") \
+     <(normalize_dut "$root/dut/divider_chain.pex.spice")
 cmp "$work/dut/ic-map.json" "$root/dut/ic-map.json"
 "$KLT_PY" -I "$diag/cap_model.py" "$record/compose.divider_chain.json" \
   "$PEX_WORK/pll_divider_chain.pex.spice" | diff - "$root/diag/cap_model.txt"
