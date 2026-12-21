@@ -19,9 +19,11 @@ and the toggle flop's D, three gates later, crosses mid-supply at 1567 ps
 against the next edge at 1562 ps, so that edge's toggle is missed. No device
 of `XDFFQ` is on that path -- widening its six devices to x1.5 or x2 still
 counts 128 -- while a control widening the whole swallow path of XD0 by the
-same 1.25 counts 127 on all five settled periods on the same extraction, and
-no tested subset of it does. The path is the one-clock-period loop DR-016
-named and left unprobed: MODOUT's clk-to-Q through `XN3`, `XI1` and `XNOR`
+same 1.25 counts 127 on all five settled periods on the same extraction.
+The four smaller selections tested there (MODOUT flop, launch, swallow
+term, and MODOUT flop plus launch) each count 128. The path is the
+one-clock-period loop DR-016 named and left unprobed: MODOUT's clk-to-Q
+through `XN3`, `XI1` and `XNOR`
 to the toggle flop's D, with the launch from Q through `XN2` and `XI2` into
 the MODOUT flop beside it.
 
@@ -46,14 +48,13 @@ shared gates are unchanged, so the other five blocks' exports are
 byte-identical. With DR-017's six, twenty-four devices of XD0 carry the
 1.25x widths; XD1..XD5 and `XFRT` keep the unit cells, and the registered
 modulus (DR-016) is untouched. The minimum sufficient sizing remains
-undetermined: RECORD-009 tested no smaller subset, and this record does not
-screen more.
+undetermined. The smaller selections were tested on RECORD-009's extraction,
+and the passing matched-chunk extraction has yet to be screened with a subset.
 
-The sizing is necessary and measured, not sufficient on its own. On the
-sized design's first extraction -- the flow's packed width-variant pieces --
-the hot point counts 126, because the launch into the MODOUT flop misses
-its capture by 21 ps (RECORD-010 sections 3-7). The layout flow now cuts a
-cell's width variant on the cell's own sub-block boundaries so each sized
+On the sized design's first extraction with packed width-variant pieces,
+the hot point counts 126. The `dmodout` transition leads the sampling edge
+by 21–22 ps in the failed MODOUT capture (RECORD-010 sections 3–7). The layout
+flow now cuts a cell's width variant on the cell's own sub-block boundaries so each sized
 piece sits beside the unit-width piece of its sub-blocks, and ranks the
 launch and return nets with the toggle loop; on that extraction the hot
 point is exact (RECORD-010 sections 8-10). That is a floorplan change under
@@ -70,18 +71,19 @@ only demonstrated on a wire that keeps it local.
   one-shot again on that extraction and the count returns to 128, the
   release failure; x1.5 on both flops' `XBQ` with `XNOR`'s t1 branch, and
   with every gate of XD0 whole at x1.25, still count 128 (RECORD-010
-  section 7). On that wire no device-only remedy closes both loops.
+  section 7). The tested sizing controls on that wire all miscount.
+  Whether another sizing would work on that wire remains unknown.
 - **Leaving the two branches Q drives at the unit widths** -- un-widening
-  `XN2`'s and `XNOR`'s Q branches on that extraction breaks the toggle loop
-  (137/138): both are necessary to the sized design.
+  `XN2`'s and `XNOR`'s Q branches together on that extraction gives 137/138.
+  Each branch's individual necessity remains unknown.
 - **Sizing the whole of XD0** -- every gate and both flops: no measured gain
   on the first extraction (above), and more load on `ck1` and `P0` for it.
 - **Parameterising `nand2_hv`, `nand3_hv`, `nor2_hv`** -- the sizing could be
   an instance parameter with the unit size as default. That edits three cells
   other blocks instantiate and puts their exports in play; three local cells
   leave the other five exports byte-identical.
-- **Placement alone** -- RECORD-009's wire was the local one for the unit
-  devices and still counted 128: the release path needs the drive.
+- **RECORD-009's layout with only DR-017's sizing** -- the hot point counted
+  128 and the release path missed the next toggle.
 - **A faster first-stage topology** -- DR-001's deferred fallback and #514's
   subject. It addresses 1562 MHz, not the 640 MHz closure this record steps
   toward.

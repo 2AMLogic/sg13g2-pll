@@ -9,9 +9,9 @@
   extraction the launch into the MODOUT flop misses its capture and the hot
   point counts 126, because the flow's packed width-variant piece holds
   `XI2` with `XDFFM`'s sized inverters two groups away from `XN2`, and
-  `XD0.nm` grows from 28 to 322 um of trunk (§3-§7). No device-only remedy
-  closes that wire (§7). The floorplan now cuts a cell's width variant on
-  the cell's own sub-block boundaries, so every sized piece sits beside the
+  `XD0.nm` grows from 28 to 322 um of trunk (§3-§7). All four sizing controls
+  tested on that extraction miscount (§7). The floorplan now cuts a cell's
+  width variant on the cell's own sub-block boundaries, so every sized piece sits beside the
   unit-width piece of its sub-blocks, and ranks the launch and return nets
   with the toggle loop (§8); on that extraction the record's hot probes,
   settled counts and matched comparison follow in §9-§10.
@@ -42,8 +42,10 @@
 ## 2. The decision: DR-018's eighteen devices on the swallow path
 
 On RECORD-009's extraction the control `xdffm,launch,term,xnor` at x1.25
-counts 127 on all five settled periods, and no tested subset does. Mapped
-to the schematic it is eighteen MOS devices of `div23_cell_first`:
+counts 127 on all five settled periods. Each of the four smaller selections
+tested there (MODOUT flop, launch, swallow term, and MODOUT flop plus launch)
+counts 128. Mapped to the schematic the full control is eighteen MOS devices
+of `div23_cell_first`:
 
 - `XDFFM` is `dff_tg_hv_first` (DR-017's cell: `XICLK`, `XICKBB`, `XBQ` on
   `inv1p25x_hv`), six devices;
@@ -157,19 +159,19 @@ modulus-path nodes from 396 to 620 ns. On this extraction **no CKIN edge in
 the four periods after MODIN rises finds Q low with MODOUT high: the
 one-shot never opens**, and `net1` does not rise in the window
 (`diag/modulus/`). The analyzer therefore times the launch that sets
-MODOUT, after each edge that raises Q (four periods, 21-22 ps of margin
-each):
+MODOUT after each edge that raises Q. In all four periods, `dmodout`
+crosses mid-supply 21–22 ps before the sampling edge and capture fails:
 
-| After the edge that raises Q | Q rise | `dmodout` rise | sampling edge | margin | MODOUT flop's master after that edge |
+| After the edge that raises Q | Q rise | `dmodout` rise | sampling edge | `dmodout` lead | MODOUT flop's master after that edge |
 | --- | --- | --- | --- | --- | --- |
 | 4 periods | 1064-1065 ps | 1541-1542 ps | 1562-1563 ps | **21-22 ps** | rises +85 to +100 ps, falls back +310 to +325 ps |
 
-On RECORD-009's extraction the same launch had 100 ps of margin (`dmodout`
-at 1462 ps on the falling transition). Here `P.Q` reaches the MODOUT flop's
-master 21 ps before the edge that samples it; the master starts to follow,
-and the latch's keeper pulls it back before the input gate has closed. The
-flop never captures a 1, MODOUT stays low, the swallow term never asserts
-and the chain counts 126.
+On RECORD-009's extraction the `dmodout` falling transition at 1462 ps
+preceded the sampling edge by 100 ps. Here the master starts to follow
+`dmodout` after the sampling edge and falls back before the input gate has
+closed. The flop never captures a 1, MODOUT stays low, the swallow term
+never asserts and the chain counts 126. The waveform measures transition
+timing. The flop's setup requirement remains unmeasured.
 
 Per net, PEX capacitance beside `cap_model.py` on each record's own
 `compose.divider_chain.json`, with RECORD-009's extraction:
@@ -196,7 +198,7 @@ than RECORD-009; the toggle flop's own clock nodes grew 4 fF each because
 its sized inverters were two groups from its latch. The sizing did what it
 was measured to do; the wire it was measured on did not come with it.
 
-## 7. Controls on that extraction: no device-only remedy
+## 7. Sizing controls on the first extraction
 
 **Diagnostic controls, not extractions and not a design.** The hot N=127
 unit's own deck against control DUTs on this record's DUT
@@ -211,11 +213,10 @@ unit's own deck against control DUTs on this record's DUT
 | `qb` x1.2 then `xnor_t,xn2_p,xn3_p` x1.25: both Q drivers at x1.5 and every XD0 logic gate whole | 10 | 128 128 128 128 128 |
 
 A faster Q driver opens the one-shot again and the count returns to
-RECORD-009's 128; sizing every gate of the stage on top of it does not move
-it. Un-widening the two branches Q drives breaks the toggle loop (137/138).
-On this wire both of XD0's one-period loops -- the launch into the MODOUT
-flop and the swallow's release -- sit within about 100 ps of their edges,
-and which one fails is decided by the wire, not by the devices.
+RECORD-009's 128; widening every logic gate of the stage on top of it still
+counts 128. Returning both Q-driven branches to unit width together gives
+137/138. Each branch's individual necessity remains unknown, as does
+whether a different sizing would give an exact count on this wire.
 
 ## 8. The floorplan remedy: matched width-variant chunks
 
@@ -455,18 +456,21 @@ unchanged. #514 owns the new topology and the 1562 MHz campaign.
 
 ## Reproduction
 
-Run from the root of a checkout of this commit, with `PDK_ROOT` set to the
-nominal install's parent, `KLT` to the worktree venv's klt 0.8.0 and
-`KLT_PY` to that venv's python, `PINNED_PDK` to the pinned `ihp-sg13g2` tree
+Run from the root of a disposable checkout of this record, with `PDK_ROOT`
+set to the nominal install's parent, `KLT` to the worktree venv's klt 0.8.0
+and `KLT_PY` to that venv's python, `PINNED_PDK` to the pinned `ihp-sg13g2` tree
 (the install under `$PDK_ROOT` on this host, whose objects run there:
 Friction), and `CI_LAYOUT_PDK_ROOT` to a PDK root laid out as `netlist.yml`
-builds it (section 2). The batch commands use the dev client on `PATH`. The
-archived decks name the absolute path of the checkout they were rendered in,
-so a replay compares summaries, not deck bytes. The first candidate's sections
-(3-7) replay with `root` set to `compare640-r10` and `record` to
-`layout/sg13cmos5l-pll/reports/20261221-030006-7a271499` (GDS
-`sha256:15718dc9…1892`, tag `r10`, `score.py` exit 1); the second's with the
-values below.
+builds it (section 2). Use absolute paths. The batch commands use the dev
+client on `PATH`. The archived decks embed the paths of the checkout where
+they were rendered, so the probe deck comparison normalizes those paths.
+
+The default replay regenerates R11. To regenerate R10, set
+`REPLAY_CANDIDATE=r10` and `R10_CHECKOUT` to the absolute path of a separate,
+clean checkout of `7a271499`, the packed-floorplan revision from §3. Run
+`layout/bin/setup-venv.sh` there first. Run the block below from the checkout
+containing this record and both comparison archives. The layout drivers write
+new report directories and update their respective `LATEST` pointers.
 
 ```bash
 set -euo pipefail
@@ -474,13 +478,29 @@ signoff=sim/sg13cmos5l-klt-pex-signoff
 cmp=$signoff/compare640
 diag=$cmp/diag
 pinned="$PINNED_PDK"
-root=$signoff/compare640-r11
-record=layout/sg13cmos5l-pll/reports/20261221-034901-49a4c45a
-gds=sha256:7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28
+candidate=${REPLAY_CANDIDATE:-r11}
+case "$candidate" in
+  r10)
+    layout_checkout=${R10_CHECKOUT:?Set R10_CHECKOUT to the packed-floorplan checkout}
+    test "$(git -C "$layout_checkout" rev-parse HEAD)" = "$(git rev-parse 7a271499)"
+    gds=sha256:15718dc931fc6967b48e5a53f6fecd87efef5c0d3ac4109fa2290190f0451892
+    expected_score_exit=1
+    ;;
+  r11)
+    layout_checkout=$PWD
+    gds=sha256:7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28
+    expected_score_exit=0
+    ;;
+  *)
+    echo "REPLAY_CANDIDATE must be r10 or r11" >&2
+    exit 2
+    ;;
+esac
+root=$signoff/compare640-$candidate
 units=n64_mos_tt_27c_3v3_f0640,n127_mos_tt_27c_3v3_f0640,n64_mos_tt_125c_3v3_f0640,n127_mos_tt_125c_3v3_f0640
 gen=sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py
 snapshot=sim/sg13cmos5l-divider-max-frequency/netlist-snapshots/divider_chain_swallow_sized.spice
-work=$(mktemp -d "$PWD/compare640-r11.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/compare640-$candidate.XXXXXX")
 
 # 2: the exports regenerate from the schematics; the stamp and the envelope follow.
 PDK_ROOT="$CI_LAYOUT_PDK_ROOT" design/netlist.sh --check
@@ -488,27 +508,46 @@ PDK_ROOT="$CI_LAYOUT_PDK_ROOT" design/sg13cmos5l/netlist.sh --check
 python3 -B manifests/check_netlist_stamp.py
 "$KLT" signoff --attest 1 --inventory manifests/inventories/item-1.json --check manifests/inventories/item-1.envelope.json
 
-# 9: the flow regenerates the record (the compose record is deterministic),
-# the six-block gate, ERC, the SG13G2 placement record and the nominal
-# envelope with the committed request.
-PDK_ROOT="$PDK_ROOT" layout/bin/run-pll-cmos5l-layout-flow.sh
-PDK_ROOT="$PDK_ROOT" layout/bin/run-pll-layout-flow.sh
+# 3 or 9: validate the fresh six-block record and divider GDS before replaying
+# ERC and nominal PEX. Save their outputs outside the archived reports.
+reports=$layout_checkout/layout/sg13cmos5l-pll/reports
+read -r previous_record_id < "$reports/LATEST"
+PDK_ROOT="$PDK_ROOT" "$layout_checkout/layout/bin/run-pll-cmos5l-layout-flow.sh"
+read -r record_id < "$reports/LATEST"
+if [[ -z "$record_id" || "$record_id" == "$previous_record_id" ]]; then
+  echo "Layout replay did not advance $reports/LATEST" >&2
+  exit 1
+fi
+record=$reports/$record_id
+divider_gds=$record/pll_divider_chain.gds
 python3 -B manifests/check_lvs_coverage.py --record "$record"
-KLT="$KLT" PDK_ROOT="$PDK_ROOT" bash layout/sg13cmos5l-pll/reports/20261221-035700-49a4c45a-erc/run-erc.sh
-printf '%s  %s\n' "${gds#sha256:}" "$record/pll_divider_chain.gds" | sha256sum -c -
-PEX_WORK="$work/pex" "$KLT" pex "$record/pll_divider_chain.gds" sim/sg13cmos5l-klt-pex-signoff/requests/divider_chain.request.json \
+printf '%s  %s\n' "${gds#sha256:}" "$divider_gds" | sha256sum -c -
+for spec in erc-supply-spec erc-welltie-check-spec; do
+  PDK_ROOT="$PDK_ROOT" "$KLT" erc "$divider_gds" "layout/sg13cmos5l-pll/$spec.json" \
+    --format json > "$work/$spec.json"
+  jq -e --arg gds "$gds" \
+    '.erc_status == "clean" and .provenance.input.content_hash == $gds' "$work/$spec.json"
+done
+PEX_WORK="$work/pex"
+"$KLT" pex "$divider_gds" "$signoff/requests/divider_chain.request.json" \
   --deck sg13cmos5l --top pll_divider_chain --pdk ihp-sg13cmos5l --pdk-root "$PDK_ROOT" \
   --pins CKIN,CKIN_VCO,DIVOUT,FB,P0,P1,P2,P3,P4,P5,VDD_DIV,VSS --backend local \
   --outdir "$PEX_WORK" -o "$PEX_WORK/pll_divider_chain.pex.spice" --format json > "$work/pex.divider_chain.json"
+jq -e --arg gds "$gds" \
+  '.status == "pass" and .provenance.input.content_hash == $gds' "$work/pex.divider_chain.json"
 cmp "$PEX_WORK/pll_divider_chain.pex.spice" "$root/pex/pll_divider_chain.pex.spice"
-python3 -I "$cmp/build-extracted-dut.py" --pex "$root/pex/pll_divider_chain.pex.spice" \
-  --source-gds "$record/pll_divider_chain.gds" --layout-gds "$gds" \
+python3 -I "$cmp/build-extracted-dut.py" --pex "$PEX_WORK/pll_divider_chain.pex.spice" \
+  --source-gds "$divider_gds" --layout-gds "$gds" \
   --out "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json"
 cmp "$work/dut/divider_chain.pex.spice" "$root/dut/divider_chain.pex.spice"
+cmp "$work/dut/ic-map.json" "$root/dut/ic-map.json"
 "$KLT_PY" -I "$diag/cap_model.py" "$record/compose.divider_chain.json" \
-  "$root/pex/pll_divider_chain.pex.spice" | diff - "$root/diag/cap_model.txt"
+  "$PEX_WORK/pll_divider_chain.pex.spice" | diff - "$root/diag/cap_model.txt"
+if [[ "$candidate" == r11 ]]; then
+  PDK_ROOT="$PDK_ROOT" layout/bin/run-pll-layout-flow.sh
+fi
 
-# 10: the settled screen, then both matched legs on the pinned model bytes.
+# 5 or 10: the settled screen, then both matched legs on the pinned model bytes.
 python3 -I "$diag/settled_counts.py" --compare640 "$root" --leg extracted \
   --unit n127_mos_tt_125c_3v3_f0640 --pinned-pdk "$pinned" --out "$work/settled" \
   --dut asis="$work/dut/divider_chain.pex.spice" | diff - "$root/diag/settled/summary.txt"
@@ -541,8 +580,10 @@ for leg in schematic extracted; do
   jq -r '.units[] | [.id, .stdout] | @tsv' "$stage/coarse.report.json" |
     while IFS=$'\t' read -r unit logfile; do cp "$run/$logfile" "$results/stdout-$unit.txt"; done
 done
+score_exit=0
 python3 -I "$cmp/score.py" --root "$work" --schematic-dut "$snapshot" \
-  --extracted-dut "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json"  # exit 0: 8 of 8
+  --extracted-dut "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json" || score_exit=$?
+test "$score_exit" -eq "$expected_score_exit"
 diff <(jq '[.results[] | {leg, unit, verdict, counts}]' "$root/results/summary.json") \
      <(jq '[.results[] | {leg, unit, verdict, counts}]' "$work/results/summary.json")
 
@@ -563,8 +604,8 @@ for pair in "compare640-r10 r10" "compare640-r11 r11"; do
        <(blank "$r/diag/modulus/waves-extracted-125c-n127-modulus-$tag.sp")
   python3 -I "$diag/replay_probes.py" --root "$r" --pinned-pdk "$pinned" --out "$probes/out-$tag" \
     "$r/diag/"waves-*.sp "$r/diag/modulus/"waves-*.sp
-  python3 -I "$diag/summarize.py" "$probes/out-$tag/diag/waves-"*.txt > "$probes/out-$tag/summary.txt"
-  python3 -I "$diag/edge_stats.py" "$probes/out-$tag/diag/waves-"*.txt > "$probes/out-$tag/edge_stats.txt"
+  python3 -I "$diag/summarize.py" "$probes/out-$tag/bracket/"waves-*.txt > "$probes/out-$tag/summary.txt"
+  python3 -I "$diag/edge_stats.py" "$probes/out-$tag/bracket/"waves-*.txt > "$probes/out-$tag/edge_stats.txt"
   diff "$probes/out-$tag/summary.txt" "$r/diag/summary.txt"
   diff "$probes/out-$tag/edge_stats.txt" "$r/diag/edge_stats.txt"
   python3 -I "$diag/modulus_path.py" analyze "$probes/out-$tag/modulus/waves-extracted-125c-n127-modulus-$tag.txt" | diff - "$r/diag/modulus/summary.txt"
