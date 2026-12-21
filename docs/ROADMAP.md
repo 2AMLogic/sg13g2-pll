@@ -7,7 +7,7 @@ toward T1 sim-validated on the klayout-tools design-evidence ladder: all 22 grad
 in the committed tier report (#6), which needs a ratified `spec/target-spec.md` with every row
 closed or ruled on. The same evidence backs the Chipalooza Challenge #6 entry on SG13CMOS5L (#16).
 
-Status as of 2026-12-21, `main` @ `c190d3af`. Verified against that tree and the tracker as
+Status as of 2026-12-21, `main` @ `560315bd`. Verified against that tree and the tracker as
 read the same day. The verdict of record stays in [`manifests/README.md`](../manifests/README.md)
 and the [tier report](../manifests/sg13g2-pll.tier-report.json); `WORK_PLAN.md` stays the
 generated label-state view. This file says what comes next and why.
@@ -41,11 +41,21 @@ Design facts that shape the plan, each from a committed record:
   divider sized since then (DR-016 to DR-018, #515, #519) has not been re-run in the loop.
   Rows 7, 10 and 11 depend on closed-loop lock (target-spec R-2).
 - **Row 3 retiming closure is unmet at the 1562 MHz top of band** and not relaxed (R-3; DR-012,
-  proposed). The committed chain's last exact N=64 frequency is 880 to 1312 MHz by corner
-  (`sim/sg13cmos5l-divider-max-frequency` RECORD-001); the failing stage is `XD0` (#514).
+  proposed). The measured last exact N=64 frequency, 880 to 1312 MHz by corner, belongs to two
+  earlier revisions of the chain: the one `sim/sg13cmos5l-divider-max-frequency` RECORD-001
+  measured, where the failing stage is `XD0` (#514), and the DR-016 repair, on which RECORD-003
+  reproduced the same nine bounds. DR-017 and DR-018 have since widened 24 devices of `XD0`
+  (#519). For that sized chain DR-018 records a matched 640 MHz comparison, schematic against
+  extracted at `mos_tt`, 27 C and 125 C (`sim/sg13cmos5l-klt-pex-signoff` RECORD-010), not a
+  nine-corner result, and the max-frequency bench has not been re-run on it: the current
+  divider's nine-corner maximum is open.
 - **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
-- **Row 6a at `fast`**: on the PDK tree now in use, DR-008 `fast` falls below the 45 deg floor
-  even without the `cp` on VCTRL (#334, from the records in PRs #332 and #335, not yet on `main`).
+- **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`
+  holds 45.592 deg on `ihp-sg13cmos5l` `607e18d4`, the tree `sim/README.md` pins, and falls to
+  44.345 deg on the tree that replaced that checkout on 2026-10-15, which has no git revision
+  and is identified by file hashes: opposite sides of the 45 deg floor. #334's retune targets
+  the replacement tree. The per-tree attribution and the 44.345 deg figure are from the
+  records in PRs #332 and #335, not yet on `main`.
 - **Row 16** is open for the 50 MHz lock-detector work (DR-015, proposed; #296). The rework
   landed (`sim/sg13g2-lock-detector-window` RECORD-003); the full-PVT bench has not (#303).
 - **Item 9** is down to 4 unresolved records: `cp-icp-trim` RECORD-003/004 (#231) and
@@ -61,24 +71,29 @@ In progress or approved by label on the tracker:
    star** (#514, very important). Two candidates are on the issue's branch and both count 64
    at the single local diagnostic point; ranking and the nine-corner bounds need batch-fleet
    results, and the issue is held on that submission. Done when a record closes row 3 at top
-   of band, or states what residual remains for the R-3 ruling.
+   of band. If no candidate closes it, done when the record states the best bound per corner
+   with the limiting stage and mechanism, DR-012 carries an appended update, and a follow-up
+   issue names the next candidate. Neither outcome lowers the top of band or edits R-3.
 2. **Full-PVT lock-detector bench at 3.5, 24.4 and 50 MHz, both phase-error signs** (#303,
    PR #639, changes requested). Done when the record carries a verdict per corner, misses
    included, for both PDK flavors as DR-015 asks. Parent: #296.
-3. **DR-010 `cp` dump-buffer PVT and supply grids** (#517). Done when the record is on `main`
-   and the `characterization/SUMMARY.md` gap row is updated. Its follow-ups are already filed
-   and wait on it: the 80 uA tracking-bound miss at two 125 C corners (#671) and the evidence
-   still owed (#672).
-4. **Evidence-gate upkeep**: shared record-path check for provenance reruns (#670, PR #673
-   approved) and tree-qualified PDK revisions in recovery addenda (#674).
+3. **DR-010 `cp` dump-buffer PVT and supply grids** (#517, PR #675, in review). The four grids
+   and a one-corner probe ran on the batch fleet and are submitted in that PR as
+   `sim/sg13cmos5l-cp-icp-trim` RECORD-008, not yet on `main`. Done when the record is on
+   `main` and the `characterization/SUMMARY.md` gap row is updated. Its follow-ups are already
+   filed and wait on it: the 80 uA tracking-bound miss at two 125 C corners (#671) and the
+   evidence still owed (#672).
+4. **Evidence-gate upkeep**: tree-qualified PDK revisions in recovery addenda (#674, proposed,
+   not yet approved).
 
 ## Next
 
 - **Re-verify the closed loop on the sized divider**, `mos_ss`/125 C included (no issue).
   Done when a record after RECORD-003 re-runs the PVT set on the current `divider_chain`.
-- **Close DR-008 `fast` on the current PDK tree** (#203, #330, then #334): a joint R1/C1/C2
-  retune stated in a new decision record, with row 6a holding at fast, typ and slow. Waits on
-  PRs #332 and #335.
+- **Close DR-008 `fast` on the replacement PDK tree** (#203, #330, then #334): a joint R1/C1/C2
+  retune stated in a new decision record, with row 6a holding at fast, typ and slow on that
+  hash-identified tree, where `fast` measures 44.345 deg. It is not the `607e18d4` pin, where
+  `fast` holds at 45.592 deg. Waits on PRs #332 and #335.
 - **Row 13 by sizing, then the `vco` layout redraw and PEX refresh** (#188 and PR #354, then
   #356).
 - **Finish item 9** (#231, #320, then #218 under #199 and #182): done when the coverage gate
