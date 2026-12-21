@@ -1736,7 +1736,7 @@
      "table": "loopgain",
      "column": "value",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 0.5 V",
+     "quantity": "buffer loop phase margin at VOUT = 0.5 V",
      "where": {
       "name": "pm_rad_0p5"
      },
@@ -1748,7 +1748,7 @@
      "table": "loopgain",
      "column": "value",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 1 V",
+     "quantity": "buffer loop phase margin at VOUT = 1 V",
      "where": {
       "name": "pm_rad_1"
      },
@@ -1760,7 +1760,7 @@
      "table": "loopgain",
      "column": "value",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 1.65 V",
+     "quantity": "buffer loop phase margin at VOUT = 1.65 V",
      "where": {
       "name": "pm_rad_1p65"
      },
@@ -1772,7 +1772,7 @@
      "table": "loopgain",
      "column": "value",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 2.4 V",
+     "quantity": "buffer loop phase margin at VOUT = 2.4 V",
      "where": {
       "name": "pm_rad_2p4"
      },
@@ -1784,7 +1784,7 @@
      "table": "loopgain",
      "column": "value",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 2.7 V",
+     "quantity": "buffer loop phase margin at VOUT = 2.7 V",
      "where": {
       "name": "pm_rad_2p7"
      },
