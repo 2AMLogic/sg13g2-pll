@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_probes import wave_deck  # noqa: E402
+from wave_dump import read_dump  # noqa: E402
 
 WINDOW_S = (3.96e-7, 6.20e-7)
 NODES = ["ck", "fb", "xdiv.ck1", "xdiv.ck2", "xdiv.mod0", "xdiv.mod1", "xdiv.net1",
@@ -47,14 +48,7 @@ def render(root, out, tag):
 
 
 def columns(path):
-    times, cols = [], [[] for _ in NODES]
-    for line in Path(path).read_text().splitlines():
-        parts = line.split()
-        if len(parts) != 2 * len(NODES):
-            continue
-        times.append(float(parts[0]))
-        for i in range(len(NODES)):
-            cols[i].append(float(parts[2 * i + 1]))
+    times, cols = read_dump(path, NODES)
     return times, {n: c for n, c in zip(SHORT, cols)}
 
 
