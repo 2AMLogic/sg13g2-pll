@@ -260,11 +260,13 @@ committed, full-PVT run):
 | Amendment 1 (mV) | 8.00 | 8.71 | 9.39 | 18.98 | 38.54 | **76.95** |
 
 The same sizing at the second failing corner, `mos_sf`/125 C: 101.35 ->
-75.02 mV at 80 uA. Loading at its own binding corner (`mos_ff`/-40 C,
-`VOUT` = 2.7 V): 10.84 -> 14.69 fF against 16.9 fF. Buffer PM at
+75.02 mV at 80 uA. Over the PVT grid (RECORD-009) the binding value is
+**76.95 mV at `mos_ss`/125 C**, 23.05 mV inside the bound, and all 102
+condition-1 checks pass. Loading at its own binding corner (`mos_ff`/-40 C,
+`VOUT` = 2.7 V): 10.84 -> 14.69 fF against 16.9 fF (all 210 checks pass). Buffer PM at
 `mos_ss`/125 C: 74.1-79.3 -> 75.9-86.2 deg. DC loop gain +3.5 dB; UGF 99 ->
-50 MHz at the 2.7 V point, still above twice the highest reference frequency
-in row 2. The 10 uA code the closed-loop records operate drops from 15.4 to
+50 MHz at the 2.7 V point. Over the PVT grid (RECORD-009) the UGF minimum
+is 43.0 MHz, 1.76x the highest reference frequency in row 2 (24.4 MHz). The 10 uA code the closed-loop records operate drops from 15.4 to
 9.4 mV at this corner. Whole-`cp` idle current at the 10 uA code moves
 61.01 -> 61.31 uA. One-sided (acquisition) offsets improve at both codes
 (`mos_ss`/125 C, 10 uA: 182.5 / 204.5 -> 161.8 / 173.8 mV).
@@ -291,9 +293,10 @@ in row 2. The 10 uA code the closed-loop records operate drops from 15.4 to
   the loop's own operating point the added capacitance is lower (the PMOS
   pair's gate is bootstrapped below about 2.4 V); the loop-phase-margin
   consequence stays with #196.
-- **Buffer bandwidth halves** with the larger loads (UGF 50-85 MHz at
-  `mos_ss`/125 C), still far above the reference; settling stays a few ns
-  against a 41-286 ns period.
+- **Buffer bandwidth halves** with the larger loads: UGF 43-118 MHz over the
+  15 corners (RECORD-008: 99-278 MHz), 1.76x the highest reference frequency
+  in row 2 at the minimum; the settling time constant stays a few ns against
+  a 41-286 ns period.
 - **Random offset** is still not bounded (#672); the 1.5x PMOS pair improves
   its input-referred mismatch by about `sqrt(1.5)` by area alone, unmeasured.
 - **The N leg's sink compliance at the top codes** (about 0.40 V at 80 uA) is
