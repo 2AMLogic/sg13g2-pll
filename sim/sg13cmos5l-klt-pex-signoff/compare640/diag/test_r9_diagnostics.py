@@ -162,10 +162,10 @@ class ProbeReplay(unittest.TestCase):
         self.simulate = mock.start()
         self.addCleanup(mock.stop)
 
-    def render(self, dut):
+    def render(self, dut, archive=R9):
         with contextlib.redirect_stdout(io.StringIO()):
             make_hot_probes.main([
-                "--compare640", str(R9), "--out", str(self.scratch), "--tag", "r8fine",
+                "--compare640", str(archive), "--out", str(self.scratch), "--tag", "r8fine",
                 "--legs", "extracted", "--words", "64", "--dut", f"extracted={dut}",
             ])
         return self.scratch / "waves-extracted-125c-r8fine.sp"
@@ -215,6 +215,75 @@ class ProbeReplay(unittest.TestCase):
         selected.unlink()
         with self.assertRaisesRegex(SystemExit, r"external/dut-size1\.1\.spice"):
             self.replay(deck)
+        self.simulate.assert_not_called()
+
+    def test_missing_override_with_matching_archive_suffix(self):
+        comparison = self.scratch / R9.name
+        selected = comparison / "diag/size/dut-size1.1.spice"
+        selected.parent.mkdir(parents=True)
+        shutil.copyfile(R9 / "diag/r8-fine/dut-size1.1.spice", selected)
+        deck = self.render(selected)
+        self.replay(deck)
+        self.assert_staged_dut(deck, selected)
+        comparison.rename(self.scratch / "moved")
+        with self.assertRaisesRegex(SystemExit, r"dut-size1\.1\.spice"):
+            self.replay(deck)
+        self.assertEqual(self.simulate.call_count, 1)
+
+    def test_modified_generated_dut_stops_before_simulation(self):
+        selected = self.scratch / "dut-size1.1.spice"
+        shutil.copyfile(R9 / "diag/r8-fine/dut-size1.1.spice", selected)
+        deck = self.render(selected)
+        shutil.copyfile(R9 / "diag/size/dut-size1.1.spice", selected)
+        with self.assertRaisesRegex(SystemExit, "SHA-256"):
+            self.replay(deck)
+        self.simulate.assert_not_called()
+
+    def test_generated_probe_relocates_with_identical_dut(self):
+        archive = shutil.copytree(R9, self.scratch / R9.name)
+        relative = Path("diag/r8-fine/dut-size1.1.spice")
+        deck = self.render(archive / relative, archive=archive)
+        moved = archive.rename(self.scratch / "sized-candidate")
+        self.replay(deck, moved)
+        self.assert_staged_dut(deck, moved / relative)
+        shutil.copyfile(moved / "diag/size/dut-size1.1.spice", moved / relative)
+        with self.assertRaisesRegex(SystemExit, "SHA-256"):
+            self.replay(deck, moved)
+        self.assertEqual(self.simulate.call_count, 1)
+
+    def test_renamed_archives_resolve_recorded_duts(self):
+        for source in (R9.with_name("compare640-r8"), R9):
+            archive = shutil.copytree(source, self.scratch / f"relocated-{source.name}")
+            for original in sorted(source.glob("diag/**/waves-*.sp")):
+                with self.subTest(deck=original.relative_to(source)):
+                    deck = archive / original.relative_to(source)
+                    include = Path(next(line.removeprefix(".include ")
+                                        for line in original.read_text().splitlines()
+                                        if line.startswith(".include ")))
+                    # Standard includes lie under <leg>/decks. All historical
+                    # sized controls are archived beside their probe decks.
+                    dut = (source / Path(*include.parts[-3:])
+                           if include.name == "divider_chain.spice" else original.parent / include.name)
+                    self.replay(deck, archive)
+                    self.assert_staged_dut(deck, dut)
+        self.assertEqual(self.simulate.call_count, 57)
+
+    def test_archived_dut_mismatch_stops_before_simulation(self):
+        archive = shutil.copytree(R9, self.scratch / R9.name)
+        deck = archive / "diag/size/waves-extracted-125c-size1.1-r9.sp"
+        shutil.copyfile(archive / "diag/r8-fine/dut-size1.1.spice",
+                        archive / "diag/size/dut-size1.1.spice")
+        with self.assertRaisesRegex(SystemExit, "SHA-256"):
+            self.replay(deck, archive)
+        self.simulate.assert_not_called()
+
+    def test_historical_deck_must_match_archive(self):
+        archive = shutil.copytree(R9, self.scratch / R9.name)
+        relative = Path("diag/waves-extracted-125c-r9.sp")
+        with (archive / relative).open("a") as stream:
+            stream.write("* changed archived deck\n")
+        with self.assertRaisesRegex(SystemExit, "archived deck"):
+            self.replay(R9 / relative, archive)
         self.simulate.assert_not_called()
 
 

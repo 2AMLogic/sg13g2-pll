@@ -443,6 +443,15 @@ diff <(jq '[.results[] | {leg, unit, verdict, counts}]' "$root/results/summary.j
 
 ### Replay the archived probes, controls and the swallow-path timing
 
+The replay tool verifies each archived RECORD-008/009 deck and its DUT
+against `compare640/diag/archived_probe_duts.csv`, which records their
+SHA-256 hashes and archive-relative paths. The original checkout paths in
+these decks may be absent and the archive root may be renamed. For newly
+rendered decks the `probe-dut-sha256` comment records the selected DUT's hash
+and its path relative to the comparison root when contained in that root.
+Replay verifies those bytes before staging them. If an override outside the
+comparison root has moved, re-render with its actual path.
+
 ```bash
 set -euo pipefail
 probes=$(mktemp -d "$PWD/compare640-r9-probes.XXXXXX")
@@ -457,8 +466,9 @@ done
 # 4 and 7: the archived probe decks re-render from this root, then replay with
 # the pinned cards and the host's OSDI objects. A deck names its checkout's
 # absolute path and its own wave file, so the re-render is compared with both
-# blanked.
-blank() { sed -E -e "s#/[^ ]*/sim/sg13cmos5l-klt-pex-signoff/#<repo>/sim/sg13cmos5l-klt-pex-signoff/#g" -e "s#^(wrdata ')\S+#\1<out>#" "$1"; }
+# blanked. New decks also carry a probe-dut-sha256 comment; omit it only for
+# this comparison with the historical deck format.
+blank() { sed -E -e '/^\* probe-dut-sha256: /d' -e "s#/[^ ]*/sim/sg13cmos5l-klt-pex-signoff/#<repo>/sim/sg13cmos5l-klt-pex-signoff/#g" -e "s#^(wrdata ')\S+#\1<out>#" "$1"; }
 python3 -I "$diag/make_hot_probes.py" --compare640 "$root" --out "$probes" --tag r9 --legs extracted \
   --words 64,127 --freqs-mhz 640,672,704,736,768
 python3 -I "$diag/make_hot_probes.py" --compare640 "$root" --out "$probes" --tag r9 --legs schematic \

@@ -5156,7 +5156,7 @@
     "Comparison: 7 of 8 exact. Both 27 C points and the 125 C N=64 point are exact on the extracted leg (5 settled periods each); the 125 C N=127 point counts 128 on all five settled periods.",
     "The remaining miscount is the swallow's return path: after the swallowing CKIN edge MODOUT falls at 939 ps and the toggle flop's D rises through mid-supply at 1567 ps against the next edge at 1562 ps, and Q first rises at 4024 ps, after the following CKIN edge at 3125 ps, consistent with a missed toggle. Scaling XDFFQ's six devices to x1.5 or x2 overall still counts 128. The x1.25 swallow-path control on the same extraction counts 127 on all five settled periods. It widens 18 MOS devices across one flop and five gates. That includes six in XDFFM (clock inverters and Q driver), two in XN2 (Q branch), two in XI2, four in XN3 (MODOUT and MODIN branches), two in XI1 and two in XNOR (Q branch). The tested smaller controls (xdffm, launch, term, and xdffm,launch) count 128. Standalone xnor and three-group combinations remain untested, so the minimum sufficient sizing remains undetermined. The 18-device control is the candidate for a separate sizing decision under #519. The divider remains STALE_PENDING until all eight points pass on an extraction."
    ],
-   "record_sha256": "e874f62dfcddfe52ec363342ff695e5e62a6cbe3abc5980d28323348d374fffc"
+   "record_sha256": "9a7de1a0444ab1781e87874af584f460fcf556644ac0c993b98ba67b87ee6c92"
   },
   {
    "id": "postlayout-pex-lock-detector-rerun157",

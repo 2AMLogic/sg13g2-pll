@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Replay a comparison root's archived probe decks (RECORD-008 on) with local DUTs and pinned IHP models."""
+"""Replay archived and generated probes with verified DUTs and pinned IHP models.
+
+New decks carry their DUT's SHA-256 and, for DUTs inside the comparison tree,
+its archive-relative path. RECORD-008/009 decks predate that metadata: the
+committed archived_probe_duts.csv binds each original deck to its archived
+DUT and both hashes, independent of checkout or archive directory name.
+"""
 import argparse
 import csv
+import hashlib
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,32 +34,45 @@ def stage_models(pdk: Path, out: Path, archive: Path) -> None:
         print(f"{name}: local OSDI build differs from the archived binary hash", file=sys.stderr)
 
 
-def resolve_dut(deck: Path, text: str, include: Path, archive: Path) -> Path:
-    dut = deck.parent / include
-    if dut.is_file():
-        return dut
+def verified_dut(dut: Path, digest: str) -> bytes:
+    if not dut.is_file():
+        raise SystemExit(f"cannot resolve DUT include {dut}")
+    data = dut.read_bytes()
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != digest:
+        raise SystemExit(f"{dut}: DUT SHA-256 differs from the probe's recorded hash "
+                         f"(expected {digest}, got {actual})")
+    return data
 
-    if include.is_absolute():
-        # A committed include can point into its original checkout. Retain
-        # the full path beneath the comparison root when rebasing it.
-        for parent in include.parents:
-            if parent.name == archive.name:
-                relative = include.relative_to(parent)
-                dut = archive / relative
-                if ".." not in relative.parts and dut.is_file():
-                    return dut
-                break
 
-        # RECORD-008's sized controls were generated in a scratch r8/size
-        # directory. Use the archive's copy only for the recorded deck.
-        if include.parts[-3:-1] == ("r8", "size"):
-            series = archive / "diag" / "size"
-            archived_deck = series / deck.name
-            dut = series / include.name
-            if dut.is_file() and archived_deck.is_file() and archived_deck.read_text() == text:
-                return dut
+def resolve_dut(deck: Path, text: str, include: Path, archive: Path) -> bytes:
+    identity = re.search(r"^\* probe-dut-sha256: ([0-9a-f]{64})(?: (.+))?$", text, re.M)
+    if identity:
+        digest, relative = identity.groups()
+        dut = deck.parent / include
+        if not dut.is_file() and relative is not None:
+            path = Path(relative)
+            if path.is_absolute() or ".." in path.parts:
+                raise SystemExit(f"{deck}: invalid archive-relative DUT path {relative}")
+            dut = archive / path
+        return verified_dut(dut, digest)
 
-    raise SystemExit(f"{deck}: cannot resolve DUT include {include} from {archive}")
+    # Historical decks have no embedded digest. Use only an exact recorded
+    # deck and its matching archive, even if the original include still exists.
+    deck_bytes = text.encode()
+    deck_digest = hashlib.sha256(deck_bytes).hexdigest()
+    manifest = Path(__file__).with_name("archived_probe_duts.csv")
+    with manifest.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["deck_sha256"] != deck_digest:
+                continue
+            archived_deck = archive / row["deck"]
+            if not archived_deck.is_file() or archived_deck.read_bytes() != deck_bytes:
+                raise SystemExit(f"{deck}: archived deck {archived_deck} is missing or differs")
+            return verified_dut(archive / row["dut"], row["dut_sha256"])
+
+    raise SystemExit(f"{deck}: cannot resolve DUT include {include}: "
+                     "no recorded DUT identity; regenerate the probe")
 
 
 def replay(deck: Path, out: Path, archive: Path) -> None:
@@ -61,16 +80,16 @@ def replay(deck: Path, out: Path, archive: Path) -> None:
     # decks sit directly in diag/ and replay into bracket/
     series = deck.parent.name
     dest = out / (series if series not in ("diag", "") else "bracket")
-    text = deck.read_text()
+    text = deck.read_bytes().decode()
     include = re.search(r"^\.include[ \t]+(.+)$", text, re.M)
     if include is None:
         raise SystemExit(f"{deck}: missing DUT include")
-    dut = resolve_dut(deck, text, Path(include[1].strip().strip("\"'")), archive)
+    dut_data = resolve_dut(deck, text, Path(include[1].strip().strip("\"'")), archive)
     # Keep the rendered deck's DUT intact if another probe uses a different
     # netlist with the same basename.
     dut_name = f"{deck.stem}-dut.spice"
     dest.mkdir(exist_ok=True)
-    shutil.copyfile(dut, dest / dut_name)
+    (dest / dut_name).write_bytes(dut_data)
 
     waves = dest / deck.with_suffix(".txt").name
     text = text[:include.start()] + f".include {dut_name}" + text[include.end():]
