@@ -17,8 +17,9 @@ dropped. Run each with `ngspice -b` from anywhere (every path is absolute):
                                staged pin
   waves-e3-100mhz.txt          the extracted leg at a 100 MHz CKIN, 128 ns
 
-`summarize.py <probe-dir>/waves-*.txt` counts each node's VDD/2 up-crossings.
-The deck variants other than the drive line, the stop time, the model paths
+`summarize.py <probe-dir>/waves-*.txt` counts each node's VDD/2 up-crossings,
+reading the dumped nodes by the position `wave_dump` declares them in. The
+deck variants other than the drive line, the stop time, the model paths
 and the DUT include (with its SHA-256 comment) are the submitted deck, unedited.
 """
 import argparse
@@ -27,19 +28,15 @@ import pathlib
 import re
 import sys
 
-STAGE_NODES = ["ck", "xdiv.ck1", "xdiv.ck2", "xdiv.ck3", "xdiv.ck4", "xdiv.ck5",
-               "xdiv.mod0", "xdiv.mod1", "xdiv.net1"]
-LATCH_NODES = {
-    "schematic": ["xdiv.xd0.nt", "xdiv.xd0.t1", "xdiv.xd0.dq", "xdiv.xd0.xdffq.m"],
-    "extracted": ["xdiv.xd0_nt", "xdiv.xd0_t1", "xdiv.xd0_dq", "xdiv.xd0_xdffq_m"],
-}
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from wave_dump import short_nodes  # noqa: E402
 
 
 def wave_deck(text, leg, decks, dut, waves, nodes=None, tran=None):
     """The deck with its transient replaced by one wave block: `nodes` (the
     leg's fifteen by default) saved, run over `tran` (the 64 ns window by
     default), linearized and written to `waves`, all from the control block."""
-    vectors = " ".join(f"v({node})" for node in nodes or STAGE_NODES + LATCH_NODES[leg] + ["fb", "divout"])
+    vectors = " ".join(f"v({node})" for node in nodes or short_nodes(leg))
     text = re.sub(r"(?m)^\.tran .*$", "", text)
     text = re.sub(r"(?m)^\.save .*$", ".save " + vectors, text)
     text = text.replace("set num_threads=2",
