@@ -243,6 +243,7 @@ fleet rather than hand-launched ngspice loops.
 | `sg13cmos5l-closed-loop-lock` (mismatch-gain grid, batch fleet) | `testbench/gen_mismatch_gain_requests.py` | `python3 -I sim/sg13cmos5l-closed-loop-lock/testbench/gen_mismatch_gain_requests.py --pinned-pdk $PINNED_PDK OUTDIR && klt sim --batch-set OUTDIR/dc/*/request.json --wait-for-capacity 600 && klt sim --batch-set OUTDIR/loop/*/request.json --wait-for-capacity 600` (then `testbench/mismatch_gain_post.py`; see `records/RECORD-014`) |
 | `sg13cmos5l-closed-loop-real-divider` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-real-divider/testbench/run.sh` |
 | `sg13cmos5l-cp-icp-trim` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-cp-icp-trim/testbench/run.sh` |
+| `sg13cmos5l-cp-icp-trim` (DR-010 dump-buffer PVT / supply / AC grids, batch fleet, pinned closure) | `testbench/gen_otabuf_pvt_pinned.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_pvt_pinned.py --pinned-pdk $PINNED_PDK && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.pinned.request.json --wait-for-capacity 600 (then `testbench/collect_otabuf_pvt.py`; see `records/RECORD-008`) |
 | `sg13cmos5l-cp-icp-trim-mc` | `testbench/gen_requests.py` | `cd sim/sg13cmos5l-cp-icp-trim-mc && python3 -I testbench/gen_requests.py --pinned-pdk $PINNED_PDK && klt sim testbench/mc.request.json --backend batch --wait-for-capacity 600 --report-out reports/sim.mc.json` |
 | `sg13cmos5l-divider-nrange-retiming` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-divider-nrange-retiming/testbench/run.sh` |
 | `sg13cmos5l-divider-max-frequency` | `testbench/gen_maxfreq_requests.py` | `python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py --pinned-pdk $PINNED_PDK anchors/coarse/refine/controls && klt sim maxfreq/coarse.request.json --backend batch --wait-for-capacity 600; issue-#515 diagnosis bracket (records/RECORD-002): gen_maxfreq_requests.py --pinned-pdk $PINNED_PDK diag && klt sim maxfreq/diag.request.json --backend batch --wait-for-capacity 600, then collect_maxfreq.py RUN REPORT --phase diag and diag_events.py on the collected corners/waves-n127_*_dw.csv.gz` |
@@ -279,6 +280,16 @@ every measurement and still report `pass`. `$PINNED_PDK` must be an
 `ihp-sg13cmos5l` checkout at the `PDK-PIN` revision above; the bench's
 generator refuses to emit a request against a tree it cannot prove will draw.
 See `sg13cmos5l-cp-icp-trim-mc/README.md` and its `records/RECORD-002`.
+
+**`sg13cmos5l-cp-icp-trim`'s `gen_otabuf_pvt_pinned.py` also takes
+`$PINNED_PDK`, and there `$PINNED_PDK` is the `ihp-sg13g2` tree, not the
+`ihp-sg13cmos5l` one.** At the `ihp-sg13cmos5l` pin every file of that bench's
+HV-MOS closure is a symlink into the sibling `ihp-sg13g2` tree, so the
+generator points the `.pinned` requests at that tree and verifies the eleven
+files it will stage by sha256 against the committed pinned-closure manifests,
+refusing any tree whose bytes differ (the newer `ihp-sg13cmos5l` install
+differs in four of the eight HV-MOS model libraries). See
+`sg13cmos5l-cp-icp-trim/records/RECORD-008`.
 
 **The `±3.5 %` that bench grades against is retired** (issue #385).
 `spec/decision-records/DR-013-cp-mismatch-limit.md` retires it and proposes
