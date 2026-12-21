@@ -9,8 +9,19 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #658**: refactor: give wave_deck caller-supplied nodes and transient window
+- **PR #656**: feat(divider): size the first stage's toggle flop and verify its extraction
+- **Issue #657** (closed): Render divider modulus-path probes directly through the shared waveform renderer
+
 ### 2026-12-20
 
+- **PR #655**: feat(divider): anneal the group order and bracket the hot extracted stage
+- **PR #654**: test: single-source the gate-runner golden expectations
+- **PR #653**: Diagnose the divider's extracted 640 MHz loading and place it by schematic cell
+- **PR #652**: feat(signoff): add the 640 MHz divider schematic-vs-PEX comparison
+- **Issue #640** (closed): Define each golden gate expectation once in test_run_gates.py
 - **PR #650**: fix: encode SG13CMOS5L LVS references for the klt 0.8.0 reader
 - **PR #647**: signoff: regenerate divider layout, ERC and PEX evidence for the div23_cell_first repair
 - **PR #649**: refactor: share the provenance-addendum grammar between both gates
