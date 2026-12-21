@@ -192,7 +192,7 @@
         "role": "source",
         "path": "design/sg13cmos5l/cp_dumpbuf.sch",
         "passed": true,
-        "content_hash": "sha256:395e3e195a32a9edc21c6d6b646b891f2dc97506085ff3c49543c123e95ddc70"
+        "content_hash": "sha256:3fb8e06823a0a298a7d07139268157585af37f7f61efd4c8a57b03b470eed56d"
       },
       {
         "check": "present",
@@ -479,7 +479,7 @@
         "role": "derived",
         "path": "design/sg13cmos5l/netlist/cp.spice",
         "passed": true,
-        "content_hash": "sha256:cec4a8afb1d38cb52f9c9b1582e127782e69bf52c7bcbad4c33658f536d932ed"
+        "content_hash": "sha256:f2f1e8887861508d3aea27f2830a7bc86dc708ee0d63b8d0e5161fd8d5e45a75"
       },
       {
         "check": "present",
