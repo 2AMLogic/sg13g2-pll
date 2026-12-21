@@ -55,10 +55,13 @@ remedy and the sizing, each candidate archived uncited). RECORD-010's second
 candidate, record `20261221-034901-49a4c45a`, passes the matched 640 MHz
 comparison 8 of 8 on its own full extraction, and RECORD-011 promotes it: the
 sized leg is `dut/pll_divider_chain.schematic.sp`, the six canonical envelopes
-are bound to that record (five are the #652 successor archive's bytes, the
-divider's re-run against the sized leg with a netlist byte-identical to the
-comparison's), `STALE_PENDING` is empty, and `4.digital`, `7.digital` and
-`11.digital` grade `met` again. The mechanism is kept and negative-tested.
+are bound to that record. Five use the #652 successor archive's bytes. The
+divider envelope was re-run against the sized flat leg, and its retained
+extraction matches the R11 raw netlist byte for byte. R11 used the
+hierarchical schematic snapshot of the same export and the direct extracted
+DUT derived from that raw netlist. `STALE_PENDING` is empty, and `4.digital`,
+`7.digital` and `11.digital` grade `met` again. The mechanism is kept and
+negative-tested.
 
 `compare640/` is that comparison: the retained PEX netlist of the candidate
 GDS, its presentation as the max-frequency bench's DUT (`build-extracted-dut.py`),

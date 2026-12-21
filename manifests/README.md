@@ -334,18 +334,24 @@ had moved `design/sg13cmos5l/netlist/divider_chain.spice` ahead of
 `pll_divider_chain.gds`, so `check_pex_coverage.py` listed the block in
 `STALE_PENDING` under #519 and the manifest withheld `7.digital`. #519's
 promotion retires the entry: the gated leg `dut/pll_divider_chain.schematic.sp`
-is the sized export re-flattened (`sha256:6a0c19a2…4caf`, byte-identical to
-the leg the 8-of-8 matched 640 MHz comparison scored as its schematic leg),
-`leg-provenance.json` pins it, and `pex.divider_chain.json` compares that
-leg against the record's own extraction — whose retained netlist
-(`sha256:19b5aed0…08b5`) is byte-identical to the one RECORD-010's comparison
-scored, so the nominal envelope and the 640 MHz gate rest on one extraction.
-`STALE_PENDING` is empty; the gate holds all six blocks to the full freshness
-checks (export hash, leg hash, byte-equal re-flatten) and `7.digital` to the
-same identity and pin as `7.analog`. The nominal envelope measures
-divide-by-64 periods at one corner, which the sizing does not move; the
-evidence that the sizing *works* is the matched comparison (RECORD-010
-section 10), not this row.
+is flattened from the sized hierarchical export. The nominal envelope
+`pex.divider_chain.json` compares that flat leg (`sha256:6a0c19a2…4caf`,
+pinned in `leg-provenance.json`) against the record's extraction. The 8-of-8
+matched 640 MHz comparison staged the hierarchical schematic snapshot,
+whose bytes match the export (`sha256:8a5c4401…03a`). The nominal run's
+retained netlist is byte-identical to R11's raw extraction
+(`sha256:19b5aed0…08b5`). R11 staged the direct DUT
+(`sha256:20868927…c40e`) generated from that extraction by
+`build-extracted-dut.py`, which adapts the subcircuit name and port order
+and ties `vsubs` to 0 V.
+
+`STALE_PENDING` is empty. The gate checks the export hash, the committed and
+recorded leg hashes, and the byte-equal re-flatten for all six blocks.
+The effective digital citation, `7.digital` or its item-`7` fallback, must
+name `pex.divider_chain.json` and pin the divider's GDS hash. The nominal
+envelope measures divide-by-64 periods at one corner. The matched
+comparison (RECORD-010 section 10) establishes the sizing result at
+640 MHz.
 
 **Body-bias audit (the step that decides what may be cited).** Each block's
 PEX netlist was checked for how device bodies are bound, and the netlist's

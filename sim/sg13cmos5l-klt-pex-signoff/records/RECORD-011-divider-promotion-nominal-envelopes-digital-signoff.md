@@ -33,10 +33,16 @@
 (`sha256:8a5c4401a295bf7d8c9084dd6a9cf3ff0230147a613ae511aca4e7d4c088a03a`)
 into `dut/pll_divider_chain.schematic.sp`
 (`sha256:6a0c19a27f4ae3b2941f662667978d4ec6a19cd3afe27599dc06ff33b0734caf`).
-The leg is byte-identical to the sized leg RECORD-010 archived beside its
-second candidate's envelope (`reports/refresh519/candidate-20261221-034901-49a4c45a/`),
-so the leg the canonical envelope now compares against is the one the 640 MHz
-comparison scored as its schematic leg. Against the previous gated leg
+The nominal leg is byte-identical to the flattened leg RECORD-010 archived
+beside its second candidate's envelope
+(`reports/refresh519/candidate-20261221-034901-49a4c45a/`). The 640 MHz
+comparison staged the hierarchical export from
+`../sg13cmos5l-divider-max-frequency/netlist-snapshots/divider_chain_swallow_sized.spice`,
+whose bytes match both the design export and
+`compare640-r11/schematic/decks/divider_chain.spice` (`sha256:8a5c4401…03a`).
+Both schematic inputs therefore come from the same sized export.
+
+Against the previous gated leg
 (`sha256:b3aa65b2…c267`, the unsized chain) 26 device cards differ, all in
 XD0: `XDFFQ` and `XDFFM` six each, `XN2` four, `XN3` four, `XI1`/`XI2`/`XNOR`
 two each. Twenty-four carry the 1.25x widths (DR-017's six, DR-018's
@@ -90,13 +96,18 @@ unmodified (the host runs the install's OSDI objects; RECORD-010, Friction),
 | `ck_period_s` (s) | 1.0e-8 | 1.0e-8 | 0.0 % |
 
 Envelope `sha256:f7e1c44c15c29aa08415e08c8714066ff38bc9368fcd3536e5430e87ebf1e039`,
-extraction 394 devices / 181 nets, 14 m 43 s wall. **The retained netlist is
-byte-identical to RECORD-010's r11 extraction**
+extraction 394 devices / 181 nets, 14 m 43 s wall. The retained netlist in
+`reports/refresh519/promotion-20261221-034901-49a4c45a/` is byte-identical
+to RECORD-010's raw extraction `compare640-r11/pex/pll_divider_chain.pex.spice`
 (`sha256:19b5aed01c9fa8f53509efa71b8eb80e95045b2b5b6c7a74e67a8bf5ae3a08b5`,
-produced there at KLayout 0.30.14, here at 0.30.12), so the canonical
-envelope's extraction is the one the 8 of 8 matched comparison scored, not a
-re-extraction that might have differed. It is archived under
-`reports/refresh519/promotion-20261221-034901-49a4c45a/`.
+produced there at KLayout 0.30.14, here at 0.30.12). For the 640 MHz
+comparison, `compare640/build-extracted-dut.py` turned that raw extraction into
+`compare640-r11/dut/divider_chain.pex.spice`
+(`sha256:208689272945a4f357c75dbe8f7d69749eeb8c8d361accc5e37e39e3d44dc40e`)
+by renaming the top subcircuit, ordering ports for the testbench and tying
+`vsubs` to 0 V while preserving the extracted device and parasitic cards.
+R11 staged that direct DUT as `compare640-r11/extracted/decks/divider_chain.spice`
+for all four extracted points of the 8-of-8 comparison.
 
 The five analog rows, as the reused envelopes state them:
 

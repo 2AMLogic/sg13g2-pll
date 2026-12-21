@@ -224,14 +224,14 @@
     "Nominal PEX, one corner per block: this is NOT a PVT result.",
     "No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.",
     "lock_detector's envelope landed with #157 (RECORD-004); see the lock-detector-pex-envelope dataset.",
-    "Promoted for #519 (RECORD-011) on layout record 20261221-034901-49a4c45a: the manifest cites these envelopes for 7.analog (vco) and 7.digital (divider_chain), and check_pex_coverage.py holds all six to the freshness checks with no stale-pending entry. The divider's extraction (netlist sha256 19b5aed0...) is byte-identical to the one the 8-of-8 matched 640 MHz comparison scored (RECORD-010).",
+    "Promoted for #519 (RECORD-011) on layout record 20261221-034901-49a4c45a. The manifest cites 7.analog (vco) and 7.digital (divider_chain), and check_pex_coverage.py checks all six envelopes against the committed schematic leg hashes. The nominal divider leg (sha256 6a0c19a2...4caf) is flattened from the sized export. The 8-of-8 matched 640 MHz comparison staged the hierarchical snapshot of that export (sha256 8a5c4401...03a). Its raw extraction is byte-identical to the nominal run's retained netlist (sha256 19b5aed0...08b5). For the extracted points the comparison staged the direct DUT derived from that netlist by build-extracted-dut.py (sha256 20868927...c40e).",
     "The five analog envelopes are the #652 figures (ngspice-47), which differ from the #195 envelopes they replace in the third digit: vco +151.008 % -> +150.968 %, loop_filter +29.646 % -> +29.682 %."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf",
+   "record_sha256": "691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8",
    "extra_records_sha256": [
     "6d27e42d100ebda96fb297222d1ab6a3b8debbada9d5cd65f002bdb403108eee",
     "c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb",
@@ -4856,7 +4856,7 @@
    ],
    "extra_records_sha256": [
     "318fa4a52b79279b3f5dc1fd9796dfc5275b2e9452c361a89fb4d74b226050fc",
-    "546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf"
+    "691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8"
    ]
   },
   {
@@ -5945,7 +5945,7 @@
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md"
    ],
    "extra_records_sha256": [
-    "546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf"
+    "691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8"
    ]
   }
  ]

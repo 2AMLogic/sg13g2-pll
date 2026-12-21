@@ -178,16 +178,38 @@ class Pex(unittest.TestCase):
                 self.fails(f"manifest: {key} claims digital PEX", issue)
                 self.edit(mp, lambda d: d["evidence"].pop(key))
 
-    def test_digital_pex_citation_is_gated(self):
-        # Since #519 the manifest cites the divider's envelope for 7.digital;
-        # the gate holds it to the same identity and pin as the analog sample.
+    def test_digital_pex_citation_requires_divider_hash(self):
         mp = self.root / MANIFEST
-        self.assertEqual(json.loads(mp.read_text())["evidence"]["7.digital"]["file"],
-                         f"{S}/reports/pex.divider_chain.json")
         self.edit(mp, lambda d: d["evidence"]["7.digital"].update(content_hash="sha256:" + "3" * 64))
-        self.fails("manifest: 7.digital pinned to")
-        self.edit(mp, lambda d: d["evidence"]["7.digital"].update(file=f"{S}/reports/pex.vco.json"))
-        self.fails("manifest: 7.digital pinned to", "vco GDS is")
+        self.fails("manifest: 7.digital pinned to", "divider_chain GDS is")
+
+    def test_digital_pex_citation_rejects_valid_vco_citation(self):
+        mp = self.root / MANIFEST
+        self.edit(mp, lambda d: d["evidence"].update({"7.digital": d["evidence"]["7.analog"]}))
+        self.fails("manifest: 7.digital cites vco", "expected divider_chain")
+
+    def test_digital_pex_fallback_honors_partition_precedence(self):
+        mp = self.root / MANIFEST
+        self.edit(mp, lambda d: d["evidence"].update({"7": d["evidence"]["7.analog"]}))
+        rc, err = self.run_chk()
+        self.assertEqual(rc, 0, err)
+        self.edit(mp, lambda d: d["evidence"].pop("7.digital"))
+        self.fails("manifest: 7 cites vco", "expected divider_chain")
+        self.edit(mp, lambda d: d["evidence"].update({"7.digital": None}))
+        self.fails("manifest: 7 cites vco", "expected divider_chain")
+
+    def test_digital_pex_fallback_accepts_divider_and_checks_hash(self):
+        mp = self.root / MANIFEST
+        self.edit(mp, lambda d: d["evidence"].update({"7": d["evidence"].pop("7.digital")}))
+        rc, err = self.run_chk()
+        self.assertEqual(rc, 0, err)
+        self.edit(mp, lambda d: d["evidence"]["7"].update(content_hash=d["evidence"]["7.analog"]["content_hash"]))
+        self.fails("manifest: 7 pinned to", "divider_chain GDS is")
+
+    def test_pre_promotion_divider_report_has_stale_leg_hashes(self):
+        candidate = self.root / S / "reports/refresh519/candidate-20261221-034901-49a4c45a"
+        shutil.copyfile(candidate / "pex.divider_chain.json", self.rep("divider_chain"))
+        self.fails("divider_chain: reference_netlist_sha256", "divider_chain: testbench schematic_netlist_sha256")
 
     def test_cp_export_change_is_stale(self):
         # Without an exception, a moved cp export fails closed (the pre-#195 state).

@@ -37,7 +37,7 @@ the min/max.
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
 - **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Promoted for #519 (RECORD-011): the five analog envelopes are the #652 successor archive's bytes (RECORD-006), re-verified against the record; the divider envelope was re-run against the promoted sized leg
 - **Method**: klt pex envelopes (schema_version 2); one corner per block, nominal only
-- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-001-klt-pex-nominal-envelopes.md` (sha256 `6d27e42d100ebda96fb297222d1ab6a3b8debbada9d5cd65f002bdb403108eee`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-002-dr010-cp-redraw-pex-refresh.md` (sha256 `c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
@@ -50,7 +50,7 @@ the min/max.
 - **Note**: Nominal PEX, one corner per block: this is NOT a PVT result.
 - **Note**: No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.
 - **Note**: lock_detector's envelope landed with #157 (RECORD-004); see the lock-detector-pex-envelope dataset.
-- **Note**: Promoted for #519 (RECORD-011) on layout record 20261221-034901-49a4c45a: the manifest cites these envelopes for 7.analog (vco) and 7.digital (divider_chain), and check_pex_coverage.py holds all six to the freshness checks with no stale-pending entry. The divider's extraction (netlist sha256 19b5aed0...) is byte-identical to the one the 8-of-8 matched 640 MHz comparison scored (RECORD-010).
+- **Note**: Promoted for #519 (RECORD-011) on layout record 20261221-034901-49a4c45a. The manifest cites 7.analog (vco) and 7.digital (divider_chain), and check_pex_coverage.py checks all six envelopes against the committed schematic leg hashes. The nominal divider leg (sha256 6a0c19a2...4caf) is flattened from the sized export. The 8-of-8 matched 640 MHz comparison staged the hierarchical snapshot of that export (sha256 8a5c4401...03a). Its raw extraction is byte-identical to the nominal run's retained netlist (sha256 19b5aed0...08b5). For the extracted points the comparison staged the direct DUT derived from that netlist by build-extracted-dut.py (sha256 20868927...c40e).
 - **Note**: The five analog envelopes are the #652 figures (ngspice-47), which differ from the #195 envelopes they replace in the third digit: vco +151.008 % -> +150.968 %, loop_filter +29.646 % -> +29.682 %.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
@@ -101,7 +101,7 @@ the min/max.
 - **Method**: klt pex envelope; top-level-pin bench (2 us error burst on UP, then release): lock_cross1_t (fast delaywin-chain transition), lock_cross2_t (XRPU/XCW integrating-node recovery), idd_lock_avg (settled supply current)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-005-divider-refresh-layout-erc-pex.md` (sha256 `318fa4a52b79279b3f5dc1fd9796dfc5275b2e9452c361a89fb4d74b226050fc`)
-- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8`)
 - **Table `pex_lock_detector`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.lock_detector.json` (sha256 `b73b5b505708178b71aca70d58ef4f8b8b5962336b5b262442b516e4bf30172e`)
 - **Note**: Nominal PEX, one corner: NOT a PVT result. The PVT re-measurement on the current extraction is the postlayout-pex-pvt campaign's RECORD-009.
 - **Note**: model_mismatch is klt pex's benign count_only (the m=2 XDW.XC1 cap drawn as two cells; both family lists empty; item-4 LVS match 41/41 devices on the same GDS).
@@ -503,7 +503,7 @@ the min/max.
 - **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (probes and controls: 125 C, 640-704 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (probes, controls, envelopes) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.
 - **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each) with the sized export as the schematic leg; make_hot_probes.py counts VDD/2 up-crossings of ck1 against ck in the 64 ns probe; settled_counts.py scores the hot N=127 unit's settled periods on a leg's own or a control DUT (scale_devices.py --targets); modulus_path.py times XD0's swallow path against the CKIN edge that samples it, or the launch into the MODOUT flop when the one-shot never opens; cap_model.py prices each record's routed wire against its PEX cards.
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-010-divider-swallow-path-sizing-matched-chunks.md` (sha256 `2cd6d5c39a833a2d02007ed2f0a3bacb48ef8dbc8ff9a8c982a7e470ebb5e75a`)
-- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8`)
 - **Table `r10-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/schematic/maxfreq-coarse.csv` (sha256 `90fc7386205c262567ffe7f5a37d50dde4e57f2f86bae80edefce1b85e4bba92`)
 - **Table `r10-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/extracted/maxfreq-coarse.csv` (sha256 `9ea1695368836290df3443a5ad3b1ac1c99f065bbc95c043b82452ef59409c85`)
 - **Table `r11-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r11/results/schematic/maxfreq-coarse.csv` (sha256 `3433e3e850424134794b25a127f3bfa39a22b2d4612d55f3d62e3567fd089f4b`)
