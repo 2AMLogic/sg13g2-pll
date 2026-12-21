@@ -206,6 +206,27 @@ class Pex(unittest.TestCase):
         self.edit(mp, lambda d: d["evidence"]["7"].update(content_hash=d["evidence"]["7.analog"]["content_hash"]))
         self.fails("manifest: 7 pinned to", "divider_chain GDS is")
 
+    def test_analog_pex_citation_rejects_valid_divider_citation(self):
+        mp = self.root / MANIFEST
+        self.edit(mp, lambda d: d["evidence"].update({"7.analog": d["evidence"]["7.digital"]}))
+        self.fails("manifest: 7.analog cites divider_chain", "expected an analog block")
+
+    def test_divider_pex_fallback_cannot_supply_both_partitions(self):
+        mp = self.root / MANIFEST
+        self.edit(mp, lambda d: d["evidence"].pop("7.analog"))
+        self.edit(mp, lambda d: d["evidence"].update({"7": d["evidence"].pop("7.digital")}))
+        self.fails("manifest: 7 cites divider_chain", "expected an analog block")
+        self.edit(mp, lambda d: d["evidence"].update({"7.analog": None}))
+        self.fails("manifest: 7 cites divider_chain", "expected an analog block")
+
+    def test_analog_pex_fallback_accepts_vco_and_checks_hash(self):
+        mp = self.root / MANIFEST
+        self.edit(mp, lambda d: d["evidence"].update({"7": d["evidence"].pop("7.analog")}))
+        rc, err = self.run_chk()
+        self.assertEqual(rc, 0, err)
+        self.edit(mp, lambda d: d["evidence"]["7"].update(content_hash=d["evidence"]["7.digital"]["content_hash"]))
+        self.fails("manifest: 7 pinned to", "vco GDS is")
+
     def test_pre_promotion_divider_report_has_stale_leg_hashes(self):
         candidate = self.root / S / "reports/refresh519/candidate-20261221-034901-49a4c45a"
         shutil.copyfile(candidate / "pex.divider_chain.json", self.rep("divider_chain"))

@@ -26,9 +26,10 @@ requires, per block:
     byte for byte. A changed design export therefore marks the evidence stale;
     the fix is to re-flatten, re-run run-klt-pex.sh and re-verify -- editing
     hashes alone cannot pass because the regeneration compare is independent.
-  * the manifest's item 7 citations (when present) point at one of these
-    reports and pin the block GDS hash. The digital row requires the divider
-    report, including when the unqualified item supplies its evidence.
+  * the manifest's item 7 citations (when present) point at gated reports and
+    pin their GDS hashes. The analog row requires one of the five analog
+    reports and the digital row requires the divider report. Each row uses
+    its partition-specific citation first, then falls back to item 7.
 
 lock_detector joined the gated blocks (#157): its envelope was produced against
 the same authoritative record as the other five (issue #152 withheld it because
@@ -254,11 +255,12 @@ def main(argv=None):
         if p.name not in known and p.name.removeprefix("pex.").removesuffix(".json") not in WITHHELD:
             errs.append(f"unexpected report {p.name} not covered by the gate")
     digital_pending = STALE_PENDING.get("divider_chain")
+    # The grader uses the unqualified item as a fallback for either partition.
+    analog_key = "7.analog" if ev.get("7.analog") is not None else "7"
     digital_key = "7.digital" if ev.get("7.digital") is not None else "7"
     for key in ("7.analog", "7.digital", "7"):
         if key not in ev:
             continue
-        # The grader uses the unqualified item as a fallback for either partition.
         if key != "7.analog" and digital_pending:
             errs.append(f"manifest: {key} claims digital PEX while divider_chain awaits {digital_pending}")
             continue
@@ -268,6 +270,8 @@ def main(argv=None):
         blk = next((b for b in BLOCKS if c.get("file") == f"{SIGNOFF}/reports/pex.{b}.json"), None)
         if blk is None:
             errs.append(f"manifest: {key} cites {c.get('file')!r}, not one of the gated reports")
+        elif key == analog_key and blk == "divider_chain":
+            errs.append(f"manifest: {key} cites {blk}, expected an analog block")
         elif key == digital_key and blk != "divider_chain":
             errs.append(f"manifest: {key} cites {blk}, expected divider_chain for digital PEX")
         elif blk in STALE_PENDING:
