@@ -56,9 +56,13 @@ binding and the resolution rules are this gate's own.
 A valid association resolves the original's defect (the KNOWN_DEFECTS entry
 stays until a human removes it; it is then reported as resolved). Missing,
 contradictory, dangling, cyclic, cross-bench, duplicate or hash-mismatched
-associations fail closed. Historical revisions that differ from today's pin
-are kept as-is and reported, never rewritten. Item 9 stays unmet/uncited
-while any defect is unresolved or any pin is UNKNOWN.
+associations fail closed. A recovered addendum contradicts its original
+when a revision the original cites is not a prefix of a recovered revision:
+any of them for an unqualified citation, the one for the tree a
+tree-qualified citation names (both read by ``cited_revisions``, the one
+citation grammar, as in ``check_record``). Historical revisions that differ
+from today's pin are kept as-is and reported, never rewritten. Item 9 stays
+unmet/uncited while any defect is unresolved or any pin is UNKNOWN.
 
 Stdlib only. Exit 0 = pass, 1 = fail.
 
@@ -236,10 +240,11 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
     if a is None:
         pass
     elif a["KIND"] == "recovered":
-        text = (sim / rel).read_text(errors="replace")
-        revs = {m.lower() for m in REV_RE.findall(text)}
-        allrevs = set(a["pdk"].values())
-        bad = [r for r in revs if not any(x.startswith(r) for x in allrevs)]
+        unqualified, qualified = cited_revisions((sim / rel).read_text(errors="replace"))
+        rec = a["pdk"]
+        bad = [r for r in unqualified if not any(x.startswith(r) for x in rec.values())]
+        bad += [f"{r} ({t})" for r, trees in qualified.items() for t in trees
+                if t not in rec or not rec[t].startswith(r)]
         if bad:
             errs.append(f"{a['addendum']}: contradicts revision(s) {sorted(bad)} cited by {rel}")
         else:
@@ -289,6 +294,19 @@ def parse_readme(sim):
     return dict(PIN_RE.findall(sect)), {m[0]: m[1:] for m in ROW_RE.findall(sect)}, []
 
 
+def cited_revisions(text):
+    """`(unqualified, qualified)`: the PDK revisions a record cites, lowercased.
+
+    `qualified` maps a revision written in the tree-qualified form ("<tree>
+    [revision] <hex>") to the trees it names; `unqualified` holds every other
+    cited revision.
+    """
+    qualified = {}  # hex -> {trees}
+    for t, h in TREE_REV_RE.findall(text):
+        qualified.setdefault(h.lower(), set()).add(t.lower())
+    return {m.lower() for m in REV_RE.findall(text)} - set(qualified), qualified
+
+
 def check_record(path, pin, tree_pins=None):
     """Return (errors, discrepancies) for one record.
 
@@ -300,10 +318,8 @@ def check_record(path, pin, tree_pins=None):
     text = path.read_text(errors="replace")
     errs, disc = [], []
     tree_pins = tree_pins or {}
-    qualified = {}  # hex -> {trees}
-    for t, h in TREE_REV_RE.findall(text):
-        qualified.setdefault(h.lower(), set()).add(t.lower())
-    revs = {m.lower() for m in REV_RE.findall(text)} | set(qualified)
+    unqualified, qualified = cited_revisions(text)
+    revs = unqualified | set(qualified)
     if not revs:
         errs.append("no PDK revision (commit hash) cited")
     else:
