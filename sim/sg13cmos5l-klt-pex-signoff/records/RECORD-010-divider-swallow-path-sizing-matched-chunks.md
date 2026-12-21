@@ -36,6 +36,7 @@
 | Second candidate's layout record (60 groups), divider GDS `sha256:7a6e5b3e…0d28` | `layout/sg13cmos5l-pll/reports/20261221-034901-49a4c45a/` |
 | ERC on that GDS | `layout/sg13cmos5l-pll/reports/20261221-035700-49a4c45a-erc/` |
 | Second candidate's nominal PEX envelope, hot probes, settled counts, matched comparison | `reports/refresh519/candidate-20261221-034901-49a4c45a/`, `compare640-r11/` |
+| SG13G2 placement record with the sized export | `layout/pll/reports/20261221-041201-c0c0b2f9/` |
 | Tools: `scale_devices.py` groups for the launch and release controls; `modulus_path.py analyze` reports a one-shot that never opens | `compare640/diag/` |
 
 ## 2. The decision: DR-018's eighteen devices on the swallow path
@@ -264,6 +265,11 @@ committed tree at `49a4c45a`, record `20261221-034901-49a4c45a`:
   `sha256:19b5aed01c9fa8f53509efa71b8eb80e95045b2b5b6c7a74e67a8bf5ae3a08b5`,
   archived uncited under `reports/refresh519/candidate-20261221-034901-49a4c45a/`
   and `compare640-r11/pex/`.
+- **SG13G2**: `run-pll-layout-flow.sh`, record `20261221-041201-c0c0b2f9`
+  (`layout/pll/reports/`): `divider_chain` 4/4 groups drawn, 394 devices,
+  the block re-extracted matching the sized export. The placement-only flow
+  has no deck-based DRC/LVS; the other blocks' verdicts are the previous
+  record's.
 
 Per net, PEX capacitance beside `cap_model.py` on the second record's own
 `compose.divider_chain.json`, against the first:
@@ -483,8 +489,10 @@ python3 -B manifests/check_netlist_stamp.py
 "$KLT" signoff --attest 1 --inventory manifests/inventories/item-1.json --check manifests/inventories/item-1.envelope.json
 
 # 9: the flow regenerates the record (the compose record is deterministic),
-# the six-block gate, ERC and the nominal envelope with the committed request.
+# the six-block gate, ERC, the SG13G2 placement record and the nominal
+# envelope with the committed request.
 PDK_ROOT="$PDK_ROOT" layout/bin/run-pll-cmos5l-layout-flow.sh
+PDK_ROOT="$PDK_ROOT" layout/bin/run-pll-layout-flow.sh
 python3 -B manifests/check_lvs_coverage.py --record "$record"
 KLT="$KLT" PDK_ROOT="$PDK_ROOT" bash layout/sg13cmos5l-pll/reports/20261221-035700-49a4c45a-erc/run-erc.sh
 printf '%s  %s\n' "${gds#sha256:}" "$record/pll_divider_chain.gds" | sha256sum -c -
