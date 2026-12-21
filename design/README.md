@@ -177,7 +177,10 @@ comment, not silently:
   measured, not provisional: on the extracted first stage at
   `mos_tt`/125 C and 640 MHz the unit inverters miss clock edges
   (`sim/sg13cmos5l-klt-pex-signoff` RECORD-006 to RECORD-008), and x1.25 is
-  the smallest tested width scale that restores the divide. Every other
+  the smallest tested width scale that restores its divide-by-two. It is
+  necessary, not sufficient: the matched comparison's hot N=127 point still
+  counts 128 because the swallow's return path is too slow (RECORD-009),
+  which sizes the rest of XD0's swallow path, not this flop. Every other
   `dff_tg_hv` instance (XD0's `XDFFM`, XD1..XD5 and the retime flop) keeps
   `inv_hv` throughout.
 - **`lock_detector.sch`**'s integrating window (`VWIN`) uses a fixed
