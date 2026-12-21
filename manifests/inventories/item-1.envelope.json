@@ -115,7 +115,7 @@
         "role": "source",
         "path": "design/lock_detector.sch",
         "passed": true,
-        "content_hash": "sha256:4500da3c76255864fc1973fbf917e9a6e4f95947a56f035b67fc739ce8173eff"
+        "content_hash": "sha256:6e5715a821383fcb81cd9685d60cc261c613cf5922c92b01bb61229033daad21"
       },
       {
         "check": "present",
@@ -451,7 +451,7 @@
         "role": "derived",
         "path": "design/netlist/lock_detector.spice",
         "passed": true,
-        "content_hash": "sha256:7f531a74d7bcaa6cc9b636f70208f15fefe5083dd5fc6fa963291a92531f1403"
+        "content_hash": "sha256:80dc8dc951d39f49e3341b2ff6afbfe226b5429f4394cd43b116687d83c6e807"
       },
       {
         "check": "present",
