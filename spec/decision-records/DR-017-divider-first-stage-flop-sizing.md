@@ -27,12 +27,14 @@ single-row routing style allows, so the remaining remedy is drive.
 On the RECORD-008 extraction, scaling the six devices of `XD0.XDFFQ`'s clock
 inverters (`XICLK`, `XICKBB`) and Q driver (`XBQ`) by a constant width is the
 control that restores the divide. Refining that control between the scales
-RECORD-008 tested: x1.05 gives 16 `ck1` edges, x1.10 16 to 17, x1.15 18,
-x1.20 20 but with the N=127 swallow path (`net1`) toggling twice instead of
-20 times, and x1.25 the exact cascade 20/10/5/3/2 on both words (RECORD-009
-section 2). x1.25 is therefore the smallest tested width scale that restores
-the first stage's divide-by-two at `mos_tt`/125 C and 640 MHz on both
-programming words.
+RECORD-008 tested gives 16, 17, 18 and 20 rising `ck1` crossings at 1.65 V on
+both words at x1.05, x1.10, x1.15 and x1.20, respectively. At x1.10, N=64
+completes 16 rises from 0.33 V to 2.97 V. At x1.20, the N=127 swallow path
+(`net1`) toggles twice. At x1.25, `net1` toggles 20 times at N=127 and the
+cascade gives 20/10/5/3/2 on both words (RECORD-009 section 2). x1.25 is
+therefore the smallest tested width scale that restores the short-probe
+cascade on both words and MODOUT toggling at N=127 at `mos_tt`/125 C and
+640 MHz.
 
 ## Decision
 
@@ -68,18 +70,19 @@ outside the scope this record decides.
 - **x1.5 or x2 on the same six devices** -- pass the RECORD-008 64 ns control
   with a faster `ck1` rise (0.403 and 0.341 ns against 0.458 ns). On the
   640 MHz settled comparison they count 128 like x1.25 (RECORD-009 section 7).
-  The 672 MHz short probes on the sized extraction tested x1.375 and x1.5
-  overall, and both failed (section 5). These higher drives add gate load on
-  `CKIN` and `SB` and drain load on `ck1` without adding a tested passing point.
-- **Widening the whole swallow path of XD0** -- the MODOUT flop's clock chain
-  and Q driver, `XN2`'s Q branch, `XI2`, `XN3`, `XI1` and `XNOR`'s Q branch
-  (18 devices). At x1.25 it restores N=127 at 125 C in a control on the sized
-  extraction. The tested smaller controls (`xdffm`, `launch`, `term`, and
-  `xdffm,launch`) all count 128. Standalone `xnor` and three-group combinations
-  are untested, so the minimum sufficient sizing remains undetermined. The
-  passing control sizes a second flop and four gates, beyond
-  the XDFFQ sizing issue #519 scoped; it is recorded as the next decision,
-  not taken here.
+  In the 672 MHz short probes on the sized extraction, x1.375 and x1.5
+  overall give 17 and 18 rising `ck1` crossings per 43 `CKIN` crossings on
+  both words, up from 15 at x1.25. Both still fail, and the limiting path at
+  672 MHz remains undetermined (section 5).
+- **Widening the swallow path of XD0** applies x1.25 to 18 MOS devices across
+  one flop and five gates. The control widens six devices in `XDFFM` (clock
+  inverters and Q driver), two in `XN2` (Q branch), two in `XI2`, four in
+  `XN3` (MODOUT and MODIN branches), two in `XI1` and two in `XNOR` (Q branch).
+  It restores N=127 at 125 C and 640 MHz on the sized extraction. The tested
+  smaller controls (`xdffm`, `launch`, `term` and `xdffm,launch`) all count
+  128. Standalone `xnor` and three-group combinations remain untested, so the
+  minimum sufficient sizing remains undetermined. The 18-device control is
+  the candidate for a separate sizing decision under #519.
 - **Parameterising `inv_hv` and `dff_tg_hv`** -- the sizing could be an instance
   parameter with the unit size as default. That edits two cells every block
   instantiates and puts every block's export in play; two local cells leave the

@@ -37,16 +37,19 @@
 ## 2. The decision: x1.25, the smallest tested scale
 
 On the RECORD-008 extraction, between the x1 and x1.25 RECORD-008 tested, the
-same 125 C / 640 MHz 64 ns probes on both programming words give (`diag/r8-fine/`):
+same 125 C / 640 MHz 64 ns probes on both programming words give these
+rising crossings at 1.65 V (`diag/r8-fine/`):
 
 | Scale | `ck1` of 41, N=64 | N=127 | `net1` (XD0's MODOUT), N=127 | `ck1` 10-90 ns |
 | --- | --- | --- | --- | --- |
 | x1 | **14** | **14** | 1 | 0.547 |
 | x1.05 | **16** | **16** | 8 | 0.523 |
-| x1.10 | **16** | **17** | 8 | 0.505 |
+| x1.10 | **17** | **17** | 8 | 0.505 |
 | x1.15 | **18** | **18** | 5 | 0.487 |
 | x1.20 | 20 | 20 | **2** | 0.472 |
 | x1.25 (RECORD-008) | 20 | 20 | 20 | 0.458 |
+
+At x1.10, the N=64 waveform completes 16 rises from 0.33 V to 2.97 V.
 
 x1.25 is the smallest tested width scale that gives the exact cascade
 20/10/5/3/2 on both words, and x1.20 still loses the N=127 swallow path's
@@ -131,8 +134,9 @@ Per net, PEX netlist beside `cap_model.py` on this record's own
 | `mod0` | 21 | 428.2 | 96.2 | 35.2 | 36.2 | 36.2 |
 
 Over all 181 nets the model gives 5.739 pF against the PEX's 6.278 pF (ratio
-1.094). The re-placed first stage trades a shorter `ck1` for a longer `CKIN`
-and `CLKB`/`CKBB`; the sized inverters drive those nodes, not the reverse.
+1.094). The re-placed first stage has a shorter `ck1` and longer `CKIN`,
+`CLKB` and `CKBB` routes. `XICLK` loads `CKIN` at its input and drives
+`CLKB`. `XICKBB` drives `CKBB`, and `XBQ` drives `ck1`.
 
 ## 4. The hot probes on this extraction
 
@@ -186,11 +190,11 @@ devices of this record's DUT scaled a further x1.1 (x1.375 overall) and x1.2
 | x1.5 | 64 | 20, 0.394 | **18** | **15** | **16** |
 | x1.5 | 127 | 20, 0.398 | **18** (`net1` 6) | **15** | **16** |
 
-Neither scale raises the first tested failure above 672 MHz: the `ck1` rise
-keeps falling while the stage's edge count does not improve. On this
-extraction another path limits the first stage above 640 MHz, and these three
-inverters are not on it. Together with §7 (x1.5 and x2 on the settled
-comparison still count 128) this is why DR-017 stops at x1.25.
+At 672 MHz, both programming words give 15, 17 and 18 rising `ck1` crossings
+per 43 `CKIN` crossings at x1.25, x1.375 and x1.5 overall, respectively.
+Both larger controls recover edges and still fail the short probe. The
+limiting path at 672 MHz remains undetermined. Section 7 separately measures
+the settled N=127 swallow path at 640 MHz.
 
 ## 6. The matched comparison on this layout
 
@@ -259,9 +263,11 @@ extraction.
 ### Which edge loses (`diag/modulus/`)
 
 `modulus_path.py` renders the same deck with twenty XD0 modulus-path nodes
-dumped over two settled periods and times the crossings against the CKIN
-edge that swallows -- the first rising edge after `mod0` rises with Q low and
-MODOUT high -- and the next two measured CKIN edges:
+sampled from 396 to 620 ns. The FB rising crossings at 415.50 and 615.50 ns
+bound one complete period. The five settled counts in §6 come from the full
+transient. The diagnostic times the crossings against the CKIN edge that
+swallows (the first rising edge after `mod0` rises with Q low and MODOUT
+high) and the next two measured CKIN edges:
 
 | After the swallowing edge | 10 % | 50 % | 90 % |
 | --- | --- | --- | --- |
@@ -285,13 +291,15 @@ the flop's master node at 1462 ps, 100 ps before the edge that samples it.
 
 ## 8. What remains
 
-1. **Consider sizing XD0's swallow path.** The passing control uses x1.25 on
-   18 devices of `div23_cell_first`: the MODOUT flop's clock inverters and Q driver,
-   `XN2`'s Q branch, `XI2`, `XN3`, `XI1` and `XNOR`'s Q branch, on top of the
-   x1.25 this record lands. That sizes a second flop and four gates, beyond
-   the `XDFFQ` sizing issue #519 scoped, so it is a decision for the issue,
-   taken as its own record; a `path` control's layout changes the wire, so
-   §3-§6 are repeated for it before any promotion.
+1. **Consider sizing XD0's swallow path.** On top of this record's `XDFFQ`
+   sizing, the passing control applies x1.25 to 18 MOS devices in
+   `div23_cell_first`, across one flop and five gates. It widens six devices
+   in `XDFFM` (its clock inverters and Q driver), two in `XN2` (Q branch),
+   two in `XI2`, four in `XN3` (MODOUT and MODIN branches), two in `XI1` and
+   two in `XNOR` (Q branch). Preserve those branch selections when mapping
+   the control to the schematic. This additional sizing is a separate
+   decision under #519. Its layout changes the wire, so repeat §3–§6 before
+   promotion.
 2. **Promotion** (RECORD-005 section 8) once a strict 8/8 passes: the
    canonical divider envelope has to come from `run-klt-pex.sh` with the
    committed request, which this host cannot run (Friction); the candidate

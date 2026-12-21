@@ -6,8 +6,9 @@
 
 `render` writes `<dir>/waves-extracted-125c-n127-modulus-<tag>.sp`: the
 extracted leg's committed N=127 `mos_tt`/125 C/640 MHz deck with its
-transient run to 620 ns, twenty XD0 modulus-path nodes saved from 396 ns (two
-settled FB periods at 20 ps) and dumped with `linearize` + `wrdata`
+transient run to 620 ns, twenty XD0 modulus-path nodes saved from 396 ns at
+20 ps spacing (one complete settled FB period between the crossings at
+415.50 and 615.50 ns) and dumped with `linearize` + `wrdata`
 (`make_probes.wave_deck`); `replay_probes.py --root` stages the pinned models
 and runs it. The 64 ns probe cannot see the swallow: MODIN of XD0 is XD1's
 MODOUT, which asserts only once the modulus chain has settled.
