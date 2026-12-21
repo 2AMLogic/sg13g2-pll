@@ -204,6 +204,22 @@ class AddendaBase(CovBase):
         body = body or f"Supersedes {Path(rel).name}.\n{GOOD}"
         return self.new_record(body, name=name).relative_to(self.sim).as_posix()
 
+    def citing(self, *cites, slug=SLUG):
+        """Rewrite the temporary original to cite the PDK revisions `cites`
+        and no tool version, so it still needs a recovered addendum."""
+        p, rel = self.orig(slug)
+        p.write_text("".join(f"{c}\n" for c in cites))
+        return p, rel
+
+    def recovered(self, rel, *pdk):
+        """A recovered addendum for `rel`, one ADDENDUM-PDK line per (tree, revision) pair."""
+        self.addendum(rel, PDK=None)
+        a = (self.sim / rel).parent / "ADDENDUM-001-x.md"
+        a.write_text(a.read_text() + "".join(f"ADDENDUM-PDK: {t} {r}\n" for t, r in pdk))
+
+
+QUALIFIED = (f"PDK ihp-sg13cmos5l revision {PIN}", f"ihp-sg13cmos5l {PIN}")
+
 
 class Addenda(AddendaBase):
     def test_recovered_resolves_and_original_untouched(self):
@@ -382,6 +398,64 @@ class Addenda(AddendaBase):
         a = p.parent / "ADDENDUM-001-x.md"
         a.write_text(a.read_text() + f"ADDENDUM-PDK: ihp-sg13g2 {REV2}\n")
         self.assertEqual(self.run_main()[0], 0)
+
+    def test_recovered_contradicting_qualified_citation_fails_in_both_forms(self):
+        for cite in QUALIFIED:
+            with self.subTest(citation=cite):
+                _, rel = self.citing(cite)
+                self.recovered(rel, ("ihp-sg13cmos5l", REV2))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"contradicts revision(s) ['{PIN} (ihp-sg13cmos5l)'] cited by {rel}", err)
+
+    def test_recovered_matching_qualified_citation_passes_in_both_forms(self):
+        for cite in QUALIFIED:
+            with self.subTest(citation=cite):
+                _, rel = self.citing(cite)
+                self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 0, err)
+
+    def test_qualified_citation_is_answered_only_by_its_own_tree(self):
+        for cite in QUALIFIED:
+            with self.subTest(citation=cite):
+                _, rel = self.citing(cite)
+                self.recovered(rel, ("ihp-sg13g2", PIN))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"contradicts revision(s) ['{PIN} (ihp-sg13cmos5l)'] cited by {rel}", err)
+                self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+                self.assertEqual(self.run_main()[0], 0)
+
+    def test_mixed_tree_citations_are_checked_per_tree(self):
+        _, rel = self.citing(f"PDK ihp-sg13cmos5l revision {PIN}", f"ihp-sg13g2 {PIN_G2}")
+        self.recovered(rel, ("ihp-sg13cmos5l", PIN), ("ihp-sg13g2", PIN_G2))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+        self.recovered(rel, ("ihp-sg13cmos5l", REV2), ("ihp-sg13g2", PIN_G2))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"contradicts revision(s) ['{PIN} (ihp-sg13cmos5l)'] cited by {rel}", err)
+
+    def test_qualified_citation_follows_the_prefix_rule(self):
+        _, rel = self.citing(f"ihp-sg13cmos5l {PIN[:12]}")
+        self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+        self.assertEqual(self.run_main()[0], 0)
+        _, rel = self.citing(f"PDK ihp-sg13cmos5l revision {REV2[:12]}")
+        self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"contradicts revision(s) ['{REV2[:12]} (ihp-sg13cmos5l)'] cited by {rel}", err)
+
+    def test_unqualified_citation_is_checked_against_all_recovered_revisions(self):
+        _, rel = self.citing(f"PDK revision {PIN}")
+        self.recovered(rel, ("ihp-sg13cmos5l", REV2), ("ihp-sg13g2", PIN))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+        self.recovered(rel, ("ihp-sg13cmos5l", REV2))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"contradicts revision(s) ['{PIN}'] cited by {rel}", err)
 
 
 class NoteAddenda(AddendaBase):
