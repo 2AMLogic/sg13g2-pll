@@ -65,7 +65,9 @@ its resistor classes, so `device.geometry_not_compared` no longer appears
 in any `lvs.<block>.json`; the remaining `mismatch_count` entries are
 the standing `topology.flattened` warning (and, on `loop_filter`, the two
 "no counterpart but none extracted" `nfet`/`pfet` notes). The manifest's
-citations still name `20261010-012952-a4ca1b8`; promoting them is #519's.
+citations still named `20261010-012952-a4ca1b8` at that point; #519 promoted
+them (RECORD-011) to the sized divider's successor `20261221-034901-49a4c45a`,
+whose five analog GDS are byte-identical to this record's.
 
 **Re-run for issue #195** (record `20261010-012952-a4ca1b8`, built
 unmodified from a clean tree at `a4ca1b8`, same `klt` pin). #165 / DR-010

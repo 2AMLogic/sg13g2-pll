@@ -43,7 +43,10 @@ from pathlib import Path
 
 # Physical evidence whose layout predates the current schematic. The tracking
 # issue refreshes the layout, LVS and PEX before the block can be cited again.
-STALE_PENDING = {"divider_chain": "#519"}
+# Empty since #519's promotion: the sized divider's layout record
+# 20261221-034901-49a4c45a, its LVS, ERC and PEX evidence all describe the
+# current design export. (#195 retired the cp entry the same way.)
+STALE_PENDING = {}
 
 
 def sha256_file(path):

@@ -19,15 +19,17 @@ requires, per block:
     of that GDS (a stale or foreign-block report fails; the six input hashes
     are distinct);
   * reference_netlist and every testbench schematic_netlist is the committed
-    leg dut/pll_<block>.schematic.sp, whose sha256 matches
-    leg-provenance.json, and whose requests exist;
+    leg dut/pll_<block>.schematic.sp, whose sha256 matches the hashes in the
+    envelope and leg-provenance.json, and whose requests exist;
   * leg freshness: design export sha256 matches leg-provenance.json AND the
     leg is re-flattened into a temp dir with flatten-schematic.py and compared
     byte for byte. A changed design export therefore marks the evidence stale;
     the fix is to re-flatten, re-run run-klt-pex.sh and re-verify -- editing
     hashes alone cannot pass because the regeneration compare is independent.
-  * the manifest's item 7 citations (when present) point at one of these
-    reports and pin the block GDS hash.
+  * the manifest's item 7 citations (when present) point at gated reports and
+    pin their GDS hashes. The analog row requires one of the five analog
+    reports and the digital row requires the divider report. Each row uses
+    its partition-specific citation first, then falls back to item 7.
 
 lock_detector joined the gated blocks (#157): its envelope was produced against
 the same authoritative record as the other five (issue #152 withheld it because
@@ -35,14 +37,16 @@ its committed PEX snapshot predated the #136 substrate-split re-route).
 
 STALE_PENDING names a block whose design export has deliberately moved ahead
 of its layout/PEX evidence, with the open follow-up that refreshes it (the
-same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). For
+same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). It is
+empty since #519's promotion (#195 retired the cp entry the same way). For
 such a block every report check and the leg-integrity check (committed leg ==
 the leg the PEX run used) still apply; the export and a fresh re-flatten must
 genuinely DIFFER from the provenance (the staleness is real), and once the
 follow-up refreshes the leg the gate fails until the entry is removed. The
-manifest's item 7 citations may not name a STALE_PENDING block. While
-divider_chain is stale, both 7.digital and the unqualified item 7 fallback
-must be absent, since either can supply the grader's digital evidence.
+manifest's item 7 citations may not name a STALE_PENDING block. While the
+digital block (divider_chain) is stale, both 7.digital and the unqualified
+item 7 fallback must be absent, since either can supply the grader's digital
+evidence.
 
 SCOPE: this proves nominal evidence integrity (the envelopes are real, pass,
 body-biased, bound to the right GDS and fresh legs). It is NOT a PVT or spec
@@ -194,8 +198,13 @@ def check_report(root, record, block):
                              "provenance input hash {h} != sha256 of {name} {sha} "
                              "(report is stale or for another layout; re-run run-klt-pex.sh)")
     legp = f"{SIGNOFF}/dut/pll_{block}.schematic.sp"
+    leg = root / legp
+    leg_hash = sha256_file(leg) if leg.is_file() else None
     if (d.get("reference_netlist") or {}).get("path") != legp:
         errs.append(f"{block}: reference_netlist {(d.get('reference_netlist') or {}).get('path')!r}, expected {legp}")
+    if leg_hash is not None and d.get("reference_netlist_sha256") != leg_hash:
+        errs.append(f"{block}: reference_netlist_sha256 {d.get('reference_netlist_sha256')!r} "
+                    f"!= committed schematic leg {leg_hash}")
     tbs = d.get("testbenches") or []
     want = [f"{SIGNOFF}/requests/{r}.request.json" for r in REQUESTS[block]]
     if [(t.get("request") or {}).get("path") for t in tbs] != want:
@@ -203,6 +212,9 @@ def check_report(root, record, block):
     for t in tbs:
         if (t.get("schematic_netlist") or {}).get("path") != legp:
             errs.append(f"{block}: testbench schematic_netlist is not {legp}")
+        if leg_hash is not None and t.get("schematic_netlist_sha256") != leg_hash:
+            errs.append(f"{block}: testbench schematic_netlist_sha256 {t.get('schematic_netlist_sha256')!r} "
+                        f"!= committed schematic leg {leg_hash}")
     for w in want:
         if not (root / w).is_file():
             errs.append(f"{block}: missing request {w}")
@@ -243,10 +255,12 @@ def main(argv=None):
         if p.name not in known and p.name.removeprefix("pex.").removesuffix(".json") not in WITHHELD:
             errs.append(f"unexpected report {p.name} not covered by the gate")
     digital_pending = STALE_PENDING.get("divider_chain")
+    # The grader uses the unqualified item as a fallback for either partition.
+    analog_key = "7.analog" if ev.get("7.analog") is not None else "7"
+    digital_key = "7.digital" if ev.get("7.digital") is not None else "7"
     for key in ("7.analog", "7.digital", "7"):
         if key not in ev:
             continue
-        # The grader uses the unqualified item as a fallback for either partition.
         if key != "7.analog" and digital_pending:
             errs.append(f"manifest: {key} claims digital PEX while divider_chain awaits {digital_pending}")
             continue
@@ -256,6 +270,10 @@ def main(argv=None):
         blk = next((b for b in BLOCKS if c.get("file") == f"{SIGNOFF}/reports/pex.{b}.json"), None)
         if blk is None:
             errs.append(f"manifest: {key} cites {c.get('file')!r}, not one of the gated reports")
+        elif key == analog_key and blk == "divider_chain":
+            errs.append(f"manifest: {key} cites {blk}, expected an analog block")
+        elif key == digital_key and blk != "divider_chain":
+            errs.append(f"manifest: {key} cites {blk}, expected divider_chain for digital PEX")
         elif blk in STALE_PENDING:
             errs.append(f"manifest: {key} cites {blk}, whose PEX evidence is STALE_PENDING {STALE_PENDING[blk]}")
         elif c.get("content_hash") != hashes.get(blk):

@@ -151,6 +151,20 @@ class Cov(unittest.TestCase):
         bad["evidence"]["3"]["content_hash"] = chk.sha256_file(other)
         self.assertTrue(good(bad))
 
+    def test_record_citations_must_resolve_into_the_record(self):
+        # 4.digital rejoins 2.analog/2.digital/4.analog since #519: a digital
+        # LVS sample left in another record directory fails the DRC gate too.
+        m = json.loads(MANIFEST.read_text())
+        for key in ("2.analog", "2.digital", "4.analog", "4.digital"):
+            with self.subTest(key):
+                bad = json.loads(json.dumps(m))
+                bad["evidence"][key]["file"] = f"layout/sg13cmos5l-pll/reports/other/{Path(bad['evidence'][key]['file']).name}"
+                errs = chk.check_manifest(self._write(bad), REC)
+                self.assertTrue(any(f"{key} does not cite the record" in e for e in errs), errs)
+        bad = json.loads(json.dumps(m))
+        bad["evidence"].pop("4.digital")
+        self.assertTrue(chk.check_manifest(self._write(bad), REC))
+
     def _write(self, m):
         p = self.tmp / "m.json"
         p.write_text(json.dumps(m))

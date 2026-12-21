@@ -2,7 +2,8 @@
 
 `klt pex` envelopes (T1 item 7, issue #152) for the routed blocks of the
 layout record the manifest's `4.analog` citation names. That is
-`20261010-012952-a4ca1b8` since #195 (RECORD-002); RECORD-001 measured
+`20261221-034901-49a4c45a` since #519's promotion (RECORD-011); it was
+`20261010-012952-a4ca1b8` from #195 (RECORD-002), and RECORD-001 measured
 `20261003-183059-dc5644a`. This slug is separate from
 `../sg13cmos5l-postlayout-pex-pvt/` (ngspice PVT campaign) because item 7
 accepts only a `klt pex` JSON envelope, which that campaign never produced.
@@ -23,8 +24,9 @@ flatten-schematic.py    hierarchical design netlist -> one flat .subckt
 The runner binds to the directory of the manifest's `4.analog` citation, the
 same derivation the gate uses, so it cannot run against a record the gate does
 not check. `PEX_WORK` keeps klt's working directory (the extracted
-`pll_<block>.pex.spice`) instead of deleting it. The committed envelopes were
-produced with `klt 0.6.0+g1eb3e4bfd0f5` and ngspice-46 (see each RECORD);
+`pll_<block>.pex.spice`) instead of deleting it. The committed envelopes are
+klt 0.8.0 / KLayout 0.30.12 / ngspice-47 (RECORD-011; before #519,
+`klt 0.6.0+g1eb3e4bfd0f5` and ngspice-46 -- see each RECORD);
 pin `klayout==0.30.12` in the venv after `setup-venv.sh`, which resolves a
 newer wheel, when an envelope must name the engine the grade job pins. The installed
 `psp103`/`psp103_nqs`/`mosvar` OSDI objects target OSDI v0.4. ngspice-46
@@ -42,18 +44,24 @@ the testbench's positional `Xdut` line on both legs, and the pinned klt 0.8.0
 orders the extracted `.SUBCKT` alphabetically, so any other order trips its
 `pin_order_mismatch` pre-flight.
 
-`divider_chain`'s evidence is **stale-pending** (#519 in `STALE_PENDING`):
-its design export carries the #515 repair while the gated envelope and leg
-still describe the pre-repair layout. The regenerated leg and nominal
-envelope are archived, not promoted, under `reports/refresh519/` until the
-successor layout passes six-block LVS (#646) and both legs pass all four
-640 MHz cases (RECORD-005 §§7–8). The successor record `20261220-151915-125f9674`
-passes six-block LVS (#650), and RECORD-006 ran the comparison: the repaired
-schematic divides by 64 and by 127 at all four points, the parasitic-extracted
-chain does not toggle FB at 640 MHz, so the entry stays and the manifest is
-unchanged. `reports/refresh519/successor-20261220-151915-125f9674/` keeps the
-six nominal envelopes RECORD-006 re-produced on that record, uncited, for the
-promotion once the extracted leg passes.
+**`divider_chain` is fresh again (#519, RECORD-011).** From #515 until #519's
+promotion its evidence was **stale-pending**: the design export carried the
+XD0 repair (then the DR-017/DR-018 sizing) while the gated envelope and leg
+described the pre-repair layout, so the block sat in `STALE_PENDING` and the
+manifest withheld `7.digital`. The chain of records under `reports/refresh519/`
+and `records/` is the history (RECORD-005 layout refresh, RECORD-006 the failed
+first extraction, RECORD-007 to RECORD-010 the loading diagnosis, the floorplan
+remedy and the sizing, each candidate archived uncited). RECORD-010's second
+candidate, record `20261221-034901-49a4c45a`, passes the matched 640 MHz
+comparison 8 of 8 on its own full extraction, and RECORD-011 promotes it: the
+sized leg is `dut/pll_divider_chain.schematic.sp`, the six canonical envelopes
+are bound to that record. Five use the #652 successor archive's bytes. The
+divider envelope was re-run against the sized flat leg, and its retained
+extraction matches the R11 raw netlist byte for byte. R11 used the
+hierarchical schematic snapshot of the same export and the direct extracted
+DUT derived from that raw netlist. `STALE_PENDING` is empty, and `4.digital`,
+`7.digital` and `11.digital` grade `met` again. The mechanism is kept and
+negative-tested.
 
 `compare640/` is that comparison: the retained PEX netlist of the candidate
 GDS, its presentation as the max-frequency bench's DUT (`build-extracted-dut.py`),

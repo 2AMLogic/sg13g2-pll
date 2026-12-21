@@ -19,6 +19,8 @@ MANIFEST = Path("manifests/sg13g2-pll.json")
 TIER = Path("manifests/sg13g2-pll.tier-report.json")
 EV = json.loads(MANIFEST.read_text())["evidence"]
 ERC_REC = Path(EV["11.analog"][0]["file"]).parent
+DIGITAL = chk.DIGITAL_BLOCK
+DIGITAL_ERC_REC = Path(EV["11.digital"][0]["file"]).parent
 LVS_REC = record_from_evidence(EV)
 SPECS = Path(chk.DEFAULT_SPECS)
 BLOCKS = chk.ANALOG_BLOCKS
@@ -49,11 +51,20 @@ class Cov(unittest.TestCase):
             shutil.copy(LVS_REC / f"{b}.reference.spice", self.lvs)
             (self.lvs / f"pll_{b}.gds").symlink_to((LVS_REC / f"pll_{b}.gds").resolve())
             shutil.copy(SPECS / f"erc-supply-spec.pll_{b}.json", self.specs)
+        # The divider's pair: both ERC reads, its LVS wrapper, reference and GDS.
+        for stem, spec_name, _ in chk.DIGITAL_READS:
+            shutil.copy(DIGITAL_ERC_REC / f"{stem}.pll_{DIGITAL}.json", self.erc)
+            shutil.copy(SPECS / spec_name, self.specs)
+        shutil.copy(LVS_REC / f"lvs.{DIGITAL}.json", self.lvs)
+        shutil.copy(LVS_REC / f"{DIGITAL}.reference.spice", self.lvs)
+        (self.lvs / f"pll_{DIGITAL}.gds").symlink_to((LVS_REC / f"pll_{DIGITAL}.gds").resolve())
         m = json.loads(MANIFEST.read_text())
         ev = m["evidence"]
         ev["4.analog"]["file"] = (self.lvs / "lvs.lock_detector.json").as_posix()
         ev["11.analog"][0]["file"] = (self.erc / "erc.supply-spec.pll_lock_detector.json").as_posix()
         ev["11.analog"][1]["file"] = (self.lvs / "lvs.lock_detector.json").as_posix()
+        ev["11.digital"][0]["file"] = (self.erc / f"{chk.DIGITAL_CITED_READ}.pll_{DIGITAL}.json").as_posix()
+        ev["11.digital"][1]["file"] = (self.lvs / f"lvs.{DIGITAL}.json").as_posix()
         self.manifest = self.tmp / "manifest.json"
         self.manifest.write_text(json.dumps(m))
         self.tier = self.tmp / "tier.json"
@@ -73,17 +84,17 @@ class Cov(unittest.TestCase):
     def rep(self, b):
         return self.erc / f"erc.supply-spec.pll_{b}.json"
 
-    def set_tier(self, status):
+    def set_tier(self, status, partition="analog"):
         def f(d):
             for it in d["items"]:
-                if it.get("id") == 11 and it.get("partition") == "analog":
+                if it.get("id") == 11 and it.get("partition") == partition:
                     it["status"] = status
         self.edit(self.tier, f)
 
     def run_main(self):
         return chk.main(["--manifest", str(self.manifest), "--tier-report", str(self.tier),
-                         "--erc-record", str(self.erc), "--lvs-record", str(self.lvs),
-                         "--specs", str(self.specs)])
+                         "--erc-record", str(self.erc), "--digital-erc-record", str(self.erc),
+                         "--lvs-record", str(self.lvs), "--specs", str(self.specs)])
 
     def test_committed_state(self):
         self.assertEqual(chk.main([]), 0)
@@ -370,6 +381,177 @@ class Cov(unittest.TestCase):
         self.setUp()
         self.edit(self.manifest, lambda d: d["evidence"]["11.analog"][1].pop("pointer"))
         self.assertEqual(self.run_main(), 1, "lvs part without /response pointer")
+
+    # --- digital (the divider, #519): the same-input ERC/LVS pair -----------
+    def drep(self, stem="erc.supply-spec"):
+        return self.erc / f"{stem}.pll_{DIGITAL}.json"
+
+    def test_digital_pair_is_checked(self):
+        """The committed 11.digital pair passes on its own; a met row needs it."""
+        self.set_tier("met", "digital")
+        self.assertEqual(self.run_main(), 0)
+        self.edit(self.manifest, lambda d: d["evidence"].pop("11.digital"))
+        self.assertEqual(self.run_main(), 1, "met claim with no 11.digital citation")
+
+    def test_digital_missing_or_foreign_report(self):
+        for stem, _, _ in chk.DIGITAL_READS:
+            with self.subTest(stem):
+                self.setUp()
+                self.drep(stem).unlink()
+                self.assertEqual(self.run_main(), 1, "both reads are required")
+        self.setUp()
+        shutil.copy(self.rep("lock_detector"), self.drep())
+        self.assertEqual(self.run_main(), 1, "an analog report cannot stand in for the divider's")
+
+    def test_digital_input_binding(self):
+        self.edit(self.drep(), lambda d: d["provenance"]["input"].update(content_hash="sha256:" + "0" * 64))
+        self.assertEqual(self.run_main(), 1, "ERC input hash not the divider GDS")
+        self.setUp()
+        self.edit(self.drep(), lambda d: d["file"].update(path="layout/sg13cmos5l-pll/reports/x/pll_vco.gds"))
+        self.assertEqual(self.run_main(), 1, "report names another block's GDS")
+        self.setUp()
+        self.edit(self.drep(), lambda d: d["file"].update(
+            path="layout/sg13cmos5l-pll/reports/objects/" + "0" * 64))
+        self.assertEqual(self.run_main(), 1, "an object-store name that is not this GDS's digest")
+        self.setUp()
+        self.edit(self.lvs / f"lvs.{DIGITAL}.json",
+                  lambda d: d["response"]["provenance"]["input"].update(content_hash="sha256:" + "1" * 64))
+        self.assertEqual(self.run_main(), 1, "ERC and LVS inputs differ (not a same-input pair)")
+
+    def test_digital_lvs_must_carry_the_rails(self):
+        for net in ("VDD_DIV", "VSS"):
+            with self.subTest(net):
+                self.setUp()
+                self.edit(self.lvs / f"lvs.{DIGITAL}.json", lambda d: d["response"].update(
+                    net_correspondence=[r for r in d["response"]["net_correspondence"] if r["layout"] != net]))
+                self.assertEqual(self.run_main(), 1)
+        self.setUp()
+        self.edit(self.lvs / f"lvs.{DIGITAL}.json", lambda d: d["response"].update(status="mismatch"))
+        self.assertEqual(self.run_main(), 1)
+
+    def test_digital_run_form_and_build(self):
+        self.edit(self.drep(), lambda d: d["provenance"].update(klt_version="0.6.0+ge6284fbe62e2"))
+        self.assertEqual(self.run_main(), 1, "not the pinned build")
+        self.setUp()
+        self.edit(self.drep("erc.welltie-check"), lambda d: d["provenance"].update(
+            deck={"name": "sg13cmos5l", "content_hash": chk.MOS_DECK["content_hash"], "released": True}))
+        self.assertEqual(self.run_main(), 1, "the divider's reads are run without --deck")
+        self.setUp()
+        self.edit(self.drep(), lambda d: d["provenance"].update(
+            devices=[{"name": "rhigh", "body_layer": "5/0", "on": "gatpoly", "body_area_um2": 1.0, "source": "deck"}]))
+        self.assertEqual(self.run_main(), 1, "no carved devices in a MOS-only block")
+        self.setUp()
+        self.edit(self.drep(), lambda d: d.update(gates=[]))
+        self.assertEqual(self.run_main(), 1, "no gates[] to verify")
+
+    def test_digital_spec_drift_and_rules(self):
+        for stem, spec_name, _ in chk.DIGITAL_READS:
+            with self.subTest(f"{stem}: edited after the run"):
+                self.setUp()
+                spec = self.specs / spec_name
+                self.edit(spec, lambda d: d.update(stackup=d["stackup"][:1]))
+                self.edit(self.drep(stem), lambda d: d.update(spec=f"elsewhere/{spec_name}"))
+                self.assertEqual(self.run_main(), 1)
+        cases = {
+            "wrong rails": lambda d: d.update(nets=[{"name": "VDD", "kind": "supply"}, {"name": "VSS", "kind": "supply"}]),
+            "a tie smuggled into the #103 artifact": lambda d: d.update(ties=[
+                {"name": "pfet_row_nwell_tap", "well_layer": "31/0", "tap_layer": "6/0",
+                 "tap_requires": ["7/0"], "connect_to": "Metal1", "net": "VDD_DIV"}]),
+        }
+        for name, fn in cases.items():
+            with self.subTest(f"supply spec: {name}"):
+                self.setUp()
+                spec = self.specs / "erc-supply-spec.json"
+                self.edit(spec, fn)
+                self.edit(self.drep(), lambda d: d["provenance"]["spec"].update(content_hash=sha256_file(spec)))
+                self.assertEqual(self.run_main(), 1)
+        tie_cases = {
+            "probe without its tie": lambda d: d.update(ties=[]),
+            "tie on VSS": lambda d: d["ties"][0].update(net="VSS"),
+            "tie not on the drawn NWell": lambda d: d["ties"][0].update(well_layer=None),
+            "tie without narrowing": lambda d: d["ties"][0].update(tap_requires=[]),
+            "tie by well selector": lambda d: d["ties"][0].update(well_excludes_boxes=[[0, 0, 1, 1]]),
+        }
+        for name, fn in tie_cases.items():
+            with self.subTest(f"well-tie spec: {name}"):
+                self.setUp()
+                spec = self.specs / "erc-welltie-check-spec.json"
+                self.edit(spec, fn)
+                self.edit(self.drep("erc.welltie-check"),
+                          lambda d: d["provenance"]["spec"].update(content_hash=sha256_file(spec)))
+                self.assertEqual(self.run_main(), 1)
+
+    def test_digital_coverage(self):
+        for wid in ('erc.net_connectivity:["VDD_DIV"]', 'erc.net_connectivity:["VSS"]'):
+            with self.subTest(f"supply read: {wid} not checked"):
+                self.setUp()
+                self.edit(self.drep(), lambda d: d["erc_coverage"].update(
+                    checked=[c for c in d["erc_coverage"]["checked"] if c != wid]))
+                self.assertEqual(self.run_main(), 1)
+        for wid in ('erc.missing_tie:["pfet_row_nwell_tap"]', 'erc.net_connectivity:["VSS"]'):
+            with self.subTest(f"probe: {wid} not checked"):
+                self.setUp()
+                self.edit(self.drep("erc.welltie-check"), lambda d: d["erc_coverage"].update(
+                    checked=[c for c in d["erc_coverage"]["checked"] if c != wid]))
+                self.assertEqual(self.run_main(), 1)
+        self.setUp()
+        self.edit(self.drep("erc.welltie-check"), lambda d: d["erc_coverage"]["checked_by_well_assertion"].append(
+            'erc.missing_tie:["pfet_row_nwell_tap"]'))
+        self.assertEqual(self.run_main(), 1, "the drawn NWell tie presented as an assertion")
+        self.setUp()
+        self.edit(self.drep(), lambda d: d["erc_coverage"].update(
+            inapplicable=[{"id": "erc.missing_tie:[]", "reason": "ties_disclosed_unexpressible"}]))
+        self.assertEqual(self.run_main(), 1, "the #103 artifact's no-ties record is the one accepted disclosure")
+        self.setUp()
+        self.edit(self.drep("erc.welltie-check"), lambda d: d["erc_coverage"].update(
+            inapplicable=[{"id": "erc.missing_tie:[]", "reason": "no_ties_declared"}]))
+        self.assertEqual(self.run_main(), 1, "the probe checks its tie; it may not disclose it away")
+        self.setUp()
+        self.edit(self.drep("erc.welltie-check"), lambda d: d["erc_coverage"].update(
+            skipped=[{"id": 'erc.missing_tie:["pfet_row_nwell_tap"]', "reason": "degenerate_tap_declaration"}]))
+        self.assertEqual(self.run_main(), 1, "degenerate tap")
+        self.setUp()
+        self.edit(self.drep(), lambda d: d["nets"][0].update(matched_islands=2))
+        self.assertEqual(self.run_main(), 1, "VDD_DIV split into two islands")
+
+    def test_digital_findings_and_tier_row(self):
+        def finding(d):
+            d["erc_findings"] = [{"rule": "erc.unconnected_net", "net": "VSS"}]
+            d["erc_finding_count"] = 1
+            d["erc_status"] = "violations"
+        self.set_tier("met", "digital")
+        self.edit(self.drep("erc.welltie-check"), finding)
+        self.assertEqual(self.run_main(), 1, "a finding in the probe fails a met row")
+        self.setUp()
+        self.set_tier("unmet", "digital")
+        self.edit(self.drep(), finding)
+        self.assertEqual(self.run_main(), 1, "undocumented digital defect")
+        chk.KNOWN_DEFECTS[DIGITAL] = "#999"
+        self.assertEqual(self.run_main(), 0, "documented digital defect under unmet passes")
+        self.setUp()
+        self.set_tier("unmet", "digital")
+        chk.KNOWN_DEFECTS[DIGITAL] = "#999"
+        self.assertEqual(self.run_main(), 1, "stale digital KNOWN_DEFECTS entry")
+
+    def test_digital_manifest_citation(self):
+        self.set_tier("met", "digital")
+        self.edit(self.manifest, lambda d: d["evidence"]["11.digital"][0].update(
+            file=(self.erc / "erc.supply-spec.pll_divider_chain.json").as_posix()))
+        self.assertEqual(self.run_main(), 1,
+                         "the erc part is the well-tie probe (its tie is checked); the #103 "
+                         "artifact declares no tie and cannot grade met")
+        self.setUp()
+        self.edit(self.manifest, lambda d: d["evidence"]["11.digital"][1].update(
+            file=(self.lvs / "lvs.lock_detector.json").as_posix()))
+        self.assertEqual(self.run_main(), 1, "the lvs part is the divider's wrapper")
+        self.setUp()
+        self.edit(self.manifest, lambda d: d["evidence"]["11.digital"][0].update(
+            content_hash="sha256:" + "2" * 64))
+        self.assertEqual(self.run_main(), 1, "erc part pinned to another revision")
+        self.setUp()
+        self.edit(self.manifest, lambda d: d["evidence"].update(
+            {"11.digital": d["evidence"]["11.analog"]}))
+        self.assertEqual(self.run_main(), 1, "the analog pair cannot supply the digital row")
 
 
 if __name__ == "__main__":
