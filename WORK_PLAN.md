@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T14:29:09Z (snapshot; compare against live labels)_
+_Generated: 2026-12-21T18:59:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -30,7 +30,8 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#674**: Honor tree-qualified PDK revisions in recovery addenda
+- **#677**: characterization: RECORD-005 dataset labels the buffer loop-gain set points as VDUMP (they are VOUT)
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -43,7 +44,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
-- **#667**: lock_detector (SG13G2): RPU body on the floating global sub! -- the drawn rhigh cannot match under LVS
 
 ## PRs Awaiting Review
 
@@ -55,7 +55,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#676**: docs: refresh the roadmap to 2026-12-21
 
 ## Proposed
 
@@ -72,7 +72,8 @@ Issues carrying `loom:curated`.
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(curated)* *(held)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
-- **#667**: lock_detector (SG13G2): RPU body on the floating global sub! -- the drawn rhigh cannot match under LVS *(curated)*
+- **#671**: cp_dumpbuf: idle tracking offset exceeds the 100 mV DR-010 bound at the 80 uA trim code at mos_ss/125 C and mos_sf/125 C (RECORD-008); bounded re-sizing *(curated)*
+- **#677**: characterization: RECORD-005 dataset labels the buffer loop-gain set points as VDUMP (they are VOUT) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -93,12 +94,12 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 5 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 6 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
+| In Progress (`loom:building`) | 1 |
+| Held, no other bucket | 7 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 12 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 13 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->
