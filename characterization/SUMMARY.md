@@ -623,7 +623,7 @@ the min/max.
 - **Context**: schematic, not extracted; systematic only (one unit per corner, no Monte Carlo draws)
 - **Conditions**: 5 MOS corners x -40/27/125 C at 3.3 V (DC tracking and trim table, AC loading, AC loop gain), plus mos_tt/27 C at VDD 3.0 and 3.6 V (DC only); batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report
 - **Method**: klt sim batch runs of RECORD-005's four committed grids re-issued as .pinned requests (testbench/gen_otabuf_pvt_pinned.py; only the model/OSDI paths differ): DC sweeps (VDUMP-VOUT offset, Icp trim and up/dn mismatch, supply current), AC input-capacitance probe, AC buffer loop-gain probe; collected with corner identity by testbench/collect_otabuf_pvt.py
-- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-008-issue517-tracking-dumpbuf-pvt-pinned.md` (sha256 `38e22a684b4d41aec91c154889feb105a128824c8b6d4e2c31d322f78c9b4815`)
+- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-008-issue517-tracking-dumpbuf-pvt-pinned.md` (sha256 `e4e6a8b543cb45aaa4afb5d6be3d37c8809ccccf1aebce478e1f795b9d37aae7`)
 - **Table `extrema`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt/extrema.csv` (sha256 `0a0ee8af9fa000057973f16558681b137936e6d0cdce1c5f661314de96c6ed21`)
 - **Table `units`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt/units.csv` (sha256 `6362003b3066adaaa45dea0b9489fe5350c90592d2eb86a5347f0a39ebdf3ada`)
 - **Table `batch-jobs`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt/batch-jobs.csv` (sha256 `8103a1738f817b4005d7d2952adba5d50ea32b0cb3e85252c063a7ca9fdd0392`)
@@ -682,23 +682,23 @@ the min/max.
 | buffer-added VOUT capacitance at VOUT = 2.5 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p5 | 1 | 0 | 10.3704 | 10.3704 | `binding_corner`: mos_ss/-40C/3.3V; `pass`: 15; `fail`: 0 |
 | buffer-added VOUT capacitance at VOUT = 2.7 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p7 | 1 | 0 | 10.8434 | 10.8434 | `binding_corner`: mos_ff/-40C/3.3V; `pass`: 15; `fail`: 0 |
 | buffer-added VOUT capacitance at VOUT = 2.9 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p9 | 1 | 0 | 10.5841 | 10.5841 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
-| buffer loop phase margin at VDUMP = 0.5 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_0p5 | 1 | 0 | 1.28054 | 1.28054 | `min_corner`: mos_ff/-40C/3.3V |
-| buffer loop phase margin at VDUMP = 1.0 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1 | 1 | 0 | 1.31811 | 1.31811 | `min_corner`: mos_ff/-40C/3.3V |
-| buffer loop phase margin at VDUMP = 1.65 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1p65 | 1 | 0 | 1.26868 | 1.26868 | `min_corner`: mos_ff/-40C/3.3V |
-| buffer loop phase margin at VDUMP = 2.4 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p4 | 1 | 0 | 1.27475 | 1.27475 | `min_corner`: mos_ff/27C/3.3V |
-| buffer loop phase margin at VDUMP = 2.7 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p7 | 1 | 0 | 1.26194 | 1.26194 | `min_corner`: mos_fs/-40C/3.3V |
-| buffer DC loop gain at VDUMP = 0.5 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 30.1591 | 30.1591 | `min_corner`: mos_ss/125C/3.3V |
-| buffer DC loop gain at VDUMP = 0.5 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 32.0297 | 32.0297 | `max_corner`: mos_sf/-40C/3.3V |
-| buffer unity-gain frequency at VDUMP = 0.5 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 1.16827e+08 | 1.16827e+08 | `min_corner`: mos_ss/125C/3.3V |
-| buffer unity-gain frequency at VDUMP = 0.5 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 1.8158e+08 | 1.8158e+08 | `max_corner`: mos_ff/-40C/3.3V |
-| buffer DC loop gain at VDUMP = 1.0 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 34.5396 | 34.5396 | `min_corner`: mos_ff/125C/3.3V |
-| buffer DC loop gain at VDUMP = 1.0 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 35.2887 | 35.2887 | `max_corner`: mos_sf/-40C/3.3V |
-| buffer unity-gain frequency at VDUMP = 1.0 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 1.94885e+08 | 1.94885e+08 | `min_corner`: mos_ff/125C/3.3V |
-| buffer unity-gain frequency at VDUMP = 1.0 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 2.77905e+08 | 2.77905e+08 | `max_corner`: mos_ff/-40C/3.3V |
-| buffer DC loop gain at VDUMP = 1.65 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 35.0478 | 35.0478 | `min_corner`: mos_ff/125C/3.3V |
-| buffer DC loop gain at VDUMP = 1.65 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 35.8438 | 35.8438 | `max_corner`: mos_ss/-40C/3.3V |
-| buffer unity-gain frequency at VDUMP = 1.65 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 1.5086e+08 | 1.5086e+08 | `min_corner`: mos_ss/125C/3.3V |
-| buffer unity-gain frequency at VDUMP = 1.65 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 2.19655e+08 | 2.19655e+08 | `max_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 0.5 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_0p5 | 1 | 0 | 1.28054 | 1.28054 | `min_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 1.0 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1 | 1 | 0 | 1.31811 | 1.31811 | `min_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 1.65 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1p65 | 1 | 0 | 1.26868 | 1.26868 | `min_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 2.4 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p4 | 1 | 0 | 1.27475 | 1.27475 | `min_corner`: mos_ff/27C/3.3V |
+| buffer loop phase margin at VOUT = 2.7 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p7 | 1 | 0 | 1.26194 | 1.26194 | `min_corner`: mos_fs/-40C/3.3V |
+| buffer DC loop gain at VOUT = 0.5 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 30.1591 | 30.1591 | `min_corner`: mos_ss/125C/3.3V |
+| buffer DC loop gain at VOUT = 0.5 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 32.0297 | 32.0297 | `max_corner`: mos_sf/-40C/3.3V |
+| buffer unity-gain frequency at VOUT = 0.5 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 1.16827e+08 | 1.16827e+08 | `min_corner`: mos_ss/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 0.5 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 1.8158e+08 | 1.8158e+08 | `max_corner`: mos_ff/-40C/3.3V |
+| buffer DC loop gain at VOUT = 1.0 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 34.5396 | 34.5396 | `min_corner`: mos_ff/125C/3.3V |
+| buffer DC loop gain at VOUT = 1.0 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 35.2887 | 35.2887 | `max_corner`: mos_sf/-40C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.0 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 1.94885e+08 | 1.94885e+08 | `min_corner`: mos_ff/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.0 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 2.77905e+08 | 2.77905e+08 | `max_corner`: mos_ff/-40C/3.3V |
+| buffer DC loop gain at VOUT = 1.65 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 35.0478 | 35.0478 | `min_corner`: mos_ff/125C/3.3V |
+| buffer DC loop gain at VOUT = 1.65 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 35.8438 | 35.8438 | `max_corner`: mos_ss/-40C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.65 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 1.5086e+08 | 1.5086e+08 | `min_corner`: mos_ss/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.65 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 2.19655e+08 | 2.19655e+08 | `max_corner`: mos_ff/-40C/3.3V |
 
 ### closed-loop-real-divider-pvt
 

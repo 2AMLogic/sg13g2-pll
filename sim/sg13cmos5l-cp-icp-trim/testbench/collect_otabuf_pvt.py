@@ -21,17 +21,29 @@ Writes, all under --out-dir:
                           (the value closest to violating its limit; the largest |value|
                           when there is no limit), each with its corner
     batch-jobs.csv        one row per grid: job id, instance, runner/client, engine, timing
+    grid-reconciliation.json  per grid: the units and measurement rows its `.pinned`
+                          request defines against the rows the report carries (missing,
+                          duplicated, unexpected), and the report header's unit totals
+                          against the rows counted
     staged-pdk-check.json per report: every staged model/OSDI file's source sha256 against
-                          pinned-closure.csv, and what the runner saw against what was staged
+                          pinned-closure.csv, and the runner's complete model-input list
+                          against what was staged (names both ways, then sha256)
     nominal-crosscheck.json  probe vs RECORD-005's nominal reports, and the grids'
                           mos_tt/27 C units against the same
 
-Exits 1 if any self-check fails: a staged byte that is not the pinned one, a
-runner input that differs from what was staged, an extremum that disagrees with
-klt's own per-measurement `worst_case`, or a nominal unit that does not
-reproduce RECORD-005 to the last digit.
+Exits 1 if any self-check fails: a grid that was not supplied, was supplied
+twice or is not one of the five; a unit or a measurement row that its request
+defines and the report lacks, or that the report repeats or carries without the
+request defining it; report header totals that disagree with the rows
+collected; a staged byte that is not the pinned one; a runner model-input list
+that is not exactly the staged one (a name on either side only, a repeated
+name, or a different sha256); an extremum that disagrees with klt's own
+per-measurement `worst_case`; or a nominal unit that does not reproduce
+RECORD-005 to the last digit.  A failed limit or an errored unit is a result,
+not a self-check failure: it stays in every table and is counted.
 """
 import argparse
+import collections
 import csv
 import json
 import math
@@ -40,6 +52,19 @@ import sys
 
 BENCH = pathlib.Path(__file__).resolve().parent.parent
 LIMIT_KEYS = ("min", "max")
+#: grid id -> the `.pinned` request that defines the grid.  Its corner axes are the
+#: expected units and its `measurements` the expected rows per unit: a report is
+#: reconciled against the request that was submitted, never against its own header.
+REQUESTS = {
+    "probe": "testbench/otabuf_probe.pinned.request.json",
+    "dc_pvt": "testbench/otabuf_pvt.pinned.request.json",
+    "supply": "testbench/otabuf_supply.pinned.request.json",
+    "cin_pvt": "testbench/otabuf_cin_pvt.pinned.request.json",
+    "lg_pvt": "testbench/otabuf_lg_pvt.pinned.request.json",
+}
+#: report header total -> the per-unit `status` it counts (klt's own rollup rule)
+HEADER_COUNTS = {"passed": "pass", "failed": "fail", "errored": "error",
+                 "inconclusive": "inconclusive"}
 
 
 def load(rel):
@@ -63,6 +88,93 @@ def fmt(v):
     return "" if v is None else repr(v)
 
 
+def repeated(names):
+    """The names that occur more than once, sorted."""
+    return sorted(n for n, k in collections.Counter(names).items() if k > 1)
+
+
+def expected_units(req):
+    """The units a request's `corners` block defines: {corner_id: (process, supply_v, temp)}.
+
+    klt spells a unit `<process>/<supply>V/<temp>C`, with `novdd` for a request that
+    declares no supply axis.  Only the axes RECORD-008's requests use are expanded
+    (process, temperature_c, one supply rail); any other axis raises instead of
+    being guessed, and an id spelled differently from klt's fails the reconciliation.
+    """
+    spec = req["corners"]
+    rails = spec.get("supply_v") or {}
+    unknown = sorted(set(spec) - {"process", "temperature_c", "supply_v"})
+    if unknown or len(rails) > 1:
+        raise ValueError(f"corner axes this collector cannot expand: {unknown or sorted(rails)}")
+    supplies = [{rail: v} for rail, values in rails.items() for v in values] or [{}]
+    units = {}
+    for process in spec["process"]:
+        for supply in supplies:
+            for temp in spec["temperature_c"]:
+                rail = "".join(f"{v:.3f}V" for v in supply.values()) or "novdd"
+                t = int(temp) if float(temp).is_integer() else temp
+                units[f"{process}/{rail}/{t}C"] = (process, supply, temp)
+    return units
+
+
+def reconcile(gid, req_rel, req, r):
+    """Reconcile one report with the request that defines its grid.
+
+    Returns (entry, problems); `entry` is the grid's part of grid-reconciliation.json.
+    Every list in it names evidence that is missing, repeated or not the request's.
+    """
+    units = expected_units(req)
+    declared = [m["name"] for m in req["measurements"]]
+    rollup = [m["name"] for m in r["measurements"]]
+    rows = r["corners"]
+    ids = [c["corner_id"] for c in rows]
+    missing, twice, undeclared, identity, unknown, graded = [], [], [], [], [], []
+    for c in rows:
+        cid = c["corner_id"]
+        names = [m["name"] for m in c["measurements"]]
+        missing += [f"{cid}:{n}" for n in declared if n not in names]
+        twice += [f"{cid}:{n}" for n in repeated(names)]
+        undeclared += [f"{cid}:{n}" for n in sorted(set(names) - set(declared))]
+        if cid in units and (c["process"], c.get("supply_v") or {}, c["temperature_c"]) != units[cid]:
+            identity.append(cid)
+        got = {m["status"] for m in c["measurements"]}
+        if c["status"] not in HEADER_COUNTS.values():
+            unknown.append(cid)
+        elif (c["status"] == "pass" and got - {"pass"}) or (c["status"] == "fail" and "fail" not in got):
+            graded.append(cid)
+    header = {"corner_count": r["corner_count"], **{k: r[k] for k in HEADER_COUNTS}}
+    counted = {"corner_count": len(rows),
+               **{k: sum(1 for c in rows if c["status"] == s) for k, s in HEADER_COUNTS.items()}}
+    report_netlist = pathlib.PurePosixPath(r["netlist"]["path"]).name
+    entry = {
+        "request": req_rel, "request_netlist": req["netlist"], "report_netlist": report_netlist,
+        "units_expected": len(units), "units_collected": len(rows),
+        "units_missing": [u for u in units if u not in ids],
+        "units_duplicated": repeated(ids),
+        "units_unexpected": sorted(set(ids) - set(units)),
+        "units_identity_differs_from_request": identity,
+        "measurements_declared": len(declared),
+        "measurements_declared_twice": repeated(declared),
+        "measurements_rollup_differs_from_request": sorted(set(rollup) ^ set(declared)) + repeated(rollup),
+        "measurement_rows_expected": len(units) * len(declared),
+        "measurement_rows_collected": sum(len(c["measurements"]) for c in rows),
+        "measurement_rows_missing": missing,
+        "measurement_rows_duplicated": twice,
+        "measurement_rows_undeclared": undeclared,
+        "header_totals": header, "counted_totals": counted,
+        "units_status_unknown": unknown,
+        "units_status_differs_from_measurements": graded,
+    }
+    problems = [f"{gid}: {key}: {', '.join(val)}" for key, val in entry.items()
+                if isinstance(val, list) and val]
+    if header != counted:
+        problems.append(f"{gid}: report header totals {header} != rows collected {counted}")
+    if report_netlist != req["netlist"]:
+        problems.append(f"{gid}: report is of {report_netlist}, {req_rel} names {req['netlist']}")
+    entry["ok"] = not problems
+    return entry, problems
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-closure", default="testbench/pinned-closure.csv")
@@ -76,12 +188,38 @@ def main():
     problems = []
 
     # the report names staged files by basename; the closure manifest by staged path
-    pinned = {pathlib.PurePosixPath(r["staged_name"]).name: r["sha256"]
-              for r in csv.DictReader(open(BENCH / a.pinned_closure, newline=""))}
+    closure = list(csv.DictReader(open(BENCH / a.pinned_closure, newline="")))
+    pinned = {pathlib.PurePosixPath(r["staged_name"]).name: r["sha256"] for r in closure}
+    if len(pinned) != len(closure):
+        problems.append(f"{a.pinned_closure}: {len(closure)} rows but {len(pinned)} distinct file names")
     grids = []
     for spec in a.grids:
         gid, _, rel = spec.partition("=")
         grids.append((gid, rel, load(rel)))
+    supplied = [gid for gid, _, _ in grids]
+    for gid in repeated(supplied):
+        problems.append(f"{gid}: supplied {supplied.count(gid)} times; its rows repeat in every table")
+    for gid in sorted(set(supplied) - set(REQUESTS)):
+        problems.append(f"{gid}: not a RECORD-008 grid ({', '.join(REQUESTS)}); "
+                        "no request to reconcile it against")
+
+    # --- grid-reconciliation.json: what each request defines vs what was collected --
+    recon = {}
+    for gid, rel, r in grids:
+        if gid not in REQUESTS or gid in recon:
+            continue
+        entry, faults = reconcile(gid, REQUESTS[gid], load(REQUESTS[gid]), r)
+        recon[gid] = {"report": rel, "job_id": r["environment"]["remote"]["job_id"], **entry}
+        problems += faults
+    for gid, req_rel in REQUESTS.items():
+        if gid not in recon:
+            owed = expected_units(load(req_rel))
+            recon[gid] = {"report": None, "request": req_rel, "units_expected": len(owed),
+                          "units_collected": 0, "units_missing": list(owed), "ok": False}
+            problems.append(f"{gid}: grid not supplied; its {len(owed)} units are missing from "
+                            f"every table: {', '.join(owed)}")
+    recon = {gid: recon[gid] for gid in REQUESTS}
+    (out / "grid-reconciliation.json").write_text(json.dumps(recon, indent=1) + "\n")
 
     # --- units.csv + extrema.csv -------------------------------------------------
     units, extrema, jobs = [], [], []
@@ -114,7 +252,7 @@ def main():
         by_name = {}
         for c in r["corners"]:
             for m in c["measurements"]:
-                lim = top[m["name"]].get("limits") or {}
+                lim = top.get(m["name"], {}).get("limits") or {}
                 row = {
                     "grid": gid, "corner_id": c["corner_id"], "corner": corner_label(c),
                     "mos": c["process"], "temp_c": int(c["temperature_c"]),
@@ -156,7 +294,7 @@ def main():
                 "fail_corners": ";".join(corner_label(c) for c, m, _ in items if m["status"] == "fail"),
             })
             # klt's own worst case must agree with the binding value for limited measurements
-            wc = top[name].get("worst_case")
+            wc = top.get(name, {}).get("worst_case")
             if lim and wc and bind:
                 if wc["corner_id"] != bind[0]["corner_id"] or wc["value"] != bind[1]["value"]:
                     problems.append(f"{gid}/{name}: binding {bind[1]['value']} at {bind[0]['corner_id']} "
@@ -180,22 +318,33 @@ def main():
     # --- staged-pdk-check.json ----------------------------------------------------
     checks = {}
     for gid, rel, r in grids:
-        staged = {e["name"]: e for e in r["environment"]["staged_model_inputs"]}
-        runner = {e["name"]: e["sha256"] for e in r["environment"]["remote"].get("runner_model_inputs", [])}
+        staged_rows = r["environment"]["staged_model_inputs"]
+        runner_rows = r["environment"]["remote"].get("runner_model_inputs") or []
+        staged = {e["name"]: e for e in staged_rows}
+        runner = {e["name"]: e["sha256"] for e in runner_rows}
         missing = sorted(n for n in pinned if n not in staged)
         extra = sorted(n for n in staged if n not in pinned)
         mismatch = sorted(n for n in staged if n in pinned and staged[n]["source_sha256"] != pinned[n])
-        runner_diff = sorted(n for n in staged if runner.get(n) != staged[n]["sha256"])
+        # the runner's list is compared whole: names both ways, repeats, then sha256
+        runner_only = sorted(n for n in runner if n not in staged)
+        staged_only = sorted(n for n in staged if n not in runner)
+        runner_diff = sorted(n for n in staged if n in runner and runner[n] != staged[n]["sha256"])
+        staged_twice = repeated(e["name"] for e in staged_rows)
+        runner_twice = repeated(e["name"] for e in runner_rows)
         checks[gid] = {
             "report": rel, "job_id": r["environment"]["remote"]["job_id"],
-            "pinned_files": len(pinned), "staged_files": len(staged),
+            "pinned_files": len(pinned), "staged_files": len(staged_rows),
             "source_sha256_missing": missing, "staged_not_pinned": extra,
-            "source_sha256_mismatch": mismatch,
+            "source_sha256_mismatch": mismatch, "staged_name_repeated": staged_twice,
             "rewritten_by_staging": sorted(n for n in staged if staged[n].get("rewritten")),
-            "runner_inputs": len(runner), "runner_input_sha256_differs_from_staged": runner_diff,
+            "runner_inputs": len(runner_rows),
+            "runner_not_staged": runner_only, "staged_not_on_runner": staged_only,
+            "runner_name_repeated": runner_twice,
+            "runner_input_sha256_differs_from_staged": runner_diff,
             "models_lib_sha256": r["environment"]["models_lib_sha256"],
             "runner_models_lib_sha256": r["environment"]["remote"].get("runner_models_lib_sha256"),
-            "ok": not (missing or extra or mismatch or runner_diff),
+            "ok": not (missing or extra or mismatch or staged_twice or runner_only or staged_only
+                       or runner_twice or runner_diff),
         }
         if not checks[gid]["ok"]:
             problems.append(f"{gid}: staged/runner model inputs do not match the pinned closure: "
@@ -234,16 +383,28 @@ def main():
         print(f"{e['grid']:8s} {e['name']:26s} rows {e['rows']:2d} pass {e['pass']:2d} fail {e['fail']:2d} "
               f"binding {e['binding']:>22s} at {e['binding_corner']}"
               + (f"  FAILS: {e['fail_corners']}" if e["fail_corners"] else ""))
+    for gid, c in recon.items():
+        if c["report"] is None:
+            print(f"reconcile {gid}: not supplied, {c['units_expected']} units missing")
+            continue
+        t = c["counted_totals"]
+        print(f"reconcile {gid}: {c['units_collected']}/{c['units_expected']} units, "
+              f"{c['measurement_rows_collected']}/{c['measurement_rows_expected']} measurement rows, "
+              f"counted {t['passed']} pass / {t['failed']} fail / {t['errored']} error / "
+              f"{t['inconclusive']} inconclusive: {'ok' if c['ok'] else 'NOT RECONCILED'}")
     for gid, c in checks.items():
         print(f"staged-pdk {gid}: {c['staged_files']}/{c['pinned_files']} pinned source sha256 matched, "
-              f"runner inputs differing from staged: {len(c['runner_input_sha256_differs_from_staged'])}")
+              f"runner inputs {c['runner_inputs']}: not staged {len(c['runner_not_staged'])}, "
+              f"staged but absent {len(c['staged_not_on_runner'])}, "
+              f"sha256 differing from staged {len(c['runner_input_sha256_differs_from_staged'])}")
     for k, v in xc.items():
         print(f"crosscheck {k}: {v['identical']}/{v['measurements']} identical")
     if problems:
         print("\n".join("PROBLEM: " + p for p in problems), file=sys.stderr)
         return 1
     print(f"wrote units.csv ({len(units)} rows), extrema.csv ({len(extrema)} rows), "
-          f"batch-jobs.csv ({len(jobs)} rows), staged-pdk-check.json, nominal-crosscheck.json to {a.out_dir}")
+          f"batch-jobs.csv ({len(jobs)} rows), grid-reconciliation.json, staged-pdk-check.json, "
+          f"nominal-crosscheck.json to {a.out_dir}")
     return 0
 
 

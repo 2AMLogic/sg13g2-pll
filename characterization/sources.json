@@ -2483,7 +2483,7 @@
      "table": "extrema",
      "column": "min",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 0.5 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "quantity": "buffer loop phase margin at VOUT = 0.5 V: minimum over 15 PVT corners (limit 0.785398 rad)",
      "where": {
       "grid": "lg_pvt",
       "name": "pm_rad_0p5"
@@ -2496,7 +2496,7 @@
      "table": "extrema",
      "column": "min",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 1.0 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "quantity": "buffer loop phase margin at VOUT = 1.0 V: minimum over 15 PVT corners (limit 0.785398 rad)",
      "where": {
       "grid": "lg_pvt",
       "name": "pm_rad_1"
@@ -2509,7 +2509,7 @@
      "table": "extrema",
      "column": "min",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 1.65 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "quantity": "buffer loop phase margin at VOUT = 1.65 V: minimum over 15 PVT corners (limit 0.785398 rad)",
      "where": {
       "grid": "lg_pvt",
       "name": "pm_rad_1p65"
@@ -2522,7 +2522,7 @@
      "table": "extrema",
      "column": "min",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 2.4 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "quantity": "buffer loop phase margin at VOUT = 2.4 V: minimum over 15 PVT corners (limit 0.785398 rad)",
      "where": {
       "grid": "lg_pvt",
       "name": "pm_rad_2p4"
@@ -2535,7 +2535,7 @@
      "table": "extrema",
      "column": "min",
      "units": "rad",
-     "quantity": "buffer loop phase margin at VDUMP = 2.7 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "quantity": "buffer loop phase margin at VOUT = 2.7 V: minimum over 15 PVT corners (limit 0.785398 rad)",
      "where": {
       "grid": "lg_pvt",
       "name": "pm_rad_2p7"
@@ -2548,7 +2548,7 @@
      "table": "extrema",
      "column": "min",
      "units": "dB",
-     "quantity": "buffer DC loop gain at VDUMP = 0.5 V (minimum over 15 corners)",
+     "quantity": "buffer DC loop gain at VOUT = 0.5 V (minimum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "a0_db_0p5"
@@ -2561,7 +2561,7 @@
      "table": "extrema",
      "column": "max",
      "units": "dB",
-     "quantity": "buffer DC loop gain at VDUMP = 0.5 V (maximum over 15 corners)",
+     "quantity": "buffer DC loop gain at VOUT = 0.5 V (maximum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "a0_db_0p5"
@@ -2574,7 +2574,7 @@
      "table": "extrema",
      "column": "min",
      "units": "Hz",
-     "quantity": "buffer unity-gain frequency at VDUMP = 0.5 V (minimum over 15 corners)",
+     "quantity": "buffer unity-gain frequency at VOUT = 0.5 V (minimum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "ugf_hz_0p5"
@@ -2587,7 +2587,7 @@
      "table": "extrema",
      "column": "max",
      "units": "Hz",
-     "quantity": "buffer unity-gain frequency at VDUMP = 0.5 V (maximum over 15 corners)",
+     "quantity": "buffer unity-gain frequency at VOUT = 0.5 V (maximum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "ugf_hz_0p5"
@@ -2600,7 +2600,7 @@
      "table": "extrema",
      "column": "min",
      "units": "dB",
-     "quantity": "buffer DC loop gain at VDUMP = 1.0 V (minimum over 15 corners)",
+     "quantity": "buffer DC loop gain at VOUT = 1.0 V (minimum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "a0_db_1"
@@ -2613,7 +2613,7 @@
      "table": "extrema",
      "column": "max",
      "units": "dB",
-     "quantity": "buffer DC loop gain at VDUMP = 1.0 V (maximum over 15 corners)",
+     "quantity": "buffer DC loop gain at VOUT = 1.0 V (maximum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "a0_db_1"
@@ -2626,7 +2626,7 @@
      "table": "extrema",
      "column": "min",
      "units": "Hz",
-     "quantity": "buffer unity-gain frequency at VDUMP = 1.0 V (minimum over 15 corners)",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.0 V (minimum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "ugf_hz_1"
@@ -2639,7 +2639,7 @@
      "table": "extrema",
      "column": "max",
      "units": "Hz",
-     "quantity": "buffer unity-gain frequency at VDUMP = 1.0 V (maximum over 15 corners)",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.0 V (maximum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "ugf_hz_1"
@@ -2652,7 +2652,7 @@
      "table": "extrema",
      "column": "min",
      "units": "dB",
-     "quantity": "buffer DC loop gain at VDUMP = 1.65 V (minimum over 15 corners)",
+     "quantity": "buffer DC loop gain at VOUT = 1.65 V (minimum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "a0_db_1p65"
@@ -2665,7 +2665,7 @@
      "table": "extrema",
      "column": "max",
      "units": "dB",
-     "quantity": "buffer DC loop gain at VDUMP = 1.65 V (maximum over 15 corners)",
+     "quantity": "buffer DC loop gain at VOUT = 1.65 V (maximum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "a0_db_1p65"
@@ -2678,7 +2678,7 @@
      "table": "extrema",
      "column": "min",
      "units": "Hz",
-     "quantity": "buffer unity-gain frequency at VDUMP = 1.65 V (minimum over 15 corners)",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.65 V (minimum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "ugf_hz_1p65"
@@ -2691,7 +2691,7 @@
      "table": "extrema",
      "column": "max",
      "units": "Hz",
-     "quantity": "buffer unity-gain frequency at VDUMP = 1.65 V (maximum over 15 corners)",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.65 V (maximum over 15 corners)",
      "where": {
       "grid": "lg_pvt",
       "name": "ugf_hz_1p65"
@@ -2712,7 +2712,7 @@
     "no-ratified-spec",
     "cp-dumpbuf-nominal-only"
    ],
-   "record_sha256": "38e22a684b4d41aec91c154889feb105a128824c8b6d4e2c31d322f78c9b4815"
+   "record_sha256": "e4e6a8b543cb45aaa4afb5d6be3d37c8809ccccf1aebce478e1f795b9d37aae7"
   },
   {
    "id": "closed-loop-tracking-dumpbuf",

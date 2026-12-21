@@ -116,10 +116,13 @@ both produced from git-verified checkouts). Pointed at the newer
 (`../corners/otabuf-pvt/staged-pdk-check.json`, written by the collector,
 which exits non-zero on any miss): in all five reports every one of the 11
 `environment.staged_model_inputs[]` entries has a `source_sha256` equal to
-the pinned-closure value (0 missing, 0 extra, 0 mismatch), and every one of
-the runner's own 11 `remote.worker_environment.model_inputs` hashes equals the
-staged `sha256` klt reported (0 differ) — what the worker read is what was
-staged. klt rewrote three libraries on staging (`include-path-rewrite`, the
+the pinned-closure value (0 missing, 0 extra, 0 mismatch), and the runner's
+own list, `remote.runner_model_inputs[]`, is compared whole against the staged
+one: the same 11 names on both sides (0 on the runner only, 0 staged but
+absent from the runner, 0 repeated) and every hash equal to the staged
+`sha256` klt reported (0 differ) — what the worker read is exactly what was
+staged, with nothing beside it. klt rewrote three libraries on staging
+(`include-path-rewrite`, the
 `.include` lines only: `cornerMOShv.lib`, `sg13g2_moshv_mod.lib`,
 `sg13g2_moshv_mod_mismatch.lib`); the rewrite is klt's own and is recorded per
 file. `remote.worker_environment.pdk.models_staged` is `true` and
@@ -244,6 +247,17 @@ limit) with its corner, per grid x measurement, are in
 binding value and corner against `klt`'s per-measurement `worst_case` for
 every limited measurement (all agree).
 
+Before any total is published the collector reconciles each report with the
+`.pinned` request that defines its grid
+(`../corners/otabuf-pvt/grid-reconciliation.json`) and exits non-zero on any
+difference: the units the request's corner axes define against the units the
+report carries, every declared measurement against every unit's rows, and the
+report header's unit totals against the rows counted. All five reports
+reconcile: 48 of 48 units (1 + 15 + 2 + 15 + 15; 0 missing, 0 duplicated,
+0 unexpected), 1245 of 1245 measurement rows (45 + 675 + 90 + 210 + 225), and
+header totals equal to the rows counted in every grid (DC PVT: 13 pass,
+2 fail, 0 errored, 0 inconclusive).
+
 ### Tracking: max |VDUMP - VOUT| idle over VOUT 0.30–2.70 V (mV), per trim code
 
 | `mos` / T (3.3 V) | 2.5 uA | 5 uA | 10 uA | 20 uA | 40 uA | 80 uA | signed @2.40 V, 10 uA | Idd @2.40 V, 10 uA |
@@ -362,8 +376,11 @@ over 3.3 V plus a ±10 % supply sub-axis; this grid is 3.3 V only):
 | 40 uA | -0.368 % (`mos_ff/125C`) | -0.540 % (`mos_fs/125C`) | -0.368 ... -0.084 % |
 | 80 uA | -0.886 % (`mos_fs/125C`) | -1.714 % (`mos_fs/125C`) | -0.887 ... -0.081 % |
 
-At the 10 uA code the delivered currents track 10 uA to within 0.011 % at
-every corner; the mismatch is -0.143 to -0.208 % at 1.65 V and -0.240 to
+At the 10 uA code and `VOUT` = 1.65 V the two legs are not equally close to
+10 uA: over the 15 corners the UP leg delivers 10.0004–10.0011 uA, +0.004 to
++0.011 % (largest at `mos_ff`/125 C), and the DN leg 10.0150–10.0213 uA in
+magnitude, +0.150 to +0.213 % (largest at `mos_ff`/-40 C); the mismatch is
+-0.143 to -0.208 % at 1.65 V and -0.240 to
 -0.364 % at 2.40 V; the worst |mismatch| over 0.90–2.90 V is 0.538 %
 (`mos_ss`/-40 C) to **0.721 % (`mos_fs`/125 C)** — RECORD-002's 0.720 % worst
 over its full matrix, reproduced; the net `both` current at 2.70 V is -31.1 to
@@ -496,8 +513,8 @@ needed here.
 - `../reports/otabuf-pinned-batch-receipts/` — the five per-job batch receipts
   and the `--batch-set` aggregate envelope (`set-report.json`), verbatim.
 - `../corners/otabuf-pvt/units.csv` (1245 rows), `extrema.csv` (164 rows),
-  `batch-jobs.csv` (5 rows), `staged-pdk-check.json`,
-  `nominal-crosscheck.json`.
+  `batch-jobs.csv` (5 rows), `grid-reconciliation.json`,
+  `staged-pdk-check.json`, `nominal-crosscheck.json`.
 - `../testbench/gen_otabuf_pvt_pinned.py`, `collect_otabuf_pvt.py`,
   `pinned-closure.csv` and the five `*.pinned.request.json` files.
 - `characterization/sources.json`: the dataset `cp-tracking-dumpbuf-pvt` (this
