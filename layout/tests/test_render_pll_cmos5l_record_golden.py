@@ -45,12 +45,14 @@ BIN_DIR = LAYOUT_DIR / "bin"
 REPORTS_DIR = LAYOUT_DIR / "sg13cmos5l-pll" / "reports"
 
 # Issue #646 changed the LVS prose; #519's cell-locality floorplan re-ran the
-# flow twice (per-cell, then per-cell-and-chunk) without touching the renderer.
+# flow twice (per-cell, then per-cell-and-chunk) and once more with the first
+# stage's sized inverters, without touching the renderer.
 GOLDEN_RECORDS = (
     "20261220-151915-125f9674",
     "20261220-193443-b2864e36",
     "20261220-195731-5ed5d91f",
     "20261220-221427-8d323954",
+    "20261220-234004-bbec8b04",
 )
 
 
