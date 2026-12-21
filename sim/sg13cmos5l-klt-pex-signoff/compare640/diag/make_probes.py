@@ -35,14 +35,20 @@ LATCH_NODES = {
 }
 
 
-def wave_deck(text, leg, decks, dut, waves):
-    nodes = STAGE_NODES + LATCH_NODES[leg] + ["fb", "divout"]
-    vectors = " ".join(f"v({node})" for node in nodes)
+def wave_deck(text, leg, decks, dut, waves, nodes=None, tran=None):
+    """The deck with its transient replaced by one wave block: `nodes` (the
+    leg's fifteen by default) saved, run over `tran` (the 64 ns window by
+    default), linearized and written to `waves`, all from the control block."""
+    vectors = " ".join(f"v({node})" for node in nodes or STAGE_NODES + LATCH_NODES[leg] + ["fb", "divout"])
     text = re.sub(r"(?m)^\.tran .*$", "", text)
     text = re.sub(r"(?m)^\.save .*$", ".save " + vectors, text)
     text = text.replace("set num_threads=2",
-                        "set num_threads=2\ntran 2e-11 64n 0 2e-11\nlinearize " + vectors
+                        "set num_threads=2\n" + (tran or "tran 2e-11 64n 0 2e-11") + "\nlinearize " + vectors
                         + f"\nwrdata '{waves}' {vectors}\nquit")
+    cards = [len(re.findall(rf"(?m)^{card} ", text)) for card in ("tran", "linearize", "wrdata")]
+    if cards != [1, 1, 1]:
+        raise SystemExit(f"the deck's control block cannot take the wave block: "
+                         f"{cards} (tran, linearize, wrdata)")
     text = re.sub(r"(?m)^\.meas tran .*$", "", text)
     text = text.replace("models/", str(decks / "models") + "/")
     text = re.sub(r"(?m)^(pre_osdi )osdi/", r"\1" + str(decks / "osdi") + "/", text)
