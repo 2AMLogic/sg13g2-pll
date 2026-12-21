@@ -25,6 +25,11 @@ PHASE is one of:
   refine    interpolation points (--brackets FILE, the JSON the collector
             writes) at REFINE_STEP_MHZ inside each cell's exact/fail
             transition. Batch fleet.
+  detail    issue #514 endpoint screens (640 and 1562 MHz, both endpoint
+            codes, nine corners). Save stage counts and mean divider supply
+            current; at band top also dump both polarities through XFRT.
+  firstfail  per-stage counts at each measured first failure (--brackets).
+  alln      every programming word at 1562 MHz across the nine corners.
   controls  one 10 ps resolution-control unit at the nominal first-failing
             frequency plus two wave-dump units (first-fail + neighbour,
             N=64 nominal) for the failing-stage isolation. Batch fleet.
@@ -281,6 +286,11 @@ def render_deck(meta, t, ic_map=None):
         post = (f"tran {g(tstep)} {g(t['tstop'])} 0 {g(tstep)}\n"
                 "linearize " + " ".join(nodes) + "\n"
                 "wrdata waves.txt " + " ".join(nodes))
+    measurements = meas_lines(t, meta.get("stage_counts"), tstep)
+    if meta.get("supply_current"):
+        savelist += " i(vdd)"
+        measurements.append(f".meas tran i_vdd_avg avg i(vdd) from={g(t['t_settle'])} "
+                            f"to={g(t['t_score_end'])}")
     text = ic_remap((HERE / TMPL).read_text(), ic_map)
     # render_deck substitutes with a global replace, so a token that injects
     # MULTI-LINE deck syntax (@POST@, @MEAS@) must occur exactly once in the
@@ -299,7 +309,7 @@ def render_deck(meta, t, ic_map=None):
             ("@P0@", pv[0]), ("@P1@", pv[1]), ("@P2@", pv[2]),
             ("@P3@", pv[3]), ("@P4@", pv[4]), ("@P5@", pv[5]),
             ("@SAVELIST@", savelist), ("@TRAN@", tran), ("@POST@", post),
-            ("@MEAS@", "\n".join(meas_lines(t, meta.get("stage_counts"), tstep)))):
+            ("@MEAS@", "\n".join(measurements))):
         text = text.replace(token, str(value))
     if "@" in re.sub(r"(?m)^\*.*$", "", text):
         raise SystemExit(f"{meta['unit']}: unsubstituted @TOKEN@ left in deck")
@@ -390,7 +400,8 @@ def stage_pinned(pdk, decks_dir, dut=None):
     staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI)
     if not dst.exists():
         shutil.copyfile(snap, dst)
-    stamp.write_text(f"{sha256(dst)}  {snap.relative_to(REPO).as_posix()}\n")
+    source = snap.relative_to(REPO) if snap.is_relative_to(REPO) else snap
+    stamp.write_text(f"{sha256(dst)}  {source.as_posix()}\n")
     return staged
 
 
@@ -470,6 +481,35 @@ def repair_units():
             for mos, temp in (("mos_tt", 125), ("mos_ss", 125), ("mos_tt", 27))]
 
 
+def frontend_units(phase, brackets):
+    """Operating points for the structural candidates and the matched comparator."""
+    if phase == "firstfail":
+        cells = json.loads(pathlib.Path(brackets).read_text())["cells"]
+        points = [(c["mos"], c["temp"], c["vdd"], c["n_nominal"], int(c["first_fail_mhz"]))
+                  for c in cells if c["first_fail_mhz"] is not None]
+    else:
+        codes = range(64, 128) if phase == "alln" else N_LIST
+        freqs = (TOP_MHZ,) if phase == "alln" else (BOTTOM_MHZ, TOP_MHZ)
+        points = [(mos, temp, vdd, n, freq) for mos, temp, vdd in PVT
+                  for n in codes for freq in freqs]
+
+    # First seven wrdata vectors match retiming-sizing RECORD-003's analyze_waves.py.
+    names = ["ck", "divout", "fb", "xdiv.xfrt.clkb", "xdiv.xfrt.m", "xdiv.xfrt.s",
+             "xdiv.xfrt.sb"] + [f"xdiv.ck{i}" for i in range(1, 6)]
+    units = []
+    for mos, temp, vdd, n, freq in points:
+        meta = {"unit": unit_id(n, mos, temp, vdd, freq, "_" + phase),
+                "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
+                "temp": temp, "vdd": vdd, "fin_mhz": freq, "tstep_ps": 20.0}
+        if phase != "alln":
+            meta.update(stage_counts=True, supply_current=True)
+            if freq == TOP_MHZ:
+                meta.update(waves=True, wave_nodes=[f"v({node})" for node in names],
+                            wave_names=[node.split(".")[-1] for node in names])
+        units.append(meta)
+    return units
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-pdk", default=None,
@@ -477,7 +517,7 @@ def main():
                          "revision 607e18d4... (required)")
     ap.add_argument("--outdir", default=str(pathlib.Path(HERE) / "maxfreq"))
     ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag",
-                                      "repair"])
+                                      "repair", "detail", "alln", "firstfail"])
     ap.add_argument("--dut-snapshot", default=None,
                     help="repo-relative DUT netlist staged beside the decks as "
                          "divider_chain.spice; default netlist-snapshots/"
@@ -509,6 +549,10 @@ def main():
     ap.add_argument("--max-units-per-job", type=int, default=None,
                     help="batch shard size; default floor((3600-120)/timeout-s)")
     args = ap.parse_args()
+    if args.phase in ("detail", "alln", "firstfail") and not args.dut_snapshot:
+        ap.error("pass --dut-snapshot for the candidate or sized comparator")
+    if args.phase == "firstfail" and not args.brackets:
+        ap.error("firstfail needs --brackets FILE from the candidate sweep")
 
     pdk = resolve_pinned_pdk(args.pinned_pdk, prog="gen_maxfreq_requests.py",
                              allow_env=False)
@@ -539,6 +583,11 @@ def main():
         k.setdefault("ic_map", ic_map)
         k.setdefault("ic_map_sha", ic_sha)
         return emit(*a, **k)
+
+    if args.phase in ("detail", "alln", "firstfail"):
+        metas = frontend_units(args.phase, args.brackets)
+        emit_phase(out, decks_dir, args.phase, filt(metas), "batch", args.timeout_s, max_upj, 6)
+        return
 
     if args.phase == "anchors":
         metas = []
