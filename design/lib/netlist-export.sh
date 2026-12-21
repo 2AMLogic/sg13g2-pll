@@ -66,7 +66,7 @@ expected_subckts() {
     cp)             echo "cp cp_leg_n cp_leg_p cp_dumpbuf inv_hv" ;;
     loop_filter)    echo "loop_filter" ;;
     vco)            echo "vco vco_bias vco_stage inv2x_hv" ;;
-    divider_chain)  echo "divider_chain div23_cell div23_cell_first dff_tg_hv dff_tg_hv_first tgate_hv inv_hv inv1p25x_hv nand2_hv nand3_hv nor2_hv" ;;
+    divider_chain)  echo "divider_chain div23_cell div23_cell_first dff_tg_hv dff_tg_hv_first tgate_hv inv_hv inv1p25x_hv nand2_hv nand2_hv_first nand3_hv nand3_hv_first nor2_hv nor2_hv_first" ;;
     lock_detector)  echo "lock_detector xor2_hv delaywin_hv nand2_hv inv_hv schmitt_hv" ;;
     *)              echo "" ;;
   esac

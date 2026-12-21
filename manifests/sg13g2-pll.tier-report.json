@@ -33,7 +33,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:06152177f094ed62dd7f350e6c9e272ce293592646f4c8d95f715291959f8448",
+        "content_hash": "sha256:dbd30eb51c389d8ab14a175b94dde181de8db4ee2e09343d914fbc328a315e04",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -42,15 +42,15 @@
             "path": "manifests/inventories/item-1.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:06152177f094ed62dd7f350e6c9e272ce293592646f4c8d95f715291959f8448",
+          "content_hash": "sha256:dbd30eb51c389d8ab14a175b94dde181de8db4ee2e09343d914fbc328a315e04",
           "input_verified": true,
-          "summary": "T1 item 1 (Design sources): 78/78 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 84/84 attestation checks passed (klt signoff --attest)",
           "source": "manifests/inventories/item-1.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 78,
-            "passed_count": 78
+            "check_count": 84,
+            "passed_count": 84
           }
         }
       }
@@ -70,7 +70,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:06152177f094ed62dd7f350e6c9e272ce293592646f4c8d95f715291959f8448",
+        "content_hash": "sha256:dbd30eb51c389d8ab14a175b94dde181de8db4ee2e09343d914fbc328a315e04",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -79,15 +79,15 @@
             "path": "manifests/inventories/item-1.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:06152177f094ed62dd7f350e6c9e272ce293592646f4c8d95f715291959f8448",
+          "content_hash": "sha256:dbd30eb51c389d8ab14a175b94dde181de8db4ee2e09343d914fbc328a315e04",
           "input_verified": true,
-          "summary": "T1 item 1 (Design sources): 78/78 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 84/84 attestation checks passed (klt signoff --attest)",
           "source": "manifests/inventories/item-1.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 78,
-            "passed_count": 78
+            "check_count": 84,
+            "passed_count": 84
           }
         }
       }
