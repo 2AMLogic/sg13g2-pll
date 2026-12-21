@@ -26,21 +26,21 @@ MHz the archive reads `Vck ck 0 pulse(0 3.3 0 80p 80p 9.616667e-10 2.083333e-09)
 and the renderer writes `... 80p 80p 9.6166667e-10 2.0833333e-09)`. The decks
 were committed in `c946c121`, before the renderer was committed at all
 (`38babf57`, already `:.7e`), so the archive's bytes are the only record of
-the six-digit form. Every other card of those ten decks -- the DUT digest,
-the model and OSDI paths, the `.ic` map, the `.meas` lines -- re-renders byte
-for byte under RECORD-009's normalization. The two 640 MHz decks keep the
-drive line of the generator's own deck and re-render byte for byte under that
-normalization alone, as do the fourteen archived r9 hot-bracket decks, which
-were rendered at `:.7e`.
+the six-digit form. RECORD-009's normalization removes the generated
+`probe-dut-sha256` comment, which all twelve archived r8 decks lack, and
+normalizes the checkout and wave-file paths. After that step, the high time
+and period are the only differences in those ten decks. The two 640 MHz decks
+keep their original drive lines and match under that normalization alone.
 
 ## Why a note, not a renderer change
 
-Narrowing `drive_at` to `%.6e` would make the r8 decks re-render exactly and
-change the bytes of the fourteen archived r9 decks that RECORD-009 compares
-under its normalization alone. The archive, the renderer and its output
-format are therefore left as they are. The difference is one significant
-digit of two text fields of a diagnostic deck; the decks that produced the
-§6 table are the archived ones, and the replay procedure runs those.
+All fourteen r9 hot-bracket decks currently match their archives under
+RECORD-009's normalization. Narrowing `drive_at` to `%.6e` would make the r8
+comparison pass with that normalization alone, but ten r9 outputs would
+then differ from their archives. The four 640 MHz outputs (both words on both
+legs) bypass `drive_at` and keep their original drive lines. The comparison
+below accounts for the r8 precision when checking deck text. The §6
+measurement replay uses the archived decks that produced the table.
 
 ## How to check
 
@@ -72,21 +72,23 @@ sys.stdout.write(drive.sub(lambda m: m[1] + "%.6e %.6e)" % (float(m[2]), float(m
 python3 -I "$diag/make_hot_probes.py" --compare640 "$archive" --out "$probes" --tag r8 \
   --words 64 --freqs-mhz 480,512,544,576,608,640
 
-# 640 MHz: the drive line is the leg deck's own; normalization alone.
 for leg in extracted schematic; do
-  diff <(blank "$probes/waves-$leg-125c-r8.sp") <(blank "$archive/diag/waves-$leg-125c-r8.sp")
-done
-# 480-608 MHz: normalization, then the two rendered fields narrowed.
-for leg in extracted schematic; do
-  for f in 0480 0512 0544 0576 0608; do
-    diff <(blank "$probes/waves-$leg-125c-f$f-r8.sp" | narrow) <(blank "$archive/diag/waves-$leg-125c-f$f-r8.sp")
+  for suffix in '' -f0480 -f0512 -f0544 -f0576 -f0608; do
+    deck="waves-$leg-125c${suffix}-r8.sp"
+    blank "$archive/diag/$deck" > "$probes/archived.norm"
+    if [[ -z "$suffix" ]]; then  # 640 MHz keeps the leg's original drive line.
+      blank "$probes/$deck" > "$probes/rendered.norm"
+    else
+      blank "$probes/$deck" | narrow > "$probes/rendered.norm"
+    fi
+    diff "$probes/rendered.norm" "$probes/archived.norm"
   done
 done
 ```
 
-Silent output means all twelve decks match. Run from a fresh checkout of
-`00454259` (this note changes neither the renderer nor the archive): twelve
-of twelve.
+On a successful run the renderer prints twelve `wrote` lines, `diff` prints
+nothing, and the block exits zero. All twelve decks matched in a fresh
+checkout.
 
 ADDENDUM-FOR: sg13cmos5l-klt-pex-signoff/records/RECORD-008-divider-640mhz-order-search-forward-weights-hot-bracket.md
 ADDENDUM-KIND: note
