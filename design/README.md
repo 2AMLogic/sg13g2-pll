@@ -200,7 +200,8 @@ comment, not silently:
   `inv1p25x_hv`, `XN2` is `nand2_hv_first` (its Q branch, A2), `XN3` is
   `nand3_hv_first` (its MODIN and MODOUT branches, A1 and A3; the P branch
   keeps the unit widths) and `XNOR` is `nor2_hv_first` (its Q branch, A).
-  Eighteen devices of XD0 carry the 1.25x widths in all. Each `_first` gate
+  Eighteen devices of XD0 carry the 1.25x widths on top of DR-017's six
+  (twenty-four in all). Each `_first` gate
   is the shared gate with only those branch devices widened; topology,
   instance names and pin interfaces are the shared gate's, and the shared
   gates and every later stage are unchanged.
