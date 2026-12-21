@@ -8,10 +8,11 @@
 extracted leg's committed N=127 `mos_tt`/125 C/640 MHz deck with its
 transient run to 620 ns, twenty XD0 modulus-path nodes saved from 396 ns at
 20 ps spacing (one complete settled FB period between the crossings at
-415.50 and 615.50 ns) and dumped with `linearize` + `wrdata`
-(`make_probes.wave_deck`); `replay_probes.py --root` stages the pinned models
-and runs it. The 64 ns probe cannot see the swallow: MODIN of XD0 is XD1's
-MODOUT, which asserts only once the modulus chain has settled.
+415.50 and 615.50 ns) and dumped with `linearize` + `wrdata` by
+`make_probes.wave_deck`, which takes that node list and window directly;
+`replay_probes.py --root` stages the pinned models and runs it. The 64 ns
+probe cannot see the swallow: MODIN of XD0 is XD1's MODOUT, which asserts
+only once the modulus chain has settled.
 
 `analyze` reads the dump and times, against the CKIN edge that swallows (the
 first rising edge after MODIN rises with Q low and MODOUT high) and the next
@@ -21,7 +22,6 @@ then the launch path (Q -> NAND2 -> inverter -> the MODOUT flop's master node)
 on the ordinary toggle before it. Stdlib only.
 """
 import argparse
-import re
 import sys
 from pathlib import Path
 
@@ -40,16 +40,8 @@ def render(root, out, tag):
     decks = root / "extracted" / "decks"
     text = (decks / "n127_mos_tt_125c_3v3_f0640.sp").read_text()
     name = f"waves-extracted-125c-n127-modulus-{tag}"
-    deck = wave_deck(text, "extracted", decks, decks / "divider_chain.spice", out / f"{name}.txt")
-    vectors = " ".join(f"v({n})" for n in NODES)
-    deck = re.sub(r"(?m)^\.save .*$", ".save " + vectors, deck)
-    deck = re.sub(r"(?m)^tran 2e-11 64n 0 2e-11$",
-                  f"tran 2e-11 {WINDOW_S[1]:.3e} {WINDOW_S[0]:.3e} 2e-11", deck)
-    deck = re.sub(r"(?m)^linearize .*$", "linearize " + vectors, deck)
-    deck = re.sub(r"(?m)^wrdata '\S+' .*$", f"wrdata '{out / f'{name}.txt'}' {vectors}", deck)
-    counts = [len(re.findall(rf"(?m)^{k} ", deck)) for k in ("tran 2e-11", "linearize", "wrdata")]
-    if counts != [1, 1, 1] or "64n" in deck:
-        raise SystemExit(f"the deck's wave block is not the shape this renderer rewrites: {counts}")
+    deck = wave_deck(text, "extracted", decks, decks / "divider_chain.spice", out / f"{name}.txt",
+                     nodes=NODES, tran=f"tran 2e-11 {WINDOW_S[1]:.3e} {WINDOW_S[0]:.3e} 2e-11")
     (out / f"{name}.sp").write_text(deck)
     print("wrote", out / f"{name}.sp")
 
