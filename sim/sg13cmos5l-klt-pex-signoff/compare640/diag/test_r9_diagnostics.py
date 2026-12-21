@@ -4,6 +4,7 @@ import csv
 import gzip
 import hashlib
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -14,12 +15,30 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_hot_probes
+import make_probes
 import modulus_path
 import replay_probes
 import settled_counts
 
 R9 = Path(__file__).resolve().parents[2] / "compare640-r9"
+R8 = Path(__file__).resolve().parents[2] / "compare640-r8"
 UNIT = "n127_mos_tt_125c_3v3_f0640"
+SIGNOFF = "/sim/sg13cmos5l-klt-pex-signoff/"
+ARCHIVED_PROBES = (
+    [(R8, "r8", f"waves-{leg}-125c-r8.sp") for leg in ("schematic", "extracted")]
+    + [(R9, "r9", f"waves-{leg}-125c{word}-r9.sp")
+       for leg in ("schematic", "extracted") for word in ("", "-n127")]
+    + [(R9, "r9", "modulus/waves-extracted-125c-n127-modulus-r9.sp")]
+)
+SETTLED_TRAN = f"tran 2e-11 {modulus_path.WINDOW_S[1]:.3e} {modulus_path.WINDOW_S[0]:.3e} 2e-11"
+
+
+def blank(text):
+    """RECORD-009's `blank`: the checkout path, the wave file and the DUT
+    comment (which the archived decks predate) dropped."""
+    text = re.sub(r"(?m)^\* probe-dut-sha256: .*\n?", "", text)
+    text = re.sub(rf"/[^ \n]*{SIGNOFF}", f"<repo>{SIGNOFF}", text)
+    return re.sub(r"(?m)^(wrdata ')\S+", r"\1<out>", text)
 
 
 class SettledControls(unittest.TestCase):
@@ -83,6 +102,77 @@ class SettledControls(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.run_control(self.asis, self.root / "missing-pdk")
             self.assertEqual(run.call_count, 2)
+
+
+class WaveDeck(unittest.TestCase):
+    def test_archived_probes_rerender_byte_for_byte(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            out = Path(scratch)
+            (out / "modulus").mkdir()
+            with contextlib.redirect_stdout(io.StringIO()):
+                make_hot_probes.main(["--compare640", str(R8), "--out", scratch, "--tag", "r8",
+                                      "--words", "64"])
+                make_hot_probes.main(["--compare640", str(R9), "--out", scratch, "--tag", "r9"])
+                modulus_path.render(R9, out / "modulus", "r9")
+            self.assertEqual(len(list(out.rglob("waves-*.sp"))), len(ARCHIVED_PROBES))
+            for archive, _, name in ARCHIVED_PROBES:
+                with self.subTest(deck=name):
+                    deck = (out / name).read_text()
+                    self.assertEqual(blank(deck), blank((archive / "diag" / name).read_text()))
+                    leg = name.split("-")[1]
+                    dut = archive / leg / "decks" / "divider_chain.spice"
+                    self.assertIn(f"* probe-dut-sha256: {hashlib.sha256(dut.read_bytes()).hexdigest()} "
+                                  f"{leg}/decks/divider_chain.spice\n", deck)
+
+    def test_caller_nodes_and_window_reach_every_card_and_nothing_else(self):
+        decks = R9 / "extracted" / "decks"
+        dut, waves = decks / "divider_chain.spice", Path("/tmp/waves.txt")
+        text = (decks / f"{UNIT}.sp").read_text()
+        short = make_probes.wave_deck(text, "extracted", decks, dut, waves).splitlines()
+        long = make_probes.wave_deck(text, "extracted", decks, dut, waves,
+                                     nodes=modulus_path.NODES, tran=SETTLED_TRAN).splitlines()
+        nodes = make_probes.STAGE_NODES + make_probes.LATCH_NODES["extracted"] + ["fb", "divout"]
+        fifteen = " ".join(f"v({n})" for n in nodes)
+        twenty = " ".join(f"v({n})" for n in modulus_path.NODES)
+        self.assertEqual(len(fifteen.split()), 15)
+        self.assertEqual(len(twenty.split()), 20)
+        rests = []
+        for lines, vectors, window in ((short, fifteen, "tran 2e-11 64n 0 2e-11"),
+                                       (long, twenty, SETTLED_TRAN)):
+            cards = [f".save {vectors}", window, f"linearize {vectors}", f"wrdata '{waves}' {vectors}"]
+            self.assertEqual([lines.count(card) for card in cards], [1, 1, 1, 1])
+            self.assertEqual([line for line in lines if line in cards], cards)
+            rests.append([line for line in lines if line not in cards])
+        self.assertEqual(*rests)
+
+    def test_control_block_that_cannot_take_the_block_is_refused(self):
+        decks = R9 / "extracted" / "decks"
+        text = (decks / f"{UNIT}.sp").read_text()
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            stage = root / "extracted" / "decks"
+            stage.mkdir(parents=True)
+            shutil.copyfile(decks / "divider_chain.spice", stage / "divider_chain.spice")
+            dut, waves = decks / "divider_chain.spice", root / "w.txt"
+            for label, broken in (("missing", text.replace("set num_threads=2\n", "")),
+                                  ("doubled", text.replace("set num_threads=2",
+                                                           "set num_threads=2\nset num_threads=2"))):
+                with self.subTest(anchor=label), contextlib.redirect_stderr(io.StringIO()):
+                    (stage / f"{UNIT}.sp").write_text(broken)
+                    renderers = (
+                        lambda: make_probes.wave_deck(broken, "extracted", decks, dut, waves),
+                        lambda: make_probes.wave_deck(broken, "extracted", decks, dut, waves,
+                                                      nodes=modulus_path.NODES, tran=SETTLED_TRAN),
+                        lambda: modulus_path.render(root, root / "modulus", "t"),
+                        lambda: make_hot_probes.main([
+                            "--compare640", str(root), "--out", str(root / "hot"), "--tag", "t",
+                            "--legs", "extracted", "--words", "127"]),
+                    )
+                    for render in renderers:
+                        with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()):
+                            render()
+                    self.assertFalse((root / "modulus").exists())
+                    self.assertEqual(list((root / "hot").iterdir()), [])
 
 
 class ModulusTiming(unittest.TestCase):
