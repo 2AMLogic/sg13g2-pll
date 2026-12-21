@@ -27,29 +27,37 @@ closes each unity-gain loop. Where both are in range they act in parallel;
 outside its range an OTA's tail collapses and its output device turns off
 (high impedance, no fight). Every internal node is diode-clamped to a rail
 by its mirror diode, so the DC operating point is defined at every corner.
-SIZING (L = 1u except the PMOS input pair).
+SIZING (DR-010 as amended by issue #671 / Amendment 1).
 - Tails: MTN 12u/1u off IBN (1.5x the 8u/1u NMOS mirror device) and MTP
   36u/1u off IBP (1.5x the 24u/1u PMOS mirror device): ~1.5x Icp each, so
   the tail current SCALES WITH THE TRIM CODE. A 5T OTA's output drive is its
   tail current; it must hold VDUMP while one polarity is asserted alone and
   the other leg dumps its full Icp into VDUMP (a one-sided PFD state, i.e.
   acquisition), so tail > Icp at every code.
-- Input pairs are deliberately SMALL (MN1/MN2 2u/1u, MP1/MP2 6u/0.5u), the
+- Input pairs are deliberately SMALL (MN1/MN2 2u/1u, MP1/MP2 9u/0.5u), the
   opposite of gf180-pll's 16u/48u. Reason: this loop's C1 is ~1.69 pF and C2
   ~0.1 pF (gf180-pll: ~130 pF), and MN1/MP1 gate the loop-filter node. The
   gf180 sizing measured 28-112 fF of added VOUT capacitance (worst where the
   PMOS pair's tail runs out of headroom, VOUT 2.5-2.9 V), 1.7-6.6% of C1 and
-  up to 1.1x C2. 2u/1u + 6u/0.5u measures 3.7-10.5 fF over VOUT 0.3-2.9 V
+  up to 1.1x C2. 2u/1u + 6u/0.5u measured 3.7-10.5 fF over VOUT 0.3-2.9 V
   (<= 0.62% of C1), inside the <= 1% loading condition DR-001 adopts from
   gf180-pll DR-005, at the cost of a larger (still ~15 mV) idle offset.
-- Mirror loads 1:1 (MN3/MN4 24u/1u PMOS, MP3/MP4 16u/1u NMOS): a ratioed load
-  would buy drive at the price of systematic input offset.
+  #671 widened the PMOS pair 6u -> 9u: that OTA works alone at the bottom of
+  the VOUT range, where the 80 uA code's idle offset failed the 100 mV
+  tracking bound (RECORD-008), and its gm sets how much of the N leg's
+  sink-compliance deficit at that code becomes offset.
+- Mirror loads 1:1 (MN3/MN4 96u/2u PMOS, MP3/MP4 64u/2u NMOS): a ratioed load
+  would buy drive at the price of systematic input offset. #671 made them 4x
+  wider (the mirror diode's overdrive halves at every trim code, so each
+  OTA's zero-error level moves toward its rail) and 2x longer (half the
+  channel-length modulation): the systematic term scales with the gap
+  between VOUT and that level.
 - MP1/MP2 bulk tied to their common source PSRC (own n-well) to remove body
   effect and recover input range at the top. MN1/MN2 bulk stays on VSS.
 COST: two ~15 uA tails (~30 uA at the 10 uA code) replace the follower's
 ~5 uA tail, and two MOS gates (MN1, MP1) now load VOUT. Measured, not
-assumed: see sim/sg13cmos5l-cp-icp-trim/records/RECORD-005 and
-sim/sg13cmos5l-closed-loop-lock/records/RECORD-007.
+assumed: see sim/sg13cmos5l-cp-icp-trim/records/RECORD-005 (original
+sizing), RECORD-008 (PVT, original sizing) and RECORD-009 (amended sizing).
 PINS: IBIAS is replaced by IBN and a new IBP (the PMOS tail needs its own
 mirror gate); cp.sch wires them to its own IBN/IBP mirror-bias nodes.
 }
@@ -73,12 +81,12 @@ C {lab_pin.sym} 620 170 0 0 {name=lMN2_d lab=VDUMP}
 C {lab_pin.sym} 580 200 0 0 {name=lMN2_g lab=VDUMP}
 C {lab_pin.sym} 620 230 0 0 {name=lMN2_s lab=NSRC}
 C {lab_pin.sym} 620 200 0 0 {name=lMN2_b lab=VSS}
-C {sg13cmos5l_pr/sg13_hv_pmos.sym} 300 0 0 0 {name=MN3 model=sg13_hv_pmos w=24u l=1u ng=1 m=1 spiceprefix=X}
+C {sg13cmos5l_pr/sg13_hv_pmos.sym} 300 0 0 0 {name=MN3 model=sg13_hv_pmos w=96u l=2u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 320 30 0 0 {name=lMN3_d lab=NDA}
 C {lab_pin.sym} 280 0 0 0 {name=lMN3_g lab=NDA}
 C {lab_pin.sym} 320 -30 0 0 {name=lMN3_s lab=VDD}
 C {lab_pin.sym} 320 0 0 0 {name=lMN3_b lab=VDD}
-C {sg13cmos5l_pr/sg13_hv_pmos.sym} 600 0 0 0 {name=MN4 model=sg13_hv_pmos w=24u l=1u ng=1 m=1 spiceprefix=X}
+C {sg13cmos5l_pr/sg13_hv_pmos.sym} 600 0 0 0 {name=MN4 model=sg13_hv_pmos w=96u l=2u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 620 30 0 0 {name=lMN4_d lab=VDUMP}
 C {lab_pin.sym} 580 0 0 0 {name=lMN4_g lab=NDA}
 C {lab_pin.sym} 620 -30 0 0 {name=lMN4_s lab=VDD}
@@ -88,22 +96,22 @@ C {lab_pin.sym} 20 -270 0 0 {name=lMTP_d lab=PSRC}
 C {lab_pin.sym} -20 -300 0 0 {name=lMTP_g lab=IBP}
 C {lab_pin.sym} 20 -330 0 0 {name=lMTP_s lab=VDD}
 C {lab_pin.sym} 20 -300 0 0 {name=lMTP_b lab=VDD}
-C {sg13cmos5l_pr/sg13_hv_pmos.sym} 300 -200 0 0 {name=MP1 model=sg13_hv_pmos w=6u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13cmos5l_pr/sg13_hv_pmos.sym} 300 -200 0 0 {name=MP1 model=sg13_hv_pmos w=9u l=0.5u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 320 -170 0 0 {name=lMP1_d lab=PDA}
 C {lab_pin.sym} 280 -200 0 0 {name=lMP1_g lab=VOUT}
 C {lab_pin.sym} 320 -230 0 0 {name=lMP1_s lab=PSRC}
 C {lab_pin.sym} 320 -200 0 0 {name=lMP1_b lab=PSRC}
-C {sg13cmos5l_pr/sg13_hv_pmos.sym} 600 -200 0 0 {name=MP2 model=sg13_hv_pmos w=6u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13cmos5l_pr/sg13_hv_pmos.sym} 600 -200 0 0 {name=MP2 model=sg13_hv_pmos w=9u l=0.5u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 620 -170 0 0 {name=lMP2_d lab=VDUMP}
 C {lab_pin.sym} 580 -200 0 0 {name=lMP2_g lab=VDUMP}
 C {lab_pin.sym} 620 -230 0 0 {name=lMP2_s lab=PSRC}
 C {lab_pin.sym} 620 -200 0 0 {name=lMP2_b lab=PSRC}
-C {sg13cmos5l_pr/sg13_hv_nmos.sym} 300 -400 0 0 {name=MP3 model=sg13_hv_nmos w=16u l=1u ng=1 m=1 spiceprefix=X}
+C {sg13cmos5l_pr/sg13_hv_nmos.sym} 300 -400 0 0 {name=MP3 model=sg13_hv_nmos w=64u l=2u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 320 -430 0 0 {name=lMP3_d lab=PDA}
 C {lab_pin.sym} 280 -400 0 0 {name=lMP3_g lab=PDA}
 C {lab_pin.sym} 320 -370 0 0 {name=lMP3_s lab=VSS}
 C {lab_pin.sym} 320 -400 0 0 {name=lMP3_b lab=VSS}
-C {sg13cmos5l_pr/sg13_hv_nmos.sym} 600 -400 0 0 {name=MP4 model=sg13_hv_nmos w=16u l=1u ng=1 m=1 spiceprefix=X}
+C {sg13cmos5l_pr/sg13_hv_nmos.sym} 600 -400 0 0 {name=MP4 model=sg13_hv_nmos w=64u l=2u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 620 -430 0 0 {name=lMP4_d lab=VDUMP}
 C {lab_pin.sym} 580 -400 0 0 {name=lMP4_g lab=PDA}
 C {lab_pin.sym} 620 -370 0 0 {name=lMP4_s lab=VSS}
