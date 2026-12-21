@@ -70,7 +70,7 @@
    "id": "cp-dumpbuf-nominal-only",
    "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (Monte Carlo offset, low Icp*Tref, post-layout tracking, row 7 across PVT); the 80 uA idle offset bound now holds on the amended sizing",
    "issue": "#672",
-   "text": "The DR-010 dump buffer's systematic PVT evidence exists in two records of sg13cmos5l-cp-icp-trim: RECORD-008 (#517) on the 2026-10-09 sizing, where DR-010 condition 1 failed at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV) against the 100 mV bound, and RECORD-009 (#671) on the DR-010 Amendment 1 sizing (mirror loads 96u/2u and 64u/2u, PMOS pair 9u/0.5u), where condition 1 passes at every trim code at all 15 PVT corners and both supply endpoints (80 uA binding 76.95 mV, 23.05 mV inside the bound), condition 2 passes at all 210 points (max 14.69 fF vs 16.9 fF) and condition 4 at all 75 points (min PM 72.2 deg), with the follower control still failing condition 1. Still owed, tracked in #672: Monte Carlo on the buffer offset (RECORD-009 is systematic only; the cp-icp-trim-mc bench measures Icp mismatch and does not observe VDUMP), low Icp*Tref (the switching-charge consequence of the level error at the lowest charge per cycle is not measured), post-layout tracking (the #195 cp layout predates the amended sizing and its nominal PEX bench measures Icp only and does not observe VDUMP), and row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple, mos_ss/125 C fails in the divider, #514; a partial, warm-started result from which no row-7 number is ratified; the closed-loop records ran the 2026-10-09 buffer). No spec row is edited."
+   "text": "The DR-010 dump buffer's systematic PVT evidence exists in two records of sg13cmos5l-cp-icp-trim: RECORD-008 (#517) on the 2026-10-09 sizing, where DR-010 condition 1 failed at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV) against the 100 mV bound, and RECORD-009 (#671) on the DR-010 Amendment 1 sizing (mirror loads 96u/2u and 64u/2u, PMOS pair 9u/0.5u), where condition 1 passes at every trim code at all 15 PVT corners and both supply endpoints (80 uA binding 76.95 mV, 23.05 mV inside the bound), condition 2 passes at all 210 points (max 14.69 fF vs 16.9 fF) and condition 4 at all 75 points (min PM 72.2 deg), with the follower control still failing condition 1. Still owed, tracked in #672: Monte Carlo on the buffer offset (RECORD-009 is systematic only; the cp-icp-trim-mc bench measures Icp mismatch and does not observe VDUMP), low Icp*Tref (the switching-charge consequence of the level error at the lowest charge per cycle is not measured), post-layout tracking (the #195 cp layout predates the amended sizing; #683 redraws it and refreshes LVS/ERC/PEX, and the nominal PEX bench measures Icp only and does not observe VDUMP), and row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple, mos_ss/125 C fails in the divider, #514; a partial, warm-started result from which no row-7 number is ratified; the closed-loop records ran the 2026-10-09 buffer). No spec row is edited."
   },
   {
    "id": "cp-vout-cap-pm-nominal-only",
@@ -3706,13 +3706,13 @@
     "Whole-cp idle supply current at VOUT = 2.40 V, 10 uA code: 58.42-62.57 uA over PVT (RECORD-008: 56.82-62.74 uA), nominal 61.56 -> 61.80 uA. The Icp trim table and up/dn mismatch are unchanged within 1.7e-6 relative.",
     "The `binding` column is the value closest to violating its limit (the largest magnitude where a measurement has no limit); `binding_corner` names mos/temperature/supply. The bench's own limit verdicts are not reproduced as a pass/fail column (no ratified spec); `pass`/`fail` count klt's per-unit limit verdicts.",
     "The pre-#165 source-follower control, re-run on the same closure and engine, still fails condition 1 at all six trim codes with RECORD-005's figures to the last digit (930.4-1126.0 mV); the bound discriminates the follower from the tracking buffer.",
-    "Still owed, tracked in #672: Monte Carlo on the buffer offset, low Icp*Tref, post-layout tracking (the #195 cp layout predates this sizing), row 7 across PVT. A closed-loop re-run on the amended buffer is not part of RECORD-009."
+    "Still owed, tracked in #672: Monte Carlo on the buffer offset, low Icp*Tref, post-layout tracking (the #195 cp layout predates this sizing; #683 redraws it and refreshes LVS/ERC/PEX), row 7 across PVT. A closed-loop re-run on the amended buffer is not part of RECORD-009."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "cp-dumpbuf-nominal-only"
    ],
-   "record_sha256": "0ffa06a35d8b28162cc5ef49336290f599d694f70b03620b2ac0060d4c510fde"
+   "record_sha256": "bc4621ff81f9f2f2b98971def051c06e2fef3c5d8b7aea519575f07912598dc5"
   },
   {
    "id": "closed-loop-tracking-dumpbuf",

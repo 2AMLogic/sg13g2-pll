@@ -301,3 +301,7 @@ is 43.0 MHz, 1.76x the highest reference frequency in row 2 (24.4 MHz). The 10 u
   its input-referred mismatch by about `sqrt(1.5)` by area alone, unmeasured.
 - **The N leg's sink compliance at the top codes** (about 0.40 V at 80 uA) is
   the remaining term at the bottom of the range and is not addressed here.
+- **Layout and PEX evidence for `pll_cp` is stale again** until #683 redraws
+  the #195 layout for these six devices and refreshes its LVS, ERC and PEX;
+  `manifests/check_pex_coverage.py` carries `cp` in `STALE_PENDING` against
+  #683, as it did against #195 for the first DR-010 sizing.

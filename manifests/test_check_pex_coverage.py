@@ -108,8 +108,9 @@ class Pex(unittest.TestCase):
         leg.write_text(leg.read_text() + "* tampered\n")
         self.fails("pfd: schematic leg sha256", "pfd: committed schematic leg differs")
 
-    # STALE_PENDING is empty since #519's promotion (and since #195 for cp);
-    # these tests inject a block to keep the mechanism's negative coverage
+    # STALE_PENDING carries cp since #671 (its export moved ahead of the
+    # #195 layout; #683 refreshes it) and nothing else since #519's promotion;
+    # these tests inject blocks to keep the mechanism's negative coverage
     # (tearDown restores the module state).
     def stale(self, b="cp", issue="#999"):
         chk.STALE_PENDING[b] = issue
@@ -121,10 +122,19 @@ class Pex(unittest.TestCase):
         self.assertIn("w=2u", txt)
         src.write_text(txt.replace("w=2u", "w=3u", 1))
 
-    def test_stale_pending_is_empty(self):
-        # #195 acceptance (cp) and #519 acceptance (divider_chain): no block is
-        # excused from the freshness checks.
-        self.assertEqual(ORIG_STALE, {})
+    def test_stale_pending_state(self):
+        # #519 acceptance (divider_chain) retired its entry; #671 re-listed cp
+        # until #683 refreshes its layout, LVS and PEX. Nothing else is excused
+        # from the freshness checks, and the baseline passes with cp listed
+        # because its staleness is real (checked by test_baseline_passes).
+        self.assertEqual(ORIG_STALE, {"cp": "#683"})
+        self.assertIn("w=96u l=2u", (REPO / "design/sg13cmos5l/netlist/cp.spice").read_text())
+
+    def test_fresh_block_not_listed(self):
+        # A block whose export, leg and report are fresh must not be excused.
+        for b in chk.BLOCKS:
+            if b not in ORIG_STALE:
+                self.assertNotIn(b, chk.STALE_PENDING)
 
     def test_altered_leg_of_stale_pending_block(self):
         # A STALE_PENDING block keeps its leg-integrity check.
@@ -142,8 +152,8 @@ class Pex(unittest.TestCase):
         self.assertEqual(rc, 0, err)
 
     def test_stale_pending_entry_must_be_removed_once_fresh(self):
-        # cp's export, leg and report are fresh: re-listing it must fail.
-        b = self.stale()
+        # pfd's export, leg and report are fresh: listing it must fail.
+        b = self.stale("pfd")
         self.fails(f"{b}: listed in STALE_PENDING", "stale entry")
 
     def test_stale_pending_block_cannot_be_cited(self):
@@ -233,9 +243,12 @@ class Pex(unittest.TestCase):
         self.fails("divider_chain: reference_netlist_sha256", "divider_chain: testbench schematic_netlist_sha256")
 
     def test_cp_export_change_is_stale(self):
-        # Without an exception, a moved cp export fails closed (the pre-#195 state).
-        self.make_export_stale("cp")
+        # Without an exception, a moved cp export fails closed (the pre-#195
+        # state, and the state #683 must restore by retiring the entry).
+        chk.STALE_PENDING.pop("cp", None)
         self.fails("cp: design export cp.spice sha256", "PEX evidence is stale")
+        self.make_export_stale("cp")
+        self.fails("cp: committed schematic leg differs")
 
     def test_cp_report_on_pre_dr010_gds(self):
         # The pre-#195 envelope's input hash (the source-follower pll_cp).

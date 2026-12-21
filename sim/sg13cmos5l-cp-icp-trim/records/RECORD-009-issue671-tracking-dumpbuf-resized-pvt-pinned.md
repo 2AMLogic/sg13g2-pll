@@ -354,8 +354,10 @@ figures reproduce as well.
 - **Does not bound**, each tracked in #672: the buffer's **random (Monte
   Carlo) offset** (the PMOS pair's 1.5x area improves its matching by about
   `sqrt(1.5)` by area alone, unmeasured); **low `Icp x T_ref`**;
-  **post-layout tracking** (#195's `cp` layout predates this sizing and must
-  be redrawn before any PEX of it means anything); **row 7 across PVT**. The
+  **post-layout tracking** (#195's `cp` layout predates this sizing; #683
+  redraws it and refreshes its LVS, ERC and PEX, and until then
+  `manifests/check_pex_coverage.py` carries `cp` as `STALE_PENDING`); **row 7
+  across PVT**. The
   closed-loop records (RECORD-007 here, `sg13cmos5l-closed-loop-real-divider`)
   ran the 2026-10-09 sizing; a closed-loop re-run on Amendment 1 is not part
   of this record.
