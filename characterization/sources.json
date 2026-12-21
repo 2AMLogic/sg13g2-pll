@@ -5832,6 +5832,107 @@
     "divider-hot-corner-odd-n-off-by-one"
    ],
    "record_sha256": "fa108750f18b9fa51fec91dc1d491794219c99b0ebd16b018caf8f9621216c3c"
+  },
+  {
+   "id": "divider-pex-640mhz-swallow-path-sizing",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "the swallow-path sized divider_chain export (sha256 8a5c4401..., frozen as netlist-snapshots/divider_chain_swallow_sized.spice): RECORD-003's repaired chain with both XD0 flops as dff_tg_hv_first and XD0's swallow-path gates on 1.25x cells (DR-017 and DR-018, proposed); and two full PEX netlists of it, sha256 b3988134... of layout record 20261221-030006-7a271499 (GDS sha256 15718dc9...1892, the flow's packed width-variant chunks) and sha256 19b5aed0... of layout record 20261221-034901-49a4c45a (GDS sha256 7a6e5b3e...0d28, matched chunks)",
+   "context": "Matched 640 MHz comparison on the sized swallow path's two extractions (7 of 8 with the hot N=127 point at 126 on the packed chunks, 8 of 8 on the matched chunks), the 64 ns hot probes at 640-704 MHz on both legs, the swallow-path and launch timing, and the settled-window controls testing device-only changes on the first wire, each of which still miscounted. Candidate evidence with signoff pending (issue #519).",
+   "conditions": "mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (probes and controls: 125 C, 640-704 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (probes, controls, envelopes) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.",
+   "method": "RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each) with the sized export as the schematic leg; make_hot_probes.py counts VDD/2 up-crossings of ck1 against ck in the 64 ns probe; settled_counts.py scores the hot N=127 unit's settled periods on a leg's own or a control DUT (scale_devices.py --targets); modulus_path.py times XD0's swallow path against the CKIN edge that samples it, or the launch into the MODOUT flop when the one-shot never opens; cap_model.py prices each record's routed wire against its PEX cards.",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-010-divider-swallow-path-sizing-matched-chunks.md",
+   "tables": [
+    {
+     "id": "r10-schematic",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/schematic/maxfreq-coarse.csv",
+     "sha256": "90fc7386205c262567ffe7f5a37d50dde4e57f2f86bae80edefce1b85e4bba92"
+    },
+    {
+     "id": "r10-extracted",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/extracted/maxfreq-coarse.csv",
+     "sha256": "9ea1695368836290df3443a5ad3b1ac1c99f065bbc95c043b82452ef59409c85"
+    },
+    {
+     "id": "r11-schematic",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r11/results/schematic/maxfreq-coarse.csv",
+     "sha256": "3433e3e850424134794b25a127f3bfa39a22b2d4612d55f3d62e3567fd089f4b"
+    },
+    {
+     "id": "r11-extracted",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r11/results/extracted/maxfreq-coarse.csv",
+     "sha256": "1e0ec87cfabc1c61f941b5dfb012b16f027272472bd83cc4a73611d03a024e7e"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "r10-schematic",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "r10-extracted",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "r11-schematic",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "r11-extracted",
+     "column": "scored_periods",
+     "units": "FB periods",
+     "quantity": "settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    }
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "notes": [
+    "DR-018 sizes the eighteen swallow-path devices of XD0 at DR-017's 1.25x (XDFFM on dff_tg_hv_first, XI1 and XI2 on inv1p25x_hv, XN2's Q branch, XN3's MODIN and MODOUT branches, XNOR's Q branch); with DR-017's six, 24 XD0 devices carry the width. Only divider_chain.spice changed on either tree.",
+    "Sizing controls on RECORD-009's extraction: four smaller selections (MODOUT flop, launch, swallow term, and MODOUT flop plus launch) each counted 128 at hot N=127. The full 1.25x swallow path counted 127 there. The minimum sufficient sizing remains unknown.",
+    "First extraction (packed width-variant chunks): LVS 394/394 and 181/181, DRC and both ERC specs clean, nominal envelope pass. Hot probes divide by two at 640 MHz. Net1 crosses once in 64 ns at N=127 (RECORD-009: 20), and the matched comparison is 7 of 8 with the hot N=127 point at 126. XD0.nm grew from 28 to 322 um of trunk (7.8 to 26.9 fF). In the failed capture, dmodout crosses mid-supply 21\u201322 ps before the sampling edge and the one-shot never opens.",
+    "Controls on the first extraction: returning both Q-driven branches to unit width together gives 137/138. The toggle flop's Q driver at x1.5 counts 128. Both Q drivers at x1.5 with XNOR's t1 branch, and with every XD0 logic gate whole at x1.25, still count 128. Each branch's individual necessity remains unknown, as does whether a different sizing would give an exact count on this wire.",
+    "Second extraction (matched chunks): the flow cuts a cell's width variant on the cell's own sub-block boundaries and seeds each sized pair behind its unit pair, and ranks XD0's launch and return nets with its toggle loop. 60 groups, LVS 394/394 and 181/181, DRC and ERC clean, the other five blocks' GDS byte-identical, nominal envelope pass. XD0.nm 6.3 fF, net1 10.5 fF, dmodout 8.9 fF (RECORD-009: 7.8, 24.2, 28.6); ck1 39.2 fF (27.0) and mod0 45.2 fF (36.2) are the placement's cost.",
+    "Second extraction: at 640 MHz and 125 C ck1 gives 20 edges against 41 for both words with net1 20 at N=127 (10-90 % rise 0.53-0.54 ns, RECORD-009: 0.45); 672 and 704 MHz fail. After the swallowing edge dq crosses mid-supply at 1438 ps against the next edge at 1563 ps (RECORD-009: 1567 ps) and Q rises within the next cycle; the launch reaches the MODOUT flop's master 133 ps before its edge.",
+    "Second extraction: settled screen seven periods of 127; matched comparison 8 of 8, every point exact with five settled periods, the hot extracted N=127 point included (jobs klt-sim-64f9b0c16e59, klt-sim-660f5ea856f9, klt-sim-379a04034705, klt-sim-e4d2ecd27919, klt-sim-f8e25283a159, klt-sim-2a1703249064). The result is at mos_tt only; the manifest, the gated leg, STALE_PENDING and the digital citations are unchanged, and the RECORD-005 section 8 promotion is the next increment."
+   ],
+   "record_sha256": "2cd6d5c39a833a2d02007ed2f0a3bacb48ef8dbc8ff9a8c982a7e470ebb5e75a"
   }
  ]
 }

@@ -902,20 +902,27 @@ DIVIDER_KEEPER_NETS: tuple[str, ...] = (
 #: Multipliers on named nets, on top of the cell weight. The stage clocks
 #: `ck1`..`ck5` are one cell's Q output and the next cell's clock: their
 #: wire is the first cell's output load, so they rank with the cell that
-#: drives them. The first stage's forward-path nodes rank at twice their
-#: cell, its keeper nodes at a quarter, and the input clock and the program
-#: bit its first stage takes directly (`XICLK`, `XN3`, `XN2`) at twice.
+#: drives them. The first stage's forward-path nodes rank at four times
+#: their cell and its keeper nodes at a quarter. Within the first stage two
+#: loops close inside one CKIN period at `mos_tt`/125 C and 640 MHz and are
+#: as critical as the toggle loop: the swallow's return path (MODOUT ->
+#: `XN3` -> `XI1` -> `XNOR` -> `dq`) and the launch into the MODOUT flop (Q ->
+#: `XN2` -> `XI2` -> `dmodout`), measured in RECORD-009 and RECORD-010 of
+#: `sim/sg13cmos5l-klt-pex-signoff`. The input clock and the program bit
+#: its first stage takes directly (`XICLK`, `XN3`, `XN2`) rank at four.
 NET_WEIGHT_OVERRIDES: dict[str, dict[str, float]] = {
     "divider_chain": {
         **{f"ck{n}": 4.0 for n in range(1, 6)},
-        **{f"XD0.{net}": 2.0 for net in DIVIDER_FORWARD_NETS},
+        **{f"XD0.{net}": 4.0 for net in DIVIDER_FORWARD_NETS},
         **{f"XD0.{net}": 0.25 for net in DIVIDER_KEEPER_NETS},
         # The first stage's Q and its `XNOR` output sit on every loop the
         # stage closes, in both modulus modes, so they rank above its other
         # forward nodes.
         "ck1": 8.0,
-        "XD0.dq": 4.0,
-        "net1": 2.0,
+        "XD0.dq": 8.0,
+        "XD0.nm": 8.0,
+        "XD0.dmodout": 8.0,
+        "net1": 4.0,
         "CKIN": 4.0,
         "P0": 2.0,
     },

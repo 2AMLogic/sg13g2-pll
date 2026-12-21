@@ -1,0 +1,6 @@
+MODIN of XD0 (mod0) rises at 494.460 ns; no CKIN edge in the four periods after it finds Q low with MODOUT high: the one-shot never opens (net1 does not rise in the window)
+launch after the edge that raises Q      Q rise   dmodout  sample edge   margin
+                                           1065      1542         1563       21   master rises +95 ps, falls back +315 ps
+                                           1064      1541         1562       22   master rises +90 ps, falls back +310 ps
+                                           1064      1541         1562       21   master rises +85 ps, falls back +325 ps
+                                           1065      1541         1563       21   master rises +100 ps, falls back +320 ps

@@ -39,6 +39,16 @@ TARGETS: dict[str, tuple[str, str]] = {
     "XI1": ("XD0_t1__", "XD0_nt__"),
     "XNOR.Q_N": ("XD0_dq__", "ck1__"),
     "XNOR.Q_P": ("XD0_XNOR_midp__", "ck1__"),
+    # RECORD-010's controls: the branch of `XNOR` that `t1` drives (its NMOS
+    # alone pulls `dq` down when the swallow asserts; its PMOS is in series
+    # with the Q branch's when `dq` releases), the P branch of `XN2`, and
+    # the P branch of `XN3` (the middle of its NMOS stack and its parallel
+    # PMOS). The drain and gate nets name a device pair when both flavours
+    # of a branch join the same two nets.
+    "XNOR.T": ("XD0_dq__", "XD0_t1__"),
+    "XN2.P": ("XD0_nm__", "P0__"),
+    "XN3.P_P": ("XD0_nt__", "P0__"),
+    "XN3.P_N": ("XD0_XN3_mid2__", "P0__"),
 }
 
 #: Named groups of targets, as `--targets` names them. `xdffq` is the toggle
@@ -46,14 +56,28 @@ TARGETS: dict[str, tuple[str, str]] = {
 #: inverters of the MODOUT flop; `launch` the path from Q to the MODOUT
 #: flop's D (`XN2`'s Q branch and `XI2`); `term` the swallow term's gates
 #: (`XN3`'s MODOUT and MODIN branches and `XI1`); `xnor` the XOR input of
-#: the toggle flop's D (`XNOR`'s Q branch).
+#: the toggle flop's D (`XNOR`'s Q branch). RECORD-010 adds the pieces the
+#: launch and release controls scale on their own: `qb` both flops' Q
+#: drivers and `xdffq_qb` the toggle flop's alone, `xn2_q` `XN2`'s Q branch
+#: alone, `xnor_t` `XNOR`'s t1 branch, `xn2_p` and `xn3_p` the P branches of
+#: the two NANDs.
 GROUPS: dict[str, tuple[str, ...]] = {
     "xdffq": ("XDFFQ.XICLK", "XDFFQ.XICKBB", "XDFFQ.XBQ"),
     "xdffm": ("XDFFM.XICLK", "XDFFM.XICKBB", "XDFFM.XBQ"),
     "launch": ("XN2.QN", "XN2.QP", "XI2"),
     "term": ("XN3.MODOUT_N", "XN3.MODOUT_P", "XN3.MODIN_N", "XN3.MODIN_P", "XI1"),
     "xnor": ("XNOR.Q_N", "XNOR.Q_P"),
+    "qb": ("XDFFQ.XBQ", "XDFFM.XBQ"),
+    "xdffq_qb": ("XDFFQ.XBQ",),
+    "xn2_q": ("XN2.QN", "XN2.QP"),
+    "xnor_t": ("XNOR.T",),
+    "xn2_p": ("XN2.P",),
+    "xn3_p": ("XN3.P_P", "XN3.P_N"),
 }
+
+#: The groups RECORD-009's swallow-path controls are built from; together
+#: with `xdffq` they partition the twenty-four 1.25x devices of XD0.
+PATH_GROUPS: tuple[str, ...] = ("xdffq", "xdffm", "launch", "term", "xnor")
 
 
 def targets_of(groups: Sequence[str]) -> dict[str, tuple[str, str]]:

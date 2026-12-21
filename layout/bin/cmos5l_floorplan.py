@@ -531,7 +531,9 @@ def _chunks_by_subblock(
 
 
 def split_group_by_cell(
-    group: dict[str, Any], max_devices_per_group: int | None = None
+    group: dict[str, Any],
+    max_devices_per_group: int | None = None,
+    shared_chunks: dict[str, list[frozenset[str]]] | None = None,
 ) -> list[dict[str, Any]]:
     """Split one matched MOS group into placement groups per schematic cell.
 
@@ -551,15 +553,23 @@ def split_group_by_cell(
     as it was planned -- same members, same slot keys -- but carrying its
     `cell` and `split_of`, so the floorplan seeds and weights it with that
     cell's other groups instead of leaving it loose at the end of the row
-    (a width variant only one cell instantiates, issue #519). Any non-MOS
-    group is returned unchanged in a one-element list.
+    (a width variant only one cell instantiates, issue #519). With
+    `shared_chunks` (:func:`cell_subblock_chunks`), every group of a cell is
+    cut on that cell's boundaries, so a width variant's pieces are matched
+    to the unit-width pieces of the same sub-blocks and each has one
+    sibling to sit beside (RECORD-010 section 7: a packed piece holding
+    `XI2` with `XDFFM`'s sized inverters is pulled two groups apart from
+    `XN2`, and `XD0.nm` grows from 28 to 322 um of trunk). Every placement
+    group carries its `chunk` index. Any non-MOS group is returned
+    unchanged in a one-element list.
     """
     if group["kind"] != "mos_array":
         return [group]
     by_cell: dict[str, list[dict[str, Any]]] = {}
     for member in group["members"]:
         by_cell.setdefault(member["device"].split(".")[0], []).append(member)
-    if len(by_cell) <= 1 and (
+    boundaries_of = shared_chunks or {}
+    if len(by_cell) <= 1 and not (set(by_cell) & set(boundaries_of)) and (
         max_devices_per_group is None or len(group["members"]) <= max_devices_per_group
     ):
         single = dict(group)
@@ -568,8 +578,16 @@ def split_group_by_cell(
         return [single]
     placement_groups: list[dict[str, Any]] = []
     for cell, members in by_cell.items():
-        chunks = _chunks_by_subblock(members, max_devices_per_group)
+        boundaries = boundaries_of.get(cell)
+        if boundaries is None:
+            chunks = _chunks_by_subblock(members, max_devices_per_group)
+        else:
+            chunks = [[] for _ in boundaries]
+            for member in members:
+                chunks[_chunk_of(member, boundaries)].append(member)
         for index, chunk in enumerate(chunks):
+            if not chunk:
+                continue
             placed = [
                 {
                     "device": source["device"],
@@ -591,10 +609,92 @@ def split_group_by_cell(
                     "members": placed,
                     "cell": cell,
                     "split_of": group["id"],
+                    "chunk": index,
                 }
             )
             placement_groups.append(placement_group)
     return placement_groups
+
+
+def _subblock(device: str) -> str:
+    """The sub-block of a device path (`XD0.XDFFQ.XBQ.XMN` -> `XDFFQ`)."""
+    path = device.split(".")
+    return path[1] if len(path) > 1 else ""
+
+
+def _chunk_of(member: dict[str, Any], boundaries: Sequence[frozenset[str]]) -> int:
+    sub = _subblock(member["device"])
+    for index, subblocks in enumerate(boundaries):
+        if sub in subblocks:
+            return index
+    raise ValueError(f"{member['device']}: sub-block {sub!r} is in no chunk")
+
+
+def cell_subblock_chunks(
+    groups: Sequence[dict[str, Any]], max_devices: int | None
+) -> dict[str, list[frozenset[str]]]:
+    """Per schematic cell, the sub-block chunks all of its groups are cut on.
+
+    A cell's sub-blocks are listed in first-appearance order over the MOS
+    groups, each with the largest count it has in any one group, and packed
+    into chunks of consecutive sub-blocks up to `max_devices` devices (a
+    larger sub-block is a chunk of its own; `None` is one chunk). Taking the
+    largest count rather than the sum keeps a cell's unit-width group cut as
+    :func:`_chunks_by_subblock` would cut it alone, and lets a width variant
+    of the same cell take the same boundaries: its pieces then hold the same
+    sub-blocks as the unit-width pieces of the matching index.
+    """
+    counts: dict[str, dict[str, int]] = {}
+    sequences: dict[str, list[list[str]]] = {}
+    for group in groups:
+        if group["kind"] != "mos_array":
+            continue
+        per_cell: dict[str, dict[str, int]] = {}
+        for member in group["members"]:
+            path = member["device"].split(".")
+            sub = _subblock(member["device"])
+            per = per_cell.setdefault(path[0], {})
+            per[sub] = per.get(sub, 0) + 1
+        for cell, per in per_cell.items():
+            target = counts.setdefault(cell, {})
+            sequences.setdefault(cell, []).append(list(per))
+            for sub, count in per.items():
+                target[sub] = max(target.get(sub, 0), count)
+    shared: dict[str, list[frozenset[str]]] = {}
+    for cell, per in counts.items():
+        members = [
+            {"device": f"{cell}.{sub}.X"} for sub in _netlist_order(sequences[cell]) for _ in range(per[sub])
+        ]
+        shared[cell] = [
+            frozenset(_subblock(member["device"]) for member in chunk)
+            for chunk in _chunks_by_subblock(members, max_devices)
+        ]
+    return shared
+
+
+def _netlist_order(sequences: Sequence[Sequence[str]]) -> list[str]:
+    """The sub-block order every group's own order agrees on.
+
+    Each group lists a cell's sub-blocks in first-appearance order, which is
+    the netlist's; a group names only the sub-blocks it has devices in, so
+    the orders are merged: a sub-block follows every one that precedes it in
+    any sequence, and ties keep first appearance.
+    """
+    first: dict[str, int] = {}
+    before: dict[str, set[str]] = {}
+    for sequence in sequences:
+        for index, sub in enumerate(sequence):
+            first.setdefault(sub, len(first))
+            before.setdefault(sub, set())
+            if index:
+                before[sub].add(sequence[index - 1])
+    order: list[str] = []
+    while len(order) < len(before):
+        ready = [sub for sub in before if sub not in order and before[sub] <= set(order)]
+        if not ready:
+            raise ValueError("the groups' sub-block orders disagree")
+        order.append(min(ready, key=first.__getitem__))
+    return order
 
 
 def split_block_groups_by_cell(
@@ -604,14 +704,32 @@ def split_block_groups_by_cell(
 
     Returns `plan group id -> placement group ids`. Blocks are only split,
     never merged: the group count grows and the device count does not change.
+    All of a cell's groups are cut on the cell's shared boundaries
+    (:func:`cell_subblock_chunks`), and the placement groups are emitted cell
+    by cell, chunk by chunk, each unit-width piece followed by the width
+    variant's piece of the same sub-blocks, so the seed order keeps them
+    together. Groups without a cell follow.
     """
+    shared = cell_subblock_chunks(block["groups"], max_devices_per_group)
     split: list[dict[str, Any]] = []
     lineage: dict[str, list[str]] = {}
     for group in block["groups"]:
-        parts = split_group_by_cell(group, max_devices_per_group)
+        parts = split_group_by_cell(group, max_devices_per_group, shared)
         split.extend(parts)
         lineage[group["id"]] = [part["id"] for part in parts]
-    block["groups"] = split
+    ordered: list[dict[str, Any]] = []
+    loose = [part for part in split if part.get("cell") is None]
+    for cell in cell_order(split):
+        sources: list[str] = []
+        mine = []
+        for part in split:
+            if part.get("cell") != cell:
+                continue
+            mine.append(part)
+            if part["split_of"] not in sources:
+                sources.append(part["split_of"])
+        ordered.extend(sorted(mine, key=lambda p: (p["chunk"], sources.index(p["split_of"]))))
+    block["groups"] = ordered + loose
     return lineage
 
 

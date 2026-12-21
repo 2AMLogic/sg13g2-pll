@@ -4,10 +4,18 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scale_devices import GROUPS, TARGETS, logical_cards, scale_dut, targets_of
+from scale_devices import (
+    GROUPS,
+    PATH_GROUPS,
+    TARGETS,
+    logical_cards,
+    scale_dut,
+    targets_of,
+)
 
 R8 = Path(__file__).resolve().parents[2] / "compare640-r8"
 R9 = Path(__file__).resolve().parents[2] / "compare640-r9"
+R10 = Path(__file__).resolve().parents[2] / "compare640-r10"
 
 DUT = """* header
 .SUBCKT divider_chain CKIN VDD_DIV VSS
@@ -65,10 +73,10 @@ class ScaleDevices(unittest.TestCase):
 
     def test_every_group_matches_its_own_devices_on_the_sized_extraction(self):
         """Each swallow-path group scales exactly the devices it names on the
-        RECORD-009 extraction, and no device is in two groups."""
+        RECORD-009 extraction, and no device is in two of them."""
         dut = (R9 / "dut" / "divider_chain.pex.spice").read_text()
         seen: dict[str, set[str]] = {}
-        for group in GROUPS:
+        for group in PATH_GROUPS:
             with self.subTest(group=group):
                 text, count = scale_dut(dut, 1.5, targets_of([group]))
                 changed = {o.split()[0] for o, n in zip(logical_cards(dut), logical_cards(text), strict=True) if o != n}
@@ -80,6 +88,25 @@ class ScaleDevices(unittest.TestCase):
         # the sized devices are the default group, at the width the design carries
         self.assertIn("X$20", seen["xdffq"])
         self.assertNotIn("X$20", seen["xdffm"])
+
+    def test_r10_groups_scale_their_own_devices_on_the_swallow_sized_extraction(self):
+        """On the RECORD-010 extraction, whose design already carries the
+        twenty-four 1.25x devices, the launch and release controls' groups
+        each scale exactly the devices they name, and `xn2_q` and `xnor_t`
+        together are the NAND2's Q branch and the NOR2's t1 branch."""
+        dut = (R10 / "dut" / "divider_chain.pex.spice").read_text()
+        seen: dict[str, set[str]] = {}
+        for group, count in (("qb", 4), ("xdffq_qb", 2), ("xn2_q", 2), ("xnor_t", 2), ("xn2_p", 2), ("xn3_p", 2)):
+            with self.subTest(group=group):
+                text, scaled = scale_dut(dut, 1.2, targets_of([group]))
+                changed = {o.split()[0] for o, n in zip(logical_cards(dut), logical_cards(text), strict=True) if o != n}
+                self.assertEqual(scaled, len(changed))
+                self.assertEqual(scaled, count)
+                seen[group] = changed
+        self.assertLess(seen["xdffq_qb"], seen["qb"])
+        self.assertFalse(seen["xn2_q"] & seen["xn2_p"])
+        self.assertFalse(seen["xnor_t"] & {o.split()[0] for o, n in zip(
+            logical_cards(dut), logical_cards(scale_dut(dut, 1.2, targets_of(["xnor"]))[0]), strict=True) if o != n})
 
     def test_archived_controls_change_only_the_six_device_cards(self):
         dut = (R8 / "dut" / "divider_chain.pex.spice").read_text()

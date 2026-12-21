@@ -79,8 +79,49 @@ def analyze(path):
                 for k in range(at(t0), at(t1)) if c[k] < 1.65 <= c[k + 1]]
 
     t_mod0 = next(t for t, v in zip(times, col["mod0"]) if v > 1.65)
-    swallow = next(t for t in edges("ck", t_mod0, t_mod0 + 4 * period)
-                   if col["ck1"][at(t - 0.03e-9)] < 1.0 and col["net1"][at(t - 0.03e-9)] > 2.5)
+    swallow = next(
+        (
+            t
+            for t in edges("ck", t_mod0, t_mod0 + 4 * period)
+            if col["ck1"][at(t - 0.03e-9)] < 1.0 and col["net1"][at(t - 0.03e-9)] > 2.5
+        ),
+        None,
+    )
+    if swallow is None:
+        # The one-shot never opens: every CKIN edge after MODIN rises finds
+        # MODOUT low, so no swallow can be decided (RECORD-010 section 7).
+        # The count is then decided by the launch into the MODOUT flop, so
+        # time that: the edge that raises Q, dmodout's rise after it and the
+        # edge that samples dmodout.
+        opens = cross("net1", times[0], times[-1], 1.65, True) is not None
+        print(
+            f"MODIN of XD0 (mod0) rises at {t_mod0 * 1e9:.3f} ns; no CKIN edge in the four periods "
+            "after it finds Q low with MODOUT high: the one-shot never opens "
+            f"(net1 {'rises' if opens else 'does not rise'} in the window)"
+        )
+        print(
+            f"{'launch after the edge that raises Q':38} {'Q rise':>8} {'dmodout':>9} "
+            f"{'sample edge':>12} {'margin':>8}"
+        )
+        for q_rise in edges("ck1", t_mod0 - 4 * period, t_mod0 + 4 * period)[:4]:
+            launched = max(e for e in edges("ck", q_rise - 1.2 * period, q_rise) if e < q_rise)
+            d_rise = cross("dmodout", q_rise, q_rise + period, 1.65, True)
+            sample = next(e for e in edges("ck", launched + 0.5 * period, launched + 2.5 * period))
+            if d_rise is None:
+                print(f"{'':38} {(q_rise - launched) * 1e12:8.0f} {'none':>9}")
+                continue
+            master = col["XDFFM_M"]
+            span = range(at(sample), at(sample + 0.8e-9))
+            after = [times[k] for k in span if master[k] < 1.65 <= master[k + 1]]
+            back = [times[k] for k in span if master[k] > 1.65 >= master[k + 1]]
+            fate = "master rises " + (
+                f"+{(after[0] - sample) * 1e12:.0f} ps" if after else "never"
+            ) + (f", falls back +{(back[0] - sample) * 1e12:.0f} ps" if back else " and holds")
+            print(
+                f"{'':38} {(q_rise - launched) * 1e12:8.0f} {(d_rise - launched) * 1e12:9.0f} "
+                f"{(sample - launched) * 1e12:12.0f} {(sample - d_rise) * 1e12:8.0f}   {fate}"
+            )
+        return 0
     nxt, following = edges("ck", swallow + 0.5 * period, swallow + 2.5 * period)
     rise = cross("ck1", swallow, swallow + 4 * period, 1.65, True)
     print(f"MODIN of XD0 (mod0) rises at {t_mod0 * 1e9:.3f} ns; the swallowing CKIN edge follows at "
