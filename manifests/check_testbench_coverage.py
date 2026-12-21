@@ -49,10 +49,10 @@ the same bench through ``KEY: value`` lines (format: sim/README.md,
     a defect-free record, never resolves a defect, and must not carry
     ``ADDENDUM-PDK``/``ADDENDUM-TOOL``/``ADDENDUM-RERUN``.
 The ``ADDENDUM-<KEY>: <value>`` line grammar, the four keys every kind
-carries, the supported kinds and the same-bench record target are read once
-for this gate and the records gate (characterization/addendum.py, #645); the
-kind-specific payloads, the hash binding and the resolution rules are this
-gate's own.
+carries, the supported kinds and the same-bench record target of ``FOR`` and
+``RERUN`` are read once for this gate and the records gate
+(characterization/addendum.py, #645); the kind-specific payloads, the hash
+binding and the resolution rules are this gate's own.
 A valid association resolves the original's defect (the KNOWN_DEFECTS entry
 stays until a human removes it; it is then reported as resolved). Missing,
 contradictory, dangling, cyclic, cross-bench, duplicate or hash-mismatched
@@ -254,11 +254,12 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
     else:
         rr = a["RERUN"]
         rp = sim / rr
-        if not rr.startswith(a["bench"] + "/records/") or ".." in rr or "/" in rr[len(a["bench"]) + 9:]:
+        problem = addendum.target_problem(rr, sim, a["bench"])
+        if problem and problem[0] == addendum.CROSS_BENCH:
             errs.append(f"{a['addendum']}: ADDENDUM-RERUN {rr} is not a record in the same bench")
         elif rr == rel:
             errs.append(f"{a['addendum']}: record cannot supersede itself")
-        elif not (rp.is_file() and Path(rr).name.startswith("RECORD-")):
+        elif problem:
             errs.append(f"{a['addendum']}: dangling ADDENDUM-RERUN {rr}")
         elif Path(rel).name not in rp.read_text(errors="replace"):
             errs.append(f"{a['addendum']}: rerun {rr} does not cite {Path(rel).name} (unrelated)")
