@@ -15,6 +15,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_hot_probes
 import modulus_path
+import replay_probes
 import settled_counts
 
 R9 = Path(__file__).resolve().parents[2] / "compare640-r9"
@@ -138,6 +139,83 @@ class HotProbes(unittest.TestCase):
                     "--legs", "extracted", "--words", "64", "--freqs-mhz", "640,nan",
                 ])
             self.assertEqual(list(Path(scratch).iterdir()), [])
+
+
+class ProbeReplay(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.scratch = Path(scratch.name)
+        self.out = self.scratch / "replay"
+        self.out.mkdir()
+        self.staged = {}
+
+        def simulate(args, *, cwd, stdout, stderr):
+            deck = cwd / args[-1]
+            include = next(line for line in deck.read_text().splitlines()
+                           if line.startswith(".include "))
+            self.staged[deck.name] = cwd / include.removeprefix(".include ")
+            deck.with_suffix(".txt").write_text("test waveform\n")
+            return subprocess.CompletedProcess(args, 0)
+
+        mock = patch.object(replay_probes.subprocess, "run", side_effect=simulate)
+        self.simulate = mock.start()
+        self.addCleanup(mock.stop)
+
+    def render(self, dut):
+        with contextlib.redirect_stdout(io.StringIO()):
+            make_hot_probes.main([
+                "--compare640", str(R9), "--out", str(self.scratch), "--tag", "r8fine",
+                "--legs", "extracted", "--words", "64", "--dut", f"extracted={dut}",
+            ])
+        return self.scratch / "waves-extracted-125c-r8fine.sp"
+
+    def replay(self, deck, archive=R9):
+        with contextlib.redirect_stdout(io.StringIO()):
+            replay_probes.replay(deck, self.out, archive)
+
+    def assert_staged_dut(self, deck, dut):
+        self.assertEqual(hashlib.sha256(self.staged[deck.name].read_bytes()).digest(),
+                         hashlib.sha256(dut.read_bytes()).digest())
+
+    def test_generated_probe_preserves_selected_dut(self):
+        dut = R9 / "diag/r8-fine/dut-size1.1.spice"
+        deck = self.render(dut)
+        self.replay(deck)
+        self.assert_staged_dut(deck, dut)
+
+    def test_generated_override_can_have_the_standard_dut_basename(self):
+        dut = self.scratch / "divider_chain.spice"
+        shutil.copyfile(R9 / "diag/r8-fine/dut-size1.1.spice", dut)
+        deck = self.render(dut)
+        self.replay(deck)
+        self.assert_staged_dut(deck, dut)
+
+    def test_relocated_archived_probes_preserve_their_distinct_duts(self):
+        for series, tag in (("r8-fine", "r8fine"), ("size", "r9")):
+            source = R9 / "diag" / series / f"waves-extracted-125c-size1.1-{tag}.sp"
+            self.replay(Path(shutil.copyfile(source, self.scratch / source.name)))
+        for series, tag in (("r8-fine", "r8fine"), ("size", "r9")):
+            deck = self.scratch / f"waves-extracted-125c-size1.1-{tag}.sp"
+            self.assert_staged_dut(deck, R9 / "diag" / series / "dut-size1.1.spice")
+
+    def test_relocated_r8_probe_resolves_recorded_scratch_include(self):
+        archive = R9.with_name("compare640-r8")
+        series = archive / "diag/size"
+        name = "waves-extracted-125c-size1.25-r8.sp"
+        deck = Path(shutil.copyfile(series / name, self.scratch / name))
+        self.replay(deck, archive)
+        self.assert_staged_dut(deck, series / "dut-size1.25.spice")
+
+    def test_missing_include_stops_before_simulation(self):
+        selected = self.scratch / "external" / "dut-size1.1.spice"
+        selected.parent.mkdir()
+        shutil.copyfile(R9 / "diag/r8-fine/dut-size1.1.spice", selected)
+        deck = self.render(selected)
+        selected.unlink()
+        with self.assertRaisesRegex(SystemExit, r"external/dut-size1\.1\.spice"):
+            self.replay(deck)
+        self.simulate.assert_not_called()
 
 
 if __name__ == "__main__":

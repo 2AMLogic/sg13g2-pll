@@ -28,31 +28,52 @@ def stage_models(pdk: Path, out: Path, archive: Path) -> None:
         print(f"{name}: local OSDI build differs from the archived binary hash", file=sys.stderr)
 
 
+def resolve_dut(deck: Path, text: str, include: Path, archive: Path) -> Path:
+    dut = deck.parent / include
+    if dut.is_file():
+        return dut
+
+    if include.is_absolute():
+        # A committed include can point into its original checkout. Retain
+        # the full path beneath the comparison root when rebasing it.
+        for parent in include.parents:
+            if parent.name == archive.name:
+                relative = include.relative_to(parent)
+                dut = archive / relative
+                if ".." not in relative.parts and dut.is_file():
+                    return dut
+                break
+
+        # RECORD-008's sized controls were generated in a scratch r8/size
+        # directory. Use the archive's copy only for the recorded deck.
+        if include.parts[-3:-1] == ("r8", "size"):
+            series = archive / "diag" / "size"
+            archived_deck = series / deck.name
+            dut = series / include.name
+            if dut.is_file() and archived_deck.is_file() and archived_deck.read_text() == text:
+                return dut
+
+    raise SystemExit(f"{deck}: cannot resolve DUT include {include} from {archive}")
+
+
 def replay(deck: Path, out: Path, archive: Path) -> None:
-    leg = deck.stem.split("-")[1]
     # one output series per archive subdirectory; RECORD-008's own bracket
     # decks sit directly in diag/ and replay into bracket/
     series = deck.parent.name
     dest = out / (series if series not in ("diag", "") else "bracket")
-    dest.mkdir(exist_ok=True)
     text = deck.read_text()
-    include = re.search(r"^(\.include) (\S+)$", text, re.M)
+    include = re.search(r"^\.include[ \t]+(.+)$", text, re.M)
     if include is None:
         raise SystemExit(f"{deck}: missing DUT include")
-    dut_name = Path(include[2]).name
-    if dut_name == "divider_chain.spice":
-        dut = archive / leg / "decks" / dut_name
-        dut_name = f"divider_chain-{leg}.spice"
-    else:
-        # a control's DUT: beside the deck, or archived under diag/size or dut/
-        dut = next((c for c in (deck.parent / dut_name, archive / "diag" / "size" / dut_name,
-                                archive / "dut" / dut_name) if c.is_file()), None)
-        if dut is None:
-            raise SystemExit(f"{deck.name}: DUT {dut_name} is not archived beside the deck")
+    dut = resolve_dut(deck, text, Path(include[1].strip().strip("\"'")), archive)
+    # Keep the rendered deck's DUT intact if another probe uses a different
+    # netlist with the same basename.
+    dut_name = f"{deck.stem}-dut.spice"
+    dest.mkdir(exist_ok=True)
     shutil.copyfile(dut, dest / dut_name)
 
     waves = dest / deck.with_suffix(".txt").name
-    text = text.replace(include[0], f".include {dut_name}", 1)
+    text = text[:include.start()] + f".include {dut_name}" + text[include.end():]
     text = re.sub(r"^(\.lib |pre_osdi )\S*/(models|osdi)/", r"\1../pdk/\2/", text, flags=re.M)
     text = re.sub(r"^wrdata '\S+' ", f"wrdata '{waves.name}' ", text, flags=re.M)
     rendered = dest / deck.name
