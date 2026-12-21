@@ -91,7 +91,7 @@ committed tree at `7a271499`, record `20261221-030006-7a271499`:
 - **Nominal PEX envelope** (klt 0.8.0 / KLayout 0.30.14 / ngspice-47, one
   corner, the committed request unmodified): `status: pass`, 2/0/0,
   `body_bias: biased`, `div_period_s` delta -0.0 %, retained netlist
-  `sha256:b3988134b8f77fff17ed80b78c5fd404f962e07adc4724c69e449cebdc3a8e4b`.
+  `sha256:b3988134b8f77fff17ed80b78c5fd404f962e07adc4726c69e449cebdc3a8e4b`.
   Its reference leg is the canonical `dut/pll_divider_chain.schematic.sp`
   (`sha256:b3aa65b2…`), not yet regenerated for the sized export: the
   envelope compares divide-by-64 periods, which the sizing does not change,
@@ -598,8 +598,9 @@ score_exit=0
 python3 -I "$cmp/score.py" --root "$work" --schematic-dut "$snapshot" \
   --extracted-dut "$work/dut/divider_chain.pex.spice" --ic-map "$work/dut/ic-map.json" || score_exit=$?
 test "$score_exit" -eq "$expected_score_exit"
-diff <(jq '[.results[] | {leg, unit, verdict, counts}]' "$root/results/summary.json") \
-     <(jq '[.results[] | {leg, unit, verdict, counts}]' "$work/results/summary.json")
+# R10 expects one count failure; compare each unit's checks as well as counts.
+diff <(jq '[.results[] | {leg, unit, verdict, counts, pass, problems}]' "$root/results/summary.json") \
+     <(jq '[.results[] | {leg, unit, verdict, counts, pass, problems}]' "$work/results/summary.json")
 
 # 4, 6, 7 and 10: the archived probe decks re-render from each root, then
 # replay with the pinned cards and this host's objects. A deck names its
