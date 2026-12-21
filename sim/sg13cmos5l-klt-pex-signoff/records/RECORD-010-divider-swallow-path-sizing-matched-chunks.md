@@ -462,8 +462,11 @@ and `KLT_PY` to that venv's python, `PINNED_PDK` to the pinned `ihp-sg13g2` tree
 (the install under `$PDK_ROOT` on this host, whose objects run there:
 Friction), and `CI_LAYOUT_PDK_ROOT` to a PDK root laid out as `netlist.yml`
 builds it (section 2). Use absolute paths. The batch commands use the dev
-client on `PATH`. The archived decks embed the paths of the checkout where
-they were rendered, so the probe deck comparison normalizes those paths.
+client on `PATH`. For nominal PEX, the block uses the built OSDI objects
+under `$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi` by default. Set
+`NOMINAL_OSDI_DIR` to their absolute directory if they are installed
+elsewhere. The archived decks embed the paths of the checkout where they
+were rendered, so the probe deck comparison normalizes those paths.
 
 The default replay regenerates R11. To regenerate R10, set
 `REPLAY_CANDIDATE=r10` and `R10_CHECKOUT` to the absolute path of a separate,
@@ -523,13 +526,21 @@ divider_gds=$record/pll_divider_chain.gds
 python3 -B manifests/check_lvs_coverage.py --record "$record"
 printf '%s  %s\n' "${gds#sha256:}" "$divider_gds" | sha256sum -c -
 for spec in erc-supply-spec erc-welltie-check-spec; do
+  erc_exit=0
   PDK_ROOT="$PDK_ROOT" "$KLT" erc "$divider_gds" "layout/sg13cmos5l-pll/$spec.json" \
-    --format json > "$work/$spec.json"
+    --format json > "$work/$spec.json" || erc_exit=$?
+  # ERC can return 4 for unchecked antenna coverage.
+  [[ "$erc_exit" == 0 || "$erc_exit" == 4 ]]
   jq -e --arg gds "$gds" \
     '.erc_status == "clean" and .provenance.input.content_hash == $gds' "$work/$spec.json"
 done
 PEX_WORK="$work/pex"
-"$KLT" pex "$divider_gds" "$signoff/requests/divider_chain.request.json" \
+# Resolve the testbench and OSDI file paths in a scratch copy of the request.
+jq --arg netlist "$PWD/$signoff/dut/tb_divider_chain.sp" \
+  --arg osdi "${NOMINAL_OSDI_DIR:-$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi}" \
+  '.netlist = $netlist | .options.osdi_preload |= map($osdi + "/" + (split("/") | last))' \
+  "$signoff/requests/divider_chain.request.json" > "$work/divider_chain.request.json"
+"$KLT" pex "$divider_gds" "$work/divider_chain.request.json" \
   --deck sg13cmos5l --top pll_divider_chain --pdk ihp-sg13cmos5l --pdk-root "$PDK_ROOT" \
   --pins CKIN,CKIN_VCO,DIVOUT,FB,P0,P1,P2,P3,P4,P5,VDD_DIV,VSS --backend local \
   --outdir "$PEX_WORK" -o "$PEX_WORK/pll_divider_chain.pex.spice" --format json > "$work/pex.divider_chain.json"

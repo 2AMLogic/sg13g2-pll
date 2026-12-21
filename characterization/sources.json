@@ -5932,7 +5932,7 @@
     "Second extraction: at 640 MHz and 125 C ck1 gives 20 edges against 41 for both words with net1 20 at N=127 (10-90 % rise 0.53-0.54 ns, RECORD-009: 0.45); 672 and 704 MHz fail. After the swallowing edge dq crosses mid-supply at 1438 ps against the next edge at 1563 ps (RECORD-009: 1567 ps) and Q rises within the next cycle; the launch reaches the MODOUT flop's master 133 ps before its edge.",
     "Second extraction: settled screen seven periods of 127; matched comparison 8 of 8, every point exact with five settled periods, the hot extracted N=127 point included (jobs klt-sim-64f9b0c16e59, klt-sim-660f5ea856f9, klt-sim-379a04034705, klt-sim-e4d2ecd27919, klt-sim-f8e25283a159, klt-sim-2a1703249064). The result is at mos_tt only; the manifest, the gated leg, STALE_PENDING and the digital citations are unchanged, and the RECORD-005 section 8 promotion is the next increment."
    ],
-   "record_sha256": "bee3cfc4cdadd7a1e23356254428f11ce7bcd74091efd20df1b16774a6a14b81"
+   "record_sha256": "4010ae344640ab42293a85e4c8833a36ce02938c18035841b7bc6a5fe64d1eda"
   }
  ]
 }
