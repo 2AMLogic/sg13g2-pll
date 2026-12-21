@@ -77,7 +77,9 @@ def check_manifest(manifest_path, record, cites=True):
     errs = []
     ev = json.loads(Path(manifest_path).read_text()).get("evidence", {})
     # Items 1.* cite the item-1 attestation envelope (#267), not this record.
-    for key in (("2.analog", "2.digital", "4.analog") if cites else ()):
+    # 4.digital is back since #519 promoted the sized divider's record: the
+    # digital LVS sample must resolve into the same record as its siblings.
+    for key in (("2.analog", "2.digital", "4.analog", "4.digital") if cites else ()):
         c = ev.get(key)
         if not isinstance(c, dict) or Path(c.get("file", "")).parent != record:
             errs.append(f"manifest: {key} does not cite the record {record}")

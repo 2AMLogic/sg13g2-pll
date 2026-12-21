@@ -33,32 +33,36 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: current
-- **DUT revision**: routed GDS layout/sg13cmos5l-pll/reports/20261010-012952-a4ca1b8 (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 redraw, #195); schematic leg design/sg13cmos5l/netlist/<block>.spice
+- **DUT revision**: routed GDS layout/sg13cmos5l-pll/reports/20261221-034901-49a4c45a (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 redraw, #195; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; the five analog GDS are byte-identical to 20261010-012952-a4ca1b8); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
-- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-46; klt 0.6.0+g1eb3e4bfd0f5; KLayout 0.30.12; --backend local
+- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Promoted for #519 (RECORD-011): the five analog envelopes are the #652 successor archive's bytes (RECORD-006), re-verified against the record; the divider envelope was re-run against the promoted sized leg
 - **Method**: klt pex envelopes (schema_version 2); one corner per block, nominal only
-- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-002-dr010-cp-redraw-pex-refresh.md` (sha256 `c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-001-klt-pex-nominal-envelopes.md` (sha256 `6d27e42d100ebda96fb297222d1ab6a3b8debbada9d5cd65f002bdb403108eee`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-002-dr010-cp-redraw-pex-refresh.md` (sha256 `c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
-- **Table `pex_pfd`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.pfd.json` (sha256 `e6010bd66571435875b54976bc607db4e5365168637af5a840c0f454b034d66c`)
-- **Table `pex_cp`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json` (sha256 `cc4c86a08e1e2125a9533bf52f26268d718d130de3462c8610086942bb358a5c`)
-- **Table `pex_loop_filter`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.loop_filter.json` (sha256 `06652d39d28c364c82267ea7c7e2a4483c9cbad2367bf31b475b626bc72137b4`)
-- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `56e094dcf3c5edceaedc9319f596ccb9552593e0b4dab36f61d36b3f2d3072b4`)
-- **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `54e3a04331d61fb31fe881cbad3ef563be93ef5dd576c807aac4453af977d3c3`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-010-divider-swallow-path-sizing-matched-chunks.md` (sha256 `2cd6d5c39a833a2d02007ed2f0a3bacb48ef8dbc8ff9a8c982a7e470ebb5e75a`)
+- **Table `pex_pfd`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.pfd.json` (sha256 `c9087b9c9c7532b9c60aa88423636bded8dfc2ad2d9d5be1ae877741be28fc11`)
+- **Table `pex_cp`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json` (sha256 `43354eda4f36e5e5c119f71ff6dcae7ccf79d95073c6695dae3ebe5a21358a5f`)
+- **Table `pex_loop_filter`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.loop_filter.json` (sha256 `6bfde3403b244851f358b9fdd777bcf31ad812a3d790b2f0f134e78e98137c34`)
+- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `e5296a9624af951d87005c0da2a83302d2ee17d144bbaf0784155a6a55256397`)
+- **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `f7e1c44c15c29aa08415e08c8714066ff38bc9368fcd3536e5430e87ebf1e039`)
 - **Note**: Nominal PEX, one corner per block: this is NOT a PVT result.
 - **Note**: No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.
 - **Note**: lock_detector's envelope landed with #157 (RECORD-004); see the lock-detector-pex-envelope dataset.
+- **Note**: Promoted for #519 (RECORD-011) on layout record 20261221-034901-49a4c45a: the manifest cites these envelopes for 7.analog (vco) and 7.digital (divider_chain), and check_pex_coverage.py holds all six to the freshness checks with no stale-pending entry. The divider's extraction (netlist sha256 19b5aed0...) is byte-identical to the one the 8-of-8 matched 640 MHz comparison scored (RECORD-010).
+- **Note**: The five analog envelopes are the #652 figures (ngspice-47), which differ from the #195 envelopes they replace in the third digit: vco +151.008 % -> +150.968 %, loop_filter +29.646 % -> +29.682 %.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pfd extracted-vs-schematic delta (up_avg, dn_avg rows) (`delta_pct`) | % | `pex_pfd` | - | 2 | 0 | 9.251 | 77.848 | `spec_row`: dn_avg, up_avg; `corner_id`: mos_tt/novdd/27C |
+| pfd extracted-vs-schematic delta (up_avg, dn_avg rows) (`delta_pct`) | % | `pex_pfd` | - | 2 | 0 | 9.254 | 77.86 | `spec_row`: dn_avg, up_avg; `corner_id`: mos_tt/novdd/27C |
 | cp extracted-vs-schematic delta (icp_up_a, icp_dn_a rows) (`delta_pct`) | % | `pex_cp` | - | 2 | 0 | -0.039 | 0.141 | `spec_row`: cp_dn.request.icp_dn_a, cp_up.request.icp_up_a; `corner_id`: mos_tt/novdd/27C |
-| loop_filter extracted-vs-schematic delta (t63_nz_s row) (`delta_pct`) | % | `pex_loop_filter` | - | 1 | 0 | 29.646 | 29.646 | `spec_row`: t63_nz_s; `corner_id`: typ/novdd/27C |
-| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 151.008 | 151.008 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
-| divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | -0.002 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
-| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 3.64896e-09 | 3.64896e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
-| vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.45372e-09 | 1.45372e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| loop_filter extracted-vs-schematic delta (t63_nz_s row) (`delta_pct`) | % | `pex_loop_filter` | - | 1 | 0 | 29.682 | 29.682 | `spec_row`: t63_nz_s; `corner_id`: typ/novdd/27C |
+| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 150.968 | 150.968 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | -0.001 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
+| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 3.66469e-09 | 3.66469e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.46022e-09 | 1.46022e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 
 ### klt-pex-nominal-rerun-pinned
 
@@ -97,11 +101,12 @@ the min/max.
 - **Method**: klt pex envelope; top-level-pin bench (2 us error burst on UP, then release): lock_cross1_t (fast delaywin-chain transition), lock_cross2_t (XRPU/XCW integrating-node recovery), idd_lock_avg (settled supply current)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-005-divider-refresh-layout-erc-pex.md` (sha256 `318fa4a52b79279b3f5dc1fd9796dfc5275b2e9452c361a89fb4d74b226050fc`)
-- **Table `pex_lock_detector`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.lock_detector.json` (sha256 `81c27fd3c3d50046c1ac1c252649a202b14fb680f00896f26e782a7213fc5680`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf`)
+- **Table `pex_lock_detector`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.lock_detector.json` (sha256 `b73b5b505708178b71aca70d58ef4f8b8b5962336b5b262442b516e4bf30172e`)
 - **Note**: Nominal PEX, one corner: NOT a PVT result. The PVT re-measurement on the current extraction is the postlayout-pex-pvt campaign's RECORD-009.
 - **Note**: model_mismatch is klt pex's benign count_only (the m=2 XDW.XC1 cap drawn as two cells; both family lists empty; item-4 LVS match 41/41 devices on the same GDS).
 - **Note**: body_bias.status biased, unbiased_device_count 0 -- the audit step #152 withheld the block for.
-- **Note**: RECORD-005 (#519) also archives, without promoting, the divider_chain leg and nominal klt pex envelope regenerated for the #515 div23_cell_first repair against layout record 20261220-143917-dab6b138 (reports/refresh519/; div_period_s -0.002 %, ck_period_s 0.0 %, klt 0.8.0). The gated pex.divider_chain.json still describes the pre-repair layout (STALE_PENDING) until a successor passes six-block LVS (#646) and the four 640 MHz points pass on both legs (#519).
+- **Note**: RECORD-011 (#519) promoted this envelope with the other five onto layout record 20261221-034901-49a4c45a: pll_lock_detector.gds (sha256 54bea524...afc) is byte-identical there, and the archived bytes are the #652 successor run's, which equal the RECORD-005 re-run at the pinned build.
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -494,10 +499,11 @@ the min/max.
 - **PDK**: SG13CMOS5L
 - **Status**: current
 - **DUT revision**: the swallow-path sized divider_chain export (sha256 8a5c4401..., frozen as netlist-snapshots/divider_chain_swallow_sized.spice): RECORD-003's repaired chain with both XD0 flops as dff_tg_hv_first and XD0's swallow-path gates on 1.25x cells (DR-017 and DR-018, proposed); and two full PEX netlists of it, sha256 b3988134... of layout record 20261221-030006-7a271499 (GDS sha256 15718dc9...1892, the flow's packed width-variant chunks) and sha256 19b5aed0... of layout record 20261221-034901-49a4c45a (GDS sha256 7a6e5b3e...0d28, matched chunks)
-- **Context**: Matched 640 MHz comparison on the sized swallow path's two extractions (7 of 8 with the hot N=127 point at 126 on the packed chunks, 8 of 8 on the matched chunks), the 64 ns hot probes at 640-704 MHz on both legs, the swallow-path and launch timing, and the settled-window controls testing device-only changes on the first wire, each of which still miscounted. Candidate evidence with signoff pending (issue #519).
+- **Context**: Matched 640 MHz comparison on the sized swallow path's two extractions (7 of 8 with the hot N=127 point at 126 on the packed chunks, 8 of 8 on the matched chunks), the 64 ns hot probes at 640-704 MHz on both legs, the swallow-path and launch timing, and the settled-window controls testing device-only changes on the first wire, each of which still miscounted. Evidence promoted for sign-off by RECORD-011 (#519): the second candidate's record is the manifest's authoritative record.
 - **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (probes and controls: 125 C, 640-704 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (probes, controls, envelopes) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.
 - **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each) with the sized export as the schematic leg; make_hot_probes.py counts VDD/2 up-crossings of ck1 against ck in the 64 ns probe; settled_counts.py scores the hot N=127 unit's settled periods on a leg's own or a control DUT (scale_devices.py --targets); modulus_path.py times XD0's swallow path against the CKIN edge that samples it, or the launch into the MODOUT flop when the one-shot never opens; cap_model.py prices each record's routed wire against its PEX cards.
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-010-divider-swallow-path-sizing-matched-chunks.md` (sha256 `2cd6d5c39a833a2d02007ed2f0a3bacb48ef8dbc8ff9a8c982a7e470ebb5e75a`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `546f727642bec1e0d772e42c279738b34fba4a2e97ae884865417fd489bca4cf`)
 - **Table `r10-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/schematic/maxfreq-coarse.csv` (sha256 `90fc7386205c262567ffe7f5a37d50dde4e57f2f86bae80edefce1b85e4bba92`)
 - **Table `r10-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/extracted/maxfreq-coarse.csv` (sha256 `9ea1695368836290df3443a5ad3b1ac1c99f065bbc95c043b82452ef59409c85`)
 - **Table `r11-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r11/results/schematic/maxfreq-coarse.csv` (sha256 `3433e3e850424134794b25a127f3bfa39a22b2d4612d55f3d62e3567fd089f4b`)

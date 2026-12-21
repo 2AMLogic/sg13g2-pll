@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Item 11 (analog) coverage gate: all five analog blocks' `klt erc` supply reports.
+"""Item 11 coverage gate: all five analog blocks' and the divider's `klt erc` supply reports.
 
 manifests/sg13g2-pll.json cites ONE analog block's [erc, lvs] pair for T1 item
 11's analog partition. One citation stands for five blocks, so this gate
@@ -67,10 +67,25 @@ The manifest's 11.analog citation, when present, must point at one block's
 ERC report in the ERC record plus that block's lvs.<block>.json with pointer
 "/response", both pinned to that block's GDS hash.
 
+Digital partition (the full-custom divider_chain, #519). `check_digital`
+runs the same discipline on the one digital block, from its own ERC record:
+both committed reads (`erc.supply-spec`, the #103 item-11 artifact whose spec
+deliberately omits ties[], and `erc.welltie-check`, the probe that grades the
+pfet row's NWell tap against VDD_DIV) must be direct envelopes naming the
+divider GDS (its record path or its record_store.py object), hash-bound to it
+and to the record's lvs.divider_chain.json input, run without --deck at the
+pinned build, produced from the two committed specs at their committed hashes
+(supplies exactly VDD_DIV/VSS, one island each; the tie drawn on 31/0 and
+narrowed by tap_requires), covering both rails and the drawn tie (never as an
+assertion) with nothing skipped or unknown, and carrying zero findings. The
+11.digital citation must be that [erc, lvs] pair, both parts pinned to the
+divider GDS hash, and the 11.digital tier row is held to the same
+met/unmet/KNOWN_DEFECTS contract (keyed by `divider_chain`).
+
 Stdlib only. Exit 0 = pass, 1 = fail.
 
 Usage: check_erc_coverage.py [--manifest P] [--tier-report P] [--erc-record D]
-                             [--lvs-record D] [--specs D]
+                             [--digital-erc-record D] [--lvs-record D] [--specs D]
 """
 import argparse
 import json
@@ -89,6 +104,8 @@ from _common import (  # noqa: E402
 )
 
 DEFAULT_ERC_RECORD = "layout/sg13cmos5l-pll/reports/20261008-230856-cd95c87"
+# The divider's ERC reads live in their own derived record (#519).
+DEFAULT_DIGITAL_ERC_RECORD = "layout/sg13cmos5l-pll/reports/20261221-035700-49a4c45a-erc"
 DEFAULT_SPECS = "layout/sg13cmos5l-pll"
 DEFAULT_NETLISTS = "design/sg13cmos5l/netlist"
 
@@ -403,6 +420,171 @@ def check_erc(erc_record, lvs_record, specs_dir, block):
     return errs, defects, h
 
 
+# --- Digital partition: the full-custom divider_chain (issue #519) ---------
+DIGITAL_BLOCK = "divider_chain"
+# The DR-004 rails of design/sg13cmos5l/netlist/divider_chain.spice's top ports.
+DIGITAL_SUPPLIES = ("VDD_DIV", "VSS")
+# The divider's two ERC reads each share one committed spec (there is one
+# digital block, so no per-block spec file): the #103 item-11 artifact
+# deliberately omits ties[] (the klayout-tools#2169 ruling), so
+# erc.missing_tie is disclosed not-computed there; the well-tie probe grades
+# the pfet row's NWell tap against VDD_DIV, the physically checked half of
+# the tie evidence. Both reads are required, on the same input as the LVS.
+DIGITAL_READS = (("erc.supply-spec", "erc-supply-spec.json", ()),
+                 ("erc.welltie-check", "erc-welltie-check-spec.json", ("pfet_row_nwell_tap",)))
+DIGITAL_TIE_NET = {"pfet_row_nwell_tap": "VDD_DIV"}
+DIGITAL_BUILD = "0.8.0"
+NO_TIES_RECORD = [{"id": "erc.missing_tie:[]", "reason": "no_ties_declared"}]
+
+
+def check_digital(erc_record, lvs_record, specs_dir):
+    """Return (errors, defects, input_hash) for the divider's ERC/LVS pair.
+
+    The digital counterpart of the five-block loop in main(): both ERC reads
+    are direct envelopes naming the divider GDS (its record path or the
+    record_store.py object that holds its bytes, the spelling klt 0.8.0
+    records for a deduplicated record, #646), hash-bound to it and to each
+    other, run without --deck at the pinned build, produced from the two
+    committed specs at their committed hashes, covering both rails and --
+    in the probe -- the pfet-row NWell tie as drawn (never as an assertion),
+    with nothing skipped, unknown or found. The LVS half is the same
+    same-input check the analog blocks get: the record's lvs.divider_chain
+    wrapper matches pll_divider_chain against divider_chain.reference.spice
+    and pairs both rails to reference-side nets.
+    """
+    b = DIGITAL_BLOCK
+    gds = lvs_record / f"pll_{b}.gds"
+    sha = sha256_file(gds).removeprefix("sha256:") if gds.is_file() else None
+    lvs_errs, lvs_h = check_lvs(lvs_record, b, DIGITAL_SUPPLIES)
+    errs, defects, h = list(lvs_errs), [], None
+    for stem, spec_name, ties in DIGITAL_READS:
+        rep = erc_record / f"{stem}.pll_{b}.json"
+        doc, e = open_envelope(rep, b, wrapped=False, noun="ERC report")
+        if doc is None:
+            errs += e
+            continue
+        label = f"{b}/{stem}"
+        f = doc.get("file")
+        fpath = f.get("path") if isinstance(f, dict) else f
+        name = Path(str(fpath)).name
+        if name != gds.name and not (name == sha and Path(str(fpath)).parent.name == "objects"):
+            errs.append(f"{label}: ERC report input is {fpath!r}, expected {gds.name} or its object-store target")
+        h_i = envelope_input_hash(doc)
+        errs += check_hash_bound(doc, gds, label, "ERC input hash {h} != sha256 of {gds}")
+        if h_i and lvs_h and h_i != lvs_h:
+            errs.append(f"{label}: ERC input {h_i} != LVS input {lvs_h} (not a same-input pair)")
+        h = h_i or h
+        prov = doc.get("provenance") or {}
+        if prov.get("klt_version") != DIGITAL_BUILD:
+            errs.append(f"{label}: run with klt {prov.get('klt_version')!r}, pinned {DIGITAL_BUILD!r}")
+        if prov.get("deck") is not None or prov.get("devices") != []:
+            errs.append(f"{label}: the divider's ERC run form is no --deck and no carved devices; "
+                        f"provenance carries deck {prov.get('deck')!r}, devices {prov.get('devices')!r}")
+        if not isinstance(doc.get("gates"), list) or not doc["gates"]:
+            errs.append(f"{label}: no gates[] in report")
+        spec_path = Path(specs_dir) / spec_name
+        if doc.get("spec") != spec_path.name and Path(str(doc.get("spec", ""))).name != spec_path.name:
+            errs.append(f"{label}: ERC report spec is {doc.get('spec')!r}, expected {spec_path.name}")
+        if not spec_path.is_file():
+            errs.append(f"{label}: missing spec {spec_path}")
+        else:
+            if (prov.get("spec") or {}).get("content_hash") != sha256_file(spec_path):
+                errs.append(f"{label}: ERC spec hash != sha256 of committed {spec_path}")
+            spec, err = load(spec_path)
+            if err:
+                errs.append(f"{label}: {err}")
+            else:
+                sup = [n for n in spec.get("nets") or [] if n.get("kind") == "supply"]
+                if sorted(n.get("name") for n in sup) != sorted(DIGITAL_SUPPLIES):
+                    errs.append(f"{label}: spec supplies {[n.get('name') for n in sup]} != {list(DIGITAL_SUPPLIES)}")
+                # The #103 spec predates the analog specs' `expected_islands`
+                # annotation; its one-island contract is read from the report's
+                # own nets[] below rather than from a field it never carried.
+                sties = {t.get("name"): t for t in spec.get("ties") or []}
+                if sorted(sties) != sorted(ties):
+                    errs.append(f"{label}: spec ties {sorted(sties)} != expected {sorted(ties)}")
+                for tname in ties:
+                    t = sties.get(tname) or {}
+                    if t.get("net") != DIGITAL_TIE_NET[tname]:
+                        errs.append(f"{label}: tie {tname} net {t.get('net')!r}, expected {DIGITAL_TIE_NET[tname]!r}")
+                    if t.get("well_layer") != "31/0":
+                        errs.append(f"{label}: tie {tname} must be on the drawn NWell 31/0")
+                    if any(t.get(k) for k in WELL_SELECTORS):
+                        errs.append(f"{label}: tie {tname} uses a well selector; the divider's tie is drawn")
+                    if not t.get("tap_requires"):
+                        errs.append(f"{label}: tie {tname} has no tap_requires narrowing")
+        nets = {n.get("name"): n for n in doc.get("nets") or [] if isinstance(n, dict)}
+        for s in DIGITAL_SUPPLIES:
+            n = nets.get(s) or {}
+            if n.get("matched_islands") != 1 or n.get("expected_islands") != 1:
+                errs.append(f"{label}: supply {s} islands matched/expected "
+                            f"{n.get('matched_islands')!r}/{n.get('expected_islands')!r}, expected 1/1")
+        cov = doc.get("erc_coverage")
+        if not isinstance(cov, dict) or cov.get("known") is not True or cov.get("nothing_checked"):
+            errs.append(f"{label}: erc_coverage missing, unknown or nothing_checked")
+            continue
+        checked = set(cov.get("checked") or [])
+        want = [f'erc.net_connectivity:["{s}"]' for s in DIGITAL_SUPPLIES] + \
+               [f'erc.missing_tie:["{t}"]' for t in ties]
+        for wid in want:
+            if wid not in checked:
+                errs.append(f"{label}: {wid} not in erc_coverage.checked")
+        asserted = set(cov.get("checked_by_well_assertion") or []) | set(cov.get("checked_by_assertion") or [])
+        for tname in ties:
+            if f'erc.missing_tie:["{tname}"]' in asserted:
+                errs.append(f"{label}: drawn-well tie {tname} reported as an assertion")
+        if cov.get("skipped"):
+            errs.append(f"{label}: erc_coverage.skipped is not empty: {cov.get('skipped')}")
+        if cov.get("unknown"):
+            errs.append(f"{label}: erc_coverage.unknown is not empty: {cov.get('unknown')}")
+        inapp = [{"id": r.get("id"), "reason": r.get("reason")} for r in cov.get("inapplicable") or []]
+        if ties and inapp:
+            errs.append(f"{label}: unexpected erc_coverage.inapplicable {inapp}")
+        if not ties and inapp != NO_TIES_RECORD:
+            errs.append(f"{label}: inapplicable {inapp} is not the #103 no-ties-declared record")
+        if doc.get("erc_finding_count") != 0 or doc.get("erc_findings"):
+            rules = sorted({f.get("rule") for f in doc.get("erc_findings") or [] if isinstance(f, dict)})
+            defects.append(f"{label}: {doc.get('erc_finding_count')} ERC finding(s) {rules}")
+        elif doc.get("erc_status") != "clean":
+            defects.append(f"{label}: erc_status {doc.get('erc_status')!r}")
+    return errs, defects, h
+
+
+def digital_11_row(tier_report):
+    for it in tier_report.get("items", []):
+        if it.get("id") == 11 and it.get("partition") == "digital":
+            return it
+    return None
+
+
+# The erc half of a citable digital pair is the well-tie probe: the grader
+# renders `supply_spec_incomplete` for a spec with no ties[] (the #103
+# artifact's recorded state), so the read that carries the checked tie is the
+# one that can grade met. The supply-spec read is gated above regardless.
+DIGITAL_CITED_READ = "erc.welltie-check"
+
+
+def check_digital_manifest(ev, erc_record, lvs_record, h):
+    """The 11.digital [erc, lvs] pair cites the reads checked above."""
+    cite = ev.get("11.digital")
+    if cite is None:
+        return []
+    if not isinstance(cite, list) or len(cite) != 2:
+        return ["manifest: 11.digital must be an [erc, lvs] list"]
+    erc_c, lvs_c = cite
+    errs = []
+    if erc_c.get("file") != (erc_record / f"{DIGITAL_CITED_READ}.pll_{DIGITAL_BLOCK}.json").as_posix():
+        errs.append(f"manifest: 11.digital erc part {erc_c.get('file')!r} is not the "
+                    f"{DIGITAL_CITED_READ} report in {erc_record}")
+    if lvs_c.get("file") != (lvs_record / f"lvs.{DIGITAL_BLOCK}.json").as_posix() or lvs_c.get("pointer") != "/response":
+        errs.append(f"manifest: 11.digital lvs part must be {lvs_record}/lvs.{DIGITAL_BLOCK}.json with pointer /response")
+    for c in (erc_c, lvs_c):
+        if h is None or c.get("content_hash") != h:
+            errs.append(f"manifest: 11.digital part {c.get('file')} pinned to {c.get('content_hash')}, "
+                        f"divider GDS is {h}")
+    return errs
+
+
 def check_manifest(ev, erc_record, lvs_record, hashes):
     cite = ev.get("11.analog")
     if cite is None:
@@ -430,23 +612,27 @@ def analog_11_row(tier_report):
     return None
 
 
+def erc_record_for(cite, default):
+    """ERC record dir a partition's `[erc, lvs]` citation names, else `default`."""
+    if isinstance(cite, list) and cite and isinstance(cite[0], dict) and "file" in cite[0]:
+        return Path(cite[0]["file"]).parent
+    return Path(default)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--manifest", default="manifests/sg13g2-pll.json")
     ap.add_argument("--tier-report", default="manifests/sg13g2-pll.tier-report.json")
-    ap.add_argument("--erc-record", help="ERC record dir (default: the one 11.analog cites)")
+    ap.add_argument("--erc-record", help="analog ERC record dir (default: the one 11.analog cites)")
+    ap.add_argument("--digital-erc-record",
+                    help="divider ERC record dir (default: the one 11.digital cites)")
     ap.add_argument("--lvs-record", help="LVS/GDS record dir (default: the one 4.analog cites)")
     ap.add_argument("--specs", default=DEFAULT_SPECS)
     a = ap.parse_args(argv)
     ev = json.loads(Path(a.manifest).read_text()).get("evidence", {})
     lvs_record = Path(a.lvs_record) if a.lvs_record else record_from_evidence(ev)
     cite = ev.get("11.analog")
-    if a.erc_record:
-        erc_record = Path(a.erc_record)
-    elif isinstance(cite, list) and cite and isinstance(cite[0], dict) and "file" in cite[0]:
-        erc_record = Path(cite[0]["file"]).parent
-    else:
-        erc_record = Path(DEFAULT_ERC_RECORD)
+    erc_record = Path(a.erc_record) if a.erc_record else erc_record_for(cite, DEFAULT_ERC_RECORD)
 
     errs, defects, hashes = [], {}, {}
     for b in ANALOG_BLOCKS:
@@ -462,18 +648,34 @@ def main(argv=None):
     m_errs, cited = check_manifest(ev, erc_record, lvs_record, hashes)
     errs += m_errs
 
+    # The digital partition (the divider) keeps its ERC reads in its own
+    # record and has its own pair and row; the same three-way logic applies.
+    d_cite = ev.get("11.digital")
+    d_erc_record = Path(a.digital_erc_record) if a.digital_erc_record else erc_record_for(d_cite, DEFAULT_DIGITAL_ERC_RECORD)
+    d_errs, d_defects, d_h = check_digital(d_erc_record, lvs_record, a.specs)
+    errs += d_errs
+    if d_h and d_h in seen:
+        errs.append("divider_chain ERC input hash equals an analog block's (duplicate block identity)")
+    errs += check_digital_manifest(ev, d_erc_record, lvs_record, d_h)
+
     tier, err = load(a.tier_report)
+    if not tier:
+        errs.append(f"tier report: {err or 'missing'}")
+
+    # 11.analog: the committed row decides which branch applies.
     row = analog_11_row(tier) if tier else None
     if row is None:
-        errs.append(f"tier report: no 11.analog row ({err or 'missing'})")
+        if tier:
+            errs.append("tier report: no 11.analog row")
     elif row.get("status") == "met":
         if cited is None:
             errs.append("tier report claims 11.analog met but the manifest cites no 11.analog pair")
         if defects:
             errs.append("tier report claims 11.analog met but blocks are not clean: "
                         + "; ".join(x for d in defects.values() for x in d))
-        if KNOWN_DEFECTS:
-            errs.append(f"tier report claims 11.analog met while KNOWN_DEFECTS lists {sorted(KNOWN_DEFECTS)}")
+        analog_known = [b for b in KNOWN_DEFECTS if b in EXPECT]
+        if analog_known:
+            errs.append(f"tier report claims 11.analog met while KNOWN_DEFECTS lists {sorted(analog_known)}")
         pd = (row.get("citation") or {}).get("power_delivery") or {}
         if cited and sorted(pd.get("supply_nets") or []) != sorted(EXPECT[cited]["supplies"]):
             errs.append(f"tier report 11.analog supply_nets {pd.get('supply_nets')} != {cited} rails")
@@ -482,19 +684,40 @@ def main(argv=None):
             if b not in KNOWN_DEFECTS:
                 errs.append(f"undocumented defect (add a follow-up to KNOWN_DEFECTS): {'; '.join(d)}")
         for b in KNOWN_DEFECTS:
-            if b not in defects:
+            if b in EXPECT and b not in defects:
                 errs.append(f"KNOWN_DEFECTS lists {b} but its report is clean (stale entry)")
         if cited in defects:
             errs.append(f"manifest cites defective block {cited} for 11.analog")
 
+    # 11.digital: one block, the same three-way logic, keyed by its own name.
+    d_row = digital_11_row(tier) if tier else None
+    if d_row is None:
+        if tier:
+            errs.append("tier report: no 11.digital row")
+    elif d_row.get("status") == "met":
+        if not isinstance(d_cite, list):
+            errs.append("tier report claims 11.digital met but the manifest cites no 11.digital pair")
+        if d_defects:
+            errs.append("tier report claims 11.digital met but the evidence is not clean: " + "; ".join(d_defects))
+        if DIGITAL_BLOCK in KNOWN_DEFECTS:
+            errs.append(f"tier report claims 11.digital met while KNOWN_DEFECTS lists {DIGITAL_BLOCK}")
+    else:
+        if d_defects and DIGITAL_BLOCK not in KNOWN_DEFECTS:
+            errs.append(f"undocumented defect (add a follow-up to KNOWN_DEFECTS): {'; '.join(d_defects)}")
+        if DIGITAL_BLOCK in KNOWN_DEFECTS and not d_defects:
+            errs.append(f"KNOWN_DEFECTS lists {DIGITAL_BLOCK} but its reports are clean (stale entry)")
+
     if errs:
-        print(f"FAIL: item-11 analog ERC coverage ({erc_record} vs {lvs_record})", file=sys.stderr)
+        print(f"FAIL: item-11 ERC coverage (analog {erc_record}, digital {d_erc_record}; vs {lvs_record})", file=sys.stderr)
         for e in errs:
             print("  " + e, file=sys.stderr)
         return 1
-    state = (row or {}).get("status")
+    state = (analog_11_row(tier) or {}).get("status")
+    d_state = (digital_11_row(tier) or {}).get("status")
     print(f"OK: {erc_record}: {len(ANALOG_BLOCKS)} analog ERC supply reports, same-input LVS pairs; "
-          f"11.analog {state}, cited block {cited}, defects {sorted(defects) or 'none'}")
+          f"11.analog {state}, cited block {cited}, defects {sorted(defects) or 'none'}; "
+          f"{d_erc_record}: {DIGITAL_BLOCK} supply + well-tie ERC reports, same-input LVS pair; "
+          f"11.digital {d_state}, defects {'yes' if d_defects else 'none'}")
     return 0
 
 

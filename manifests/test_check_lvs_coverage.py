@@ -43,9 +43,33 @@ class Cov(unittest.TestCase):
     def test_committed_record(self):
         self.assertEqual(chk.main([]), 0)
 
-    def test_stale_divider_lvs_citations(self):
+    def test_digital_lvs_citation_required_and_bound(self):
+        # Since #519's promotion the digital LVS sample is cited again: it must
+        # name the record's lvs.divider_chain.json with pointer /response.
         manifest = json.loads(Path("manifests/sg13g2-pll.json").read_text())
         path = self.tmp / "manifest.json"
+        ev = manifest["evidence"]
+        self.assertEqual(ev["4.digital"]["file"], (REC / f"lvs.{chk.DIGITAL_BLOCK}.json").as_posix())
+        for key, mutate in (("missing", lambda e: e.pop("4.digital")),
+                            ("foreign record", lambda e: e["4.digital"].update(
+                                file=f"layout/sg13cmos5l-pll/reports/other/lvs.{chk.DIGITAL_BLOCK}.json")),
+                            ("no pointer", lambda e: e["4.digital"].pop("pointer"))):
+            with self.subTest(key):
+                fresh = json.loads(json.dumps(ev))
+                mutate(fresh)
+                manifest["evidence"] = fresh
+                path.write_text(json.dumps(manifest))
+                errs = chk.check_manifest(path, REC)
+                self.assertTrue(any(err.startswith("manifest: 4.digital") for err in errs), errs)
+        manifest["evidence"] = ev
+
+    def test_stale_divider_lvs_citations(self):
+        # STALE_PENDING is empty since #519; the mechanism keeps its negative
+        # coverage by injecting the divider (tearDown restores the module state).
+        manifest = json.loads(Path("manifests/sg13g2-pll.json").read_text())
+        path = self.tmp / "manifest.json"
+        chk.STALE_PENDING[chk.DIGITAL_BLOCK] = "#999"
+        self.addCleanup(chk.STALE_PENDING.clear)
         for key in ("4.digital", "4", "11.digital", "11"):
             with self.subTest(key=key):
                 manifest["evidence"][key] = manifest["evidence"][key.split(".")[0] + ".analog"]

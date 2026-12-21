@@ -108,8 +108,9 @@ class Pex(unittest.TestCase):
         leg.write_text(leg.read_text() + "* tampered\n")
         self.fails("pfd: schematic leg sha256", "pfd: committed schematic leg differs")
 
-    # These tests inject a block to keep the stale-pending mechanism's negative
-    # coverage (tearDown restores the module state).
+    # STALE_PENDING is empty since #519's promotion (and since #195 for cp);
+    # these tests inject a block to keep the mechanism's negative coverage
+    # (tearDown restores the module state).
     def stale(self, b="cp", issue="#999"):
         chk.STALE_PENDING[b] = issue
         return b
@@ -120,10 +121,10 @@ class Pex(unittest.TestCase):
         self.assertIn("w=2u", txt)
         src.write_text(txt.replace("w=2u", "w=3u", 1))
 
-    def test_stale_pending_names_only_divider_chain(self):
-        # #195 acceptance: cp is not excused from the freshness checks. #515 moved
-        # divider_chain's export ahead of its layout; #519 refreshes it.
-        self.assertEqual(ORIG_STALE, {"divider_chain": "#519"})
+    def test_stale_pending_is_empty(self):
+        # #195 acceptance (cp) and #519 acceptance (divider_chain): no block is
+        # excused from the freshness checks.
+        self.assertEqual(ORIG_STALE, {})
 
     def test_altered_leg_of_stale_pending_block(self):
         # A STALE_PENDING block keeps its leg-integrity check.
@@ -153,20 +154,40 @@ class Pex(unittest.TestCase):
         self.fails(f"manifest: 7.analog cites {b}")
 
     def test_stale_divider_cannot_be_cited_by_fallback(self):
+        # The state #515..#519 held: a stale divider blocks the unqualified item.
+        issue = "#999"
+        self.stale("divider_chain", issue)
+        self.make_export_stale("divider_chain")
         mp = self.root / MANIFEST
         report = json.loads(self.rep("divider_chain").read_text())
         citation = {"file": f"{S}/reports/pex.divider_chain.json",
                     "content_hash": chk.envelope_input_hash(report)}
+        self.edit(mp, lambda d: d["evidence"].pop("7.digital"))
         self.edit(mp, lambda d: d["evidence"].update({"7": citation}))
-        self.fails("manifest: 7 claims digital PEX", "#519")
+        self.fails("manifest: 7 claims digital PEX", issue)
 
     def test_analog_report_cannot_supply_stale_digital_pex(self):
+        issue = "#999"
+        self.stale("divider_chain", issue)
+        self.make_export_stale("divider_chain")
         mp = self.root / MANIFEST
+        self.edit(mp, lambda d: d["evidence"].pop("7.digital"))
         for key in ("7.digital", "7"):
             with self.subTest(key=key):
                 self.edit(mp, lambda d: d["evidence"].update({key: d["evidence"]["7.analog"]}))
-                self.fails(f"manifest: {key} claims digital PEX", "#519")
+                self.fails(f"manifest: {key} claims digital PEX", issue)
                 self.edit(mp, lambda d: d["evidence"].pop(key))
+
+    def test_digital_pex_citation_is_gated(self):
+        # Since #519 the manifest cites the divider's envelope for 7.digital;
+        # the gate holds it to the same identity and pin as the analog sample.
+        mp = self.root / MANIFEST
+        self.assertEqual(json.loads(mp.read_text())["evidence"]["7.digital"]["file"],
+                         f"{S}/reports/pex.divider_chain.json")
+        self.edit(mp, lambda d: d["evidence"]["7.digital"].update(content_hash="sha256:" + "3" * 64))
+        self.fails("manifest: 7.digital pinned to")
+        self.edit(mp, lambda d: d["evidence"]["7.digital"].update(file=f"{S}/reports/pex.vco.json"))
+        self.fails("manifest: 7.digital pinned to", "vco GDS is")
 
     def test_cp_export_change_is_stale(self):
         # Without an exception, a moved cp export fails closed (the pre-#195 state).

@@ -35,14 +35,16 @@ its committed PEX snapshot predated the #136 substrate-split re-route).
 
 STALE_PENDING names a block whose design export has deliberately moved ahead
 of its layout/PEX evidence, with the open follow-up that refreshes it (the
-same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). For
+same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). It is
+empty since #519's promotion (#195 retired the cp entry the same way). For
 such a block every report check and the leg-integrity check (committed leg ==
 the leg the PEX run used) still apply; the export and a fresh re-flatten must
 genuinely DIFFER from the provenance (the staleness is real), and once the
 follow-up refreshes the leg the gate fails until the entry is removed. The
-manifest's item 7 citations may not name a STALE_PENDING block. While
-divider_chain is stale, both 7.digital and the unqualified item 7 fallback
-must be absent, since either can supply the grader's digital evidence.
+manifest's item 7 citations may not name a STALE_PENDING block. While the
+digital block (divider_chain) is stale, both 7.digital and the unqualified
+item 7 fallback must be absent, since either can supply the grader's digital
+evidence.
 
 SCOPE: this proves nominal evidence integrity (the envelopes are real, pass,
 body-biased, bound to the right GDS and fresh legs). It is NOT a PVT or spec
