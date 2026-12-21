@@ -14,7 +14,7 @@ Chronological record of recently merged pull requests and closed issues. This fi
 - **PR #675**: feat(sim): run DR-010 dump-buffer PVT/supply grids on pinned closure
 - **PR #673**: fix: validate item-9 rerun targets with the shared record-path check
 - **PR #669**: fix(design): put SG13G2 lock_detector RPU body on VSS, not sub!
-- **Issue #517** (closed): sim: run the owed DR-010 cp tracking dump-buffer PVT and supply grids on the batch fleet (RECORD-005 is nominal-only)
+- **Issue #517** (closed): sim: run the owed DR-010 cp tracking dump-buffer PVT and supply grids on the batch fleet (cp-icp-trim RECORD-005 is nominal-only)
 - **Issue #670** (closed): Use the shared record-path check for provenance reruns
 - **Issue #667** (closed): lock_detector (SG13G2): RPU body on the floating global sub! -- the drawn rhigh cannot match under LVS
 - **PR #666**: chore(signoff): promote sized divider record, restore digital rows
