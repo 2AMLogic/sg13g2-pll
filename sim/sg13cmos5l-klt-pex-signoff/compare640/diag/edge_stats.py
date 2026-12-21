@@ -57,12 +57,14 @@ def main(argv=None) -> int:
     args = argv if argv is not None else sys.argv[1:]
     if not args:
         raise SystemExit(__doc__)
+    ck_index = DISPLAY_NODES.index("ck")
+    ck1_index = DISPLAY_NODES.index("ck1")
     print("dump | ck first 1.65 V rise ns | ck1 first 10% rise ns | ck1 rises | "
           "ck1 median 10-90 ns | ck1 max 10-90 ns")
     for path in args:
         times, cols = read_dump(path, DISPLAY_NODES)
-        ck50, _ = crossing(times, cols[0], V50)
-        first, rises = rise_stats(times, cols[1])
+        ck50, _ = crossing(times, cols[ck_index], V50)
+        first, rises = rise_stats(times, cols[ck1_index])
         ck_text = "-" if ck50 is None else f"{ck50 * 1e9:.3f}"
         if first is None:
             print(f"{Path(path).name} | {ck_text} | - | 0 | - | -")

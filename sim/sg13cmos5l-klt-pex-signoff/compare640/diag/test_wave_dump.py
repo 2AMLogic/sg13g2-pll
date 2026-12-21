@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import edge_stats
@@ -56,6 +57,26 @@ class ShortTables(unittest.TestCase):
         self.assertEqual({Path(path).name.split("-")[1] for path in paths}, {"schematic", "extracted"})
         self.assertEqual(run(summarize, paths), (R9 / "summary.txt").read_text().splitlines())
         self.assertEqual(run(edge_stats, paths), (R9 / "edge_stats.txt").read_text().splitlines())
+
+    def test_edge_stats_resolves_clocks_by_name_in_each_vector_order(self):
+        samples = (
+            (0.0, {"ck": 0.0, "ck1": 0.0}),
+            (1e-9, {"ck": 3.3, "ck1": 0.0}),
+            (2e-9, {"ck": 3.3, "ck1": 0.0}),
+            (3e-9, {"ck": 3.3, "ck1": 3.3}),
+        )
+        nodes = wave_dump.DISPLAY_NODES
+        with tempfile.TemporaryDirectory() as scratch:
+            dump = Path(scratch) / "waves.txt"
+            for order in (nodes, nodes[::-1]):
+                with self.subTest(order=order), patch.object(edge_stats, "DISPLAY_NODES", order):
+                    rows = [
+                        " ".join(f"{time} {voltages.get(node, 0.0)}" for node in order)
+                        for time, voltages in samples
+                    ]
+                    dump.write_text("\n".join(rows) + "\n")
+                    self.assertEqual(run(edge_stats, [dump])[1],
+                                     "waves.txt | 0.500 | 2.100 | 1 | 0.800 | 0.800")
 
     def test_summary_names_a_dump_without_a_complete_row(self):
         with tempfile.TemporaryDirectory() as scratch:
