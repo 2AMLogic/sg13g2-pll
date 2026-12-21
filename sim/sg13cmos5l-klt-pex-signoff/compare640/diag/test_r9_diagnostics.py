@@ -19,6 +19,7 @@ import make_probes
 import modulus_path
 import replay_probes
 import settled_counts
+import wave_dump
 
 R9 = Path(__file__).resolve().parents[2] / "compare640-r9"
 R8 = Path(__file__).resolve().parents[2] / "compare640-r8"
@@ -131,8 +132,7 @@ class WaveDeck(unittest.TestCase):
         short = make_probes.wave_deck(text, "extracted", decks, dut, waves).splitlines()
         long = make_probes.wave_deck(text, "extracted", decks, dut, waves,
                                      nodes=modulus_path.NODES, tran=SETTLED_TRAN).splitlines()
-        nodes = make_probes.STAGE_NODES + make_probes.LATCH_NODES["extracted"] + ["fb", "divout"]
-        fifteen = " ".join(f"v({n})" for n in nodes)
+        fifteen = " ".join(f"v({n})" for n in wave_dump.short_nodes("extracted"))
         twenty = " ".join(f"v({n})" for n in modulus_path.NODES)
         self.assertEqual(len(fifteen.split()), 15)
         self.assertEqual(len(twenty.split()), 20)

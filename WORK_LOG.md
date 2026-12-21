@@ -11,6 +11,9 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-21
 
+- **PR #661**: feat(divider): size XD0's swallow path and match its width-variant chunks in the floorplan
+- **PR #663**: docs(divider): note how RECORD-008's hot-bracket decks re-render
+- **Issue #660** (closed): sim: archived r8 non-640 MHz probe decks no longer re-render byte for byte (drive_at field width)
 - **PR #658**: refactor: give wave_deck caller-supplied nodes and transient window
 - **PR #656**: feat(divider): size the first stage's toggle flop and verify its extraction
 - **Issue #657** (closed): Render divider modulus-path probes directly through the shared waveform renderer
