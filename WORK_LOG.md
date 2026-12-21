@@ -11,6 +11,11 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-21
 
+- **PR #666**: chore(signoff): promote sized divider record, restore digital rows
+- **Issue #519** (closed): Refresh the divider layout, LVS and PEX for the registered modulus gate
+- **PR #664**: refactor(divider): share wave-dump reader and short vector order
+- **Issue #659** (closed): Share positional waveform parsing across divider diagnostics
+- **Issue #309** (closed): design/sg13cmos5l: committed netlists stale vs installed PDK (mm_ok=1 missing); netlist.sh --check fails on main
 - **PR #661**: feat(divider): size XD0's swallow path and match its width-variant chunks in the floorplan
 - **PR #663**: docs(divider): note how RECORD-008's hot-bracket decks re-render
 - **Issue #660** (closed): sim: archived r8 non-640 MHz probe decks no longer re-render byte for byte (drive_at field width)
