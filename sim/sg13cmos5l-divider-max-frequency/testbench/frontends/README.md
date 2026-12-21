@@ -17,6 +17,29 @@ These changes target the time from one input edge to valid toggle and modulus
 state at the next. XD1 through XD5 and XFRT retain their committed circuits.
 All six programming bits feed their original cells.
 
+## Nominal diagnostic
+
+One local ngspice-47 diagnostic per design used the `detail` unit
+`n64_mos_tt_27c_3v3_f1562_detail` (1562 MHz, N=64, 27 °C, 3.3 V).
+At this point the committed chain lost edges in XD0. Both candidates restored
+the CK/ck1 ratio to 2 and had the ideal downstream counts. The current includes
+the entire divider at the specified input frequency. The committed chain's
+output switched at half the intended rate.
+
+| DUT | CK edges per settled FB period | Scored periods | DIVOUT rise / fall capture | Mean VDD_DIV current |
+| --- | ---: | ---: | --- | ---: |
+| Committed sized chain | 128 | 2 | k+1 / k+1 | 2.389 mA |
+| Dynamic transmission gate + AOI31 | 64 | 5 | k+1 / k+1 | 2.617 mA |
+| TSPC + AOI31 | 64 | 5 | k+1 / k+1 | 2.727 mA |
+
+The score and current use the bench's 81.946–307.298 ns settled window.
+The 50% crossing pairs in that window are in
+[`nominal-local-xfrt.csv`](../../corners/frontends/nominal-local-xfrt.csv).
+[`nominal-local.csv`](../../corners/frontends/nominal-local.csv) identifies
+the exact deck and staged DUT bytes for each run. All 11 staged PDK files
+matched the RECORD-001 manifest. The nine-corner bounds and all-code results
+are pending fleet measurements.
+
 ## Run on the fleet
 
 From the repository root, set `PINNED_PDK` to the pinned ihp-sg13cmos5l tree
