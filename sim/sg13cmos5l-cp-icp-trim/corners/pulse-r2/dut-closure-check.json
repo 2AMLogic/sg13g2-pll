@@ -106,38 +106,5 @@
    ]
   ],
   "ok": true
- },
- "matched": {
-  "report": "reports/sim.pulse_r2_matched.json",
-  "control": "matched",
-  "deck": "testbench/tb_cp_pulse_r2_ideal.sp",
-  "deck_sha256": "fa1952658e9c60d925beb808a72740b4337b9a75e065c0a680d5651a627aa24d",
-  "staged_deck_sha256": "38299a44357df0578e8988a146a8bd61cd7f32c10bc8c2943ace1837622235f5",
-  "snapshot": "netlist-snapshots/cp_otabuf_r2.spice",
-  "snapshot_sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39",
-  "report_netlist_sha256": "fa1952658e9c60d925beb808a72740b4337b9a75e065c0a680d5651a627aa24d",
-  "client_netlist_closure": {
-   "tb_cp_pulse_r2_ideal.sp": "fa1952658e9c60d925beb808a72740b4337b9a75e065c0a680d5651a627aa24d",
-   "cp_otabuf_r2.spice": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
-  },
-  "runner_netlist_closures": [
-   [
-    "38299a44357df0578e8988a146a8bd61cd7f32c10bc8c2943ace1837622235f5",
-    "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
-   ],
-   [
-    "38299a44357df0578e8988a146a8bd61cd7f32c10bc8c2943ace1837622235f5",
-    "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
-   ],
-   [
-    "38299a44357df0578e8988a146a8bd61cd7f32c10bc8c2943ace1837622235f5",
-    "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
-   ],
-   [
-    "38299a44357df0578e8988a146a8bd61cd7f32c10bc8c2943ace1837622235f5",
-    "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
-   ]
-  ],
-  "ok": true
  }
 }

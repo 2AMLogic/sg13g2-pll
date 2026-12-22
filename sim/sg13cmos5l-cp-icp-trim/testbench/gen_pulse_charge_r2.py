@@ -31,7 +31,7 @@ corner, supply) and three dump-buffer controls:
     actual   the Amendment 1 cp, unmodified (`.include` of the frozen snapshot)
     ideal0   XBUF replaced by an ideal unity VCVS (VDUMP = VOUT)
     matched  the same VCVS keeping the actual buffer's measured idle offset
-             (VDUMP = VOUT - ofs): phase B, built from phase A's offsets
+             (VDUMP = VOUT + ofs): phase B, built from phase A's offsets
 
 RECORD-006's `cpdiag_build.py` cannot make these edits: its regex expects the
 five-pin `XBUF VOUT IBN VDUMP VDD VSS cp_dumpbuf` of the old snapshot, and the
@@ -65,6 +65,7 @@ Outputs (all in this directory; nothing RECORD-005/008/009 committed is edited)
 -----------------------------------------------------------------------------
     tb_cp_pulse_r2_actual.sp       the cp alone, ideal bias sources, ideal PWL drive
     tb_cp_pulse_r2_ideal.sp        the same deck on `cp_idbuf` (OFS pin on the FOFS rail)
+    tb_cp_pulse_r2_matched.sp      the ideal circuit with the signed-offset banner
     cp_pulse_r2_variant.diff       unified diff: the snapshot's `cp` vs `cp_idbuf`
     pulse_r2_<actual|ideal0|matched>.request.json   306 units each
     pulse_r2_probe_<actual|ideal>.request.json      the slowest corner, one unit each
@@ -75,7 +76,7 @@ MOS x {-40, 27, 125} C at 3.3 V, plus mos_tt / 27 C at 3.0 and 3.6 V) x 3
 controls = 918 units.  Phase A submits `actual` and `ideal0` (612 units) and
 the collector writes `corners/pulse-r2/offsets.csv` from the `actual` report;
 phase B reads it and emits the `matched` request (306 units) whose `Vofs` rail
-is -ofs / OFS_SCALE per unit.
+is ofs / OFS_SCALE per unit.
 
 Submit (host policy: no local ngspice grids; probe first, then the grid):
 
@@ -141,8 +142,8 @@ SUPPLY_V = (3.0, 3.6)           # mos_tt / 27 C endpoints (RECORD-008/009)
 VDD_NOM = 3.3
 CONTROLS = ("actual", "ideal0", "matched")
 DECK_OF = {"actual": "tb_cp_pulse_r2_actual.sp",
-           "ideal0": "tb_cp_pulse_r2_ideal.sp", "matched": "tb_cp_pulse_r2_ideal.sp"}
-#: VDUMP = VOUT + OFS_SCALE * V(FOFS), so the FOFS rail is -ofs / OFS_SCALE for a
+           "ideal0": "tb_cp_pulse_r2_ideal.sp", "matched": "tb_cp_pulse_r2_matched.sp"}
+#: VDUMP = VOUT + OFS_SCALE * V(FOFS), so the FOFS rail is ofs / OFS_SCALE for a
 #: signed idle offset ofs = VDUMP - VOUT.  The 1e-4 gain gives the corner id
 #: (3 decimals in volts) a 0.1 uV resolution of the real offset, so no two
 #: conditions of one request can collide on a rounded id.
@@ -264,14 +265,14 @@ Bup up 0 V=v(VDD)*v(ucmd)
 Bdn dn 0 V=v(VDD)*v(dcmd)
 """
 
-WHAT = {"actual": "the Amendment 1 cp, unmodified (XCP on the snapshot's `cp`).",
+# Preserve the historical zero-offset deck banner for its fleet report.
+# The corrected matched grid uses the same circuit with a dedicated banner.
+WHAT = {"matched": "ideal VCVS: VDUMP = VOUT + 1e-4 V(FOFS). FOFS = (VDUMP_actual - VOUT_actual) / 1e-4.",
+        "actual": "the Amendment 1 cp, unmodified (XCP on the snapshot's `cp`).",
         "ideal0": "XBUF replaced by an ideal VCVS, VDUMP = VOUT + 1e-4 V(FOFS).  This deck serves\n"
                   "* two controls, told apart by the request's FOFS rail: ideal0 holds it at 0 V\n"
                   "* (VDUMP = VOUT); matched sets it to -ofs / 1e-4, the actual buffer's measured\n"
                   "* idle offset at that very condition (phase A), so VDUMP = VOUT - ofs."}
-#: the deck (and so the banner) each control's request points at; the two ideal
-#: controls share one deck and differ only in their units' FOFS rail
-DECK_CONTROL = {"actual": "actual", "ideal0": "ideal0", "matched": "ideal0"}
 
 
 def cp_block(snap_text):
@@ -304,12 +305,11 @@ def ideal_block(block):
 def deck_text(control, snap_text):
     """The deck a control's request names; `control` is the request's control
     (actual, ideal0 or matched) and the banner describes the deck it runs on."""
-    dc = DECK_CONTROL[control]
     body = (BANNER.format(spacing_ns=SPACING_S * 1e9, post_ns=POST_S * 1e9, sha=SNAPSHOT_SHA256,
-                          control="ideal0|matched" if dc == "ideal0" else dc, what=WHAT[dc])
+                          control="ideal0|matched" if control == "ideal0" else control, what=WHAT[control])
             + f".include ../{SNAPSHOT}\n"
             + STIMULUS.format(upw=pwl({"up", "both"}), dnw=pwl({"dn", "both"})))
-    if dc == "actual":
+    if control == "actual":
         return body + "XCP up dn ibp icp ibn icn vcp VDD 0 cp\nVpr vcp vo dc 0\n"
     return (body + "* cp_idbuf: the snapshot's top-level cp with XBUF replaced "
             "(cp_pulse_r2_variant.diff)\n" + ideal_block(cp_block(snap_text))
@@ -331,12 +331,12 @@ def condition_points():
 
 
 def fofs_of(control, ofs_v):
-    """The FOFS rail of a unit: 0 for actual / ideal0, -ofs / OFS_SCALE for matched."""
+    """The FOFS rail of a unit: 0 for actual / ideal0, ofs / OFS_SCALE for matched."""
     if control != "matched":
         return 0.0
     if ofs_v is None or not math.isfinite(ofs_v) or abs(ofs_v) > 1.0:
         raise SystemExit(f"{PROG}: matched control needs a finite measured offset, got {ofs_v}")
-    return round(-ofs_v / OFS_SCALE, 6)
+    return round(ofs_v / OFS_SCALE, 6)
 
 
 def units_for(control, offsets=None):
@@ -421,9 +421,9 @@ def main():
         raise SystemExit(f"{PROG}: {SNAPSHOT} body != design/sg13cmos5l/netlist/cp.spice; re-freeze it")
 
     (HERE / "cp_pulse_r2_variant.diff").write_text(variant_diff(snap))
-    for control, name in (("actual", "tb_cp_pulse_r2_actual.sp"), ("ideal0", "tb_cp_pulse_r2_ideal.sp")):
+    for control, name in DECK_OF.items():
         (HERE / name).write_text(deck_text(control, snap))
-    print("wrote tb_cp_pulse_r2_actual.sp, tb_cp_pulse_r2_ideal.sp, cp_pulse_r2_variant.diff")
+    print("wrote the actual, ideal0 and matched decks and cp_pulse_r2_variant.diff")
 
     offsets = load_offsets(a.offsets) if a.offsets else None
     controls = CONTROLS if offsets is not None else ("actual", "ideal0")

@@ -11,8 +11,10 @@ corner-id spelling klt uses, the offsets file the matched control is built
 from, the per-mode charge fit (with the baseline correction), and the
 reconciliation of a report against its request.
 """
+import csv
 import json
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -131,14 +133,25 @@ class Units(unittest.TestCase):
     def test_fofs_rail_sign_and_scale(self):
         self.assertEqual(gen.fofs_of("actual", 0.003), 0.0)
         self.assertEqual(gen.fofs_of("ideal0", -0.009), 0.0)
-        self.assertEqual(gen.fofs_of("matched", 0.00305), -30.5)     # VDUMP above VOUT -> VDUMP = VOUT - ofs
-        self.assertEqual(gen.fofs_of("matched", -0.00905), 90.5)
+        self.assertEqual(gen.fofs_of("matched", 0.00305), 30.5)
+        self.assertEqual(gen.fofs_of("matched", -0.00905), -90.5)
         for bad in (None, float("nan"), 2.0):
             with self.assertRaises(SystemExit):
                 gen.fofs_of("matched", bad)
         # the deck's VCVS: VDUMP - vdofs = VOUT, vdofs = 1e-4 FOFS -> VDUMP = VOUT + 1e-4 FOFS
         self.assertIn("EDUMP VDUMP vdofs VOUT VSS 1\nEofs vdofs VSS OFS VSS 1e-4\n", gen.IDEAL_XBUF)
-        self.assertAlmostEqual(0.00305 + gen.OFS_SCALE * gen.fofs_of("matched", 0.00305), 0.0)
+        self.assertAlmostEqual(0.00305 - gen.OFS_SCALE * gen.fofs_of("matched", 0.00305), 0.0)
+
+    def test_measured_idle_levels_compare_both_polarities_even_with_a_correct_rail(self):
+        for offset in (0.034082, -0.00905):
+            with self.subTest(offset=offset):
+                actual = {"ofs_v": offset, "vdump_quiet_v": 0.5 + offset}
+                matched = {"vofs_v": gen.fofs_of("matched", offset), "vdump_quiet_v": 0.5 + offset}
+                rail, level = col.matched_errors(actual, matched)
+                self.assertLessEqual(rail, col.RAIL_TOL_V)
+                self.assertEqual(level, 0)
+                matched["vdump_quiet_v"] = 0.5 - offset
+                self.assertGreater(col.matched_errors(actual, matched)[1], col.LEVEL_TOL_V)
 
     def test_load_offsets_refuses_an_incomplete_or_non_finite_table(self):
         with tempfile.TemporaryDirectory() as d:
@@ -152,7 +165,7 @@ class Units(unittest.TestCase):
             offs = gen.load_offsets(p)
             self.assertEqual(len(offs), 306)
             units = gen.units_for("matched", offs)
-            self.assertTrue(all(abs(u["supply_v"]["Vofs"] + 10.0) < 1e-9 for u in units))
+            self.assertTrue(all(abs(u["supply_v"]["Vofs"] - 10.0) < 1e-9 for u in units))
             rows[1] = rows[1].rsplit(",", 1)[0] + ",nan"
             p.write_text("\n".join(rows) + "\n")
             with self.assertRaises(SystemExit):
@@ -160,6 +173,47 @@ class Units(unittest.TestCase):
 
 
 class Collector(unittest.TestCase):
+    def test_actual_grid_uses_the_correcting_leg_and_shard_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = [sys.executable, "-I", str(HERE / "collect_pulse_r2.py"), "--out-dir", tmp,
+                   "actual=reports/sim.pulse_r2_actual.json"]
+            subprocess.run(cmd, capture_output=True, check=True)
+            with (pathlib.Path(tmp) / "per-cycle.csv").open() as fh:
+                rows = [r for r in csv.DictReader(fh) if r["fref_name"] == "union_ceiling"]
+            self.assertEqual(len(rows), 306)
+            self.assertEqual(sum(float(r["q0_both_c"]) > 0 for r in rows), 25)
+            for r in rows:
+                q0 = float(r["q0_both_c"])
+                leg = "dn" if q0 > 0 else "up"
+                self.assertEqual(r["correcting_leg"], leg)
+                for suffix in ("", "_pl"):
+                    current = float(r[f"i_{leg}{suffix}_a"])
+                    expected = -100 * q0 / (current * float(r["t_ref_s"]))
+                    self.assertAlmostEqual(float(r[f"phase_err{suffix}_pct"]), expected)
+            with (pathlib.Path(tmp) / "batch-jobs.csv").open() as fh:
+                counts = {r["job_id"]: int(r["unit_count"]) for r in csv.DictReader(fh)}
+            self.assertEqual(counts["klt-sim-96b945007788"], 77)
+            self.assertEqual(sum(counts.values()), 306)
+
+    def test_incomplete_replay_replaces_prior_success(self):
+        probe = col.BENCH / "reports/sim.pulse_r2_probe_actual.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "tables"
+            cmd = [sys.executable, "-I", str(HERE / "collect_pulse_r2.py"), "--out-dir", str(out)]
+            subprocess.run(cmd + [f"probe_actual={probe}"], capture_output=True, check=True)
+            scratch = pathlib.Path(tmp) / "probe.json"
+            report = json.loads(probe.read_text())
+            rows = report["corners"][0]["measurements"]
+            rows[:] = [m for m in rows if m["name"] != "q0"]
+            scratch.write_text(json.dumps(report))
+            failed = subprocess.run(cmd + [f"probe_actual={scratch}"], capture_output=True, text=True)
+            self.assertEqual(failed.returncode, 1)
+            summary = json.loads((out / "summary.json").read_text())
+            self.assertFalse(summary["ok"])
+            self.assertTrue(any("measurement_rows_missing" in p and p.endswith(":q0") for p in summary["problems"]))
+            self.assertFalse((out / "fits.csv").exists())
+            self.assertFalse(json.loads((out / "grid-reconciliation.json").read_text())["probe_actual"]["ok"])
+
     def test_fit_recovers_the_line_and_subtracts_the_baseline(self):
         i_up, q0, b = 2.5e-6, -9.5e-15, 27e-12
         prs = []
@@ -199,14 +253,14 @@ class Collector(unittest.TestCase):
                 "corner_count": 2, "passed": 2, "failed": 0, "errored": 0, "inconclusive": 0,
                 "corners": [{"corner_id": col.corner_id(u), "process": u["process"], "temperature_c": u["temperature_c"],
                              "supply_v": u["supply_v"], "status": "pass",
-                             "measurements": [{"name": "a", "status": "pass"}, {"name": "b", "status": "pass"}]}
+                             "measurements": [{"name": "a", "status": "pass", "value": 1.0}, {"name": "b", "status": "pass", "value": 1.0}]}
                             for u in req["corners"]["units"]]}
         entry, problems = col.reconcile("g", "r.json", req, good)
         self.assertEqual(problems, [])
         self.assertTrue(entry["ok"])
         bad = json.loads(json.dumps(good))
-        bad["corners"][1]["measurements"] = [{"name": "a", "status": "pass"}, {"name": "a", "status": "pass"},
-                                             {"name": "c", "status": "pass"}]
+        bad["corners"][1]["measurements"] = [{"name": "a", "status": "pass", "value": 1.0}, {"name": "a", "status": "pass", "value": 1.0},
+                                             {"name": "c", "status": "pass", "value": 1.0}]
         bad["corners"][1]["supply_v"]["Vout"] = 2.4
         bad["corners"][1]["status"] = "fail"
         _, problems = col.reconcile("g", "r.json", req, bad)

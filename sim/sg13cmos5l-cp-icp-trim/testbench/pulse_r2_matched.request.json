@@ -1,6 +1,6 @@
 {
   "engine": "ngspice",
-  "netlist": "tb_cp_pulse_r2_ideal.sp",
+  "netlist": "tb_cp_pulse_r2_matched.sp",
   "models": {
     "lib": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib"
   },
@@ -500,7 +500,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -13.08
+          "Vofs": 13.08
         }
       },
       {
@@ -510,7 +510,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -28.9
+          "Vofs": 28.9
         }
       },
       {
@@ -520,7 +520,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 69.6
+          "Vofs": -69.6
         }
       },
       {
@@ -530,7 +530,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -18.36
+          "Vofs": 18.36
         }
       },
       {
@@ -540,7 +540,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -24.6
+          "Vofs": 24.6
         }
       },
       {
@@ -550,7 +550,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 81.5
+          "Vofs": -81.5
         }
       },
       {
@@ -560,7 +560,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -26.04
+          "Vofs": 26.04
         }
       },
       {
@@ -570,7 +570,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -20.5
+          "Vofs": 20.5
         }
       },
       {
@@ -580,7 +580,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 91.5
+          "Vofs": -91.5
         }
       },
       {
@@ -590,7 +590,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -39.58
+          "Vofs": 39.58
         }
       },
       {
@@ -600,7 +600,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -16.5
+          "Vofs": 16.5
         }
       },
       {
@@ -610,7 +610,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 92.5
+          "Vofs": -92.5
         }
       },
       {
@@ -620,7 +620,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -78.2
+          "Vofs": 78.2
         }
       },
       {
@@ -630,7 +630,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": -10.3
+          "Vofs": 10.3
         }
       },
       {
@@ -640,7 +640,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 87.8
+          "Vofs": -87.8
         }
       },
       {
@@ -650,7 +650,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -163.57
+          "Vofs": 163.57
         }
       },
       {
@@ -660,7 +660,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": -0.9
+          "Vofs": 0.9
         }
       },
       {
@@ -670,7 +670,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 89.7
+          "Vofs": -89.7
         }
       },
       {
@@ -680,7 +680,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -8.55
+          "Vofs": 8.55
         }
       },
       {
@@ -690,7 +690,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -30.1
+          "Vofs": 30.1
         }
       },
       {
@@ -700,7 +700,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 65.2
+          "Vofs": -65.2
         }
       },
       {
@@ -710,7 +710,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -12.25
+          "Vofs": 12.25
         }
       },
       {
@@ -720,7 +720,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -25.1
+          "Vofs": 25.1
         }
       },
       {
@@ -730,7 +730,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 77.7
+          "Vofs": -77.7
         }
       },
       {
@@ -740,7 +740,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -19.23
+          "Vofs": 19.23
         }
       },
       {
@@ -750,7 +750,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -19.9
+          "Vofs": 19.9
         }
       },
       {
@@ -760,7 +760,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 90.5
+          "Vofs": -90.5
         }
       },
       {
@@ -770,7 +770,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -37.69
+          "Vofs": 37.69
         }
       },
       {
@@ -780,7 +780,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -14.2
+          "Vofs": 14.2
         }
       },
       {
@@ -790,7 +790,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 97.1
+          "Vofs": -97.1
         }
       },
       {
@@ -800,7 +800,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -92.94
+          "Vofs": 92.94
         }
       },
       {
@@ -810,7 +810,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": -4.9
+          "Vofs": 4.9
         }
       },
       {
@@ -820,7 +820,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 95.8
+          "Vofs": -95.8
         }
       },
       {
@@ -830,7 +830,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -212.81
+          "Vofs": 212.81
         }
       },
       {
@@ -840,7 +840,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": 8.1
+          "Vofs": -8.1
         }
       },
       {
@@ -850,7 +850,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 107.6
+          "Vofs": -107.6
         }
       },
       {
@@ -860,7 +860,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -18.68
+          "Vofs": 18.68
         }
       },
       {
@@ -870,7 +870,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -31.3
+          "Vofs": 31.3
         }
       },
       {
@@ -880,7 +880,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 61.4
+          "Vofs": -61.4
         }
       },
       {
@@ -890,7 +890,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -14.28
+          "Vofs": 14.28
         }
       },
       {
@@ -900,7 +900,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -25.1
+          "Vofs": 25.1
         }
       },
       {
@@ -910,7 +910,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 74.9
+          "Vofs": -74.9
         }
       },
       {
@@ -920,7 +920,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -17.46
+          "Vofs": 17.46
         }
       },
       {
@@ -930,7 +930,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -18.2
+          "Vofs": 18.2
         }
       },
       {
@@ -940,7 +940,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 90.1
+          "Vofs": -90.1
         }
       },
       {
@@ -950,7 +950,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -46.86
+          "Vofs": 46.86
         }
       },
       {
@@ -960,7 +960,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -9.6
+          "Vofs": 9.6
         }
       },
       {
@@ -970,7 +970,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 104.1
+          "Vofs": -104.1
         }
       },
       {
@@ -980,7 +980,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -126.37
+          "Vofs": 126.37
         }
       },
       {
@@ -990,7 +990,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": 6.7
+          "Vofs": -6.7
         }
       },
       {
@@ -1000,7 +1000,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 112.7
+          "Vofs": -112.7
         }
       },
       {
@@ -1010,7 +1010,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -308.96
+          "Vofs": 308.96
         }
       },
       {
@@ -1020,7 +1020,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": 23.2
+          "Vofs": -23.2
         }
       },
       {
@@ -1030,7 +1030,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 150.2
+          "Vofs": -150.2
         }
       },
       {
@@ -1040,7 +1040,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -17.48
+          "Vofs": 17.48
         }
       },
       {
@@ -1050,7 +1050,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -28.2
+          "Vofs": 28.2
         }
       },
       {
@@ -1060,7 +1060,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 70.7
+          "Vofs": -70.7
         }
       },
       {
@@ -1070,7 +1070,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -23.57
+          "Vofs": 23.57
         }
       },
       {
@@ -1080,7 +1080,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -24.3
+          "Vofs": 24.3
         }
       },
       {
@@ -1090,7 +1090,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 80.8
+          "Vofs": -80.8
         }
       },
       {
@@ -1100,7 +1100,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -32.17
+          "Vofs": 32.17
         }
       },
       {
@@ -1110,7 +1110,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -20.6
+          "Vofs": 20.6
         }
       },
       {
@@ -1120,7 +1120,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 83.9
+          "Vofs": -83.9
         }
       },
       {
@@ -1130,7 +1130,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -47.33
+          "Vofs": 47.33
         }
       },
       {
@@ -1140,7 +1140,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -16.4
+          "Vofs": 16.4
         }
       },
       {
@@ -1150,7 +1150,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 80.1
+          "Vofs": -80.1
         }
       },
       {
@@ -1160,7 +1160,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -89.66
+          "Vofs": 89.66
         }
       },
       {
@@ -1170,7 +1170,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": -9.4
+          "Vofs": 9.4
         }
       },
       {
@@ -1180,7 +1180,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 75.4
+          "Vofs": -75.4
         }
       },
       {
@@ -1190,7 +1190,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -181.65
+          "Vofs": 181.65
         }
       },
       {
@@ -1200,7 +1200,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": -1.1
+          "Vofs": 1.1
         }
       },
       {
@@ -1210,7 +1210,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 81.7
+          "Vofs": -81.7
         }
       },
       {
@@ -1220,7 +1220,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -11.11
+          "Vofs": 11.11
         }
       },
       {
@@ -1230,7 +1230,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -29.3
+          "Vofs": 29.3
         }
       },
       {
@@ -1240,7 +1240,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 66.5
+          "Vofs": -66.5
         }
       },
       {
@@ -1250,7 +1250,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -16.22
+          "Vofs": 16.22
         }
       },
       {
@@ -1260,7 +1260,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -24.7
+          "Vofs": 24.7
         }
       },
       {
@@ -1270,7 +1270,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 78.3
+          "Vofs": -78.3
         }
       },
       {
@@ -1280,7 +1280,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -24.64
+          "Vofs": 24.64
         }
       },
       {
@@ -1290,7 +1290,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -19.8
+          "Vofs": 19.8
         }
       },
       {
@@ -1300,7 +1300,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 87.4
+          "Vofs": -87.4
         }
       },
       {
@@ -1310,7 +1310,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -45.85
+          "Vofs": 45.85
         }
       },
       {
@@ -1320,7 +1320,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -13.9
+          "Vofs": 13.9
         }
       },
       {
@@ -1330,7 +1330,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 87.7
+          "Vofs": -87.7
         }
       },
       {
@@ -1340,7 +1340,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -105.95
+          "Vofs": 105.95
         }
       },
       {
@@ -1350,7 +1350,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": -4.1
+          "Vofs": 4.1
         }
       },
       {
@@ -1360,7 +1360,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 85.2
+          "Vofs": -85.2
         }
       },
       {
@@ -1370,7 +1370,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -235.39
+          "Vofs": 235.39
         }
       },
       {
@@ -1380,7 +1380,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": 6.7
+          "Vofs": -6.7
         }
       },
       {
@@ -1390,7 +1390,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 102.2
+          "Vofs": -102.2
         }
       },
       {
@@ -1400,7 +1400,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -11.54
+          "Vofs": 11.54
         }
       },
       {
@@ -1410,7 +1410,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -30.5
+          "Vofs": 30.5
         }
       },
       {
@@ -1420,7 +1420,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 62.6
+          "Vofs": -62.6
         }
       },
       {
@@ -1430,7 +1430,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -11.56
+          "Vofs": 11.56
         }
       },
       {
@@ -1440,7 +1440,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -24.7
+          "Vofs": 24.7
         }
       },
       {
@@ -1450,7 +1450,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 75.6
+          "Vofs": -75.6
         }
       },
       {
@@ -1460,7 +1460,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -18.98
+          "Vofs": 18.98
         }
       },
       {
@@ -1470,7 +1470,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -18.2
+          "Vofs": 18.2
         }
       },
       {
@@ -1480,7 +1480,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 89.7
+          "Vofs": -89.7
         }
       },
       {
@@ -1490,7 +1490,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -54.39
+          "Vofs": 54.39
         }
       },
       {
@@ -1500,7 +1500,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -9.2
+          "Vofs": 9.2
         }
       },
       {
@@ -1510,7 +1510,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 98.7
+          "Vofs": -98.7
         }
       },
       {
@@ -1520,7 +1520,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -142.5
+          "Vofs": 142.5
         }
       },
       {
@@ -1530,7 +1530,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": 6.6
+          "Vofs": -6.6
         }
       },
       {
@@ -1540,7 +1540,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 104.2
+          "Vofs": -104.2
         }
       },
       {
@@ -1550,7 +1550,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -340.82
+          "Vofs": 340.82
         }
       },
       {
@@ -1560,7 +1560,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": 17.4
+          "Vofs": -17.4
         }
       },
       {
@@ -1570,7 +1570,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 149.3
+          "Vofs": -149.3
         }
       },
       {
@@ -1580,7 +1580,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -9.1
+          "Vofs": 9.1
         }
       },
       {
@@ -1590,7 +1590,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -29.7
+          "Vofs": 29.7
         }
       },
       {
@@ -1600,7 +1600,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 68.3
+          "Vofs": -68.3
         }
       },
       {
@@ -1610,7 +1610,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -13.24
+          "Vofs": 13.24
         }
       },
       {
@@ -1620,7 +1620,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -24.9
+          "Vofs": 24.9
         }
       },
       {
@@ -1630,7 +1630,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 80.8
+          "Vofs": -80.8
         }
       },
       {
@@ -1640,7 +1640,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -19.76
+          "Vofs": 19.76
         }
       },
       {
@@ -1650,7 +1650,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -20.3
+          "Vofs": 20.3
         }
       },
       {
@@ -1660,7 +1660,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 93.2
+          "Vofs": -93.2
         }
       },
       {
@@ -1670,7 +1670,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -31.58
+          "Vofs": 31.58
         }
       },
       {
@@ -1680,7 +1680,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -16.1
+          "Vofs": 16.1
         }
       },
       {
@@ -1690,7 +1690,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 101.2
+          "Vofs": -101.2
         }
       },
       {
@@ -1700,7 +1700,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -66.32
+          "Vofs": 66.32
         }
       },
       {
@@ -1710,7 +1710,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": -10.7
+          "Vofs": 10.7
         }
       },
       {
@@ -1720,7 +1720,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 99.2
+          "Vofs": -99.2
         }
       },
       {
@@ -1730,7 +1730,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -145.1
+          "Vofs": 145.1
         }
       },
       {
@@ -1740,7 +1740,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": -1.0
+          "Vofs": 1.0
         }
       },
       {
@@ -1750,7 +1750,7 @@
           "Vdd": 3.3,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 98.7
+          "Vofs": -98.7
         }
       },
       {
@@ -1760,7 +1760,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -9.99
+          "Vofs": 9.99
         }
       },
       {
@@ -1770,7 +1770,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -30.9
+          "Vofs": 30.9
         }
       },
       {
@@ -1780,7 +1780,7 @@
           "Vdd": 3.3,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 63.8
+          "Vofs": -63.8
         }
       },
       {
@@ -1790,7 +1790,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -10.69
+          "Vofs": 10.69
         }
       },
       {
@@ -1800,7 +1800,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -25.5
+          "Vofs": 25.5
         }
       },
       {
@@ -1810,7 +1810,7 @@
           "Vdd": 3.3,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 76.9
+          "Vofs": -76.9
         }
       },
       {
@@ -1820,7 +1820,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -15.18
+          "Vofs": 15.18
         }
       },
       {
@@ -1830,7 +1830,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -19.8
+          "Vofs": 19.8
         }
       },
       {
@@ -1840,7 +1840,7 @@
           "Vdd": 3.3,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 90.9
+          "Vofs": -90.9
         }
       },
       {
@@ -1850,7 +1850,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -30.17
+          "Vofs": 30.17
         }
       },
       {
@@ -1860,7 +1860,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -14.0
+          "Vofs": 14.0
         }
       },
       {
@@ -1870,7 +1870,7 @@
           "Vdd": 3.3,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 103.0
+          "Vofs": -103.0
         }
       },
       {
@@ -1880,7 +1880,7 @@
           "Vdd": 3.3,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -79.8
+          "Vofs": 79.8
         }
       },
       {
@@ -1888,1459 +1888,1459 @@
         "temperature_c": 27,
         "supply_v": {
           "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": -5.4
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 105.6
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -189.62
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": 9.3
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 114.7
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -30.67
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -31.9
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 60.2
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -21.18
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -25.4
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 74.1
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -19.0
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -18.0
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 90.2
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -41.02
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -9.3
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 107.1
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -110.54
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": 7.0
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 120.9
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -276.35
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": 28.6
-        }
-      },
-      {
-        "process": "mos_ff",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 153.9
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -15.24
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -30.0
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 67.6
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -20.91
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -25.8
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 79.3
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -29.07
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -21.9
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 90.2
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -43.43
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -17.9
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 94.5
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -83.59
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": -11.1
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 91.0
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -171.27
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": -2.1
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 91.7
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -9.64
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -31.0
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 63.5
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -14.17
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -26.2
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 75.8
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -21.98
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -21.1
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 88.7
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -41.83
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -15.3
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 97.8
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -99.05
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": -5.5
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 98.1
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -222.73
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": 6.2
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 107.8
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -14.66
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -31.9
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 60.1
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -12.59
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -25.9
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 73.3
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -18.08
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -19.1
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 88.3
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -50.53
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -10.3
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 103.1
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -134.38
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": 5.6
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 112.9
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -323.31
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": 19.0
-        }
-      },
-      {
-        "process": "mos_sf",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 147.1
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -10.94
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -27.9
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 71.7
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -15.75
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -23.3
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 83.5
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -22.92
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -18.9
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 91.1
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -35.65
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -14.9
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 89.1
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -72.74
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": -9.2
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 83.9
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -155.91
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": 0.3
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": -40,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 87.6
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -8.38
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -29.1
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 67.0
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -10.87
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -24.0
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 79.7
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -16.8
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -18.5
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 91.8
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -33.72
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -12.8
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 95.2
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -86.87
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": -4.0
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 93.0
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -202.87
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": 10.2
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 107.6
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -24.0
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -30.6
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 62.8
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -17.13
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -24.3
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 76.5
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -17.73
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -17.2
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 92.0
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -43.73
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -8.6
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 104.4
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -118.59
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 1.2,
-          "Vofs": 7.9
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 40.0,
-          "Vout": 2.4,
-          "Vofs": 112.2
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 0.5,
-          "Vofs": -294.53
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 1.2,
-          "Vofs": 27.6
-        }
-      },
-      {
-        "process": "mos_fs",
-        "temperature_c": 125,
-        "supply_v": {
-          "Vdd": 3.3,
-          "Vbias": 80.0,
-          "Vout": 2.4,
-          "Vofs": 153.7
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 2.5,
-          "Vout": 0.5,
-          "Vofs": -8.14
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 2.5,
-          "Vout": 1.2,
-          "Vofs": -18.8
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 2.5,
-          "Vout": 2.4,
-          "Vofs": 50.2
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 5.0,
-          "Vout": 0.5,
-          "Vofs": -11.97
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 5.0,
-          "Vout": 1.2,
-          "Vofs": -13.9
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 5.0,
-          "Vout": 2.4,
-          "Vofs": 47.0
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 10.0,
-          "Vout": 0.5,
-          "Vofs": -19.04
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 10.0,
-          "Vout": 1.2,
-          "Vofs": -8.7
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 10.0,
-          "Vout": 2.4,
-          "Vofs": 45.9
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 20.0,
-          "Vout": 0.5,
-          "Vofs": -37.57
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 20.0,
-          "Vout": 1.2,
-          "Vofs": -3.1
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 20.0,
-          "Vout": 2.4,
-          "Vofs": 49.1
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
-          "Vbias": 40.0,
-          "Vout": 0.5,
-          "Vofs": -92.96
-        }
-      },
-      {
-        "process": "mos_tt",
-        "temperature_c": 27,
-        "supply_v": {
-          "Vdd": 3.0,
           "Vbias": 40.0,
           "Vout": 1.2,
           "Vofs": 5.4
         }
       },
       {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -105.6
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 189.62
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -9.3
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -114.7
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 30.67
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 31.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -60.2
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 21.18
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.4
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -74.1
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 19.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -90.2
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 41.02
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 9.3
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -107.1
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 110.54
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -7.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -120.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 276.35
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -28.6
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -153.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 15.24
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 30.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -67.6
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 20.91
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -79.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 29.07
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 21.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -90.2
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 43.43
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 17.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -94.5
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 83.59
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 11.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -91.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 171.27
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": 2.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -91.7
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 9.64
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 31.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -63.5
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 14.17
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 26.2
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -75.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 21.98
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 21.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -88.7
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 41.83
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 15.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -97.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 99.05
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 5.5
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -98.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 222.73
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -6.2
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -107.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 14.66
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 31.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -60.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 12.59
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -73.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 18.08
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 19.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -88.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 50.53
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 10.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -103.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 134.38
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -5.6
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -112.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 323.31
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -19.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -147.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 10.94
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 27.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -71.7
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 15.75
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 23.3
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -83.5
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 22.92
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -91.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 35.65
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 14.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -89.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 72.74
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 9.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -83.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 155.91
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -0.3
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -87.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 8.38
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 29.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -67.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 10.87
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -79.7
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 16.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.5
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -91.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 33.72
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 12.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -95.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 86.87
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 4.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -93.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 202.87
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -10.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -107.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 24.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 30.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -62.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 17.13
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.3
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -76.5
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 17.73
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 17.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -92.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 43.73
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 8.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -104.4
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 118.59
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -7.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -112.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 294.53
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -27.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -153.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 8.14
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 18.8
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -50.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 11.97
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 13.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -47.0
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 19.04
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 8.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -45.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 37.57
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 3.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -49.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 92.96
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -5.4
+        }
+      },
+      {
         "process": "mos_tt",
         "temperature_c": 27,
         "supply_v": {
           "Vdd": 3.0,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 70.2
+          "Vofs": -70.2
         }
       },
       {
@@ -3350,7 +3350,7 @@
           "Vdd": 3.0,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -213.21
+          "Vofs": 213.21
         }
       },
       {
@@ -3360,7 +3360,7 @@
           "Vdd": 3.0,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": 17.0
+          "Vofs": -17.0
         }
       },
       {
@@ -3370,7 +3370,7 @@
           "Vdd": 3.0,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 152.7
+          "Vofs": -152.7
         }
       },
       {
@@ -3380,7 +3380,7 @@
           "Vdd": 3.6,
           "Vbias": 2.5,
           "Vout": 0.5,
-          "Vofs": -9.01
+          "Vofs": 9.01
         }
       },
       {
@@ -3390,7 +3390,7 @@
           "Vdd": 3.6,
           "Vbias": 2.5,
           "Vout": 1.2,
-          "Vofs": -41.3
+          "Vofs": 41.3
         }
       },
       {
@@ -3400,7 +3400,7 @@
           "Vdd": 3.6,
           "Vbias": 2.5,
           "Vout": 2.4,
-          "Vofs": 50.2
+          "Vofs": -50.2
         }
       },
       {
@@ -3410,7 +3410,7 @@
           "Vdd": 3.6,
           "Vbias": 5.0,
           "Vout": 0.5,
-          "Vofs": -12.55
+          "Vofs": 12.55
         }
       },
       {
@@ -3420,7 +3420,7 @@
           "Vdd": 3.6,
           "Vbias": 5.0,
           "Vout": 1.2,
-          "Vofs": -36.3
+          "Vofs": 36.3
         }
       },
       {
@@ -3430,7 +3430,7 @@
           "Vdd": 3.6,
           "Vbias": 5.0,
           "Vout": 2.4,
-          "Vofs": 63.0
+          "Vofs": -63.0
         }
       },
       {
@@ -3440,7 +3440,7 @@
           "Vdd": 3.6,
           "Vbias": 10.0,
           "Vout": 0.5,
-          "Vofs": -19.45
+          "Vofs": 19.45
         }
       },
       {
@@ -3450,7 +3450,7 @@
           "Vdd": 3.6,
           "Vbias": 10.0,
           "Vout": 1.2,
-          "Vofs": -31.0
+          "Vofs": 31.0
         }
       },
       {
@@ -3460,7 +3460,7 @@
           "Vdd": 3.6,
           "Vbias": 10.0,
           "Vout": 2.4,
-          "Vofs": 76.7
+          "Vofs": -76.7
         }
       },
       {
@@ -3470,7 +3470,7 @@
           "Vdd": 3.6,
           "Vbias": 20.0,
           "Vout": 0.5,
-          "Vofs": -37.83
+          "Vofs": 37.83
         }
       },
       {
@@ -3480,7 +3480,7 @@
           "Vdd": 3.6,
           "Vbias": 20.0,
           "Vout": 1.2,
-          "Vofs": -25.2
+          "Vofs": 25.2
         }
       },
       {
@@ -3490,7 +3490,7 @@
           "Vdd": 3.6,
           "Vbias": 20.0,
           "Vout": 2.4,
-          "Vofs": 90.6
+          "Vofs": -90.6
         }
       },
       {
@@ -3500,7 +3500,7 @@
           "Vdd": 3.6,
           "Vbias": 40.0,
           "Vout": 0.5,
-          "Vofs": -92.95
+          "Vofs": 92.95
         }
       },
       {
@@ -3510,7 +3510,7 @@
           "Vdd": 3.6,
           "Vbias": 40.0,
           "Vout": 1.2,
-          "Vofs": -15.2
+          "Vofs": 15.2
         }
       },
       {
@@ -3520,7 +3520,7 @@
           "Vdd": 3.6,
           "Vbias": 40.0,
           "Vout": 2.4,
-          "Vofs": 104.1
+          "Vofs": -104.1
         }
       },
       {
@@ -3530,7 +3530,7 @@
           "Vdd": 3.6,
           "Vbias": 80.0,
           "Vout": 0.5,
-          "Vofs": -212.51
+          "Vofs": 212.51
         }
       },
       {
@@ -3540,7 +3540,7 @@
           "Vdd": 3.6,
           "Vbias": 80.0,
           "Vout": 1.2,
-          "Vofs": -0.7
+          "Vofs": 0.7
         }
       },
       {
@@ -3550,7 +3550,7 @@
           "Vdd": 3.6,
           "Vbias": 80.0,
           "Vout": 2.4,
-          "Vofs": 114.6
+          "Vofs": -114.6
         }
       }
     ]

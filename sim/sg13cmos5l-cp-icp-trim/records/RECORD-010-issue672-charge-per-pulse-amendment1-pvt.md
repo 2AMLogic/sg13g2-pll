@@ -1,4 +1,4 @@
-# RECORD-010: DR-010 Amendment 1 charge pump, open-loop charge per switching pulse across trim code, held VOUT and PVT (RECORD-006's method on the amended DUT) — the dump-level term is gone, a −6.7 to −15.3 fC steering-switch floor remains, and at the lowest charge per cycle (2.5 uA, 24.4 MHz) it is 6.7–14.9 % of T_ref, above the 5 % criterion at all 51 conditions
+# RECORD-010: DR-010 Amendment 1 charge pump, open-loop charge per switching pulse across trim code, held VOUT and PVT (RECORD-006's method on the amended DUT) — actual Q0 is −15.34 to −2.73 fC at 2.5–20 uA, and the matched-control rerun is pending
 
 - **Slug**: `sg13cmos5l-cp-icp-trim`
 - **Issue**: #672 ("Low `Icp x T_ref`", the third of the four campaigns the
@@ -8,8 +8,8 @@
   `corners/` files are byte-identical to the implementation base `7e9bc84e`
   (= `origin/main` at build time). This record adds:
   `../testbench/gen_pulse_charge_r2.py`, `../testbench/collect_pulse_r2.py`,
-  `../testbench/test_gen_pulse_charge_r2.py`, the two decks
-  `../testbench/tb_cp_pulse_r2_{actual,ideal}.sp`,
+  `../testbench/test_gen_pulse_charge_r2.py`, the three decks
+  `../testbench/tb_cp_pulse_r2_{actual,ideal,matched}.sp`,
   `../testbench/cp_pulse_r2_variant.diff`, five
   `../testbench/pulse_r2_*.request.json` files,
   `../testbench/pinned-closure.pulse-r2.csv`, five reports under
@@ -34,17 +34,16 @@
   of the 2026-10-09 snapshot.
 - **Decks**: `tb_cp_pulse_r2_actual.sp` (sha256 `b27dee488cca…`) instantiates
   the snapshot's `cp`; `tb_cp_pulse_r2_ideal.sp` (sha256 `fa1952658e9c…`)
-  instantiates `cp_idbuf` and serves two controls, told apart only by their
-  units' FOFS rail: `ideal0` holds it at 0 V (VDUMP = VOUT), `matched` sets it
-  to −ofs / 1e-4, the actual buffer's measured idle offset at that very
-  condition, so VDUMP = VOUT − ofs. No limit is declared anywhere in this
-  record; every measurement is characterization.
+  instantiates `cp_idbuf` with FOFS = 0 for the zero-offset measurement. The corrected
+  `tb_cp_pulse_r2_matched.sp` uses the same circuit with a new banner. It commands
+  FOFS = (VDUMP_actual − VOUT_actual) / 1e-4 at each operating point.
 - **Corner coverage**: 6 trim codes (2.5, 5, 10, 20, 40, 80 uA) x 3 held-VOUT
   values (0.50, 1.20, 2.40 V) x 17 corners (5 MOS corners x {−40, 27, 125} C
-  at 3.3 V, plus `mos_tt` / 27 C at 3.0 and 3.6 V) x 3 controls (`actual`,
-  `ideal0`, `matched`): **918 units, every one run and collected, none
-  dropped, none errored, none inconclusive**, plus one fleet probe per deck
-  (2 units). 920 units in all.
+  at 3.3 V, plus `mos_tt` / 27 C at 3.0 and 3.6 V). The actual and zero-offset grids each supply
+  306 usable units. With their two probes, 614 units contribute to the tables.
+  The earlier 306-unit attempt reflected the actual VDUMP offset about VOUT.
+  Its raw report is retained as `../reports/sim.pulse_r2_reversed_offset.json`.
+  The matched grid and charge decomposition await a corrected batch run.
 - **PDK**: `ihp-sg13cmos5l` revision `607e18d4bd9214a52575c194b4181ef449f9252f`
   and `ihp-sg13g2` revision `5cccb161f7492697cfa52eb14dc03beb00bdca9e`
   (`sim/README.md`'s pins), staged as the same 11-file closure RECORD-008/009
@@ -70,7 +69,7 @@ highest `f_ref`) a few fC is a large fraction of Icp · T_ref.
 This record measures the signed per-pulse charge of UP-only, DN-only and
 simultaneous pulses at three widths and fits Q(w) = I·w + Q0 per mode, with the
 operating conditions as request axes, and normalizes the simultaneous-pulse
-intercept Q0 by the measured UP-leg current times a reference period. It is
+intercept Q0 by the measured correcting-leg current magnitude times a reference period. It is
 the open-loop, isolated-pulse bench: it predicts the static phase error a
 locked loop would need in order to replace Q0 each cycle (RECORD-006's
 "predicted phase error" form); it is not a closed-loop measurement.
@@ -91,13 +90,13 @@ pulse, `ipl<k>` the average current over 1–6 ns of the widest pulse.
    the slowest unit the simultaneous 6.4 ns pulse integrates to −8.0 fC once
    settled against −7.55 fC over RECORD-006's +12 ns window (a single-unit
    local probe before this grid, not evidence here). The committed `qt<k>`
-   now bounds what the window misses: at most 0.0030 fC over any pulse of the
-   918 units (`settling-check.json`), and VDUMP returns to within 97 µV of its
+   now bounds what the window misses: below 0.0031 fC over any pulse of the
+   612 grid units (`settling-check.json`), and VDUMP returns to within 97 µV of its
    idle level by the end of every actual run.
 2. **The idle output current is carried per pulse.** The amended buffer's
    input pair draws up to 73 pA of gate current at 125 C (−6.5 fA to 73 pA
    over the actual grid), about 0.002 fC over the longer window; the fit uses
-   q − ip·(w + 61 ns). The correction moves Q0 by at most 0.0047 fC; RECORD-006
+   q − ip·(w + 61 ns). The correction moves Q0 by less than 0.0048 fC; RECORD-006
    subtracted nothing because its baseline was fA.
 3. **Operating conditions are request axes.** Trim code, held VOUT and the
    offset rail are `corners.units` rails (`Vbias`, `Vout`, `Vofs`) next to
@@ -122,13 +121,15 @@ Q0 per repetition as well.
 | `pulse_r2_probe_ideal0.request.json` (same corner, the ideal deck) | 1 | `klt-sim-8b52fe9decb9` | pass | `sim.pulse_r2_probe_ideal0.json` |
 | `pulse_r2_actual.request.json` (306 units) | 306 | 4 shards, below | **306 pass** | `sim.pulse_r2_actual.json` |
 | `pulse_r2_ideal0.request.json` (306 units) | 306 | 4 shards, below | **306 pass** | `sim.pulse_r2_ideal0.json` |
-| `pulse_r2_matched.request.json` (306 units, phase B) | 306 | 4 shards, below | **306 pass** | `sim.pulse_r2_matched.json` |
+| Original reversed-offset request (superseded) | 306 | 4 shards, below | rejected as a matched control | `sim.pulse_r2_reversed_offset.json` |
+| `pulse_r2_matched.request.json` (corrected phase B) | 306 | pending | outstanding | pending |
+
 
 Each 306-unit request is split by klt into four balanced jobs of at most 77
 units (`max_units_per_job` 100, a stated 1500 s job wall), at most four in
 flight. All jobs ran on `c7i.4xlarge` spot instances in `us-east-1`,
 `aws-batch-fleet`, `runner_compatibility: match`. Per job: job id, elapsed
-and capacity wait in `../corners/pulse-r2/batch-jobs.csv`, receipts in
+and capacity wait for accepted runs in `../corners/pulse-r2/batch-jobs.csv`. Unit counts come from receipts or, for a single missing count, the grid total less the other shards. Receipts are in
 `../reports/pulse-r2-batch-receipts/`.
 
 - `actual`: `klt-sim-96b945007788` (370 s, capacity wait 327 s / 4 attempts),
@@ -138,11 +139,11 @@ and capacity wait in `../corners/pulse-r2/batch-jobs.csv`, receipts in
 - `ideal0`: `klt-sim-09380550d5c6` (215 s, 66 s / 2), `klt-sim-3c8043e23704`
   (229 s, 58 s / 2), `klt-sim-2fc5bfc48af8` (220 s, 63 s / 2), `klt-sim-9ffe35b8cc24`
   (214 s, 1141 s / 10; submitted but never launched, launched again).
-- `matched`: `klt-sim-72b6cfb5a20e` (213 s, 60 s / 2), `klt-sim-262f6b61e46d` (212 s,
+- Reversed-offset attempt: `klt-sim-72b6cfb5a20e` (213 s, 60 s / 2), `klt-sim-262f6b61e46d` (212 s,
   67 s / 2), `klt-sim-0cf7205415fd` (211 s, 1135 s / 10) and `klt-sim-de783db1aec0`
   (211 s, 1142 s / 10), both submitted but never launched and launched again.
 
-The `ideal0` and `matched` grids were resubmitted as one batch set with the
+The `ideal0` and historical reversed-offset grids were resubmitted as one batch set with the
 ideal probe while the fleet was saturated: 19 `batch_no_capacity` refusals in
 that invocation (17 in the `actual`/`ideal0` one), every one waited out under
 `--wait-for-capacity 600`; the three shards whose 600 s budget was exhausted
@@ -175,11 +176,13 @@ python3 -I testbench/collect_pulse_r2.py \
     probe_actual=reports/sim.pulse_r2_probe_actual.json \
     probe_ideal0=reports/sim.pulse_r2_probe_ideal0.json \
     actual=reports/sim.pulse_r2_actual.json ideal0=reports/sim.pulse_r2_ideal0.json
+# Corrected phase B: run on the batch submitter with the pinned PDK.
 python3 -I testbench/gen_pulse_charge_r2.py \
     --pinned-pdk /home/ubuntu/share/pdk/ihp-sg13g2 --offsets corners/pulse-r2/offsets.csv
 klt sim testbench/pulse_r2_matched.request.json --backend batch \
-    --wait-for-capacity 600 --capacity-retries 3 --portable-paths \
-    -o RUN/matched/out --format json --report-out RUN/matched/set-report.json
+    --wait-for-capacity 600 --portable-paths \
+    -o RUN/matched/out --format json --report-out reports/sim.pulse_r2_matched.json
+# Retain the new batch receipts with reports/pulse-r2-batch-receipts/.
 python3 -I testbench/collect_pulse_r2.py --complete \
     --pinned-closure testbench/pinned-closure.pulse-r2.csv --out-dir corners/pulse-r2 \
     probe_actual=reports/sim.pulse_r2_probe_actual.json \
@@ -188,17 +191,16 @@ python3 -I testbench/collect_pulse_r2.py --complete \
     matched=reports/sim.pulse_r2_matched.json
 ```
 
-That is the ordered form of what was run: the `actual` grid and its probe
-were submitted once (`--capacity-retries 3`); the ideal probe, the `ideal0`
-and the `matched` grids were last submitted together as one batch set with
-`--capacity-retries 5`. The committed reports are the per-member
-`report.json` files, byte-identical (`--portable-paths`: no client host path
-in any of them). Request sha256:
-actual `70b9c3bd…`, ideal0 `dd1aaf51…`, matched `d9844230…`, probe actual
-`0cd9f4ba…`, probe ideal0 `c94ce618…`. Deck sha256: actual
-`b27dee488cca…`, ideal `fa1952658e9c…`. Variant diff `fd3346aba…`; pinned
-closure `e44c5796a…`. Report sha256: probe actual `050d2f2a…`, probe ideal0
-`c5429182…`, actual `93da44be…`, ideal0 `4d9ab3f7…`, matched `f0280f30…`.
+The first collector invocation reproduces the committed tables from the four accepted reports.
+The commands beginning with corrected phase B describe the outstanding run. On the original
+submission, the actual grid and its probe ran once. The zero-offset probe and grid were
+submitted with the now-rejected offset grid. Request sha256 values for the accepted runs are
+actual `70b9c3bd…`, ideal0 `dd1aaf51…`, probe actual `0cd9f4ba…` and probe ideal0 `c94ce618…`.
+The new matched request is `860eff93…` and its deck is `f9f2d60d…`. The historical reversed
+request was `d9844230…` (commit `330dabed`) and its retained batch report is `f0280f30…`.
+Report hashes for the accepted runs are actual `93da44be…`, ideal0 `4d9ab3f7…`, probe actual
+`050d2f2a…` and probe ideal0 `c5429182…`. The variant diff is `fd3346aba…` and the pinned
+closure is `e44c5796a…`.
 
 Attempt history, disclosed: the first `ideal0` and `matched` grids and the
 first ideal probe ran on an earlier banner of the ideal deck (the same
@@ -213,7 +215,7 @@ per-member receipts are kept under
 `../reports/pulse-r2-batch-receipts/superseded-first-attempt/`, beside the
 three set reports of the invocations themselves (`probes`, `phaseA`,
 `phaseAB2`): the first two carry the final `actual` members and the
-superseded ideal ones, the third the final ideal members. The fleet was
+superseded ideal ones, the third the accepted zero-offset run and the rejected offset run. The fleet was
 saturated during the re-run: the ideal probe's first resubmission met three
 `batch_no_capacity` refusals and its client was terminated at the tool's time
 cap; the three queued 1-unit jobs it left (`klt-sim-1377fe2a4ceb`,
@@ -221,16 +223,16 @@ cap; the three queued 1-unit jobs it left (`klt-sim-1377fe2a4ceb`,
 `klt sim --cancel` and the probe was resubmitted with the grids. The `actual`
 grid and its probe ran once.
 
-## Provenance checks (`collect_pulse_r2.py --complete`, exit 0)
+## Provenance checks (phase A replay)
 
 - **Reconciliation** (`grid-reconciliation.json`): each report against the
-  request that defines its grid. 920 of 920 units (2 + 306 x 3; 0 missing, 0
+  request that defines its grid. 614 of 614 phase A units (2 + 306 x 2; 0 missing, 0
   duplicated, 0 unexpected, every corner identity equal to its request's),
   92 measurements per unit, every declared row present once and no undeclared
-  row, header totals equal to the rows counted, all 920 `pass`.
-- **Staged PDK** (`staged-pdk-check.json`): in all five reports every one of
+  row, header totals equal to the rows counted, all 614 `pass`. All 306 corrected phase B units are outstanding.
+- **Staged PDK** (`staged-pdk-check.json`): in the four accepted reports every one of
   the 11 `staged_model_inputs` has a `source_sha256` equal to the pinned
-  value, and every one of the 14 runner sides (two probes, 12 shards) carried
+  value, and every one of the 10 runner sides (two probes, eight shards) carried
   the same staged digests (`models_staged`); the fleet image's own PDK tree
   contributed no model byte.
 - **DUT and deck closure** (`dut-closure-check.json`): each report's
@@ -241,35 +243,35 @@ grid and its probe ran once.
   byte-identical to their grid's unit at the same condition (92 of 92
   measurements equal, all 36 charges equal).
 - **Settling** (`settling-check.json`): the remainder after the integration
-  window is at most 0.0030 fC (actual), 0.0029 fC (ideal0) and 0.0029 fC
-  (matched) over any pulse, against the 0.02 fC bound the collector enforces.
-- **Ideal levels** (`matched-check.json`): every `ideal0` unit's idle VDUMP
-  equals its VOUT exactly and every `matched` unit's equals VOUT − ofs to
-  within 4.4e-16 V (the collector's bound is 20 µV, the 10 µV print resolution
-  of the transient average), and every matched FOFS rail equals −ofs / 1e-4 of
-  the `actual` grid's offset at that condition to 3.1e-16 V (306 of 306).
+  window is below 0.0031 fC (actual) and 0.0030 fC (ideal0) over any pulse,
+  against the 0.02 fC bound the collector enforces.
+- **Ideal levels**: every zero-offset unit measures idle VDUMP equal to VOUT. The corrected
+  matched check compares the two measured idle VDUMP values at each condition (20 µV tolerance)
+  and separately checks the scaled rail against the actual signed offset. For example, at
+  `mos_ss`, 125 °C, 3.3 V, 80 µA, VOUT = 0.50 V, the original control measured
+  0.465918 V versus the actual 0.534082 V. All 306 historical units miss the tolerance.
 - **Against RECORD-009**: the actual deck's idle signed offset at VOUT 2.40 V,
   10 uA code, agrees with RECORD-009's DC grid (`ofs_off_at2p40_mv_10`) to
   within 0.016 mV at all 15 MOS/temperature corners.
 
 ## Results
 
-Every value is in `../corners/pulse-r2/`: `units.csv` (920 units: idle levels,
-settling and baseline figures), `pulses.csv` (16 560 applied pulses),
-`fits.csv` (2 760 unit x mode fits), `offsets.csv` (306 conditions),
-`per-cycle.csv` (4 600 unit x reference-frequency rows),
-`decomposition.csv` (306 conditions x three controls). Sign convention:
+Every value is in `../corners/pulse-r2/`: `units.csv` (614 units: idle levels,
+settling and baseline figures), `pulses.csv` (11 052 applied pulses),
+`fits.csv` (1 842 unit x mode fits), `offsets.csv` (306 conditions),
+`per-cycle.csv` (3 070 unit x reference-frequency rows),
+`decomposition.csv` (306 conditions, actual and ideal0 columns populated). Sign convention:
 positive charge = into the filter; a negative intercept is charge the loop
 must replace with an UP lead, i.e. a positive static phase error.
 
 ### Quality of the fits
 
-Max residual of the six-point line: median 0.017 fC, 90th percentile 0.11 fC,
+Max residual of the six-point line: median 0.026 fC, 90th percentile 0.13 fC,
 max 0.94 fC (the 80 uA code at VOUT 2.40 V and 125 C, UP-only: the delivered
 current is still settling inside the 1.6 ns pulse, 0.2 % of a 520 fC pulse;
 0.18 fC at most at the 2.5 uA code).
-Q0 per repetition agree to a median of 0.014 fC (90th percentile 0.074, max
-0.24 fC). The baseline correction moves Q0 by at most 0.0047 fC.
+Q0 per repetition agree to a median of 0.014 fC (90th percentile 0.075, max
+0.24 fC). The baseline correction moves Q0 by less than 0.0048 fC.
 
 ### Idle levels (actual deck)
 
@@ -293,7 +295,7 @@ saturation as a source follower one V_GS above its gate rail whenever that
 level exceeds VOUT, so at low VOUT the node is a cascode point and the
 dump level never reaches it. `sw_n − VDUMP` is −0.3 .. −57 mV everywhere and
 tracks VOUT when on. The dump level therefore reaches only the N leg's node
-at low VOUT, and the level term below is carried by that leg alone.
+at low VOUT. Quantifying its contribution requires the matched control.
 
 ### Per-pulse intercept per trim code and held VOUT (actual, 17 corners each)
 
@@ -323,8 +325,8 @@ their corners (mos/T/Vdd/VOUT), and the UP-only / DN-only ranges:
 
 Readings:
 
-- **The per-cycle error charge of the amended cp is −6.7 to −15.3 fC at the
-  2.5–20 uA codes** (all three held VOUT values), nearly independent of the
+- **The per-cycle error charge of the amended cp is −15.34 to −2.73 fC at the
+  2.5–20 uA codes** (204 conditions across all three held VOUT values), nearly independent of the
   trim code (the switch devices do not change with it) and shrinking in
   magnitude with VOUT, from VOUT 0.50 V (−12 to −15 fC) to VOUT 2.40 V (−2 to
   −8 fC); at 40 uA it is −14.4 to +1.9 fC and at 80 uA −12.8 to +10.0 fC. The
@@ -341,51 +343,11 @@ Readings:
 
 ### What the three controls separate
 
-Q0 of the simultaneous pulse per code and VOUT, mean over the 17 corners (fC):
-`level` = matched − ideal0 (the DC dump-level term RECORD-006 isolated) and
-`buffer` = actual − matched (the real buffer's finite output impedance and
-recovery):
+The zero-offset control still has a simultaneous intercept of −13.95 to +10.46 fC
+across 306 conditions. Separating the effect of idle dump level (matched − ideal0)
+from the change on replacing the real buffer (actual − matched) requires the corrected
+matched measurement. Both terms and their bounds are withheld.
 
-| code | VOUT | actual | matched | ideal0 | level | buffer | abs(level) max | abs(buffer) max |
-|---|---|---|---|---|---|---|---|---|
-| 2.5 uA | 0.50 V | −13.43 | −13.41 | −13.04 | −0.38 | −0.02 | 0.67 | 2.72 |
-| 2.5 uA | 1.20 V | −10.28 | −11.13 | −10.77 | −0.36 | +0.85 | 0.61 | 1.92 |
-| 2.5 uA | 2.40 V | −7.48 | −9.50 | −9.74 | +0.24 | +2.01 | 0.26 | 2.52 |
-| 5 uA | 0.50 V | −13.43 | −13.29 | −12.85 | −0.44 | −0.14 | 0.73 | 2.47 |
-| 5 uA | 1.20 V | −10.15 | −10.70 | −10.41 | −0.29 | +0.56 | 0.53 | 1.62 |
-| 5 uA | 2.40 V | −7.20 | −8.97 | −9.25 | +0.28 | +1.77 | 0.31 | 2.33 |
-| 10 uA | 0.50 V | −13.33 | −13.03 | −12.40 | −0.63 | −0.31 | 0.99 | 2.21 |
-| 10 uA | 1.20 V | −9.85 | −9.89 | −9.66 | −0.23 | +0.04 | 0.45 | 1.18 |
-| 10 uA | 2.40 V | −6.48 | −7.96 | −8.27 | +0.32 | +1.48 | 0.38 | 2.20 |
-| 20 uA | 0.50 V | −12.91 | −12.53 | −11.27 | −1.26 | −0.38 | 1.52 | 2.17 |
-| 20 uA | 1.20 V | −9.17 | −8.29 | −8.13 | −0.16 | −0.88 | 0.37 | 2.13 |
-| 20 uA | 2.40 V | −4.66 | −5.86 | −6.22 | +0.36 | +1.20 | 0.47 | 1.96 |
-| 40 uA | 0.50 V | −11.84 | −12.14 | −9.03 | −3.11 | +0.31 | 3.79 | 3.22 |
-| 40 uA | 1.20 V | −7.72 | −5.09 | −5.04 | −0.05 | −2.63 | 0.22 | 3.95 |
-| 40 uA | 2.40 V | +0.07 | −0.50 | −1.25 | +0.75 | +0.56 | 1.44 | 1.21 |
-| 80 uA | 0.50 V | −9.07 | −11.88 | −4.61 | −7.27 | +2.81 | 9.31 | 7.90 |
-| 80 uA | 1.20 V | −3.95 | +1.76 | +1.65 | +0.11 | −5.71 | 0.31 | 7.03 |
-| 80 uA | 2.40 V | +8.11 | +9.75 | +8.04 | +1.71 | −1.64 | 2.50 | 3.04 |
-
-- **The dump-level term is gone where it mattered.** RECORD-006 measured the
-  level term as −36.6 fC of its −41.3 fC (ideal follower with vs without the
-  0.937 V shift, 10 uA, nominal). On the amended buffer it is within ±0.67 fC
-  at the 2.5 uA code and within ±1.0 fC up to 10 uA (every VOUT). It grows
-  again at 40–80 uA and VOUT 0.50 V (mean −3.1 and −7.3 fC, max 3.8 and 9.3),
-  where the buffer's own offset is +6.6 .. +34.1 mV; at 32× the 2.5 uA charge
-  per cycle that is 0.4 % of T_ref or less.
-- **What remains is the steering switches' own charge.** `ideal0`, with a
-  stiff dump node at exactly VOUT, still intercepts at −13.9 to +10.5 fC over
-  the 306 conditions (−13.0 to −12.4 fC mean at 2.5–10 uA, VOUT 0.50 V). The
-  real buffer's finite output impedance shifts the floor by −5.7 to +2.8 fC
-  (mean per code and VOUT): it returns +0.9 to +2.0 fC at the low codes and
-  VOUT 1.20–2.40 V (VDUMP absorbs part of each transient) and moves it the
-  other way at 80 uA and VOUT 1.20 V. Interpretation, not isolated here: the
-  two legs' switch drivers are logical inverses, so each leg breaks before it
-  makes at one edge and makes before it breaks at the other, and the
-  commutation charge of the 6u/0.3u steering devices, not the buffer, sets the
-  floor. RECORD-006 saw the same floor (−8.1 fC for `ideal_dump` at 10 uA,
-  VOUT 2.387 V; this record: −6.5 .. −8.3 fC mean at 10 uA, VOUT 2.40 V).
 - **Bias loading of the control** (disclosed, RECORD-006's named confound):
   replacing XBUF removes its supply branch and its input-pair gate load on
   VOUT. Idle `i(Vdd)` at `mos_tt`/27 C/3.3 V, VOUT 1.20 V: actual −15.6 uA
@@ -396,10 +358,11 @@ recovery):
 ### Plateau currents
 
 The UP-leg fit slope I (dQ/dw over 1.6–6.4 ns, the current that converts a
-pulse-width change into charge) is 100.0–100.9 % of the nominal code at
+pulse-width change into charge) is 99.99–101.11 % of the nominal code at
 VOUT 0.50–1.20 V (all codes) and dips to 87.6 % at VOUT 2.40 V, 2.5 uA
 (2.189 µA); the direct 6.4 ns plateau average (2.317–2.425 µA at 2.5 uA)
-differs from the slope by up to 5.8 % at 2.5 uA and under 0.6 % at 40–80 uA.
+differs from the slope by up to 10.34 % relative to the slope at 2.5 uA
+(2.41541 µA plateau, 2.189045 µA slope at `mos_tt`, 27 °C, 3.0 V, VOUT 2.40 V) and under 0.6 % at 40–80 uA.
 At short pulse widths the delivered currents are not the DC trim table's:
 against RECORD-009's `mm_at2p40_pct` (−0.36 .. −0.24 % at 10 uA, VOUT 2.40 V)
 the up/dn mismatch from the fit slopes differs by up to 10.1 pp at 2.5 uA and
@@ -411,9 +374,10 @@ twice: by the fit slope and, in its `*_pl_*` columns, by the 6.4 ns plateau
 
 ### The error per reference cycle
 
-−Q0_both / (I_up · T_ref) in percent of T_ref, the UP lead a locked loop needs
-to replace the simultaneous-pulse intercept: worst over the 51 conditions
-(code x 3 VOUT x 17 corners) with its corner (mos/T/Vdd/VOUT), then the
+Phase error (%) = −100 Q0_both / (|I_correcting| · T_ref). A deficit requires an UP
+interval. An excess requires a DN interval (25 of the 306 actual conditions).
+For each code and reference frequency the table gives the largest prediction
+over 3 VOUT values and 17 corners, its corner (mos/T/Vdd/VOUT), then the
 smallest, then how many of the 51 are at or above the 5 % criterion of
 `target-spec.md` row 7's dual-lock definition. Reference endpoints are
 DR-014's corner union (3.5060–24.4058 MHz) and PVT intersection
@@ -431,8 +395,8 @@ DR-014's corner union (3.5060–24.4058 MHz) and PVT intersection
 (The worst condition of every cell at the 2.5–10 uA codes is
 `mos_tt`/27 C/3.6 V, VOUT 0.50 V; at 40 uA `mos_fs`/−40 C/3.3 V, VOUT 0.50 V
 and at 80 uA `mos_ff`/−40 C/3.3 V, VOUT 0.50 V, where Q0 is most negative. A
-negative figure means the intercept has the other sign: the loop would need an
-UP lag.)
+negative figure means the intercept has the other sign: the loop would need a
+DN lead.)
 
 - **The requested 2.5 uA / lowest-`f_ref` case** (3.5060 MHz, the slow-bundle
   floor 445.3 MHz / 127): charge per cycle 624–717 fC, error 0.96–2.14 % of
@@ -500,6 +464,7 @@ UP lag.)
 
 ## Still owed (tracked in #672)
 
+The corrected 306-unit matched-control fleet run and its decomposition are outstanding.
 Row 7 (static phase error) across PVT on the amended cp with the current sized
 divider at the 600 MHz tuple, `mos_ss`/125 C included (#514 is related, not a
 blocker); Monte Carlo on the extracted leg, which no open issue tracks. The

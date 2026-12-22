@@ -20,7 +20,7 @@ directory; stdlib only, no klt:
 (`offsets.csv`, which phase B's generator reads, is written from the `actual`
 grid alone, so the collector can be run before the `matched` grid exists; a
 grid not supplied is reported as owed and is not an error unless `--complete`
-is given, which the final collection of the record passes.)
+is given. The corrected matched batch report is outstanding.)
 
 Writes, all under --out-dir:
     units.csv           one row per unit: corner identity, control, idle levels
@@ -34,10 +34,10 @@ Writes, all under --out-dir:
     offsets.csv         the actual buffer's signed idle VDUMP - VOUT per
                         condition (the matched control's input)
     per-cycle.csv       one row per unit x reference-frequency endpoint: the
-                        charge a reference cycle delivers at the measured UP
-                        current, and the error charges as a fraction of T_ref
+                        charge and signed phase at the correcting leg current
+                        (UP for a deficit, DN for an excess)
                         (RECORD-006's "predicted phase error" form), normalized
-                        twice: by the UP leg's fit slope dQ/dw and, in the
+                        twice: by that leg's fit slope dQ/dw and, in the
                         `*_pl_*` columns, by its direct 6.4 ns plateau average
     decomposition.csv   one row per condition: Q0 of the three controls and the
                         level term (matched - ideal0) and buffer-dynamics term
@@ -55,16 +55,19 @@ the staged one; a deck or snapshot hash that is not the committed one (the deck
 re-derived from the generator); a probe that is not the grid's own unit; a
 pulse whose post-window remainder exceeds QT_MAX_C (the window did not reach
 the settled baseline); an ideal control whose idle VDUMP is not its commanded
-level; a matched unit whose FOFS rail is not -ofs / 1e-4 of the actual grid's
-offset.  A large error charge is a result, never a self-check failure.
+level; a matched unit whose scaled FOFS rail differs from the signed actual
+offset or whose measured idle VDUMP differs from the actual measurement.  A large error charge is a result, never a self-check failure.
 """
 import argparse
 import csv
+import fcntl
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
@@ -88,7 +91,7 @@ FREF_MHZ = {"union_floor": 3.5060, "intersection_floor": 4.3167, "lock_point": 9
 #: self-check bounds (a breach is a method failure, not a result)
 QT_MAX_C = 0.02e-15        # |remainder after the integration window| per pulse
 LEVEL_TOL_V = 2e-5         # an ideal control's idle VDUMP vs its commanded level
-RAIL_TOL_V = 1e-4 * 1e-6   # the matched FOFS rail vs -ofs / 1e-4 (0.1 uV of offset)
+RAIL_TOL_V = 1e-4 * 1e-6   # the matched FOFS rail vs the signed offset (in output volts)
 MODES = gen.MODES
 
 
@@ -125,9 +128,12 @@ def reconcile(gid, req_rel, req, r):
     rows = r["corners"]
     ids = [c["corner_id"] for c in rows]
     missing, twice, undeclared, identity, unknown, graded, failed = [], [], [], [], [], [], []
+    invalid_values = []
     for c in rows:
         cid = c["corner_id"]
         names = [m["name"] for m in c["measurements"]]
+        invalid_values.extend(f"{cid}:{m['name']}" for m in c["measurements"]
+                              if not base.is_num(m.get("value")))
         missing += [f"{cid}:{n}" for n in declared if n not in names]
         twice += [f"{cid}:{n}" for n in base.repeated(names)]
         undeclared += [f"{cid}:{n}" for n in sorted(set(names) - set(declared))]
@@ -161,6 +167,7 @@ def reconcile(gid, req_rel, req, r):
         "measurement_rows_expected": len(units) * len(declared),
         "measurement_rows_collected": sum(len(c["measurements"]) for c in rows),
         "measurement_rows_missing": missing,
+        "measurement_values_invalid": invalid_values,
         "measurement_rows_duplicated": twice,
         "measurement_rows_undeclared": undeclared,
         "header_totals": header, "counted_totals": counted,
@@ -238,6 +245,18 @@ def fmt(v):
     return "" if v is None else repr(v)
 
 
+# Only these files belong to this collector in the user-selected output directory.
+OUTPUTS = ("grid-reconciliation.json", "dut-closure-check.json", "staged-pdk-check.json",
+           "settling-check.json", "matched-check.json", "probe-consistency.json", "units.csv",
+           "pulses.csv", "fits.csv", "offsets.csv", "per-cycle.csv", "decomposition.csv", "batch-jobs.csv")
+
+
+def matched_errors(actual, matched):
+    """Compare the commanded offset and measured idle voltage independently."""
+    rail = gen.OFS_SCALE * matched["vofs_v"]
+    return abs(rail - actual["ofs_v"]), abs(matched["vdump_quiet_v"] - actual["vdump_quiet_v"])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-closure", default="testbench/pinned-closure.pulse-r2.csv")
@@ -248,6 +267,33 @@ def main():
     a = ap.parse_args()
     out = (BENCH / a.out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    # Stage the replay before replacing the previous results. Serialize publication
+    # and invalidate the old success marker before changing any public table.
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        stage = pathlib.Path(tmp)
+        try:
+            status = collect(a, stage)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            error = f"invalid or unreadable input: {exc}"
+            (stage / "summary.json").write_text(json.dumps({"ok": False, "problems": [error]}, indent=1) + "\n")
+            print(error, file=sys.stderr)
+            status = 1
+        lock = os.open(out, os.O_RDONLY)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            (out / "summary.json").unlink(missing_ok=True)
+            for name in OUTPUTS:
+                if (stage / name).exists():
+                    (stage / name).replace(out / name)
+                else:
+                    (out / name).unlink(missing_ok=True)
+            (stage / "summary.json").replace(out / "summary.json")
+        finally:
+            os.close(lock)
+    return status
+
+
+def collect(a, out):
     problems = []
 
     with open(BENCH / a.pinned_closure, newline="") as fh:
@@ -292,6 +338,14 @@ def main():
     recon = {gid: recon[gid] for gid in GRIDS}
     (out / "grid-reconciliation.json").write_text(json.dumps(recon, indent=1) + "\n")
 
+    if problems:
+        summary = {"grids_supplied": sorted(have), "grids_owed": sorted(set(GRIDS) - have),
+                   "units_collected": {gid: recon[gid]["units_collected"] for gid in sorted(have)},
+                   "problems": problems, "ok": False}
+        (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+        print("\n".join(problems), file=sys.stderr)
+        return 1
+
     # --- DUT and deck closure: the committed deck (re-derived from the generator)
     # and the r2 snapshot, on the client side by name and on every runner side ---
     raw = (BENCH / gen.SNAPSHOT).read_bytes()
@@ -302,7 +356,7 @@ def main():
     for gid, rel, r in grids:
         control = GRIDS[gid][0]
         deck = f"testbench/{gen.DECK_OF[control]}"
-        want = gen.deck_text(control, raw.decode())   # the same deck for ideal0 and matched
+        want = gen.deck_text(control, raw.decode())
         if (BENCH / deck).read_text() != want:
             problems.append(f"{gid}: {deck} differs from what gen_pulse_charge_r2.py derives; re-run the generator")
         deck_sha = sha256_file(BENCH / deck)
@@ -325,6 +379,11 @@ def main():
 
     # --- staged PDK (RECORD-008's rules) and the batch job table ---
     checks, jobs = {}, []
+    receipts = BENCH / "reports" / "pulse-r2-batch-receipts"
+    unit_counts = {}
+    for path in receipts.glob("*.batch-receipt*.json"):
+        receipt = json.loads(path.read_text())
+        unit_counts[receipt["job_id"]] = receipt["unit_count"]
     for gid, rel, r in grids:
         staged_rows = r["environment"]["staged_model_inputs"]
         staged = {e["name"]: e for e in staged_rows}
@@ -352,11 +411,17 @@ def main():
         checks[gid]["ok"] = not (missing or extra or mismatch or twice) and all(j["ok"] for j in per_job)
         if not checks[gid]["ok"]:
             problems.append(f"{gid}: staged model inputs are not exactly the pinned closure: {checks[gid]}")
+        shard_counts = {f["job_id"]: unit_counts.get(f["job_id"], f.get("unit_count"))
+                        for f in fleet_blocks(r)}
+        unknown = [job for job, count in shard_counts.items() if count is None]
+        if len(unknown) == 1:
+            known = sum(count for count in shard_counts.values() if count is not None)
+            shard_counts[unknown[0]] = r["corner_count"] - known
         for f in fleet_blocks(r):
             cw = f.get("capacity_wait") or {}
             jobs.append({
                 "grid": gid, "report": rel, "control": GRIDS[gid][0], "netlist": r["netlist"]["path"],
-                "status": r["status"], "job_id": f.get("job_id"), "provider": f.get("provider"),
+                "grid_status": r["status"], "job_id": f.get("job_id"), "provider": f.get("provider"),
                 "region": f.get("region"), "instance_type": f.get("instance_type"),
                 "lifecycle": f.get("lifecycle"), "job_state": f.get("state"), "exit_code": f.get("exit_code"),
                 "elapsed_seconds": f.get("elapsed_seconds"), "concurrency": f.get("concurrency"),
@@ -366,8 +431,7 @@ def main():
                 "capacity_wait_requested_s": cw.get("requested_s"), "capacity_waited_s": cw.get("waited_s"),
                 "capacity_attempts": cw.get("attempts"), "client_submitted_at": f.get("client_submitted_at"),
                 "client_launched_at": f.get("client_launched_at"), "client_collected_at": f.get("client_collected_at"),
-                "corners": r["corner_count"], "passed": r["passed"], "failed": r["failed"],
-                "errored": r["errored"], "inconclusive": r["inconclusive"],
+                "unit_count": shard_counts[f["job_id"]],
                 "netlist_sha256": r["environment"].get("netlist_sha256"),
             })
     (out / "staged-pdk-check.json").write_text(json.dumps(checks, indent=1) + "\n")
@@ -443,23 +507,28 @@ def main():
         if control == "ideal0" and urow["vofs_v"] != 0.0:
             problems.append(f"{gid}/{urow['corner_id']}: ideal0 carries a non-zero FOFS rail {urow['vofs_v']}")
 
-    # --- matched control: FOFS is -ofs / 1e-4 of the actual grid's offset ---
-    mcheck = {"units": 0, "offset_sources": 0, "max_rail_error_v": 0.0, "ok": True}
-    for (gid, key), (urow, _) in by_key.items():
-        if GRIDS[gid][0] != "matched":
-            continue
-        if key not in offsets:
-            problems.append(f"{gid}/{urow['corner_id']}: no actual-grid offset for this condition")
-            continue
-        err = abs(urow["vofs_v"] * gen.OFS_SCALE + offsets[key])
-        mcheck["units"] += 1
-        mcheck["max_rail_error_v"] = max(mcheck["max_rail_error_v"], err)
-        if err > RAIL_TOL_V:
-            problems.append(f"{gid}/{urow['corner_id']}: FOFS rail {urow['vofs_v']} V is not -ofs/1e-4 of the "
-                            f"actual offset {offsets[key]} V (error {err} V)")
-    mcheck["ok"] = mcheck["units"] > 0 and not any("FOFS rail" in p or "no actual-grid offset" in p for p in problems)
+    # Compare measured idle voltages at the same process, temperature, supply, code and VOUT.
+    mcheck = {"units": 0, "offset_sources": len(offsets), "max_rail_error_v": 0.0,
+              "max_idle_difference_v": 0.0, "ok": None}
     if "matched" in have:
-        mcheck["offset_sources"] = len(offsets)
+        mcheck["ok"] = True
+        for (gid, key), (urow, _) in by_key.items():
+            if gid != "matched":
+                continue
+            if key not in offsets:
+                problems.append(f"{gid}/{urow['corner_id']}: no actual-grid offset for this condition")
+                mcheck["ok"] = False
+                continue
+            rail_err, idle_diff = matched_errors(by_key[("actual", key)][0], urow)
+            mcheck["units"] += 1
+            mcheck["max_rail_error_v"] = max(mcheck["max_rail_error_v"], rail_err)
+            mcheck["max_idle_difference_v"] = max(mcheck["max_idle_difference_v"], idle_diff)
+            if rail_err > RAIL_TOL_V or idle_diff > LEVEL_TOL_V:
+                problems.append(f"{gid}/{urow['corner_id']}: offset error {rail_err} V, "
+                                f"measured idle VDUMP differs from actual by {idle_diff} V")
+                mcheck["ok"] = False
+    if mcheck["units"] == 0:
+        mcheck["max_rail_error_v"] = mcheck["max_idle_difference_v"] = None
     (out / "matched-check.json").write_text(json.dumps(mcheck, indent=1) + "\n")
 
     # --- probe = grid unit ---
@@ -498,13 +567,14 @@ def main():
         p_up, p_dn = up["i_plateau_a"], -dn["i_plateau_a"]
         for name, mhz in FREF_MHZ.items():
             t_ref = 1.0 / (mhz * 1e6)
-            q_cyc = i_up * t_ref
-            q_pl = p_up * t_ref
+            use_dn = f["q0_c"] > 0
+            q_cyc = (i_dn if use_dn else i_up) * t_ref
+            q_pl = (p_dn if use_dn else p_up) * t_ref
             per_cycle.append({
                 "grid": f["grid"], "corner_id": f["corner_id"], "control": f["control"], "mos": f["mos"],
                 "temp_c": f["temp_c"], "vdd_v": f["vdd_v"], "code_ua": f["code_ua"], "vout_v": f["vout_v"],
                 "fref_name": name, "fref_mhz": mhz, "t_ref_s": t_ref, "i_up_a": i_up, "i_dn_a": i_dn,
-                "q_cycle_c": q_cyc, "q0_both_c": f["q0_c"], "q0_up_c": up["q0_c"], "q0_dn_c": dn["q0_c"],
+                "correcting_leg": "dn" if use_dn else "up", "q_cycle_c": q_cyc, "q0_both_c": f["q0_c"], "q0_up_c": up["q0_c"], "q0_dn_c": dn["q0_c"],
                 "phase_err_pct": -f["q0_c"] / q_cyc * 100.0, "err_up_pct": up["q0_c"] / q_cyc * 100.0,
                 "err_dn_pct": dn["q0_c"] / q_cyc * 100.0, "err_sum_pct": (up["q0_c"] + dn["q0_c"]) / q_cyc * 100.0,
                 "mismatch_pct": (i_up - i_dn) / (0.5 * (i_up + i_dn)) * 100.0 if i_up + i_dn else "",
@@ -567,14 +637,14 @@ def main():
               ["mos", "temp_c", "vdd_v", "code_ua", "vout_v", "ofs_v"])
     write_csv("per-cycle.csv", per_cycle, ["grid", "corner_id", "control", "mos", "temp_c", "vdd_v", "code_ua",
                                            "vout_v", "fref_name", "fref_mhz", "t_ref_s", "i_up_a", "i_dn_a",
-                                           "q_cycle_c", "q0_both_c", "q0_up_c", "q0_dn_c", "phase_err_pct",
+                                           "correcting_leg", "q_cycle_c", "q0_both_c", "q0_up_c", "q0_dn_c", "phase_err_pct",
                                            "err_up_pct", "err_dn_pct", "err_sum_pct", "mismatch_pct",
                                            "i_up_pl_a", "i_dn_pl_a", "q_cycle_pl_c", "phase_err_pl_pct",
                                            "err_up_pl_pct", "err_dn_pl_pct", "err_sum_pl_pct", "mismatch_pl_pct"])
     write_csv("decomposition.csv", decomp, ["mos", "temp_c", "vdd_v", "code_ua", "vout_v"]
-              + [f"{q}_{mode}_{c}" for c in gen.CONTROLS for mode in MODES for q in ("q0", "i")]
-              + [f"{q}_{c}" for c in gen.CONTROLS for q in ("ofs", "idd", "vswp", "vswn")]
-              + [f"{t}_{mode}" for t in ("level", "buffer") for mode in MODES])
+              + [f"{q}_{mode}_{c}_{unit}" for c in gen.CONTROLS for mode in MODES for q, unit in (("q0", "c"), ("i", "a"))]
+              + [f"{q}_{c}_{unit}" for c in gen.CONTROLS for q, unit in (("ofs", "v"), ("idd", "a"), ("vswp", "v"), ("vswn", "v"))]
+              + [f"{t}_{mode}_c" for t in ("level", "buffer") for mode in MODES])
     if jobs:
         write_csv("batch-jobs.csv", jobs, list(jobs[0].keys()))
 
