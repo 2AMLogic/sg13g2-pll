@@ -11,6 +11,11 @@ PINS = BENCH / "testbench/pinned-closure.otabuf-mc.csv"
 PROBE = BENCH / "reports/sim.otabuf_mc_positive_probe.json"
 CONTROL = BENCH / "reports/sim.otabuf_mc_negative_control.json"
 GRID = BENCH / "reports/sim.otabuf_mc.json"
+COLLECTED = BENCH / "corners/otabuf-mc"
+DOCUMENTED = dict(pins="testbench/pinned-closure.otabuf-mc.csv",
+                  probe="reports/sim.otabuf_mc_positive_probe.json",
+                  control="reports/sim.otabuf_mc_negative_control.json",
+                  grid="reports/sim.otabuf_mc.json")
 BINDING_MEASUREMENT = "ofs_off_max_mv_80"
 BINDING_CORNER = "mos_ss_mismatch/novdd/125C"
 
@@ -21,13 +26,36 @@ class ProvenanceTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.out = Path(scratch.name)
 
-    def replay(self, *, pins=PINS, probe=PROBE, control=CONTROL, grid=GRID):
+    def replay(self, *, out=None, pins=PINS, probe=PROBE, control=CONTROL, grid=GRID):
         return subprocess.run(
-            [sys.executable, "-I", "testbench/collect_otabuf_mc.py", "--out-dir", str(self.out),
+            [sys.executable, "-I", "testbench/collect_otabuf_mc.py",
+             "--out-dir", str(out or self.out),
              "--pinned-closure", str(pins), f"probe={probe}",
              f"control={control}", f"grid={grid}"],
             cwd=BENCH, capture_output=True, text=True, check=False,
         )
+
+    def assertSameTables(self, out, committed):
+        expected = {p.relative_to(committed) for p in committed.rglob("*") if p.is_file()}
+        self.assertEqual({p.relative_to(out) for p in out.rglob("*") if p.is_file()}, expected)
+        for rel in sorted(expected):
+            self.assertEqual((out / rel).read_bytes(), (committed / rel).read_bytes(), str(rel))
+
+    def test_external_out_dir(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            out = Path(scratch).resolve()
+            self.assertFalse(out.is_relative_to(BENCH))
+            result = self.replay(out=out, **DOCUMENTED)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(str(out), result.stdout)
+            self.assertSameTables(out, COLLECTED)
+
+    def test_in_bench_out_dir(self):
+        result = self.replay(**DOCUMENTED)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(str(self.out.relative_to(BENCH)), result.stdout)
+        self.assertNotIn(str(self.out), result.stdout)
+        self.assertSameTables(self.out, COLLECTED)
 
     def test_unpinned_staged_file(self):
         pins = self.out / "pins.csv"
