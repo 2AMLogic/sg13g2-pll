@@ -243,7 +243,6 @@ def main():
     (out / "control-check.json").write_text(json.dumps(ctrl, indent=1) + "\n")
 
     # --- samples.csv / per-corner.csv / batch-jobs.csv ---
-    grid = reports.get("grid", (None, None))[1]
     samples, per, jobs = [], [], []
     for gid, (rel, r) in reports.items():
         if gid not in REQUESTS or r is None:
