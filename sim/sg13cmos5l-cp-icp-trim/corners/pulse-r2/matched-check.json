@@ -1,7 +1,7 @@
 {
- "units": 0,
+ "units": 306,
  "offset_sources": 306,
- "max_rail_error_v": null,
- "max_idle_difference_v": null,
- "ok": null
+ "max_rail_error_v": 3.0531133177191805e-16,
+ "max_idle_difference_v": 0.0,
+ "ok": true
 }

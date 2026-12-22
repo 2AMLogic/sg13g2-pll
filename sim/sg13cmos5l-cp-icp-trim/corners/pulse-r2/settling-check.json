@@ -46,5 +46,17 @@
   "fit_resid_max_c": 1.752942857142857e-16,
   "fit_resid_raw_max_c": 1.752942857142857e-16,
   "ok": true
+ },
+ "matched": {
+  "units": 306,
+  "qt_max_c": 2.90647e-18,
+  "qt_max_unit": "mos_ff/Vbias=80.000_Vdd=3.300_Vofs=276.350_Vout=0.500V/125C",
+  "qt_bound_c": 2e-17,
+  "units_over_bound": [],
+  "vdump_late_vs_quiet_max_v": 0.0,
+  "baseline_dev_max_a": 9.9999999997142e-19,
+  "fit_resid_max_c": 1.7579749999999988e-16,
+  "fit_resid_raw_max_c": 1.7579749999999909e-16,
+  "ok": true
  }
 }
