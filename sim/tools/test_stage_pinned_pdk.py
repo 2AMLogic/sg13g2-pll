@@ -361,6 +361,8 @@ class ResolvePinnedPdk(unittest.TestCase):
             tree, readme, head = self._git_fixture(td)
             lookalike = f"PDK-PIN ihp-sg13cmos5l {head}\n"
             for planted in (cold_start_readme("0" * 40, before=lookalike),
+                            cold_start_readme("0" * 40,
+                                              before="## Cold start example\n" + lookalike),
                             cold_start_readme("0" * 40, after=lookalike)):
                 readme.write_text(planted)
                 with self.assertRaises(SystemExit) as ctx:
@@ -390,6 +392,7 @@ class ResolvePinnedPdk(unittest.TestCase):
         with TemporaryDirectory() as td:
             tree, readme, head = self._git_fixture(td)
             for planted in (f"PDK-PIN ihp-sg13cmos5l {head}\n",
+                            f"### Cold start\nPDK-PIN ihp-sg13cmos5l {head}\n",
                             cold_start_readme(None),
                             cold_start_readme("UNKNOWN")):
                 readme.write_text(planted)

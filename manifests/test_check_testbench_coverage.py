@@ -142,6 +142,12 @@ class Cov(CovBase):
         p.write_text(p.read_text().replace("## Cold start", "## Warm start"))
         self.assertEqual(self.run_main()[0], 1)
 
+    def test_inline_cold_start_mention_preserves_pins_and_bench_index(self):
+        p = self.sim / "README.md"
+        expected = chk.parse_readme(self.sim)
+        p.write_text("See `## Cold start` for pins.\n\n" + p.read_text())
+        self.assertEqual(chk.parse_readme(self.sim), expected)
+
     def test_pins_are_read_by_the_shared_cold_start_reader(self):
         # #686: the gate and the pinned-PDK staging helper read the same
         # Cold start pins through sim/tools/cold_start.py.

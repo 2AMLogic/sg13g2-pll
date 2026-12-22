@@ -31,7 +31,7 @@ import re
 from pathlib import Path
 
 #: The section heading, as `sim/README.md` writes it.
-HEADING = "## Cold start"
+HEADING_RE = re.compile(r"^## Cold start[ \t]*\r?$", re.M)
 
 #: What a tree is pinned at when no record establishes its revision.
 UNKNOWN = "UNKNOWN"
@@ -44,9 +44,10 @@ def section(text):
     """The "## Cold start" section of `text`: everything after the heading up
     to the next level-two heading (`###` subsections included), or None when
     `text` has no such heading."""
-    if HEADING not in text:
+    heading = HEADING_RE.search(text)
+    if heading is None:
         return None
-    return re.split(r"\n## ", text.split(HEADING, 1)[1], 1)[0]
+    return text[heading.end():].partition("\n## ")[0]
 
 
 def pins(text):
