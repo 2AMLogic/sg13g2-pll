@@ -71,6 +71,7 @@ EXPECTED_TESTS = (
     ("stage-pinned-pdk-unit-tests", g("sim/tools/test_stage_pinned_pdk.py")),
     ("vco-period-jitter-extract-unit-tests",
      g("sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py")),
+    ("netlist-export-klt-unit-tests", g("design/test_netlist_export_klt.py")),
     ("stdlib-gates-runner-unit-tests", g(RUNNER_TEST)),
 )
 EXPECTED_CHECKS = (
