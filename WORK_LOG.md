@@ -11,6 +11,12 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-22
 
+- **PR #692**: refactor: read Cold start PDK pins through one shared reader
+- **PR #688**: feat: redraw pll_cp for DR-010 Amendment 1 and refresh cp PEX evidence
+- **PR #691**: test: preserve stub argument boundaries in the netlist export test
+- **Issue #686** (closed): Use one Cold start PDK pin reader for staging and Item 9
+- **Issue #683** (closed): layout: redraw pll_cp for the DR-010 Amendment 1 dump-buffer sizing; refresh cp LVS/ERC/PEX evidence
+- **Issue #689** (closed): Preserve argument boundaries in the klt netlist test stub
 - **PR #687**: feat: route netlist.sh exports through klt netlist with --klt
 - **PR #684**: fix: widen cp_dumpbuf mirror loads and PMOS pair for 80 uA tracking
 - **Issue #685** (closed): design/netlist.sh invokes raw xschem, which the worker host rules forbid: add a --klt netlisting mode
