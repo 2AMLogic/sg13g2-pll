@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "testbench/pulse_r2_probe_ideal0.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-8b52fe9decb9",
+      "job_ids": [
+        "klt-sim-8b52fe9decb9"
+      ],
+      "report": "out/pulse_r2_probe_ideal0/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-8b52fe9decb9",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "testbench/pulse_r2_ideal0.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-09380550d5c6",
+        "klt-sim-9ffe35b8cc24",
+        "klt-sim-3c8043e23704",
+        "klt-sim-2fc5bfc48af8"
+      ],
+      "report": "out/pulse_r2_ideal0/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-9ffe35b8cc24",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-2fc5bfc48af8",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-09380550d5c6",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3c8043e23704",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "testbench/pulse_r2_matched.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-72b6cfb5a20e",
+        "klt-sim-0cf7205415fd",
+        "klt-sim-262f6b61e46d",
+        "klt-sim-de783db1aec0"
+      ],
+      "report": "out/pulse_r2_matched/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-262f6b61e46d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-72b6cfb5a20e",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-de783db1aec0",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-0cf7205415fd",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

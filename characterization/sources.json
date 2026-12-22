@@ -68,9 +68,9 @@
   },
   {
    "id": "cp-dumpbuf-nominal-only",
-   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (low Icp*Tref, row 7 across PVT, MC on the extracted leg); Monte Carlo offset and post-layout idle tracking are now measured",
+   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured",
    "issue": "#672",
-   "text": "The DR-010 dump buffer's evidence on the Amendment 1 sizing: RECORD-009 (#671) is the systematic PVT grid on the schematic (condition 1 passes at every trim code at all 15 corners and both supply endpoints, 80 uA binding 76.95 mV against the 100 mV bound). #672 has now delivered two of the four campaigns it tracked. Monte Carlo on the buffer offset (sg13cmos5l-cp-icp-trim-mc RECORD-005): 1500 samples over 5 mismatch sections x 3 temperatures x N=100, seed 178, VDUMP observed at idle; no sample reaches the bound, the worst of 9000 idle-offset samples being 90.03 mV at mos_ss/125 C, 80 uA code (9.97 mV inside), sample sigma 2.6-5.8 mV against systematic 7.4-77.0 mV, with a live positive probe and a dead negative control that reproduces RECORD-009's nominal unit; no yield target is ratified. Post-layout idle tracking across PVT (sg13cmos5l-klt-pex-signoff RECORD-013): RECORD-009's grid reproduced on the flattened schematic leg and on the matched #683 extraction, 17 units each, 102/102 verdicts per leg, extracted 80 uA binding 80.28 mV at mos_ss/125 C (19.72 mV inside), the extraction adding +0.02 to +5.73 mV in proportion to the systematic offset. Still owed, tracked in #672: low Icp*Tref (the switching-charge consequence of the level error at the lowest charge per cycle is not measured), row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple on the 2026-10-09 buffer, mos_ss/125 C fails in the divider, #514; a partial, warm-started result from which no row-7 number is ratified; no closed-loop run on the amended buffer exists), and Monte Carlo on the extracted leg. No spec row is edited."
+   "text": "The DR-010 dump buffer's evidence on the Amendment 1 sizing: RECORD-009 (#671) is the systematic PVT grid on the schematic (condition 1 passes at every trim code at all 15 corners and both supply endpoints, 80 uA binding 76.95 mV against the 100 mV bound). #672 has now delivered three of the four campaigns it tracked. Monte Carlo on the buffer offset (sg13cmos5l-cp-icp-trim-mc RECORD-005): 1500 samples over 5 mismatch sections x 3 temperatures x N=100, seed 178, VDUMP observed at idle; no sample reaches the bound, the worst of 9000 idle-offset samples being 90.03 mV at mos_ss/125 C, 80 uA code (9.97 mV inside), sample sigma 2.6-5.8 mV against systematic 7.4-77.0 mV, with a live positive probe and a dead negative control that reproduces RECORD-009's nominal unit; no yield target is ratified. Post-layout idle tracking across PVT (sg13cmos5l-klt-pex-signoff RECORD-013): RECORD-009's grid reproduced on the flattened schematic leg and on the matched #683 extraction, 17 units each, 102/102 verdicts per leg, extracted 80 uA binding 80.28 mV at mos_ss/125 C (19.72 mV inside), the extraction adding +0.02 to +5.73 mV in proportion to the systematic offset. Low Icp*Tref (sg13cmos5l-cp-icp-trim RECORD-010): RECORD-006's open-loop pulse-charge method re-pointed at the amended cp over 6 trim codes x 3 held-VOUT values x 17 corners with actual, ideal zero-offset and matched-offset controls (918 units, batch fleet, pinned closure); the simultaneous-pulse intercept is -6.7 to -15.3 fC at the 2.5-20 uA codes, the dump-level term RECORD-006 isolated is within +/-0.73 fC at 2.5-5 uA, and what remains is the steering switches' own charge (ideal zero-offset control -13.9 to +10.5 fC); normalized by the measured UP-leg current times T_ref, the predicted static phase error is 0.96-2.14 % at the requested 2.5 uA / 3.506 MHz case and 6.69-14.91 % at the smallest charge per cycle (2.5 uA, 24.4058 MHz, 90-103 fC per cycle), above the 5 % dual-lock criterion at all 51 conditions, so the 2.5 uA code crosses 5 % above 8.2-18.2 MHz and the 5 uA code above 16.5-39.3 MHz (by held VOUT) while 10 uA and above stay within 3.67 % across the corner union; open-loop and isolated-pulse, so no row-7 number is ratified from it. Still owed, tracked in #672: row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple on the 2026-10-09 buffer, mos_ss/125 C fails in the divider, #514; no closed-loop run on the amended buffer exists), and Monte Carlo on the extracted leg. No spec row is edited."
   },
   {
    "id": "cp-vout-cap-pm-nominal-only",
@@ -8666,6 +8666,710 @@
     "divider-hot-corner-odd-n-off-by-one"
    ],
    "record_sha256": "fa108750f18b9fa51fec91dc1d491794219c99b0ebd16b018caf8f9621216c3c"
+  },
+  {
+   "id": "cp-dumpbuf-charge-per-cycle",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "cp with the DR-010 tracking dump buffer as amended by DR-010 Amendment 1 (#671), frozen as netlist-snapshots/cp_otabuf_r2.spice (sha256 d251fd5e...), RECORD-009's own snapshot; equal to design/sg13cmos5l/netlist/cp.spice modulo its provenance header. Two diagnostic controls replace its six-pin XBUF with an ideal VCVS: VDUMP = VOUT (ideal0) and VDUMP = VOUT - ofs with the actual buffer's measured idle offset (matched)",
+   "context": "schematic, not extracted; systematic only (one unit per condition); open-loop isolated-pulse charge per switching pulse, RECORD-006's method (sg13cmos5l-closed-loop-lock) re-pointed at the amended cp; the normalization predicts the static phase a locked loop needs and is not a closed-loop measurement",
+   "conditions": "6 trim codes (2.5-80 uA) x held VOUT 0.50/1.20/2.40 V x 17 corners (5 MOS x -40/27/125 C at 3.3 V plus mos_tt/27 C at 3.0 and 3.6 V) x 3 controls = 918 units, plus one fleet probe per deck; UP-only, DN-only and simultaneous pulses of 1.6/3.2/6.4 ns, twice each, 100 ns apart, charge integrated to 60 ns after each pulse; 10 ps timestep; batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report and on every runner side; ngspice-47, klt client 0.10.11, fleet runner 0.10.0",
+   "method": "klt sim batch runs of two generated decks (testbench/gen_pulse_charge_r2.py: the cp alone, ideal bias sources as v(Vbias) x 1 uA, VOUT held by an ideal source, ideal PWL drive scaled by VDD; 92 .meas cards per unit); per unit and mode a least-squares fit Q(w) = I w + Q0 over six baseline-corrected pulse charges, Q0 normalized by the UP-leg fit slope and by its 6.4 ns plateau average times T_ref at DR-014's reference endpoints; collected, checked (reconciliation, staged PDK, deck and snapshot closure, probe = grid unit, settling, ideal and matched levels) and decomposed into level and buffer terms by testbench/collect_pulse_r2.py",
+   "record": "sim/sg13cmos5l-cp-icp-trim/records/RECORD-010-issue672-charge-per-pulse-amendment1-pvt.md",
+   "tables": [
+    {
+     "id": "fits",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/fits.csv",
+     "sha256": "18e38957c0f9b76ab70553ef313b7a46ed67032c0a308da5cbb29abfeb222625"
+    },
+    {
+     "id": "per_cycle",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/per-cycle.csv",
+     "sha256": "f7b0fba0bd8b2281c510b496076e922cdad4f53ab6628a7894cbf647608267b7"
+    },
+    {
+     "id": "decomposition",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/decomposition.csv",
+     "sha256": "ee061bc756bac6ab1474af281f3f172765ac7f6cea0a89bcf5cee012ed00112e"
+    },
+    {
+     "id": "units",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/units.csv",
+     "sha256": "2aeb9f03070e5282af8a31eee3f360c9d74ece4f00ec4f8ce6e8af43cde82de7"
+    },
+    {
+     "id": "offsets",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/offsets.csv",
+     "sha256": "1bcc1d8aec42f54c468787404b1eafd99d57f4789b8075df57f1e47cd87672fb"
+    },
+    {
+     "id": "batch_jobs",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/batch-jobs.csv",
+     "sha256": "d29bdd7586aaded09839b3018259d79150850ff479dd55d836e1286310859ab9"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "fits",
+     "column": "q0_c",
+     "units": "C",
+     "quantity": "simultaneous-pulse charge intercept Q0_both, 2.5 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle)",
+     "where": {
+      "grid": "actual",
+      "mode": "both",
+      "code_ua": "2.5"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "fits",
+     "column": "q0_c",
+     "units": "C",
+     "quantity": "simultaneous-pulse charge intercept Q0_both, 5.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle)",
+     "where": {
+      "grid": "actual",
+      "mode": "both",
+      "code_ua": "5.0"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "fits",
+     "column": "q0_c",
+     "units": "C",
+     "quantity": "simultaneous-pulse charge intercept Q0_both, 10.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle)",
+     "where": {
+      "grid": "actual",
+      "mode": "both",
+      "code_ua": "10.0"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "fits",
+     "column": "q0_c",
+     "units": "C",
+     "quantity": "simultaneous-pulse charge intercept Q0_both, 20.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle)",
+     "where": {
+      "grid": "actual",
+      "mode": "both",
+      "code_ua": "20.0"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "fits",
+     "column": "q0_c",
+     "units": "C",
+     "quantity": "simultaneous-pulse charge intercept Q0_both, 40.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle)",
+     "where": {
+      "grid": "actual",
+      "mode": "both",
+      "code_ua": "40.0"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "fits",
+     "column": "q0_c",
+     "units": "C",
+     "quantity": "simultaneous-pulse charge intercept Q0_both, 80.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle)",
+     "where": {
+      "grid": "actual",
+      "mode": "both",
+      "code_ua": "80.0"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 2.5 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "2.5",
+      "fref_name": "union_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 5.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "5.0",
+      "fref_name": "union_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 10.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "10.0",
+      "fref_name": "union_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 20.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "20.0",
+      "fref_name": "union_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 40.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "40.0",
+      "fref_name": "union_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 80.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "80.0",
+      "fref_name": "union_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 2.5 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "2.5",
+      "fref_name": "intersection_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 5.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "5.0",
+      "fref_name": "intersection_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 10.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "10.0",
+      "fref_name": "intersection_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 20.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "20.0",
+      "fref_name": "intersection_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 40.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "40.0",
+      "fref_name": "intersection_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 80.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "80.0",
+      "fref_name": "intersection_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 2.5 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "2.5",
+      "fref_name": "lock_point"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 5.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "5.0",
+      "fref_name": "lock_point"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 10.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "10.0",
+      "fref_name": "lock_point"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 20.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "20.0",
+      "fref_name": "lock_point"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 40.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "40.0",
+      "fref_name": "lock_point"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 80.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "80.0",
+      "fref_name": "lock_point"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 2.5 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "2.5",
+      "fref_name": "intersection_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 5.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "5.0",
+      "fref_name": "intersection_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 10.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "10.0",
+      "fref_name": "intersection_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 20.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "20.0",
+      "fref_name": "intersection_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 40.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "40.0",
+      "fref_name": "intersection_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 80.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "80.0",
+      "fref_name": "intersection_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 2.5 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "2.5",
+      "fref_name": "union_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 5.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "5.0",
+      "fref_name": "union_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 10.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "10.0",
+      "fref_name": "union_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 20.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "20.0",
+      "fref_name": "union_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 40.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "40.0",
+      "fref_name": "union_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pct",
+     "units": "% of T_ref",
+     "quantity": "predicted static phase error -Q0_both/(I_up T_ref), 80.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "80.0",
+      "fref_name": "union_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pl_pct",
+     "units": "% of T_ref",
+     "quantity": "the same normalized by the 6.4 ns plateau current instead of the fit slope, 2.5 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "2.5",
+      "fref_name": "union_floor"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "per_cycle",
+     "column": "phase_err_pl_pct",
+     "units": "% of T_ref",
+     "quantity": "the same normalized by the 6.4 ns plateau current instead of the fit slope, 2.5 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010)",
+     "where": {
+      "grid": "actual",
+      "code_ua": "2.5",
+      "fref_name": "union_ceiling"
+     },
+     "coverage_columns": [
+      "vout_v",
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    }
+   ],
+   "notes": [
+    "VERDICT: on the amended cp the simultaneous-pulse intercept, the charge a locked loop must replace each reference cycle, is -6.7 to -15.3 fC at the 2.5-20 uA codes over 306 conditions (-14.4 to +1.9 fC at 40 uA, -12.8 to +10.0 fC at 80 uA), largest in magnitude at mos_tt/27 C/3.6 V and VOUT 0.50 V (-15.34 fC at 2.5 uA) and shrinking with VOUT. It is nearly independent of the trim code and is carried by the N leg's turn-on (DN-only -17.1 to +4.9 fC against UP-only -6.5 to +9.7 fC).",
+    "The dump-level term RECORD-006 isolated (-36.6 fC of -41.3 fC on the 2026-10-09 follower) is within +/-0.73 fC at the 2.5-5 uA codes and +/-1.0 fC at 10 uA on the amended buffer; it grows to -3.1 and -7.3 fC mean at 40 and 80 uA, VOUT 0.50 V, where the buffer's own offset is +6.6 to +34.1 mV and the charge per cycle is 16-32x larger. What remains is the steering switches' own commutation charge: the ideal zero-offset control, with a stiff dump node at exactly VOUT, still intercepts at -13.9 to +10.5 fC. The real buffer's finite output impedance shifts it by -5.7 to +2.8 fC (mean per code and VOUT).",
+    "Normalized by the measured UP-leg fit slope times T_ref: at the requested 2.5 uA / 3.5060 MHz case (624-717 fC per cycle) the predicted static phase error is 0.96-2.14 % of T_ref; at the smallest charge per cycle (2.5 uA, 24.4058 MHz, 89.7-103.1 fC) it is 6.69-14.91 %, above the 5 % dual-lock criterion at all 51 conditions (8.75-11.63 % at VOUT 1.20 V). At 600 MHz / N = 64 the 2.5 uA code reads 2.57-5.73 % (7 of 51 at or above 5 %) and the 10 uA code 0.51-1.41 %; the 5 uA code crosses 5 % in 4 of 51 conditions at 17.4029 MHz and 24 of 51 at 24.4058 MHz; 10 uA and above stay within 3.67 % across the corner union. In the charge-error sense the 2.5 uA code holds 5 % only below 8.2-18.2 MHz and the 5 uA code below 16.5-39.3 MHz (by held VOUT); those tuples are the holes this campaign names. No spec row is edited and no row-7 number is ratified: this is an open-loop, isolated-pulse prediction with VOUT held by an ideal source.",
+    "At short pulse widths the delivered currents are not the DC trim table's: the UP-leg fit slope is 100.0-100.9 % of the nominal code at VOUT 0.50-1.20 V and 87.6-98.2 % at 2.40 V (2.5 uA), and the up/dn mismatch from the slopes differs from RECORD-009's DC mm_at2p40 by up to 10.1 pp at 2.5 uA and 1.8 pp at 10 uA (from the 6.4 ns plateau: 2.8 and 1.1 pp). per-cycle.csv therefore carries both normalizations.",
+    "Every unit reports dc_homotopy_recovery (dynamic gmin stepping, info) as the sibling decks do. The post-window remainder is at most 0.0030 fC per pulse, both probes are byte-identical to their grid's unit, the idle offset at VOUT 2.40 V and 10 uA agrees with RECORD-009's DC grid to 0.016 mV, and every staged model byte matches the pinned closure on all 14 runner sides. The ideal-deck grids were re-run once to correct the deck banner (same circuit body); no number of the first run is cited. No grid ran locally.",
+    "Still owed, tracked in #672: row 7 (static phase error) across PVT on the amended cp with the current sized divider (the closed-loop counterpart of this prediction), and Monte Carlo on the extracted leg."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "cp-dumpbuf-nominal-only"
+   ],
+   "record_sha256": "de30584e0f9917f88e278f08485de9b03694acc0bb04fff1fd9fd5246b5bbc73"
   },
   {
    "id": "divider-pex-640mhz-swallow-path-sizing",

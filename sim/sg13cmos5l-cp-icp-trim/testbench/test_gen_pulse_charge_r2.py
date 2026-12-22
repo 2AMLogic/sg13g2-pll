@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""sg13g2-pll :: sim/sg13cmos5l-cp-icp-trim/testbench/test_gen_pulse_charge_r2.py
+(issue #672, RECORD-010 of this slug).  Stdlib only; runs no simulation.
+
+    python3 -I testbench/test_gen_pulse_charge_r2.py
+
+Covers the pure functions of the RECORD-010 bench and its collector: the pulse
+plan and integration windows, the PWL drive, the measurement cards against the
+events, the `cp_idbuf` variant derivation, the FOFS rail's sign and scale, the
+corner-id spelling klt uses, the offsets file the matched control is built
+from, the per-mode charge fit (with the baseline correction), and the
+reconciliation of a report against its request.
+"""
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # python3 -I: no script dir
+sys.path.insert(0, str(HERE.parents[2] / "sim" / "tools"))
+import collect_pulse_r2 as col  # noqa: E402
+import gen_pulse_charge_r2 as gen  # noqa: E402
+
+CP_BLOCK = """.subckt cp UP DN IBP ICP IBN ICN VOUT VDD VSS
+*.ipin UP
+*.ipin DN
+XIUP UP UPB VDD VSS inv_hv
+XIDN DN DNB VDD VSS inv_hv
+XLEGP IBP ICP UP UPB VOUT VDUMP VDD cp_leg_p
+XLEGN IBN ICN DN DNB VOUT VDUMP VSS cp_leg_n
+XBUF VOUT IBN IBP VDUMP VDD VSS cp_dumpbuf
+XMBP nxp IBP VDD VDD sg13_hv_pmos w=24u l=1u ng=1 m=1
+.ends
+"""
+
+
+class PulsePlan(unittest.TestCase):
+    def test_events_follow_record_006_order_with_the_longer_spacing(self):
+        ev = gen.EVENTS
+        self.assertEqual(len(ev), gen.REPS * len(gen.MODES) * len(gen.WIDTHS_S))
+        # explicit expectation: rep -> mode -> width, 100 ns apart from 100 ns
+        expect, t = [], gen.T0_S
+        for _ in range(gen.REPS):
+            for mode in ("up", "dn", "both"):
+                for w in (1.6e-9, 3.2e-9, 6.4e-9):
+                    expect.append((mode, w, t))
+                    t += 100e-9
+        self.assertEqual(ev, expect)
+        self.assertAlmostEqual(gen.TSTOP_S, 1920e-9)
+        self.assertEqual((gen.SPACING_S, gen.POST_S, gen.PRE_S), (100e-9, 60e-9, 1e-9))
+
+    def test_pwl_carries_only_its_modes_and_record_006_edges(self):
+        up, dn, both = gen.pwl({"up"}), gen.pwl({"dn"}), gen.pwl({"both"})
+        # tokens per PWL: the origin pair plus one (time, level) pair per edge point
+        self.assertEqual([len(x.split()) for x in (up, dn, both)], [50, 50, 50])
+        self.assertEqual(len(gen.pwl({"up", "both"}).split()), 98)
+        self.assertEqual(gen.pwl({"up", "both"}), gen.STIMULUS.format(upw=gen.pwl({"up", "both"}),
+                         dnw="x").split("pwl(")[1].split(")")[0])
+        self.assertTrue(up.startswith("0.000000e+00 0 1.000000e-07 0 1.002500e-07 1 1.016000e-07 1 1.018500e-07 0"))
+        self.assertNotIn("3.000000e-07 0 3.002500e-07 1", dn)   # the UP-only pulses are not in DN
+        self.assertNotIn("4.000000e-07 0 4.002500e-07 1", up)   # nor the DN-only ones in UP
+        self.assertIn("3.000000e-07 0 3.002500e-07 1 3.064000e-07 1 3.066500e-07 0", up)
+        self.assertIn("7.000000e-07 0 7.002500e-07 1", both)    # the first simultaneous pulse
+
+    def test_measurement_windows_close_before_the_next_pulse(self):
+        meas = gen.measurements()
+        names = [m["name"] for m in meas]
+        self.assertEqual(len(names), len(set(names)))
+        by = {m["name"]: m["spice"] for m in meas}
+        for k, (mode, w, s) in enumerate(gen.EVENTS):
+            end = s + w + gen.POST_S
+            nxt = s + gen.SPACING_S
+            self.assertLess(end, nxt)
+            self.assertIn(f"q{k} integ i(Vpr) from={gen.ns(s - gen.PRE_S)} to={gen.ns(end)}", by[f"q{k}"])
+            self.assertIn(f"qt{k} integ i(Vpr) from={gen.ns(end)} to={gen.ns(nxt - 1e-9)}", by[f"qt{k}"])
+            self.assertEqual(f"ipl{k}" in by, w >= 3.2e-9)
+            self.assertEqual(f"vdon{k}" in by, w == 6.4e-9)
+        self.assertLess(gen.EVENTS[-1][2] + gen.EVENTS[-1][1] + gen.POST_S, gen.TSTOP_S)
+        self.assertEqual(len(meas), 92)
+
+
+class Variant(unittest.TestCase):
+    def test_ideal_block_replaces_xbuf_and_adds_the_ofs_pin(self):
+        block = gen.ideal_block(CP_BLOCK)
+        self.assertIn(".subckt cp_idbuf OFS UP DN IBP ICP IBN ICN VOUT VDD VSS\n*.ipin OFS\n*.ipin UP\n", block)
+        self.assertIn(gen.IDEAL_XBUF, block)
+        self.assertNotIn("XBUF", block)
+        self.assertIn("XMBP nxp IBP VDD VDD sg13_hv_pmos w=24u l=1u ng=1 m=1\n.ends\n", block)
+        diff = gen.variant_diff("* header\n" + CP_BLOCK)
+        self.assertIn("-XBUF VOUT IBN IBP VDUMP VDD VSS cp_dumpbuf", diff)
+        self.assertIn("+EDUMP VDUMP vdofs VOUT VSS 1", diff)
+        self.assertIn("+Eofs vdofs VSS OFS VSS 1e-4", diff)
+
+    def test_ideal_block_refuses_a_block_without_the_six_pin_xbuf(self):
+        old = CP_BLOCK.replace("XBUF VOUT IBN IBP VDUMP", "XBUF VOUT IBN VDUMP")   # the 2026-10-09 five-pin form
+        with self.assertRaises(SystemExit):
+            gen.ideal_block(old)
+        with self.assertRaises(SystemExit):
+            gen.cp_block(".subckt cp A B\n.ends\n")
+
+    def test_decks_share_the_stimulus_and_differ_only_in_the_dut(self):
+        actual, ideal = gen.deck_text("actual", "* h\n" + CP_BLOCK), gen.deck_text("ideal0", "* h\n" + CP_BLOCK)
+        self.assertTrue(actual.endswith("XCP up dn ibp icp ibn icn vcp VDD 0 cp\nVpr vcp vo dc 0\n"))
+        self.assertTrue(ideal.endswith("XCP fo up dn ibp icp ibn icn vcp VDD 0 cp_idbuf\nVpr vcp vo dc 0\n"))
+        self.assertIn(f".include ../{gen.SNAPSHOT}\n", actual)
+        self.assertIn(gen.SNAPSHOT_SHA256, actual)
+        self.assertNotIn("cp_idbuf", actual)
+        for text in (actual, ideal):
+            for card in ("Vdd VDD 0 dc 3.3", "Vbias VBIAS 0 dc 10", "Vout vo 0 dc 1.2", "Vofs fo 0 dc 0",
+                         "Brefbp ibp 0 I=v(Vbias)*1e-6", "Bup up 0 V=v(VDD)*v(ucmd)"):
+                self.assertIn(card, text)
+            self.assertNotIn("@", text)
+
+
+class Units(unittest.TestCase):
+    def test_grid_is_306_distinct_units_spelled_as_klt_spells_them(self):
+        units = gen.units_for("actual")
+        self.assertEqual(len(units), 306)
+        ids = [col.corner_id(u) for u in units]
+        self.assertEqual(len(set(ids)), 306)
+        self.assertEqual(ids[0], "mos_tt/Vbias=2.500_Vdd=3.300_Vofs=0.000_Vout=0.500V/-40C")
+        self.assertEqual(col.corner_id(gen.probe_unit()[0]),
+                         "mos_ss/Vbias=2.500_Vdd=3.300_Vofs=0.000_Vout=1.200V/125C")
+        codes = sorted({u["supply_v"]["Vbias"] for u in units})
+        self.assertEqual(codes, [2.5, 5.0, 10.0, 20.0, 40.0, 80.0])
+        self.assertEqual(sorted({u["supply_v"]["Vout"] for u in units}), [0.5, 1.2, 2.4])
+        self.assertEqual(sum(1 for u in units if u["supply_v"]["Vdd"] != 3.3), 36)   # two supply endpoints
+
+    def test_fofs_rail_sign_and_scale(self):
+        self.assertEqual(gen.fofs_of("actual", 0.003), 0.0)
+        self.assertEqual(gen.fofs_of("ideal0", -0.009), 0.0)
+        self.assertEqual(gen.fofs_of("matched", 0.00305), -30.5)     # VDUMP above VOUT -> VDUMP = VOUT - ofs
+        self.assertEqual(gen.fofs_of("matched", -0.00905), 90.5)
+        for bad in (None, float("nan"), 2.0):
+            with self.assertRaises(SystemExit):
+                gen.fofs_of("matched", bad)
+        # the deck's VCVS: VDUMP - vdofs = VOUT, vdofs = 1e-4 FOFS -> VDUMP = VOUT + 1e-4 FOFS
+        self.assertIn("EDUMP VDUMP vdofs VOUT VSS 1\nEofs vdofs VSS OFS VSS 1e-4\n", gen.IDEAL_XBUF)
+        self.assertAlmostEqual(0.00305 + gen.OFS_SCALE * gen.fofs_of("matched", 0.00305), 0.0)
+
+    def test_load_offsets_refuses_an_incomplete_or_non_finite_table(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "o.csv"
+            p.write_text("mos,temp_c,vdd_v,code_ua,vout_v,ofs_v\nmos_tt,27,3.3,2.5,0.5,0.001\n")
+            with self.assertRaises(SystemExit):
+                gen.load_offsets(p)
+            rows = ["mos,temp_c,vdd_v,code_ua,vout_v,ofs_v"] + [
+                f"{m},{t},{v},{c},{o},0.001" for (m, t, v, c, o) in gen.condition_points()]
+            p.write_text("\n".join(rows) + "\n")
+            offs = gen.load_offsets(p)
+            self.assertEqual(len(offs), 306)
+            units = gen.units_for("matched", offs)
+            self.assertTrue(all(abs(u["supply_v"]["Vofs"] + 10.0) < 1e-9 for u in units))
+            rows[1] = rows[1].rsplit(",", 1)[0] + ",nan"
+            p.write_text("\n".join(rows) + "\n")
+            with self.assertRaises(SystemExit):
+                gen.load_offsets(p)
+
+
+class Collector(unittest.TestCase):
+    def test_fit_recovers_the_line_and_subtracts_the_baseline(self):
+        i_up, q0, b = 2.5e-6, -9.5e-15, 27e-12
+        prs = []
+        for k, (mode, w, s) in enumerate(gen.EVENTS):
+            length = w + gen.PRE_S + gen.POST_S
+            q = (i_up * w + q0 if mode == "up" else -i_up * w + 2 * q0 if mode == "dn" else q0) + b * length
+            prs.append({"k": k, "mode": mode, "rep": k // 9, "width_s": w, "start_s": s, "q_c": q,
+                        "q_corr_c": q - b * length, "qt_c": 0.0, "ip_a": b,
+                        "ipl_a": i_up if w == 6.4e-9 else None})
+        up, dn, both = (col.fit(prs, m) for m in ("up", "dn", "both"))
+        self.assertAlmostEqual(up["i_fit_a"], i_up, places=18)
+        self.assertAlmostEqual(up["q0_c"], q0, places=28)
+        self.assertLess(up["max_resid_c"], 1e-28)   # exact line, round-off only
+        self.assertNotEqual(up["q0_raw_c"], up["q0_c"])           # the baseline is removed by the fit input
+        self.assertAlmostEqual(up["q0_raw_c"] - up["q0_c"], b * (gen.PRE_S + gen.POST_S), places=28)
+        self.assertAlmostEqual(dn["q0_c"], 2 * q0, places=28)
+        self.assertAlmostEqual(both["i_fit_a"], 0.0, places=18)
+        self.assertEqual(both["i_plateau_a"], i_up)
+        self.assertEqual(both["n"], 6)
+        self.assertAlmostEqual(up["q0_rep0_c"], q0, places=28)
+        self.assertAlmostEqual(up["q0_rep1_c"], q0, places=28)
+        # pulses.csv's corrected charge is the fit's input
+        rows = col.pulse_rows({f"q{k}": p["q_c"] for k, p in enumerate(prs)} |
+                             {f"qt{k}": 0.0 for k in range(18)} | {f"ip{k}": b for k in range(18)})
+        self.assertAlmostEqual(rows[0]["q_corr_c"], prs[0]["q_c"] - b * (1.6e-9 + 61e-9), places=28)
+
+    def test_as_staged_rewrites_the_include_as_klt_does(self):
+        self.assertEqual(col.as_staged("x\n.include ../netlist-snapshots/cp_otabuf_r2.spice\ny"),
+                         'x\n.include "cp_otabuf_r2.spice"\ny')
+
+    def test_reconcile_names_missing_duplicated_and_undeclared_rows(self):
+        req = {"netlist": "tb.sp", "measurements": [{"name": "a"}, {"name": "b"}],
+               "corners": {"units": gen.probe_unit() * 1 + [
+                   {"process": "mos_tt", "temperature_c": 27,
+                    "supply_v": {"Vdd": 3.3, "Vbias": 10, "Vout": 1.2, "Vofs": 0.0}}]}}
+        good = {"netlist": {"path": "x/tb.sp"}, "measurements": req["measurements"],
+                "corner_count": 2, "passed": 2, "failed": 0, "errored": 0, "inconclusive": 0,
+                "corners": [{"corner_id": col.corner_id(u), "process": u["process"], "temperature_c": u["temperature_c"],
+                             "supply_v": u["supply_v"], "status": "pass",
+                             "measurements": [{"name": "a", "status": "pass"}, {"name": "b", "status": "pass"}]}
+                            for u in req["corners"]["units"]]}
+        entry, problems = col.reconcile("g", "r.json", req, good)
+        self.assertEqual(problems, [])
+        self.assertTrue(entry["ok"])
+        bad = json.loads(json.dumps(good))
+        bad["corners"][1]["measurements"] = [{"name": "a", "status": "pass"}, {"name": "a", "status": "pass"},
+                                             {"name": "c", "status": "pass"}]
+        bad["corners"][1]["supply_v"]["Vout"] = 2.4
+        bad["corners"][1]["status"] = "fail"
+        _, problems = col.reconcile("g", "r.json", req, bad)
+        self.assertTrue(any("measurement_rows_missing: " in p and p.endswith(":b") for p in problems))
+        self.assertTrue(any("measurement_rows_duplicated: " in p and ":a" in p for p in problems))
+        self.assertTrue(any("measurement_rows_undeclared: " in p and ":c" in p for p in problems))
+        self.assertTrue(any("units_identity_differs_from_request" in p for p in problems))
+        self.assertTrue(any("units_status_differs_from_measurements" in p for p in problems))
+
+
+if __name__ == "__main__":
+    unittest.main()

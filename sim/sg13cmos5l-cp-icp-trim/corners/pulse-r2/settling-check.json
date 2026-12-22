@@ -1,0 +1,62 @@
+{
+ "probe_actual": {
+  "units": 1,
+  "qt_max_c": 2.20666e-18,
+  "qt_max_unit": "mos_ss/Vbias=2.500_Vdd=3.300_Vofs=0.000_Vout=1.200V/125C",
+  "qt_bound_c": 2e-17,
+  "units_over_bound": [],
+  "vdump_late_vs_quiet_max_v": 1.999999999990898e-05,
+  "baseline_dev_max_a": 2.4886600000000003e-11,
+  "fit_resid_max_c": 2.6151590097143044e-17,
+  "fit_resid_raw_max_c": 2.568678571428556e-17,
+  "ok": true
+ },
+ "probe_ideal0": {
+  "units": 1,
+  "qt_max_c": 1.00429e-18,
+  "qt_max_unit": "mos_ss/Vbias=2.500_Vdd=3.300_Vofs=0.000_Vout=1.200V/125C",
+  "qt_bound_c": 2e-17,
+  "units_over_bound": [],
+  "vdump_late_vs_quiet_max_v": 0.0,
+  "baseline_dev_max_a": 0.0,
+  "fit_resid_max_c": 6.2714285714286536e-18,
+  "fit_resid_raw_max_c": 6.2714285714286536e-18,
+  "ok": true
+ },
+ "actual": {
+  "units": 306,
+  "qt_max_c": 3.02522e-18,
+  "qt_max_unit": "mos_ff/Vbias=2.500_Vdd=3.300_Vofs=0.000_Vout=0.500V/125C",
+  "qt_bound_c": 2e-17,
+  "units_over_bound": [],
+  "vdump_late_vs_quiet_max_v": 9.700000000001374e-05,
+  "baseline_dev_max_a": 2.61294e-11,
+  "fit_resid_max_c": 9.368571428571545e-16,
+  "fit_resid_raw_max_c": 9.368571428571545e-16,
+  "ok": true
+ },
+ "ideal0": {
+  "units": 306,
+  "qt_max_c": 2.90578e-18,
+  "qt_max_unit": "mos_ff/Vbias=80.000_Vdd=3.300_Vofs=0.000_Vout=0.500V/125C",
+  "qt_bound_c": 2e-17,
+  "units_over_bound": [],
+  "vdump_late_vs_quiet_max_v": 0.0,
+  "baseline_dev_max_a": 9.999999999966636e-19,
+  "fit_resid_max_c": 1.752942857142857e-16,
+  "fit_resid_raw_max_c": 1.752942857142857e-16,
+  "ok": true
+ },
+ "matched": {
+  "units": 306,
+  "qt_max_c": 2.90498e-18,
+  "qt_max_unit": "mos_ff/Vbias=80.000_Vdd=3.300_Vofs=-276.350_Vout=0.500V/125C",
+  "qt_bound_c": 2e-17,
+  "units_over_bound": [],
+  "vdump_late_vs_quiet_max_v": 0.0,
+  "baseline_dev_max_a": 1.0000000000118097e-17,
+  "fit_resid_max_c": 2.319682142857125e-16,
+  "fit_resid_raw_max_c": 2.319682142857141e-16,
+  "ok": true
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "probe_actual": {
+  "grid": "actual",
+  "supplied": true,
+  "grid_unit_present": true,
+  "condition": [
+   "mos_ss",
+   125,
+   3.3,
+   2.5,
+   1.2
+  ],
+  "measurements_compared": 92,
+  "max_abs_diff": 0.0,
+  "at": "i_quiet",
+  "q_identical": true,
+  "ok": true
+ },
+ "probe_ideal0": {
+  "grid": "ideal0",
+  "supplied": true,
+  "grid_unit_present": true,
+  "condition": [
+   "mos_ss",
+   125,
+   3.3,
+   2.5,
+   1.2
+  ],
+  "measurements_compared": 92,
+  "max_abs_diff": 0.0,
+  "at": "i_quiet",
+  "q_identical": true,
+  "ok": true
+ }
+}

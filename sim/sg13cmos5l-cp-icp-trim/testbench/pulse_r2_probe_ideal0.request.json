@@ -1,0 +1,508 @@
+{
+  "engine": "ngspice",
+  "netlist": "tb_cp_pulse_r2_ideal.sp",
+  "models": {
+    "lib": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "10p 1920.000n 0 10p"
+  },
+  "measurements": [
+    {
+      "name": "i_quiet",
+      "unit": "A",
+      "spice": ".meas tran i_quiet avg i(Vpr) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vdump_quiet",
+      "unit": "V",
+      "spice": ".meas tran vdump_quiet avg v(xcp.vdump) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vout_quiet",
+      "unit": "V",
+      "spice": ".meas tran vout_quiet avg v(vcp) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vswp_quiet",
+      "unit": "V",
+      "spice": ".meas tran vswp_quiet avg v(xcp.xlegp.sw) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vswn_quiet",
+      "unit": "V",
+      "spice": ".meas tran vswn_quiet avg v(xcp.xlegn.sw) from=50.000n to=90.000n"
+    },
+    {
+      "name": "idd_quiet",
+      "unit": "A",
+      "spice": ".meas tran idd_quiet avg i(Vdd) from=50.000n to=90.000n"
+    },
+    {
+      "name": "q0",
+      "unit": "C",
+      "spice": ".meas tran q0 integ i(Vpr) from=99.000n to=161.600n"
+    },
+    {
+      "name": "qt0",
+      "unit": "C",
+      "spice": ".meas tran qt0 integ i(Vpr) from=161.600n to=199.000n"
+    },
+    {
+      "name": "ip0",
+      "unit": "A",
+      "spice": ".meas tran ip0 avg i(Vpr) from=94.000n to=99.000n"
+    },
+    {
+      "name": "q1",
+      "unit": "C",
+      "spice": ".meas tran q1 integ i(Vpr) from=199.000n to=263.200n"
+    },
+    {
+      "name": "qt1",
+      "unit": "C",
+      "spice": ".meas tran qt1 integ i(Vpr) from=263.200n to=299.000n"
+    },
+    {
+      "name": "ip1",
+      "unit": "A",
+      "spice": ".meas tran ip1 avg i(Vpr) from=194.000n to=199.000n"
+    },
+    {
+      "name": "ipl1",
+      "unit": "A",
+      "spice": ".meas tran ipl1 avg i(Vpr) from=201.000n to=202.800n"
+    },
+    {
+      "name": "q2",
+      "unit": "C",
+      "spice": ".meas tran q2 integ i(Vpr) from=299.000n to=366.400n"
+    },
+    {
+      "name": "qt2",
+      "unit": "C",
+      "spice": ".meas tran qt2 integ i(Vpr) from=366.400n to=399.000n"
+    },
+    {
+      "name": "ip2",
+      "unit": "A",
+      "spice": ".meas tran ip2 avg i(Vpr) from=294.000n to=299.000n"
+    },
+    {
+      "name": "ipl2",
+      "unit": "A",
+      "spice": ".meas tran ipl2 avg i(Vpr) from=301.000n to=306.000n"
+    },
+    {
+      "name": "vdon2",
+      "unit": "V",
+      "spice": ".meas tran vdon2 find v(xcp.vdump) at=306.400n"
+    },
+    {
+      "name": "vswpon2",
+      "unit": "V",
+      "spice": ".meas tran vswpon2 find v(xcp.xlegp.sw) at=306.400n"
+    },
+    {
+      "name": "vswnon2",
+      "unit": "V",
+      "spice": ".meas tran vswnon2 find v(xcp.xlegn.sw) at=306.400n"
+    },
+    {
+      "name": "q3",
+      "unit": "C",
+      "spice": ".meas tran q3 integ i(Vpr) from=399.000n to=461.600n"
+    },
+    {
+      "name": "qt3",
+      "unit": "C",
+      "spice": ".meas tran qt3 integ i(Vpr) from=461.600n to=499.000n"
+    },
+    {
+      "name": "ip3",
+      "unit": "A",
+      "spice": ".meas tran ip3 avg i(Vpr) from=394.000n to=399.000n"
+    },
+    {
+      "name": "q4",
+      "unit": "C",
+      "spice": ".meas tran q4 integ i(Vpr) from=499.000n to=563.200n"
+    },
+    {
+      "name": "qt4",
+      "unit": "C",
+      "spice": ".meas tran qt4 integ i(Vpr) from=563.200n to=599.000n"
+    },
+    {
+      "name": "ip4",
+      "unit": "A",
+      "spice": ".meas tran ip4 avg i(Vpr) from=494.000n to=499.000n"
+    },
+    {
+      "name": "ipl4",
+      "unit": "A",
+      "spice": ".meas tran ipl4 avg i(Vpr) from=501.000n to=502.800n"
+    },
+    {
+      "name": "q5",
+      "unit": "C",
+      "spice": ".meas tran q5 integ i(Vpr) from=599.000n to=666.400n"
+    },
+    {
+      "name": "qt5",
+      "unit": "C",
+      "spice": ".meas tran qt5 integ i(Vpr) from=666.400n to=699.000n"
+    },
+    {
+      "name": "ip5",
+      "unit": "A",
+      "spice": ".meas tran ip5 avg i(Vpr) from=594.000n to=599.000n"
+    },
+    {
+      "name": "ipl5",
+      "unit": "A",
+      "spice": ".meas tran ipl5 avg i(Vpr) from=601.000n to=606.000n"
+    },
+    {
+      "name": "vdon5",
+      "unit": "V",
+      "spice": ".meas tran vdon5 find v(xcp.vdump) at=606.400n"
+    },
+    {
+      "name": "vswpon5",
+      "unit": "V",
+      "spice": ".meas tran vswpon5 find v(xcp.xlegp.sw) at=606.400n"
+    },
+    {
+      "name": "vswnon5",
+      "unit": "V",
+      "spice": ".meas tran vswnon5 find v(xcp.xlegn.sw) at=606.400n"
+    },
+    {
+      "name": "q6",
+      "unit": "C",
+      "spice": ".meas tran q6 integ i(Vpr) from=699.000n to=761.600n"
+    },
+    {
+      "name": "qt6",
+      "unit": "C",
+      "spice": ".meas tran qt6 integ i(Vpr) from=761.600n to=799.000n"
+    },
+    {
+      "name": "ip6",
+      "unit": "A",
+      "spice": ".meas tran ip6 avg i(Vpr) from=694.000n to=699.000n"
+    },
+    {
+      "name": "q7",
+      "unit": "C",
+      "spice": ".meas tran q7 integ i(Vpr) from=799.000n to=863.200n"
+    },
+    {
+      "name": "qt7",
+      "unit": "C",
+      "spice": ".meas tran qt7 integ i(Vpr) from=863.200n to=899.000n"
+    },
+    {
+      "name": "ip7",
+      "unit": "A",
+      "spice": ".meas tran ip7 avg i(Vpr) from=794.000n to=799.000n"
+    },
+    {
+      "name": "ipl7",
+      "unit": "A",
+      "spice": ".meas tran ipl7 avg i(Vpr) from=801.000n to=802.800n"
+    },
+    {
+      "name": "q8",
+      "unit": "C",
+      "spice": ".meas tran q8 integ i(Vpr) from=899.000n to=966.400n"
+    },
+    {
+      "name": "qt8",
+      "unit": "C",
+      "spice": ".meas tran qt8 integ i(Vpr) from=966.400n to=999.000n"
+    },
+    {
+      "name": "ip8",
+      "unit": "A",
+      "spice": ".meas tran ip8 avg i(Vpr) from=894.000n to=899.000n"
+    },
+    {
+      "name": "ipl8",
+      "unit": "A",
+      "spice": ".meas tran ipl8 avg i(Vpr) from=901.000n to=906.000n"
+    },
+    {
+      "name": "vdon8",
+      "unit": "V",
+      "spice": ".meas tran vdon8 find v(xcp.vdump) at=906.400n"
+    },
+    {
+      "name": "vswpon8",
+      "unit": "V",
+      "spice": ".meas tran vswpon8 find v(xcp.xlegp.sw) at=906.400n"
+    },
+    {
+      "name": "vswnon8",
+      "unit": "V",
+      "spice": ".meas tran vswnon8 find v(xcp.xlegn.sw) at=906.400n"
+    },
+    {
+      "name": "q9",
+      "unit": "C",
+      "spice": ".meas tran q9 integ i(Vpr) from=999.000n to=1061.600n"
+    },
+    {
+      "name": "qt9",
+      "unit": "C",
+      "spice": ".meas tran qt9 integ i(Vpr) from=1061.600n to=1099.000n"
+    },
+    {
+      "name": "ip9",
+      "unit": "A",
+      "spice": ".meas tran ip9 avg i(Vpr) from=994.000n to=999.000n"
+    },
+    {
+      "name": "q10",
+      "unit": "C",
+      "spice": ".meas tran q10 integ i(Vpr) from=1099.000n to=1163.200n"
+    },
+    {
+      "name": "qt10",
+      "unit": "C",
+      "spice": ".meas tran qt10 integ i(Vpr) from=1163.200n to=1199.000n"
+    },
+    {
+      "name": "ip10",
+      "unit": "A",
+      "spice": ".meas tran ip10 avg i(Vpr) from=1094.000n to=1099.000n"
+    },
+    {
+      "name": "ipl10",
+      "unit": "A",
+      "spice": ".meas tran ipl10 avg i(Vpr) from=1101.000n to=1102.800n"
+    },
+    {
+      "name": "q11",
+      "unit": "C",
+      "spice": ".meas tran q11 integ i(Vpr) from=1199.000n to=1266.400n"
+    },
+    {
+      "name": "qt11",
+      "unit": "C",
+      "spice": ".meas tran qt11 integ i(Vpr) from=1266.400n to=1299.000n"
+    },
+    {
+      "name": "ip11",
+      "unit": "A",
+      "spice": ".meas tran ip11 avg i(Vpr) from=1194.000n to=1199.000n"
+    },
+    {
+      "name": "ipl11",
+      "unit": "A",
+      "spice": ".meas tran ipl11 avg i(Vpr) from=1201.000n to=1206.000n"
+    },
+    {
+      "name": "vdon11",
+      "unit": "V",
+      "spice": ".meas tran vdon11 find v(xcp.vdump) at=1206.400n"
+    },
+    {
+      "name": "vswpon11",
+      "unit": "V",
+      "spice": ".meas tran vswpon11 find v(xcp.xlegp.sw) at=1206.400n"
+    },
+    {
+      "name": "vswnon11",
+      "unit": "V",
+      "spice": ".meas tran vswnon11 find v(xcp.xlegn.sw) at=1206.400n"
+    },
+    {
+      "name": "q12",
+      "unit": "C",
+      "spice": ".meas tran q12 integ i(Vpr) from=1299.000n to=1361.600n"
+    },
+    {
+      "name": "qt12",
+      "unit": "C",
+      "spice": ".meas tran qt12 integ i(Vpr) from=1361.600n to=1399.000n"
+    },
+    {
+      "name": "ip12",
+      "unit": "A",
+      "spice": ".meas tran ip12 avg i(Vpr) from=1294.000n to=1299.000n"
+    },
+    {
+      "name": "q13",
+      "unit": "C",
+      "spice": ".meas tran q13 integ i(Vpr) from=1399.000n to=1463.200n"
+    },
+    {
+      "name": "qt13",
+      "unit": "C",
+      "spice": ".meas tran qt13 integ i(Vpr) from=1463.200n to=1499.000n"
+    },
+    {
+      "name": "ip13",
+      "unit": "A",
+      "spice": ".meas tran ip13 avg i(Vpr) from=1394.000n to=1399.000n"
+    },
+    {
+      "name": "ipl13",
+      "unit": "A",
+      "spice": ".meas tran ipl13 avg i(Vpr) from=1401.000n to=1402.800n"
+    },
+    {
+      "name": "q14",
+      "unit": "C",
+      "spice": ".meas tran q14 integ i(Vpr) from=1499.000n to=1566.400n"
+    },
+    {
+      "name": "qt14",
+      "unit": "C",
+      "spice": ".meas tran qt14 integ i(Vpr) from=1566.400n to=1599.000n"
+    },
+    {
+      "name": "ip14",
+      "unit": "A",
+      "spice": ".meas tran ip14 avg i(Vpr) from=1494.000n to=1499.000n"
+    },
+    {
+      "name": "ipl14",
+      "unit": "A",
+      "spice": ".meas tran ipl14 avg i(Vpr) from=1501.000n to=1506.000n"
+    },
+    {
+      "name": "vdon14",
+      "unit": "V",
+      "spice": ".meas tran vdon14 find v(xcp.vdump) at=1506.400n"
+    },
+    {
+      "name": "vswpon14",
+      "unit": "V",
+      "spice": ".meas tran vswpon14 find v(xcp.xlegp.sw) at=1506.400n"
+    },
+    {
+      "name": "vswnon14",
+      "unit": "V",
+      "spice": ".meas tran vswnon14 find v(xcp.xlegn.sw) at=1506.400n"
+    },
+    {
+      "name": "q15",
+      "unit": "C",
+      "spice": ".meas tran q15 integ i(Vpr) from=1599.000n to=1661.600n"
+    },
+    {
+      "name": "qt15",
+      "unit": "C",
+      "spice": ".meas tran qt15 integ i(Vpr) from=1661.600n to=1699.000n"
+    },
+    {
+      "name": "ip15",
+      "unit": "A",
+      "spice": ".meas tran ip15 avg i(Vpr) from=1594.000n to=1599.000n"
+    },
+    {
+      "name": "q16",
+      "unit": "C",
+      "spice": ".meas tran q16 integ i(Vpr) from=1699.000n to=1763.200n"
+    },
+    {
+      "name": "qt16",
+      "unit": "C",
+      "spice": ".meas tran qt16 integ i(Vpr) from=1763.200n to=1799.000n"
+    },
+    {
+      "name": "ip16",
+      "unit": "A",
+      "spice": ".meas tran ip16 avg i(Vpr) from=1694.000n to=1699.000n"
+    },
+    {
+      "name": "ipl16",
+      "unit": "A",
+      "spice": ".meas tran ipl16 avg i(Vpr) from=1701.000n to=1702.800n"
+    },
+    {
+      "name": "q17",
+      "unit": "C",
+      "spice": ".meas tran q17 integ i(Vpr) from=1799.000n to=1866.400n"
+    },
+    {
+      "name": "qt17",
+      "unit": "C",
+      "spice": ".meas tran qt17 integ i(Vpr) from=1866.400n to=1899.000n"
+    },
+    {
+      "name": "ip17",
+      "unit": "A",
+      "spice": ".meas tran ip17 avg i(Vpr) from=1794.000n to=1799.000n"
+    },
+    {
+      "name": "ipl17",
+      "unit": "A",
+      "spice": ".meas tran ipl17 avg i(Vpr) from=1801.000n to=1806.000n"
+    },
+    {
+      "name": "vdon17",
+      "unit": "V",
+      "spice": ".meas tran vdon17 find v(xcp.vdump) at=1806.400n"
+    },
+    {
+      "name": "vswpon17",
+      "unit": "V",
+      "spice": ".meas tran vswpon17 find v(xcp.xlegp.sw) at=1806.400n"
+    },
+    {
+      "name": "vswnon17",
+      "unit": "V",
+      "spice": ".meas tran vswnon17 find v(xcp.xlegn.sw) at=1806.400n"
+    },
+    {
+      "name": "vdump_late",
+      "unit": "V",
+      "spice": ".meas tran vdump_late avg v(xcp.vdump) from=1910.000n to=1920.000n"
+    },
+    {
+      "name": "i_late",
+      "unit": "A",
+      "spice": ".meas tran i_late avg i(Vpr) from=1910.000n to=1920.000n"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set numdgt=12",
+      "set num_threads=1"
+    ],
+    "timeout_s": 240,
+    "max_workers": 8
+  },
+  "backend": "batch",
+  "batch": {
+    "capacity_wait_s": 600,
+    "job_timeout_s": 1500,
+    "max_units_per_job": 100,
+    "max_concurrent_jobs": 4
+  },
+  "corners": {
+    "units": [
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 0.0
+        }
+      }
+    ]
+  }
+}
