@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T03:15:20Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T04:45:02Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -47,14 +47,16 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
-- **#683**: layout: redraw pll_cp for the DR-010 Amendment 1 dump-buffer sizing; refresh cp LVS/ERC/PEX evidence
-- **#689**: Preserve argument boundaries in the klt netlist test stub
+- **#672**: cp tracking dump buffer (DR-010): evidence still owed after RECORD-009 - Monte Carlo offset, low Icp x T_ref, post-layout tracking, row 7 across PVT
+- **#693**: PEX coverage: bind nominal charge-pump results to their testbench netlists
+- **#694**: Ignore fenced example headings when locating Cold start PDK pins
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
 - **#335**: sim: attribute fast/slow anchor offset to PDK cornerRES drift (RECORD-007) *(held)*
+- **#695**: fix: bind cp PEX envelopes to their committed bench netlists
 
 ## Approved (Awaiting Merge)
 
@@ -77,12 +79,13 @@ Issues carrying `loom:curated`.
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(curated)* *(held)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
-- **#683**: layout: redraw pll_cp for the DR-010 Amendment 1 dump-buffer sizing; refresh cp LVS/ERC/PEX evidence *(curated)*
-- **#689**: Preserve argument boundaries in the klt netlist test stub *(curated)*
+- **#672**: cp tracking dump buffer (DR-010): evidence still owed after RECORD-009 - Monte Carlo offset, low Icp x T_ref, post-layout tracking, row 7 across PVT *(curated)*
+- **#693**: PEX coverage: bind nominal charge-pump results to their testbench netlists *(curated)*
+- **#694**: Ignore fenced example headings when locating Cold start PDK pins *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#686**: Use one Cold start PDK pin reader for staging and Item 9 *(hermit)*
+_None._
 
 ## Epics
 
@@ -100,11 +103,11 @@ Issues carrying `loom:curated`.
 | Very important | 1 |
 | Important | 9 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 6 |
-| PRs awaiting review | 1 |
+| In Progress (`loom:building`) | 4 |
+| Held, no other bucket | 5 |
+| PRs awaiting review | 2 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 13 |
-| Architect / Hermit proposals | 1 |
+| Curated | 14 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->
