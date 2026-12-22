@@ -36,8 +36,11 @@ HEADING_RE = re.compile(r"^## Cold start[ \t]*\r?$", re.M)
 #: A fenced code block's fence line (CommonMark §4.5): three or more backticks
 #: or tildes indented at most three spaces, then the rest of the line -- the
 #: info string of an opening fence (no backtick in a backtick fence's), or
-#: nothing but whitespace for a closing one.
+#: only ASCII spaces or tabs for a closing one.
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\r\n]*)\r?$")
+LIST_MARKER_RE = re.compile(r"^ {0,3}(?:[-+*]|([0-9]{1,9})[.)])( +|$)")
+THEMATIC_BREAK_RE = re.compile(r" {0,3}(?:(?:- *){3,}|(?:\* *){3,}|(?:_ *){3,})$")
+HEADING_LINE_RE = re.compile(r"^ {0,3}(?:#{1,6}(?: |$)|(?:=+|-+) *$)")
 
 #: What a tree is pinned at when no record establishes its revision.
 UNKNOWN = "UNKNOWN"
@@ -46,26 +49,71 @@ UNKNOWN = "UNKNOWN"
 PIN_RE = re.compile(r"^PDK-PIN (\S+) ([0-9a-f]{40}|UNKNOWN)\s*$", re.M)
 
 
+def _list_content_indent(line, in_paragraph):
+    """Continuation column of a list item on a tab-expanded line, or zero."""
+    marker = LIST_MARKER_RE.match(line)
+    if marker is None or THEMATIC_BREAK_RE.fullmatch(line):
+        return 0  # A thematic break takes precedence over a list marker.
+    number, spaces = marker.groups()
+    empty = marker.end() == len(line)
+    if in_paragraph and (empty or (number and int(number) != 1)):
+        return 0  # Only a nonempty item starting with a bullet or 1 interrupts prose.
+    padding = len(spaces)
+    # Empty items and items starting with indented code use one padding space.
+    if empty or padding > 4:
+        padding = 1
+    return marker.start(2) + padding
+
+
+def _opens_fence(match):
+    return match and not (match[1][0] == "`" and "`" in match[2])
+
+
+def _paragraph_text(line):
+    return (bool(line.strip(" ")) and not HEADING_LINE_RE.match(line)
+            and not THEMATIC_BREAK_RE.fullmatch(line)
+            and not line.lstrip(" ").startswith(">"))
+
+
 def _outside_fences(text):
-    """`text` with every line of its fenced code blocks (the fence lines
-    included) replaced by blanks of the same length: what remains is the text
-    a Markdown heading can sit in, at the offsets it has in `text`.  A fence
-    closes with the same character, at least as long, alone on its line, and
-    left open runs to the end of `text`.  Fences are all of Markdown this
-    reads: one behind a blockquote or list marker (`> ````) is not seen, and
-    an HTML block does not hide one."""
+    """Mask fenced lines with spaces, preserving the original heading offsets.
+
+    A document-level fence can run to EOF. A fence inside a list item ends
+    at the latest when the item ends. HTML blocks and block quotes are
+    outside the scope of this README scanner."""
     lines, fence = [], None
+    list_indent = 0
+    in_paragraph = False
     for line in text.split("\n"):
-        m = FENCE_RE.match(line)
+        block_line = line.removesuffix("\r").expandtabs(4)
+        if (list_indent and block_line.strip(" ")
+                and not block_line.startswith(" " * list_indent)):
+            # Unindented prose can continue a list paragraph. A new block
+            # ends the item, including any fence that was still open in it.
+            if (in_paragraph and _paragraph_text(block_line)
+                    and not _opens_fence(FENCE_RE.match(block_line))
+                    and not LIST_MARKER_RE.match(block_line)):
+                lines.append(line)
+                continue
+            list_indent, fence, in_paragraph = 0, None, False
+        if not list_indent and fence is None:
+            list_indent = _list_content_indent(block_line, in_paragraph)
+            if list_indent:
+                in_paragraph = False
+        content = block_line[list_indent:]
+        m = FENCE_RE.match(content)
         if fence is not None:
             lines.append(" " * len(line))
             if (m and m[1][0] == fence[0] and len(m[1]) >= len(fence)
-                    and not m[2].strip()):
+                    and not m[2].strip(" \t")):
                 fence = None
-        elif m and not (m[1][0] == "`" and "`" in m[2]):
+        elif _opens_fence(m):
             fence = m[1]
+            in_paragraph = False
             lines.append(" " * len(line))
         else:
+            in_paragraph = (_paragraph_text(content)
+                            and (in_paragraph or not content.startswith("    ")))
             lines.append(line)
     return "\n".join(lines)
 

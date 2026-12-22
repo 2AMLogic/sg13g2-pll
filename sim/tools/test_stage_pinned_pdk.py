@@ -491,6 +491,34 @@ class ColdStartReader(unittest.TestCase):
                 self.assertEqual(cs.pins(not_a_fence + real),
                                  {"ihp-sg13cmos5l": b})
 
+    def test_only_ascii_space_and_tab_can_follow_a_closing_fence(self):
+        readme = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
+        for fence in ("```", "~~~"):
+            with self.subTest(fence=fence):
+                prefix = (f"{fence}markdown\n{fence}\u00a0\n## Cold start\n"
+                          f"PDK-PIN ihp-sg13cmos5l {'a' * 40}\n"
+                          f"## More example text\n{fence} \t\n\n")
+                self.assertEqual(cs.pins(prefix + readme), cs.pins(readme))
+                # Include the entire bench index in the comparison.
+                self.assertEqual(cs.section(prefix + readme), cs.section(readme))
+
+    def test_list_fences_leave_the_following_section_visible(self):
+        readme = cold_start_readme("b" * 40)
+        for prefix in ("- ```sh\n  echo ready\n  ```\n\n",
+                       "1) ~~~sh\n   echo ready\n   ~~~~\n\n",
+                       "10. First item\n2. ```sh\n   echo ready\n   ```\n",
+                       "- Run this command\n\n    ```sh\n    echo ready\n  ```\n\n",
+                       "- Run this command\nas follows\n\n    ~~~sh\n  ~~~\n",
+                       "- ```sh\n  echo ready\n"):
+            with self.subTest(prefix=prefix):
+                self.assertEqual(cs.section(prefix + readme), cs.section(readme))
+
+    def test_document_fences_after_lists_and_marker_like_prose(self):
+        for prefix in ("- ```sh\n  ```\n ```\n", "- - -\n   ```\n",
+                       "prose\n2. more prose\n   ```\n", "prose\n+\n  ```\n"):
+            with self.subTest(prefix=prefix):
+                self.assertIsNone(cs.section(prefix + "## Cold start\n"))
+
     def test_unknown_pin_is_read_and_a_repeated_tree_keeps_its_last_line(self):
         text = cold_start_readme("UNKNOWN")
         self.assertEqual(cs.pins(text)["ihp-sg13cmos5l"], cs.UNKNOWN)
