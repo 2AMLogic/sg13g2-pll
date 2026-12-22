@@ -20,7 +20,7 @@ directory; stdlib only, no klt:
 (`offsets.csv`, which phase B's generator reads, is written from the `actual`
 grid alone, so the collector can be run before the `matched` grid exists; a
 grid not supplied is reported as owed and is not an error unless `--complete`
-is given. The corrected matched batch report is outstanding.)
+is given.)
 
 Writes, all under --out-dir:
     units.csv           one row per unit: corner identity, control, idle levels
@@ -52,7 +52,8 @@ lacks, repeats or carries undeclared; a corner identity that differs from the
 request's; header totals that disagree with the rows; a unit that did not pass;
 a staged byte that is not the pinned one; a runner model-input list that is not
 the staged one; a deck or snapshot hash that is not the committed one (the deck
-re-derived from the generator); a probe that is not the grid's own unit; a
+re-derived from the generator); a probe any of whose measurements differs from
+its grid's unit at the same condition (each one named with both values); a
 pulse whose post-window remainder exceeds QT_MAX_C (the window did not reach
 the settled baseline); an ideal control whose idle VDUMP is not its commanded
 level; a matched unit whose scaled FOFS rail differs from the signed actual
@@ -257,6 +258,15 @@ def matched_errors(actual, matched):
     """Compare the commanded offset and measured idle voltage independently."""
     rail = gen.OFS_SCALE * matched["vofs_v"]
     return abs(rail - actual["ofs_v"]), abs(matched["vdump_quiet_v"] - actual["vdump_quiet_v"])
+
+
+def probe_differences(probe, grid):
+    """(names compared, names whose values differ) between a probe and its grid's
+    unit: every measurement either carries, in the probe's order. The plateau
+    currents and node voltages decide the per-cycle figures as much as the
+    integrated charges do, so a name on one side only also differs."""
+    names = list(probe) + [n for n in grid if n not in probe]
+    return names, [n for n in names if n not in probe or n not in grid or probe[n] != grid[n]]
 
 
 def charge_per_cycle(current, period, row, leg, source):
@@ -556,14 +566,18 @@ def collect(a, out):
                 problems.append(f"{pgid}: the grid {ggid} lacks the probe's own condition {key}")
             continue
         pm, gm = by_key[(pgid, key)][1], mate[1]
-        diffs = {n: abs(pm[n] - gm[n]) for n in pm if base.is_num(pm[n]) and base.is_num(gm.get(n))}
+        names, differing = probe_differences(pm, gm)
+        diffs = {n: abs(pm[n] - gm[n]) for n in names if n in pm and n in gm}
         worst = max(diffs, key=diffs.get)
         q_same = all(pm[f"q{k}"] == gm[f"q{k}"] for k in range(len(gen.EVENTS)))
         probe[pgid] = {"grid": ggid, "supplied": True, "grid_unit_present": True, "condition": list(key),
-                       "measurements_compared": len(diffs), "max_abs_diff": diffs[worst], "at": worst,
-                       "q_identical": q_same, "ok": q_same}
-        if not q_same:
-            problems.append(f"{pgid}: its charges differ from the {ggid} grid's unit at the same condition")
+                       "measurements_compared": len(names), "measurements_differing": differing,
+                       "max_abs_diff": diffs[worst], "at": worst if diffs[worst] else None,
+                       "q_identical": q_same, "ok": not differing}
+        if differing:
+            problems.append(f"{pgid}: {len(differing)} of {len(names)} measurements differ from the {ggid} "
+                            "grid's unit at the same condition: "
+                            + ", ".join(f"{n} (probe {pm.get(n)}, grid {gm.get(n)})" for n in differing))
     (out / "probe-consistency.json").write_text(json.dumps(probe, indent=1) + "\n")
 
     # --- per-cycle normalization (RECORD-006's "predicted phase error" form) ---

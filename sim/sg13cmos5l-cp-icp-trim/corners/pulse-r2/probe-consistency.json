@@ -11,8 +11,9 @@
    1.2
   ],
   "measurements_compared": 92,
+  "measurements_differing": [],
   "max_abs_diff": 0.0,
-  "at": "i_quiet",
+  "at": null,
   "q_identical": true,
   "ok": true
  },
@@ -28,8 +29,9 @@
    1.2
   ],
   "measurements_compared": 92,
+  "measurements_differing": [],
   "max_abs_diff": 0.0,
-  "at": "i_quiet",
+  "at": null,
   "q_identical": true,
   "ok": true
  }

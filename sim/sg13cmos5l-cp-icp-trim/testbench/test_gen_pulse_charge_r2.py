@@ -8,8 +8,9 @@ Covers the pure functions of the RECORD-010 bench and its collector: the pulse
 plan and integration windows, the PWL drive, the measurement cards against the
 events, the `cp_idbuf` variant derivation, the FOFS rail's sign and scale, the
 corner-id spelling klt uses, the offsets file the matched control is built
-from, the per-mode charge fit (with the baseline correction), and the
-reconciliation of a report against its request.
+from, the per-mode charge fit (with the baseline correction), the equality of
+a probe and its grid's unit over every measurement, and the reconciliation of
+a report against its request.
 """
 import csv
 import json
@@ -248,6 +249,51 @@ class Collector(unittest.TestCase):
                         self.assertIn(message, "\n".join(summary["problems"]))
                         self.assertIn(message, failed.stderr)
                         self.assertFalse((out / "per-cycle.csv").exists())
+
+    def test_probe_differences_cover_every_name_on_either_side(self):
+        names, differing = col.probe_differences({"q0": 1.0, "ipl2": 2.0, "x": 0.0},
+                                                 {"q0": 1.0, "ipl2": 1.0, "y": 0.0})
+        self.assertEqual(names, ["q0", "ipl2", "x", "y"])
+        self.assertEqual(differing, ["ipl2", "x", "y"])
+        self.assertEqual(col.probe_differences({"q0": 1.0}, {"q0": 1.0}), (["q0"], []))
+
+    def test_probe_differing_only_in_a_plateau_fails_and_is_named(self):
+        # The 18 integrated charges stay equal; only 6.4 ns plateau readings move
+        # (both UP repetitions on the actual pair, one DN reading on the ideal one).
+        cases = (("probe_actual", "actual", ("ipl2", "ipl11")), ("probe_ideal0", "ideal0", ("ipl5",)))
+        for pgid, ggid, halved in cases:
+            with self.subTest(probe=pgid), tempfile.TemporaryDirectory() as tmp:
+                out = pathlib.Path(tmp) / "tables"
+                probe = col.BENCH / f"reports/sim.pulse_r2_{pgid}.json"
+                cmd = [sys.executable, "-I", str(HERE / "collect_pulse_r2.py"), "--out-dir", str(out),
+                       f"{ggid}=reports/sim.pulse_r2_{ggid}.json"]
+                subprocess.run(cmd + [f"{pgid}={probe}"], capture_output=True, check=True)
+                check = json.loads((out / "probe-consistency.json").read_text())[pgid]
+                self.assertEqual((check["ok"], check["measurements_compared"], check["measurements_differing"]),
+                                 (True, 92, []))
+                report = json.loads(probe.read_text())
+                pairs = {}
+                for m in report["corners"][0]["measurements"]:
+                    if m["name"] in halved:
+                        pairs[m["name"]] = (m["value"] / 2, m["value"])
+                        m["value"] /= 2
+                self.assertEqual(tuple(pairs), halved)
+                scratch = pathlib.Path(tmp) / "probe.json"
+                scratch.write_text(json.dumps(report))
+                failed = subprocess.run(cmd + [f"{pgid}={scratch}"], capture_output=True, text=True)
+                self.assertEqual(failed.returncode, 1)
+                summary = json.loads((out / "summary.json").read_text())
+                self.assertFalse(summary["ok"])
+                check = json.loads((out / "probe-consistency.json").read_text())[pgid]
+                self.assertFalse(check["ok"])
+                self.assertTrue(check["q_identical"])
+                self.assertEqual(check["measurements_differing"], list(halved))
+                self.assertIn(check["at"], halved)
+                problem = "\n".join(summary["problems"])
+                self.assertIn(f"{pgid}: {len(halved)} of 92 measurements differ from the {ggid} grid's unit", problem)
+                for name, (got, want) in pairs.items():
+                    self.assertIn(f"{name} (probe {got}, grid {want})", problem)
+                    self.assertIn(f"{name} (probe {got}, grid {want})", failed.stderr)
 
     def test_fit_recovers_the_line_and_subtracts_the_baseline(self):
         i_up, q0, b = 2.5e-6, -9.5e-15, 27e-12
