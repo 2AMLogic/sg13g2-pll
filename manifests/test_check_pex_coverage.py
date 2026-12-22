@@ -316,6 +316,61 @@ class Pex(unittest.TestCase):
         self.edit(self.rep("cp"), lambda d: d["testbenches"][1].pop("request_sha256"))
         self.fails("cp: cp_dn.request.json request_sha256")
 
+    # cp's envelope is bound to the committed bench netlists too (#693): the
+    # request hash binds the request and the leg hash the schematic, but an
+    # envelope measured on an older tb_cp_up.sp / tb_cp_dn.sp (another VOUT,
+    # another bias) used to stay accepted. Each bench is exercised alone with
+    # its request and the envelope intact; the untouched copy is the
+    # committed evidence, which test_baseline_passes holds to the same check.
+    def move_bench_vout(self, req):
+        bench = self.root / S / "dut" / f"tb_{req}.sp"
+        text = bench.read_text()
+        self.assertIn("Vout VOUT 0 dc 1.65", text)
+        bench.write_text(text.replace("Vout VOUT 0 dc 1.65", "Vout VOUT 0 dc 1.20", 1))
+        return bench
+
+    def test_cp_bench_change_is_stale(self):
+        for req in ("cp_up", "cp_dn"):
+            with self.subTest(req):
+                bench = self.move_bench_vout(req)
+                self.fails(f"cp: {req} netlist_sha256", f"tb_{req}.sp", "stale")
+                shutil.copy(REPO / S / "dut" / f"tb_{req}.sp", bench)
+                rc, err = self.run_chk()
+                self.assertEqual(rc, 0, err)
+
+    def test_cp_report_must_record_both_bench_digests(self):
+        report = self.rep("cp")
+        original = report.read_bytes()
+        for i, req in enumerate(("cp_up", "cp_dn")):
+            with self.subTest(req):
+                self.edit(report, lambda d: d["testbenches"][i].pop("netlist_sha256"))
+                self.fails(f"cp: {req} netlist_sha256 missing")
+                report.write_bytes(original)
+
+    def test_cp_bench_path_must_be_the_one_its_request_names(self):
+        # Another bench under this request's name is not bound evidence,
+        # whatever digest travels with it.
+        self.edit(self.rep("cp"), lambda d: d["testbenches"][0]["netlist"].update(path=f"{S}/dut/tb_cp_dn.sp"))
+        self.fails("cp: cp_up testbench netlist", f"expected the bench its request names ({S}/dut/tb_cp_up.sp)")
+        shutil.copy(REPO / S / "reports" / "pex.cp.json", self.rep("cp"))
+        self.edit(self.rep("cp"), lambda d: d["testbenches"][1]["netlist"].update(path=f"{S}/dut/elsewhere.sp"))
+        self.fails("cp: cp_dn testbench netlist", f"({S}/dut/tb_cp_dn.sp)")
+
+    def test_cp_bench_digest_of_the_other_bench_is_stale(self):
+        report = self.rep("cp")
+        dn = json.loads(report.read_text())["testbenches"][1]["netlist_sha256"]
+        self.edit(report, lambda d: d["testbenches"][0].update(netlist_sha256=dn))
+        self.fails("cp: cp_up netlist_sha256", "tb_cp_up.sp", "stale")
+
+    def test_cp_missing_bench_is_stale(self):
+        (self.root / S / "dut/tb_cp_up.sp").unlink()
+        self.fails("cp: missing testbench", f"{S}/dut/tb_cp_up.sp")
+
+    def test_cp_request_must_name_its_bench(self):
+        req = self.root / S / "requests/cp_dn.request.json"
+        self.edit(req, lambda d: d.update(netlist=None))
+        self.fails("cp: request cp_dn.request.json names netlist")
+
     def test_tracking_rows_do_not_extend_to_siblings(self):
         self.edit(self.rep("pfd"), lambda d: d.update(
             delta=[r for r in d["delta"] if r["spec_row"] != "pfd.request.up_avg"]))
