@@ -2,6 +2,10 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-22
+
+- **Issue #273** (closed): Remove unreferenced layout report dirs (~76 MB of superseded run records)
+
 ### 2026-10-20
 
 - **PR #270**: feat(signoff): attest T1 item 1 with klt signoff --attest 1
