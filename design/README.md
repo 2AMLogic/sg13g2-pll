@@ -395,10 +395,43 @@ ordinary xschem files: open, edit, and save them in xschem as normal —
 cd design && xschem --rcfile ./xschemrc vco.sch   # interactive
 ```
 
-— then re-run `./design/netlist.sh --top <block>` to refresh the committed
-netlist. A future testbench under `sim/` will `.include` the exported
-netlist, so a schematic change is picked up automatically once that
-convention lands.
+— then re-run `./design/netlist.sh --top <block>` (with `--klt` on a host
+that forbids a raw `xschem`, see below) to refresh the committed netlist. A
+future testbench under `sim/` will `.include` the exported netlist, so a
+schematic change is picked up automatically once that convention lands.
+
+### Netlisting through `klt` (`--klt`)
+
+The fleet workers' host rules forbid netlisting with a raw `xschem`: `klt
+netlist` forces the headless flags and kills a hung run, where a raw `xschem`
+can hang for hours. The default path above is that raw call, so following the
+host rule and running the repo's own documented command used to conflict, and
+the way around it was an unrecorded `xschem` shim on `PATH`. `--klt` makes the
+host-rule-compliant path the script's own:
+
+```bash
+./design/netlist.sh --klt                 # rewrite design/netlist/*.spice
+./design/netlist.sh --klt --check         # fail if any committed export is stale
+./design/netlist.sh --klt --top <block>   # one block
+./design/sg13cmos5l/netlist.sh --klt ...  # the SG13CMOS5L port, same flags
+```
+
+`--klt` changes only where the one xschem run per block comes from. The
+exporter hands it to `klt netlist --backend local --xschem-binary <the xschem
+on PATH> --no-provenance-header` and never starts `xschem` itself, not even
+for the banner's version, which it reads from klt's report. The banner, the
+`**.subckt` promotion, the `** sch_path:` normalization, the connectivity
+guard and `--check` are the shared pipeline, so the written file is
+byte-identical to the default path's, banner and comments included. Two klt
+flags are load-bearing for that: `--no-provenance-header` keeps klt's own
+`** klt-netlist-inputs:` record line out of the export, and klt's `--block`
+is deliberately not used, because it also restores subcircuit parameters onto
+the header. `--klt` needs `klt` on PATH in addition to `xschem`.
+
+`--klt --check` against the committed exports is the live proof of that
+identity (the `netlist.yml` gate keeps them equal to the default path's
+output); `design/test_netlist_export_klt.py` pins the exporter's side offline,
+with stub tools.
 
 ## SG13CMOS5L port
 
@@ -743,7 +776,7 @@ boundary (no chip-level `pll_top`/pad-ring wrapper is drawn by this port).
 
 **Netlist export**: `design/sg13cmos5l/netlist.sh` and `design/netlist.sh`
 are both thin wrappers over the same shared pipeline,
-`design/lib/netlist-export.sh` (issue #45) -- same `--top`/`--check`
+`design/lib/netlist-export.sh` (issue #45) -- same `--top`/`--check`/`--klt`
 interface, same six blocks, same expected-`.subckt` connectivity guard --
 each wrapper just parameterizes the shared script with its own design
 directory (`design/sg13cmos5l/` vs `design/`) and PDK label
