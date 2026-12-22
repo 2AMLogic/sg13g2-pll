@@ -259,23 +259,41 @@ class Pex(unittest.TestCase):
             delta=[r for r in d["delta"] if r["spec_row"] != f"{req}.request.{name}"]))
 
     def test_cp_tracking_rows_are_required(self):
+        report = self.rep("cp")
+        original = report.read_bytes()
         for req, names in chk.CP_TRACKING.items():
             for name in names:
                 with self.subTest(f"{req}.{name}"):
-                    self.setUp()
                     self.drop_row(req, name)
                     self.fails(f"cp: no delta row for {req}.{name}")
+                report.write_bytes(original)
+
+    def test_cp_tracking_rejects_conflicting_duplicate_rows(self):
+        def duplicate_row(d):
+            row = next(r for r in d["delta"] if r["spec_row"] == "cp_up.request.vdump_up_v")
+            d["delta"].insert(0, dict(row, extracted_status="fail", extracted_value=None))
+
+        self.edit(self.rep("cp"), duplicate_row)
+        self.fails("cp: cp_up.vdump_up_v has 2 delta rows")
+
+    def test_cp_tracking_requires_the_nominal_corner(self):
+        self.edit(self.rep("cp"), lambda d: next(
+            r for r in d["delta"] if r["spec_row"] == "cp_dn.request.vout_dn_v"
+        ).update(corner_id="mos_ss/novdd/125C"))
+        self.fails("cp: cp_dn.vout_dn_v corner_id", "mos_tt/novdd/27C")
 
     def test_cp_tracking_rows_must_be_finite_on_both_legs(self):
         def set_value(req_name, side, value):
             self.edit(self.rep("cp"), lambda d: next(
                 r for r in d["delta"] if r["spec_row"] == req_name).update({side: value}))
+        report = self.rep("cp")
+        original = report.read_bytes()
         for side in ("schematic_value", "extracted_value"):
             for bad in (float("nan"), float("inf"), None, "1.65"):
                 with self.subTest(side=side, bad=bad):
-                    self.setUp()
                     set_value("cp_up.request.vdump_up_v", side, bad)
                     self.fails("cp: cp_up.vdump_up_v", "not a finite number")
+                report.write_bytes(original)
 
     def test_cp_tracking_rows_must_pass(self):
         self.edit(self.rep("cp"), lambda d: next(
@@ -286,6 +304,17 @@ class Pex(unittest.TestCase):
         req = self.root / S / "requests/cp_up.request.json"
         self.edit(req, lambda d: d.update(measurements=[m for m in d["measurements"] if m["name"] == "icp_up_a"]))
         self.fails("cp: request cp_up.request.json measures")
+
+    def test_cp_probe_expression_change_is_stale(self):
+        req = self.root / S / "requests/cp_up.request.json"
+        self.edit(req, lambda d: next(
+            m for m in d["measurements"] if m["name"] == "vdump_up_v"
+        ).update(expr="v(vout)"))
+        self.fails("cp: cp_up.request.json request_sha256")
+
+    def test_cp_report_must_record_both_request_hashes(self):
+        self.edit(self.rep("cp"), lambda d: d["testbenches"][1].pop("request_sha256"))
+        self.fails("cp: cp_dn.request.json request_sha256")
 
     def test_tracking_rows_do_not_extend_to_siblings(self):
         self.edit(self.rep("pfd"), lambda d: d.update(

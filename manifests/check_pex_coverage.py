@@ -22,9 +22,10 @@ requires, per block:
     leg dut/pll_<block>.schematic.sp, whose sha256 matches the hashes in the
     envelope and leg-provenance.json, and whose requests exist;
   * cp's two benches carry the DR-010 dump-buffer tracking observation
-    (#683): VDUMP, VOUT and VDUMP - VOUT beside the output current, each a
-    `pass` delta row with finite values on both legs, declared in order by
-    the committed request (CP_TRACKING);
+    (#683): VDUMP, VOUT and VDUMP - VOUT beside the output current. Each
+    bench records the SHA-256 of its committed request and exactly one
+    `pass` delta row per required measurement at the nominal corner,
+    with finite values on both legs;
   * leg freshness: design export sha256 matches leg-provenance.json AND the
     leg is re-flattened into a temp dir with flatten-schematic.py and compared
     byte for byte. A changed design export therefore marks the evidence stale;
@@ -72,6 +73,7 @@ from _common import (  # noqa: E402
     STALE_PENDING,
     check_hash_bound,
     envelope_input_hash,
+    gds_citations,
     load,
     open_envelope,
     record_from_evidence,
@@ -95,6 +97,7 @@ REQUESTS = {"pfd": ["pfd"], "cp": ["cp_up", "cp_dn"], "loop_filter": ["loop_filt
 # nominal point per bench: these are measured facts, not graded ones.
 CP_TRACKING = {"cp_up": ("icp_up_a", "vdump_up_v", "vout_up_v", "vtrack_up_v"),
                "cp_dn": ("icp_dn_a", "vdump_dn_v", "vout_dn_v", "vtrack_dn_v")}
+CP_NOMINAL_CORNER = "mos_tt/novdd/27C"
 
 
 def check_leg(root, block, prov):
@@ -144,28 +147,6 @@ def check_leg(root, block, prov):
     return errs
 
 
-def gds_citations(root, record, block):
-    """Repo-relative paths a report's `layout.path` may carry for `block`.
-
-    The record's own `pll_<block>.gds`, plus -- when that file is a
-    record_store.py symlink into the record tree's `objects/` store -- the
-    resolved target klt records instead (it names `os.path.realpath` of its
-    input, #646). The target counts only as that store object: a sibling of
-    the record directory (`<reports>/objects/<name>`) whose name is the sha256
-    of the GDS bytes -- the same digest `check_hash_bound` holds the recorded
-    input hash to. Another block's object, an object under any other
-    directory, an arbitrary path, or a stale recorded hash still fails.
-    """
-    gds = record / f"pll_{block}.gds"
-    paths = {gds.relative_to(root).as_posix()}
-    if gds.is_symlink() and gds.is_file():
-        target = gds.resolve()
-        if target.parent == record.parent / "objects" \
-                and target.name == sha256_file(gds).removeprefix("sha256:"):
-            paths.add(target.relative_to(root).as_posix())
-    return paths
-
-
 def check_report(root, record, block):
     """Return (errors, input_hash)."""
     rep = root / f"{SIGNOFF}/reports/pex.{block}.json"
@@ -203,7 +184,7 @@ def check_report(root, record, block):
             or not cov.get("checked"):
         errs.append(f"{block}: comparison coverage not clean (known/nothing_checked/skipped/unknown)")
     gds = record / f"pll_{block}.gds"
-    paths = gds_citations(root, record, block)
+    paths = gds_citations(root, gds)
     if (d.get("layout") or {}).get("path") not in paths:
         errs.append(f"{block}: layout.path {(d.get('layout') or {}).get('path')!r}, "
                     f"expected one of {sorted(paths)}")
@@ -221,17 +202,27 @@ def check_report(root, record, block):
                     f"!= committed schematic leg {leg_hash}")
     tbs = d.get("testbenches") or []
     want = [f"{SIGNOFF}/requests/{r}.request.json" for r in REQUESTS[block]]
-    if [(t.get("request") or {}).get("path") for t in tbs] != want:
-        errs.append(f"{block}: testbench requests {[(t.get('request') or {}).get('path') for t in tbs]} != {want}")
-    for t in tbs:
+    request_paths = [(t.get("request") or {}).get("path") for t in tbs]
+    if request_paths != want:
+        errs.append(f"{block}: testbench requests {request_paths} != {want}")
+    for t, request_path in zip(tbs, request_paths):
         if (t.get("schematic_netlist") or {}).get("path") != legp:
             errs.append(f"{block}: testbench schematic_netlist is not {legp}")
         if leg_hash is not None and t.get("schematic_netlist_sha256") != leg_hash:
             errs.append(f"{block}: testbench schematic_netlist_sha256 {t.get('schematic_netlist_sha256')!r} "
                         f"!= committed schematic leg {leg_hash}")
+        if block == "cp" and request_path in want:
+            request = root / request_path
+            if request.is_file():
+                expected_hash = sha256_file(request)
+                if t.get("request_sha256") != expected_hash:
+                    errs.append(f"cp: {request.name} request_sha256 {t.get('request_sha256')!r} "
+                                f"!= committed request {expected_hash} (re-run run-klt-pex.sh cp)")
     for w in want:
         if not (root / w).is_file():
             errs.append(f"{block}: missing request {w}")
+    if block == "cp":
+        errs += check_cp_tracking(root, d)
     return errs, h
 
 
@@ -240,17 +231,15 @@ def check_cp_tracking(root, d):
 
     For each cp bench, the committed request must declare exactly
     CP_TRACKING's measurements in order, and the envelope must carry one
-    delta row per measurement, `pass` with finite schematic and extracted
-    values. A request reverted to the output current alone, or a row that
-    produced no number on either leg, fails.
+    delta row per measurement at the nominal corner, `pass` with finite
+    schematic and extracted values. A request reverted to the output
+    current alone, or a row missing a value on either leg, fails.
     """
     errs = []
     rows = {}
     for r in d.get("delta") or []:
         if isinstance(r, dict) and isinstance(r.get("spec_row"), str):
-            parts = r["spec_row"].split(".", 2)
-            if len(parts) == 3 and parts[1] == "request":
-                rows[(parts[0], parts[2])] = r
+            rows.setdefault(r["spec_row"], []).append(r)
     for req, names in CP_TRACKING.items():
         rp = root / f"{SIGNOFF}/requests/{req}.request.json"
         if not rp.is_file():
@@ -264,10 +253,16 @@ def check_cp_tracking(root, d):
                 if got != list(names):
                     errs.append(f"cp: request {req}.request.json measures {got}, expected {list(names)}")
         for name in names:
-            r = rows.get((req, name))
-            if r is None:
+            matches = rows.get(f"{req}.request.{name}", [])
+            if not matches:
                 errs.append(f"cp: no delta row for {req}.{name} (the dump-buffer tracking observation)")
                 continue
+            if len(matches) != 1:
+                errs.append(f"cp: {req}.{name} has {len(matches)} delta rows; expected one")
+                continue
+            r = matches[0]
+            if r.get("corner_id") != CP_NOMINAL_CORNER:
+                errs.append(f"cp: {req}.{name} corner_id {r.get('corner_id')!r}, expected {CP_NOMINAL_CORNER}")
             for side in ("schematic", "extracted"):
                 v = r.get(f"{side}_value")
                 if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
@@ -299,10 +294,6 @@ def main(argv=None):
         hashes[b] = h
         if prov:
             errs += check_leg(root, b, prov)
-    if "cp" in BLOCKS:
-        cp_doc, _ = open_envelope(root / f"{SIGNOFF}/reports/pex.cp.json", "cp", wrapped=False, noun="PEX report")
-        if cp_doc is not None:
-            errs += check_cp_tracking(root, cp_doc)
     seen = [h for h in hashes.values() if h]
     if len(set(seen)) != len(seen):
         errs.append("two PEX reports share one input hash (duplicate block identity)")

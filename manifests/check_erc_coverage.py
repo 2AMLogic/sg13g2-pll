@@ -9,8 +9,8 @@ for each one:
   * erc.supply-spec.pll_<block>.json exists in the ERC record, is a direct
     `klt erc` envelope (not a wrapper, not an error envelope), and names
     pll_<block>.gds as its input (its record path, or the record_store.py
-    object that holds its bytes -- the `{path, scope}` form klt 0.8.0 writes
-    for a deduplicated GDS, #646);
+    object that holds its bytes -- the repo-scoped `{path, scope}` form klt
+    0.8.0 writes for a deduplicated GDS, #646);
   * its provenance.input.content_hash equals sha256 of the adjacent
     pll_<block>.gds in the LVS record AND the input hash of that record's
     lvs.<block>.json (same-input ERC/LVS pair), and the five hashes are
@@ -99,6 +99,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from _common import (  # noqa: E402
     check_hash_bound,
     envelope_input_hash,
+    gds_citations,
     load,
     open_envelope,
     record_from_evidence,
@@ -344,6 +345,23 @@ def check_run_form(doc, block, exp):
     return errs
 
 
+def check_input_path(file_entry, gds, label):
+    """Validate the exact repo-scoped citation or a legacy GDS name."""
+    if isinstance(file_entry, str) and Path(file_entry).name == gds.name:
+        # Older klt reports name the original record, which may predate this LVS pair.
+        # check_hash_bound verifies the GDS bytes independently of that spelling.
+        return []
+    path = file_entry.get("path") if isinstance(file_entry, dict) else file_entry
+    scope = file_entry.get("scope") if isinstance(file_entry, dict) else "repo"
+    root = Path.cwd()
+    gds = root / gds
+    if scope == "repo" and isinstance(path, str) and gds.is_relative_to(root):
+        if path in gds_citations(root, gds):
+            return []
+    return [f"{label}: ERC report input {file_entry!r} must name {gds.name} "
+            "or its verified repo-scoped object-store target"]
+
+
 def check_erc(erc_record, lvs_record, specs_dir, block):
     """Return (errors, defects, input_hash) for one block."""
     exp = EXPECT[block]
@@ -353,19 +371,7 @@ def check_erc(erc_record, lvs_record, specs_dir, block):
         return errs, [], None
     defects = []
     gds = lvs_record / f"pll_{block}.gds"
-    # klt 0.6.0 wrote `file` as the record's GDS path; klt 0.8.0 writes
-    # {path, scope} naming the record_store.py object that holds the GDS
-    # bytes (#646). The object spelling is accepted only as that store
-    # object: its name is the sha256 of the adjacent GDS and the name of the
-    # GDS's own resolved target. The input hash below is what binds the read.
-    f = doc.get("file")
-    fpath = f.get("path") if isinstance(f, dict) else f
-    name = Path(str(fpath)).name
-    sha = sha256_file(gds).removeprefix("sha256:") if gds.is_file() else None
-    target_name = gds.resolve().name if gds.is_file() else None
-    if name != gds.name and not (sha is not None and name == sha == target_name
-                                 and Path(str(fpath)).parent.name == "objects"):
-        errs.append(f"{block}: ERC report input is {fpath!r}, expected {gds.name} or its object-store target")
+    errs += check_input_path(doc.get("file"), gds, block)
     h = envelope_input_hash(doc)
     errs += check_hash_bound(doc, gds, block, "ERC input hash {h} != sha256 of {gds}")
     errs += check_run_form(doc, block, exp)
@@ -470,7 +476,6 @@ def check_digital(erc_record, lvs_record, specs_dir):
     """
     b = DIGITAL_BLOCK
     gds = lvs_record / f"pll_{b}.gds"
-    sha = sha256_file(gds).removeprefix("sha256:") if gds.is_file() else None
     lvs_errs, lvs_h = check_lvs(lvs_record, b, DIGITAL_SUPPLIES)
     errs, defects, h = list(lvs_errs), [], None
     for stem, spec_name, ties in DIGITAL_READS:
@@ -480,11 +485,7 @@ def check_digital(erc_record, lvs_record, specs_dir):
             errs += e
             continue
         label = f"{b}/{stem}"
-        f = doc.get("file")
-        fpath = f.get("path") if isinstance(f, dict) else f
-        name = Path(str(fpath)).name
-        if name != gds.name and not (name == sha and Path(str(fpath)).parent.name == "objects"):
-            errs.append(f"{label}: ERC report input is {fpath!r}, expected {gds.name} or its object-store target")
+        errs += check_input_path(doc.get("file"), gds, label)
         h_i = envelope_input_hash(doc)
         errs += check_hash_bound(doc, gds, label, "ERC input hash {h} != sha256 of {gds}")
         if h_i and lvs_h and h_i != lvs_h:
