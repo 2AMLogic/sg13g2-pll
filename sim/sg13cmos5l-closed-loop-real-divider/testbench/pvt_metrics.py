@@ -151,6 +151,16 @@ def predictions(mos, temp, vdd, div_bounds, kvco):
     return div_pred, reach
 
 
+def member_path(envelope, member):
+    # Portable runs keep paths relative to the envelope. Older KLT runs
+    # recorded paths relative to the invocation directory.
+    parent = pathlib.Path(envelope).parent
+    for candidate in (parent / member, pathlib.Path(member), parent.parent / member):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def iter_reports(doc, path):
     if isinstance(doc, dict) and "requests" in doc and "corners" not in doc:
         # the conventional member path the envelope writer uses
@@ -166,11 +176,12 @@ def iter_reports(doc, path):
                 # can still have run and been collected afterwards: its
                 # report lands at the conventional per-index path. Accept
                 # it only when it names one of the member's own job ids.
-                cand = sib_dir / f"request-{r['index']}/report.json" \
+                cand = member_path(path, sib_dir / f"request-{r['index']}/report.json") \
                     if sib_dir is not None else None
-                if cand is not None and cand.is_file():
+                if cand is not None:
                     try:
-                        rec = json.load(open(cand))
+                        with cand.open() as fh:
+                            rec = json.load(fh)
                         rem = rec.get("environment", {}).get("remote") or {}
                         jids = {f.get("job_id") for f in
                                 (rem.get("fleet") or [rem])} or {None}
@@ -181,18 +192,12 @@ def iter_reports(doc, path):
                 if not isinstance(member, dict):
                     continue
             if isinstance(member, str):
-                # a --batch-set envelope names each member's report file;
-                # klt writes it relative to the invocation directory
-                cands = [pathlib.Path(member),
-                         pathlib.Path(path).parent / member,
-                         pathlib.Path(path).parent.parent / member]
-                for c in cands:
-                    if c.is_file():
-                        member = json.load(open(c))
-                        break
-                else:
-                    raise SystemExit(f"{path}: member report {r['report']!r} "
-                                     "not found (tried CWD and envelope-relative)")
+                resolved = member_path(path, member)
+                if resolved is None:
+                    raise SystemExit(f"{path}: member report {member!r} "
+                                     "not found (tried envelope-relative and CWD)")
+                with resolved.open() as fh:
+                    member = json.load(fh)
             yield r.get("job_id"), member
     else:
         yield None, doc
@@ -282,6 +287,13 @@ def grade_unit(mv, vdd=3.3):
     return grade
 
 
+def attempt_rank(row):
+    """Prefer a measured pass, then an ungraded pass, then any other attempt."""
+    if row["klt_status"] != "pass":
+        return 0
+    return 2 if row["lock_verdict"] is not None else 1
+
+
 def check_closure(report, closure):
     env = report.get("environment", {})
     staged = env.get("staged_model_inputs") or []
@@ -334,11 +346,7 @@ def main() -> None:
     kvco = load_kvco_band00(root)
 
     jobs, closure_checks = [], []
-    # One campaign row per unit: a unit can legitimately appear in several
-    # reports (a `lost_shard`/error attempt, then its `--resume` re-run). The
-    # FIRST report's row stands, except a later `pass` row replaces an earlier
-    # non-`pass` row for the same unit -- so the fleet jobs list below keeps the
-    # full attempt trail while the units table carries one outcome per unit.
+    # Keep the first attempt at the best rank for each unit and log every job.
     by_unit = {}
 
     for path in a.reports:
@@ -379,10 +387,7 @@ def main() -> None:
                 div_pred, reach_pred = predictions(mos, temp, vdd,
                                                    div_bounds, kvco)
                 uid = f"{arm}_{mos}_{temp}c_{str(vdd).replace('.', 'v')}"
-                previous = by_unit.get(uid)
-                if previous and (previous["klt_status"] == "pass" or c.get("status") != "pass"):
-                    continue
-                by_unit[uid] = {
+                row = {
                     "unit_id": uid, "arm": arm, "mos_corner": mos,
                     "temp_c": temp, "vdd_v": vdd, "corner_id": c.get("corner_id"),
                     "klt_status": c.get("status"),
@@ -393,6 +398,8 @@ def main() -> None:
                     "pred_divider": div_pred, "pred_vco_band00": reach_pred,
                     **grade,
                 }
+                if uid not in by_unit or attempt_rank(row) > attempt_rank(by_unit[uid]):
+                    by_unit[uid] = row
     if a.expected_units:
         with a.expected_units.open() as f:
             expected = {r["unit_id"]: r for r in csv.DictReader(f)}

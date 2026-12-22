@@ -50,13 +50,23 @@ python3 -I pvt_metrics.py --real-netlist row7/pll_3v3.cir \
 ```
 
 After validating the probe, submit the grid. It repeats the probe corner
-independently. Keep the batch-set envelope, member reports (including the raw
-crossing series), shard maps and receipts together for replay.
+independently. Run KLT from the run directory with a relative output path so
+the envelope records each member as `grid-jobs/<request>/report.json`.
 
 ```sh
-klt sim --batch-set "$run/3v3.request.json" "$run/cold-uic.request.json" \
-  "$run/3v0.request.json" "$run/3v6.request.json" --wait-for-capacity 600 \
-  --capacity-retries 3 -o "$run/grid-jobs" --format json --report-out "$run/grid.report.json"
+(
+  cd "$run" || exit 1
+  klt sim --batch-set 3v3.request.json cold-uic.request.json \
+    3v0.request.json 3v6.request.json --wait-for-capacity 600 \
+    --capacity-retries 3 -o grid-jobs --format json --report-out grid.report.json
+)
+```
+
+Keep the envelope, member reports (including raw crossings), shard maps and
+receipts together. To score an archived run, set `run` to its new directory
+and run this block from the testbench directory.
+
+```sh
 python3 -I pvt_metrics.py --pinned-closure pvt/pinned-closure.csv \
   --real-netlist row7/pll_3v0.cir --real-netlist row7/pll_3v3.cir \
   --real-netlist row7/pll_3v6.cir --expected-units row7/units.csv \
@@ -71,8 +81,10 @@ the longest passing run from warm start. Report the final-20 phase statistics
 separately. The `pred_divider` column describes the historical RECORD-001
 ideal-clock divider sweep. It supplies no frequency bound on the DR-018 divider.
 
-Supply additional **grid** reports as arguments if units are retried. A
-missing unit or an attempt without usable edges has no measured verdict.
+Supply additional **grid** reports as arguments if units are retried. The
+first passing attempt with a measured lock verdict supplies the unit row.
+All reported jobs remain in the job history. A missing unit or an attempt
+without usable edges has no measured verdict.
 Retain its reason and the traces from failures in the next evidence record.
 Cold-start acquisition, other bands, bias and divider settings, and extracted
 closed-loop operation are outside this grid.
