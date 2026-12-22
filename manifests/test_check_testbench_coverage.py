@@ -34,7 +34,6 @@ class CovBase(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.sim = self.tmp / "sim"
-        shutil.copy("sim/README.md", self.tmp / "README.md")
         self.sim.mkdir()
         shutil.copy("sim/README.md", self.sim / "README.md")
         _, index, errors = chk.parse_readme(self.sim)
@@ -156,10 +155,14 @@ class Cov(CovBase):
         self.assertEqual(sorted(pins), ["ihp-sg13cmos5l", "ihp-sg13g2"])
 
     def test_pin_line_outside_the_cold_start_section_is_not_a_pin(self):
-        p = self.sim / "README.md"
-        p.write_text(p.read_text().replace(
-            "## Cold start", "PDK-PIN ihp-sg13g2 " + "d" * 40 + "\n\n## Cold start", 1))
-        self.assertEqual(chk.parse_readme(self.sim)[0], cs.read_pins(self.tmp / "README.md"))
+        inside, outside = "c" * 40, "d" * 40
+        (self.sim / "README.md").write_text(
+            f"PDK-PIN ihp-sg13g2 {outside}\n"
+            "\n## Cold start\n"
+            f"\nPDK-PIN ihp-sg13g2 {inside}\n"
+            "\n## Next section\n"
+            f"\nPDK-PIN ihp-sg13g2 {outside}\n")
+        self.assertEqual(chk.parse_readme(self.sim), ({"ihp-sg13g2": inside}, {}, []))
 
     def test_stale_known_defect_fails(self):
         rec = next(iter(chk.KNOWN_DEFECTS))
