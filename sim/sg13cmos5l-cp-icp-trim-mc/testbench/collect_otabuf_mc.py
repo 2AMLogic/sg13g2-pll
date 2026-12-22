@@ -8,7 +8,6 @@ provenance the record claims.  Run from the bench directory; stdlib only:
 
     python3 -I testbench/collect_otabuf_mc.py \
         --pinned-closure testbench/pinned-closure.otabuf-mc.csv \
-        --record9-units ../sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/units.csv \
         --out-dir corners/otabuf-mc \
         probe=reports/sim.otabuf_mc_positive_probe.json \
         control=reports/sim.otabuf_mc_negative_control.json \
@@ -60,7 +59,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 BENCH = HERE.parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))  # python3 -I
-import gen_otabuf_mc as gen  # noqa: E402  CODES, SNAPSHOT, SNAPSHOT_SHA256, MC_SEED, MC_N
+import gen_otabuf_mc as gen  # noqa: E402
 
 REQUESTS = {"probe": "otabuf_mc_positive_probe.request.json",
             "control": "otabuf_mc_negative_control.request.json",
@@ -90,6 +89,23 @@ def runner_sides(r: dict) -> list[dict]:
     return list(rem["fleet"]) if rem.get("fleet") else [rem]
 
 
+def input_faults(rows, expected, digest_key):
+    """Match staged or runner files to one digest per expected basename."""
+    seen = set()
+    faults = []
+    for row in rows:
+        name = row["name"]
+        if name in seen:
+            faults.append(f"duplicate:{name}")
+        seen.add(name)
+        if name not in expected:
+            faults.append(f"extra:{name}")
+        elif row[digest_key] != expected[name]:
+            faults.append(f"sha:{name}")
+    faults.extend(f"missing:{name}" for name in expected.keys() - seen)
+    return sorted(faults)
+
+
 def mean(xs):
     return sum(xs) / len(xs)
 
@@ -113,7 +129,7 @@ def main():
     closure = list(csv.DictReader(open(BENCH / a.pinned_closure, newline="")))
     pinned = {pathlib.PurePosixPath(r["staged_name"]).name: r["sha256"] for r in closure}
     if len(pinned) != len(closure):
-        problems.append(f"{a.pinned_closure}: {len(closure)} rows but {len(pinned)} distinct file names")
+        sys.exit(f"{a.pinned_closure}: {len(closure)} rows but {len(pinned)} distinct file names")
     reports, supplied = {}, []
     for spec in a.reports:
         gid, _, rel = spec.partition("=")
@@ -133,8 +149,10 @@ def main():
         if gid not in REQUESTS:
             continue
         req = json.loads((HERE / REQUESTS[gid]).read_text())
-        sections, temps, n = (req["corners"]["process"], req["corners"]["temperature_c"],
-                              (req.get("monte_carlo") or {}).get("n", 1))
+        requested_mc = req["monte_carlo"]
+        reported_mc = {k: v for k, v in (r["environment"].get("monte_carlo") or {}).items()
+                       if k in ("n", "seed", "vary", "quantiles")}
+        sections, temps, n = req["corners"]["process"], req["corners"]["temperature_c"], requested_mc["n"]
         # klt spells each sample's id <section>/novdd/<t>C/mc<k> (the sign is kept: -40C)
         owed = [f"{s}/novdd/{t}C" for s in sections for t in temps]
         got_pop = sorted({c["corner_id"].rsplit("/mc", 1)[0] for c in r["corners"]})
@@ -151,15 +169,17 @@ def main():
         header = {"pass": r["passed"], "fail": r["failed"], "error": r["errored"], "inconclusive": r["inconclusive"]}
         ok = (not dup and not missing and not unexpected and rows_ok and counts == header
               and pathlib.PurePosixPath(r["netlist"]["path"]).name == req["netlist"]
-              and got_pop == sorted(owed))
+              and got_pop == sorted(owed) and reported_mc == requested_mc)
         recon[gid] = {"report": rel, "request": REQUESTS[gid], "job_ids": r["environment"]["remote"].get("job_ids")
                       or [r["environment"]["remote"].get("job_id")], "populations_expected": len(owed),
                       "populations_collected": len(got_pop), "units_expected": len(owed) * n,
                       "units_collected": len(ids), "units_missing": len(missing), "units_duplicated": dup,
                       "units_unexpected": len(unexpected), "measurement_rows_ok": rows_ok,
                       "measurements_declared": len(declared), "counted_totals": counts, "header_totals": header,
-                      "ok": ok}
-        if not ok:
+                      "requested_mc": requested_mc, "reported_mc": reported_mc, "ok": ok}
+        if reported_mc != requested_mc:
+            problems.append(f"{gid}: Monte Carlo settings {reported_mc} differ from request {requested_mc}")
+        elif not ok:
             problems.append(f"{gid}: report does not reconcile with {REQUESTS[gid]}: {json.dumps(recon[gid])[:600]}")
     (out / "grid-reconciliation.json").write_text(json.dumps(recon, indent=1) + "\n")
 
@@ -188,15 +208,13 @@ def main():
             problems.append(f"{gid}: closure does not carry {gen.SNAPSHOT} at {gen.SNAPSHOT_SHA256} and "
                             f"{gen.DECK} at {deck_sha} on client and every runner side: {dut[gid]}")
         staged_rows = env["staged_model_inputs"]
-        staged = {e["name"]: e for e in staged_rows}
-        bad = sorted(n for n in pinned if n not in staged) + sorted(f"sha:{n}" for n in staged if n in pinned
-                                                                  and staged[n]["source_sha256"] != pinned[n])
+        staged = {e["name"]: e["sha256"] for e in staged_rows}
+        bad = input_faults(staged_rows, pinned, "source_sha256")
         per_runner = []
         for s in sides:
-            run = {e["name"]: e["sha256"] for e in (s.get("runner_model_inputs") or [])}
-            faults = sorted(n for n in staged if n in run and run[n] != staged[n]["sha256"])
-            faults += sorted(n for n in staged if n not in run) + sorted(f"extra:{n}" for n in run if n not in staged)
-            per_runner.append({"job_id": s.get("job_id"), "runner_inputs": len(run), "faults": faults})
+            rows = s.get("runner_model_inputs") or []
+            faults = input_faults(rows, staged, "sha256")
+            per_runner.append({"job_id": s.get("job_id"), "runner_inputs": len(rows), "faults": faults})
             bad += [f"{s.get('job_id')}:{f}" for f in faults]
         pdk[gid] = {"report": rel, "pinned_files": len(pinned), "staged_files": len(staged_rows),
                     "runner_jobs": len(sides), "runner_sides": per_runner, "faults": bad,
@@ -206,6 +224,9 @@ def main():
             problems.append(f"{gid}: staged/runner model inputs do not match the pinned closure: {bad[:6]}")
     (out / "dut-closure-check.json").write_text(json.dumps(dut, indent=1) + "\n")
     (out / "staged-pdk-check.json").write_text(json.dumps(pdk, indent=1) + "\n")
+
+    if problems:
+        sys.exit("\n".join(problems))
 
     # --- control-check.json: the draw is live on the probe and dead on the control ---
     ctrl = {}
@@ -321,7 +342,8 @@ def main():
     # --- excursions.csv + summary.json: each idle population against the bound ---
     r9 = {(row["corner_id"], row["name"]): float(row["value"])
           for row in csv.DictReader(open(ROOT / a.record9_units, newline="")) if row["grid"] == RECORD9_GRID}
-    exc, summary = [], {"seed": gen.MC_SEED, "n_per_corner": gen.MC_N, "bound_mv": BOUND_MV,
+    grid_mc = recon["grid"]["reported_mc"]
+    exc, summary = [], {"seed": grid_mc["seed"], "n_per_corner": grid_mc["n"], "bound_mv": BOUND_MV,
                         "unit_count": len(samples), "populations": 0, "by_code": {}}
     for rec in per:
         if rec["measurement"] not in MAX_MEAS:

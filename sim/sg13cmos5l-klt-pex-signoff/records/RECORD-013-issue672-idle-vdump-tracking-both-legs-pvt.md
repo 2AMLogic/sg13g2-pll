@@ -222,8 +222,9 @@ At the supply endpoints (`mos_tt`/27 C), schematic / extracted:
 - **Post-layout, condition 1 holds at every trim code at every corner and
   both supply endpoints**: 102 of 102 checks per leg, 204 of 204 in all. The
   extracted 80 uA binding value is **80.28 mV at `mos_ss`/125 C, 3.3 V,
-  19.72 mV (20 %) inside the bound**; the next-tightest extracted margin is
-  at VDD 3.0 V (71.75 mV, 28.25 mV inside).
+  19.72 mV (20 %) inside the bound**. The second-smallest extracted margin
+  is 21.68 mV at `mos_sf`/125 C (78.32 mV, 80 uA, 3.3 V). The 80 uA
+  result at 3.0 V ranks fifth (71.75 mV, 28.25 mV inside).
 - **The extraction costs offset in proportion to the systematic offset.**
   Extracted minus schematic, idle max |offset|: +0.02 to +0.03 mV at 2.5 uA,
   +0.06 to +0.56 mV at 10 uA, +2.63 to +5.73 mV at 80 uA over the 17 common

@@ -309,16 +309,17 @@ def main():
         d = {}
         for gid in gids:
             for c in (reports.get(gid) or {}).get("corners", []):
-                d[c["corner_id"]] = {m["name"]: m for m in c["measurements"]}
+                d[c["corner_id"]] = c
         return d
     sch, pex = by_corner(("sch_pvt", "sch_supply")), by_corner(("pex_pvt", "pex_supply"))
     deltas = []
     for cid in sorted(set(sch) & set(pex)):
-        for name in sch[cid]:
-            s, p = sch[cid][name]["value"], pex[cid][name]["value"]
-            deltas.append({"corner_id": cid, "mos": cid.split("/")[0], "temp_c": int(cid.split("/")[2].rstrip("C")),
-                           "vdd_v": 3.0 if "3v0" in cid else 3.6 if "3v6" in cid else 3.3,
-                           "name": name, "unit": sch[cid][name]["unit"],
+        corner = sch[cid]
+        extracted = {m["name"]: m["value"] for m in pex[cid]["measurements"]}
+        for m in corner["measurements"]:
+            s, p = m["value"], extracted[m["name"]]
+            deltas.append({"corner_id": cid, "mos": corner["process"], "temp_c": int(corner["temperature_c"]),
+                           "vdd_v": base.vdd_of(corner), "name": m["name"], "unit": m["unit"],
                            "schematic": base.fmt(s), "extracted": base.fmt(p),
                            "extracted_minus_schematic": base.fmt(p - s),
                            "ratio_extracted_over_schematic": base.fmt(p / s) if s else ""})
@@ -330,8 +331,9 @@ def main():
     r9 = {(r["corner_id"], r["name"]): r for r in csv.DictReader(open(RECORD9_UNITS, newline=""))
           if r["grid"] in ("dc_pvt", "supply")}
     worst_abs = 0.0
-    for cid, meas in sch.items():
-        for name, m in meas.items():
+    for cid, corner in sch.items():
+        for m in corner["measurements"]:
+            name = m["name"]
             ref = r9.get((cid, name))
             if ref is None or not base.is_num(m["value"]):
                 continue

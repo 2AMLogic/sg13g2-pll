@@ -91,7 +91,6 @@ klt sim testbench/otabuf_mc.request.json --backend batch \
     -o RUN/grid/out --format json --report-out RUN/grid/report.json
 python3 -I testbench/collect_otabuf_mc.py \
     --pinned-closure testbench/pinned-closure.otabuf-mc.csv \
-    --record9-units ../sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/units.csv \
     --out-dir corners/otabuf-mc \
     probe=reports/sim.otabuf_mc_positive_probe.json \
     control=reports/sim.otabuf_mc_negative_control.json \
@@ -124,11 +123,13 @@ Request sha256: grid `d2c54c00c5537e52`, probe `727c0e55ebf552f6`, control
 - **Reconciliation** (`grid-reconciliation.json`): each report against the
   request that defines its grid. 1523 of 1523 units (3 + 20 + 1500; 0
   missing, 0 duplicated, 0 unexpected), every unit's measurement list equal
-  to the request's declaration, header totals equal to the rows counted.
+  to the request's declaration, header totals equal to the rows counted. Each
+  report matches its request's sample count, seed, variation mode and quantiles.
 - **Staged PDK** (`staged-pdk-check.json`): in all three reports every one of
   the 11 `staged_model_inputs` has a `source_sha256` equal to the pinned
   value, and every runner side (both controls and all 13 shards) carried the
-  staged list. The fleet image's PDK contributed no model byte.
+  same staged digests. Pinned, staged and runner lists contain the same 11
+  basenames exactly once each. The fleet image's PDK contributed no model byte.
 - **DUT closure** (`dut-closure-check.json`): all three reports and every
   runner side carry `cp_otabuf_r2.spice` at `d251fd5e...` and the committed
   deck at `4287da84...` (the worker's staged copy `d94f696b...`, klt's
@@ -160,18 +161,17 @@ rows: 15 sections x 6 codes); jobs in `batch-jobs.csv` (15 rows).
   `mos_ss`/125 C, 80 uA code, **9.97 mV inside the bound**; the 80 uA
   population there has mean 77.50 mV, sigma 4.56 mV, p99.5 89.07 mV and
   mean + 3 sigma 91.20 mV against RECORD-009's systematic 76.95 mV.
-- **The random offset does not exceed the systematic one.** Sample sigma is
-  2.6-5.8 mV at every code and section, against systematic values of
-  7.4-77.0 mV (RECORD-009). At the 10 uA loop point the signed offset at
-  VOUT = 2.40 V has sigma 4.33-5.27 mV over the 15 sections around mean
-  -9.39 mV at `mos_tt`/27 C (systematic -9.05 mV).
-- **Why the low-code means sit above the systematic value.** At 2.5-10 uA
-  the population mean of max |offset| is 1.3-3.9 mV above RECORD-009's
-  systematic figure while at 40-80 uA it is within 0.6 mV. The measured
-  quantity is the maximum of an absolute value over 49 points: a zero-mean
-  random offset of a few mV rectifies upward around a small systematic
-  offset and is absorbed by a large one. The signed measurements show no such
-  shift. This is a property of the metric, not of the buffer.
+- The sample standard deviation of the idle max |offset| is 2.6-5.8 mV
+  across codes and sections. RECORD-009's systematic values span 7.4-77.0 mV.
+  At 10 uA and VOUT = 2.40 V, the signed offset has a sample standard
+  deviation of 4.33-5.27 mV across the 15 sections. At `mos_tt`/27 C its
+  mean is -9.39 mV. Six of the 100 draws there shift the signed offset by
+  more than the magnitude of its -9.053 mV systematic value. For example,
+  `mc65` measures +1.423 mV, a shift of +10.476 mV.
+- For each section and code, `excursions.csv` compares the sample mean of
+  max |offset| over the 49 sweep points with RECORD-009's systematic maximum.
+  Mean minus systematic ranges from +1.64 to +4.53 mV at 2.5-10 uA and
+  from -0.88 to +2.97 mV at 40-80 uA.
 - **What this does not establish**: N = 100 per section resolves a tail to
   about the 1-2 % level. At the binding corner the bound sits 4.9 sigma above
   the population mean, and the worst observed sample (2.8 sigma above it) is

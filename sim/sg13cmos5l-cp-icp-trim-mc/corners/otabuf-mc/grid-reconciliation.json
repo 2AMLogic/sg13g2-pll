@@ -26,6 +26,16 @@
    "error": 0,
    "inconclusive": 0
   },
+  "requested_mc": {
+   "n": 3,
+   "seed": 178,
+   "vary": "mismatch"
+  },
+  "reported_mc": {
+   "n": 3,
+   "seed": 178,
+   "vary": "mismatch"
+  },
   "ok": true
  },
  "control": {
@@ -54,6 +64,16 @@
    "fail": 0,
    "error": 0,
    "inconclusive": 0
+  },
+  "requested_mc": {
+   "n": 20,
+   "seed": 178,
+   "vary": "mismatch"
+  },
+  "reported_mc": {
+   "n": 20,
+   "seed": 178,
+   "vary": "mismatch"
   },
   "ok": true
  },
@@ -95,6 +115,30 @@
    "fail": 0,
    "error": 0,
    "inconclusive": 0
+  },
+  "requested_mc": {
+   "n": 100,
+   "seed": 178,
+   "vary": "mismatch",
+   "quantiles": [
+    0.5,
+    5,
+    50,
+    95,
+    99.5
+   ]
+  },
+  "reported_mc": {
+   "n": 100,
+   "seed": 178,
+   "vary": "mismatch",
+   "quantiles": [
+    0.5,
+    5.0,
+    50.0,
+    95.0,
+    99.5
+   ]
   },
   "ok": true
  }
