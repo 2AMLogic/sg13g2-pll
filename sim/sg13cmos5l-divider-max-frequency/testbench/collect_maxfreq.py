@@ -40,7 +40,9 @@ bounds (their frequencies duplicate grid points).
 the units (default: this bench's maxfreq/). A run against another DUT
 (--dut-snapshot, a separate generator --outdir) is collected with that
 outdir and its own --outdircorners, so two chains' evidence never share a
-directory: a unit id names an operating point, not a DUT.
+directory: a unit id names an operating point, not a DUT. Only unit
+collection reads the manifest; --merge accepts the option and needs just
+the phase CSVs.
 
 The per-period LIST is always reported, never a single ratio: an adjacent
 N-1, N+1 pair summing to 2N is the signature of a sampling-boundary artifact,
@@ -257,8 +259,7 @@ def do_collect(res, report, phase, corners, manifestdir):
     print(f"collected {collected} units -> {out}", file=sys.stderr)
 
 
-def do_merge(res, corners, manifestdir):
-    man = json.loads((manifestdir / "manifest.json").read_text())
+def do_merge(res, corners):
     cells = {}
     allrows = []
     for phase in ("coarse", "refine"):
@@ -326,7 +327,7 @@ def main(argv=None):
         corners = RECORD / "corners"
         if "--outdircorners" in rest:
             corners = pathlib.Path(rest[rest.index("--outdircorners") + 1])
-        return do_merge(res.resolve(), corners.resolve(), manifestdir)
+        return do_merge(res.resolve(), corners.resolve())
     res = pathlib.Path(argv[0]).resolve()
     report = json.loads(pathlib.Path(argv[1]).read_text())
     phase = argv[argv.index("--phase") + 1]
