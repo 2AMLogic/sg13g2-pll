@@ -3,9 +3,17 @@
 
     python3 -I test_pvt_metrics.py
 """
+import contextlib
+import csv
+import hashlib
 import importlib.util
+import io
+import json
 import pathlib
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = pathlib.Path(__file__).resolve().parent
 _s = importlib.util.spec_from_file_location("pvt_metrics", HERE / "pvt_metrics.py")
@@ -45,6 +53,53 @@ class FailingBlock(unittest.TestCase):
     def test_real_miscount_is_attributed_to_the_divider(self):
         g = pm.grade_unit(mv(0.2, n_per_fb=63))
         self.assertIn("divider_chain", g["failing_block"])
+
+
+class RetryAccounting(unittest.TestCase):
+    def collect(self, directory, attempts):
+        probe = json.loads((HERE.parent / "corners/pvt1/probe.report.json").read_text())
+        netlist = directory / "fixture.cir"
+        netlist.write_text("* synthetic retry fixture\n")
+        probe["environment"]["netlist_sha256"] = hashlib.sha256(netlist.read_bytes()).hexdigest()
+        args = ["pvt_metrics.py", "--real-netlist", str(netlist), "--out-dir", str(directory),
+                "--pinned-closure", str(HERE / "pvt/pinned-closure.csv")]
+        expected = directory / "units.csv"
+        expected.write_text("unit_id,arm,mos_corner,temp_c,vdd_v\n"
+                            "real_mos_ss_125c_3v3,real,mos_ss,125,3.3\n"
+                            "real_mos_tt_27c_3v0,real,mos_tt,27,3.0\n")
+        args.extend(["--expected-units", str(expected)])
+        for i, status in enumerate(attempts):
+            report = directory / f"report-{i}.json"
+            doc = {**probe, "environment": {**probe["environment"], "remote": {"job_id": str(i)}}}
+            corner = {**probe["corners"][0], "status": status}
+            if status != "pass":
+                corner["measurements"] = []
+            doc["corners"] = [corner]
+            report.write_text(json.dumps(doc))
+            args.append(str(report))
+        with patch.object(sys, "argv", args), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            pm.main()
+        with (directory / "pvt_units.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        return json.loads((directory / "pvt_summary.json").read_text()), rows
+
+    def test_retry_selection_and_absent_unit(self):
+        for attempts in (["error"], ["error", "error"], ["pass"],
+                         ["pass", "error"], ["error", "pass"]):
+            with self.subTest(attempts=attempts), tempfile.TemporaryDirectory() as tmp:
+                summary, rows = self.collect(pathlib.Path(tmp), attempts)
+                measured = int("pass" in attempts)  # the historical probe did not lock
+                self.assertEqual((summary["n_locked"], summary["n_not_locked"],
+                                  summary["n_no_verdict"], summary["n_units"]),
+                                 (0, measured, 2 - measured, 2))
+                self.assertEqual([j["job_id"] for j in summary["batch_jobs"]],
+                                 [str(i) for i in range(len(attempts))])
+                self.assertEqual(rows[0]["lock_verdict"], "not_locked" if measured else "")
+                reasons = [r["reason"] for r in summary["units_with_no_verdict"]]
+                self.assertIn("no corner report", reasons)
+                if not measured:
+                    self.assertIn("no ref/fb edge series came back", reasons)
 
 
 if __name__ == "__main__":
