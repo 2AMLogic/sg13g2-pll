@@ -9,8 +9,22 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #687**: feat: route netlist.sh exports through klt netlist with --klt
+- **PR #684**: fix: widen cp_dumpbuf mirror loads and PMOS pair for 80 uA tracking
+- **Issue #685** (closed): design/netlist.sh invokes raw xschem, which the worker host rules forbid: add a --klt netlisting mode
+- **Issue #671** (closed): cp_dumpbuf: idle tracking offset exceeds the 100 mV DR-010 bound at the 80 uA trim code at mos_ss/125 C and mos_sf/125 C (RECORD-008); bounded re-sizing
+
 ### 2026-12-21
 
+- **PR #682**: fix: relabel buffer loop-gain set points as VOUT, not VDUMP
+- **PR #681**: docs: add note addendum qualifying RECORD-008's ngspice init claim
+- **PR #680**: fix: match recovered addenda against tree-qualified PDK citations
+- **PR #676**: docs: refresh the roadmap to 2026-12-21
+- **Issue #677** (closed): characterization: RECORD-005 dataset labels the buffer loop-gain set points as VDUMP (they are VOUT)
+- **Issue #678** (closed): Qualify the ngspice initialization claim in the RECORD-008 provenance
+- **Issue #674** (closed): Honor tree-qualified PDK revisions in recovery addenda
 - **PR #675**: feat(sim): run DR-010 dump-buffer PVT/supply grids on pinned closure
 - **PR #673**: fix: validate item-9 rerun targets with the shared record-path check
 - **PR #669**: fix(design): put SG13G2 lock_detector RPU body on VSS, not sub!
@@ -417,8 +431,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 - **Issue #279** (closed): characterization: re-audit the SUMMARY.md open-gaps table; five gap rows cite closed trackers (#148, #165, #168, #195, #196)
 - **PR #280**: feat: keep new evidence bytes in the artifact store, commit manifests
 - **Issue #278** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
-
-### 2026-10-22
-
-- **Issue #273** (closed): Remove unreferenced layout report dirs (~76 MB of superseded run records)
 
