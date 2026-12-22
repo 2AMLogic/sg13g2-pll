@@ -23,9 +23,10 @@ requires, per block:
     envelope and leg-provenance.json, and whose requests exist;
   * cp's two benches carry the DR-010 dump-buffer tracking observation
     (#683): VDUMP, VOUT and VDUMP - VOUT beside the output current. Each
-    bench records the SHA-256 of its committed request and exactly one
-    `pass` delta row per required measurement at the nominal corner,
-    with finite values on both legs;
+    bench records the SHA-256 of its committed request and of the committed
+    bench netlist that request names (#693), and exactly one `pass` delta row
+    per required measurement at the nominal corner, with finite values on
+    both legs;
   * leg freshness: design export sha256 matches leg-provenance.json AND the
     leg is re-flattened into a temp dir with flatten-schematic.py and compared
     byte for byte. A changed design export therefore marks the evidence stale;
@@ -63,6 +64,7 @@ Usage: check_pex_coverage.py [--root DIR] [--manifest P]
 """
 import argparse
 import math
+import posixpath
 import subprocess
 import sys
 import tempfile
@@ -222,8 +224,73 @@ def check_report(root, record, block):
         if not (root / w).is_file():
             errs.append(f"{block}: missing request {w}")
     if block == "cp":
+        errs += check_cp_bench(root, d)
         errs += check_cp_tracking(root, d)
     return errs, h
+
+
+def check_cp_bench(root, d):
+    """cp's two benches must be the committed netlists their requests name.
+
+    check_report binds each cp entry to its request (request_sha256) and to
+    the schematic leg, but not to the bench the measurement ran on (#693): an
+    envelope measured on an older tb_cp_up.sp -- another VOUT, another bias --
+    stayed accepted after the bench was edited. Each entry is bound to the
+    bench its committed request names. The citation must name that path with
+    repo scope, its target must stay in the checkout, and netlist_sha256 must
+    match the file's bytes.
+    """
+    errs = []
+    requests_dir = f"{SIGNOFF}/requests"
+    for req in REQUESTS["cp"]:
+        request_path = f"{requests_dir}/{req}.request.json"
+        t = next((t for t in d.get("testbenches") or []
+                  if (t.get("request") or {}).get("path") == request_path), None)
+        if t is None:
+            continue  # check_report reports the request-path mismatch itself
+        req_doc, err = load(root / request_path)
+        if err:
+            continue  # missing or unreadable: reported by check_report and check_cp_tracking
+        netlist = req_doc.get("netlist")
+        bench = posixpath.normpath(posixpath.join(requests_dir, netlist)) \
+            if isinstance(netlist, str) and netlist else ""
+        if not bench or bench.startswith(("/", "../")):
+            errs.append(f"cp: request {req}.request.json names netlist {netlist!r}, not a bench in the repository")
+            continue
+        citation = t.get("netlist")
+        if not isinstance(citation, dict) or citation.get("scope") != "repo" or citation.get("path") != bench:
+            errs.append(f"cp: {req} testbench netlist {citation!r}, expected the bench its request names "
+                        f"({bench}) with scope 'repo' (re-run run-klt-pex.sh cp)")
+            continue
+        try:
+            # Resolve the original request path too: a symlink before ".."
+            # can make it point somewhere other than the normalized citation.
+            path = (root / requests_dir / netlist).resolve(strict=True)
+            cited_path = (root / bench).resolve(strict=True)
+        except FileNotFoundError:
+            errs.append(f"cp: missing testbench {bench}")
+            continue
+        except (OSError, RuntimeError, ValueError):
+            errs.append(f"cp: {req} testbench netlist {bench} could not be resolved")
+            continue
+        if not path.is_relative_to(root) or not cited_path.is_relative_to(root):
+            errs.append(f"cp: {req} testbench netlist {bench} resolves outside the repository")
+            continue
+        if path != cited_path:
+            errs.append(f"cp: {req} testbench netlist {bench} resolves to a different file than its request names")
+            continue
+        if not path.is_file():
+            errs.append(f"cp: missing testbench {bench}")
+            continue
+        recorded = t.get("netlist_sha256")
+        if not recorded:
+            errs.append(f"cp: {req} netlist_sha256 missing")
+            continue
+        expected = sha256_file(path)
+        if recorded != expected:
+            errs.append(f"cp: {req} netlist_sha256 {recorded!r} != committed bench {expected} "
+                        f"({bench} changed since the PEX run; the cp evidence is stale: re-run run-klt-pex.sh cp)")
+    return errs
 
 
 def check_cp_tracking(root, d):
