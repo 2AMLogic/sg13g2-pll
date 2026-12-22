@@ -21,6 +21,10 @@ requires, per block:
   * reference_netlist and every testbench schematic_netlist is the committed
     leg dut/pll_<block>.schematic.sp, whose sha256 matches the hashes in the
     envelope and leg-provenance.json, and whose requests exist;
+  * cp's two benches carry the DR-010 dump-buffer tracking observation
+    (#683): VDUMP, VOUT and VDUMP - VOUT beside the output current, each a
+    `pass` delta row with finite values on both legs, declared in order by
+    the committed request (CP_TRACKING);
   * leg freshness: design export sha256 matches leg-provenance.json AND the
     leg is re-flattened into a temp dir with flatten-schematic.py and compared
     byte for byte. A changed design export therefore marks the evidence stale;
@@ -38,8 +42,8 @@ its committed PEX snapshot predated the #136 substrate-split re-route).
 STALE_PENDING names a block whose design export has deliberately moved ahead
 of its layout/PEX evidence, with the open follow-up that refreshes it (the
 same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). It
-lists cp (#683) since #671 re-sized cp_dumpbuf; #195 and #519 retired earlier
-entries. For
+is empty: #195 and #683 retired cp's two entries (the DR-010 buffer and its
+Amendment 1 re-sizing) and #519 retired divider_chain's. For
 such a block every report check and the leg-integrity check (committed leg ==
 the leg the PEX run used) still apply; the export and a fresh re-flatten must
 genuinely DIFFER from the provenance (the staleness is real), and once the
@@ -57,6 +61,7 @@ Stdlib only. Exit 0 = pass, 1 = fail.
 Usage: check_pex_coverage.py [--root DIR] [--manifest P]
 """
 import argparse
+import math
 import subprocess
 import sys
 import tempfile
@@ -82,6 +87,14 @@ WITHHELD = {}
 REQUESTS = {"pfd": ["pfd"], "cp": ["cp_up", "cp_dn"], "loop_filter": ["loop_filter"],
             "vco": ["vco"], "divider_chain": ["divider_chain"],
             "lock_detector": ["lock_detector"]}
+# cp's two benches observe the DR-010 dump buffer's tracking (#683, the
+# observation #672's PVT campaign builds on): beside the output current, the
+# dump node VDUMP, the held VOUT and their offset VDUMP - VOUT, each read on
+# both legs. VDUMP is an internal node of the 9-pin DUT on both legs, probed
+# hierarchically (v(xdut.vdump)), so the DUT pin contract is unchanged. One
+# nominal point per bench: these are measured facts, not graded ones.
+CP_TRACKING = {"cp_up": ("icp_up_a", "vdump_up_v", "vout_up_v", "vtrack_up_v"),
+               "cp_dn": ("icp_dn_a", "vdump_dn_v", "vout_dn_v", "vtrack_dn_v")}
 
 
 def check_leg(root, block, prov):
@@ -222,6 +235,49 @@ def check_report(root, record, block):
     return errs, h
 
 
+def check_cp_tracking(root, d):
+    """cp's delta rows must carry the dump-buffer tracking observation.
+
+    For each cp bench, the committed request must declare exactly
+    CP_TRACKING's measurements in order, and the envelope must carry one
+    delta row per measurement, `pass` with finite schematic and extracted
+    values. A request reverted to the output current alone, or a row that
+    produced no number on either leg, fails.
+    """
+    errs = []
+    rows = {}
+    for r in d.get("delta") or []:
+        if isinstance(r, dict) and isinstance(r.get("spec_row"), str):
+            parts = r["spec_row"].split(".", 2)
+            if len(parts) == 3 and parts[1] == "request":
+                rows[(parts[0], parts[2])] = r
+    for req, names in CP_TRACKING.items():
+        rp = root / f"{SIGNOFF}/requests/{req}.request.json"
+        if not rp.is_file():
+            errs.append(f"cp: missing request {rp.relative_to(root) if rp.is_relative_to(root) else rp}")
+        else:
+            req_doc, err = load(rp)
+            if err:
+                errs.append(f"cp: {err}")
+            else:
+                got = [m.get("name") for m in (req_doc.get("measurements") or []) if isinstance(m, dict)]
+                if got != list(names):
+                    errs.append(f"cp: request {req}.request.json measures {got}, expected {list(names)}")
+        for name in names:
+            r = rows.get((req, name))
+            if r is None:
+                errs.append(f"cp: no delta row for {req}.{name} (the dump-buffer tracking observation)")
+                continue
+            for side in ("schematic", "extracted"):
+                v = r.get(f"{side}_value")
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                    errs.append(f"cp: {req}.{name} {side} value {v!r} is not a finite number")
+            if (r.get("status"), r.get("schematic_status"), r.get("extracted_status")) != ("pass",) * 3:
+                errs.append(f"cp: {req}.{name} status {r.get('status')!r} "
+                            f"(schematic {r.get('schematic_status')!r}, extracted {r.get('extracted_status')!r})")
+    return errs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=".")
@@ -243,6 +299,10 @@ def main(argv=None):
         hashes[b] = h
         if prov:
             errs += check_leg(root, b, prov)
+    if "cp" in BLOCKS:
+        cp_doc, _ = open_envelope(root / f"{SIGNOFF}/reports/pex.cp.json", "cp", wrapped=False, noun="PEX report")
+        if cp_doc is not None:
+            errs += check_cp_tracking(root, cp_doc)
     seen = [h for h in hashes.values() if h]
     if len(set(seen)) != len(seen):
         errs.append("two PEX reports share one input hash (duplicate block identity)")

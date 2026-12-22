@@ -108,9 +108,9 @@ class Pex(unittest.TestCase):
         leg.write_text(leg.read_text() + "* tampered\n")
         self.fails("pfd: schematic leg sha256", "pfd: committed schematic leg differs")
 
-    # STALE_PENDING carries cp since #671 (its export moved ahead of the
-    # #195 layout; #683 refreshes it) and nothing else since #519's promotion;
-    # these tests inject blocks to keep the mechanism's negative coverage
+    # STALE_PENDING is empty: #195 and #683 retired cp's entries (the DR-010
+    # buffer, then its Amendment 1 re-sizing) and #519 retired divider_chain's.
+    # These tests inject blocks to keep the mechanism's negative coverage
     # (tearDown restores the module state).
     def stale(self, b="cp", issue="#999"):
         chk.STALE_PENDING[b] = issue
@@ -123,11 +123,12 @@ class Pex(unittest.TestCase):
         src.write_text(txt.replace("w=2u", "w=3u", 1))
 
     def test_stale_pending_state(self):
-        # #519 acceptance (divider_chain) retired its entry; #671 re-listed cp
-        # until #683 refreshes its layout, LVS and PEX. Nothing else is excused
-        # from the freshness checks, and the baseline passes with cp listed
-        # because its staleness is real (checked by test_baseline_passes).
-        self.assertEqual(ORIG_STALE, {"cp": "#683"})
+        # #683 refreshed cp's layout, LVS, ERC and PEX for the DR-010
+        # Amendment 1 sizing and retired the entry #671's re-sizing needed,
+        # as #519 (divider_chain) and #195 (cp) retired theirs. Nothing is
+        # excused from the freshness checks, and the baseline passes with
+        # every block held to them (test_baseline_passes).
+        self.assertEqual(ORIG_STALE, {})
         self.assertIn("w=96u l=2u", (REPO / "design/sg13cmos5l/netlist/cp.spice").read_text())
 
     def test_fresh_block_not_listed(self):
@@ -243,12 +244,54 @@ class Pex(unittest.TestCase):
         self.fails("divider_chain: reference_netlist_sha256", "divider_chain: testbench schematic_netlist_sha256")
 
     def test_cp_export_change_is_stale(self):
-        # Without an exception, a moved cp export fails closed (the pre-#195
-        # state, and the state #683 must restore by retiring the entry).
-        chk.STALE_PENDING.pop("cp", None)
-        self.fails("cp: design export cp.spice sha256", "PEX evidence is stale")
+        # cp is held to the freshness checks again (#683 retired its entry,
+        # as #195 did): a moved cp export fails closed, by hash and by the
+        # independent re-flatten compare.
+        self.assertNotIn("cp", chk.STALE_PENDING)
         self.make_export_stale("cp")
-        self.fails("cp: committed schematic leg differs")
+        self.fails("cp: design export cp.spice sha256", "PEX evidence is stale",
+                   "cp: committed schematic leg differs")
+
+    # cp's benches observe the DR-010 dump buffer's tracking (#683): the dump
+    # node VDUMP, the held VOUT and their offset beside the output current.
+    def drop_row(self, req, name):
+        self.edit(self.rep("cp"), lambda d: d.update(
+            delta=[r for r in d["delta"] if r["spec_row"] != f"{req}.request.{name}"]))
+
+    def test_cp_tracking_rows_are_required(self):
+        for req, names in chk.CP_TRACKING.items():
+            for name in names:
+                with self.subTest(f"{req}.{name}"):
+                    self.setUp()
+                    self.drop_row(req, name)
+                    self.fails(f"cp: no delta row for {req}.{name}")
+
+    def test_cp_tracking_rows_must_be_finite_on_both_legs(self):
+        def set_value(req_name, side, value):
+            self.edit(self.rep("cp"), lambda d: next(
+                r for r in d["delta"] if r["spec_row"] == req_name).update({side: value}))
+        for side in ("schematic_value", "extracted_value"):
+            for bad in (float("nan"), float("inf"), None, "1.65"):
+                with self.subTest(side=side, bad=bad):
+                    self.setUp()
+                    set_value("cp_up.request.vdump_up_v", side, bad)
+                    self.fails("cp: cp_up.vdump_up_v", "not a finite number")
+
+    def test_cp_tracking_rows_must_pass(self):
+        self.edit(self.rep("cp"), lambda d: next(
+            r for r in d["delta"] if r["spec_row"] == "cp_dn.request.vtrack_dn_v").update(extracted_status="fail"))
+        self.fails("cp: cp_dn.vtrack_dn_v status")
+
+    def test_cp_request_must_declare_the_observation(self):
+        req = self.root / S / "requests/cp_up.request.json"
+        self.edit(req, lambda d: d.update(measurements=[m for m in d["measurements"] if m["name"] == "icp_up_a"]))
+        self.fails("cp: request cp_up.request.json measures")
+
+    def test_tracking_rows_do_not_extend_to_siblings(self):
+        self.edit(self.rep("pfd"), lambda d: d.update(
+            delta=[r for r in d["delta"] if r["spec_row"] != "pfd.request.up_avg"]))
+        rc, err = self.run_chk()
+        self.assertNotIn("dump-buffer tracking observation", err)
 
     def test_cp_report_on_pre_dr010_gds(self):
         # The pre-#195 envelope's input hash (the source-follower pll_cp).

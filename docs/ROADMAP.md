@@ -21,12 +21,12 @@ Tracker: #6.
 | T1 item | Analog | Digital | State behind it |
 |---|---|---|---|
 | 1 Design sources | met | met | attested envelope, `manifests/inventories/item-1.envelope.json` |
-| 2 Layout | met | met | SG13CMOS5L record `20261221-034901-49a4c45a`, six composed blocks, sized divider (#519) |
+| 2 Layout | met | met | SG13CMOS5L record `20261222-020503-1db2f293`, six composed blocks, sized divider (#519), DR-010 Amendment 1 `cp` redraw (#683) |
 | 3 DRC clean | met | met | curated `sg13cmos5l` deck; coverage gaps disclosed in `manifests/README.md` |
 | 4 LVS clean | met | met | same record; no chip-level top exists (DR-004) |
 | 5 Corners vs ratified spec | unmet | unmet | `spec/target-spec.md` is DRAFT; no ratified table to grade against |
 | 6 Monte Carlo | unmet | unmet | analog: 1500-sample `cp` campaign cited, `undersized_sample`; digital: no statistical row, uncited |
-| 7 Post-layout | met | met | `sim/sg13cmos5l-klt-pex-signoff`; all six blocks gate-checked |
+| 7 Post-layout | met | met | `sim/sg13cmos5l-klt-pex-signoff`; all six blocks gate-checked; the cp bench observes `VDUMP` tracking at the nominal point (#683), its PVT campaign is #672 |
 | 8 Characterization report | unmet | unmet | `characterization/SUMMARY.md` exists, deliberately not cited |
 | 9 Testbenches shipped | unmet | unmet | `check_testbench_coverage.py`: 37 grandfathered records, 4 still unresolved |
 | 10 Repo hygiene | met | met | attested envelope |

@@ -70,7 +70,7 @@
    "id": "cp-dumpbuf-nominal-only",
    "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (Monte Carlo offset, low Icp*Tref, post-layout tracking, row 7 across PVT); the 80 uA idle offset bound now holds on the amended sizing",
    "issue": "#672",
-   "text": "The DR-010 dump buffer's systematic PVT evidence exists in two records of sg13cmos5l-cp-icp-trim: RECORD-008 (#517) on the 2026-10-09 sizing, where DR-010 condition 1 failed at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV) against the 100 mV bound, and RECORD-009 (#671) on the DR-010 Amendment 1 sizing (mirror loads 96u/2u and 64u/2u, PMOS pair 9u/0.5u), where condition 1 passes at every trim code at all 15 PVT corners and both supply endpoints (80 uA binding 76.95 mV, 23.05 mV inside the bound), condition 2 passes at all 210 points (max 14.69 fF vs 16.9 fF) and condition 4 at all 75 points (min PM 72.2 deg), with the follower control still failing condition 1. Still owed, tracked in #672: Monte Carlo on the buffer offset (RECORD-009 is systematic only; the cp-icp-trim-mc bench measures Icp mismatch and does not observe VDUMP), low Icp*Tref (the switching-charge consequence of the level error at the lowest charge per cycle is not measured), post-layout tracking (the #195 cp layout predates the amended sizing; #683 redraws it and refreshes LVS/ERC/PEX, and the nominal PEX bench measures Icp only and does not observe VDUMP), and row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple, mos_ss/125 C fails in the divider, #514; a partial, warm-started result from which no row-7 number is ratified; the closed-loop records ran the 2026-10-09 buffer). No spec row is edited."
+   "text": "The DR-010 dump buffer's systematic PVT evidence exists in two records of sg13cmos5l-cp-icp-trim: RECORD-008 (#517) on the 2026-10-09 sizing, where DR-010 condition 1 failed at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV) against the 100 mV bound, and RECORD-009 (#671) on the DR-010 Amendment 1 sizing (mirror loads 96u/2u and 64u/2u, PMOS pair 9u/0.5u), where condition 1 passes at every trim code at all 15 PVT corners and both supply endpoints (80 uA binding 76.95 mV, 23.05 mV inside the bound), condition 2 passes at all 210 points (max 14.69 fF vs 16.9 fF) and condition 4 at all 75 points (min PM 72.2 deg), with the follower control still failing condition 1. Still owed, tracked in #672: Monte Carlo on the buffer offset (RECORD-009 is systematic only; the cp-icp-trim-mc bench measures Icp mismatch and does not observe VDUMP), low Icp*Tref (the switching-charge consequence of the level error at the lowest charge per cycle is not measured), post-layout tracking across PVT (#683 redrew the layout for the amended sizing and added one nominal post-layout VDUMP observation, sg13cmos5l-klt-pex-signoff RECORD-012: -76.3 / +72.2 mV extracted at the 10 uA point, up / dn, one corner; the 80 uA idle condition and the other corners are not measured post-layout), and row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple, mos_ss/125 C fails in the divider, #514; a partial, warm-started result from which no row-7 number is ratified; the closed-loop records ran the 2026-10-09 buffer). No spec row is edited."
   },
   {
    "id": "cp-vout-cap-pm-nominal-only",
@@ -100,12 +100,13 @@
    "section": "sg13cmos5l-nominal-pex",
    "pdk": "SG13CMOS5L",
    "status": "current",
-   "dut_revision": "routed GDS layout/sg13cmos5l-pll/reports/20261221-034901-49a4c45a (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 redraw, #195; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; the five analog GDS are byte-identical to 20261010-012952-a4ca1b8); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/",
+   "dut_revision": "routed GDS layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293 (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 Amendment 1 redraw of the #195 two-OTA dump buffer, #683, GDS sha256 80a59b14...577f; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; the five non-cp GDS are byte-identical to 20261221-034901-49a4c45a); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/",
    "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
-   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Promoted for #519 (RECORD-011): the five analog envelopes are the #652 successor archive's bytes (RECORD-006), re-verified against the record; the divider envelope was re-run against the promoted sized leg",
-   "method": "klt pex envelopes (schema_version 2); one corner per block, nominal only",
-   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md",
+   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP",
+   "method": "klt pex envelopes (schema_version 2); one corner per block, nominal only. cp's two benches measure the output current and, beside it (#683), the dump node VDUMP, the held VOUT and the tracking offset VDUMP - VOUT on both legs: VDUMP is an internal node of the nine-pin DUT, read hierarchically as v(xdut.vdump), a post-analysis vector read that adds no element",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md",
    "extra_records": [
+    "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-001-klt-pex-nominal-envelopes.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-002-dr010-cp-redraw-pex-refresh.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md",
@@ -124,7 +125,7 @@
      "path": "sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json",
      "kind": "json",
      "rows_path": "delta",
-     "sha256": "43354eda4f36e5e5c119f71ff6dcae7ccf79d95073c6695dae3ebe5a21358a5f"
+     "sha256": "929009cfe6200a88127ab6a8702dbe44f7da95a244197fef9f35e148f63a4b15"
     },
     {
      "id": "pex_loop_filter",
@@ -163,7 +164,59 @@
      "table": "pex_cp",
      "column": "delta_pct",
      "units": "%",
-     "quantity": "cp extracted-vs-schematic delta (icp_up_a, icp_dn_a rows)",
+     "quantity": "cp extracted-vs-schematic delta (icp_up_a, icp_dn_a, vdump_up_v, vout_up_v, vtrack_up_v, vdump_dn_v, vout_dn_v, vtrack_dn_v rows)",
+     "coverage_columns": [
+      "spec_row",
+      "corner_id"
+     ]
+    },
+    {
+     "table": "pex_cp",
+     "column": "schematic_value",
+     "units": "V",
+     "quantity": "cp DR-010 tracking offset VDUMP - VOUT, up bench, schematic leg (nominal 10 uA point; the PVT campaign is #672)",
+     "where": {
+      "spec_row": "cp_up.request.vtrack_up_v"
+     },
+     "coverage_columns": [
+      "spec_row",
+      "corner_id"
+     ]
+    },
+    {
+     "table": "pex_cp",
+     "column": "extracted_value",
+     "units": "V",
+     "quantity": "cp DR-010 tracking offset VDUMP - VOUT, up bench, extracted leg (nominal 10 uA point; the PVT campaign is #672)",
+     "where": {
+      "spec_row": "cp_up.request.vtrack_up_v"
+     },
+     "coverage_columns": [
+      "spec_row",
+      "corner_id"
+     ]
+    },
+    {
+     "table": "pex_cp",
+     "column": "schematic_value",
+     "units": "V",
+     "quantity": "cp DR-010 tracking offset VDUMP - VOUT, dn bench, schematic leg (nominal 10 uA point; the PVT campaign is #672)",
+     "where": {
+      "spec_row": "cp_dn.request.vtrack_dn_v"
+     },
+     "coverage_columns": [
+      "spec_row",
+      "corner_id"
+     ]
+    },
+    {
+     "table": "pex_cp",
+     "column": "extracted_value",
+     "units": "V",
+     "quantity": "cp DR-010 tracking offset VDUMP - VOUT, dn bench, extracted leg (nominal 10 uA point; the PVT campaign is #672)",
+     "where": {
+      "spec_row": "cp_dn.request.vtrack_dn_v"
+     },
      "coverage_columns": [
       "spec_row",
       "corner_id"
@@ -224,6 +277,7 @@
     "Nominal PEX, one corner per block: this is NOT a PVT result.",
     "No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.",
     "lock_detector's envelope landed with #157 (RECORD-004); see the lock-detector-pex-envelope dataset.",
+    "Refreshed for #683 (RECORD-012) on layout record 20261222-020503-1db2f293, the DR-010 Amendment 1 pll_cp redraw. All six envelopes were re-run; the five unchanged blocks' files are byte-identical to RECORD-011's, and the cp envelope compares the re-sized leg (sha256 c4d695cb...cb6c, flattened from export sha256 f2f1e888...4575). cp's benches now observe the dump buffer: at the nominal 10 uA point the tracking offset VDUMP - VOUT is -76.0 / +71.9 mV (up / dn) on the schematic leg and -76.3 / +72.2 mV extracted, so the redrawn parasitics move it by under 0.4 mV. The output-current rows are unchanged on the schematic leg; their extracted values moved (icp_up_a +0.141 % -> -0.07 %, icp_dn_a -0.039 % -> +0.001 %) with the redrawn routing (5293.66 um of wire against 4112.49 um). check_pex_coverage.py holds cp to those rows (CP_TRACKING).",
     "Promoted for #519 (RECORD-011) on layout record 20261221-034901-49a4c45a. The manifest cites 7.analog (vco) and 7.digital (divider_chain), and check_pex_coverage.py checks all six envelopes against the committed schematic leg hashes. The nominal divider leg (sha256 6a0c19a2...4caf) is flattened from the sized export. The 8-of-8 matched 640 MHz comparison staged the hierarchical snapshot of that export (sha256 8a5c4401...03a). Its raw extraction is byte-identical to the nominal run's retained netlist (sha256 19b5aed0...08b5). For the extracted points the comparison staged the direct DUT derived from that netlist by build-extracted-dut.py (sha256 20868927...c40e).",
     "The five analog envelopes are the #652 figures (ngspice-47), which differ from the #195 envelopes they replace in the third digit: vco +151.008 % -> +150.968 %, loop_filter +29.646 % -> +29.682 %."
    ],
@@ -231,8 +285,9 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8",
+   "record_sha256": "26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba",
    "extra_records_sha256": [
+    "691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8",
     "6d27e42d100ebda96fb297222d1ab6a3b8debbada9d5cd65f002bdb403108eee",
     "c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb",
     "57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7",
@@ -3706,7 +3761,7 @@
     "Whole-cp idle supply current at VOUT = 2.40 V, 10 uA code: 58.42-62.57 uA over PVT (RECORD-008: 56.82-62.74 uA), nominal 61.56 -> 61.80 uA. The Icp trim table and up/dn mismatch are unchanged within 1.7e-6 relative.",
     "The `binding` column is the value closest to violating its limit (the largest magnitude where a measurement has no limit); `binding_corner` names mos/temperature/supply. The bench's own limit verdicts are not reproduced as a pass/fail column (no ratified spec); `pass`/`fail` count klt's per-unit limit verdicts.",
     "The pre-#165 source-follower control, re-run on the same closure and engine, still fails condition 1 at all six trim codes with RECORD-005's figures to the last digit (930.4-1126.0 mV); the bound discriminates the follower from the tracking buffer.",
-    "Still owed, tracked in #672: Monte Carlo on the buffer offset, low Icp*Tref, post-layout tracking (the #195 cp layout predates this sizing; #683 redraws it and refreshes LVS/ERC/PEX), row 7 across PVT. A closed-loop re-run on the amended buffer is not part of RECORD-009."
+    "Still owed, tracked in #672: Monte Carlo on the buffer offset, low Icp*Tref, post-layout tracking across PVT (one nominal post-layout point exists since #683, sg13cmos5l-klt-pex-signoff RECORD-012), row 7 across PVT. A closed-loop re-run on the amended buffer is not part of RECORD-009."
    ],
    "gap_ids": [
     "no-ratified-spec",
