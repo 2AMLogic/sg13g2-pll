@@ -2,11 +2,12 @@
 
 `klt pex` envelopes (T1 item 7, issue #152) for the routed blocks of the
 layout record the manifest's `4.analog` citation names. That is
-`20261221-034901-49a4c45a` since #519's promotion (RECORD-011); it was
-`20261010-012952-a4ca1b8` from #195 (RECORD-002), and RECORD-001 measured
-`20261003-183059-dc5644a`. This slug is separate from
-`../sg13cmos5l-postlayout-pex-pvt/` (ngspice PVT campaign) because item 7
-accepts only a `klt pex` JSON envelope, which that campaign never produced.
+`20261222-020503-1db2f293` since #683's refresh (RECORD-012); it was
+`20261221-034901-49a4c45a` from #519 (RECORD-011), `20261010-012952-a4ca1b8`
+from #195 (RECORD-002), and RECORD-001 measured `20261003-183059-dc5644a`.
+This slug is separate from `../sg13cmos5l-postlayout-pex-pvt/` (ngspice PVT
+campaign) because item 7 accepts only a `klt pex` JSON envelope, which that
+campaign never produced.
 
 ```
 dut/        schematic legs (flattened from design/sg13cmos5l/netlist/ by
@@ -15,6 +16,7 @@ requests/   klt sim request JSONs (one nominal corner each)
 reports/    verbatim `klt pex --format json` envelopes -- what the manifest cites
 records/    RECORD-NNN, append-only
 compare640/ issue #519's matched 640 MHz schematic-vs-PEX divider comparison (RECORD-006)
+refresh683/ #683's retained cp parasitic netlist, extracted-side testbench copies and per-leg corner decks (RECORD-012)
 run-klt-pex.sh          regenerates one reports/pex.<block>.json
 flatten-schematic.py    hierarchical design netlist -> one flat .subckt
 ```
@@ -25,8 +27,8 @@ The runner binds to the directory of the manifest's `4.analog` citation, the
 same derivation the gate uses, so it cannot run against a record the gate does
 not check. `PEX_WORK` keeps klt's working directory (the extracted
 `pll_<block>.pex.spice`) instead of deleting it. The committed envelopes are
-klt 0.8.0 / KLayout 0.30.12 / ngspice-47 (RECORD-011; before #519,
-`klt 0.6.0+g1eb3e4bfd0f5` and ngspice-46 -- see each RECORD);
+klt 0.8.0 / KLayout 0.30.12 / ngspice-47 (RECORD-011 and RECORD-012; before
+#519, `klt 0.6.0+g1eb3e4bfd0f5` and ngspice-46 -- see each RECORD);
 pin `klayout==0.30.12` in the venv after `setup-venv.sh`, which resolves a
 newer wheel, when an envelope must name the engine the grade job pins. The installed
 `psp103`/`psp103_nqs`/`mosvar` OSDI objects target OSDI v0.4. ngspice-46
@@ -86,17 +88,23 @@ gate fails and names the block: the evidence is stale and must be regenerated
 (re-flatten, `run-klt-pex.sh`, re-verify); editing the hashes alone cannot pass
 because the re-flatten compare is independent. Old results are never rewritten.
 
-**`cp` was made fresh by #195 (RECORD-002); #671 has since moved its export
-ahead again (`STALE_PENDING`, #683).** Issue #165 / DR-010 replaced
-`cp_dumpbuf` (source follower -> tracking 5T-OTA pair). From #165 until #195,
-`cp` was carried as a `STALE_PENDING` entry. #195 redrew `pll_cp` (LVS
-`match` 28/28 devices, 22/22 nets, DRC and ERC clean), re-flattened the leg,
-re-ran all five envelopes against the new record, and emptied
-`STALE_PENDING`. The mechanism is kept and negative-tested. **The cp
-envelope still measures only the output current**, at DC, with one leg
-steered to `VOUT`. It does not observe `VDUMP` tracking, so the DR-010
-buffer's post-layout behaviour is not evidenced here (see RECORD-002's
-limits).
+**`cp` is fresh since #683 (RECORD-012).** Issue #165 / DR-010 replaced
+`cp_dumpbuf` (source follower -> tracking 5T-OTA pair), #671's Amendment 1
+re-sized six of its devices, and each time the `cp` export moved ahead of
+its layout: `cp` was carried as a `STALE_PENDING` entry from #165 until
+#195, and again from #671 until #683. #683 redrew `pll_cp` for the Amendment
+1 sizing (LVS `match` 28/28 devices, 22/22 nets, DRC and ERC clean),
+re-flattened the leg, re-ran all six envelopes against the new record, and
+emptied `STALE_PENDING`. The mechanism is kept and negative-tested. **The cp
+envelope now observes the dump buffer.** Each cp request measures the output
+current as before and, beside it, `VDUMP`, `VOUT` and the tracking offset
+`VDUMP - VOUT` on both legs: `VDUMP` is an internal node of the nine-pin
+DUT on both legs (the extraction's star hub keeps the net's name), read
+hierarchically as `v(xdut.vdump)`, a post-analysis vector read that adds no
+element. `check_pex_coverage.py` holds cp to those rows (`CP_TRACKING`). At
+the nominal 10 uA point the offset is -76.0 / +71.9 mV on the schematic leg
+and -76.3 / +72.2 mV extracted. One point, no `limits`: the post-layout
+tracking PVT campaign is #672's.
 
 This proves **nominal evidence integrity**, not a complete PVT or spec pass:
 one corner per block, no `limits` declared. All six routed blocks are gated

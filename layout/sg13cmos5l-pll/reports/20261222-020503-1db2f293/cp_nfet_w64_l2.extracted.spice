@@ -1,0 +1,12 @@
+* extracted by klt extract --deck sg13cmos5l
+
+* cell cp_nfet_w64_l2
+* pin vsubs
+.SUBCKT cp_nfet_w64_l2 vsubs
+* device instance $1 r0 *1 33.3,3.86 nfet
+X$1 \$6 \$2 \$3 vsubs sg13_hv_nmos L=2U W=64U AS=25.6P AD=25.6P PS=128.8U
++ PD=128.8U
+* device instance $2 r0 *1 99.26,3.86 nfet
+X$2 \$7 \$4 \$5 vsubs sg13_hv_nmos L=2U W=64U AS=25.6P AD=25.6P PS=128.8U
++ PD=128.8U
+.ENDS cp_nfet_w64_l2

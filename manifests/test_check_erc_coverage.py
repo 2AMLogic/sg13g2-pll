@@ -1,14 +1,15 @@
 """Negative tests for check_erc_coverage.py, on temporary copies only.
 
 Run from the repo root: python3 manifests/test_check_erc_coverage.py
-The committed evidence is never modified (GDS files are symlinked read-only
-into the temporary tree; JSON is copied and edited there).
+The temporary tree mirrors the committed GDS object store. The tests edit
+only the copied evidence.
 """
 import json
 import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import chdir
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -42,14 +43,15 @@ class Cov(unittest.TestCase):
         """Fresh temporary tree; also called again inside subtests to reset."""
         self.tearDown()
         self.tmp = Path(tempfile.mkdtemp())
-        self.erc, self.lvs, self.specs = (self.tmp / d for d in ("erc", "lvs", "specs"))
+        self.erc, self.lvs, self.specs = (self.tmp / d for d in ("erc", LVS_REC, "specs"))
         for d in (self.erc, self.lvs, self.specs):
-            d.mkdir()
+            d.mkdir(parents=True)
+        (self.lvs.parent / "objects").mkdir()
+        (self.tmp / "design").symlink_to(Path("design").resolve(), target_is_directory=True)
         for b in BLOCKS:
             shutil.copy(ERC_REC / f"erc.supply-spec.pll_{b}.json", self.erc)
             shutil.copy(LVS_REC / f"lvs.{b}.json", self.lvs)
             shutil.copy(LVS_REC / f"{b}.reference.spice", self.lvs)
-            (self.lvs / f"pll_{b}.gds").symlink_to((LVS_REC / f"pll_{b}.gds").resolve())
             shutil.copy(SPECS / f"erc-supply-spec.pll_{b}.json", self.specs)
         # The divider's pair: both ERC reads, its LVS wrapper, reference and GDS.
         for stem, spec_name, _ in chk.DIGITAL_READS:
@@ -57,7 +59,15 @@ class Cov(unittest.TestCase):
             shutil.copy(SPECS / spec_name, self.specs)
         shutil.copy(LVS_REC / f"lvs.{DIGITAL}.json", self.lvs)
         shutil.copy(LVS_REC / f"{DIGITAL}.reference.spice", self.lvs)
-        (self.lvs / f"pll_{DIGITAL}.gds").symlink_to((LVS_REC / f"pll_{DIGITAL}.gds").resolve())
+        # Mirror the repo-relative GDS paths and their record-store targets.
+        for b in (*BLOCKS, DIGITAL):
+            gds = LVS_REC / f"pll_{b}.gds"
+            if gds.is_symlink():
+                target = gds.readlink()
+                shutil.copyfile(gds, self.lvs / target)
+                (self.lvs / gds.name).symlink_to(target)
+            else:
+                shutil.copyfile(gds, self.lvs / gds.name)
         m = json.loads(MANIFEST.read_text())
         ev = m["evidence"]
         ev["4.analog"]["file"] = (self.lvs / "lvs.lock_detector.json").as_posix()
@@ -92,9 +102,10 @@ class Cov(unittest.TestCase):
         self.edit(self.tier, f)
 
     def run_main(self):
-        return chk.main(["--manifest", str(self.manifest), "--tier-report", str(self.tier),
-                         "--erc-record", str(self.erc), "--digital-erc-record", str(self.erc),
-                         "--lvs-record", str(self.lvs), "--specs", str(self.specs)])
+        with chdir(self.tmp):
+            return chk.main(["--manifest", str(self.manifest), "--tier-report", str(self.tier),
+                             "--erc-record", str(self.erc), "--digital-erc-record", str(self.erc),
+                             "--lvs-record", str(self.lvs), "--specs", str(self.specs)])
 
     def test_committed_state(self):
         self.assertEqual(chk.main([]), 0)
@@ -125,6 +136,32 @@ class Cov(unittest.TestCase):
         self.edit(self.lvs / "lvs.cp.json",
                   lambda d: d["response"]["provenance"]["input"].update(content_hash="sha256:" + "1" * 64))
         self.assertEqual(self.run_main(), 1)
+
+    def test_input_file_form(self):
+        # klt 0.8.0 names the record_store.py object holding the GDS bytes
+        # (#646). Another block's object, the right object under another
+        # directory, an unknown object and a foreign GDS are all refused;
+        # the plain record path still passes.
+        sha = sha256_file(self.lvs / "pll_cp.gds").removeprefix("sha256:")
+        other = sha256_file(self.lvs / "pll_vco.gds").removeprefix("sha256:")
+        object_path = f"{LVS_REC.parent}/objects/{sha}"
+        cases = {
+            "another block's object": {"path": f"layout/sg13cmos5l-pll/reports/objects/{other}", "scope": "repo"},
+            "object under another directory": {"path": f"layout/sg13cmos5l-pll/reports/{sha}", "scope": "repo"},
+            "right digest under unrelated store": {"path": f"unrelated/objects/{sha}", "scope": "repo"},
+            "wrong scope": {"path": object_path, "scope": "external"},
+            "unknown object": {"path": "layout/sg13cmos5l-pll/reports/objects/" + "0" * 64, "scope": "repo"},
+            "foreign gds": "layout/sg13cmos5l-pll/reports/x/pll_vco.gds",
+        }
+        for label, value in cases.items():
+            with self.subTest(label):
+                self.setUp()
+                self.edit(self.rep("cp"), lambda d: d.update(file=value))
+                self.assertEqual(self.run_main(), 1)
+        self.setUp()
+        self.edit(self.rep("cp"), lambda d: d.update(
+            file="layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293/pll_cp.gds"))
+        self.assertEqual(self.run_main(), 0)
 
     def test_missing_supply_mapping(self):
         for b, net in (("vco", "VDD_VCO"), ("loop_filter", "VSS"), ("pfd", "VSS")):
@@ -417,6 +454,12 @@ class Cov(unittest.TestCase):
         self.edit(self.lvs / f"lvs.{DIGITAL}.json",
                   lambda d: d["response"]["provenance"]["input"].update(content_hash="sha256:" + "1" * 64))
         self.assertEqual(self.run_main(), 1, "ERC and LVS inputs differ (not a same-input pair)")
+
+    def test_digital_rejects_foreign_object_store(self):
+        report = self.drep()
+        digest = Path(json.loads(report.read_text())["file"]["path"]).name
+        self.edit(report, lambda d: d["file"].update(path=f"unrelated/objects/{digest}"))
+        self.assertEqual(self.run_main(), 1)
 
     def test_digital_lvs_must_carry_the_rails(self):
         for net in ("VDD_DIV", "VSS"):

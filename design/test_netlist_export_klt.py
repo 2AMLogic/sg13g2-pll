@@ -56,7 +56,7 @@ RAW
 
 XSCHEM = r"""#!/usr/bin/env bash
 set -euo pipefail
-printf '%s\n' "$*" >>"$STUB_CALLS/xschem.calls"
+printf '%s\0' "$#" "$@" >>"$STUB_CALLS/xschem.calls"
 case " $* " in
   *" --version "*)
     cat <<'VERSION'
@@ -81,7 +81,7 @@ exit 10
 
 KLT = r"""#!/usr/bin/env bash
 set -euo pipefail
-printf '%s\n' "$*" >>"$STUB_CALLS/klt.calls"
+printf '%s\0' "$#" "$@" >>"$STUB_CALLS/klt.calls"
 [ "${1:-}" = netlist ] || { echo "stub klt: expected 'netlist'" >&2; exit 2; }
 shift
 out=""
@@ -123,7 +123,14 @@ WRAPPERS = (
 
 
 def calls(path):
-    return path.read_text().splitlines() if path.exists() else []
+    if not path.exists():
+        return []
+    # Each call writes argc followed by its arguments, all NUL-terminated.
+    fields = iter(path.read_bytes().split(b"\0")[:-1])
+    records = []
+    for argc in fields:
+        records.append([os.fsdecode(next(fields)) for _ in range(int(argc))])
+    return records
 
 
 class KltMode(unittest.TestCase):
@@ -197,6 +204,20 @@ class KltMode(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         return done
 
+    def test_stub_log_preserves_argument_and_call_boundaries(self):
+        expected = [
+            ["--version", "with space\tand tab", "line\nbreak", ""],
+            ["--version", "", "carriage\rreturn"],
+        ]
+        for args in expected:
+            subprocess.run(
+                [self.xschem, *args],
+                env={**os.environ, "STUB_CALLS": str(self.calls)},
+                capture_output=True,
+                check=True,
+            )
+        self.assertEqual(calls(self.calls / "xschem.calls"), expected)
+
     def test_klt_mode_never_runs_xschem(self):
         for w in WRAPPERS:
             with self.subTest(wrapper=w.script):
@@ -205,7 +226,7 @@ class KltMode(unittest.TestCase):
                 self.assertEqual(calls(self.calls / "xschem.calls"), [])
                 klt_calls = calls(self.calls / "klt.calls")
                 self.assertEqual(len(klt_calls), 1, klt_calls)
-                args = klt_calls[0].split()
+                args = klt_calls[0]
                 self.assertEqual(args[0], "netlist")
                 self.assertTrue(args[-1].endswith(f"/{TOP}.sch"), args)
                 self.assertEqual(
