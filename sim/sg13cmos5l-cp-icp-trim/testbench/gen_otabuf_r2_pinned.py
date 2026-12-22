@@ -16,8 +16,9 @@ or RECORD-008 committed is modified; the new files carry an `r2` infix:
     tb_cp_otabuf_loopgain_r2.sp        RECORD-005's loop-gain body: r2 snapshot AND the
                                        r2 cp_dumpbuf device lines in the loop-broken copy
     otabuf_{probe,pvt,supply,cin_pvt,lg_pvt}.r2.pinned.request.json
-                                       RECORD-008's `.pinned` requests with only `netlist`
-                                       repointed at the r2 deck
+                                       RECORD-008's `.pinned` requests with `netlist`
+                                       repointed at the r2 deck and the model
+                                       paths at the given --pinned-pdk tree
     otabuf_control.pinned.request.json
                                        RECORD-005's source-follower negative control
                                        (deck tb_cp_otabuf_dc_control.sp, untouched: it
@@ -147,11 +148,9 @@ def main() -> None:
         print(f"wrote {name}")
     for stem in GRIDS + [PROBE_OUT]:
         src = f"{stem}.pinned.request.json"
-        req = json.loads((HERE / src).read_text())
+        # repoint the model paths archived from RECORD-008's host at the caller's tree
+        req = pin_request(json.loads((HERE / src).read_text()), ng, src)
         req["netlist"] = f"{DECK_OF[PROBE_SRC if stem == PROBE_OUT else stem]}_r2.sp"
-        if pathlib.Path(req["models"]["lib"]).parent.parent != ng or \
-                [pathlib.Path(p).parent for p in req["options"]["osdi_preload"]] != [ng / "osdi"] * 3:
-            raise SystemExit(f"{src}: not pointed at the given --pinned-pdk tree")
         out = f"{stem}.r2.pinned.request.json"
         (HERE / out).write_text(json.dumps(req, indent=2) + "\n")
         print(f"wrote {out}")

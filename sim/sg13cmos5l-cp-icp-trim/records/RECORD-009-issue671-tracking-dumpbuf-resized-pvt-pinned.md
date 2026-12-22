@@ -307,7 +307,7 @@ added capacitance rose by 0.4-0.6 fF.
 | `mos_fs/27C` | 36.3 | 38.6 | 37.0 | 65 | 86 | 49 | 75.0 | 83.8 | 79.8 | 83.3 | 79.1 |
 | `mos_fs/125C` | 34.5 | 38.1 | 37.3 | 56 | 71 | 58 | 77.7 | 83.8 | 80.0 | 80.7 | 87.2 |
 
-PM min 72.2 deg (RECORD-008 72.3), max 88.1 (`mos_tt/-40C` at 2.7 V); A0 33.9-38.8 dB (RECORD-008 30.2-36.1); UGF 43.0-117.7 MHz (RECORD-008 98.6-277.9)
+PM min 72.2 deg (RECORD-008 72.3), max 88.1 (`mos_sf/125C` at 2.7 V); A0 33.9-38.8 dB (RECORD-008 30.2-36.1); UGF 43.0-117.7 MHz (RECORD-008 98.6-277.9)
 
 **75 of 75 points pass the 45 deg bound.** The minimum is **72.2 deg at
 `mos_ss`/-40 C, `VOUT` = 2.7 V** (RECORD-008: 72.3 deg at `mos_fs`/-40 C),

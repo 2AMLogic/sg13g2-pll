@@ -48,7 +48,7 @@ SIZING (DR-010 as amended by issue #671 / Amendment 1).
   sink-compliance deficit at that code becomes offset.
 - Mirror loads 1:1 (MN3/MN4 96u/2u PMOS, MP3/MP4 64u/2u NMOS): a ratioed load
   would buy drive at the price of systematic input offset. #671 made them 4x
-  wider (the mirror diode's overdrive halves at every trim code, so each
+  wider (W/L doubles, which lowers the mirror diode's overdrive, so each
   OTA's zero-error level moves toward its rail) and 2x longer (half the
   channel-length modulation): the systematic term scales with the gap
   between VOUT and that level.

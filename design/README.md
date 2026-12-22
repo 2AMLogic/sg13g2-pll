@@ -145,7 +145,8 @@ comment, not silently:
   `design/sg13cmos5l/cp_dumpbuf.sch` is gf180-pll's complementary pair of
   unity-gain 5T OTAs (outputs tied on `VDUMP`, tails mirrored 1.5x off
   `IBN`/`IBP`, so the symbol gains an `IBP` pin), re-sized with deliberately
-  small input pairs (2u/1u NMOS, 6u/0.5u PMOS) so the loop-filter node sees
+  small input pairs (2u/1u NMOS, 6u/0.5u PMOS as of #165; DR-010 Amendment 1, #671, widens the
+  PMOS pair to 9u/0.5u) so that as of #165 the loop-filter node sees
   at most ~10.5 fF more (nominal, <= 1% of this loop's 1.69 pF C1). `VDUMP`
   now tracks `VOUT` to ~15 mV (nominal) instead of sitting ~0.94 V below it,
   which removes the dump-node charge-sharing term

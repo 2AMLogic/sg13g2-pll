@@ -43,6 +43,7 @@ import csv
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -76,6 +77,12 @@ def closures(rep):
     client = {pathlib.PurePosixPath(c["path"]).name: c["sha256"] for c in env.get("netlist_closure") or []}
     runner = [c["sha256"] for c in env["remote"].get("runner_netlist_closure") or []]
     return client, runner
+
+
+def as_staged(text):
+    """The top deck as the worker runs it: klt stages the closure flat and rewrites
+    each relative `.include` to the quoted bare file name."""
+    return re.sub(r'(?m)^\.include \.\./netlist-snapshots/(\S+)$', r'.include "\1"', text)
 
 
 def main():
@@ -129,13 +136,23 @@ def main():
             continue
         client, runner = closures(r)
         digest = sha256(want[gid])
-        ok = digest in runner and client.get(pathlib.PurePosixPath(want[gid]).name) == digest
+        # The include alone does not fix the circuit (the loop-gain deck carries the
+        # buffer's device lines inline), so bind the requested top deck as well.
+        deck = f"testbench/{base.load(REQUESTS[gid])['netlist']}"
+        deck_name, deck_sha = pathlib.PurePosixPath(deck).name, sha256(deck)
+        staged_sha = hashlib.sha256(as_staged((BENCH / deck).read_text()).encode()).hexdigest()
+        deck_ok = (rep_sha := r["environment"].get("netlist_sha256")) == deck_sha \
+            and client.get(deck_name) == deck_sha and staged_sha in runner
+        ok = deck_ok and digest in runner and client.get(pathlib.PurePosixPath(want[gid]).name) == digest
         dut[gid] = {"report": rel, "expected_snapshot": want[gid], "expected_sha256": digest,
+                    "requested_deck": deck, "requested_deck_sha256": deck_sha,
+                    "staged_deck_sha256": staged_sha, "report_netlist_sha256": rep_sha,
                     "client_netlist_closure": client, "runner_netlist_closure": runner,
                     "runner_models_lib_sha256": r["environment"]["remote"].get("runner_models_lib_sha256"),
                     "ok": ok}
         if not ok:
-            problems.append(f"{gid}: closure does not carry {want[gid]} at {digest}: client {client}, runner {runner}")
+            problems.append(f"{gid}: closure does not carry {want[gid]} at {digest} and {deck} at "
+                            f"{deck_sha} (staged {staged_sha}): report {rep_sha}, client {client}, runner {runner}")
     (out / "dut-closure-check.json").write_text(json.dumps(dut, indent=1) + "\n")
 
     # --- units.csv + extrema.csv + batch-jobs.csv (RECORD-008's rules, verbatim) ---

@@ -233,11 +233,16 @@ committed evidence) separated the two terms:
 | N leg 2x / 4x wider (diagnostic only, out of scope) | 0.379 / 0.368 V | 79.02, 67.98 mV |
 | N-leg dump switch 10x wider (diagnostic only) | 0.400 V | 99.91 mV |
 
-`VDUMP` stays at 0.39-0.40 V across every buffer-only variant and moves only
-when the leg moves, so about 88 mV of the 103 mV is the N leg's sink
-compliance at 80 uA converted by the buffer's transconductance, and about
-15 mV is the PMOS OTA's own mirror-level systematic offset (the level gap
-`PDA - VOUT` = 0.625 V, the mechanism the issue named). The leg's compliance
+In the buffer-only variants tabled above, `VDUMP` stays at 0.39-0.40 V, so the
+N leg's sink compliance at 80 uA, converted by the buffer's transconductance,
+is the larger term. From these scratch runs, roughly 88 mV of the 103 mV is
+that term and about 15 mV is the PMOS OTA's own mirror-level systematic offset
+(the level gap `PDA - VOUT` = 0.625 V, the mechanism the issue named). Treat
+the split as a single-corner estimate, not a measured decomposition, and the
+two terms as not independent: the adopted sizing below, which leaves the leg
+unchanged and also widens the PMOS pair, holds 76.95 mV at `VOUT` = 0.30 V, so
+its `VDUMP` is at most 0.377 V there. A stronger buffer therefore moves
+`VDUMP` too. The leg's compliance
 floor is a `cp_leg_n` property, rises with the trim code (it is 0.315 V at
 the 10 uA code) and is outside this amendment; the buffer-side levers are the
 mirror level and the PMOS OTA's transconductance.
@@ -246,8 +251,8 @@ mirror level and the PMOS OTA's transconductance.
 
 | Device | 2026-10-09 | Amendment 1 | Effect |
 |---|---|---|---|
-| `MN3`/`MN4` (PMOS mirror load) | 24u/1u | **96u/2u** | 4x the width halves the mirror's overdrive at every code, so the PMOS OTA's zero-error level `PDA` moves down (0.925 -> 0.789 V at 80 uA, `mos_ss`/125 C); 2x the length halves its channel-length modulation. 1:1 kept |
-| `MP3`/`MP4` (NMOS mirror load) | 16u/1u | **64u/2u** | The NMOS OTA's mirror image: `NDA` moves up (2.230 -> 2.369 V at 80 uA), which is the top-of-range error. Same 1.5 PMOS:NMOS width ratio as before |
+| `MN3`/`MN4` (PMOS mirror load) | 24u/1u | **96u/2u** | The NMOS OTA's mirror load (on `NDA`). 4x the width at 2x the length doubles W/L, which lowers its overdrive (not measured at each code), so `NDA` moves up (2.230 -> 2.369 V at 80 uA, `mos_ss`/125 C), which is the top-of-range error; the longer L reduces channel-length modulation. 1:1 kept |
+| `MP3`/`MP4` (NMOS mirror load) | 16u/1u | **64u/2u** | The PMOS OTA's mirror load (on `PDA`), also W/L doubled: its zero-error level `PDA` moves down (0.925 -> 0.789 V at 80 uA, `mos_ss`/125 C). Same 1.5 PMOS:NMOS width ratio as before |
 | `MP1`/`MP2` (PMOS input pair) | 6u/0.5u | **9u/0.5u** | The PMOS OTA is the one that works at the bottom of the range; 1.5x its width cuts the leg-deficit term by its transconductance and lowers its `|VGS|`, so it keeps headroom to a higher `VOUT` |
 | `MTN`, `MTP`, `MN1`/`MN2` | 12u/1u, 36u/1u, 2u/1u | unchanged | The tail stays 1.5x `Icp` at every code (tail > `Icp` holds); the NMOS pair does not act at the binding point |
 
@@ -283,7 +288,7 @@ is 43.0 MHz, 1.76x the highest reference frequency in row 2 (24.4 MHz). The 10 u
 - **Wider still.** A 1.8x PMOS pair gives 72.43 mV but 14.78 fF at
   `mos_ss`/125 C, which leaves single-digit loading margin at the corner
   that binds; 6x mirror loads give 74.80 mV for a further UGF drop to
-  35 MHz. The chosen point balances a 25 % condition-1 margin against a 13 %
+  35 MHz. The chosen point balances a 23.05 % condition-1 margin against a 13 %
   condition-2 margin.
 
 ### Consequences of Amendment 1

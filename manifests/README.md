@@ -345,8 +345,9 @@ retained netlist is byte-identical to R11's raw extraction
 `build-extracted-dut.py`, which adapts the subcircuit name and port order
 and ties `vsubs` to 0 V.
 
-`STALE_PENDING` is empty. The gate checks the export hash, the committed and
-recorded leg hashes, and the byte-equal re-flatten for all six blocks.
+As of #519, `STALE_PENDING` was empty; since #671 it lists `cp` (#683). The gate
+checks the export hash, the committed and recorded leg hashes, and the
+byte-equal re-flatten for every block not listed there.
 The effective digital citation, `7.digital` or its item-`7` fallback, must
 name `pex.divider_chain.json` and pin the divider's GDS hash. The nominal
 envelope measures divide-by-64 periods at one corner. The matched

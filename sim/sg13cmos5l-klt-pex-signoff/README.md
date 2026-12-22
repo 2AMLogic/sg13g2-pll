@@ -59,7 +59,7 @@ are bound to that record. Five use the #652 successor archive's bytes. The
 divider envelope was re-run against the sized flat leg, and its retained
 extraction matches the R11 raw netlist byte for byte. R11 used the
 hierarchical schematic snapshot of the same export and the direct extracted
-DUT derived from that raw netlist. `STALE_PENDING` is empty, and `4.digital`,
+DUT derived from that raw netlist. `STALE_PENDING` was empty as of #519, and `4.digital`,
 `7.digital` and `11.digital` grade `met` again. The mechanism is kept and
 negative-tested.
 
@@ -86,7 +86,8 @@ gate fails and names the block: the evidence is stale and must be regenerated
 (re-flatten, `run-klt-pex.sh`, re-verify); editing the hashes alone cannot pass
 because the re-flatten compare is independent. Old results are never rewritten.
 
-**`cp` is fresh again (#195, RECORD-002).** Issue #165 / DR-010 replaced
+**`cp` was made fresh by #195 (RECORD-002); #671 has since moved its export
+ahead again (`STALE_PENDING`, #683).** Issue #165 / DR-010 replaced
 `cp_dumpbuf` (source follower -> tracking 5T-OTA pair). From #165 until #195,
 `cp` was carried as a `STALE_PENDING` entry. #195 redrew `pll_cp` (LVS
 `match` 28/28 devices, 22/22 nets, DRC and ERC clean), re-flattened the leg,

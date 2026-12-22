@@ -37,8 +37,9 @@ its committed PEX snapshot predated the #136 substrate-split re-route).
 
 STALE_PENDING names a block whose design export has deliberately moved ahead
 of its layout/PEX evidence, with the open follow-up that refreshes it (the
-same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). It is
-empty since #519's promotion (#195 retired the cp entry the same way). For
+same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). It
+lists cp (#683) since #671 re-sized cp_dumpbuf; #195 and #519 retired earlier
+entries. For
 such a block every report check and the leg-integrity check (committed leg ==
 the leg the PEX run used) still apply; the export and a fresh re-flatten must
 genuinely DIFFER from the provenance (the staleness is real), and once the

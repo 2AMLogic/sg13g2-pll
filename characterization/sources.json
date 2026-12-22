@@ -3701,8 +3701,8 @@
     }
    ],
    "notes": [
-    "DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) now passes at every trim code: 102 of 102 offset checks over 15 PVT corners and both supply endpoints; the 80 uA code's binding value is 76.95 mV at mos_ss/125 C (23.05 mV inside the bound), against 103.12 mV on the pre-#671 sizing (RECORD-008). The mechanism the amendment addressed is in DR-010 Amendment 1: at the top code the N leg cannot sink its current below VDUMP of about 0.40 V, and the buffer's finite transconductance turns that deficit into offset; the mirror loads were widened and lengthened and the PMOS input pair widened.",
-    "Condition 2 passes at all 210 points but with less margin than before: max 14.69 fF at mos_ff/-40 C, 2.7 V, against 16.9 fF (was 10.84 fF; the wider PMOS pair's gate capacitance). Condition 4 passes at all 75 points: min PM 1.26057 rad (72.2 deg) at mos_ss/-40 C, 2.7 V. Buffer UGF fell from 98.6-277.9 MHz to 43.0-117.7 MHz; DC loop gain rose from 30.2-36.1 dB to 33.9-38.8 dB.",
+    "DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) now passes at every trim code: 102 of 102 offset checks over 15 PVT corners and both supply endpoints; the 80 uA code's binding value is 76.95 mV at mos_ss/125 C (23.05 mV inside the bound), against 103.12 mV on the pre-#671 sizing (RECORD-008). The mechanism the amendment addressed is in DR-010 Amendment 1: at the top code the N leg cannot sink its full current at low VDUMP, and the buffer's finite transconductance turns that deficit into offset; the mirror loads were widened and lengthened and the PMOS input pair widened.",
+    "Condition 2 passes at all 210 points but with less margin than before: max 14.69 fF at mos_ff/-40 C, 2.7 V, against 16.9 fF (was 10.84 fF; the wider PMOS pair's gate capacitance). Condition 4 passes at all 75 points: min PM 1.25949 rad (72.2 deg) at mos_ss/-40 C, 2.7 V. Buffer UGF fell from 98.6-277.9 MHz to 43.0-117.7 MHz; DC loop gain rose from 30.2-36.1 dB to 33.9-38.8 dB.",
     "Whole-cp idle supply current at VOUT = 2.40 V, 10 uA code: 58.42-62.57 uA over PVT (RECORD-008: 56.82-62.74 uA), nominal 61.56 -> 61.80 uA. The Icp trim table and up/dn mismatch are unchanged within 1.7e-6 relative.",
     "The `binding` column is the value closest to violating its limit (the largest magnitude where a measurement has no limit); `binding_corner` names mos/temperature/supply. The bench's own limit verdicts are not reproduced as a pass/fail column (no ratified spec); `pass`/`fail` count klt's per-unit limit verdicts.",
     "The pre-#165 source-follower control, re-run on the same closure and engine, still fails condition 1 at all six trim codes with RECORD-005's figures to the last digit (930.4-1126.0 mV); the bound discriminates the follower from the tracking buffer.",
@@ -3712,7 +3712,7 @@
     "no-ratified-spec",
     "cp-dumpbuf-nominal-only"
    ],
-   "record_sha256": "bc4621ff81f9f2f2b98971def051c06e2fef3c5d8b7aea519575f07912598dc5"
+   "record_sha256": "35e9aff2f92e065b1d1fbe6bb753223ea1feb5a26c6b209e67b46bce2b2a8d72"
   },
   {
    "id": "closed-loop-tracking-dumpbuf",
