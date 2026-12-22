@@ -375,6 +375,11 @@ class ResolvePinnedPdk(unittest.TestCase):
                                               before="## Cold start example\n" + lookalike),
                             cold_start_readme("0" * 40,
                                               before=fenced(f"## Cold start\n{lookalike}")),
+                            cold_start_readme("0" * 40,
+                                              before=("-\n\n  ```markdown\n"
+                                                      f"## Cold start\n{lookalike}"
+                                                      "## Next example section\n"
+                                                      "  ```\n\n")),
                             cold_start_readme("0" * 40, after=lookalike)):
                 readme.write_text(planted)
                 with self.assertRaises(SystemExit) as ctx:
@@ -509,6 +514,8 @@ class ColdStartReader(unittest.TestCase):
                        "10. First item\n2. ```sh\n   echo ready\n   ```\n",
                        "- Run this command\n\n    ```sh\n    echo ready\n  ```\n\n",
                        "- Run this command\nas follows\n\n    ~~~sh\n  ~~~\n",
+                       "-\n  ```sh\n  echo ready\n  ```\n\n",
+                       "1.\n   ~~~sh\n   echo ready\n   ~~~\n\n",
                        "- ```sh\n  echo ready\n"):
             with self.subTest(prefix=prefix):
                 self.assertEqual(cs.section(prefix + readme), cs.section(readme))
@@ -518,6 +525,23 @@ class ColdStartReader(unittest.TestCase):
                        "prose\n2. more prose\n   ```\n", "prose\n+\n  ```\n"):
             with self.subTest(prefix=prefix):
                 self.assertIsNone(cs.section(prefix + "## Cold start\n"))
+
+    def test_blank_line_ends_an_empty_list_item_before_a_document_fence(self):
+        readme = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
+        for marker, indent, blank in (("-", "  ", ""),
+                                      ("+ ", "  ", " "),
+                                      ("*\t", "  ", "\t"),
+                                      ("1.", "   ", ""),
+                                      ("9) ", "   ", "  "),
+                                      (" -", "   ", "")):
+            for fence in ("```", "~~~"):
+                with self.subTest(marker=marker, fence=fence):
+                    prefix = (f"{marker}\n{blank}\n{indent}{fence}markdown\n"
+                              f"## Cold start\nPDK-PIN ihp-sg13cmos5l {'a' * 40}\n"
+                              f"## Next example section\n{indent}{fence}\n\n")
+                    self.assertEqual(cs.pins(prefix + readme), cs.pins(readme))
+                    # The entire section, including the bench index, survives.
+                    self.assertEqual(cs.section(prefix + readme), cs.section(readme))
 
     def test_unknown_pin_is_read_and_a_repeated_tree_keeps_its_last_line(self):
         text = cold_start_readme("UNKNOWN")

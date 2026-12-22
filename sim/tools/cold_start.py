@@ -83,9 +83,15 @@ def _outside_fences(text):
     outside the scope of this README scanner."""
     lines, fence = [], None
     list_indent = 0
+    empty_item = False
     in_paragraph = False
     for line in text.split("\n"):
         block_line = line.removesuffix("\r").expandtabs(4)
+        if empty_item and not block_line.strip(" "):
+            # A marker alone can introduce an indented block on the next
+            # line, but an intervening blank line ends the empty item.
+            list_indent = 0
+        empty_item = False
         if (list_indent and block_line.strip(" ")
                 and not block_line.startswith(" " * list_indent)):
             # Unindented prose can continue a list paragraph. A new block
@@ -99,6 +105,7 @@ def _outside_fences(text):
         if not list_indent and fence is None:
             list_indent = _list_content_indent(block_line, in_paragraph)
             if list_indent:
+                empty_item = not block_line[list_indent:].strip(" ")
                 in_paragraph = False
         content = block_line[list_indent:]
         m = FENCE_RE.match(content)
