@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 2,
+  "max_in_flight": 2,
+  "submitted": 2,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "testbench/otabuf_mc_positive_probe.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-0329e509c0fc",
+      "job_ids": [
+        "klt-sim-0329e509c0fc"
+      ],
+      "report": "out/otabuf_mc_positive_probe/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-0329e509c0fc",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "testbench/otabuf_mc_negative_control.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-4dccb015ab61",
+      "job_ids": [
+        "klt-sim-4dccb015ab61"
+      ],
+      "report": "out/otabuf_mc_negative_control/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-4dccb015ab61",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}
