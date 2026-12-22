@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import chdir
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -595,6 +596,31 @@ class Cov(unittest.TestCase):
         self.edit(self.manifest, lambda d: d["evidence"].update(
             {"11.digital": d["evidence"]["11.analog"]}))
         self.assertEqual(self.run_main(), 1, "the analog pair cannot supply the digital row")
+
+    def test_coverage_contract_on_every_report(self):
+        """A malformed, skipped or unknown erc_coverage fails whichever report carries it.
+
+        The analog loop and the divider's two reads grade coverage through one
+        check, so each mutation is rejected through either partition.
+        """
+        mutations = {
+            "coverage object removed": lambda d: d.pop("erc_coverage"),
+            "coverage object is not a mapping": lambda d: d.update(erc_coverage=[]),
+            "known flag absent": lambda d: d["erc_coverage"].pop("known"),
+            "coverage not known": lambda d: d["erc_coverage"].update(known=False),
+            "nothing checked": lambda d: d["erc_coverage"].update(nothing_checked=True),
+            "skipped entry": lambda d: d["erc_coverage"].update(
+                skipped=[{"id": 'erc.missing_tie:["x"]', "reason": "degenerate_tap_declaration"}]),
+            "unknown entry": lambda d: d["erc_coverage"].update(unknown=["erc.net_connectivity"]),
+        }
+        reports = [(b, partial(self.rep, b)) for b in BLOCKS] + \
+                  [(f"{DIGITAL}/{stem}", partial(self.drep, stem)) for stem, _, _ in chk.DIGITAL_READS]
+        for name, fn in mutations.items():
+            for label, path in reports:
+                with self.subTest(f"{label}: {name}"):
+                    self.setUp()
+                    self.edit(path(), fn)
+                    self.assertEqual(self.run_main(), 1)
 
 
 if __name__ == "__main__":

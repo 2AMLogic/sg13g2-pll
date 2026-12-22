@@ -362,6 +362,45 @@ def check_input_path(file_entry, gds, label):
             "or its verified repo-scoped object-store target"]
 
 
+def check_coverage(cov, label, nets, ties):
+    """Check the `erc_coverage` contract of one ERC report: `(errors, known)`.
+
+    One check for both partitions: the analog blocks and the divider's two
+    reads build their ids from the same klt rule names, so klt's coverage is
+    read here once. `nets` are the nets whose `erc.net_connectivity` must be
+    in `checked`; `ties` maps each declared tie to its EXPECT kind (`drawn`,
+    `asserted`, `drawn_selected`), and its `erc.missing_tie` must be in
+    `checked` too. A `drawn` tie may sit in neither assertion list, an
+    `asserted` tie must be listed in `checked_by_well_assertion`, and a
+    `drawn_selected` tie there and only there; `skipped` and `unknown` must
+    be empty. `known` is False when there is no coverage to read (missing,
+    not `known`, or `nothing_checked`): its one error says so, and the caller
+    decides how much of that report can still be graded.
+    """
+    if not isinstance(cov, dict) or cov.get("known") is not True or cov.get("nothing_checked"):
+        return [f"{label}: erc_coverage missing, unknown or nothing_checked"], False
+    errs = []
+    checked = set(cov.get("checked") or [])
+    for wid in [f'erc.net_connectivity:["{s}"]' for s in nets] + [f'erc.missing_tie:["{t}"]' for t in ties]:
+        if wid not in checked:
+            errs.append(f"{label}: {wid} not in erc_coverage.checked")
+    well_asserted = set(cov.get("checked_by_well_assertion") or [])
+    tap_asserted = set(cov.get("checked_by_assertion") or [])
+    for name, kind in ties.items():
+        wid = f'erc.missing_tie:["{name}"]'
+        if kind == "drawn" and (wid in well_asserted or wid in tap_asserted):
+            errs.append(f"{label}: drawn-well tie {name} reported as an assertion")
+        if kind == "asserted" and wid not in well_asserted:
+            errs.append(f"{label}: substrate tie {name} not listed in checked_by_well_assertion")
+        if kind == "drawn_selected" and (wid not in well_asserted or wid in tap_asserted):
+            errs.append(f"{label}: box-selected well tie {name} must be listed in checked_by_well_assertion "
+                        "(and only there)")
+    for key in ("skipped", "unknown"):
+        if cov.get(key):
+            errs.append(f"{label}: erc_coverage.{key} is not empty: {cov.get(key)}")
+    return errs, True
+
+
 def check_erc(erc_record, lvs_record, specs_dir, block):
     """Return (errors, defects, input_hash) for one block."""
     exp = EXPECT[block]
@@ -391,29 +430,11 @@ def check_erc(erc_record, lvs_record, specs_dir, block):
         errs += check_spec(spec_path, block, exp)
 
     cov = doc.get("erc_coverage")
-    if not isinstance(cov, dict) or cov.get("known") is not True or cov.get("nothing_checked"):
-        return errs + [f"{block}: erc_coverage missing, unknown or nothing_checked"], defects, h
-    checked = set(cov.get("checked") or [])
-    for s in exp["supplies"] + exp.get("signals", ()):
-        if f'erc.net_connectivity:["{s}"]' not in checked:
-            errs.append(f"{block}: net {s} connectivity not in erc_coverage.checked")
-    well_asserted = set(cov.get("checked_by_well_assertion") or [])
-    tap_asserted = set(cov.get("checked_by_assertion") or [])
-    for name, (kind, _net) in exp["ties"].items():
-        wid = f'erc.missing_tie:["{name}"]'
-        if wid not in checked:
-            errs.append(f"{block}: tie {name} not in erc_coverage.checked")
-        if kind == "drawn" and (wid in well_asserted or wid in tap_asserted):
-            errs.append(f"{block}: drawn-well tie {name} reported as an assertion")
-        if kind == "asserted" and wid not in well_asserted:
-            errs.append(f"{block}: substrate tie {name} not listed in checked_by_well_assertion")
-        if kind == "drawn_selected" and (wid not in well_asserted or wid in tap_asserted):
-            errs.append(f"{block}: box-selected well tie {name} must be listed in checked_by_well_assertion "
-                        "(and only there)")
-    if cov.get("skipped"):
-        errs.append(f"{block}: erc_coverage.skipped is not empty: {cov.get('skipped')}")
-    if cov.get("unknown"):
-        errs.append(f"{block}: erc_coverage.unknown is not empty: {cov.get('unknown')}")
+    cov_errs, known = check_coverage(cov, block, exp["supplies"] + exp.get("signals", ()),
+                                     {name: kind for name, (kind, _net) in exp["ties"].items()})
+    errs += cov_errs
+    if not known:
+        return errs, defects, h
     inapp = cov.get("inapplicable") or []
     if exp["ties"]:
         if inapp:
@@ -537,23 +558,10 @@ def check_digital(erc_record, lvs_record, specs_dir):
                 errs.append(f"{label}: supply {s} islands matched/expected "
                             f"{n.get('matched_islands')!r}/{n.get('expected_islands')!r}, expected 1/1")
         cov = doc.get("erc_coverage")
-        if not isinstance(cov, dict) or cov.get("known") is not True or cov.get("nothing_checked"):
-            errs.append(f"{label}: erc_coverage missing, unknown or nothing_checked")
+        cov_errs, known = check_coverage(cov, label, DIGITAL_SUPPLIES, {t: "drawn" for t in ties})
+        errs += cov_errs
+        if not known:
             continue
-        checked = set(cov.get("checked") or [])
-        want = [f'erc.net_connectivity:["{s}"]' for s in DIGITAL_SUPPLIES] + \
-               [f'erc.missing_tie:["{t}"]' for t in ties]
-        for wid in want:
-            if wid not in checked:
-                errs.append(f"{label}: {wid} not in erc_coverage.checked")
-        asserted = set(cov.get("checked_by_well_assertion") or []) | set(cov.get("checked_by_assertion") or [])
-        for tname in ties:
-            if f'erc.missing_tie:["{tname}"]' in asserted:
-                errs.append(f"{label}: drawn-well tie {tname} reported as an assertion")
-        if cov.get("skipped"):
-            errs.append(f"{label}: erc_coverage.skipped is not empty: {cov.get('skipped')}")
-        if cov.get("unknown"):
-            errs.append(f"{label}: erc_coverage.unknown is not empty: {cov.get('unknown')}")
         inapp = [{"id": r.get("id"), "reason": r.get("reason")} for r in cov.get("inapplicable") or []]
         if ties and inapp:
             errs.append(f"{label}: unexpected erc_coverage.inapplicable {inapp}")
