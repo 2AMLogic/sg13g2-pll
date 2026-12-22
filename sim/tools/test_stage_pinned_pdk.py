@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Tests for sim/tools/stage_pinned_pdk.py (issue #544).
+"""Tests for sim/tools/stage_pinned_pdk.py (issue #544) and the Cold start
+pin reader it shares with the item-9 gate, sim/tools/cold_start.py (#686).
 
 Stdlib `unittest`, offline, <1 s: no ngspice, no klt, no host PDK checkout --
 every test runs against a synthetic `ihp-sg13cmos5l` fixture built in a
 `tempfile.TemporaryDirectory()` (symlinked model seeds, a multi-hop
 case-insensitive `.include` closure, fake OSDI objects, and -- for the
-git-pin check -- a temporary `git init` fixture).  The end-to-end tests
+git-pin check -- a temporary `git init` fixture whose README carries the
+documented `## Cold start` section).  The end-to-end tests
 drive three of the four repointed generators exactly as their benches do
 (`python3 -I`, one with `PINNED_PDK` instead of `--pinned-pdk`, which the
 pre-#544 copy advertised and never implemented) and import the fourth's
@@ -28,6 +30,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+import cold_start as cs  # noqa: E402
 import stage_pinned_pdk as spp  # noqa: E402
 
 KVCO = REPO / "sim" / "sg13cmos5l-vco-kvco-table" / "testbench"
@@ -44,6 +47,27 @@ MOS_CLOSURE = ["cornerMOShv.lib", "cornerRES.lib", "sg13_hv.lib",
                "resistors_mod.lib", "psp_cards.inc", "svaricap.lib",
                "indented_card.lib"]
 OSDI_FOUR = ["psp103", "psp103_nqs", "mosvar", "r3_cmc"]
+
+#: The revision the fixture README pins `ihp-sg13g2` at.  No test stages
+#: that tree, so it only has to be a well-formed commit distinct from the
+#: `ihp-sg13cmos5l` pin.
+SG13G2_PIN = "c" * 40
+
+
+def cold_start_readme(cmos_pin, *, before="", after=""):
+    """A `sim/README.md`-shaped text whose documented `## Cold start` section
+    pins `ihp-sg13cmos5l` at `cmos_pin` (a 40-hex commit or `UNKNOWN`; None
+    leaves the line out) and `ihp-sg13g2` at `SG13G2_PIN`, laid out as the
+    real README writes them.  `before` precedes the heading and `after`
+    follows the section's closing `## ` heading: the two places a `PDK-PIN`
+    lookalike line must not be read from."""
+    line = f"PDK-PIN ihp-sg13cmos5l {cmos_pin}\n" if cmos_pin else ""
+    return (f"{before}## Cold start\n\n"
+            "How a third party reproduces any recorded result.\n\n"
+            "**Pinned PDK revisions.** One line per PDK tree:\n\n"
+            f"```\n{line}PDK-PIN ihp-sg13g2 {SG13G2_PIN}\n```\n"
+            "\n### Provenance addenda\n\nprose inside the section\n"
+            f"\n## Next section\n\n{after}")
 
 
 def make_synthetic_pdk(root):
@@ -293,11 +317,11 @@ class ResolvePinnedPdk(unittest.TestCase):
 
     @staticmethod
     def _git_fixture(td):
+        """A one-commit `ihp-sg13cmos5l`-shaped checkout, a README whose Cold
+        start section pins it at its own HEAD, and that HEAD."""
         tree = Path(td) / "pinned"
         (tree / "libs.tech").mkdir(parents=True)
         (tree / "libs.tech" / "pin.txt").write_text("pinned\n")
-        readme = Path(td) / "README.md"
-        readme.write_text("placeholder\n")
         for cmd in (["git", "init", "-q"],
                     ["git", "config", "user.email", "t@example.org"],
                     ["git", "config", "user.name", "t"],
@@ -306,26 +330,119 @@ class ResolvePinnedPdk(unittest.TestCase):
             subprocess.run(cmd, cwd=tree, check=True)
         head = subprocess.check_output(
             ["git", "-C", str(tree), "rev-parse", "HEAD"], text=True).strip()
+        readme = Path(td) / "README.md"
+        readme.write_text(cold_start_readme(head))
         return tree, readme, head
 
     def test_verify_pin_readme_match_mismatch_and_missing_line(self):
         with TemporaryDirectory() as td:
             tree, readme, head = self._git_fixture(td)
-            readme.write_text(f"preamble\nPDK-PIN ihp-sg13cmos5l {head}\n")
             with contextlib.redirect_stdout(io.StringIO()):
                 got = spp.resolve_pinned_pdk(str(tree), prog="gen.py",
                                              verify_pin_readme=readme)
             self.assertEqual(got, tree)
-            readme.write_text("PDK-PIN ihp-sg13cmos5l " + "0" * 40 + "\n")
+            readme.write_text(cold_start_readme("0" * 40))
             with self.assertRaises(SystemExit) as ctx:
                 spp.resolve_pinned_pdk(str(tree), prog="gen.py",
                                        verify_pin_readme=readme)
             self.assertIn("pins", str(ctx.exception))
-            readme.write_text("no pin line at all\n")
+            readme.write_text(cold_start_readme(None))
             with self.assertRaises(SystemExit) as ctx:
                 spp.resolve_pinned_pdk(str(tree), prog="gen.py",
                                        verify_pin_readme=readme)
             self.assertIn("PDK-PIN", str(ctx.exception))
+
+    def test_verify_pin_ignores_a_lookalike_line_outside_the_cold_start(self):
+        # The helper used to take the first concrete pin line anywhere in the
+        # file, so a lookalike ahead of the heading passed this checkout
+        # while the item-9 gate held the Cold start pin (#686).  Wherever the
+        # lookalike sits, only the section's own pin is compared against.
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            lookalike = f"PDK-PIN ihp-sg13cmos5l {head}\n"
+            for planted in (cold_start_readme("0" * 40, before=lookalike),
+                            cold_start_readme("0" * 40,
+                                              before="## Cold start example\n" + lookalike),
+                            cold_start_readme("0" * 40, after=lookalike)):
+                readme.write_text(planted)
+                with self.assertRaises(SystemExit) as ctx:
+                    spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                           verify_pin_readme=readme)
+                self.assertIn(f"pins {'0' * 40}", str(ctx.exception))
+
+    def test_verify_pin_against_the_real_readme_reads_its_cold_start_pin(self):
+        # #686's reproduction: the checkout's own HEAD planted as a pin line
+        # ahead of the heading in a copy of the committed README.  The helper
+        # used to accept that checkout; it reads the Cold start pin instead.
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            text = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
+            readme.write_text(text.replace(
+                "## Cold start",
+                f"PDK-PIN ihp-sg13cmos5l {head}\n\n## Cold start", 1))
+            with self.assertRaises(SystemExit) as ctx:
+                spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                       verify_pin_readme=readme)
+            self.assertIn(f"--pinned-pdk is at {head}", str(ctx.exception))
+            self.assertNotEqual(head, cs.read_pins(readme)["ihp-sg13cmos5l"])
+
+    def test_verify_pin_requires_a_concrete_cold_start_pin(self):
+        # No section, no line for the tree and an UNKNOWN pin are all "no
+        # pin": the opt-in check needs a commit to compare HEAD against.
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            for planted in (f"PDK-PIN ihp-sg13cmos5l {head}\n",
+                            f"### Cold start\nPDK-PIN ihp-sg13cmos5l {head}\n",
+                            cold_start_readme(None),
+                            cold_start_readme("UNKNOWN")):
+                readme.write_text(planted)
+                with self.assertRaises(SystemExit) as ctx:
+                    spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                           verify_pin_readme=readme)
+                self.assertIn("no 'PDK-PIN ihp-sg13cmos5l <sha>' line",
+                              str(ctx.exception))
+
+
+class ColdStartReader(unittest.TestCase):
+    """sim/tools/cold_start.py (#686): the one reader of the Cold start PDK
+    pins, shared with the item-9 gate (manifests/check_testbench_coverage.py)."""
+
+    def test_section_runs_from_the_heading_to_the_next_level_two_heading(self):
+        text = ("intro\n## Cold start\npins\n### Subsection\nstill inside\n"
+                "## Next\noutside\n")
+        self.assertEqual(cs.section(text), "\npins\n### Subsection\nstill inside")
+
+    def test_no_section_means_no_pins(self):
+        lookalike = "PDK-PIN ihp-sg13cmos5l " + "a" * 40 + "\n"
+        self.assertIsNone(cs.section(lookalike))
+        self.assertEqual(cs.pins(lookalike), {})
+
+    def test_pins_come_from_the_cold_start_section_only(self):
+        lookalike = "PDK-PIN ihp-sg13cmos5l " + "b" * 40 + "\n"
+        text = cold_start_readme("a" * 40, before=lookalike, after=lookalike)
+        self.assertEqual(cs.pins(text),
+                         {"ihp-sg13cmos5l": "a" * 40, "ihp-sg13g2": SG13G2_PIN})
+
+    def test_unknown_pin_is_read_and_a_repeated_tree_keeps_its_last_line(self):
+        text = cold_start_readme("UNKNOWN")
+        self.assertEqual(cs.pins(text)["ihp-sg13cmos5l"], cs.UNKNOWN)
+        twice = text.replace("PDK-PIN ihp-sg13cmos5l UNKNOWN\n",
+                             f"PDK-PIN ihp-sg13cmos5l UNKNOWN\n"
+                             f"PDK-PIN ihp-sg13cmos5l {'a' * 40}\n")
+        self.assertEqual(cs.pins(twice)["ihp-sg13cmos5l"], "a" * 40)
+
+    def test_read_pins_reads_the_file(self):
+        with TemporaryDirectory() as td:
+            readme = Path(td) / "README.md"
+            readme.write_text(cold_start_readme("a" * 40))
+            self.assertEqual(cs.read_pins(readme),
+                             {"ihp-sg13cmos5l": "a" * 40, "ihp-sg13g2": SG13G2_PIN})
+
+    def test_committed_readme_pins_both_trees_at_concrete_commits(self):
+        pins = cs.read_pins(REPO / "sim" / "README.md")
+        self.assertEqual(sorted(pins), ["ihp-sg13cmos5l", "ihp-sg13g2"])
+        for tree, rev in pins.items():
+            self.assertRegex(rev, r"^[0-9a-f]{40}$", tree)
 
 
 class GeneratorsEndToEnd(unittest.TestCase):
