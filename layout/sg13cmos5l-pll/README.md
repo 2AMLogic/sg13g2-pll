@@ -23,19 +23,51 @@ this repo's `sim/` per-PDK prefixes. The two ports' records are separate
 evidence trails with separate `LATEST` pointers on purpose: they are
 different PDKs, different decks, and different device sets.
 
-## Status: routed, DRC-clean, **every device drawn**, and LVS `match` on **all six blocks** (#136, cp redrawn by #195)
+## Status: routed, DRC-clean, **every device drawn**, and LVS `match` on **all six blocks** (#136, cp redrawn by #195 and #683)
 
 Per the current record (`reports/LATEST`):
 
 | Block | Devices (schematic) | Drawn | Group DRC clean | Group re-extract matches | Composed + routed | Terminals routed | Nets | Block DRC | Block re-extract matches | **`klt lvs`** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `pfd` | 66 | 66 | 66 | 66 | yes | 202 | 37 | clean | yes | **`match`** — devices 66/66, nets 37/37 |
-| `cp` | 28 | 28 | 28 | 28 | yes | 97 | 22 | clean | yes | **`match`** — devices 28/28, nets 22/22 (#195: DR-010 two-OTA `cp_dumpbuf`; `MP1`/`MP2` bulk on `XBUF_PSRC` in its own NWell) |
+| `cp` | 28 | 28 | 28 | 28 | yes | 98 | 22 | clean | yes | **`match`** — devices 28/28, nets 22/22 (#683: DR-010 Amendment 1 `cp_dumpbuf` sizing on the #195 two-OTA buffer; `MP1`/`MP2` bulk on `XBUF_PSRC` in its own NWell) |
 | `loop_filter` | 3 | 3 | 3 | 3 | yes | 6 | 3 | clean | yes | **`match`** — devices 3/3, nets 4/4 (#114) |
 | `vco` | 45 | 45 | 45 | 45 | yes | 139 | 33 | clean | yes | **`match`** — devices 45/45, nets 33/33 (#113: schematic `XBIAS` resistor bodies re-declared on `VSS`; `pll_vco.gds` unchanged) |
 | `divider_chain` | 394 | 394 | 394 | 394 | yes | 1220 | 181 | clean | yes | **`match`** — devices 394/394, nets 181/181 (absorbs #121's `dff_tg_hv` fix via the #113 record rebuild; 38 placement groups since the #519 cell-locality pass) |
 | `lock_detector` | 41 | 41 | 41 | 41 | yes | 124 | 23 | clean | yes | **`match`** — devices 41/41, nets 23/23 (#136: `RPU` body re-declared on `VSS`, and the `w=0.25u` `XMPD` footprint now contacted; all three `cap_cmomi` units match, #114) |
-| **Total** | **577** | **577** | **577** | **577** | **6/6** | **1788** | **299** | **6/6 clean** | **6/6** | **6/6 `match`** |
+| **Total** | **577** | **577** | **577** | **577** | **6/6** | **1789** | **299** | **6/6 clean** | **6/6** | **6/6 `match`** |
+
+**Re-run for issue #683** (record `20261222-020503-1db2f293`, built
+unmodified from a clean tree at `1db2f293`, `klt 0.8.0` / klayout 0.30.12).
+DR-010 Amendment 1 (#671) re-sized six devices of `cp_dumpbuf` so the
+80 uA idle tracking offset meets its 100 mV bound across PVT:
+`MN3`/`MN4` 24u/1u -> 96u/2u, `MP3`/`MP4` 16u/1u -> 64u/2u and
+`MP1`/`MP2` 6u/0.5u -> 9u/0.5u. The #195 record above drew the previous
+sizing, so the layout and the flattened `cp` leg described different
+devices and `manifests/_common.py` carried `cp` in `STALE_PENDING`.
+The unmodified flow draws the re-sized circuit with **no generator
+change**: `cp` **28/28 devices, 22/22 nets, LVS `match`**, block DRC
+clean, every group DRC-clean and re-extract-matching. The six devices
+extract at the schematic's own sizes (`X$13`/`X$14` `L=2U W=64U` nfet,
+`X$20`/`X$21` `L=0.5U W=9U` pfet with the bulk on `XBUF_PSRC`,
+`X$27`/`X$28` `L=2U W=96U` pfet). Groups are keyed by `(class, W, L)`,
+so the redraw moves cp from 13 to 14 groups: `cp_nfet_w16_l1` becomes
+`cp_nfet_w64_l2`, `cp_pfet_w6_l0p5` becomes `cp_pfet_w9_l0p5`, the
+mirror loads leave `cp_pfet_w24_l1` (6 -> 4 devices) for a new
+`cp_pfet_w96_l2`, and the block routes 98 terminals over 5293.66 um of
+wire (97 over 4112.49 um before). `pll_cp` now draws seven merged NWells,
+six on `VDD` and the `cp_pfet_w9_l0p5` well on `XBUF.PSRC`; its nearest
+different-net NWell is still **7.36 um** away, against the PDK's `NW.b1`
+(1.80 um), measured by the same caller-side probe as #195
+([`diagnosis/issue-195/probe-nwell.py`](diagnosis/issue-195/probe-nwell.py)).
+The ERC spec's two literal well boxes moved with the redraw
+([`erc-supply-spec.pll_cp.md`](erc-supply-spec.pll_cp.md)).
+**Every non-cp GDS is byte-identical** to `20261221-034901-49a4c45a`
+(`cmp` on all five), so every other block's verdict is unchanged. The
+device and net totals do not move (577 / 299). The manifest's record-bound
+citations and the six `klt pex` envelopes in
+`sim/sg13cmos5l-klt-pex-signoff/` (RECORD-012) were re-pinned to this
+record.
 
 **Re-run for issue #646** (record `20261220-151915-125f9674`, built
 unmodified from a clean tree at `125f9674`, `klt 0.8.0` / `klayout
