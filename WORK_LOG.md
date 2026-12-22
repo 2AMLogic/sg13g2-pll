@@ -11,6 +11,11 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-22
 
+- **PR #705**: sim: measure charge per switching pulse on the amended cp
+- **PR #707**: refactor: one erc_coverage check for analog and digital ERC reports
+- **PR #706**: fix: print external output paths in DR-010 collector status lines
+- **Issue #699** (closed): Share common ERC coverage checks between analog and digital reports
+- **Issue #700** (closed): Fix DR-010 evidence collectors exiting 1 for external output directories
 - **PR #697**: test: add dump-buffer VDUMP Monte Carlo and post-layout tracking
 - **PR #698**: fix: skip fenced code blocks when locating the Cold start section
 - **PR #695**: fix: bind cp PEX envelopes to their committed bench netlists

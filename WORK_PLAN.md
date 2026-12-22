@@ -3,12 +3,12 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T07:53:45Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T15:35:25Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#703**: Bump Repo Skills 0.29.20 -> 0.29.29 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -21,6 +21,7 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9)
+- **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close
 - **#212**: Item 9 campaign: charge-pump and divider-retiming provenance *(held)*
 - **#214**: Item 9 campaign: loop-bandwidth and loop-filter provenance *(held)*
 - **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance
@@ -31,13 +32,13 @@ _None._
 - **#320**: Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids) *(held)*
 - **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(held)*
 - **#334**: sim: joint R1/C1/C2 retune scan to close DR-008 fast on the current PDK tree *(held)*
-- **#672**: cp tracking dump buffer (DR-010): evidence still owed - low Icp x T_ref and row 7 across PVT
+- **#672**: DR-010 row 7: measure closed-loop lock and static phase across 17 PVT conditions at 600 MHz
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#699**: Share common ERC coverage checks between analog and digital reports
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -50,6 +51,7 @@ Human-approved issues (`loom:issue`) ready for implementation — excluding held
 Issues currently being built (`loom:building`).
 
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
+- **#672**: DR-010 row 7: measure closed-loop lock and static phase across 17 PVT conditions at 600 MHz
 
 ## PRs Awaiting Review
 
@@ -61,7 +63,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#703**: Bump Repo Skills 0.29.20 -> 0.29.29 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -78,11 +80,13 @@ Issues carrying `loom:curated`.
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(curated)* *(held)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
-- **#672**: cp tracking dump buffer (DR-010): evidence still owed - low Icp x T_ref and row 7 across PVT *(curated)*
+- **#672**: DR-010 row 7: measure closed-loop lock and static phase across 17 PVT conditions at 600 MHz *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#704**: Retire the unused PEX report withholding path *(hermit)* *(held)*
+- **#708**: Remove the unused manifest read from the divider frequency merge *(hermit)*
+- **#709**: Reuse the bench index reader in the item 9 test fixture *(hermit)*
 
 ## Epics
 
@@ -96,15 +100,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 12 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 1 |
+| Important | 13 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 4 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 0 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 12 |
-| Architect / Hermit proposals | 0 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->
