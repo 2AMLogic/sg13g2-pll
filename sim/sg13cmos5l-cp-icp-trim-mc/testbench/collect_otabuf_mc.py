@@ -444,7 +444,8 @@ def main():
         for p in problems:
             print("  -", str(p)[:800])
         sys.exit(1)
-    print(f"\nall self-checks passed; tables in {out.relative_to(BENCH)}")
+    where = out.relative_to(BENCH) if out.is_relative_to(BENCH) else out
+    print(f"\nall self-checks passed; tables in {where}")
 
 
 if __name__ == "__main__":

@@ -414,7 +414,8 @@ def main():
         for p in problems:
             print("  -", p)
         sys.exit(1)
-    print(f"\nall self-checks passed; tables in {out.relative_to(HERE)}")
+    where = out.relative_to(HERE) if out.is_relative_to(HERE) else out
+    print(f"\nall self-checks passed; tables in {where}")
 
 
 if __name__ == "__main__":
