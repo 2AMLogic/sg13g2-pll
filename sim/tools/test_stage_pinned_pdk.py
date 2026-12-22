@@ -403,6 +403,28 @@ class ResolvePinnedPdk(unittest.TestCase):
             self.assertIn(f"--pinned-pdk is at {head}", str(ctx.exception))
             self.assertNotEqual(head, cs.read_pins(readme)["ihp-sg13cmos5l"])
 
+    def test_document_fence_after_a_nested_list_heading(self):
+        committed = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
+        section = cs.section(committed)  # Includes the bench index.
+        pins = cs.pins(committed)
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            for item in ("- ### Setup", "1. ### Setup", "- 1. ### Setup"):
+                for fence in ("```", "~~~"):
+                    with self.subTest(item=item, fence=fence):
+                        prefix = (f"- Tasks\n  {item}\nExample follows.\n\n"
+                                  f"  {fence}markdown\n## Cold start\n"
+                                  f"PDK-PIN ihp-sg13cmos5l {head}\n"
+                                  f"## End of example\n  {fence}\n\n")
+                        text = prefix + committed
+                        self.assertEqual(cs.section(text), section)
+                        self.assertEqual(cs.pins(text), pins)
+                        readme.write_text(text)
+                        with self.assertRaises(SystemExit) as ctx:
+                            spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                                   verify_pin_readme=readme)
+                        self.assertIn(f"pins {pins['ihp-sg13cmos5l']}", str(ctx.exception))
+
     def test_verify_pin_requires_a_concrete_cold_start_pin(self):
         # No section, no line for the tree and an UNKNOWN pin are all "no
         # pin": the opt-in check needs a commit to compare HEAD against.
@@ -525,6 +547,13 @@ class ColdStartReader(unittest.TestCase):
                        "prose\n2. more prose\n   ```\n", "prose\n+\n  ```\n"):
             with self.subTest(prefix=prefix):
                 self.assertIsNone(cs.section(prefix + "## Cold start\n"))
+
+    def test_unindented_prose_continues_a_nested_list_paragraph(self):
+        # The shell fence still belongs to the outer item after the lazy
+        # paragraph continuation, so the real heading ends that fence.
+        readme = cold_start_readme("b" * 40)
+        prefix = "- Tasks\n  1. Setup\ncontinued here\n\n  ```sh\n"
+        self.assertEqual(cs.section(prefix + readme), cs.section(readme))
 
     def test_blank_line_ends_an_empty_list_item_before_a_document_fence(self):
         readme = (REPO / "sim" / "README.md").read_text(encoding="utf-8")

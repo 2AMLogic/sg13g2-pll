@@ -28,6 +28,7 @@ caller of the staging helper already prepends this directory
 (`<repo>/sim/tools`); the gate prepends it for this module.
 """
 import re
+from bisect import bisect_right
 from pathlib import Path
 
 #: The section heading, as `sim/README.md` writes it.
@@ -82,32 +83,42 @@ def _outside_fences(text):
     at the latest when the item ends. HTML blocks and block quotes are
     outside the scope of this README scanner."""
     lines, fence = [], None
-    list_indent = 0
+    item_columns = [0]  # Document margin, then the content column of each item.
     empty_item = False
     in_paragraph = False
     for line in text.split("\n"):
         block_line = line.removesuffix("\r").expandtabs(4)
-        if empty_item and not block_line.strip(" "):
-            # A marker alone can introduce an indented block on the next
-            # line, but an intervening blank line ends the empty item.
-            list_indent = 0
-        empty_item = False
-        if (list_indent and block_line.strip(" ")
-                and not block_line.startswith(" " * list_indent)):
-            # Unindented prose can continue a list paragraph. A new block
-            # ends the item, including any fence that was still open in it.
-            if (in_paragraph and _paragraph_text(block_line)
-                    and not _opens_fence(FENCE_RE.match(block_line))
-                    and not LIST_MARKER_RE.match(block_line)):
+        stripped = block_line.lstrip(" ")
+        if not stripped:
+            if empty_item:
+                item_columns.pop()
+                empty_item = False
+            in_paragraph = False
+            lines.append(" " * len(line) if fence else line)
+            continue
+
+        # Strip the indentation of the deepest item that contains this line.
+        depth = bisect_right(item_columns, len(block_line) - len(stripped))
+        content = block_line[item_columns[depth - 1]:]
+        if depth < len(item_columns):
+            # Only paragraph text may continue an item without indentation.
+            if (in_paragraph and _paragraph_text(content)
+                    and not _opens_fence(FENCE_RE.match(content))
+                    and not LIST_MARKER_RE.match(content)):
                 lines.append(line)
                 continue
-            list_indent, fence, in_paragraph = 0, None, False
-        if not list_indent and fence is None:
-            list_indent = _list_content_indent(block_line, in_paragraph)
-            if list_indent:
-                empty_item = not block_line[list_indent:].strip(" ")
+            del item_columns[depth:]
+            fence, in_paragraph = None, False
+
+        empty_item = False
+        if fence is None:
+            # An item can itself start with another marker. Classify the
+            # innermost block before deciding whether later prose continues it.
+            while indent := _list_content_indent(content, in_paragraph):
+                item_columns.append(item_columns[-1] + indent)
+                content = content[indent:]
                 in_paragraph = False
-        content = block_line[list_indent:]
+                empty_item = not content.strip(" ")
         m = FENCE_RE.match(content)
         if fence is not None:
             lines.append(" " * len(line))
