@@ -97,7 +97,7 @@ against the artifact as committed, not against a file's say-so.
   the mechanically graded citation is one of them, re-run live.
 - **Sibling-record check (`manifests/check_drc_coverage.py`).** The live
   command re-runs the divider only, so the other five blocks are not
-  re-graded. A `signoff.yml` CI step (negative tests in
+  re-graded. The item-10 inventory's DRC check (negative tests in
   `manifests/test_check_drc_coverage.py`, run on temporary copies) resolves the
   authoritative six-block record from the manifest's LVS/layout citations
   (`20261222-020503-1db2f293` since #683; four analog wrappers and the
@@ -211,7 +211,7 @@ envelope.
   in the record, with provenance in `record.md` and the reproducible flow
   `layout/bin/run-pll-cmos5l-layout-flow.sh`. The cited `klt extract`
   envelopes are bound by hash to the exact GDS.
-  `manifests/check_lvs_coverage.py` (CI step) now also requires, for all six
+  The item-10 check `manifests/check_lvs_coverage.py` also requires, for all six
   blocks, an `ok` extract envelope with `status: extracted` whose input hash
   equals the adjacent GDS, so the two cited samples cannot hide a missing or
   stale sibling.
@@ -264,9 +264,9 @@ carry no `klayout_version_mismatch` flag.
   `sha256:54bea524…afc` = sha256 of `pll_lock_detector.gds`. **Why
   `lock_detector`:** it is the block whose `SUB!` `PU`/`PD` split was the
   last documented LVS mismatch (closed by #136), so citing it is the
-  strongest single sample. One citation stands for five blocks, so
-  it is **not** trusted alone: `manifests/check_lvs_coverage.py` (a CI step
-  in `signoff.yml`; negative tests in `manifests/test_check_lvs_coverage.py`,
+  strongest single sample. One citation stands for five blocks, so the
+  item-10 check `manifests/check_lvs_coverage.py`
+  (negative tests in `manifests/test_check_lvs_coverage.py`,
   run on temporary copies) inspects the exact record the manifest cites and
   requires for every block, the divider included, wrapper `ok: true`,
   `returncode: 0`, `response.status == "match"`, and
@@ -403,10 +403,14 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 
 **Scope of the nominal PEX results.**
 
-- **`met` here is "a `klt pex` envelope ran clean on a biased netlist", not
-  "post-layout meets a spec".** The requests declare no `limits`, so every
-  `delta[].status` is `pass` by construction; the deltas above are measured
-  facts, not graded ones. The VCO's +151 % period shift (about 2.5x slower)
+- `manifests/check_pex_coverage.py` verifies the integrity of the nominal
+  evidence for all six blocks, including the charge pump's `VDUMP` tracking
+  rows. Its negative tests exercise temporary copies in
+  `manifests/test_check_pex_coverage.py`. **A PVT/spec pass requires
+  separate evidence.** Here, `met` means
+  that `klt pex` ran clean on a biased netlist. The requests declare no
+  `limits`, so every `delta[].status` is `pass` regardless of the measured
+  shift. The VCO's +151 % period shift (about 2.5x slower)
   is the same effect RECORD-001 of the postlayout-pex-pvt campaign measured
   (post-layout band 223.7-789.5 MHz vs schematic 445.3-1562.0 MHz) and is not
   hidden by the green row.
@@ -509,8 +513,8 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     `lock_detector` is cited for the same reason as item 4: it is the
     block whose substrate split was the last LVS residual.
   - **One citation stands for five blocks**, so
-    `manifests/check_erc_coverage.py` (a CI step in `signoff.yml`, with
-    negative tests in `manifests/test_check_erc_coverage.py`) checks
+    the item-10 check `manifests/check_erc_coverage.py` (with
+    negative tests in `manifests/test_check_erc_coverage.py`) verifies
     **every** analog block on each push and PR. Each block must have its own
     ERC report (distinct input hash, `file` = `pll_<block>.gds`, or since
     #683 the `{path, scope}` object-store target klt 0.8.0 records for a
@@ -603,7 +607,7 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 | Item | `reason` | The claim-compatible state behind it |
 | --- | --- | --- |
 | 1 (both rows) | — | **No longer `unmet`: both rows `met`** (#267; see "Items 1 and 2"). Cited from a `klt signoff --attest 1` envelope; the per-netlist freshness check is an offline digest stamp, not an xschem regeneration (disclosed there).
-| 9 (both rows) | `no_evidence` | Real material exists — committed testbenches (`sim/sg13cmos5l-*`) — and item 9 does bind to a verb (`klt signoff --attest 9`), so it is **not** "unbindable". It stays uncited because the `check_testbench_coverage.py` gate still carries 37 grandfathered pre-gate records (#182, #198) and an item-9 attestation is owned by the #199 campaign. Citing an unrelated passing envelope to turn it green is the dishonesty this file exists to prevent. |
+| 9 (both rows) | `no_evidence` | Item 9 stays uncited while provenance is unresolved. The #199 campaign owns the `klt signoff --attest 9` attestation. [`check_testbench_coverage.py`](check_testbench_coverage.py) checks the [cold-start index and PDK pins](../sim/README.md#cold-start), each bench's executable entry point, and each record's PDK revision and tool version. A validated [append-only addendum](../sim/README.md#provenance-addenda-append-only-migration) resolves a grandfathered record by recovering its provenance or citing a superseding rerun (#182, #198). The gate prints grandfathered and unresolved totals on each run. See the [per-record dispositions](../sim/provenance-migration.md). |
 | 10 | — | **No longer `unmet`: both rows `met`** (see "Item 10" below). |
 | 5 (both rows) | `no_evidence` | No **ratified** spec table yet (prerequisite: draft + ratify through `spec/` per the two-key mechanism), so no corner campaign is gradeable "vs a ratified spec"; partial pre-layout PVT evidence exists as ngspice records, not `klt sim` envelopes. |
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
@@ -911,25 +915,17 @@ envelope, so editing one without re-attesting fails CI.
 
 ## CI — the gate that keeps this honest
 
-[`.github/workflows/signoff.yml`](../.github/workflows/signoff.yml)
-has two jobs. The `records` job runs the repo's offline stdlib gate set —
-the item-10 inventory's `checks` list, through `scripts/run_gates.py`
-(#503): `manifests/check_lvs_coverage.py` (every analog LVS envelope in the
-cited record: `match`, wrapper `ok`, hash equal to the adjacent GDS),
-`manifests/check_drc_coverage.py` (all six composed-block DRC reports, item 3),
-`manifests/check_erc_coverage.py` (all five analog ERC supply reports and,
-since #519, the divider's supply and well-tie reads as a same-input pair with
-its LVS, see item 11), `manifests/check_pex_coverage.py` (all six nominal
-`klt pex` envelopes and their flattened schematic legs, item 7 siblings;
-`lock_detector` joined the gated blocks with #157, `divider_chain` left
-`STALE_PENDING` when #519 promoted it and `cp` left it when #683 refreshed
-it (empty since; the gate also holds cp's `VDUMP` tracking rows); proves
-nominal evidence integrity,
-**not** a PVT/spec pass), each with its temporary-copy negative tests, `manifests/check_testbench_coverage.py` (item 9: every `sim/` bench indexed with an executable entry point, every record citing a PDK revision and tool version, PDK pin in `sim/README.md` "Cold start"; the 37 pre-gate records are grandfathered under #182 and can be resolved only by validated append-only `ADDENDUM-*.md` associations (recovered provenance or superseding rerun; format in `sim/README.md` "Provenance addenda", issue #198; no addenda are committed yet, migration status 0 of 37 resolved), so item 9 stays `unmet` and uncited in the manifest), the spec citation gate and the records/summary checks, each printing its inventory name as it starts; the base-ref append-only record check runs as a separate pull-requests-only step (it needs a PR base, so it stays out of the inventory). The `grade` job then installs the pinned grader and re-runs the full grade (the
-command-backed DRC citation re-runs live; every file-backed envelope is
-re-read and its pinned `content_hash` re-checked), re-attests items 10 and 1
-(the item-10 re-attest re-executes every inventoried gate), and byte-compares the
-fresh report against the committed one.
+In the [signoff workflow](../.github/workflows/signoff.yml), the `records`
+job runs the `checks` list from the [item-10 inventory](inventories/item-10.json)
+through [`scripts/run_gates.py`](../scripts/run_gates.py). The runner prints
+each gate's inventory name as it starts. The item sections above explain what
+the coverage gates verify. On pull requests, a separate step compares records
+with the PR base to enforce the append-only rule.
+
+The `grade` job installs the pinned grader, reruns the command-backed DRC
+citation and checks each file-backed envelope against its pinned `content_hash`.
+It re-attests items 10 and 1, running every inventoried gate again for item 10,
+and byte-compares the fresh tier report with the committed one.
 
 - **Exit 0 or 3 from `klt signoff`** = graded (3: this block has unmet
   items — expected); **1 or 2** = the grade itself errored → CI fails.
@@ -941,10 +937,8 @@ fresh report against the committed one.
   machinery exists to catch. The report is refreshed by regenerating and
   recommitting it, never by hand-editing.
 
-- **Spec citation gate (`manifests/check_spec_citations.py`).** An entry of
-  the item-10 inventory, run by `signoff.yml`'s `records` job through
-  `scripts/run_gates.py` and re-executed by the item-10 re-attest (negative
-  tests in `manifests/test_check_spec_citations.py`)
+- **Spec citation gate (`manifests/check_spec_citations.py`).** The gate
+  (negative tests in `manifests/test_check_spec_citations.py`)
   checks that every bench, record, `R-n` ruling and `DR-NNN` decision record
   cited in `spec/target-spec.md`'s Row table exists, and that Status is M/P/N/O
   with M rows citing a record and O rows carrying a gate or ruling. Structure
