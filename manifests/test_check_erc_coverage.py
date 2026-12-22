@@ -126,6 +126,29 @@ class Cov(unittest.TestCase):
                   lambda d: d["response"]["provenance"]["input"].update(content_hash="sha256:" + "1" * 64))
         self.assertEqual(self.run_main(), 1)
 
+    def test_input_file_form(self):
+        # klt 0.8.0 names the record_store.py object holding the GDS bytes
+        # (#646). Another block's object, the right object under another
+        # directory, an unknown object and a foreign GDS are all refused;
+        # the plain record path still passes.
+        sha = sha256_file(self.lvs / "pll_cp.gds").removeprefix("sha256:")
+        other = sha256_file(self.lvs / "pll_vco.gds").removeprefix("sha256:")
+        cases = {
+            "another block's object": {"path": f"layout/sg13cmos5l-pll/reports/objects/{other}", "scope": "repo"},
+            "object under another directory": {"path": f"layout/sg13cmos5l-pll/reports/{sha}", "scope": "repo"},
+            "unknown object": {"path": "layout/sg13cmos5l-pll/reports/objects/" + "0" * 64, "scope": "repo"},
+            "foreign gds": "layout/sg13cmos5l-pll/reports/x/pll_vco.gds",
+        }
+        for label, value in cases.items():
+            with self.subTest(label):
+                self.setUp()
+                self.edit(self.rep("cp"), lambda d: d.update(file=value))
+                self.assertEqual(self.run_main(), 1)
+        self.setUp()
+        self.edit(self.rep("cp"), lambda d: d.update(
+            file="layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293/pll_cp.gds"))
+        self.assertEqual(self.run_main(), 0)
+
     def test_missing_supply_mapping(self):
         for b, net in (("vco", "VDD_VCO"), ("loop_filter", "VSS"), ("pfd", "VSS")):
             with self.subTest(b):

@@ -12,9 +12,9 @@ spec is run on the repo's pinned `klt 0.8.0` build (see "Build" below).
   `20261010-012952-a4ca1b8/pll_cp.gds`, the same circuit at the 2026-10-09
   sizing.
 - **Run** (repo root): `klt erc <gds> <this spec> --top pll_cp --deck sg13cmos5l --format json`.
-  The exact build and command are in each ERC record's `run-erc.sh`
-  (`reports/20261010-014035-a4ca1b8/` for #195; the #683 record is the one
-  the layout README's #683 note names).
+  The exact build and command are in each ERC record's `run-erc.sh`:
+  `reports/20261222-021928-82b2290c-erc/` (#683) and
+  `reports/20261010-014035-a4ca1b8/` (#195).
 
 ## Stackup and vias
 

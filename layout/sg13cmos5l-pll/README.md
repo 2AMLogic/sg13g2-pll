@@ -61,7 +61,12 @@ different-net NWell is still **7.36 um** away, against the PDK's `NW.b1`
 (1.80 um), measured by the same caller-side probe as #195
 ([`diagnosis/issue-195/probe-nwell.py`](diagnosis/issue-195/probe-nwell.py)).
 The ERC spec's two literal well boxes moved with the redraw
-([`erc-supply-spec.pll_cp.md`](erc-supply-spec.pll_cp.md)).
+([`erc-supply-spec.pll_cp.md`](erc-supply-spec.pll_cp.md)); cp's supply
+ERC was re-run on this GDS at the pinned `klt 0.8.0` and is clean with
+zero findings
+(record [`20261222-021928-82b2290c-erc/`](reports/20261222-021928-82b2290c-erc/record.md),
+which also carries the #195 ERC reads of the four unchanged analog blocks
+verbatim, and three negative runs on the redrawn GDS).
 **Every non-cp GDS is byte-identical** to `20261221-034901-49a4c45a`
 (`cmp` on all five), so every other block's verdict is unchanged. The
 device and net totals do not move (577 / 299). The manifest's record-bound

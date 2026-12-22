@@ -8,7 +8,9 @@ for each one:
 
   * erc.supply-spec.pll_<block>.json exists in the ERC record, is a direct
     `klt erc` envelope (not a wrapper, not an error envelope), and names
-    pll_<block>.gds as its input;
+    pll_<block>.gds as its input (its record path, or the record_store.py
+    object that holds its bytes -- the `{path, scope}` form klt 0.8.0 writes
+    for a deduplicated GDS, #646);
   * its provenance.input.content_hash equals sha256 of the adjacent
     pll_<block>.gds in the LVS record AND the input hash of that record's
     lvs.<block>.json (same-input ERC/LVS pair), and the five hashes are
@@ -18,12 +20,12 @@ for each one:
     nets are exactly the block's DR-004 rails (each `expected_islands: 1`,
     or the native `islands: 1` on a strict build) and whose ties are
     exactly the ones expected below;
-  * cp only (issue #195, DR-010): its PMOS OTA input pair ties its bulk to
-    its own source, so pll_cp draws one NWell on `XBUF.PSRC` beside five on
-    `VDD`. The one NWell layer then carries two bias classes with no marker
-    layer to separate them, so the two NWell ties select their wells with
-    literal boxes (`well_excludes_boxes` on the VDD tie, the same boxes as
-    `well_requires_boxes` on the PSRC tie: complementary by construction,
+  * cp only (issues #195 and #683, DR-010): its PMOS OTA input pair ties its
+    bulk to its own source, so pll_cp draws one NWell on `XBUF.PSRC` beside
+    six on `VDD`. The one NWell layer then carries two bias classes with no
+    marker layer to separate them, so the two NWell ties select their wells
+    with literal boxes (`well_excludes_boxes` on the VDD tie, the same boxes
+    as `well_requires_boxes` on the PSRC tie: complementary by construction,
     klayout-tools#2540). Such a "drawn_selected" tie must be in
     erc_coverage.checked AND in checked_by_well_assertion (the selection is
     the caller's word), and its non-supply net must be declared with one
@@ -35,8 +37,8 @@ for each one:
     tie always listed in checked_by_well_assertion;
   * run form (provenance): the four MOS blocks were run with --deck
     sg13cmos5l at the pinned deck content hash (cp: at the pinned build
-    in BLOCK_BUILD, the one build here that has the box selectors and the
-    deck hash it bundles), and the blocks that draw
+    in BLOCK_BUILD, the klt 0.8.0 release, for the deck hash it bundles),
+    and the blocks that draw
     resistors (vco: rppd + rhigh, lock_detector: rhigh) report those bodies
     carved out in provenance.devices with non-zero area -- so a resistor body
     can never count as a wire bridging a split supply island; loop_filter
@@ -115,8 +117,8 @@ DEFAULT_NETLISTS = "design/sg13cmos5l/netlist"
 EXPECT = {
     "pfd": {"supplies": ("VDD", "VSS"),
             "ties": {"nwell_tap": ("drawn", "VDD"), "substrate_tap": ("asserted", "VSS")}},
-    # cp (DR-010, #195): five VDD wells plus the PMOS input pair's own
-    # source-tied well on XBUF.PSRC, selected by literal box (see docstring).
+    # cp (DR-010, #195 and #683): six VDD wells plus the PMOS input pair's
+    # own source-tied well on XBUF.PSRC, selected by literal box (see docstring).
     "cp": {"supplies": ("VDD", "VSS"), "signals": ("XBUF.PSRC",),
            "ties": {"nwell_tap": ("drawn_selected", "VDD"),
                     "psrc_nwell_tap": ("drawn_selected", "XBUF.PSRC"),
@@ -135,12 +137,15 @@ MOS_DECK = {"name": "sg13cmos5l",
 # Per-block build pin, overriding MOS_DECK. cp's well ties need
 # well_requires_boxes / well_excludes_boxes (klayout-tools#2540), which the
 # grading build (e6284fbe62e2) predates -- and silently ignores as unknown
-# keys. cp is therefore run at klayout-tools 1eb3e4bfd0f5 (the item-7 klt pex
-# build), pinned here by version AND bundled-deck hash.
+# keys. #195 ran cp at klayout-tools 1eb3e4bfd0f5 for that reason; since #683
+# (the DR-010 Amendment 1 redraw) cp runs at the repo's pinned klt 0.8.0
+# release, which carries the box selectors and is the build behind the item-7
+# klt pex envelopes and the divider's ERC reads. Pinned by version AND
+# bundled-deck hash.
 BLOCK_BUILD = {
-    "cp": {"klt_version": "0.6.0+g1eb3e4bfd0f5",
+    "cp": {"klt_version": "0.8.0",
            "deck": {"name": "sg13cmos5l",
-                    "content_hash": "sha256:db9f44fadafe6a1f7d83729b299d98127144f9e66497cf7f5197c486d38c222a"}},
+                    "content_hash": "sha256:5a43b8eb0e1a4c228169cd33d820bf75ca5640812587f68c07f24f4aa2a1738f"}},
 }
 WELL_SELECTORS = ("well_requires", "well_excludes", "well_requires_boxes", "well_excludes_boxes")
 # Blocks drawing resistor bodies on GatPoly: device -> must be carved out.
@@ -348,8 +353,19 @@ def check_erc(erc_record, lvs_record, specs_dir, block):
         return errs, [], None
     defects = []
     gds = lvs_record / f"pll_{block}.gds"
-    if Path(str(doc.get("file", ""))).name != gds.name:
-        errs.append(f"{block}: ERC report input is {doc.get('file')!r}, expected {gds.name}")
+    # klt 0.6.0 wrote `file` as the record's GDS path; klt 0.8.0 writes
+    # {path, scope} naming the record_store.py object that holds the GDS
+    # bytes (#646). The object spelling is accepted only as that store
+    # object: its name is the sha256 of the adjacent GDS and the name of the
+    # GDS's own resolved target. The input hash below is what binds the read.
+    f = doc.get("file")
+    fpath = f.get("path") if isinstance(f, dict) else f
+    name = Path(str(fpath)).name
+    sha = sha256_file(gds).removeprefix("sha256:") if gds.is_file() else None
+    target_name = gds.resolve().name if gds.is_file() else None
+    if name != gds.name and not (sha is not None and name == sha == target_name
+                                 and Path(str(fpath)).parent.name == "objects"):
+        errs.append(f"{block}: ERC report input is {fpath!r}, expected {gds.name} or its object-store target")
     h = envelope_input_hash(doc)
     errs += check_hash_bound(doc, gds, block, "ERC input hash {h} != sha256 of {gds}")
     errs += check_run_form(doc, block, exp)
