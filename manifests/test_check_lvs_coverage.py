@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -64,12 +65,13 @@ class Cov(unittest.TestCase):
         manifest["evidence"] = ev
 
     def test_stale_divider_lvs_citations(self):
-        # STALE_PENDING is empty since #519; the mechanism keeps its negative
-        # coverage by injecting the divider (tearDown restores the module state).
+        # The divider is not stale-pending; the mechanism keeps its negative
+        # coverage by injecting it (the patch restores the real entries).
         manifest = json.loads(Path("manifests/sg13g2-pll.json").read_text())
         path = self.tmp / "manifest.json"
-        chk.STALE_PENDING[chk.DIGITAL_BLOCK] = "#999"
-        self.addCleanup(chk.STALE_PENDING.clear)
+        patcher = mock.patch.dict(chk.STALE_PENDING, {chk.DIGITAL_BLOCK: "#999"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         for key in ("4.digital", "4", "11.digital", "11"):
             with self.subTest(key=key):
                 manifest["evidence"][key] = manifest["evidence"][key.split(".")[0] + ".analog"]

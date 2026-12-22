@@ -1,0 +1,3566 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/sg13cmos5l-cp-icp-trim/testbench/tb_cp_otabuf_loopgain_r2.sp",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 15,
+  "passed": 15,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 15
+    },
+    "by_severity": {
+      "info": 15
+    },
+    "corners_with_diagnostics": 15
+  },
+  "metrics": {
+    "sim__corner__count": 15,
+    "sim__corner__passed_count": 15,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "7ec4ea379f0345a263095f0e893311f47b16da7f07c1572d761e892c5a2407bd",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/sg13cmos5l-cp-icp-trim/testbench/tb_cp_otabuf_loopgain_r2.sp",
+        "scope": "repo",
+        "sha256": "7ec4ea379f0345a263095f0e893311f47b16da7f07c1572d761e892c5a2407bd"
+      },
+      {
+        "path": "sim/sg13cmos5l-cp-icp-trim/netlist-snapshots/cp_otabuf_r2.spice",
+        "scope": "repo",
+        "sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:e03d9ceed3bb669f9cd0f834974dc2829ca1e8d2973bbeef8b6143dae4bb4faa",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerMOShv.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "rewritten": true,
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "psp103.osdi",
+        "field": "options.osdi_preload[0]",
+        "kind": "osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "rewritten": false,
+        "source_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "field": "options.osdi_preload[1]",
+        "kind": "osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "rewritten": false,
+        "source_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "mosvar.osdi",
+        "field": "options.osdi_preload[2]",
+        "kind": "osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "rewritten": false,
+        "source_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      },
+      {
+        "name": "sg13g2_moshv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9",
+        "rewritten": true,
+        "source_sha256": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "rewritten": false,
+        "source_sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+      },
+      {
+        "name": "sg13g2_moshv_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "rewritten": false,
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e",
+        "rewritten": true,
+        "source_sha256": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "rewritten": false,
+        "source_sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+      },
+      {
+        "name": "sg13g2_moshv_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "rewritten": false,
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "name": "sg13g2_moshv_parm.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "rewritten": false,
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-08a36040d841",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "c7i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 13,
+      "client_submitted_at": "2026-12-21T21:13:48.284825Z",
+      "client_launched_at": "2026-12-21T21:14:28.815959Z",
+      "client_status_terminal_at": "2026-12-21T21:15:03.685018Z",
+      "client_collected_at": "2026-12-21T21:15:05.172791Z",
+      "capacity_wait": {
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0,
+        "attempts": 0
+      },
+      "runner_netlist_closure": [
+        {
+          "sha256": "33bb42fb13a7716588de41aaa1b0f5bfa8260a1b3dba0af3271ff8698624dee2"
+        },
+        {
+          "sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "options.ngspice_init",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+        },
+        "pdk": {
+          "variant": null,
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": null,
+          "store_layout": null
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 11,
+          "sha256": "f3e1344ba273ea57724d00cb8929afa720e4d59cdb350a0c69efe541be2369c2"
+        },
+        "diagnostics": [],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "request",
+          "lines": [
+            "set num_threads=1",
+            "set numdgt=12",
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:116ff58052b15cb9b406550f227a2e3e877c76c9bafe99f5eb77d069635de55a"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+      "runner_corner_section_libs": null,
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 15,
+        "job_unit_count": 15,
+        "per_unit_timeout_s": 900,
+        "overhead_s": 120.0,
+        "job_bound_s": 13620.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": true,
+        "check": "warn",
+        "max_units_per_job": 3,
+        "recommended_hosts": 5,
+        "warning": "batch job bound 13620s (options.timeout_s 900s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 5 to run one job per shard of at most 3 units, each within the ceiling",
+        "image_profile": "sim"
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 15,
+    "measurements_declared": 15,
+    "measurements_with_limits": 5,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"mos_tt/novdd/-40C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"pm_rad_1\",\"min\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"pm_rad_1\",\"min\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"pm_rad_1\",\"min\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"pm_rad_1\",\"min\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"pm_rad_1\",\"min\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"pm_rad_1\",\"min\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"pm_rad_1\",\"min\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"pm_rad_1\",\"min\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"pm_rad_1\",\"min\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"pm_rad_1\",\"min\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"pm_rad_1\",\"min\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"pm_rad_1\",\"min\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"pm_rad_1\",\"min\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"pm_rad_1\",\"min\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"pm_rad_2p7\",\"min\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"pm_rad_0p5\",\"min\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"pm_rad_1\",\"min\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"pm_rad_1p65\",\"min\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"pm_rad_2p4\",\"min\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"pm_rad_2p7\",\"min\"]",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_0p5\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_1\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_1p65\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_2p4\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_2p7\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_1\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_0p5\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_1\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_1p65\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_2p4\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_2p7\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_1\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_0p5\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_1\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_1p65\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_2p4\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_2p7\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_1\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_0p5\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_1\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_1p65\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_2p4\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_2p7\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_1\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_0p5\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_1\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_1p65\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_2p4\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_2p7\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_1\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_0p5\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_1\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_1p65\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_2p4\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_2p7\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_1\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_0p5\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_1\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_1p65\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_2p4\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_2p7\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_1\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_0p5\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_1\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_1p65\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_2p4\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_2p7\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_1\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_0p5\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_1\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_1p65\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_2p4\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_2p7\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_1\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_0p5\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_1\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_1p65\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_2p4\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_2p7\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_1\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_0p5\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_1\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_1p65\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_2p4\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_2p7\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_1\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_0p5\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_1\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_1p65\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_2p4\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_2p7\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_1\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_0p5\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_1\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_1p65\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_2p4\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_2p7\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_1\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_0p5\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_1\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_1p65\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_2p4\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_2p7\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_1\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_2p7\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_0p5\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_1\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_1p65\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_2p4\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_2p7\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_0p5\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_1\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_1p65\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_2p4\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_2p7\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"a0_db_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_1p65\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_2p4\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ugf_hz_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+    "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "cornerMOShv.lib",
+      "content_hash": "sha256:5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:7ec4ea379f0345a263095f0e893311f47b16da7f07c1572d761e892c5a2407bd",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "a0_db_0p5",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 36.2539,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 33.934
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/27C",
+        "value": 36.3653
+      }
+    },
+    {
+      "name": "ugf_hz_0p5",
+      "unit": "Hz",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 73398300.0,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 51352900.0
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 75970700.0
+      }
+    },
+    {
+      "name": "pm_rad_0p5",
+      "unit": "rad",
+      "limits": {
+        "min": 0.785398
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.29447,
+        "margin": 0.509072
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.29447
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 1.37055
+      }
+    },
+    {
+      "name": "a0_db_1",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 38.2667,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 37.3857
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/27C",
+        "value": 38.4512
+      }
+    },
+    {
+      "name": "ugf_hz_1",
+      "unit": "Hz",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 116045000.0,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 82447200.0
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 117672000.0
+      }
+    },
+    {
+      "name": "pm_rad_1",
+      "unit": "rad",
+      "limits": {
+        "min": 0.785398
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 1.45511,
+        "margin": 0.6697119999999999
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 1.45511
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.48106
+      }
+    },
+    {
+      "name": "a0_db_1p65",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 38.7293,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 37.8046
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 38.8415
+      }
+    },
+    {
+      "name": "ugf_hz_1p65",
+      "unit": "Hz",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 97676900.0,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 68550300.0
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 101317000.0
+      }
+    },
+    {
+      "name": "pm_rad_1p65",
+      "unit": "rad",
+      "limits": {
+        "min": 0.785398
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.38369,
+        "margin": 0.598292
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.38369
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 1.40018
+      }
+    },
+    {
+      "name": "a0_db_2p4",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 38.574,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 37.6437
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 38.6798
+      }
+    },
+    {
+      "name": "ugf_hz_2p4",
+      "unit": "Hz",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 103894000.0,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 68961600.0
+      },
+      "max": {
+        "corner_id": "mos_fs/novdd/-40C",
+        "value": 107697000.0
+      }
+    },
+    {
+      "name": "pm_rad_2p4",
+      "unit": "rad",
+      "limits": {
+        "min": 0.785398
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_sf/novdd/125C",
+        "value": 1.3959,
+        "margin": 0.6105019999999999
+      },
+      "min": {
+        "corner_id": "mos_sf/novdd/125C",
+        "value": 1.3959
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.51398
+      }
+    },
+    {
+      "name": "a0_db_2p7",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 36.8652,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_fs/novdd/-40C",
+        "value": 36.6799
+      },
+      "max": {
+        "corner_id": "mos_sf/novdd/27C",
+        "value": 37.6393
+      }
+    },
+    {
+      "name": "ugf_hz_2p7",
+      "unit": "Hz",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 50083600.0,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/27C",
+        "value": 43024900.0
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 75088300.0
+      }
+    },
+    {
+      "name": "pm_rad_2p7",
+      "unit": "rad",
+      "limits": {
+        "min": 0.785398
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.25949,
+        "margin": 0.47409199999999996
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 1.25949
+      },
+      "max": {
+        "corner_id": "mos_sf/novdd/125C",
+        "value": 1.53756
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "mos_tt/novdd/-40C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.544,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.2539,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 73398300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.29791,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5125119999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.2667,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 116045000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.46953,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.684132
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.7293,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 97676900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.38844,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6030419999999999
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.574,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 103894000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.45937,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.673972
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 36.8652,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 50083600.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.30152,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.516122
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_tt/novdd/27C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.496,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.2608,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 65323700.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.30374,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5183419999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.2832,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 102197000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.46784,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.682442
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.6785,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 86046000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.39046,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.605062
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.4894,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 87648200.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.42179,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6363920000000001
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.3272,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 54054800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.43281,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6474119999999999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_tt/novdd/125C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.439,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 34.2707,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 54996000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.34317,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5577719999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 37.7445,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 83988300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.4661,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6807019999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.1287,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 70952900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.39422,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.608822
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 37.9454,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 70834800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.40081,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6154120000000001
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.3912,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 63175400.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.53356,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.748162
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/-40C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.542,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.1986,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 70921700.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.29447,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.509072
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.3917,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 113909000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.48106,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.695662
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.8415,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 94263000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.38369,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.598292
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.6798,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 104022000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.51398,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.7285820000000001
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 36.8447,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 45832500.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.25949,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.47409199999999996
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/27C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.495,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.1512,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 62776300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.29811,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5127120000000001
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.4512,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 100131000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.47658,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.691182
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.8189,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 83024800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.38557,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6001719999999999
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.6249,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 88946000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.48444,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6990419999999999
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.0032,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 43024900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.33159,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.546192
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/125C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.471,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 33.934,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 51352900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.325,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5396019999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.0384,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 82447200.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.4723,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6869019999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.3784,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 68550300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.38905,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6036519999999999
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.1793,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 68961600.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.41724,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.631842
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.3691,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 50222400.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.50412,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.7187219999999999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/-40C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.518,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.2937,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 75970700.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.30248,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.517082
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.1242,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 117672000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.45511,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6697119999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.5933,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 101317000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.39365,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.608252
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.4507,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 102786000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.40539,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6199919999999999
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.2191,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 63674300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.41647,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6310719999999999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/27C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.48,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.3653,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 68700700.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.31612,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5307219999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.0916,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 103347000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.45569,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6702919999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.505,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 89116900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.39566,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6102619999999999
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.3274,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 89634600.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.4005,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.615102
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.6068,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 72643800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.50793,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.722532
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/125C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.385,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 34.5383,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 60027300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.37055,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5851519999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 37.3857,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 84009600.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.45566,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6702619999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 37.8046,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 73710800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.40018,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6147819999999999
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 37.6437,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 73711000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.40084,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.615442
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.1932,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 75088300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.53512,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.749722
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/-40C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.474,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.2976,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 74117200.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.29623,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.510832
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.3501,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 117636000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.47566,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6902619999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.8015,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 97882700.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.38703,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.601632
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.6471,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 100471000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.42058,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6351819999999999
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.1517,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 53839700.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.35203,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.566632
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/27C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.43,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.2245,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 65665800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.30058,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.515182
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.3483,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 103274000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.47222,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.686822
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.7268,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 86244600.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.38911,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.603712
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.535,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 86941800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.40304,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.617642
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.6393,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 61277000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.47942,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6940219999999999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/125C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.376,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 34.0108,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 54297500.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.33326,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5478619999999998
+        },
+        {
+          "name": "a0_db_1",
+          "value": 37.7408,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 84205500.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.46832,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.682922
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.1019,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 71123200.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.39303,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.607632
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 37.9148,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 70956900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.3959,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6105019999999999
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.4339,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 68128900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.53756,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.752162
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/-40C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.43,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.2042,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 72672900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.29982,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5144219999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.1757,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 114333000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.46185,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.676452
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.6478,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 97484200.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.38999,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.604592
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.4901,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 107697000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.49525,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.7098519999999999
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 36.6799,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 48741600.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.27521,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.4898119999999999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/27C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.426,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 36.2976,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 65161000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.30863,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5232319999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 38.2069,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 100888000.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.46193,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6765319999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.6177,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 85859300.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.39195,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.606552
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 38.4313,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 89501100.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.45306,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.667662
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.0016,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 48737200.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.38017,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5947719999999999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/125C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.366,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "a0_db_0p5",
+          "value": 34.5285,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_0p5",
+          "value": 55973500.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_0p5",
+          "value": 1.35571,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.5703119999999999
+        },
+        {
+          "name": "a0_db_1",
+          "value": 37.7202,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1",
+          "value": 83387900.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1",
+          "value": 1.46243,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6770319999999999
+        },
+        {
+          "name": "a0_db_1p65",
+          "value": 38.1289,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_1p65",
+          "value": 70789800.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_1p65",
+          "value": 1.39553,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6101319999999999
+        },
+        {
+          "name": "a0_db_2p4",
+          "value": 37.9517,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p4",
+          "value": 70888400.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p4",
+          "value": 1.40925,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.6238519999999999
+        },
+        {
+          "name": "a0_db_2p7",
+          "value": 37.2797,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ugf_hz_2p7",
+          "value": 58027600.0,
+          "unit": "Hz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pm_rad_2p7",
+          "value": 1.52224,
+          "unit": "rad",
+          "status": "pass",
+          "margin": 0.736842
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "batch_ngspice_init_unverified",
+      "severity": "warning",
+      "feature": "options.ngspice_init",
+      "simulator_application": "unverified",
+      "jobs": [
+        {
+          "job_id": "klt-sim-08a36040d841",
+          "fleet_index": null,
+          "request_identity": "digest_reported"
+        }
+      ],
+      "message": "Worker reports do not confirm that ngspice applied options.ngspice_init. Jobs marked digest_reported reported the requested init contents. For jobs marked unverified, the request identity is also unknown."
+    }
+  ]
+}

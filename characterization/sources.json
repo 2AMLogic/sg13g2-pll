@@ -68,9 +68,9 @@
   },
   {
    "id": "cp-dumpbuf-nominal-only",
-   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (Monte Carlo offset, low Icp*Tref, post-layout tracking, row 7 across PVT; 80 uA idle offset fails at two hot corners)",
-   "issue": "#672, #671",
-   "text": "The DR-010 dump buffer's systematic PVT evidence now exists (sg13cmos5l-cp-icp-trim RECORD-008, #517): |VDUMP-VOUT| at six trim codes over 15 PVT corners and at VDD 3.0/3.6 V, the Icp trim table and up/dn mismatch over the same corners, buffer input loading and buffer loop gain / phase margin over 15 corners, on the batch fleet on the pinned model closure. DR-010 condition 1 fails at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV) against the 100 mV bound; the bounded cp_dumpbuf re-sizing is #671. Still owed, tracked in #672: Monte Carlo on the buffer offset (RECORD-008 is systematic only; the cp-icp-trim-mc bench measures Icp mismatch and does not observe VDUMP), low Icp*Tref (the switching-charge consequence of the level error at the lowest charge per cycle is not measured), post-layout tracking (the #195 cp layout's nominal PEX bench measures Icp only and does not observe VDUMP), and row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple, mos_ss/125 C fails in the divider, #514; a partial, warm-started result from which no row-7 number is ratified). No spec row is edited."
+   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (Monte Carlo offset, low Icp*Tref, post-layout tracking, row 7 across PVT); the 80 uA idle offset bound now holds on the amended sizing",
+   "issue": "#672",
+   "text": "The DR-010 dump buffer's systematic PVT evidence exists in two records of sg13cmos5l-cp-icp-trim: RECORD-008 (#517) on the 2026-10-09 sizing, where DR-010 condition 1 failed at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV) against the 100 mV bound, and RECORD-009 (#671) on the DR-010 Amendment 1 sizing (mirror loads 96u/2u and 64u/2u, PMOS pair 9u/0.5u), where condition 1 passes at every trim code at all 15 PVT corners and both supply endpoints (80 uA binding 76.95 mV, 23.05 mV inside the bound), condition 2 passes at all 210 points (max 14.69 fF vs 16.9 fF) and condition 4 at all 75 points (min PM 72.2 deg), with the follower control still failing condition 1. Still owed, tracked in #672: Monte Carlo on the buffer offset (RECORD-009 is systematic only; the cp-icp-trim-mc bench measures Icp mismatch and does not observe VDUMP), low Icp*Tref (the switching-charge consequence of the level error at the lowest charge per cycle is not measured), post-layout tracking (the #195 cp layout predates the amended sizing; #683 redraws it and refreshes LVS/ERC/PEX, and the nominal PEX bench measures Icp only and does not observe VDUMP), and row 7 (static phase error) across PVT (#516 locks 16 of 17 corners at the 600 MHz tuple, mos_ss/125 C fails in the divider, #514; a partial, warm-started result from which no row-7 number is ratified; the closed-loop records ran the 2026-10-09 buffer). No spec row is edited."
   },
   {
    "id": "cp-vout-cap-pm-nominal-only",
@@ -1809,8 +1809,8 @@
    "id": "cp-tracking-dumpbuf-pvt",
    "section": "sg13cmos5l-schematic-pvt",
    "pdk": "SG13CMOS5L",
-   "status": "current",
-   "dut_revision": "cp with the DR-010 tracking dump buffer, snapshot netlist-snapshots/cp_otabuf.spice (sha256 c8a55d8d...), unchanged from RECORD-005 and equal to design/sg13cmos5l/netlist/cp.spice modulo its 11-line provenance header",
+   "status": "historical",
+   "dut_revision": "PRE-#671 sizing (DR-010 as of 2026-10-09): cp with the DR-010 tracking dump buffer, snapshot netlist-snapshots/cp_otabuf.spice (sha256 c8a55d8d...); superseded for the current (Amendment 1) cp by the cp-tracking-dumpbuf-pvt-resized dataset (#671, RECORD-009), which re-runs the same grids on the re-sized buffer",
    "context": "schematic, not extracted; systematic only (one unit per corner, no Monte Carlo draws)",
    "conditions": "5 MOS corners x -40/27/125 C at 3.3 V (DC tracking and trim table, AC loading, AC loop gain), plus mos_tt/27 C at VDD 3.0 and 3.6 V (DC only); batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report",
    "method": "klt sim batch runs of RECORD-005's four committed grids re-issued as .pinned requests (testbench/gen_otabuf_pvt_pinned.py; only the model/OSDI paths differ): DC sweeps (VDUMP-VOUT offset, Icp trim and up/dn mismatch, supply current), AC input-capacitance probe, AC buffer loop-gain probe; collected with corner identity by testbench/collect_otabuf_pvt.py",
@@ -2702,7 +2702,7 @@
     }
    ],
    "notes": [
-    "FAILING CORNER KEPT: DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) fails at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV); 100 of 102 offset checks pass, all at the 2.5-40 uA codes and at both supply endpoints. Bounded cp_dumpbuf re-sizing follow-up: #671.",
+    "FAILING CORNER KEPT: DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) fails at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV); 100 of 102 offset checks pass, all at the 2.5-40 uA codes and at both supply endpoints. Bounded cp_dumpbuf re-sizing follow-up #671 closed this in RECORD-009 (cp-tracking-dumpbuf-pvt-resized).",
     "All 210 buffer-loading checks (<= 16.9 fF) and all 75 buffer phase-margin checks (>= 0.785398 rad) pass; max 10.84 fF at mos_ff/-40 C, 2.7 V; min PM 1.26194 rad (72.3 deg) at mos_fs/-40 C, 2.7 V.",
     "The `binding` column is the value closest to violating its limit (the largest magnitude where a measurement has no limit); `binding_corner` names mos/temperature/supply. `min_corner`/`max_corner` do the same for the min/max columns. The bench's own limit verdicts are not reproduced as a pass/fail column (no ratified spec); `pass`/`fail` count klt's per-unit limit verdicts.",
     "The nominal unit of each grid reproduces RECORD-005's local nominal report to the last digit (45/45, 14/14, 15/15; corners/otabuf-pvt/nominal-crosscheck.json).",
@@ -2713,6 +2713,1006 @@
     "cp-dumpbuf-nominal-only"
    ],
    "record_sha256": "e4e6a8b543cb45aaa4afb5d6be3d37c8809ccccf1aebce478e1f795b9d37aae7"
+  },
+  {
+   "id": "cp-tracking-dumpbuf-pvt-resized",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "cp with the DR-010 tracking dump buffer as amended by DR-010 Amendment 1 (#671): MN3/MN4 96u/2u, MP3/MP4 64u/2u, MP1/MP2 9u/0.5u (tails and NMOS pair unchanged), snapshot netlist-snapshots/cp_otabuf_r2.spice (sha256 d251fd5e...), equal to design/sg13cmos5l/netlist/cp.spice modulo its 11-line provenance header",
+   "context": "schematic, not extracted; systematic only (one unit per corner, no Monte Carlo draws)",
+   "conditions": "5 MOS corners x -40/27/125 C at 3.3 V (DC tracking and trim table, AC loading, AC loop gain), plus mos_tt/27 C at VDD 3.0 and 3.6 V (DC only), plus the pre-#165 source-follower control at mos_tt/27 C; batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report",
+   "method": "klt sim batch runs of RECORD-008's five pinned grids re-issued against the re-sized buffer (testbench/gen_otabuf_r2_pinned.py: only `netlist` differs in each request, and each deck differs only in its banner, .include and the six cp_dumpbuf device lines): DC sweeps (VDUMP-VOUT offset, Icp trim and up/dn mismatch, supply current), AC input-capacitance probe, AC buffer loop-gain probe, and RECORD-005's follower control on the pinned closure; collected with corner identity by testbench/collect_otabuf_r2.py",
+   "record": "sim/sg13cmos5l-cp-icp-trim/records/RECORD-009-issue671-tracking-dumpbuf-resized-pvt-pinned.md",
+   "tables": [
+    {
+     "id": "extrema",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/extrema.csv",
+     "sha256": "c2a8a459bf61601e48d9f1ece5ff9c35733594738baca456f3b0fecb9655b8dc"
+    },
+    {
+     "id": "units",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/units.csv",
+     "sha256": "499c22964d487eab540151b9c0d21fbe3e70af09dcb06799ed438404367d6d7f"
+    },
+    {
+     "id": "batch-jobs",
+     "path": "sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/batch-jobs.csv",
+     "sha256": "8cfb827121c87f293c9401a12fd897d920212958faad47e8f80ebb7f9312860b"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over 15 PVT corners (limit 100 mV)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_max_mv_2p5"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 5 uA code: binding value over 15 PVT corners (limit 100 mV)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_max_mv_5"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over 15 PVT corners (limit 100 mV)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_max_mv_10"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 20 uA code: binding value over 15 PVT corners (limit 100 mV)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_max_mv_20"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over 15 PVT corners (limit 100 mV)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_max_mv_40"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over 15 PVT corners (limit 100 mV)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_max_mv_80"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "mV",
+     "quantity": "signed VDUMP-VOUT idle at VOUT = 2.40 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_at2p40_mv_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "signed VDUMP-VOUT idle at VOUT = 2.40 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_off_at2p40_mv_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| with UP alone, VOUT 0.3-2.7 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_up_max_mv_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| with UP alone, VOUT 0.3-2.7 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_up_max_mv_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| with DN alone, VOUT 0.3-2.7 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_dn_max_mv_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| with DN alone, VOUT 0.3-2.7 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "ofs_dn_max_mv_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "uA",
+     "quantity": "cp supply current idle at VOUT = 2.40 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "idd_off_at2p40_ua_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "uA",
+     "quantity": "cp supply current idle at VOUT = 2.40 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "idd_off_at2p40_ua_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "%",
+     "quantity": "up/dn mismatch at VOUT = 1.65 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "mm_at1p65_pct_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "%",
+     "quantity": "up/dn mismatch at VOUT = 1.65 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "mm_at1p65_pct_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "%",
+     "quantity": "up/dn mismatch at VOUT = 2.40 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "mm_at2p40_pct_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "%",
+     "quantity": "up/dn mismatch at VOUT = 2.40 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "mm_at2p40_pct_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "%",
+     "quantity": "max |UP/DN mismatch|, VOUT 0.9-2.9 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "mm_absmax_0p90_2p90_pct_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "%",
+     "quantity": "max |UP/DN mismatch|, VOUT 0.9-2.9 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "mm_absmax_0p90_2p90_pct_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "nA",
+     "quantity": "net both-switches-on current at VOUT = 2.70 V, 10 uA code (most negative over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "inet_both_at2p70_na_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "nA",
+     "quantity": "net both-switches-on current at VOUT = 2.70 V, 10 uA code (most positive over 15 corners)",
+     "where": {
+      "grid": "dc_pvt",
+      "name": "inet_both_at2p70_na_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV)",
+     "where": {
+      "grid": "supply",
+      "name": "ofs_off_max_mv_2p5"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV)",
+     "where": {
+      "grid": "supply",
+      "name": "ofs_off_max_mv_10"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV)",
+     "where": {
+      "grid": "supply",
+      "name": "ofs_off_max_mv_40"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV)",
+     "where": {
+      "grid": "supply",
+      "name": "ofs_off_max_mv_80"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle over the diagnostic window VOUT 0.3-2.9 V, 80 uA code (no limit; P-leg / buffer headroom at a 3.0 V rail)",
+     "where": {
+      "grid": "supply",
+      "name": "ofs_off_max_mv_to2p9_80"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "%",
+     "quantity": "max |UP/DN mismatch|, VOUT 0.9-2.9 V, 10 uA code (no limit; the 3.0 V unit's P-leg headroom)",
+     "where": {
+      "grid": "supply",
+      "name": "mm_absmax_0p90_2p90_pct_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "%",
+     "quantity": "up/dn mismatch at VOUT = 1.65 V, 10 uA code, both supply endpoints",
+     "where": {
+      "grid": "supply",
+      "name": "mm_at1p65_pct_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "%",
+     "quantity": "up/dn mismatch at VOUT = 1.65 V, 10 uA code, both supply endpoints",
+     "where": {
+      "grid": "supply",
+      "name": "mm_at1p65_pct_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "uA",
+     "quantity": "cp supply current idle at VOUT = 2.40 V, 10 uA code (3.0 V / 3.6 V)",
+     "where": {
+      "grid": "supply",
+      "name": "idd_off_at2p40_ua_10"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "uA",
+     "quantity": "cp supply current idle at VOUT = 2.40 V, 10 uA code (3.0 V / 3.6 V)",
+     "where": {
+      "grid": "supply",
+      "name": "idd_off_at2p40_ua_10"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 0.3 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_0p3"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 0.5 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_0p5"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 0.7 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_0p7"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 0.9 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_0p9"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 1.1 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_1p1"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 1.3 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_1p3"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 1.5 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_1p5"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 1.7 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_1p7"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 1.9 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_1p9"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 2.1 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_2p1"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 2.3 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_2p3"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 2.5 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_2p5"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 2.7 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_2p7"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "binding",
+     "units": "fF",
+     "quantity": "buffer-added VOUT capacitance at VOUT = 2.9 V: binding value over 15 PVT corners (limit 16.9 fF)",
+     "where": {
+      "grid": "cin_pvt",
+      "name": "cin_ff_2p9"
+     },
+     "coverage_columns": [
+      "binding_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "rad",
+     "quantity": "buffer loop phase margin at VOUT = 0.5 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "pm_rad_0p5"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "rad",
+     "quantity": "buffer loop phase margin at VOUT = 1.0 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "pm_rad_1"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "rad",
+     "quantity": "buffer loop phase margin at VOUT = 1.65 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "pm_rad_1p65"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "rad",
+     "quantity": "buffer loop phase margin at VOUT = 2.4 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "pm_rad_2p4"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "rad",
+     "quantity": "buffer loop phase margin at VOUT = 2.7 V: minimum over 15 PVT corners (limit 0.785398 rad)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "pm_rad_2p7"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "dB",
+     "quantity": "buffer DC loop gain at VOUT = 0.5 V (minimum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "a0_db_0p5"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "dB",
+     "quantity": "buffer DC loop gain at VOUT = 0.5 V (maximum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "a0_db_0p5"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "Hz",
+     "quantity": "buffer unity-gain frequency at VOUT = 0.5 V (minimum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "ugf_hz_0p5"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "Hz",
+     "quantity": "buffer unity-gain frequency at VOUT = 0.5 V (maximum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "ugf_hz_0p5"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "dB",
+     "quantity": "buffer DC loop gain at VOUT = 1.0 V (minimum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "a0_db_1"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "dB",
+     "quantity": "buffer DC loop gain at VOUT = 1.0 V (maximum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "a0_db_1"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "Hz",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.0 V (minimum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "ugf_hz_1"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "Hz",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.0 V (maximum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "ugf_hz_1"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "dB",
+     "quantity": "buffer DC loop gain at VOUT = 1.65 V (minimum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "a0_db_1p65"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "dB",
+     "quantity": "buffer DC loop gain at VOUT = 1.65 V (maximum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "a0_db_1p65"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "min",
+     "units": "Hz",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.65 V (minimum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "ugf_hz_1p65"
+     },
+     "coverage_columns": [
+      "min_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "Hz",
+     "quantity": "buffer unity-gain frequency at VOUT = 1.65 V (maximum over 15 corners)",
+     "where": {
+      "grid": "lg_pvt",
+      "name": "ugf_hz_1p65"
+     },
+     "coverage_columns": [
+      "max_corner"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 2.5 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure)",
+     "where": {
+      "grid": "control",
+      "name": "ofs_off_max_mv_2p5"
+     },
+     "coverage_columns": [
+      "max_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 5 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure)",
+     "where": {
+      "grid": "control",
+      "name": "ofs_off_max_mv_5"
+     },
+     "coverage_columns": [
+      "max_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 10 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure)",
+     "where": {
+      "grid": "control",
+      "name": "ofs_off_max_mv_10"
+     },
+     "coverage_columns": [
+      "max_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 20 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure)",
+     "where": {
+      "grid": "control",
+      "name": "ofs_off_max_mv_20"
+     },
+     "coverage_columns": [
+      "max_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 40 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure)",
+     "where": {
+      "grid": "control",
+      "name": "ofs_off_max_mv_40"
+     },
+     "coverage_columns": [
+      "max_corner",
+      "pass",
+      "fail"
+     ]
+    },
+    {
+     "table": "extrema",
+     "column": "max",
+     "units": "mV",
+     "quantity": "max |VDUMP-VOUT| idle, VOUT 0.3-2.7 V, 80 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure)",
+     "where": {
+      "grid": "control",
+      "name": "ofs_off_max_mv_80"
+     },
+     "coverage_columns": [
+      "max_corner",
+      "pass",
+      "fail"
+     ]
+    }
+   ],
+   "notes": [
+    "DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) now passes at every trim code: 102 of 102 offset checks over 15 PVT corners and both supply endpoints; the 80 uA code's binding value is 76.95 mV at mos_ss/125 C (23.05 mV inside the bound), against 103.12 mV on the pre-#671 sizing (RECORD-008). The mechanism the amendment addressed is in DR-010 Amendment 1: at the top code the N leg cannot sink its full current at low VDUMP, and the buffer's finite transconductance turns that deficit into offset; the mirror loads were widened and lengthened and the PMOS input pair widened.",
+    "Condition 2 passes at all 210 points but with less margin than before: max 14.69 fF at mos_ff/-40 C, 2.7 V, against 16.9 fF (was 10.84 fF; the wider PMOS pair's gate capacitance). Condition 4 passes at all 75 points: min PM 1.25949 rad (72.2 deg) at mos_ss/-40 C, 2.7 V. Buffer UGF fell from 98.6-277.9 MHz to 43.0-117.7 MHz; DC loop gain rose from 30.2-36.1 dB to 33.9-38.8 dB.",
+    "Whole-cp idle supply current at VOUT = 2.40 V, 10 uA code: 58.42-62.57 uA over PVT (RECORD-008: 56.82-62.74 uA), nominal 61.56 -> 61.80 uA. The Icp trim table and up/dn mismatch are unchanged within 1.7e-6 relative.",
+    "The `binding` column is the value closest to violating its limit (the largest magnitude where a measurement has no limit); `binding_corner` names mos/temperature/supply. The bench's own limit verdicts are not reproduced as a pass/fail column (no ratified spec); `pass`/`fail` count klt's per-unit limit verdicts.",
+    "The pre-#165 source-follower control, re-run on the same closure and engine, still fails condition 1 at all six trim codes with RECORD-005's figures to the last digit (930.4-1126.0 mV); the bound discriminates the follower from the tracking buffer.",
+    "Still owed, tracked in #672: Monte Carlo on the buffer offset, low Icp*Tref, post-layout tracking (the #195 cp layout predates this sizing; #683 redraws it and refreshes LVS/ERC/PEX), row 7 across PVT. A closed-loop re-run on the amended buffer is not part of RECORD-009."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "cp-dumpbuf-nominal-only"
+   ],
+   "record_sha256": "35e9aff2f92e065b1d1fbe6bb753223ea1feb5a26c6b209e67b46bce2b2a8d72"
   },
   {
    "id": "closed-loop-tracking-dumpbuf",

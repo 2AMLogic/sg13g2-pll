@@ -1,0 +1,6 @@
+{
+ "probe_corner": "mos_tt/novdd/27C",
+ "grid_corner": "mos_tt/novdd/27C",
+ "measurements": 45,
+ "identical": 45
+}

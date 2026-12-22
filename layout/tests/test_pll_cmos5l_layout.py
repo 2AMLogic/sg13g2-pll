@@ -291,9 +291,9 @@ def test_cp_source_tied_pmos_pair_gets_its_own_well_on_its_source_net(cmos5l_pla
             if g["generator"] == "mos_array" and g["params"]["flavor"] == "pfet"}
     bodies = {gid: flow.group_body_net(g) for gid, g in pfet.items()}
     psrc = [gid for gid, net in bodies.items() if net != "VDD"]
-    assert psrc == ["cp_pfet_w6_l0p5"], bodies
-    group = pfet["cp_pfet_w6_l0p5"]
-    assert bodies["cp_pfet_w6_l0p5"] == "XBUF.PSRC"
+    assert psrc == ["cp_pfet_w9_l0p5"], bodies
+    group = pfet["cp_pfet_w9_l0p5"]
+    assert bodies["cp_pfet_w9_l0p5"] == "XBUF.PSRC"
     assert all(m["ports"][f"U{m['unit']}_S"] == "XBUF.PSRC" for m in group["members"])
 
     builder = dev.Builder()

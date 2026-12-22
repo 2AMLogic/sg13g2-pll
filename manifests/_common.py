@@ -43,10 +43,13 @@ from pathlib import Path
 
 # Physical evidence whose layout predates the current schematic. The tracking
 # issue refreshes the layout, LVS and PEX before the block can be cited again.
-# Empty since #519's promotion: the sized divider's layout record
-# 20261221-034901-49a4c45a, its LVS, ERC and PEX evidence all describe the
-# current design export. (#195 retired the cp entry the same way.)
-STALE_PENDING = {}
+# cp since #671 (DR-010 Amendment 1): six cp_dumpbuf devices were re-sized, so
+# the #195 pll_cp layout and the flattened cp leg describe the previous
+# sizing; #683 redraws the layout and refreshes LVS, ERC and PEX, then retires
+# this entry as #195 and #519 did. divider_chain is fresh since #519's
+# promotion: the sized divider's layout record 20261221-034901-49a4c45a, its
+# LVS, ERC and PEX evidence all describe the current design export.
+STALE_PENDING = {"cp": "#683"}
 
 
 def sha256_file(path):

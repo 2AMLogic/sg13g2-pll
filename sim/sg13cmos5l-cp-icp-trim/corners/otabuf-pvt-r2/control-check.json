@@ -1,0 +1,39 @@
+{
+ "ofs_off_max_mv_2p5": {
+  "value": 930.4248757597,
+  "status": "fail",
+  "record5_value": 930.4248757597,
+  "equals_record5": true
+ },
+ "ofs_off_max_mv_5": {
+  "value": 954.7480735139,
+  "status": "fail",
+  "record5_value": 954.7480735139,
+  "equals_record5": true
+ },
+ "ofs_off_max_mv_10": {
+  "value": 983.6784605929,
+  "status": "fail",
+  "record5_value": 983.6784605929,
+  "equals_record5": true
+ },
+ "ofs_off_max_mv_20": {
+  "value": 1019.522003532,
+  "status": "fail",
+  "record5_value": 1019.522003532,
+  "equals_record5": true
+ },
+ "ofs_off_max_mv_40": {
+  "value": 1065.41375625,
+  "status": "fail",
+  "record5_value": 1065.41375625,
+  "equals_record5": true
+ },
+ "ofs_off_max_mv_80": {
+  "value": 1125.950147016,
+  "status": "fail",
+  "record5_value": 1125.950147016,
+  "equals_record5": true
+ },
+ "_corner": "mos_tt/novdd/27C"
+}
