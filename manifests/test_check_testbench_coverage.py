@@ -37,9 +37,9 @@ class CovBase(unittest.TestCase):
         shutil.copy("sim/README.md", self.tmp / "README.md")
         self.sim.mkdir()
         shutil.copy("sim/README.md", self.sim / "README.md")
-        text = (self.sim / "README.md").read_text()
-        for m in re.finditer(r"^\| `([^`]+)` \| `([^`]+)` \|", text, re.M):
-            slug, entry = m.groups()
+        _, index, errors = chk.parse_readme(self.sim)
+        self.assertEqual(errors, [])
+        for slug, (entry, _) in index.items():
             (self.sim / slug / "records").mkdir(parents=True, exist_ok=True)
             ep = self.sim / slug / entry
             ep.parent.mkdir(parents=True, exist_ok=True)
