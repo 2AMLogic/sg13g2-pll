@@ -165,12 +165,19 @@ banner() {
 }
 
 klt_netlist() {
-  local blk="$1" out="$2" log="$3" report="${2%.spice}.klt.json" ver
+  local blk="$1" out="$2" log="$3" report="${2%.spice}.klt.json" rc ver
 
   (cd "${HERE}" && klt netlist --backend local \
       --rcfile "${HERE}/xschemrc" --xschem-binary "${XSCHEM_BIN}" \
       --no-provenance-header --format json -o "${out}" "${HERE}/${blk}.sch" \
-      >"${report}" 2>"${log}") || true
+      2>"${log}" >"${report}") || {
+    rc=$?
+    echo "ERROR: klt netlist failed for ${blk} (exit ${rc})" >&2
+    if [ -s "${log}" ]; then
+      cat "${log}" >&2
+    fi
+    exit "${rc}"
+  }
 
   [ -f "${out}" ] || {
     echo "ERROR: klt netlist produced no netlist for ${blk} at ${out}" >&2
@@ -178,12 +185,21 @@ klt_netlist() {
     exit 1
   }
 
-  ver="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["xschem"]["version"] or "unknown")' "${report}" 2>/dev/null || echo unknown)"
-  if [ "${ver}" = unknown ]; then
-    XSCHEM_VERSION=unknown
-  else
-    XSCHEM_VERSION="XSCHEM V${ver}"
-  fi
+  ver="$(python3 -c '
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as report:
+    version = json.load(report)["xschem"]["version"]
+if not isinstance(version, str) or not version.isprintable() or not version.strip():
+    sys.exit(1)
+print(version)
+' "${report}" 2>/dev/null)" || {
+    echo "ERROR: invalid klt netlist report for ${blk} (expected an xschem version in JSON)" >&2
+    cat "${log}" >&2
+    exit 1
+  }
+  XSCHEM_VERSION="XSCHEM V${ver}"
 }
 
 export_block() {

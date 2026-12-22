@@ -426,7 +426,9 @@ byte-identical to the default path's, banner and comments included. Two klt
 flags are load-bearing for that: `--no-provenance-header` keeps klt's own
 `** klt-netlist-inputs:` record line out of the export, and klt's `--block`
 is deliberately not used, because it also restores subcircuit parameters onto
-the header. `--klt` needs `klt` on PATH in addition to `xschem`.
+the header. Put `xschem` and a `klt` build whose `klt netlist --help` lists
+`--no-provenance-header` on PATH. The PyPI release `klayout-tools==0.10.9`
+was verified with both wrappers.
 
 `--klt --check` against the committed exports is the live proof of that
 identity (the `netlist.yml` gate keeps them equal to the default path's

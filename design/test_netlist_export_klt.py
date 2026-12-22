@@ -94,12 +94,13 @@ while [ $# -gt 0 ]; do
     *) sch="$1"; shift ;;
   esac
 done
+"$STUB_EMIT" "$sch" "$out"
+report='{"schema_version": 1, "status": "generated", "xschem": {"binary": "stub", "version": "9.9.9"}}'
+printf '%s\n' "${STUB_KLT_REPORT-${report}}"
 if [ -n "${STUB_KLT_FAIL:-}" ]; then
   printf '%s\n' '{"schema_version": 1, "error": {"command": "netlist", "message": "stub klt: xschem did not complete within 120.0s and was stopped", "code": "timeout"}}' >&2
-  exit 1
+  exit 120
 fi
-"$STUB_EMIT" "$sch" "$out"
-printf '%s\n' '{"schema_version": 1, "status": "generated", "xschem": {"binary": "stub", "version": "9.9.9"}}'
 """
 
 
@@ -286,14 +287,27 @@ class KltMode(unittest.TestCase):
                 failed = self.netlist(
                     w, "--klt", "--top", TOP, extra_env={"STUB_KLT_FAIL": "1"}
                 )
-                self.assertEqual(failed.returncode, 1)
-                self.assertIn(
-                    f"klt netlist produced no netlist for {TOP}", failed.stderr
-                )
+                self.assertEqual(failed.returncode, 120, failed.stderr)
+                self.assertIn(f"klt netlist failed for {TOP}", failed.stderr)
                 self.assertIn("xschem did not complete within 120.0s", failed.stderr)
                 self.assertEqual(
                     self.export(w).read_bytes(), self.committed(w).read_bytes()
                 )
+
+    def test_invalid_klt_report_fails_without_replacing_the_export(self):
+        for w in WRAPPERS:
+            for report in ("", "{", "{}", '{"xschem": {"version": null}}'):
+                with self.subTest(wrapper=w.script, report=report):
+                    failed = self.netlist(
+                        w, "--klt", "--top", TOP, extra_env={"STUB_KLT_REPORT": report}
+                    )
+                    self.assertEqual(failed.returncode, 1, failed.stderr)
+                    self.assertIn(
+                        f"invalid klt netlist report for {TOP}", failed.stderr
+                    )
+                    self.assertEqual(
+                        self.export(w).read_bytes(), self.committed(w).read_bytes()
+                    )
 
     def test_klt_mode_without_klt_on_path_fails_before_netlisting(self):
         for w in WRAPPERS:
