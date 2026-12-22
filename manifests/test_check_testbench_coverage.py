@@ -17,8 +17,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "characterization"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sim" / "tools"))
 import check_records as cr  # noqa: E402
 import check_testbench_coverage as chk  # noqa: E402
+import cold_start as cs  # noqa: E402
 
 PIN = "607e18d4bd9214a52575c194b4181ef449f9252f"
 SLUG = "sg13cmos5l-vco-kvco-table"
@@ -139,6 +141,19 @@ class Cov(CovBase):
         p = self.sim / "README.md"
         p.write_text(p.read_text().replace("## Cold start", "## Warm start"))
         self.assertEqual(self.run_main()[0], 1)
+
+    def test_pins_are_read_by_the_shared_cold_start_reader(self):
+        # #686: the gate and the pinned-PDK staging helper read the same
+        # Cold start pins through sim/tools/cold_start.py.
+        pins, _, errs = chk.parse_readme(self.sim)
+        self.assertEqual((errs, pins), ([], cs.read_pins(self.sim / "README.md")))
+        self.assertEqual(sorted(pins), ["ihp-sg13cmos5l", "ihp-sg13g2"])
+
+    def test_pin_line_outside_the_cold_start_section_is_not_a_pin(self):
+        p = self.sim / "README.md"
+        p.write_text(p.read_text().replace(
+            "## Cold start", "PDK-PIN ihp-sg13g2 " + "d" * 40 + "\n\n## Cold start", 1))
+        self.assertEqual(chk.parse_readme(self.sim)[0], cs.read_pins(self.tmp / "README.md"))
 
     def test_stale_known_defect_fails(self):
         rec = next(iter(chk.KNOWN_DEFECTS))
