@@ -11,6 +11,15 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-22
 
+- **PR #717**: test: assert the in-section revision in the item 9 pin-boundary test
+- **PR #716**: refactor: use one frequency list for lock-detector model grades
+- **PR #715**: feat(sim): prepare closed-loop row-7 measurements on the sized divider
+- **PR #712**: fix: merge divider frequency sweeps without the generator manifest
+- **PR #711**: test: reuse the bench index reader in the item 9 fixture
+- **Issue #714** (closed): Remove the second README copy from the item 9 pin test
+- **Issue #713** (closed): Use one frequency list for lock-detector model grades and CSV headers
+- **Issue #708** (closed): Remove the unused manifest read from the divider frequency merge
+- **Issue #709** (closed): Reuse the bench index reader in the item 9 test fixture
 - **PR #705**: sim: measure charge per switching pulse on the amended cp
 - **PR #707**: refactor: one erc_coverage check for analog and digital ERC reports
 - **PR #706**: fix: print external output paths in DR-010 collector status lines
