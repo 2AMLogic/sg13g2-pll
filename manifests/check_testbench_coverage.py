@@ -8,6 +8,11 @@ revision. Nothing in klt can grade that, so this gate checks it directly.
 sim/README.md carries a "Cold start" section with (a) a pin block, one line
 per PDK tree, ``PDK-PIN <tree> <40-hex commit | UNKNOWN>``, and (b) a bench
 index table, one row per bench: ``| `slug` | `entry` | `invocation` |``.
+The pin block is read through ``sim/tools/cold_start.py``, the one reader of
+that section, shared with the pinned-PDK staging helper
+(``stage_pinned_pdk.resolve_pinned_pdk``), whose opt-in checkout check used to
+take the first concrete pin line anywhere in the README instead (#686); the
+bench index table and the pin rules below stay this gate's own.
 
 For every sim/<slug>/ that has a records/ directory the gate requires:
   * the slug is in the index, and every indexed slug exists (both ways);
@@ -77,7 +82,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "characterization"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sim" / "tools"))
 import addendum  # noqa: E402
+import cold_start  # noqa: E402
 
 FOLLOWUP = 182  # backfill of PDK revision for pre-gate records
 
@@ -125,7 +132,6 @@ KNOWN_DEFECTS = {p: FOLLOWUP for p in _GRANDFATHERED}
 
 REV_RE = re.compile(r"PDK[^\n]{0,60}?(?:revision|commit|rev)[^\n]{0,40}?\b([0-9a-f]{12,40})\b", re.I)
 TOOL_RE = re.compile(r"ngspice[- ]?\d+|\bklt \d+\.\d+", re.I)
-PIN_RE = re.compile(r"^PDK-PIN (\S+) ([0-9a-f]{40}|UNKNOWN)\s*$", re.M)
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
 
 
@@ -286,12 +292,14 @@ def benches(sim):
 
 
 def parse_readme(sim):
+    """The Cold start pins (``cold_start.pins``) and the bench index rows of
+    ``sim/README.md``; ``(None, None, errors)`` when there is no such section."""
     text = (sim / "README.md").read_text()
-    if "## Cold start" not in text:
+    sect = cold_start.section(text)
+    if sect is None:
         return None, None, ['sim/README.md has no "## Cold start" section']
-    sect = text.split("## Cold start", 1)[1]
-    sect = re.split(r"\n## ", sect, 1)[0]
-    return dict(PIN_RE.findall(sect)), {m[0]: m[1:] for m in ROW_RE.findall(sect)}, []
+    return (cold_start.pins(text),
+            {m[0]: m[1:] for m in ROW_RE.findall(sect)}, [])
 
 
 def cited_revisions(text):

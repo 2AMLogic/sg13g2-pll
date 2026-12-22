@@ -31,7 +31,9 @@ tree to resolve.
 
 Stdlib only, offline, no klt.  The generators run under `python3 -I`, which
 omits the script directory from `sys.path`, so each caller prepends this
-directory (`<repo>/sim/tools`) before importing this module.
+directory (`<repo>/sim/tools`) before importing this module; `resolve_pinned_pdk`'s
+opt-in pin check reads `sim/README.md` through the sibling `cold_start` module,
+the one reader of its "Cold start" section (#686), which the item-9 gate shares.
 
 Output contracts pinned by the committed `staged_pdk*.sha256.csv` manifests
 (the reason `sort_rows` and `verify_pin_readme` are options, not defaults):
@@ -47,6 +49,8 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+
+import cold_start
 
 #: The canonical include-closure pattern: case-insensitive `.include`/`.inc`,
 #: optional leading whitespace, one same-directory token.  This is the union
@@ -177,9 +181,11 @@ def resolve_pinned_pdk(cli_arg: str | None, *, prog: str,
     (the fallback gen_125c_acquisition_requests.py's help text always
     advertised and, before #544, never implemented).  `verify_pin_readme`
     (this repo's `sim/README.md`) additionally requires the tree's
-    `git rev-parse HEAD` to equal the `PDK-PIN <pdk_name> <sha>` line
-    recorded there -- the check `gen_rerun319.py` renders behind; leave it
-    None for non-git tarball or test-fixture trees.
+    `git rev-parse HEAD` to equal the revision the README's "Cold start"
+    section pins for `pdk_name` -- read through `cold_start`, the reader the
+    item-9 gate shares, never a pin line elsewhere in the file -- and that
+    pin must be a concrete commit, not UNKNOWN; the check `gen_rerun319.py`
+    renders behind.  Leave it None for non-git tarball or test-fixture trees.
     """
     value = cli_arg
     if not value and allow_env:
@@ -191,13 +197,12 @@ def resolve_pinned_pdk(cli_arg: str | None, *, prog: str,
     if verify_pin_readme is not None:
         head = subprocess.check_output(
             ["git", "-C", str(pdk), "rev-parse", "HEAD"], text=True).strip()
-        m = re.search(rf"^PDK-PIN {pdk_name} ([0-9a-f]{{40}})$",
-                      Path(verify_pin_readme).read_text(), re.M)
-        if not m:
+        pin = cold_start.read_pins(verify_pin_readme).get(pdk_name)
+        if pin is None or pin == cold_start.UNKNOWN:
             raise SystemExit(f"{prog}: no 'PDK-PIN {pdk_name} <sha>' line in "
-                             f"{verify_pin_readme}")
-        if head != m.group(1):
+                             f"the Cold start section of {verify_pin_readme}")
+        if head != pin:
             raise SystemExit(f"{prog}: --pinned-pdk is at {head}, "
-                             f"{verify_pin_readme} pins {m.group(1)}")
+                             f"{verify_pin_readme} pins {pin}")
         print(f"pinned PDK: {pdk} @ {head} (== PDK-PIN)")
     return pdk

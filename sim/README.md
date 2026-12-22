@@ -92,7 +92,9 @@ repo is pinned to. Checked by `manifests/check_testbench_coverage.py` (T1
 item 9, issue #179); every bench with a `records/` directory must be indexed
 below and vice versa.
 
-**Pinned PDK revisions.** One line per PDK tree (parsed by the gate):
+**Pinned PDK revisions.** One line per PDK tree, read from this section only by
+`sim/tools/cold_start.py` -- the one reader the Item 9 gate and the pinned-PDK
+staging helper (`sim/tools/stage_pinned_pdk.py`) share:
 
 ```
 PDK-PIN ihp-sg13cmos5l 607e18d4bd9214a52575c194b4181ef449f9252f
