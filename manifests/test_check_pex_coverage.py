@@ -356,6 +356,35 @@ class Pex(unittest.TestCase):
         self.edit(self.rep("cp"), lambda d: d["testbenches"][1]["netlist"].update(path=f"{S}/dut/elsewhere.sp"))
         self.fails("cp: cp_dn testbench netlist", f"({S}/dut/tb_cp_dn.sp)")
 
+    def test_cp_bench_citation_requires_repo_scope(self):
+        report = self.rep("cp")
+        original = report.read_bytes()
+        for i, req in enumerate(("cp_up", "cp_dn")):
+            path = f"{S}/dut/tb_{req}.sp"
+            for citation in ({"path": path, "scope": "external"}, {"path": path}, path):
+                with self.subTest(req=req, citation=citation):
+                    self.edit(report, lambda d: d["testbenches"][i].update(netlist=citation))
+                    self.fails(f"cp: {req} testbench netlist", "scope 'repo'")
+                report.write_bytes(original)
+
+    def test_cp_bench_target_must_be_inside_repo(self):
+        bench = self.root / S / "dut/tb_cp_up.sp"
+        with tempfile.TemporaryDirectory() as outside:
+            target = Path(outside) / bench.name
+            shutil.move(bench, target)
+            bench.symlink_to(target)
+            self.fails(f"cp: cp_up testbench netlist {S}/dut/tb_cp_up.sp", "resolves outside the repository")
+
+    def test_cp_bench_request_and_citation_must_resolve_to_the_same_file(self):
+        signoff = self.root / S
+        alternate = self.root / "alternate"
+        alternate.mkdir()
+        shutil.copytree(signoff / "dut", alternate / "dut")
+        shutil.move(signoff / "requests", alternate / "requests")
+        (signoff / "requests").symlink_to(alternate / "requests", target_is_directory=True)
+        self.fails(f"cp: cp_up testbench netlist {S}/dut/tb_cp_up.sp",
+                   "resolves to a different file than its request names")
+
     def test_cp_bench_digest_of_the_other_bench_is_stale(self):
         report = self.rep("cp")
         dn = json.loads(report.read_text())["testbenches"][1]["netlist_sha256"]
