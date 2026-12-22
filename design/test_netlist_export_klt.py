@@ -56,7 +56,7 @@ RAW
 
 XSCHEM = r"""#!/usr/bin/env bash
 set -euo pipefail
-printf '%s\n' "$*" >>"$STUB_CALLS/xschem.calls"
+{ printf '%s\0' "$@"; printf '\n'; } >>"$STUB_CALLS/xschem.calls"
 case " $* " in
   *" --version "*)
     cat <<'VERSION'
@@ -81,7 +81,7 @@ exit 10
 
 KLT = r"""#!/usr/bin/env bash
 set -euo pipefail
-printf '%s\n' "$*" >>"$STUB_CALLS/klt.calls"
+{ printf '%s\0' "$@"; printf '\n'; } >>"$STUB_CALLS/klt.calls"
 [ "${1:-}" = netlist ] || { echo "stub klt: expected 'netlist'" >&2; exit 2; }
 shift
 out=""
@@ -123,7 +123,10 @@ WRAPPERS = (
 
 
 def calls(path):
-    return path.read_text().splitlines() if path.exists() else []
+    if not path.exists():
+        return []
+    records = path.read_text().split("\n")
+    return [record[:-1].split("\0") for record in records if record]
 
 
 class KltMode(unittest.TestCase):
@@ -205,7 +208,7 @@ class KltMode(unittest.TestCase):
                 self.assertEqual(calls(self.calls / "xschem.calls"), [])
                 klt_calls = calls(self.calls / "klt.calls")
                 self.assertEqual(len(klt_calls), 1, klt_calls)
-                args = klt_calls[0].split()
+                args = klt_calls[0]
                 self.assertEqual(args[0], "netlist")
                 self.assertTrue(args[-1].endswith(f"/{TOP}.sch"), args)
                 self.assertEqual(
