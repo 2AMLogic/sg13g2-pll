@@ -33,6 +33,12 @@ from pathlib import Path
 #: The section heading, as `sim/README.md` writes it.
 HEADING_RE = re.compile(r"^## Cold start[ \t]*\r?$", re.M)
 
+#: A fenced code block's fence line (CommonMark §4.5): three or more backticks
+#: or tildes indented at most three spaces, then the rest of the line -- the
+#: info string of an opening fence (no backtick in a backtick fence's), or
+#: nothing but whitespace for a closing one.
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\r\n]*)\r?$")
+
 #: What a tree is pinned at when no record establishes its revision.
 UNKNOWN = "UNKNOWN"
 
@@ -40,14 +46,42 @@ UNKNOWN = "UNKNOWN"
 PIN_RE = re.compile(r"^PDK-PIN (\S+) ([0-9a-f]{40}|UNKNOWN)\s*$", re.M)
 
 
+def _outside_fences(text):
+    """`text` with every line of its fenced code blocks (the fence lines
+    included) replaced by blanks of the same length: what remains is the text
+    a Markdown heading can sit in, at the offsets it has in `text`.  A fence
+    closes with the same character, at least as long, alone on its line, and
+    left open runs to the end of `text`.  Fences are all of Markdown this
+    reads: one behind a blockquote or list marker (`> ````) is not seen, and
+    an HTML block does not hide one."""
+    lines, fence = [], None
+    for line in text.split("\n"):
+        m = FENCE_RE.match(line)
+        if fence is not None:
+            lines.append(" " * len(line))
+            if (m and m[1][0] == fence[0] and len(m[1]) >= len(fence)
+                    and not m[2].strip()):
+                fence = None
+        elif m and not (m[1][0] == "`" and "`" in m[2]):
+            fence = m[1]
+            lines.append(" " * len(line))
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
 def section(text):
     """The "## Cold start" section of `text`: everything after the heading up
     to the next level-two heading (`###` subsections included), or None when
-    `text` has no such heading."""
-    heading = HEADING_RE.search(text)
+    `text` has no such heading.  Either heading is a line outside a fenced
+    code block: a `## Cold start` quoted in an earlier example is not the
+    heading, and one quoted inside the section does not end it."""
+    unfenced = _outside_fences(text)
+    heading = HEADING_RE.search(unfenced)
     if heading is None:
         return None
-    return text[heading.end():].partition("\n## ")[0]
+    before = unfenced[heading.end():].partition("\n## ")[0]
+    return text[heading.end():heading.end() + len(before)]
 
 
 def pins(text):
