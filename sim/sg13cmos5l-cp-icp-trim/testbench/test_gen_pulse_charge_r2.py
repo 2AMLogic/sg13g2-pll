@@ -214,6 +214,41 @@ class Collector(unittest.TestCase):
             self.assertFalse((out / "fits.csv").exists())
             self.assertFalse(json.loads((out / "grid-reconciliation.json").read_text())["probe_actual"]["ok"])
 
+    def test_zero_correcting_current_replaces_prior_success(self):
+        probe = col.BENCH / "reports/sim.pulse_r2_probe_actual.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "tables"
+            scratch = pathlib.Path(tmp) / "probe.json"
+            cmd = [sys.executable, "-I", str(HERE / "collect_pulse_r2.py"), "--out-dir", str(out)]
+            for leg in ("up", "dn"):
+                for source in ("fit slope", "6.4 ns plateau"):
+                    with self.subTest(leg=leg, source=source):
+                        subprocess.run(cmd + [f"probe_actual={probe}"], capture_output=True, check=True)
+                        self.assertTrue(json.loads((out / "summary.json").read_text())["ok"])
+                        self.assertTrue((out / "per-cycle.csv").is_file())
+                        report = json.loads(probe.read_text())
+                        corner = report["corners"][0]
+                        measurements = {m["name"]: m for m in corner["measurements"]}
+                        for k, (mode, width, _) in enumerate(gen.EVENTS):
+                            if mode == "both" and leg == "dn":
+                                # A positive simultaneous intercept selects the DN leg.
+                                measurements[f"q{k}"]["value"] = 1e-15
+                                measurements[f"ip{k}"]["value"] = 0.0
+                            if mode == leg and source == "fit slope":
+                                measurements[f"q{k}"]["value"] = 0.0
+                                measurements[f"ip{k}"]["value"] = 0.0
+                            if mode == leg and source == "6.4 ns plateau" and width == gen.WIDTHS_S[-1]:
+                                measurements[f"ipl{k}"]["value"] = 0.0
+                        scratch.write_text(json.dumps(report))
+                        failed = subprocess.run(cmd + [f"probe_actual={scratch}"], capture_output=True, text=True)
+                        self.assertEqual(failed.returncode, 1)
+                        summary = json.loads((out / "summary.json").read_text())
+                        self.assertFalse(summary["ok"])
+                        message = f"probe_actual/{corner['corner_id']}: {leg.upper()} {source} current"
+                        self.assertIn(message, "\n".join(summary["problems"]))
+                        self.assertIn(message, failed.stderr)
+                        self.assertFalse((out / "per-cycle.csv").exists())
+
     def test_fit_recovers_the_line_and_subtracts_the_baseline(self):
         i_up, q0, b = 2.5e-6, -9.5e-15, 27e-12
         prs = []

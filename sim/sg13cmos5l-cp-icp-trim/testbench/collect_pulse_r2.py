@@ -56,7 +56,9 @@ re-derived from the generator); a probe that is not the grid's own unit; a
 pulse whose post-window remainder exceeds QT_MAX_C (the window did not reach
 the settled baseline); an ideal control whose idle VDUMP is not its commanded
 level; a matched unit whose scaled FOFS rail differs from the signed actual
-offset or whose measured idle VDUMP differs from the actual measurement.  A large error charge is a result, never a self-check failure.
+offset or whose measured idle VDUMP differs from the actual measurement; a
+correcting current whose charge per cycle is zero or non-finite. A large
+error charge is a result, never a self-check failure.
 """
 import argparse
 import csv
@@ -255,6 +257,14 @@ def matched_errors(actual, matched):
     """Compare the commanded offset and measured idle voltage independently."""
     rail = gen.OFS_SCALE * matched["vofs_v"]
     return abs(rail - actual["ofs_v"]), abs(matched["vdump_quiet_v"] - actual["vdump_quiet_v"])
+
+
+def charge_per_cycle(current, period, row, leg, source):
+    charge = current * period
+    if charge == 0 or not base.is_num(charge):
+        raise ValueError(f"{row['grid']}/{row['corner_id']}: {leg.upper()} {source} current "
+                         f"{current} A gives {charge} C per cycle")
+    return charge
 
 
 def main():
@@ -565,16 +575,17 @@ def collect(a, out):
         dn = next(x for x in fits if x["grid"] == f["grid"] and x["corner_id"] == f["corner_id"] and x["mode"] == "dn")
         i_up, i_dn = up["i_fit_a"], -dn["i_fit_a"]
         p_up, p_dn = up["i_plateau_a"], -dn["i_plateau_a"]
+        leg = "dn" if f["q0_c"] > 0 else "up"
+        i_fit, i_plateau = (i_dn, p_dn) if leg == "dn" else (i_up, p_up)
         for name, mhz in FREF_MHZ.items():
             t_ref = 1.0 / (mhz * 1e6)
-            use_dn = f["q0_c"] > 0
-            q_cyc = (i_dn if use_dn else i_up) * t_ref
-            q_pl = (p_dn if use_dn else p_up) * t_ref
+            q_cyc = charge_per_cycle(i_fit, t_ref, f, leg, "fit slope")
+            q_pl = charge_per_cycle(i_plateau, t_ref, f, leg, "6.4 ns plateau")
             per_cycle.append({
                 "grid": f["grid"], "corner_id": f["corner_id"], "control": f["control"], "mos": f["mos"],
                 "temp_c": f["temp_c"], "vdd_v": f["vdd_v"], "code_ua": f["code_ua"], "vout_v": f["vout_v"],
                 "fref_name": name, "fref_mhz": mhz, "t_ref_s": t_ref, "i_up_a": i_up, "i_dn_a": i_dn,
-                "correcting_leg": "dn" if use_dn else "up", "q_cycle_c": q_cyc, "q0_both_c": f["q0_c"], "q0_up_c": up["q0_c"], "q0_dn_c": dn["q0_c"],
+                "correcting_leg": leg, "q_cycle_c": q_cyc, "q0_both_c": f["q0_c"], "q0_up_c": up["q0_c"], "q0_dn_c": dn["q0_c"],
                 "phase_err_pct": -f["q0_c"] / q_cyc * 100.0, "err_up_pct": up["q0_c"] / q_cyc * 100.0,
                 "err_dn_pct": dn["q0_c"] / q_cyc * 100.0, "err_sum_pct": (up["q0_c"] + dn["q0_c"]) / q_cyc * 100.0,
                 "mismatch_pct": (i_up - i_dn) / (0.5 * (i_up + i_dn)) * 100.0 if i_up + i_dn else "",

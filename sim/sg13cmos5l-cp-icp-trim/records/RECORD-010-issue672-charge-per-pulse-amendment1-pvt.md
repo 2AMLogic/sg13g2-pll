@@ -376,7 +376,8 @@ twice: by the fit slope and, in its `*_pl_*` columns, by the 6.4 ns plateau
 
 Phase error (%) = −100 Q0_both / (|I_correcting| · T_ref). A deficit requires an UP
 interval. An excess requires a DN interval (25 of the 306 actual conditions).
-For each code and reference frequency the table gives the largest prediction
+The table uses the correcting-leg fit slope. For each code and reference
+frequency it gives the largest prediction
 over 3 VOUT values and 17 corners, its corner (mos/T/Vdd/VOUT), then the
 smallest, then how many of the 51 are at or above the 5 % criterion of
 `target-spec.md` row 7's dual-lock definition. Reference endpoints are
