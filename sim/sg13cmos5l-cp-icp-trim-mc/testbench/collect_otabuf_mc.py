@@ -54,6 +54,7 @@ import math
 import pathlib
 import re
 import sys
+from collections import Counter, defaultdict
 
 HERE = pathlib.Path(__file__).resolve().parent
 BENCH = HERE.parent
@@ -104,6 +105,46 @@ def input_faults(rows, expected, digest_key):
             faults.append(f"sha:{name}")
     faults.extend(f"missing:{name}" for name in expected.keys() - seen)
     return sorted(faults)
+
+
+def summary_membership(label, expected, actual):
+    """Each requested measurement or corner must have exactly one summary."""
+    expected, actual = Counter(expected), Counter(actual)
+    if expected == actual:
+        return []
+    missing = sorted((expected - actual).elements())
+    extra = sorted((actual - expected).elements())
+    return [f"{label}: missing {missing}, extra or repeated {extra}"]
+
+
+def summary_faults(report, declared, corners):
+    summaries = report.get("measurements") or []
+    faults = summary_membership("measurement summaries", declared, [m["name"] for m in summaries])
+    raw = defaultdict(list)
+    for sample in report["corners"]:
+        cid = sample["corner_id"].rsplit("/mc", 1)[0]
+        for row in sample["measurements"]:
+            raw[cid, row["name"]].append(row["value"])
+
+    for measurement in summaries:
+        name = measurement["name"]
+        mc = measurement.get("monte_carlo") or {}
+        populations = mc.get("by_corner") or []
+        faults += summary_membership(f"{name} corner summaries", corners, [p["corner_id"] for p in populations])
+        for population in populations:
+            cid = population["corner_id"]
+            values = raw.get((cid, name), [])
+            if not values or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
+                faults.append(f"{name}/{cid}: missing numeric samples for extrema")
+                continue
+            extrema = min(values), max(values)
+            reported = population.get("min"), population.get("max")
+            if reported != extrema:
+                faults.append(f"{name}/{cid}: reported min/max {reported} differ from raw samples {extrema}")
+        # The probe and control use the overall spread of their single corner.
+        if len(corners) == len(populations) == 1 and mc.get("stddev") != populations[0].get("stddev"):
+            faults.append(f"{name}: overall stddev differs from its single corner summary")
+    return faults
 
 
 def mean(xs):
@@ -162,12 +203,13 @@ def main():
         unexpected = sorted(set(ids) - {f"{p}/mc{k}" for p in owed for k in range(n)})
         declared = [m["name"] for m in req["measurements"]]
         rows_ok = all([m["name"] for m in c["measurements"]] == declared for c in r["corners"])
+        faults = summary_faults(r, declared, owed)
         counts = {"pass": sum(c["status"] == "pass" for c in r["corners"]),
                   "fail": sum(c["status"] == "fail" for c in r["corners"]),
                   "error": sum(c["status"] == "error" for c in r["corners"]),
                   "inconclusive": sum(c["status"] == "inconclusive" for c in r["corners"])}
         header = {"pass": r["passed"], "fail": r["failed"], "error": r["errored"], "inconclusive": r["inconclusive"]}
-        ok = (not dup and not missing and not unexpected and rows_ok and counts == header
+        ok = (not dup and not missing and not unexpected and rows_ok and not faults and counts == header
               and pathlib.PurePosixPath(r["netlist"]["path"]).name == req["netlist"]
               and got_pop == sorted(owed) and reported_mc == requested_mc)
         recon[gid] = {"report": rel, "request": REQUESTS[gid], "job_ids": r["environment"]["remote"].get("job_ids")
@@ -177,9 +219,12 @@ def main():
                       "units_unexpected": len(unexpected), "measurement_rows_ok": rows_ok,
                       "measurements_declared": len(declared), "counted_totals": counts, "header_totals": header,
                       "requested_mc": requested_mc, "reported_mc": reported_mc, "ok": ok}
+        if faults:
+            recon[gid]["summary_faults"] = faults
+            problems.extend(f"{gid}: {fault}" for fault in faults)
         if reported_mc != requested_mc:
             problems.append(f"{gid}: Monte Carlo settings {reported_mc} differ from request {requested_mc}")
-        elif not ok:
+        elif not ok and not faults:
             problems.append(f"{gid}: report does not reconcile with {REQUESTS[gid]}: {json.dumps(recon[gid])[:600]}")
     (out / "grid-reconciliation.json").write_text(json.dumps(recon, indent=1) + "\n")
 
@@ -377,7 +422,7 @@ def main():
     summary["max_sample_mv"] = max(e["max_mv"] for e in exc) if exc else None
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
-    print(f"samples: {len(samples)} rows, {summary['populations']} idle populations x 6 codes, "
+    print(f"samples: {len(samples)} rows, {summary['populations']} idle populations across {len(CODES)} codes, "
           f"{summary['samples_over_bound_total']} samples over {BOUND_MV:g} mV in total; max sample "
           f"{summary['max_sample_mv']:.2f} mV")
     for code, b in summary["by_code"].items():

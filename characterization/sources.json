@@ -4628,7 +4628,7 @@
     "no-ratified-spec",
     "cp-dumpbuf-nominal-only"
    ],
-   "record_sha256": "7eee0984fe0e3b9accba3a1be29ccdf464e67dbe7c2abf3612fd428f6dd91baa"
+   "record_sha256": "b237c5a12ee8aa802c72102bc484688d8cb773517ee060d816eb428e8ad2e488"
   },
   {
    "id": "closed-loop-tracking-dumpbuf",

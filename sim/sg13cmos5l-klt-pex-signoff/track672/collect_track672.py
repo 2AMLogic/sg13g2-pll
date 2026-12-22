@@ -132,17 +132,18 @@ def main():
         problems.append(f"{gid}: not a RECORD-013 grid ({', '.join(GRIDS)}); no request to reconcile it against")
 
     # --- reconciliation against each request (RECORD-009's reconcile, verbatim) ---
+    requests = {gid: json.loads((HERE / path).read_text()) for gid, (path, _) in GRIDS.items()}
     recon = {}
     for gid, rel, r in grids:
         if gid not in GRIDS or gid in recon:
             continue
         req_rel = GRIDS[gid][0]
-        entry, faults = base.reconcile(gid, req_rel, json.loads((HERE / req_rel).read_text()), r)
+        entry, faults = base.reconcile(gid, req_rel, requests[gid], r)
         recon[gid] = {"report": rel, "job_id": r["environment"]["remote"]["job_id"], **entry}
         problems += faults
     for gid, (req_rel, _) in GRIDS.items():
         if gid not in recon:
-            owed = base.expected_units(json.loads((HERE / req_rel).read_text()))
+            owed = base.expected_units(requests[gid])
             recon[gid] = {"report": None, "request": req_rel, "units_expected": len(owed),
                           "units_collected": 0, "units_missing": list(owed), "ok": False}
             problems.append(f"{gid}: grid not supplied; its {len(owed)} units are missing: {', '.join(owed)}")
@@ -160,7 +161,7 @@ def main():
         runner = [c["sha256"] for c in env["remote"].get("runner_netlist_closure") or []]
         want = LEG_NETLIST[leg]
         digest = sha256(SLUG / want)
-        deck = json.loads((HERE / GRIDS[gid][0]).read_text())["netlist"]
+        deck = requests[gid]["netlist"]
         deck_path = HERE / leg / deck
         deck_sha = sha256(deck_path)
         staged_sha = hashlib.sha256(as_staged(deck_path.read_text()).encode()).hexdigest()
@@ -184,6 +185,7 @@ def main():
             continue
         rem, leg = r["environment"]["remote"], GRIDS[gid][1]
         top = {m["name"]: m for m in r["measurements"]}
+        limits = {m["name"]: m.get("limits") or {} for m in requests[gid]["measurements"]}
         jobs.append({
             "grid": gid, "leg": leg, "report": rel, "netlist": r["netlist"]["path"], "status": r["status"],
             "job_id": rem["job_id"], "provider": rem["provider"], "region": rem["region"],
@@ -203,7 +205,7 @@ def main():
         by_name = {}
         for c in r["corners"]:
             for m in c["measurements"]:
-                lim = top.get(m["name"], {}).get("limits") or {}
+                lim = limits.get(m["name"], {})
                 units.append({
                     "grid": gid, "leg": leg, "corner_id": c["corner_id"], "corner": base.corner_label(c),
                     "mos": c["process"], "temp_c": int(c["temperature_c"]), "vdd_v": base.vdd_of(c),
@@ -233,10 +235,14 @@ def main():
                 "worst_margin": base.fmt(min(margins)) if margins else "",
                 "fail_corners": ";".join(base.corner_label(c) for c, m, _ in items if m["status"] == "fail"),
             })
-            wc = top.get(name, {}).get("worst_case")
-            if lim and wc and bind and (wc["corner_id"] != bind[0]["corner_id"] or wc["value"] != bind[1]["value"]):
-                problems.append(f"{gid}/{name}: binding {bind[1]['value']} at {bind[0]['corner_id']} "
-                                f"!= klt worst_case {wc['value']} at {wc['corner_id']}")
+            reported = top.get(name, {})
+            if (reported.get("limits") or {}) != lim:
+                problems.append(f"{gid}/{name}: report limits {reported.get('limits')} differ from request {lim}")
+            if lim and bind:
+                wc = reported.get("worst_case") or {}
+                if wc.get("corner_id") != bind[0]["corner_id"] or wc.get("value") != bind[1]["value"]:
+                    problems.append(f"{gid}/{name}: expected klt worst_case {bind[1]['value']} at "
+                                    f"{bind[0]['corner_id']}, got {wc}")
 
     def write_csv(name, rows, cols):
         with open(out / name, "w", newline="") as fh:

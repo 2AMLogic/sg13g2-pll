@@ -113,10 +113,11 @@ Request sha256: grid `d2c54c00c5537e52`, probe `727c0e55ebf552f6`, control
 - **Negative control**: `mos_tt`/27 C (no mismatch library), 20 samples.
   Sample stddev **exactly 0** on all 25 measurements, and klt itself raised
   `mc_no_spread` naming all 25: nothing varied, by construction.
-- **The control is the systematic grid**: its single value per measurement
-  equals RECORD-009's `mos_tt/27C/3.3V` unit to within 1.04e-8 (mV / uA):
-  7.90 / 8.65 / 9.32 / 13.62 / 26.09 / 51.34 mV over the six codes, -9.05 mV
-  signed at 2.40 V, 61.80 uA. The MC deck measures RECORD-009's quantity.
+- The control and RECORD-009 share nine measurements at `mos_tt/27C/3.3V`.
+  The six graded offsets are 7.90 / 8.65 / 9.32 / 13.62 / 26.09 / 51.34 mV.
+  At 10 uA, the signed offsets are -2.01 mV at 1.65 V and -9.05 mV at
+  2.40 V, and the supply current is 61.80 uA at 2.40 V. The largest
+  absolute difference across the nine comparisons is 1.04e-8 mV (rounded).
 
 ## Provenance checks (`collect_otabuf_mc.py`, exit 0)
 
@@ -125,6 +126,8 @@ Request sha256: grid `d2c54c00c5537e52`, probe `727c0e55ebf552f6`, control
   missing, 0 duplicated, 0 unexpected), every unit's measurement list equal
   to the request's declaration, header totals equal to the rows counted. Each
   report matches its request's sample count, seed, variation mode and quantiles.
+  Each requested measurement has one summary per requested corner in all three
+  reports. Its minimum and maximum match the extrema of the raw samples exactly.
 - **Staged PDK** (`staged-pdk-check.json`): in all three reports every one of
   the 11 `staged_model_inputs` has a `source_sha256` equal to the pinned
   value, and every runner side (both controls and all 13 shards) carried the
