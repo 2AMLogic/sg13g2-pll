@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T04:45:02Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T06:43:59Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -29,6 +29,9 @@ _None._
 - **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326) *(held)*
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
 - **#320**: Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids) *(held)*
+- **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(held)*
+- **#334**: sim: joint R1/C1/C2 retune scan to close DR-008 fast on the current PDK tree *(held)*
+- **#672**: cp tracking dump buffer (DR-010): evidence still owed - low Icp x T_ref and row 7 across PVT
 
 ## Ready
 
@@ -47,16 +50,12 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
-- **#672**: cp tracking dump buffer (DR-010): evidence still owed after RECORD-009 - Monte Carlo offset, low Icp x T_ref, post-layout tracking, row 7 across PVT
-- **#693**: PEX coverage: bind nominal charge-pump results to their testbench netlists
-- **#694**: Ignore fenced example headings when locating Cold start PDK pins
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
 - **#335**: sim: attribute fast/slow anchor offset to PDK cornerRES drift (RECORD-007) *(held)*
-- **#695**: fix: bind cp PEX envelopes to their committed bench netlists
 
 ## Approved (Awaiting Merge)
 
@@ -79,13 +78,11 @@ Issues carrying `loom:curated`.
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(curated)* *(held)*
 - **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)* *(held)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
-- **#672**: cp tracking dump buffer (DR-010): evidence still owed after RECORD-009 - Monte Carlo offset, low Icp x T_ref, post-layout tracking, row 7 across PVT *(curated)*
-- **#693**: PEX coverage: bind nominal charge-pump results to their testbench netlists *(curated)*
-- **#694**: Ignore fenced example headings when locating Cold start PDK pins *(curated)*
+- **#672**: cp tracking dump buffer (DR-010): evidence still owed - low Icp x T_ref and row 7 across PVT *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#699**: Share common ERC coverage checks between analog and digital reports *(hermit)*
 
 ## Epics
 
@@ -101,13 +98,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 9 |
+| Important | 12 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 4 |
-| Held, no other bucket | 5 |
-| PRs awaiting review | 2 |
+| In Progress (`loom:building`) | 1 |
+| Held, no other bucket | 4 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 14 |
-| Architect / Hermit proposals | 0 |
+| Curated | 12 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->

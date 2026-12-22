@@ -11,6 +11,11 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ### 2026-12-22
 
+- **PR #697**: test: add dump-buffer VDUMP Monte Carlo and post-layout tracking
+- **PR #698**: fix: skip fenced code blocks when locating the Cold start section
+- **PR #695**: fix: bind cp PEX envelopes to their committed bench netlists
+- **Issue #694** (closed): Ignore fenced example headings when locating Cold start PDK pins
+- **Issue #693** (closed): PEX coverage: bind nominal charge-pump results to their testbench netlists
 - **PR #692**: refactor: read Cold start PDK pins through one shared reader
 - **PR #688**: feat: redraw pll_cp for DR-010 Amendment 1 and refresh cp PEX evidence
 - **PR #691**: test: preserve stub argument boundaries in the netlist export test
