@@ -9,8 +9,14 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #703**: Bump Repo Skills 0.29.20 -> 0.29.29
+
 ### 2026-12-22
 
+- **PR #720**: docs: clarify signoff gates and item 9 provenance status
+- **Issue #718** (closed): Describe each offline gate once in manifests/README.md and drop the stale item 9 count
 - **PR #717**: test: assert the in-section revision in the item 9 pin-boundary test
 - **PR #716**: refactor: use one frequency list for lock-detector model grades
 - **PR #715**: feat(sim): prepare closed-loop row-7 measurements on the sized divider
@@ -447,13 +453,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - **PR #289**: chore(layout): prune superseded flow records, document retention policy
 - **Issue #286** (closed): Prune unreferenced superseded layout flow records (~70 MB)
-
-### 2026-10-23
-
-- **PR #284**: fix: add third reset-chain inverter to top-level pfd for AND(UP,DN) reset
-- **Issue #283** (closed): Fix pfd self-reset inverter-parity defect in top-level design/pfd.sch (sibling of #56)
-- **PR #281**: characterization: repoint or drop gap rows citing closed trackers
-- **Issue #279** (closed): characterization: re-audit the SUMMARY.md open-gaps table; five gap rows cite closed trackers (#148, #165, #168, #195, #196)
-- **PR #280**: feat: keep new evidence bytes in the artifact store, commit manifests
-- **Issue #278** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
 
