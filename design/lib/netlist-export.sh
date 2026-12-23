@@ -66,7 +66,7 @@ expected_subckts() {
     cp)             echo "cp cp_leg_n cp_leg_p cp_dumpbuf inv_hv" ;;
     loop_filter)    echo "loop_filter" ;;
     vco)            echo "vco vco_bias vco_stage inv2x_hv" ;;
-    divider_chain)  echo "divider_chain div23_cell div23_cell_first dff_tg_hv dff_tg_hv_first tgate_hv inv_hv inv1p25x_hv nand2_hv nand3_hv nor2_hv" ;;
+    divider_chain)  echo "divider_chain div23_cell div23_cell_first dff_tg_hv dff_tg_hv_first tgate_hv inv_hv inv1p25x_hv nand2_hv nand2_hv_first nand3_hv nand3_hv_first nor2_hv nor2_hv_first" ;;
     lock_detector)  echo "lock_detector xor2_hv delaywin_hv nand2_hv inv_hv schmitt_hv" ;;
     *)              echo "" ;;
   esac
@@ -74,17 +74,22 @@ expected_subckts() {
 
 usage() {
   cat >&2 <<EOF
-usage: ${USAGE_NAME} [--top <block>] [--check]
+usage: ${USAGE_NAME} [--top <block>] [--check] [--klt]
 
   (no args)       regenerate every committed export under ${DESIGN_REL}netlist/
   --top <block>   restrict to one top (pfd, cp, loop_filter, vco,
                   divider_chain, lock_detector)
   --check         diff against the committed export, do not write
+  --klt           netlist through \`klt netlist\` instead of running xschem
+                  directly; the written bytes are the same. Use it where a
+                  raw xschem is forbidden (the fleet workers' host rule): klt
+                  forces the headless flags and kills a hung run.
 EOF
 }
 
 TOP=""
 CHECK=0
+KLT=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -93,6 +98,7 @@ while [ $# -gt 0 ]; do
                shift 2 ;;
     --top=*)   TOP="${1#--top=}"; shift ;;
     --check)   CHECK=1; shift ;;
+    --klt)     KLT=1; shift ;;
     -h|--help) usage; exit 0 ;;
     -*)        echo "ERROR: unknown option '$1'" >&2; usage; exit 2 ;;
     *)         echo "ERROR: unexpected argument '$1'" >&2; usage; exit 2 ;;
@@ -104,7 +110,16 @@ command -v xschem >/dev/null 2>&1 || {
   exit 1
 }
 
-XSCHEM_VERSION="$(xschem --no_x -q --version 2>/dev/null | head -1 || echo unknown)"
+XSCHEM_VERSION=""
+if [ "${KLT}" -eq 1 ]; then
+  command -v klt >/dev/null 2>&1 || {
+    echo "ERROR: klt not found on PATH (--klt netlists through \`klt netlist\`)" >&2
+    exit 1
+  }
+  XSCHEM_BIN="$(command -v xschem)"
+else
+  XSCHEM_VERSION="$(xschem --no_x -q --version 2>/dev/null | head -1 || echo unknown)"
+fi
 
 # ------------------------------------------------------------ shared check --
 # Three cheap invariants applied to EVERY export: the expected .subckt set
@@ -149,11 +164,53 @@ banner() {
     "* xschem ${XSCHEM_VERSION}; do not edit by hand."
 }
 
+klt_netlist() {
+  local blk="$1" out="$2" log="$3" report="${2%.spice}.klt.json" rc ver
+
+  (cd "${HERE}" && klt netlist --backend local \
+      --rcfile "${HERE}/xschemrc" --xschem-binary "${XSCHEM_BIN}" \
+      --no-provenance-header --format json -o "${out}" "${HERE}/${blk}.sch" \
+      2>"${log}" >"${report}") || {
+    rc=$?
+    echo "ERROR: klt netlist failed for ${blk} (exit ${rc})" >&2
+    if [ -s "${log}" ]; then
+      cat "${log}" >&2
+    fi
+    exit "${rc}"
+  }
+
+  [ -f "${out}" ] || {
+    echo "ERROR: klt netlist produced no netlist for ${blk} at ${out}" >&2
+    cat "${log}" >&2
+    exit 1
+  }
+
+  ver="$(python3 -c '
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as report:
+    version = json.load(report)["xschem"]["version"]
+if not isinstance(version, str) or not version.isprintable() or not version.strip():
+    sys.exit(1)
+print(version)
+' "${report}" 2>/dev/null)" || {
+    echo "ERROR: invalid klt netlist report for ${blk} (expected an xschem version in JSON)" >&2
+    cat "${log}" >&2
+    exit 1
+  }
+  XSCHEM_VERSION="XSCHEM V${ver}"
+}
+
 export_block() {
   local blk="$1" outdir="$2" work="$3"
 
-  (cd "${HERE}" && xschem --no_x -n -s -q \
-      --rcfile "${HERE}/xschemrc" -o "${work}" "${HERE}/${blk}.sch" >"${work}/${blk}.xschem.log" 2>&1) || true
+  if [ "${KLT}" -eq 1 ]; then
+    klt_netlist "${blk}" "${work}/${blk}.spice" "${work}/${blk}.xschem.log"
+  else
+    (cd "${HERE}" && xschem --no_x -n -s -q \
+        --rcfile "${HERE}/xschemrc" -o "${work}" "${HERE}/${blk}.sch" >"${work}/${blk}.xschem.log" 2>&1) || true
+  fi
 
   [ -f "${work}/${blk}.spice" ] || {
     echo "ERROR: xschem produced no netlist for ${blk} at ${work}/${blk}.spice" >&2

@@ -5,33 +5,21 @@ rises through VDD/2 and how fast it rises.
     python3 -I edge_stats.py <probe-dir>/waves-*.txt
 
 Reads the `wrdata` dumps `make_probes.py` writes (time, then one voltage per
-node on a 20 ps grid) and prints, per dump, the first rising 1.65 V crossing
-of `ck` and `xdiv.ck1` and the median 10 %-90 % rise time (0.33 V to 2.97 V)
-of `xdiv.ck1` over the dump's rises, each crossing linearly interpolated
-between adjacent samples -- the same arithmetic RECORD-006 §5 reports for
-the two original legs. Stdlib only.
+node on a 20 ps grid, the nodes taken by position from `wave_dump`) and
+prints, per dump, the first rising 1.65 V crossing of `ck` and `xdiv.ck1`
+and the median 10 %-90 % rise time (0.33 V to 2.97 V) of `xdiv.ck1` over the
+dump's rises, each crossing linearly interpolated between adjacent samples --
+the same arithmetic RECORD-006 §5 reports for the two original legs. Stdlib
+only.
 """
 import statistics
 import sys
 from pathlib import Path
 
-NODES = ["ck", "xdiv.ck1", "xdiv.ck2", "xdiv.ck3", "xdiv.ck4", "xdiv.ck5", "xdiv.mod0",
-         "xdiv.mod1", "xdiv.net1", "xdiv.xd0_nt", "xdiv.xd0_t1", "xdiv.xd0_dq",
-         "xdiv.xd0_xdffq_m", "fb", "divout"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from wave_dump import DISPLAY_NODES, read_dump  # noqa: E402
+
 V50, V10, V90 = 1.65, 0.33, 2.97
-
-
-def columns(path):
-    cols = [[] for _ in NODES]
-    times = []
-    for line in Path(path).read_text().splitlines():
-        parts = line.split()
-        if len(parts) != 2 * len(NODES):
-            continue
-        times.append(float(parts[0]))
-        for i in range(len(NODES)):
-            cols[i].append(float(parts[2 * i + 1]))
-    return times, cols
 
 
 def crossing(times, values, level, start=0):
@@ -69,12 +57,14 @@ def main(argv=None) -> int:
     args = argv if argv is not None else sys.argv[1:]
     if not args:
         raise SystemExit(__doc__)
+    ck_index = DISPLAY_NODES.index("ck")
+    ck1_index = DISPLAY_NODES.index("ck1")
     print("dump | ck first 1.65 V rise ns | ck1 first 10% rise ns | ck1 rises | "
           "ck1 median 10-90 ns | ck1 max 10-90 ns")
     for path in args:
-        times, cols = columns(path)
-        ck50, _ = crossing(times, cols[0], V50)
-        first, rises = rise_stats(times, cols[1])
+        times, cols = read_dump(path, DISPLAY_NODES)
+        ck50, _ = crossing(times, cols[ck_index], V50)
+        first, rises = rise_stats(times, cols[ck1_index])
         ck_text = "-" if ck50 is None else f"{ck50 * 1e9:.3f}"
         if first is None:
             print(f"{Path(path).name} | {ck_text} | - | 0 | - | -")

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 3,
+  "refused": 1,
+  "refused_codes": [
+    "batch_launch_credentials"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "schematic/track_pvt.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-c7ec4025c647",
+      "job_ids": [
+        "klt-sim-c7ec4025c647"
+      ],
+      "report": "out/track_pvt/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-c7ec4025c647",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "schematic/track_supply.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-b958f575a034",
+      "job_ids": [
+        "klt-sim-b958f575a034"
+      ],
+      "report": "out/track_supply/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-b958f575a034",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "extracted/track_pvt.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: AWS credential resolution failed during batch-fleet-provision.sh launch (exit 1): EC2 instance metadata (IMDS) request failed or timed out. Check host IMDS availability and consider raising AWS_METADATA_SERVICE_TIMEOUT or AWS_METADATA_SERVICE_NUM_ATTEMPTS.",
+        "code": "batch_launch_credentials"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-e38018ba0909",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "extracted/track_supply.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1081756d14b6",
+      "job_ids": [
+        "klt-sim-1081756d14b6"
+      ],
+      "report": "out/track_supply-3/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1081756d14b6",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

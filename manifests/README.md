@@ -8,10 +8,13 @@
 
 ## Verdict, read off the committed report
 
-`tier: null` — 11 of 22 T1 items `met` (22 = 11 items × 2 partitions, `kind:
-"mixed-signal"`). Item 10 moved to `met` on both partitions (#266); item 1 went
-`unmet` on both at that pin bump and is `met` again from a
-`klt signoff --attest 1` envelope (#267; see "Items 1 and 2"). Grade run:
+`tier: null` — **14 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
+`kind: "mixed-signal"`). Item 10 moved to `met` on both partitions (#266);
+item 1 went `unmet` on both at that pin bump and is `met` again from a
+`klt signoff --attest 1` envelope (#267; see "Items 1 and 2"). Items 4, 7 and
+11 went `met` on the digital partition with #519's promotion (RECORD-011:
+the sized divider's layout record, its six nominal PEX envelopes and its
+same-input ERC/LVS pair). Grade run:
 
 ```
 klt signoff --manifest manifests/sg13g2-pll.json --format json
@@ -53,21 +56,27 @@ cannot check on its own.
 
 ### The one artifact story every citation traces to
 
-The extraction and DRC citations (items 2.digital and 3) pin the same `pll_divider_chain` layout revision:
+The extraction, DRC, LVS, PEX and ERC citations (items 2.digital, 3, 4.digital,
+7.digital and 11.digital) all pin the same `pll_divider_chain` layout revision:
 
 ```
-sha256:27149fd03a59d5f59ea23ae39b7f0ea7d61c765e79022184960ca04ec4ba5196
-  = sha256 of layout/sg13cmos5l-pll/reports/20260923-020931-a95a887-dirty/pll_divider_chain.gds
+sha256:7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28
+  = sha256 of layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293/pll_divider_chain.gds
 ```
 
-the #113 record rebuild's GDS, which supersedes the pre-#121 revision
-(`sha256:8b57386f…`, still frozen unchanged in the older committed record
-directories `20260830-204105-457cf5b` and `20260921-155747-c44fa68`).
-Item 3 re-runs `klt drc` and checks the input hash. The same GDS appears in the
-later records `20261003-183059-dc5644a` and `20261010-012952-a4ca1b8`.
-Their divider LVS and the corresponding ERC/LVS and PEX evidence describe the
-divider before XD0 changed in #515. Digital items 4, 7 and 11 are uncited
-until #519 refreshes the layout and comparisons. The
+the #519 promotion's GDS (RECORD-010 section 9, RECORD-011; since #683 it resolves from
+`20261222-020503-1db2f293`, byte-identical -- that record redraws only `pll_cp`):
+the registered
+modulus repair (#515) with XD0's twenty-four 1.25x devices (DR-017, DR-018)
+placed by matched width-variant chunks, the layout whose own full extraction
+passes the matched 640 MHz comparison 8 of 8 (RECORD-010 section 10: N=64 and
+N=127 at `mos_tt`, 27 C and 125 C, 3.3 V, five settled periods each, the hot
+N=127 point `127 127 127 127 127`). It supersedes the #113 record rebuild's
+GDS (`sha256:27149fd0…`, the divider before XD0 changed; still frozen
+unchanged in the older committed record directories
+`20260923-020931-a95a887-dirty`, `20261003-183059-dc5644a` and
+`20261010-012952-a4ca1b8`) and the pre-#121 revision (`sha256:8b57386f…`).
+Item 3 re-runs `klt drc` on it and checks the input hash. The
 **analog** GDS revisions are a separate story, told under item 4.
 
 ### Item 3 — DRC clean: `met` (both partition rows), with the coverage disclosure the grader cannot check
@@ -81,18 +90,19 @@ against the artifact as committed, not against a file's say-so.
   (DR-004), so the claim the row carries is: *every composed sub-block is
   drawn and DRC-checkable at the pinned deck*. All six are DRC-clean today
   — one shared record directory holds the six committed per-block runs
-  (`layout/sg13cmos5l-pll/reports/20260923-020931-a95a887-dirty/drc.pll_{pfd,cp,
+  (`layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293/drc.pll_{pfd,cp,
   vco,divider_chain,lock_detector,loop_filter}.json`, `status: clean`,
-  569/569 devices — the MoM caps drawn at #119 closed the former
-  device-level gap, and #121's 78 added divider devices re-drew clean) —
+  `violation_count` 0; the divider's is the #519 sized layout, whose 60
+  device groups and block were each drawn clean — RECORD-010 section 9) —
   the mechanically graded citation is one of them, re-run live.
 - **Sibling-record check (`manifests/check_drc_coverage.py`).** The live
   command re-runs the divider only, so the other five blocks are not
-  re-graded. A `signoff.yml` CI step (negative tests in
+  re-graded. The item-10 inventory's DRC check (negative tests in
   `manifests/test_check_drc_coverage.py`, run on temporary copies) resolves the
   authoritative six-block record from the manifest's LVS/layout citations
-  (`20261010-012952-a4ca1b8` since #195, whose `drc.pll_<block>.json` wrappers are the
-  committed same-revision runs) and requires for every block: wrapper
+  (`20261222-020503-1db2f293` since #683; four analog wrappers and the
+  divider's are byte-identical to the #519 record's, and `cp`'s is the DR-010
+  Amendment 1 redraw's) and requires for every block: wrapper
   `ok: true`, `returncode: 0`, `status: clean` with `violation_count` 0 and no
   listed violations, provenance input hash equal to the sha256 of the adjacent
   `pll_<block>.gds`, and a `coverage` object that still carries the
@@ -129,10 +139,11 @@ accepts only a `generic` attestation for items 1, 9 and 10, so the native
 `klt lvs` citations item 1 used to carry were refused (`unmet`/`wrong_kind`).
 `1.analog` and `1.digital` now both cite
 [`inventories/item-1.envelope.json`](inventories/item-1.envelope.json), bound to
-inventory [`inventories/item-1.json`](inventories/item-1.json) (`sources`: the 54
-`design/**/*.sch`, 27 per PDK tree since `div23_cell_first.sch` joined both with
-issue #515 and `dff_tg_hv_first.sch` / `inv1p25x_hv.sch` with #519; `derived`:
-the 12 committed netlists, 6 per PDK tree). The
+inventory [`inventories/item-1.json`](inventories/item-1.json) (`sources`: the 60
+`design/**/*.sch`, 30 per PDK tree since `div23_cell_first.sch` joined both with
+issue #515, `dff_tg_hv_first.sch` / `inv1p25x_hv.sch` with #519's DR-017 and
+`nand2_hv_first.sch` / `nand3_hv_first.sch` / `nor2_hv_first.sch` with its DR-018;
+`derived`: the 12 committed netlists, 6 per PDK tree). The
 envelope hashes every source and netlist, so a drifted schematic or netlist fails
 `klt signoff --attest 1 --check` in `signoff.yml`. Item 2 still accepts native
 citations and is unchanged.
@@ -160,7 +171,13 @@ envelope over these artifacts is cited", and the claim itself rests on the
 committed material named below. Compound (list) citations are accepted for
 item 11 only, so each partition row cites one envelope, mirroring item 4:
 
-| Row | Cites (record `20261010-012952-a4ca1b8`, #195) | Pinned to |
+The table below is the historical form, kept because the rest of the
+section describes it; the item-2 rows have since moved with the record
+(#519: `20261221-034901-49a4c45a`; #683: `20261222-020503-1db2f293`, which
+redrew only `pll_cp`), and the item-1 rows now cite the attestation
+envelope.
+
+| Row | Cites (record `20261010-012952-a4ca1b8`, #195, historical) | Pinned to |
 | --- | --- | --- |
 | `1.analog` | `lvs.lock_detector.json` (`/response`) | `pll_lock_detector.gds` `54bea524…afc` |
 | `1.digital` | `lvs.divider_chain.json` (`/response`) | `pll_divider_chain.gds` `27149fd0…5196` |
@@ -194,7 +211,7 @@ item 11 only, so each partition row cites one envelope, mirroring item 4:
   in the record, with provenance in `record.md` and the reproducible flow
   `layout/bin/run-pll-cmos5l-layout-flow.sh`. The cited `klt extract`
   envelopes are bound by hash to the exact GDS.
-  `manifests/check_lvs_coverage.py` (CI step) now also requires, for all six
+  The item-10 check `manifests/check_lvs_coverage.py` also requires, for all six
   blocks, an `ok` extract envelope with `status: extracted` whose input hash
   equals the adjacent GDS, so the two cited samples cannot hide a missing or
   stale sibling.
@@ -208,110 +225,144 @@ item 11 only, so each partition row cites one envelope, mirroring item 4:
   or command-backed netlist-freshness check; see the friction issue filed
   at 2AMLogic/klayout-tools#2887.
 
-### Item 4 — LVS clean for analog, digital awaiting #519
+### Item 4 — LVS clean on both partitions
 
-The analog row cites a wrapper report from the immutable record
-`layout/sg13cmos5l-pll/reports/20261010-012952-a4ca1b8/`, using
+Both rows cite wrapper reports from the immutable record
+`layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293/` (since #683's
+refresh, RECORD-012), using
 `"pointer": "/response"` to reach the `klt lvs` envelope inside the wrapper
 (`returncode`, `ok`, `response`, `stderr`). Pointer support is why the
 grader pin moved (see "The tool that grades"). The committed wrappers are
 cited as-is: nothing was normalised.
 
-**Re-pinned by #195.** That record is a full flow re-run that redraws
-`pll_cp` for DR-010 (#165). Every non-cp block GDS is byte-identical to the #136 closure record
-`20261003-183059-dc5644a`, which stays frozen. So the cited `content_hash`
-values are unchanged. Every 1/2/4 citation moved to the new directory
+**Re-pinned by #195, then by #519, then by #683.** #195's record was a full flow re-run
+that redrew `pll_cp` for DR-010 (#165); every 1/2/4 citation moved to it
 together, because `check_lvs_coverage.py`, `check_drc_coverage.py`,
 `check_erc_coverage.py` and `check_pex_coverage.py` all derive the one
-authoritative six-block record from `4.analog`. With the citations left on
-the old directory, those gates would have kept checking the pre-#165 `pll_cp`.
+authoritative six-block record from `4.analog`. #519 moved them again, to
+`20261221-034901-49a4c45a`: that record redraws only `pll_divider_chain`
+(the sized XD0 of DR-017/DR-018 on the registered-modulus repair), and the
+five analog GDS are byte-identical to #195's (same sha256-named objects in
+`reports/objects/`), so the analog `content_hash` pins are unchanged and
+only the directory they resolve from moved. #683 moved them once more, to
+`20261222-020503-1db2f293`: that record redraws only `pll_cp` (the DR-010
+Amendment 1 sizing of #671), the five other GDS are byte-identical to #519's
+record, and only the `cp` pin changed. Both records were produced at
+klt 0.8.0 (#683's on KLayout 0.30.12, #519's on 0.30.14), so their envelopes
+carry no `klayout_version_mismatch` flag.
 
-- `4.digital` is uncited. The archived `lvs.divider_chain.json` matches the
-  old reference (394/394 devices, 181/181 nets). Compared with the repaired
-  schematic, the same GDS matches 392/394 devices and 177/181 nets. #519
-  owns the redraw and LVS rerun.
+- `4.digital` = `lvs.divider_chain.json` (`/response`), pinned to
+  `sha256:7a6e5b3e…0d28` = sha256 of the sized `pll_divider_chain.gds`:
+  **`match` 394/394 devices, 181/181 nets** against
+  `divider_chain.reference.spice`, the sized export derived from the same
+  design as the promoted `dut/` leg. It was uncited from #515 (the repair
+  moved the schematic ahead of the layout: 392/394, 177/181 on the old GDS)
+  until #519 redrew the cell and re-ran LVS (#647, #650, #653, #655, #656,
+  #661; RECORD-005 to RECORD-010). `check_lvs_coverage.py` requires it
+  again, and refuses every digital key while a block is `STALE_PENDING`.
 - `4.analog` = `lvs.lock_detector.json`, pinned to
   `sha256:54bea524…afc` = sha256 of `pll_lock_detector.gds`. **Why
   `lock_detector`:** it is the block whose `SUB!` `PU`/`PD` split was the
   last documented LVS mismatch (closed by #136), so citing it is the
-  strongest single sample. One citation stands for five blocks, so
-  it is **not** trusted alone: `manifests/check_lvs_coverage.py` (a CI step
-  in `signoff.yml`; negative tests in `manifests/test_check_lvs_coverage.py`,
+  strongest single sample. One citation stands for five blocks, so the
+  item-10 check `manifests/check_lvs_coverage.py`
+  (negative tests in `manifests/test_check_lvs_coverage.py`,
   run on temporary copies) inspects the exact record the manifest cites and
-  requires for every analog block wrapper `ok: true`, `returncode: 0`,
-  `response.status == "match"`, and
+  requires for every block, the divider included, wrapper `ok: true`,
+  `returncode: 0`, `response.status == "match"`, and
   `response.provenance.input.content_hash` equal to the sha256 of the
   adjacent `pll_<block>.gds`. A missing, failed, mismatching or stale
   sibling fails CI even though the grader never sees it.
 
-Archived matches to the reference used for each block (record `20261010-012952-a4ca1b8`,
-577 of 577 devices, 299 nets across the six):
+Archived matches to the reference used for each block (record
+`20261222-020503-1db2f293`, 577 of 577 devices, 300 nets across the six,
+klt 0.8.0):
 
 | Block | Partition | `pll_<block>.gds` sha256 (= envelope input hash) |
 | --- | --- | --- |
 | `pfd` | analog | `30588e30497221d5211eec168e71a1e326a821c65e4cb43b18aab622729f16a7` |
-| `cp` | analog | `840267fda95d9ae699ba85f2fc7b7931a19cc05bf2e3c93d2978899545dfe050` (DR-010 redraw, #195; was `95c64289…872c`) |
+| `cp` | analog | `80a59b149f4342b455ffb4bdd4b72d93732fef4fa52c4b4a6d1626e88dfc577f` (DR-010 Amendment 1 redraw, #683; was `840267fd…e050`, the #195 redraw) |
 | `loop_filter` | analog | `8a3c9e3ee57f2b414133b9a4b0ff7a0cf3a8be889940cfaa3780587565debce3` |
 | `vco` | analog | `21d0d72a7ca94dda5e739863d4dc7b65378096cf879a6ad15f6a7f5ea01818f7` |
 | `lock_detector` | analog (**cited**) | `54bea524f81541c7c3be3fdad14423acf47eb7a0972c07932701c3e691ac2afc` |
-| `divider_chain` | digital (historical LVS) | `27149fd03a59d5f59ea23ae39b7f0ea7d61c765e79022184960ca04ec4ba5196` |
+| `divider_chain` | digital (**cited**) | `7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28` (the #519 sized layout) |
 
 Disclosures that travel with these envelopes (not softened):
 
 - **`power_connectivity.status` is `"unchecked"`** in the archived LVS envelopes
   (expected for a SPICE reference). That satisfies item 4; it is **not** a
   verified power grid and must not be read as one.
-- **`klayout_version_mismatch: true`** on every source envelope: they were
-  recorded with `klt 0.6.0+gdaf06a51afaf` on KLayout `0.30.12`, not the
-  engine version the tool expected. The grader accepts this provenance
-  (`input_verified: true`, status `met`), but the record is not claimed to
-  have been produced on the expected KLayout. (#195's record was produced
-  with the same pin and engine, so this disclosure carries over unchanged.)
+- **`klayout_version_mismatch: true`** on the #195 source envelopes: they
+  were recorded with `klt 0.6.0+gdaf06a51afaf` on KLayout `0.30.12`, not the
+  engine version the tool expected. The grader accepted that provenance
+  (`input_verified: true`, status `met`), and the record was not claimed to
+  have been produced on the expected KLayout. #519's record
+  (`20261221-034901-49a4c45a`) was produced at klt 0.8.0 on KLayout 0.30.14
+  and carries no such flag on any of its twelve envelopes; #683's
+  (`20261222-020503-1db2f293`, KLayout 0.30.12) likewise.
 
-### Item 7 — post-layout verification: `7.analog` `met`, `7.digital` uncited (`STALE_PENDING` #519), audit-first (#152)
+### Item 7 — post-layout verification: `met` on both partitions (#152 audit, #519 promotion, #683 refresh), audit-first
 
-**What is cited.** Item 7 accepts only a `klt pex` envelope. Six exist. Five
-were produced together (`klt 0.6.0+g1eb3e4bfd0f5`, KLayout 0.30.12, ngspice-46,
-one nominal corner each, `--backend local`;
-`sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh`); the sixth, `lock_detector`,
-landed with #157 (its RECORD-004: `klt 0.9.3.dev3`, KLayout 0.30.13,
-ngspice-47, same one-nominal-corner discipline) — #152's audit withheld it
-because the committed PEX snapshot predated the #136 substrate-split re-route,
-and its `body_bias.status: biased` (zero unbiased devices) closes that audit
-row.
-The five were re-run by #195 against layout record `20261010-012952-a4ca1b8`
-(RECORD-002; the runner now reads that record from `4.analog`), and each
-envelope's
-`provenance.input.content_hash` equals the GDS hash in the item 1/2 table
+**What is cited.** Item 7 accepts only a `klt pex` envelope. Six exist, all
+bound to layout record `20261222-020503-1db2f293` since #683's refresh
+(RECORD-012), all klt 0.8.0 / KLayout 0.30.12 / ngspice-47, one nominal
+corner each, `--backend local`,
+`sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh` with the committed requests.
+All six were re-run for #683: the five blocks whose GDS the redraw left
+byte-identical came back with RECORD-011's own file hashes (four are the
+#652 successor archive's bytes, RECORD-006; the divider's is RECORD-011's
+re-run against the promoted sized leg), and `cp`'s was re-run against the
+re-sized leg. `lock_detector`'s
+history: it landed with #157 (RECORD-004, `klt 0.9.3.dev3`), #152's audit
+had withheld it because the committed PEX snapshot predated the #136
+substrate-split re-route, and its `body_bias.status: biased` (zero unbiased
+devices) closes that audit row. Each envelope's
+`provenance.input.content_hash` equals the GDS hash in the item 4 table
 above:
 
 | Item | Citation | GDS sha256 (= `content_hash`) | Spec row measured (schematic -> extracted) |
 | --- | --- | --- | --- |
-| `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `21d0d72a...18f7` | ring `clk_period_s` at `VCTRL`=1.65 V: 1.454 ns -> 3.649 ns (**+151 %**) |
-| `7.digital` (archived, uncited) | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `27149fd0...5196` | word 000000 divide period 640.003 ns -> 639.989 ns (-0.002 %, N = 64 both legs) |
+| `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `21d0d72a...18f7` | ring `clk_period_s` at `VCTRL`=1.65 V: 1.460 ns -> 3.665 ns (**+151 %**) |
+| `7.digital` | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `7a6e5b3e...0d28` | word 000000 divide period 640.005 ns -> 640.000 ns (-0.001 %, N = 64 both legs; sized leg vs its own extraction) |
 
 The analog partition has five blocks but a manifest key takes **one**
 envelope (a list of envelopes with different hashes grades
 `invalid_evidence`). The cited one is the block with the *largest* shift, not
 the most flattering. The other committed envelopes are not cited but are in
-the same directory: `pfd` (UP/DN average duty, +77.8 % / +9.3 %), `cp`
-(output current at 10 uA reference, +0.141 % up / -0.039 % down on the
-DR-010 redraw; this DC bench does not observe the dump buffer's tracking),
-`loop_filter` (NZ step-response t63, +29.6 %), and `lock_detector`
+the same directory: `pfd` (UP/DN average duty, +77.9 % / +9.3 %), `cp`
+(output current at the 10 uA reference, -0.07 % up / +0.001 % down on the
+DR-010 Amendment 1 redraw, and since #683 the dump buffer's tracking beside
+it: at this nominal point `VDUMP - VOUT` is -76.0 / +71.9 mV on the schematic
+leg and -76.3 / +72.2 mV extracted),
+`loop_filter` (NZ step-response t63, +29.7 %), and `lock_detector`
 (#157's RECORD-004: error-burst transition +33.6 %, RC recovery +16.9 %,
 settled supply current −91 % on a nanoamp scale).
 
-**`7.digital` is not cited since #515.** The repair made XD0 `div23_cell_first`
-(one input of `XN2`), so `design/sg13cmos5l/netlist/divider_chain.spice` moved
-ahead of `pll_divider_chain.gds`, which still implements six `div23_cell`. The
-committed `pex.divider_chain.json` therefore describes the previous netlist:
-`check_pex_coverage.py` lists the block in `STALE_PENDING` under #519 (its
-report checks and its leg-integrity check still apply, and a stale entry fails
-once the follow-up refreshes the leg), and the manifest may not cite a
-`STALE_PENDING` block. While the divider awaits #519, the gate requires both
-`7.digital` and the unqualified `7` fallback to be absent, regardless of the
-report cited. The envelope stays committed and uncited until #519 re-draws
-the cell, re-runs LVS and PEX and retires the entry.
+**`7.digital` is cited again, on the sized divider.** From #515 the repair
+had moved `design/sg13cmos5l/netlist/divider_chain.spice` ahead of
+`pll_divider_chain.gds`, so `check_pex_coverage.py` listed the block in
+`STALE_PENDING` under #519 and the manifest withheld `7.digital`. #519's
+promotion retires the entry: the gated leg `dut/pll_divider_chain.schematic.sp`
+is flattened from the sized hierarchical export. The nominal envelope
+`pex.divider_chain.json` compares that flat leg (`sha256:6a0c19a2…4caf`,
+pinned in `leg-provenance.json`) against the record's extraction. The 8-of-8
+matched 640 MHz comparison staged the hierarchical schematic snapshot,
+whose bytes match the export (`sha256:8a5c4401…03a`). The nominal run's
+retained netlist is byte-identical to R11's raw extraction
+(`sha256:19b5aed0…08b5`). R11 staged the direct DUT
+(`sha256:20868927…c40e`) generated from that extraction by
+`build-extracted-dut.py`, which adapts the subcircuit name and port order
+and ties `vsubs` to 0 V.
+
+As of #519, `STALE_PENDING` was empty; #671's re-sizing listed `cp` again
+until #683's refresh retired the entry, so it is empty again. The gate
+checks the export hash, the committed and recorded leg hashes, and the
+byte-equal re-flatten for every block not listed there.
+The effective digital citation, `7.digital` or its item-`7` fallback, must
+name `pex.divider_chain.json` and pin the divider's GDS hash. The nominal
+envelope measures divide-by-64 periods at one corner. The matched
+comparison (RECORD-010 section 10) establishes the sizing result at
+640 MHz.
 
 **Body-bias audit (the step that decides what may be cited).** Each block's
 PEX netlist was checked for how device bodies are bound, and the netlist's
@@ -326,8 +377,9 @@ GDS compared with the current record's:
 | `divider_chain` | `pll_divider_chain.pex.spice` | yes | nmos `VSS` (173), pmos `VDD_DIV` (120) | `biased` | pass |
 | `lock_detector` | `pll_lock_detector.pex.spice` | **no** (`61a18fc1...` vs `54bea524...afc`) | nmos `VSS`, pmos `VDD`, `rhigh` `VSS` (but on the pre-#136 layout) | not run | **withheld** — resolved by #157: the `rerun-157/` re-extraction and `pex.lock_detector.json` (RECORD-004, `body_bias.status: biased`, zero unbiased devices) |
 
-That table records the #152 audit. **#195 changes cp's row.** The current
-`pll_cp.gds` (`840267fd…e050`) is the DR-010 redraw, so the cp snapshot above
+That table records the #152 audit. **#195 changed cp's row, and #683 moved
+it again.** The current `pll_cp.gds` (`80a59b14…577f`) is the DR-010
+Amendment 1 redraw, so the cp snapshot above
 no longer matches it. That snapshot belongs to the postlayout-pex-pvt campaign
 and describes the pre-#165 cp. The redraw's own bindings are taken from the
 layout record's `pll_cp.extracted.spice`: nmos `VSS` (14), pmos `VDD` (12),
@@ -351,10 +403,14 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 
 **Scope of the nominal PEX results.**
 
-- **`met` here is "a `klt pex` envelope ran clean on a biased netlist", not
-  "post-layout meets a spec".** The requests declare no `limits`, so every
-  `delta[].status` is `pass` by construction; the deltas above are measured
-  facts, not graded ones. The VCO's +151 % period shift (about 2.5x slower)
+- `manifests/check_pex_coverage.py` verifies the integrity of the nominal
+  evidence for all six blocks, including the charge pump's `VDUMP` tracking
+  rows. Its negative tests exercise temporary copies in
+  `manifests/test_check_pex_coverage.py`. **A PVT/spec pass requires
+  separate evidence.** Here, `met` means
+  that `klt pex` ran clean on a biased netlist. The requests declare no
+  `limits`, so every `delta[].status` is `pass` regardless of the measured
+  shift. The VCO's +151 % period shift (about 2.5x slower)
   is the same effect RECORD-001 of the postlayout-pex-pvt campaign measured
   (post-layout band 223.7-789.5 MHz vs schematic 445.3-1562.0 MHz) and is not
   hidden by the green row.
@@ -374,31 +430,62 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
   `pex-to-ngspice.py` (the installed `klt` emits unit-suffixed `X` cards), so
   these envelopes need none of that script's transforms.
 
-### Item 11 — structural power delivery for analog, digital awaiting #519
+### Item 11 — structural power delivery on both partitions
 
-- **`11.digital` is uncited.** The archived ERC checks the divider GDS, but
-  its companion LVS used the schematic before the XD0 repair. #519 must
-  establish the ERC/LVS pair on the refreshed layout. The archived results were:
+- **`11.digital` is `met` again, on the sized divider (since #519's
+  promotion).** From #515 the pair was withheld because its companion LVS
+  used the schematic before the XD0 repair. The restored pair is on GDS
+  revision `7a6e5b3e…0d28`, the record's own divider:
   - the `erc` part is the **well-tie probe report**
-    `reports/20260923-025442-3d7ffb4/erc.welltie-check.pll_divider_chain.json`
-    (input hash `2714…`, `erc_status: "clean"`, `erc_finding_count: 0`).
-    Its spec (`layout/sg13cmos5l-pll/erc-welltie-check-spec.json`) declares
-    both supplies (`VDD_DIV`, `VSS`) as `kind: "supply"` **and** the
-    pfet-row n-well tie as a checked `ties[]` entry — the run reports
-    `erc.missing_tie:["pfet_row_nwell_tap"]`, `erc.unconnected_net` and
-    `erc.supply_short` **checked, zero findings**, nothing in
-    `erc_coverage.skipped` (no degenerate tap). The *item-11 artifact*
-    report (`erc.supply-spec.pll_divider_chain.json`, also clean) is the
-    companion committed at #103/#105; its spec deliberately omits
-    `ties[]` (recorded `erc_coverage.inapplicable: no_ties_declared` —
-    the klayout-tools#2169 workaround that closed upstream 2026-09-20).
-  - the `lvs` part is the same-GDS recheck
-    `sim/sg13cmos5l-postlayout-pex-pvt/lvs-recheck/reports/divider_chain.lvs.json`
-    (`status: match`, 394/394 devices, 181/181 nets) **with both supplies
-    carried by the reference**: `net_correspondence` pairs
-    `VDD_DIV`→`VDD_DIV` and `VSS`→`VSS` (pin: true) — the full-custom
-    (no-P&R) branch of item 11 on the former schematic.
-  - the ERC, LVS and DRC reports all identify GDS revision `2714…`.
+    `layout/sg13cmos5l-pll/reports/20261221-035700-49a4c45a-erc/erc.welltie-check.pll_divider_chain.json`
+    (input hash `7a6e5b3e…`, `erc_status: "clean"`, `erc_finding_count: 0`,
+    117 gates; klt 0.8.0 / KLayout 0.30.14, RECORD-010 section 9). Its spec
+    (`layout/sg13cmos5l-pll/erc-welltie-check-spec.json`, unchanged since
+    #103) declares both supplies (`VDD_DIV`, `VSS`) as `kind: "supply"`
+    **and** the pfet-row n-well tie as a checked `ties[]` entry — the run
+    reports `erc.missing_tie:["pfet_row_nwell_tap"]`, and both rails'
+    `erc.net_connectivity`, **checked, zero findings**, one island each,
+    nothing in `erc_coverage.skipped` (no degenerate tap) and the tie in
+    neither assertion list (the well is drawn, 31/0). The grader's
+    `power_delivery` block carries `supply_nets` `VDD_DIV`, `VSS` and an
+    empty `ties_checked_by_well_assertion`. It is the cited half because
+    the grader renders `supply_spec_incomplete` for a spec with no
+    `ties[]`. The *item-11 artifact* report
+    (`erc.supply-spec.pll_divider_chain.json` in the same record, also
+    clean, one island per rail) is the #103/#105 companion; its spec
+    deliberately omits `ties[]` (recorded
+    `erc_coverage.inapplicable: no_ties_declared` — the
+    klayout-tools#2169 workaround that closed upstream 2026-09-20), and
+    `check_erc_coverage.py` now gates it beside the probe (below).
+  - the `lvs` part is the record's `lvs.divider_chain.json` (`/response`;
+    `status: match`, 394/394 devices, 181/181 nets, the same envelope item
+    4.digital cites) **with both supplies carried by the reference**:
+    `net_correspondence` pairs `VDD_DIV`→`VDD_DIV` and `VSS`→`VSS` (pin:
+    true) — the full-custom (no-P&R) branch of item 11 on the sized
+    schematic.
+  - the ERC, LVS, DRC and PEX reports all identify GDS revision
+    `7a6e5b3e…`; the ERC and LVS halves are a same-input pair by hash.
+  - **One partition, one block, still gated.** `check_erc_coverage.py`'s
+    `check_digital` holds the divider to the analog blocks' discipline:
+    both ERC reads direct envelopes naming the divider GDS or its
+    object-store target, hash-bound to it and to the record's LVS input,
+    run without `--deck` at the pinned klt 0.8.0 with no carved devices,
+    produced from the two committed specs at their committed hashes
+    (supplies exactly `VDD_DIV`/`VSS`; the probe's tie on 31/0, on
+    `VDD_DIV`, narrowed by `tap_requires`, no well selector), both rails
+    and the drawn tie in `checked`, nothing skipped or unknown, the
+    artifact's one accepted disclosure the `no_ties_declared` record, zero
+    findings; `11.digital` must be that `[erc, lvs]` pair, both parts
+    pinned to the divider GDS hash, and the `11.digital` row is held to the
+    same met/unmet/`KNOWN_DEFECTS` contract as the analog row
+    (`test_check_erc_coverage.py`, nine digital cases).
+  - The substrate half is the standing disclosure it always was: this
+    stream draws no p-well, so the nfet row's substrate tie is evidenced
+    by the compose record (`compose.divider_chain.json` of
+    `20261222-020503-1db2f293`: the pfet row's `nwell_tap` terminals ride
+    `VDD_DIV` and the nfet row's `substrate_tap` terminals ride `VSS`, 30
+    tap terminals and one island per rail in the record's own routing) and
+    by the LVS `net_correspondence`, not by a computed `erc.missing_tie`.
   - Standing disclosures that travel with the evidence: the ERC reports'
     `status: "not_checked"` is the **antenna** half — `klt erc`'s
   antenna-ratio limit table is sky130-only today (upstream gap, not
@@ -410,22 +497,28 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
   that all five analog blocks are clean** (#147). The compound citation is
   `[erc, lvs]`:
   - the `erc` part is
-    `layout/sg13cmos5l-pll/reports/20261010-014035-a4ca1b8/erc.supply-spec.pll_lock_detector.json`,
+    `layout/sg13cmos5l-pll/reports/20261222-021928-82b2290c-erc/erc.supply-spec.pll_lock_detector.json`,
     a direct `klt erc` envelope run at the grading build
-    (`0.6.0+ge6284fbe62e2`, KLayout 0.30.10) with `--deck sg13cmos5l`.
+    (`0.6.0+ge6284fbe62e2`, KLayout 0.30.10) with `--deck sg13cmos5l`. Since
+    #683 it is read from that record, which carries the #195 read's bytes
+    verbatim (`pll_lock_detector.gds` is byte-identical in the new layout
+    record) beside cp's re-run.
   - the `lvs` part is the item-4 envelope
-    `reports/20261010-012952-a4ca1b8/lvs.lock_detector.json` (`/response`,
-    `status: match`). Its `net_correspondence` pairs `VDD`→`VDD` and
+    `reports/20261222-020503-1db2f293/lvs.lock_detector.json` (`/response`,
+    `status: match`; it moved from #195's record with #519's promotion and
+    again with #683's refresh, the GDS byte-identical). Its `net_correspondence` pairs `VDD`→`VDD` and
     `VSS`→`VSS` (pin: true).
   - Both parts are pinned to `pll_lock_detector.gds`
     `sha256:54bea524…afc`, which is the input hash in both envelopes.
     `lock_detector` is cited for the same reason as item 4: it is the
     block whose substrate split was the last LVS residual.
   - **One citation stands for five blocks**, so
-    `manifests/check_erc_coverage.py` (a CI step in `signoff.yml`, with
-    negative tests in `manifests/test_check_erc_coverage.py`) checks
+    the item-10 check `manifests/check_erc_coverage.py` (with
+    negative tests in `manifests/test_check_erc_coverage.py`) verifies
     **every** analog block on each push and PR. Each block must have its own
-    ERC report (distinct input hash, `file` = `pll_<block>.gds`). That hash
+    ERC report (distinct input hash, `file` = `pll_<block>.gds`, or since
+    #683 the `{path, scope}` object-store target klt 0.8.0 records for a
+    deduplicated GDS, accepted only as that store object). That hash
     must equal both the adjacent GDS and the block's LVS input. The spec hash
     must equal the committed spec. The supplies must be exactly the DR-004
     rails, each a port of the block's `.subckt` in
@@ -434,8 +527,9 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     `erc_coverage.checked`, with nothing `skipped` or `unknown`. A drawn-NWell
     tie must never be reported as an assertion, and the substrate tie must
     be. The run form is checked from `provenance`: the four MOS blocks must
-    report `deck.name: sg13cmos5l` at the pinned deck `content_hash`, and
-    `vco` (rppd, rhigh) and `lock_detector` (rhigh) must list those
+    report `deck.name: sg13cmos5l` at the pinned deck `content_hash` (cp at
+    its own `BLOCK_BUILD` pin: klt 0.8.0 and that release's bundled deck,
+    since #683), and `vco` (rppd, rhigh) and `lock_detector` (rhigh) must list those
     resistor bodies as carved out in `provenance.devices`, so no resistor
     body can bridge a split supply island. `loop_filter` must report
     `deck: null`, and no `gates[].net` may contain a declared supply (its
@@ -447,13 +541,14 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     defective block's follow-up issue in the script's `KNOWN_DEFECTS`.
 
   All five, read from the committed reports (record
-  [`20261010-014035-a4ca1b8`](../layout/sg13cmos5l-pll/reports/20261010-014035-a4ca1b8/record.md),
-  #195; it supersedes `20261008-230856-cd95c87`, which stays frozen):
+  [`20261222-021928-82b2290c-erc`](../layout/sg13cmos5l-pll/reports/20261222-021928-82b2290c-erc/record.md),
+  #683; it supersedes #195's `20261010-014035-a4ca1b8` and
+  `20261008-230856-cd95c87`, which stay frozen):
 
   | Block | `erc_status` | Findings | Input hash (`pll_<block>.gds` = LVS input) | Supplies checked (1 island each) | Ties checked | Asserted (well_boxes) | Inapplicable |
   | --- | --- | --- | --- | --- | --- | --- | --- |
   | `pfd` | clean | 0 | `30588e30…16a7` | `VDD`, `VSS` | `nwell_tap`, `substrate_tap` | `substrate_tap` | — |
-  | `cp` | clean | 0 | `840267fd…e050` | `VDD`, `VSS` (+ `XBUF.PSRC`, 1 island) | `nwell_tap` (VDD wells), `psrc_nwell_tap` (the PSRC well), `substrate_tap` | all three | — |
+  | `cp` | clean | 0 | `80a59b14…577f` | `VDD`, `VSS` (+ `XBUF.PSRC`, 1 island) | `nwell_tap` (6 VDD wells), `psrc_nwell_tap` (the PSRC well), `substrate_tap` (7 boxes) | all three | — |
   | `loop_filter` | clean | 0 | `8a3c9e3e…bce3` | `VSS` | none | — | `erc.missing_tie` (`ties_disclosed_unexpressible`: no Activ/NWell/MOS drawn) |
   | `vco` | clean | 0 | `21d0d72a…18f7` | `VDD_VCO`, `GND_VCO` | `nwell_tap`, `substrate_tap` | `substrate_tap` | — |
   | `lock_detector` (**cited**) | clean | 0 | `54bea524…2afc` | `VDD`, `VSS` | `nwell_tap`, `substrate_tap` | `substrate_tap` | — |
@@ -468,14 +563,20 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     `power_delivery.ties_checked_by_well_assertion`. The drawn-NWell
     `nwell_tap` is the physically checked half.
   - **cp's NWell selection is an assertion too (#195).** The DR-010 PMOS
-    pair's source-tied well (`XBUF.PSRC`) shares the NWell layer with five
-    `VDD` wells, and no layer marks the difference. cp's spec therefore
+    pair's source-tied well (`XBUF.PSRC`) shares the NWell layer with six
+    `VDD` wells since the #683 redraw (five before it), and no layer marks
+    the difference. cp's spec therefore
     picks the two classes with complementary literal boxes, so both NWell
     ties appear under `checked_by_well_assertion` (the wells and taps are
     still drawn). This needs the box selectors of klayout-tools#2540, which
-    postdate the grading build. **cp's ERC report is therefore produced by
-    `klt 0.6.0+g1eb3e4bfd0f5`** (pinned per block in `check_erc_coverage.py`'s
-    `BLOCK_BUILD`), not by `e6284fbe62e2`. The grader reads only the cited
+    postdate the grading build. #195 produced cp's ERC report with
+    `klt 0.6.0+g1eb3e4bfd0f5` for that reason; **since #683 it is produced by
+    the repo's pinned `klt 0.8.0`**, which carries the selectors (pinned per
+    block with its bundled deck hash in `check_erc_coverage.py`'s
+    `BLOCK_BUILD`), never by `e6284fbe62e2`. The boxes moved with the redraw
+    (the PSRC pair is now `cp_pfet_w9_l0p5`), and the #683 record keeps three
+    negative runs, one of them the #195 spec on the redrawn GDS (its boxes
+    select no well). The grader reads only the cited
     `lock_detector` pair, so the tier report is unaffected. The grading
     build's own run on the old two-tie spec is committed as a negative run:
     one `erc.missing_tie` on the PSRC well. Well-to-well spacing was not
@@ -493,23 +594,26 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     no transistor gate (filed as klayout-tools#2896). Its report uses the
     no-`active_layer`, no-`--deck` form, in which the rppd body becomes a
     fake "gate" (see the record).
-  - **The LVS halves are the `20261010-012952-a4ca1b8` envelopes** (`klt
-    0.6.0+gdaf06a51afaf`, KLayout 0.30.12, `klayout_version_mismatch:
-    true`), bound to the ERC runs by input hash.
+  - **The LVS halves are the `20261222-020503-1db2f293` envelopes** (klt
+    0.8.0, KLayout 0.30.12; before #683, #519's `20261221-034901-49a4c45a`
+    at KLayout 0.30.14 and #195's `20261010-012952-a4ca1b8` at klt
+    0.6.0+gdaf06a51afaf), bound to the ERC runs by input hash: the four
+    unchanged analog GDS are byte-identical across those records, so the
+    #195 ERC reads stay the same-input evidence for them, and cp's is the
+    #683 re-run on the redrawn GDS.
 
 ### Every `unmet` row, in one line each (full `reason`s in the report)
 
 | Item | `reason` | The claim-compatible state behind it |
 | --- | --- | --- |
 | 1 (both rows) | — | **No longer `unmet`: both rows `met`** (#267; see "Items 1 and 2"). Cited from a `klt signoff --attest 1` envelope; the per-netlist freshness check is an offline digest stamp, not an xschem regeneration (disclosed there).
-| 9 (both rows) | `no_evidence` | Real material exists — committed testbenches (`sim/sg13cmos5l-*`) — and item 9 does bind to a verb (`klt signoff --attest 9`), so it is **not** "unbindable". It stays uncited because the `check_testbench_coverage.py` gate still carries 37 grandfathered pre-gate records (#182, #198) and an item-9 attestation is owned by the #199 campaign. Citing an unrelated passing envelope to turn it green is the dishonesty this file exists to prevent. |
+| 9 (both rows) | `no_evidence` | Item 9 stays uncited while provenance is unresolved. The #199 campaign owns the `klt signoff --attest 9` attestation. [`check_testbench_coverage.py`](check_testbench_coverage.py) checks the [cold-start index and PDK pins](../sim/README.md#cold-start), each bench's executable entry point, and each record's PDK revision and tool version. A validated [append-only addendum](../sim/README.md#provenance-addenda-append-only-migration) resolves a grandfathered record by recovering its provenance or citing a superseding rerun (#182, #198). The gate prints grandfathered and unresolved totals on each run. See the [per-record dispositions](../sim/provenance-migration.md). |
 | 10 | — | **No longer `unmet`: both rows `met`** (see "Item 10" below). |
 | 5 (both rows) | `no_evidence` | No **ratified** spec table yet (prerequisite: draft + ratify through `spec/` per the two-key mechanism), so no corner campaign is gradeable "vs a ratified spec"; partial pre-layout PVT evidence exists as ngspice records, not `klt sim` envelopes. |
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
 | 6 (digital) | `no_evidence` | Deliberate. `divider_chain` has **no statistical spec row**, and nothing here fabricates one; see "Item 6" below for why the `not_applicable` outcome is not claimed either. |
-| 7 (analog) | — | **No longer `unmet`: `met`** (see "Item 7" above). Not cited: `pfd`, `cp`, `loop_filter`, `lock_detector` (analog envelopes committed but the analog row takes one citation; `lock_detector`'s landed with #157, so all five analog blocks are gate-checked). |
-| 4 and 11 (digital) | `no_evidence` | The archived LVS and the ERC/LVS pair use the divider schematic before #515. #519 owns the new LVS and same-layout ERC/LVS evidence. |
-| 7 (digital) | `no_evidence` | **Uncited since #515**: the repair moved `divider_chain`'s design export ahead of `pll_divider_chain.gds`, so the committed `pex.divider_chain.json` is `STALE_PENDING` #519 in `check_pex_coverage.py` and may not be cited (see "Item 7" above). |
+| 7 (both rows) | — | **No longer `unmet`: `met`** (see "Item 7" above). Not cited: `pfd`, `cp`, `loop_filter`, `lock_detector` (analog envelopes committed but the analog row takes one citation; `lock_detector`'s landed with #157, so all six blocks are gate-checked). |
+| 4, 7 and 11 (digital) | — | **No longer `unmet`: all three `met`** (#519's promotion, RECORD-011; see "Items 4, 7 and 11" above). |
 | 8 | `no_evidence` | `characterization/SUMMARY.md` now exists (generated and CI-checked, #171), but it is **deliberately not cited**. See "Item 8 decision (#171)" below. |
 | 11 (analog) | — | **No longer `unmet`: `met`** (see "Item 11" above; all five blocks clean in CI). |
 
@@ -591,7 +695,7 @@ has no statistical row.
 
 | Row | Cites | Pinned to |
 | --- | --- | --- |
-| `10.analog` | [`inventories/item-10.envelope.json`](inventories/item-10.envelope.json) | inventory [`inventories/item-10.json`](inventories/item-10.json) `199c379c…172` |
+| `10.analog` | [`inventories/item-10.envelope.json`](inventories/item-10.envelope.json) | inventory [`inventories/item-10.json`](inventories/item-10.json) `a3a3f1db…f71f` |
 | `10.digital` | the same envelope | the same inventory hash |
 
 Both partitions cite the one envelope, as the manifest requires for a
@@ -612,7 +716,7 @@ gate list no inventory's `checks` cover, so hashing its bytes restores the
 byte-binding the `osdi-arch` self-test had when it was a `signoff.yml` line —
 deleting or editing a `TAIL` entry now changes the hash and fails the
 re-attest.
-Twenty-six audit commands then each run, without a shell, from the repo root
+Twenty-seven audit commands then each run, without a shell, from the repo root
 and must exit 0: the records checker and its unit tests, the summary
 generator's unit tests and `--check`, the six `manifests/check_*` gates with
 their unit tests, the `manifests/check_netlist_stamp.py` and
@@ -628,7 +732,10 @@ the `sim/tools/test_stage_pinned_pdk.py` pinned-PDK staging self-test
 SG13CMOS5L deck-list generators stage their model/OSDI closures through),
 and the `sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py`
 self-test (#588 — the offline suite for the #518 campaign's `extract.py`
-reducer and `gen_campaign.py` generator, landed with #553).
+reducer and `gen_campaign.py` generator, landed with #553), and the
+`design/test_netlist_export_klt.py` self-test (#685 — the `--klt` export mode
+of `design/lib/netlist-export.sh`, on stub tools: it never runs `xschem`, it
+writes the default path's bytes, and `--check` holds across modes).
 These are the repo's offline gate set, written once in the
 inventory (#503, the one-source ruling): `signoff.yml`'s `records` job runs
 exactly this list through `scripts/run_gates.py` — the same list the local
@@ -714,9 +821,15 @@ hand):
 - divider speed evidence on the current design (no tracking issue filed; the
   #168 follow-on retained edge counts but they are not selected into the
   summary);
-- the charge-pump PVT evidence for the DR-010 dump buffer (no tracking issue
-  filed — the up/dn mismatch Monte Carlo now exists, see "Item 6", but the
-  dump buffer itself is still nominal-only), the real-cp loop PM re-check
+- the charge-pump PVT evidence for the DR-010 dump buffer — the systematic
+  grids now exist
+  ([`RECORD-008`](../sim/sg13cmos5l-cp-icp-trim/records/RECORD-008-issue517-tracking-dumpbuf-pvt-pinned.md),
+  issue #517: 15 PVT corners, both supply endpoints, buffer loading and
+  buffer loop gain, on the pinned model closure; the 80 uA idle offset fails
+  its 100 mV bound at `mos_ss`/125 C and `mos_sf`/125 C, re-sizing tracked in
+  #671) — but the buffer's Monte Carlo offset, low `Icp*Tref`, post-layout
+  tracking and row 7 across PVT are still owed (#672; the up/dn mismatch
+  Monte Carlo exists, see "Item 6"), the real-cp loop PM re-check
   across the fast/slow grid (#203), and a closed loop that acquires across
   all of PVT (the real-divider loop now locks at 16 of 17 PVT corners —
   [`RECORD-002`](../sim/sg13cmos5l-closed-loop-real-divider/records/RECORD-002-divider-compatible-operating-point-nominal.md)
@@ -802,20 +915,17 @@ envelope, so editing one without re-attesting fails CI.
 
 ## CI — the gate that keeps this honest
 
-[`.github/workflows/signoff.yml`](../.github/workflows/signoff.yml)
-has two jobs. The `records` job runs the repo's offline stdlib gate set —
-the item-10 inventory's `checks` list, through `scripts/run_gates.py`
-(#503): `manifests/check_lvs_coverage.py` (every analog LVS envelope in the
-cited record: `match`, wrapper `ok`, hash equal to the adjacent GDS),
-`manifests/check_drc_coverage.py` (all six composed-block DRC reports, item 3),
-`manifests/check_erc_coverage.py` (all five analog ERC supply reports, see
-item 11), `manifests/check_pex_coverage.py` (all six nominal `klt pex`
-envelopes and their flattened schematic legs, item 7 siblings; `lock_detector`
-joined the gated blocks with #157; proves nominal evidence integrity, **not** a PVT/spec pass), each with its temporary-copy negative tests, `manifests/check_testbench_coverage.py` (item 9: every `sim/` bench indexed with an executable entry point, every record citing a PDK revision and tool version, PDK pin in `sim/README.md` "Cold start"; the 37 pre-gate records are grandfathered under #182 and can be resolved only by validated append-only `ADDENDUM-*.md` associations (recovered provenance or superseding rerun; format in `sim/README.md` "Provenance addenda", issue #198; no addenda are committed yet, migration status 0 of 37 resolved), so item 9 stays `unmet` and uncited in the manifest), the spec citation gate and the records/summary checks, each printing its inventory name as it starts; the base-ref append-only record check runs as a separate pull-requests-only step (it needs a PR base, so it stays out of the inventory). The `grade` job then installs the pinned grader and re-runs the full grade (the
-command-backed DRC citation re-runs live; every file-backed envelope is
-re-read and its pinned `content_hash` re-checked), re-attests items 10 and 1
-(the item-10 re-attest re-executes every inventoried gate), and byte-compares the
-fresh report against the committed one.
+In the [signoff workflow](../.github/workflows/signoff.yml), the `records`
+job runs the `checks` list from the [item-10 inventory](inventories/item-10.json)
+through [`scripts/run_gates.py`](../scripts/run_gates.py). The runner prints
+each gate's inventory name as it starts. The item sections above explain what
+the coverage gates verify. On pull requests, a separate step compares records
+with the PR base to enforce the append-only rule.
+
+The `grade` job installs the pinned grader, reruns the command-backed DRC
+citation and checks each file-backed envelope against its pinned `content_hash`.
+It re-attests items 10 and 1, running every inventoried gate again for item 10,
+and byte-compares the fresh tier report with the committed one.
 
 - **Exit 0 or 3 from `klt signoff`** = graded (3: this block has unmet
   items — expected); **1 or 2** = the grade itself errored → CI fails.
@@ -827,10 +937,8 @@ fresh report against the committed one.
   machinery exists to catch. The report is refreshed by regenerating and
   recommitting it, never by hand-editing.
 
-- **Spec citation gate (`manifests/check_spec_citations.py`).** An entry of
-  the item-10 inventory, run by `signoff.yml`'s `records` job through
-  `scripts/run_gates.py` and re-executed by the item-10 re-attest (negative
-  tests in `manifests/test_check_spec_citations.py`)
+- **Spec citation gate (`manifests/check_spec_citations.py`).** The gate
+  (negative tests in `manifests/test_check_spec_citations.py`)
   checks that every bench, record, `R-n` ruling and `DR-NNN` decision record
   cited in `spec/target-spec.md`'s Row table exists, and that Status is M/P/N/O
   with M rows citing a record and O rows carrying a gate or ruling. Structure

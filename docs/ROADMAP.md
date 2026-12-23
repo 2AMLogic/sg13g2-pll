@@ -1,9 +1,13 @@
 # Roadmap — sg13g2-pll
 
-An integer-N charge-pump PLL ported to IHP SG13G2 and SG13CMOS5L with open tools, kept as a
-forcing function for the klayout-tools decks and flow on those PDKs.
+An integer-N charge-pump PLL, ported on purpose from the fleet's proven PLLs to IHP SG13G2
+and SG13CMOS5L with open tools (xschem, ngspice, klayout-tools), so that what breaks is the
+PDK, the deck or the tools, and is filed upstream ([`README.md`](../README.md)). It is driving
+toward T1 sim-validated on the klayout-tools design-evidence ladder: all 22 graded items `met`
+in the committed tier report (#6), which needs a ratified `spec/target-spec.md` with every row
+closed or ruled on. The same evidence backs the Chipalooza Challenge #6 entry on SG13CMOS5L (#16).
 
-Status as of 2026-11-13, `main` @ `3169bad0`. Verified against that tree and the tracker as
+Status as of 2026-12-21, `main` @ `560315bd`. Verified against that tree and the tracker as
 read the same day. The verdict of record stays in [`manifests/README.md`](../manifests/README.md)
 and the [tier report](../manifests/sg13g2-pll.tier-report.json); `WORK_PLAN.md` stays the
 generated label-state view. This file says what comes next and why.
@@ -12,137 +16,141 @@ generated label-state view. This file says what comes next and why.
 
 Tier report: `tier: null`, **14 of 22 T1 items met** (11 items x analog and digital partition),
 graded by `klt signoff` 0.8.0 and byte-compared in CI (`.github/workflows/signoff.yml`).
-Tracker: [#6](https://github.com/2AMLogic/sg13g2-pll/issues/6).
+Tracker: #6.
 
 | T1 item | Analog | Digital | State behind it |
 |---|---|---|---|
 | 1 Design sources | met | met | attested envelope, `manifests/inventories/item-1.envelope.json` |
-| 2 Layout | met | met | SG13CMOS5L record `20261010-012952-a4ca1b8`, six composed blocks |
+| 2 Layout | met | met | SG13CMOS5L record `20261222-020503-1db2f293`, six composed blocks, sized divider (#519), DR-010 Amendment 1 `cp` redraw (#683) |
 | 3 DRC clean | met | met | curated `sg13cmos5l` deck; coverage gaps disclosed in `manifests/README.md` |
-| 4 LVS clean | met | met | six blocks `match`; no chip-level top exists (DR-004) |
+| 4 LVS clean | met | met | same record; no chip-level top exists (DR-004) |
 | 5 Corners vs ratified spec | unmet | unmet | `spec/target-spec.md` is DRAFT; no ratified table to grade against |
 | 6 Monte Carlo | unmet | unmet | analog: 1500-sample `cp` campaign cited, `undersized_sample`; digital: no statistical row, uncited |
-| 7 Post-layout | met | met | `sim/sg13cmos5l-klt-pex-signoff`; `lock_detector` withheld (#157) |
+| 7 Post-layout | met | met | `sim/sg13cmos5l-klt-pex-signoff`; all six blocks gate-checked; the cp bench observes `VDUMP` tracking at the nominal point (#683), its PVT campaign is #672 |
 | 8 Characterization report | unmet | unmet | `characterization/SUMMARY.md` exists, deliberately not cited |
-| 9 Testbenches shipped | unmet | unmet | `check_testbench_coverage.py`: 37 grandfathered records, 8 still unresolved |
+| 9 Testbenches shipped | unmet | unmet | `check_testbench_coverage.py`: 37 grandfathered records, 4 still unresolved |
 | 10 Repo hygiene | met | met | attested envelope |
 | 11 Power delivery | met | met | `klt erc` supply-spec records |
 
 Design facts that shape the plan, each from a committed record:
 
-- **The closed loop meets its dual-lock criterion on the real blocks at the
-  divider-compatible point — 16 of 17 real PVT corners.** RECORD-002 locks the N=64
-  run at band `00` / `f_ref` = 9.375 MHz (600 MHz): dual
-  lock held for the final 91 cycles at 1.729% of `T_ref`, with the in-loop `divider_chain`
-  counting exactly 64 in 93/93 FB periods — RECORD-001's miscount is localized near 1.28 GHz
-  and is not present at 600 MHz (`sim/sg13cmos5l-closed-loop-real-divider` RECORD-002).
-  Update 2026-11-23: RECORD-003 (#516, closed) carries that point across PVT — 17 real +
-  3 control units, schematic-level, pre-layout, warm-started, `res_typ`, committed DR-010
-  `cp`: 16 of 17 real corners meet the dual-lock criterion with static phase 1.34-1.95%
-  of `T_ref` at the locked corners, and the one failure (`mos_ss`/125 C) is in the divider
-  (`divider_chain` miscounts in-loop while `vctrl` settles mid-range). Rows 7, 10 and 11
-  depend on closed-loop lock. Row 16’s offset margin also requires a Monte Carlo record
-  pairing both assertion trips with locked-loop offset on each draw (target-spec R-2).
-- **Row 3 retiming closure is unmet at the 1562 MHz top of band**; width sizing alone does not
-  close it (DR-012, proposed). **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
-- **`cp` mismatch**: the `+/-3.5 %` screening limit is retired (PR #390, DR-013 proposed).
-- **Item 9** is down to 8 unresolved records after the batch-rerun campaign: `cp-icp-trim`
-  RECORD-003/004, `loop-bandwidth-pm` RECORD-001 to 004 (five files), `vco-decap-momcap` RECORD-001.
-- The spec has 18 rows: 4 measured, 3 proposed, 2 not specified, 9 open. Row 16 is open for
-  the DR-015 detector rework and verification (#302/#303). Only DR-004 and DR-006
-  (lock-detector threshold) are ratified.
-
-## In flight (open pull requests)
-
-| PR | Issue | What | State |
-|---|---|---|---|
-| #394 | #391 | CI gate for two testbench metric self-tests | in review |
-| #377 | #376 | split the SG13CMOS5L record renderer | approved |
-| #375 | #319 | item 9: supersede `loop-bandwidth-pm` RECORD-001/002/002b | changes requested |
-| #335 | #330 | RECORD-007: fast/slow PM anchor offset traced to PDK `cornerRES` drift | in review, held |
-| #332 | #203 | RECORD-006: fast/slow PM with the real `cp` on VCTRL | CI failing, held for a maintainer |
-| #354 | #188 | narrow the `vco` output-buffer PMOS for row 13 | CI failing, held for a maintainer |
-| #304 | #301 | DR for a 50 MHz reference, trip band and LOCK polarity | approved, held for a human merge |
+- **The closed loop meets its dual-lock criterion at the divider-compatible point on 16 of 17
+  real PVT corners** (N=64, band `00`, `f_ref` = 9.375 MHz; schematic-level, pre-layout;
+  `sim/sg13cmos5l-closed-loop-real-divider` RECORD-003). The one failure, `mos_ss`/125 C, is a
+  `divider_chain` miscount in-loop. RECORD-003 is still the latest closed-loop record: the
+  divider sized since then (DR-016 to DR-018, #515, #519) has not been re-run in the loop.
+  Rows 7, 10 and 11 depend on closed-loop lock (target-spec R-2).
+- **Row 3 retiming closure is unmet at the 1562 MHz top of band** and not relaxed (R-3; DR-012,
+  proposed). The measured last exact N=64 frequency, 880 to 1312 MHz by corner, belongs to two
+  earlier revisions of the chain: the one `sim/sg13cmos5l-divider-max-frequency` RECORD-001
+  measured, where the failing stage is `XD0` (#514), and the DR-016 repair, on which RECORD-003
+  reproduced the same nine bounds. DR-017 and DR-018 have since widened 24 devices of `XD0`
+  (#519). For that sized chain DR-018 records a matched 640 MHz comparison, schematic against
+  extracted at `mos_tt`, 27 C and 125 C (`sim/sg13cmos5l-klt-pex-signoff` RECORD-010), not a
+  nine-corner result, and the max-frequency bench has not been re-run on it: the current
+  divider's nine-corner maximum is open.
+- **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
+- **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`
+  holds 45.592 deg on `ihp-sg13cmos5l` `607e18d4`, the tree `sim/README.md` pins, and falls to
+  44.345 deg on the tree that replaced that checkout on 2026-10-15, which has no git revision
+  and is identified by file hashes: opposite sides of the 45 deg floor. #334's retune targets
+  the replacement tree. The per-tree attribution and the 44.345 deg figure are from the
+  records in PRs #332 and #335, not yet on `main`.
+- **Row 16** is open for the 50 MHz lock-detector work (DR-015, proposed; #296). The rework
+  landed (`sim/sg13g2-lock-detector-window` RECORD-003); the full-PVT bench has not (#303).
+- **Item 9** is down to 4 unresolved records: `cp-icp-trim` RECORD-003/004 (#231) and
+  `loop-bandwidth-pm` RECORD-003/004 (#320).
+- The spec has 18 rows: 4 measured, 3 proposed, 2 not specified, 9 open. Of the 20 decision
+  records only DR-004 and DR-006 (lock-detector threshold) are ratified.
 
 ## Now
 
-Startable today, but none is ready by label: items 1 to 3 need triage or approval (#389 and
-#393 still carry a blocked label whose cited blocker closed) and items 5 to 7 need an issue.
+In progress or approved by label on the tracker:
 
-1. **Re-extract `lock_detector` PEX from the current GDS** (#157). Done when a `klt pex`
-   envelope for the post-#136 layout is committed with its `body_bias` block recorded.
-2. **Proposal deck does not acquire at 125 C; `cp` campaign has no negative control** (#389).
-   Done when a record states why the 125 C run rails VCTRL and the Monte Carlo report declares
-   a negative control. The issue covers two things and should be split.
-3. **Guard `package.json`'s gate chain against drift from the workflows** (#393). Done when a
-   stdlib test fails if the two lists disagree.
-4. **`mos_ss`/125 C divider miscount at the divider-compatible point** (found by
-   RECORD-003 of #516, closed; attribution belongs with #514). RECORD-003 carried the
-   closed loop across PVT at the RECORD-002 point — 17 real + 3 control units, committed
-   DR-010 `cp`: 16 of 17 real corners meet the dual-lock criterion, divide ratio exactly
-   64 in-loop, static phase 1.34-1.95% of `T_ref` at the locked corners. The failure is
-   `mos_ss`/125 C: `divider_chain` miscounts in-loop (63/65-edge FB periods mid-window)
-   with `vctrl` settled mid-range at 1.388 V — failing block named, failing stage not.
-   Done when a record attributes the ss/125 miscount — or #514's redesign closes it —
-   and the closed loop re-verifies at that corner.
-5. **Divider maximum input frequency across corners** (no issue; the "Divider speed evidence"
-   gap in `characterization/SUMMARY.md` has no tracker). Done when a record resolves the
-   640 MHz to 1.28 GHz bracket per corner and the summary selects it.
-6. **Reference-input threshold bench for `pfd`** (no issue; R-5 says no such bench exists).
-   Done when a record gives the input switching threshold across the operating box.
-7. **Refresh stale claim text** (no issue). `manifests/README.md` item 6 and the item-8
-   requirement list, and the summary's gap table, still describe the `+/-3.5 %` limit as live
-   and cite #139 and #178 as open trackers. Done when the text matches DR-013 and RECORD-003
-   and every cited tracker is open, with the tier report byte-identical.
+1. **`XD0` front-end redesign so the chain divides exactly at 1562 MHz across the 9-corner
+   star** (#514, very important). Two candidates are on the issue's branch and both count 64
+   at the single local diagnostic point; ranking and the nine-corner bounds need batch-fleet
+   results, and the issue is held on that submission. Done when a record closes row 3 at top
+   of band. If no candidate closes it, done when the record states the best bound per corner
+   with the limiting stage and mechanism, DR-012 carries an appended update, and a follow-up
+   issue names the next candidate. Neither outcome lowers the top of band or edits R-3.
+2. **Full-PVT lock-detector bench at 3.5, 24.4 and 50 MHz, both phase-error signs** (#303,
+   PR #639, changes requested). Done when the record carries a verdict per corner, misses
+   included, for both PDK flavors as DR-015 asks. Parent: #296.
+3. **DR-010 `cp` dump-buffer PVT and supply grids** (#517, PR #675, in review). The four grids
+   and a one-corner probe ran on the batch fleet and are submitted in that PR as
+   `sim/sg13cmos5l-cp-icp-trim` RECORD-008, not yet on `main`. Done when the record is on
+   `main` and the `characterization/SUMMARY.md` gap row is updated. Its follow-ups are already
+   filed and wait on it: the 80 uA tracking-bound miss at two 125 C corners (#671) and the
+   evidence still owed (#672).
+4. **Evidence-gate upkeep**: tree-qualified PDK revisions in recovery addenda (#674, proposed,
+   not yet approved).
 
 ## Next
 
-- **Render the two-layer probe result honestly** (#381): after PR #377 merges.
-- **Joint R1/C1/C2 retune to close DR-008 `fast`** (#334): after RECORD-006 and RECORD-007 land
-  (PRs #332, #335). Done when a new decision record states the values and row 6a holds at
-  fast, typ and slow on the current PDK tree.
-- **`lock_detector` rework for 50 MHz, then the full-PVT bench** (#302, then #303): after the
-  DR in PR #304 merges. Parent: #296.
-- **Finish item 9** (#320, #231, #316, then #218): done when the coverage gate prints zero
-  unresolved records and item 9 is cited. #320 and #231 wait on the pin question below.
-- **`vco` layout redraw and PEX refresh** (#356): after PR #354 merges.
-- **Regenerate the SG13CMOS5L netlists** (#309, `mm_ok=1` drift): after the pin question.
+- **Re-verify the closed loop on the sized divider**, `mos_ss`/125 C included (no issue).
+  Done when a record after RECORD-003 re-runs the PVT set on the current `divider_chain`.
+- **Close DR-008 `fast` on the replacement PDK tree** (#203, #330, then #334): a joint R1/C1/C2
+  retune stated in a new decision record, with row 6a holding at fast, typ and slow on that
+  hash-identified tree, where `fast` measures 44.345 deg. It is not the `607e18d4` pin, where
+  `fast` holds at 45.592 deg. Waits on PRs #332 and #335.
+- **Row 13 by sizing, then the `vco` layout redraw and PEX refresh** (#188 and PR #354, then
+  #356).
+- **Finish item 9** (#231, #320, then #218 under #199 and #182): done when the coverage gate
+  prints zero unresolved records and item 9 is cited. #231 and #320 wait on the pin question
+  below.
+- **Seeded period-jitter and supply-ripple grids for rows 8 and 12** (#518). The method and
+  the per-point calibration are committed (`sim/sg13cmos5l-vco-period-jitter`); the fleet grid
+  is parked on the batch runner image (`characterization/SUMMARY.md` gap table).
 
 ## Later
 
 - **Ratify the spec** (two-key, `ratification/`; not agent work). Unlocks items 5, 6 (digital,
   as not applicable) and 8, and the Chipalooza Challenge #6 bar (#16) sits behind the same
-  evidence. First: rulings R-0 to R-12 in `spec/target-spec.md`; no tracking issue exists.
-- **Row 3 at top of band.** First: is there a structural alternative to the retiming flop
-  that closes at 1562 MHz, or is a lower top-of-band accepted (R-3, DR-012)?
+  evidence. First: rulings R-0 to R-13 in `spec/target-spec.md`; no tracking issue exists.
 - **Which VCO band the spec binds to.** First: does the post-layout band stand after a
   considered `vco` route, and does DR-005 need a superseding record (R-1)?
 - **A `pll_top` or wrapper.** First: what the wrapper's I/O boundary is (DR-004). Row 15
   (area) and any chip-level DRC, LVS or power total need it.
-- **Rows 8 and 12 (jitter, supply sensitivity).** First: the seeded PVT campaign on top of the
-  transient-noise period-jitter method now in
-  `sim/sg13cmos5l-vco-period-jitter/` (RECORD-001) — blocked on the klt transient-noise seed
-  contract (2AMLogic/klayout-tools#5772) — or a ruling that the rows stay unspecified like
-  row 9 (R-7).
 - **Item 6 to `met`.** First: whether a `cp` mismatch limit must exist at all and which row
-  owns it (R-12); a larger sample alone would grade against nothing.
-- **The SG13G2 (BiCMOS) target.** `layout/pll/` composes but its README states it is not
-  DRC-clean or LVS-clean, and its sim evidence is five `sim/sg13g2-*` benches. First: whether this target is
-  carried to the same evidence as the port, and whether the deferred HBT options (DR-002,
-  DR-009) are exercised.
+  owns it (R-12, DR-013); a larger sample alone would grade against nothing. Rows 13 and 16
+  have no Monte Carlo evidence and no tracking issue (`characterization/SUMMARY.md`).
+- **The SG13G2 (BiCMOS) target.** `layout/pll/` composes, but its README states it is not
+  DRC-clean or LVS-clean, and its sim evidence is five `sim/sg13g2-*` benches. See the open
+  questions.
 
 ## Blocked and waiting
 
 - **PDK pin re-stamp, #250.** `sim/README.md` pins `ihp-sg13cmos5l` at `607e18d4`; the
-  klayout-tools fetch script moved to IHP-Open-PDK `f7bca326`. #320 and #231 are parked on #250 while
-  #250 is parked on their campaigns (#214, #212, #218), a dependency cycle recorded on the
-  issue that needs a maintainer decision on which side moves first.
-- **Maintainer holds:** PRs #304, #332, #354; issues #316 and #384 (collapse `run_rerun256.sh`
-  into a wrapper).
+  klayout-tools fetch script moved to IHP-Open-PDK `f7bca326`. #231 and #320 are parked on
+  #250 while #250 is parked on their campaigns (#212, #214, #218): a cycle that needs a
+  decision on which side moves first.
+- **Operator holds:** PR #332 (#203) and PR #354 (#188), both with CI failing. PR #335 (#330)
+  is in review and carries a blocked label.
+- **Batch-fleet access:** #514's candidate runs and #518's seeded grid wait on fleet-side
+  fixes (recorded on #514 and in the `characterization/SUMMARY.md` gap table), not on work
+  in this repo.
+- **Spec envelope hash** (#550): the committed `content_hash` for `spec/target-spec.md`
+  conflicts every open spec PR against `main`; blocked.
 
 ## Not planned
 
 - An LC-tank VCO (rejected for v1 in DR-001), a power-down mode (row 17, waived) and an
   integrated phase-noise number (row 9, not specified).
 - Relaxing any spec row to match a result. Unmet rows stay visible until redesigned or ruled on.
-- Silicon measurements: `measurements/` stays empty.
+- Silicon measurements: `measurements/` stays empty until tape-out.
+
+## Open direction questions
+
+1. Which side of the #250 cycle moves first: re-stamp the SG13CMOS5L pin to `f7bca326` and
+   re-run evidence on it, or finish the item-9 reruns (#231, #320) on `607e18d4` and re-stamp
+   afterwards?
+2. Row 3 (R-3): is #514's redesign to 1562 MHz the only accepted outcome, or would a lower
+   top of band be ratified if the redesign leaves a residual?
+3. PRs #332 and #354 have been on an operator hold with CI failing since November: should
+   each be repaired and landed, superseded by new work, or closed?
+4. Is the SG13G2 (BiCMOS) target to be carried to the same T1 evidence as the SG13CMOS5L
+   port, and are the deferred HBT options (DR-002, DR-009) to be exercised, or does it stay
+   the thinner trail the README describes?
+5. Should the R-0 to R-13 rulings get a tracking issue and an order, given that ratification
+   gates items 5, 6 and 8 and nothing tracks it today?

@@ -1,0 +1,86 @@
+* extracted by klt extract --deck sg13g2
+
+* cell pll_lock_detector
+* pin vsubs
+.SUBCKT pll_lock_detector vsubs
+* device instance $1 r0 *1 0.67,1 nfet
+M$1 \$20 \$1 \$18 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $2 r0 *1 2.41,1 nfet
+M$2 \$26 \$2 \$22 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $3 r0 *1 4.15,1 nfet
+M$3 \$31 \$3 \$28 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $4 r0 *1 5.89,1 nfet
+M$4 \$35 \$4 \$32 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $5 r0 *1 7.63,1 nfet
+M$5 \$40 \$5 \$38 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $6 r0 *1 13.72,1 nfet
+M$6 \$43 \$6 \$42 vsubs nfet L=2U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $7 r0 *1 16.96,1 nfet
+M$7 \$45 \$7 \$44 vsubs nfet L=2U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $8 r0 *1 23.8,2 nfet
+M$8 \$47 \$8 \$46 vsubs nfet L=2U W=4U AS=1.68P AD=1.68P PS=8.84U PD=8.84U
+* device instance $9 r0 *1 0.67,4.32 nfet
+M$9 \$21 \$19 \$17 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $10 r0 *1 2.41,4.32 nfet
+M$10 \$25 \$24 \$23 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $11 r0 *1 4.15,4.32 nfet
+M$11 \$30 \$29 \$27 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $12 r0 *1 5.89,4.32 nfet
+M$12 \$36 \$34 \$33 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $13 r0 *1 7.63,4.32 nfet
+M$13 \$41 \$39 \$37 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $14 r0 *1 0.67,7.64 nfet
+M$14 \$72 \$71 \$70 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $15 r0 *1 2.41,7.64 nfet
+M$15 \$75 \$74 \$73 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $16 r0 *1 4.15,7.64 nfet
+M$16 \$78 \$77 \$76 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $17 r0 *1 5.89,7.64 nfet
+M$17 \$81 \$80 \$79 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $18 r0 *1 7.63,7.64 nfet
+M$18 \$84 \$83 \$82 vsubs nfet L=0.5U W=2U AS=0.84P AD=0.84P PS=4.84U PD=4.84U
+* device instance $19 r0 *1 29.89,2.5 pfet
+M$19 \$49 \$9 \$48 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $20 r0 *1 31.63,2.5 pfet
+M$20 \$51 \$10 \$50 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $21 r0 *1 33.37,2.5 pfet
+M$21 \$53 \$11 \$52 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $22 r0 *1 35.11,2.5 pfet
+M$22 \$55 \$12 \$54 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $23 r0 *1 36.85,2.5 pfet
+M$23 \$57 \$13 \$56 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $24 r0 *1 43.24,2.5 pfet
+M$24 \$59 \$14 \$58 \$69 pfet L=2U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $25 r0 *1 46.48,2.5 pfet
+M$25 \$61 \$15 \$60 \$69 pfet L=2U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $26 r0 *1 53.62,5 pfet
+M$26 \$63 \$16 \$62 \$110 pfet L=2U W=10U AS=4.2P AD=4.2P PS=20.84U PD=20.84U
+* device instance $27 r0 *1 29.89,8.82 pfet
+M$27 \$89 \$64 \$85 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $28 r0 *1 31.63,8.82 pfet
+M$28 \$94 \$65 \$90 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $29 r0 *1 33.37,8.82 pfet
+M$29 \$99 \$66 \$96 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $30 r0 *1 35.11,8.82 pfet
+M$30 \$104 \$67 \$100 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $31 r0 *1 36.85,8.82 pfet
+M$31 \$109 \$68 \$106 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $32 r0 *1 29.89,15.14 pfet
+M$32 \$88 \$87 \$86 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $33 r0 *1 31.63,15.14 pfet
+M$33 \$93 \$92 \$91 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $34 r0 *1 33.37,15.14 pfet
+M$34 \$98 \$97 \$95 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $35 r0 *1 35.11,15.14 pfet
+M$35 \$103 \$102 \$101 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $36 r0 *1 36.85,15.14 pfet
+M$36 \$108 \$107 \$105 \$116 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $37 r0 *1 23.1,50.46 cap_cmim
+C$37 \$111 \$117 3.0447e-12
+* device instance $38 r0 *1 69.3,46.46 cap_cmim
+C$38 \$113 \$114 2.05942e-12
+* device instance $39 r0 *1 350.42,23.11 rhigh
+X$39 \$112 \$115 vsubs rhigh r=2069885.21739 L=700U W=0.5U
+.ENDS pll_lock_detector

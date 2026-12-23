@@ -1,0 +1,15 @@
+MODIN of XD0 (mod0) rises at 497.660 ns; the swallowing CKIN edge follows at +817 ps; the next edge at +1563 ps; the following edge at +3125 ps
+swallow path after the edge    10 %    50 %    90 %   (ps)
+XDFFM_S                    172     441     933
+net1                       757     856     946
+nt                         917    1032    1194
+t1                        1071    1144    1213
+dq                        1234    1438    1835
+Q (ck1) first rises at +2707 ps, within the next CKIN cycle
+
+launch path after the ordinary toggle 3 periods earlier (Q falls):
+XDFFQ_S                fall 50 % at    448 ps after that edge
+ck1                    fall 50 % at   1016 ps after that edge
+nm                     rise 50 % at   1210 ps after that edge
+dmodout                fall 50 % at   1335 ps after that edge
+XDFFM_M                fall 50 % at   1429 ps after that edge

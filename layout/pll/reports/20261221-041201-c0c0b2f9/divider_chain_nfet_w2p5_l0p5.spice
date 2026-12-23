@@ -1,0 +1,30 @@
+* extracted by klt extract --deck sg13g2
+
+* cell divider_chain_nfet_w2p5_l0p5
+* pin vsubs
+.SUBCKT divider_chain_nfet_w2p5_l0p5 vsubs
+* device instance $1 r0 *1 0.67,1.25 nfet
+M$1 \$6 \$1 \$5 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $2 r0 *1 2.41,1.25 nfet
+M$2 \$8 \$2 \$7 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $3 r0 *1 4.15,1.25 nfet
+M$3 \$10 \$3 \$9 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $4 r0 *1 5.89,1.25 nfet
+M$4 \$12 \$4 \$11 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $5 r0 *1 0.67,5.07 nfet
+M$5 \$18 \$13 \$17 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $6 r0 *1 2.41,5.07 nfet
+M$6 \$20 \$14 \$19 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $7 r0 *1 4.15,5.07 nfet
+M$7 \$22 \$15 \$21 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $8 r0 *1 5.89,5.07 nfet
+M$8 \$24 \$16 \$23 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $9 r0 *1 0.67,8.89 nfet
+M$9 \$30 \$25 \$29 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $10 r0 *1 2.41,8.89 nfet
+M$10 \$32 \$26 \$31 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $11 r0 *1 4.15,8.89 nfet
+M$11 \$34 \$27 \$33 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+* device instance $12 r0 *1 5.89,8.89 nfet
+M$12 \$36 \$28 \$35 vsubs nfet L=0.5U W=2.5U AS=1.05P AD=1.05P PS=5.84U PD=5.84U
+.ENDS divider_chain_nfet_w2p5_l0p5

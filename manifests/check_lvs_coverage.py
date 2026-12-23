@@ -14,8 +14,10 @@ lock_detector):
     adjacent pll_<block>.gds (which must exist).
 
 It checks the cited LVS and extract envelopes resolve into that record with
-pointer "/response". While the divider layout predates its schematic, its
-archived match cannot support digital LVS or the ERC/LVS pair (items 4 and 11). Stdlib only. Exit 0 = pass, 1 = fail.
+pointer "/response": 2.analog, 2.digital, 4.analog and, since #519 promoted the
+sized divider's record (20261221-034901-49a4c45a), 4.digital. While a block is
+listed in STALE_PENDING its archived match cannot support digital LVS or the
+ERC/LVS pair (items 4 and 11), and every digital key is refused. Stdlib only. Exit 0 = pass, 1 = fail.
 
 Usage: check_lvs_coverage.py [--manifest PATH] [--record DIR]
 """

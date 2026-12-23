@@ -9,8 +9,78 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #703**: Bump Repo Skills 0.29.20 -> 0.29.29
+
+### 2026-12-22
+
+- **PR #720**: docs: clarify signoff gates and item 9 provenance status
+- **Issue #718** (closed): Describe each offline gate once in manifests/README.md and drop the stale item 9 count
+- **PR #717**: test: assert the in-section revision in the item 9 pin-boundary test
+- **PR #716**: refactor: use one frequency list for lock-detector model grades
+- **PR #715**: feat(sim): prepare closed-loop row-7 measurements on the sized divider
+- **PR #712**: fix: merge divider frequency sweeps without the generator manifest
+- **PR #711**: test: reuse the bench index reader in the item 9 fixture
+- **Issue #714** (closed): Remove the second README copy from the item 9 pin test
+- **Issue #713** (closed): Use one frequency list for lock-detector model grades and CSV headers
+- **Issue #708** (closed): Remove the unused manifest read from the divider frequency merge
+- **Issue #709** (closed): Reuse the bench index reader in the item 9 test fixture
+- **PR #705**: sim: measure charge per switching pulse on the amended cp
+- **PR #707**: refactor: one erc_coverage check for analog and digital ERC reports
+- **PR #706**: fix: print external output paths in DR-010 collector status lines
+- **Issue #699** (closed): Share common ERC coverage checks between analog and digital reports
+- **Issue #700** (closed): Fix DR-010 evidence collectors exiting 1 for external output directories
+- **PR #697**: test: add dump-buffer VDUMP Monte Carlo and post-layout tracking
+- **PR #698**: fix: skip fenced code blocks when locating the Cold start section
+- **PR #695**: fix: bind cp PEX envelopes to their committed bench netlists
+- **Issue #694** (closed): Ignore fenced example headings when locating Cold start PDK pins
+- **Issue #693** (closed): PEX coverage: bind nominal charge-pump results to their testbench netlists
+- **PR #692**: refactor: read Cold start PDK pins through one shared reader
+- **PR #688**: feat: redraw pll_cp for DR-010 Amendment 1 and refresh cp PEX evidence
+- **PR #691**: test: preserve stub argument boundaries in the netlist export test
+- **Issue #686** (closed): Use one Cold start PDK pin reader for staging and Item 9
+- **Issue #683** (closed): layout: redraw pll_cp for the DR-010 Amendment 1 dump-buffer sizing; refresh cp LVS/ERC/PEX evidence
+- **Issue #689** (closed): Preserve argument boundaries in the klt netlist test stub
+- **PR #687**: feat: route netlist.sh exports through klt netlist with --klt
+- **PR #684**: fix: widen cp_dumpbuf mirror loads and PMOS pair for 80 uA tracking
+- **Issue #685** (closed): design/netlist.sh invokes raw xschem, which the worker host rules forbid: add a --klt netlisting mode
+- **Issue #671** (closed): cp_dumpbuf: idle tracking offset exceeds the 100 mV DR-010 bound at the 80 uA trim code at mos_ss/125 C and mos_sf/125 C (RECORD-008); bounded re-sizing
+
+### 2026-12-21
+
+- **PR #682**: fix: relabel buffer loop-gain set points as VOUT, not VDUMP
+- **PR #681**: docs: add note addendum qualifying RECORD-008's ngspice init claim
+- **PR #680**: fix: match recovered addenda against tree-qualified PDK citations
+- **PR #676**: docs: refresh the roadmap to 2026-12-21
+- **Issue #677** (closed): characterization: RECORD-005 dataset labels the buffer loop-gain set points as VDUMP (they are VOUT)
+- **Issue #678** (closed): Qualify the ngspice initialization claim in the RECORD-008 provenance
+- **Issue #674** (closed): Honor tree-qualified PDK revisions in recovery addenda
+- **PR #675**: feat(sim): run DR-010 dump-buffer PVT/supply grids on pinned closure
+- **PR #673**: fix: validate item-9 rerun targets with the shared record-path check
+- **PR #669**: fix(design): put SG13G2 lock_detector RPU body on VSS, not sub!
+- **Issue #517** (closed): sim: run the owed DR-010 cp tracking dump-buffer PVT and supply grids on the batch fleet (cp-icp-trim RECORD-005 is nominal-only)
+- **Issue #670** (closed): Use the shared record-path check for provenance reruns
+- **Issue #667** (closed): lock_detector (SG13G2): RPU body on the floating global sub! -- the drawn rhigh cannot match under LVS
+- **PR #666**: chore(signoff): promote sized divider record, restore digital rows
+- **Issue #519** (closed): Refresh the divider layout, LVS and PEX for the registered modulus gate
+- **PR #664**: refactor(divider): share wave-dump reader and short vector order
+- **Issue #659** (closed): Share positional waveform parsing across divider diagnostics
+- **Issue #309** (closed): design/sg13cmos5l: committed netlists stale vs installed PDK (mm_ok=1 missing); netlist.sh --check fails on main
+- **PR #661**: feat(divider): size XD0's swallow path and match its width-variant chunks in the floorplan
+- **PR #663**: docs(divider): note how RECORD-008's hot-bracket decks re-render
+- **Issue #660** (closed): sim: archived r8 non-640 MHz probe decks no longer re-render byte for byte (drive_at field width)
+- **PR #658**: refactor: give wave_deck caller-supplied nodes and transient window
+- **PR #656**: feat(divider): size the first stage's toggle flop and verify its extraction
+- **Issue #657** (closed): Render divider modulus-path probes directly through the shared waveform renderer
+
 ### 2026-12-20
 
+- **PR #655**: feat(divider): anneal the group order and bracket the hot extracted stage
+- **PR #654**: test: single-source the gate-runner golden expectations
+- **PR #653**: Diagnose the divider's extracted 640 MHz loading and place it by schematic cell
+- **PR #652**: feat(signoff): add the 640 MHz divider schematic-vs-PEX comparison
+- **Issue #640** (closed): Define each golden gate expectation once in test_run_gates.py
 - **PR #650**: fix: encode SG13CMOS5L LVS references for the klt 0.8.0 reader
 - **PR #647**: signoff: regenerate divider layout, ERC and PEX evidence for the div23_cell_first repair
 - **PR #649**: refactor: share the provenance-addendum grammar between both gates
@@ -383,17 +453,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - **PR #289**: chore(layout): prune superseded flow records, document retention policy
 - **Issue #286** (closed): Prune unreferenced superseded layout flow records (~70 MB)
-
-### 2026-10-23
-
-- **PR #284**: fix: add third reset-chain inverter to top-level pfd for AND(UP,DN) reset
-- **Issue #283** (closed): Fix pfd self-reset inverter-parity defect in top-level design/pfd.sch (sibling of #56)
-- **PR #281**: characterization: repoint or drop gap rows citing closed trackers
-- **Issue #279** (closed): characterization: re-audit the SUMMARY.md open-gaps table; five gap rows cite closed trackers (#148, #165, #168, #195, #196)
-- **PR #280**: feat: keep new evidence bytes in the artifact store, commit manifests
-- **Issue #278** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
-
-### 2026-10-22
-
-- **Issue #273** (closed): Remove unreferenced layout report dirs (~76 MB of superseded run records)
 

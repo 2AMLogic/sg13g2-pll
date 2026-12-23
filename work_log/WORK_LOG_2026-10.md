@@ -2,6 +2,19 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-23
+
+- **PR #284**: fix: add third reset-chain inverter to top-level pfd for AND(UP,DN) reset
+- **Issue #283** (closed): Fix pfd self-reset inverter-parity defect in top-level design/pfd.sch (sibling of #56)
+- **PR #281**: characterization: repoint or drop gap rows citing closed trackers
+- **Issue #279** (closed): characterization: re-audit the SUMMARY.md open-gaps table; five gap rows cite closed trackers (#148, #165, #168, #195, #196)
+- **PR #280**: feat: keep new evidence bytes in the artifact store, commit manifests
+- **Issue #278** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
+
+### 2026-10-22
+
+- **Issue #273** (closed): Remove unreferenced layout report dirs (~76 MB of superseded run records)
+
 ### 2026-10-20
 
 - **PR #270**: feat(signoff): attest T1 item 1 with klt signoff --attest 1

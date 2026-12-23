@@ -1,0 +1,3558 @@
+{
+  "engine": "ngspice",
+  "netlist": "tb_cp_pulse_r2_matched.sp",
+  "models": {
+    "lib": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "10p 1920.000n 0 10p"
+  },
+  "measurements": [
+    {
+      "name": "i_quiet",
+      "unit": "A",
+      "spice": ".meas tran i_quiet avg i(Vpr) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vdump_quiet",
+      "unit": "V",
+      "spice": ".meas tran vdump_quiet avg v(xcp.vdump) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vout_quiet",
+      "unit": "V",
+      "spice": ".meas tran vout_quiet avg v(vcp) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vswp_quiet",
+      "unit": "V",
+      "spice": ".meas tran vswp_quiet avg v(xcp.xlegp.sw) from=50.000n to=90.000n"
+    },
+    {
+      "name": "vswn_quiet",
+      "unit": "V",
+      "spice": ".meas tran vswn_quiet avg v(xcp.xlegn.sw) from=50.000n to=90.000n"
+    },
+    {
+      "name": "idd_quiet",
+      "unit": "A",
+      "spice": ".meas tran idd_quiet avg i(Vdd) from=50.000n to=90.000n"
+    },
+    {
+      "name": "q0",
+      "unit": "C",
+      "spice": ".meas tran q0 integ i(Vpr) from=99.000n to=161.600n"
+    },
+    {
+      "name": "qt0",
+      "unit": "C",
+      "spice": ".meas tran qt0 integ i(Vpr) from=161.600n to=199.000n"
+    },
+    {
+      "name": "ip0",
+      "unit": "A",
+      "spice": ".meas tran ip0 avg i(Vpr) from=94.000n to=99.000n"
+    },
+    {
+      "name": "q1",
+      "unit": "C",
+      "spice": ".meas tran q1 integ i(Vpr) from=199.000n to=263.200n"
+    },
+    {
+      "name": "qt1",
+      "unit": "C",
+      "spice": ".meas tran qt1 integ i(Vpr) from=263.200n to=299.000n"
+    },
+    {
+      "name": "ip1",
+      "unit": "A",
+      "spice": ".meas tran ip1 avg i(Vpr) from=194.000n to=199.000n"
+    },
+    {
+      "name": "ipl1",
+      "unit": "A",
+      "spice": ".meas tran ipl1 avg i(Vpr) from=201.000n to=202.800n"
+    },
+    {
+      "name": "q2",
+      "unit": "C",
+      "spice": ".meas tran q2 integ i(Vpr) from=299.000n to=366.400n"
+    },
+    {
+      "name": "qt2",
+      "unit": "C",
+      "spice": ".meas tran qt2 integ i(Vpr) from=366.400n to=399.000n"
+    },
+    {
+      "name": "ip2",
+      "unit": "A",
+      "spice": ".meas tran ip2 avg i(Vpr) from=294.000n to=299.000n"
+    },
+    {
+      "name": "ipl2",
+      "unit": "A",
+      "spice": ".meas tran ipl2 avg i(Vpr) from=301.000n to=306.000n"
+    },
+    {
+      "name": "vdon2",
+      "unit": "V",
+      "spice": ".meas tran vdon2 find v(xcp.vdump) at=306.400n"
+    },
+    {
+      "name": "vswpon2",
+      "unit": "V",
+      "spice": ".meas tran vswpon2 find v(xcp.xlegp.sw) at=306.400n"
+    },
+    {
+      "name": "vswnon2",
+      "unit": "V",
+      "spice": ".meas tran vswnon2 find v(xcp.xlegn.sw) at=306.400n"
+    },
+    {
+      "name": "q3",
+      "unit": "C",
+      "spice": ".meas tran q3 integ i(Vpr) from=399.000n to=461.600n"
+    },
+    {
+      "name": "qt3",
+      "unit": "C",
+      "spice": ".meas tran qt3 integ i(Vpr) from=461.600n to=499.000n"
+    },
+    {
+      "name": "ip3",
+      "unit": "A",
+      "spice": ".meas tran ip3 avg i(Vpr) from=394.000n to=399.000n"
+    },
+    {
+      "name": "q4",
+      "unit": "C",
+      "spice": ".meas tran q4 integ i(Vpr) from=499.000n to=563.200n"
+    },
+    {
+      "name": "qt4",
+      "unit": "C",
+      "spice": ".meas tran qt4 integ i(Vpr) from=563.200n to=599.000n"
+    },
+    {
+      "name": "ip4",
+      "unit": "A",
+      "spice": ".meas tran ip4 avg i(Vpr) from=494.000n to=499.000n"
+    },
+    {
+      "name": "ipl4",
+      "unit": "A",
+      "spice": ".meas tran ipl4 avg i(Vpr) from=501.000n to=502.800n"
+    },
+    {
+      "name": "q5",
+      "unit": "C",
+      "spice": ".meas tran q5 integ i(Vpr) from=599.000n to=666.400n"
+    },
+    {
+      "name": "qt5",
+      "unit": "C",
+      "spice": ".meas tran qt5 integ i(Vpr) from=666.400n to=699.000n"
+    },
+    {
+      "name": "ip5",
+      "unit": "A",
+      "spice": ".meas tran ip5 avg i(Vpr) from=594.000n to=599.000n"
+    },
+    {
+      "name": "ipl5",
+      "unit": "A",
+      "spice": ".meas tran ipl5 avg i(Vpr) from=601.000n to=606.000n"
+    },
+    {
+      "name": "vdon5",
+      "unit": "V",
+      "spice": ".meas tran vdon5 find v(xcp.vdump) at=606.400n"
+    },
+    {
+      "name": "vswpon5",
+      "unit": "V",
+      "spice": ".meas tran vswpon5 find v(xcp.xlegp.sw) at=606.400n"
+    },
+    {
+      "name": "vswnon5",
+      "unit": "V",
+      "spice": ".meas tran vswnon5 find v(xcp.xlegn.sw) at=606.400n"
+    },
+    {
+      "name": "q6",
+      "unit": "C",
+      "spice": ".meas tran q6 integ i(Vpr) from=699.000n to=761.600n"
+    },
+    {
+      "name": "qt6",
+      "unit": "C",
+      "spice": ".meas tran qt6 integ i(Vpr) from=761.600n to=799.000n"
+    },
+    {
+      "name": "ip6",
+      "unit": "A",
+      "spice": ".meas tran ip6 avg i(Vpr) from=694.000n to=699.000n"
+    },
+    {
+      "name": "q7",
+      "unit": "C",
+      "spice": ".meas tran q7 integ i(Vpr) from=799.000n to=863.200n"
+    },
+    {
+      "name": "qt7",
+      "unit": "C",
+      "spice": ".meas tran qt7 integ i(Vpr) from=863.200n to=899.000n"
+    },
+    {
+      "name": "ip7",
+      "unit": "A",
+      "spice": ".meas tran ip7 avg i(Vpr) from=794.000n to=799.000n"
+    },
+    {
+      "name": "ipl7",
+      "unit": "A",
+      "spice": ".meas tran ipl7 avg i(Vpr) from=801.000n to=802.800n"
+    },
+    {
+      "name": "q8",
+      "unit": "C",
+      "spice": ".meas tran q8 integ i(Vpr) from=899.000n to=966.400n"
+    },
+    {
+      "name": "qt8",
+      "unit": "C",
+      "spice": ".meas tran qt8 integ i(Vpr) from=966.400n to=999.000n"
+    },
+    {
+      "name": "ip8",
+      "unit": "A",
+      "spice": ".meas tran ip8 avg i(Vpr) from=894.000n to=899.000n"
+    },
+    {
+      "name": "ipl8",
+      "unit": "A",
+      "spice": ".meas tran ipl8 avg i(Vpr) from=901.000n to=906.000n"
+    },
+    {
+      "name": "vdon8",
+      "unit": "V",
+      "spice": ".meas tran vdon8 find v(xcp.vdump) at=906.400n"
+    },
+    {
+      "name": "vswpon8",
+      "unit": "V",
+      "spice": ".meas tran vswpon8 find v(xcp.xlegp.sw) at=906.400n"
+    },
+    {
+      "name": "vswnon8",
+      "unit": "V",
+      "spice": ".meas tran vswnon8 find v(xcp.xlegn.sw) at=906.400n"
+    },
+    {
+      "name": "q9",
+      "unit": "C",
+      "spice": ".meas tran q9 integ i(Vpr) from=999.000n to=1061.600n"
+    },
+    {
+      "name": "qt9",
+      "unit": "C",
+      "spice": ".meas tran qt9 integ i(Vpr) from=1061.600n to=1099.000n"
+    },
+    {
+      "name": "ip9",
+      "unit": "A",
+      "spice": ".meas tran ip9 avg i(Vpr) from=994.000n to=999.000n"
+    },
+    {
+      "name": "q10",
+      "unit": "C",
+      "spice": ".meas tran q10 integ i(Vpr) from=1099.000n to=1163.200n"
+    },
+    {
+      "name": "qt10",
+      "unit": "C",
+      "spice": ".meas tran qt10 integ i(Vpr) from=1163.200n to=1199.000n"
+    },
+    {
+      "name": "ip10",
+      "unit": "A",
+      "spice": ".meas tran ip10 avg i(Vpr) from=1094.000n to=1099.000n"
+    },
+    {
+      "name": "ipl10",
+      "unit": "A",
+      "spice": ".meas tran ipl10 avg i(Vpr) from=1101.000n to=1102.800n"
+    },
+    {
+      "name": "q11",
+      "unit": "C",
+      "spice": ".meas tran q11 integ i(Vpr) from=1199.000n to=1266.400n"
+    },
+    {
+      "name": "qt11",
+      "unit": "C",
+      "spice": ".meas tran qt11 integ i(Vpr) from=1266.400n to=1299.000n"
+    },
+    {
+      "name": "ip11",
+      "unit": "A",
+      "spice": ".meas tran ip11 avg i(Vpr) from=1194.000n to=1199.000n"
+    },
+    {
+      "name": "ipl11",
+      "unit": "A",
+      "spice": ".meas tran ipl11 avg i(Vpr) from=1201.000n to=1206.000n"
+    },
+    {
+      "name": "vdon11",
+      "unit": "V",
+      "spice": ".meas tran vdon11 find v(xcp.vdump) at=1206.400n"
+    },
+    {
+      "name": "vswpon11",
+      "unit": "V",
+      "spice": ".meas tran vswpon11 find v(xcp.xlegp.sw) at=1206.400n"
+    },
+    {
+      "name": "vswnon11",
+      "unit": "V",
+      "spice": ".meas tran vswnon11 find v(xcp.xlegn.sw) at=1206.400n"
+    },
+    {
+      "name": "q12",
+      "unit": "C",
+      "spice": ".meas tran q12 integ i(Vpr) from=1299.000n to=1361.600n"
+    },
+    {
+      "name": "qt12",
+      "unit": "C",
+      "spice": ".meas tran qt12 integ i(Vpr) from=1361.600n to=1399.000n"
+    },
+    {
+      "name": "ip12",
+      "unit": "A",
+      "spice": ".meas tran ip12 avg i(Vpr) from=1294.000n to=1299.000n"
+    },
+    {
+      "name": "q13",
+      "unit": "C",
+      "spice": ".meas tran q13 integ i(Vpr) from=1399.000n to=1463.200n"
+    },
+    {
+      "name": "qt13",
+      "unit": "C",
+      "spice": ".meas tran qt13 integ i(Vpr) from=1463.200n to=1499.000n"
+    },
+    {
+      "name": "ip13",
+      "unit": "A",
+      "spice": ".meas tran ip13 avg i(Vpr) from=1394.000n to=1399.000n"
+    },
+    {
+      "name": "ipl13",
+      "unit": "A",
+      "spice": ".meas tran ipl13 avg i(Vpr) from=1401.000n to=1402.800n"
+    },
+    {
+      "name": "q14",
+      "unit": "C",
+      "spice": ".meas tran q14 integ i(Vpr) from=1499.000n to=1566.400n"
+    },
+    {
+      "name": "qt14",
+      "unit": "C",
+      "spice": ".meas tran qt14 integ i(Vpr) from=1566.400n to=1599.000n"
+    },
+    {
+      "name": "ip14",
+      "unit": "A",
+      "spice": ".meas tran ip14 avg i(Vpr) from=1494.000n to=1499.000n"
+    },
+    {
+      "name": "ipl14",
+      "unit": "A",
+      "spice": ".meas tran ipl14 avg i(Vpr) from=1501.000n to=1506.000n"
+    },
+    {
+      "name": "vdon14",
+      "unit": "V",
+      "spice": ".meas tran vdon14 find v(xcp.vdump) at=1506.400n"
+    },
+    {
+      "name": "vswpon14",
+      "unit": "V",
+      "spice": ".meas tran vswpon14 find v(xcp.xlegp.sw) at=1506.400n"
+    },
+    {
+      "name": "vswnon14",
+      "unit": "V",
+      "spice": ".meas tran vswnon14 find v(xcp.xlegn.sw) at=1506.400n"
+    },
+    {
+      "name": "q15",
+      "unit": "C",
+      "spice": ".meas tran q15 integ i(Vpr) from=1599.000n to=1661.600n"
+    },
+    {
+      "name": "qt15",
+      "unit": "C",
+      "spice": ".meas tran qt15 integ i(Vpr) from=1661.600n to=1699.000n"
+    },
+    {
+      "name": "ip15",
+      "unit": "A",
+      "spice": ".meas tran ip15 avg i(Vpr) from=1594.000n to=1599.000n"
+    },
+    {
+      "name": "q16",
+      "unit": "C",
+      "spice": ".meas tran q16 integ i(Vpr) from=1699.000n to=1763.200n"
+    },
+    {
+      "name": "qt16",
+      "unit": "C",
+      "spice": ".meas tran qt16 integ i(Vpr) from=1763.200n to=1799.000n"
+    },
+    {
+      "name": "ip16",
+      "unit": "A",
+      "spice": ".meas tran ip16 avg i(Vpr) from=1694.000n to=1699.000n"
+    },
+    {
+      "name": "ipl16",
+      "unit": "A",
+      "spice": ".meas tran ipl16 avg i(Vpr) from=1701.000n to=1702.800n"
+    },
+    {
+      "name": "q17",
+      "unit": "C",
+      "spice": ".meas tran q17 integ i(Vpr) from=1799.000n to=1866.400n"
+    },
+    {
+      "name": "qt17",
+      "unit": "C",
+      "spice": ".meas tran qt17 integ i(Vpr) from=1866.400n to=1899.000n"
+    },
+    {
+      "name": "ip17",
+      "unit": "A",
+      "spice": ".meas tran ip17 avg i(Vpr) from=1794.000n to=1799.000n"
+    },
+    {
+      "name": "ipl17",
+      "unit": "A",
+      "spice": ".meas tran ipl17 avg i(Vpr) from=1801.000n to=1806.000n"
+    },
+    {
+      "name": "vdon17",
+      "unit": "V",
+      "spice": ".meas tran vdon17 find v(xcp.vdump) at=1806.400n"
+    },
+    {
+      "name": "vswpon17",
+      "unit": "V",
+      "spice": ".meas tran vswpon17 find v(xcp.xlegp.sw) at=1806.400n"
+    },
+    {
+      "name": "vswnon17",
+      "unit": "V",
+      "spice": ".meas tran vswnon17 find v(xcp.xlegn.sw) at=1806.400n"
+    },
+    {
+      "name": "vdump_late",
+      "unit": "V",
+      "spice": ".meas tran vdump_late avg v(xcp.vdump) from=1910.000n to=1920.000n"
+    },
+    {
+      "name": "i_late",
+      "unit": "A",
+      "spice": ".meas tran i_late avg i(Vpr) from=1910.000n to=1920.000n"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set numdgt=12",
+      "set num_threads=1"
+    ],
+    "timeout_s": 240,
+    "max_workers": 8
+  },
+  "backend": "batch",
+  "batch": {
+    "capacity_wait_s": 600,
+    "job_timeout_s": 1500,
+    "max_units_per_job": 100,
+    "max_concurrent_jobs": 4
+  },
+  "corners": {
+    "units": [
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 13.08
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 28.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -69.6
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 18.36
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.6
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -81.5
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 26.04
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 20.5
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -91.5
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 39.58
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 16.5
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -92.5
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 78.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 10.3
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -87.8
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 163.57
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": 0.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -89.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 8.55
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 30.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -65.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 12.25
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -77.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 19.23
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 19.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -90.5
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 37.69
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 14.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -97.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 92.94
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 4.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -95.8
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 212.81
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -8.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -107.6
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 18.68
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 31.3
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -61.4
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 14.28
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -74.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 17.46
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -90.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 46.86
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 9.6
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -104.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 126.37
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -6.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -112.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 308.96
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -23.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -150.2
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 17.48
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 28.2
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -70.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 23.57
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.3
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -80.8
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 32.17
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 20.6
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -83.9
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 47.33
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 16.4
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -80.1
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 89.66
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 9.4
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -75.4
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 181.65
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": 1.1
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -81.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 11.11
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 29.3
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -66.5
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 16.22
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -78.3
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 24.64
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 19.8
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -87.4
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 45.85
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 13.9
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -87.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 105.95
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 4.1
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -85.2
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 235.39
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -6.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -102.2
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 11.54
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 30.5
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -62.6
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 11.56
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -75.6
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 18.98
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.2
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -89.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 54.39
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 9.2
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -98.7
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 142.5
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -6.6
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -104.2
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 340.82
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -17.4
+        }
+      },
+      {
+        "process": "mos_ss",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -149.3
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 9.1
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 29.7
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -68.3
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 13.24
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -80.8
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 19.76
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 20.3
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -93.2
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 31.58
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 16.1
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -101.2
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 66.32
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 10.7
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -99.2
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 145.1
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": 1.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -98.7
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 9.99
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 30.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -63.8
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 10.69
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.5
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -76.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 15.18
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 19.8
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -90.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 30.17
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 14.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -103.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 79.8
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 5.4
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -105.6
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 189.62
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -9.3
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -114.7
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 30.67
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 31.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -60.2
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 21.18
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.4
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -74.1
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 19.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -90.2
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 41.02
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 9.3
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -107.1
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 110.54
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -7.0
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -120.9
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 276.35
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -28.6
+        }
+      },
+      {
+        "process": "mos_ff",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -153.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 15.24
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 30.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -67.6
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 20.91
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -79.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 29.07
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 21.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -90.2
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 43.43
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 17.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -94.5
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 83.59
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 11.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -91.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 171.27
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": 2.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -91.7
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 9.64
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 31.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -63.5
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 14.17
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 26.2
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -75.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 21.98
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 21.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -88.7
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 41.83
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 15.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -97.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 99.05
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 5.5
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -98.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 222.73
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -6.2
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -107.8
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 14.66
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 31.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -60.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 12.59
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 25.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -73.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 18.08
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 19.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -88.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 50.53
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 10.3
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -103.1
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 134.38
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -5.6
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -112.9
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 323.31
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -19.0
+        }
+      },
+      {
+        "process": "mos_sf",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -147.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 10.94
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 27.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -71.7
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 15.75
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 23.3
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -83.5
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 22.92
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -91.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 35.65
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 14.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -89.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 72.74
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 9.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -83.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 155.91
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -0.3
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -87.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 8.38
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 29.1
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -67.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 10.87
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -79.7
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 16.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 18.5
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -91.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 33.72
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 12.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -95.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 86.87
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 4.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -93.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 202.87
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -10.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -107.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 24.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 30.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -62.8
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 17.13
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 24.3
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -76.5
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 17.73
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 17.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -92.0
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 43.73
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 8.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -104.4
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 118.59
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -7.9
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -112.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 294.53
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -27.6
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 3.3,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -153.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 8.14
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 18.8
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -50.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 11.97
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 13.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -47.0
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 19.04
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 8.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -45.9
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 37.57
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 3.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -49.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 92.96
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": -5.4
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -70.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 213.21
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": -17.0
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.0,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -152.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 2.5,
+          "Vout": 0.5,
+          "Vofs": 9.01
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 2.5,
+          "Vout": 1.2,
+          "Vofs": 41.3
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 2.5,
+          "Vout": 2.4,
+          "Vofs": -50.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 5.0,
+          "Vout": 0.5,
+          "Vofs": 12.55
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 5.0,
+          "Vout": 1.2,
+          "Vofs": 36.3
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 5.0,
+          "Vout": 2.4,
+          "Vofs": -63.0
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 10.0,
+          "Vout": 0.5,
+          "Vofs": 19.45
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 10.0,
+          "Vout": 1.2,
+          "Vofs": 31.0
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 10.0,
+          "Vout": 2.4,
+          "Vofs": -76.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 20.0,
+          "Vout": 0.5,
+          "Vofs": 37.83
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 20.0,
+          "Vout": 1.2,
+          "Vofs": 25.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 20.0,
+          "Vout": 2.4,
+          "Vofs": -90.6
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 40.0,
+          "Vout": 0.5,
+          "Vofs": 92.95
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 40.0,
+          "Vout": 1.2,
+          "Vofs": 15.2
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 40.0,
+          "Vout": 2.4,
+          "Vofs": -104.1
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 80.0,
+          "Vout": 0.5,
+          "Vofs": 212.51
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 80.0,
+          "Vout": 1.2,
+          "Vofs": 0.7
+        }
+      },
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 3.6,
+          "Vbias": 80.0,
+          "Vout": 2.4,
+          "Vofs": -114.6
+        }
+      }
+    ]
+  }
+}

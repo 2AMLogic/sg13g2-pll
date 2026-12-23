@@ -49,9 +49,14 @@ design/
   div23_cell.sch/.sym       one /2//3 divider cell (Vaucher-style)
   div23_cell_first.sch/.sym the chain's first /2//3 cell: div23_cell with the
                             MODOUT flop's AND on P instead of MODIN (#515)
-  dff_tg_hv_first.sch/.sym  div23_cell_first's toggle flop: dff_tg_hv with its
-                            clock inverters and Q driver on inv1p25x_hv (#519)
-  inv1p25x_hv.sch/.sym      1.25x inverter, instantiated only by dff_tg_hv_first
+  dff_tg_hv_first.sch/.sym  div23_cell_first's two flops (XDFFQ, XDFFM): dff_tg_hv
+                            with its clock inverters and Q driver on inv1p25x_hv (#519)
+  inv1p25x_hv.sch/.sym      1.25x inverter: dff_tg_hv_first's three, and
+                            div23_cell_first's XI1 and XI2 (#519)
+  nand2_hv_first.sch/.sym   nand2_hv with its A2 (Q) branch on the 1.25x widths (#519)
+  nand3_hv_first.sch/.sym   nand3_hv with its A1 (MODIN) and A3 (MODOUT) branches
+                            on the 1.25x widths (#519)
+  nor2_hv_first.sch/.sym    nor2_hv with its A (Q) branch on the 1.25x widths (#519)
 
   # Shared static-CMOS logic library (used by 2+ blocks)
   inv_hv, inv2x_hv, nand2_hv, nand3_hv, nor2_hv, xor2_hv,
@@ -140,7 +145,8 @@ comment, not silently:
   `design/sg13cmos5l/cp_dumpbuf.sch` is gf180-pll's complementary pair of
   unity-gain 5T OTAs (outputs tied on `VDUMP`, tails mirrored 1.5x off
   `IBN`/`IBP`, so the symbol gains an `IBP` pin), re-sized with deliberately
-  small input pairs (2u/1u NMOS, 6u/0.5u PMOS) so the loop-filter node sees
+  small input pairs (2u/1u NMOS, 6u/0.5u PMOS as of #165; DR-010 Amendment 1, #671, widens the
+  PMOS pair to 9u/0.5u) so that as of #165 the loop-filter node sees
   at most ~10.5 fF more (nominal, <= 1% of this loop's 1.69 pF C1). `VDUMP`
   now tracks `VOUT` to ~15 mV (nominal) instead of sitting ~0.94 V below it,
   which removes the dump-node charge-sharing term
@@ -180,9 +186,26 @@ comment, not silently:
   the smallest tested width scale that restores its divide-by-two. It is
   necessary, not sufficient: the matched comparison's hot N=127 point still
   counts 128 because the swallow's return path is too slow (RECORD-009),
-  which sizes the rest of XD0's swallow path, not this flop. Every other
-  `dff_tg_hv` instance (XD0's `XDFFM`, XD1..XD5 and the retime flop) keeps
-  `inv_hv` throughout.
+  which is [DR-018](../spec/decision-records/DR-018-divider-first-stage-swallow-path-sizing.md)'s
+  subject below. XD1..XD5 and the retime flop keep `inv_hv` throughout.
+- **`div23_cell_first`'s swallow path is sized at the same 1.25x** (issue
+  #519, both PDK trees,
+  [DR-018](../spec/decision-records/DR-018-divider-first-stage-swallow-path-sizing.md)).
+  The swallow's return path -- MODOUT's clk-to-Q through `XN3`, `XI1` and
+  `XNOR` to the toggle flop's D, and Q's launch through `XN2` and `XI2` into
+  the MODOUT flop -- has no device of `XDFFQ` in it, so DR-017 could not
+  reach it: on the DR-017 layout's own extraction `dq` crossed mid-supply
+  at the sampling edge and N=127 counted 128 at `mos_tt`/125 C and 640 MHz,
+  while a control widening the whole path by 1.25 counted 127 (RECORD-009
+  section 7). So `XDFFM` is `dff_tg_hv_first` too, `XI1` and `XI2` are
+  `inv1p25x_hv`, `XN2` is `nand2_hv_first` (its Q branch, A2), `XN3` is
+  `nand3_hv_first` (its MODIN and MODOUT branches, A1 and A3; the P branch
+  keeps the unit widths) and `XNOR` is `nor2_hv_first` (its Q branch, A).
+  Eighteen devices of XD0 carry the 1.25x widths on top of DR-017's six
+  (twenty-four in all). Each `_first` gate
+  is the shared gate with only those branch devices widened; topology,
+  instance names and pin interfaces are the shared gate's, and the shared
+  gates and every later stage are unchanged.
 - **`lock_detector.sch`**'s integrating window (`VWIN`) uses a fixed
   `rhigh` pull-up + `WIDE`-gated NMOS pull-down + `cap_cmim` load, rather
   than a sized, corner-swept RC — same "topology now, numbers later"
@@ -372,10 +395,45 @@ ordinary xschem files: open, edit, and save them in xschem as normal —
 cd design && xschem --rcfile ./xschemrc vco.sch   # interactive
 ```
 
-— then re-run `./design/netlist.sh --top <block>` to refresh the committed
-netlist. A future testbench under `sim/` will `.include` the exported
-netlist, so a schematic change is picked up automatically once that
-convention lands.
+— then re-run `./design/netlist.sh --top <block>` (with `--klt` on a host
+that forbids a raw `xschem`, see below) to refresh the committed netlist. A
+future testbench under `sim/` will `.include` the exported netlist, so a
+schematic change is picked up automatically once that convention lands.
+
+### Netlisting through `klt` (`--klt`)
+
+The fleet workers' host rules forbid netlisting with a raw `xschem`: `klt
+netlist` forces the headless flags and kills a hung run, where a raw `xschem`
+can hang for hours. The default path above is that raw call, so following the
+host rule and running the repo's own documented command used to conflict, and
+the way around it was an unrecorded `xschem` shim on `PATH`. `--klt` makes the
+host-rule-compliant path the script's own:
+
+```bash
+./design/netlist.sh --klt                 # rewrite design/netlist/*.spice
+./design/netlist.sh --klt --check         # fail if any committed export is stale
+./design/netlist.sh --klt --top <block>   # one block
+./design/sg13cmos5l/netlist.sh --klt ...  # the SG13CMOS5L port, same flags
+```
+
+`--klt` changes only where the one xschem run per block comes from. The
+exporter hands it to `klt netlist --backend local --xschem-binary <the xschem
+on PATH> --no-provenance-header` and never starts `xschem` itself, not even
+for the banner's version, which it reads from klt's report. The banner, the
+`**.subckt` promotion, the `** sch_path:` normalization, the connectivity
+guard and `--check` are the shared pipeline, so the written file is
+byte-identical to the default path's, banner and comments included. Two klt
+flags are load-bearing for that: `--no-provenance-header` keeps klt's own
+`** klt-netlist-inputs:` record line out of the export, and klt's `--block`
+is deliberately not used, because it also restores subcircuit parameters onto
+the header. Put `xschem` and a `klt` build whose `klt netlist --help` lists
+`--no-provenance-header` on PATH. The PyPI release `klayout-tools==0.10.9`
+was verified with both wrappers.
+
+`--klt --check` against the committed exports is the live proof of that
+identity (the `netlist.yml` gate keeps them equal to the default path's
+output); `design/test_netlist_export_klt.py` pins the exporter's side offline,
+with stub tools.
 
 ## SG13CMOS5L port
 
@@ -720,7 +778,7 @@ boundary (no chip-level `pll_top`/pad-ring wrapper is drawn by this port).
 
 **Netlist export**: `design/sg13cmos5l/netlist.sh` and `design/netlist.sh`
 are both thin wrappers over the same shared pipeline,
-`design/lib/netlist-export.sh` (issue #45) -- same `--top`/`--check`
+`design/lib/netlist-export.sh` (issue #45) -- same `--top`/`--check`/`--klt`
 interface, same six blocks, same expected-`.subckt` connectivity guard --
 each wrapper just parameterizes the shared script with its own design
 directory (`design/sg13cmos5l/` vs `design/`) and PDK label

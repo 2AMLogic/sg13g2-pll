@@ -151,6 +151,16 @@ def predictions(mos, temp, vdd, div_bounds, kvco):
     return div_pred, reach
 
 
+def member_path(envelope, member):
+    # Portable runs keep paths relative to the envelope. Older KLT runs
+    # recorded paths relative to the invocation directory.
+    parent = pathlib.Path(envelope).parent
+    for candidate in (parent / member, pathlib.Path(member), parent.parent / member):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def iter_reports(doc, path):
     if isinstance(doc, dict) and "requests" in doc and "corners" not in doc:
         # the conventional member path the envelope writer uses
@@ -166,11 +176,12 @@ def iter_reports(doc, path):
                 # can still have run and been collected afterwards: its
                 # report lands at the conventional per-index path. Accept
                 # it only when it names one of the member's own job ids.
-                cand = sib_dir / f"request-{r['index']}/report.json" \
+                cand = member_path(path, sib_dir / f"request-{r['index']}/report.json") \
                     if sib_dir is not None else None
-                if cand is not None and cand.is_file():
+                if cand is not None:
                     try:
-                        rec = json.load(open(cand))
+                        with cand.open() as fh:
+                            rec = json.load(fh)
                         rem = rec.get("environment", {}).get("remote") or {}
                         jids = {f.get("job_id") for f in
                                 (rem.get("fleet") or [rem])} or {None}
@@ -181,18 +192,12 @@ def iter_reports(doc, path):
                 if not isinstance(member, dict):
                     continue
             if isinstance(member, str):
-                # a --batch-set envelope names each member's report file;
-                # klt writes it relative to the invocation directory
-                cands = [pathlib.Path(member),
-                         pathlib.Path(path).parent / member,
-                         pathlib.Path(path).parent.parent / member]
-                for c in cands:
-                    if c.is_file():
-                        member = json.load(open(c))
-                        break
-                else:
-                    raise SystemExit(f"{path}: member report {r['report']!r} "
-                                     "not found (tried CWD and envelope-relative)")
+                resolved = member_path(path, member)
+                if resolved is None:
+                    raise SystemExit(f"{path}: member report {member!r} "
+                                     "not found (tried envelope-relative and CWD)")
+                with resolved.open() as fh:
+                    member = json.load(fh)
             yield r.get("job_id"), member
     else:
         yield None, doc
@@ -282,6 +287,13 @@ def grade_unit(mv, vdd=3.3):
     return grade
 
 
+def attempt_rank(row):
+    """Prefer a measured pass, then an ungraded pass, then any other attempt."""
+    if row["klt_status"] != "pass":
+        return 0
+    return 2 if row["lock_verdict"] is not None else 1
+
+
 def check_closure(report, closure):
     env = report.get("environment", {})
     staged = env.get("staged_model_inputs") or []
@@ -309,8 +321,10 @@ def main() -> None:
                     help="a real-arm request netlist (repeatable: the 3.3 V, "
                          "3.0 V and 3.6 V bodies differ; every member report "
                          "must match one of them)")
-    ap.add_argument("--control-netlist", action="append", required=True,
+    ap.add_argument("--control-netlist", action="append", default=[],
                     help="the control-arm request's pll_control.cir")
+    ap.add_argument("--expected-units", type=pathlib.Path,
+                    help="grid units.csv (exclude the pre-grid probe); report missing units")
     ap.add_argument("--out-dir", required=True,
                     help="append-only artifact dir (e.g. ../corners/pvt1)")
     a = ap.parse_args()
@@ -331,24 +345,9 @@ def main() -> None:
     div_bounds = load_divider_bounds(root)
     kvco = load_kvco_band00(root)
 
-    rows, jobs, closure_checks, no_verdict = [], [], [], []
-    # One campaign row per unit: a unit can legitimately appear in several
-    # reports (a `lost_shard`/error attempt, then its `--resume` re-run). The
-    # FIRST report's row stands, except a later `pass` row replaces an earlier
-    # non-`pass` row for the same unit -- so the fleet jobs list below keeps the
-    # full attempt trail while the units table carries one outcome per unit.
+    jobs, closure_checks = [], []
+    # Keep the first attempt at the best rank for each unit and log every job.
     by_unit = {}
-
-    def put(row, nv):
-        uid = row["unit_id"]
-        prev = by_unit.get(uid)
-        if prev is not None:
-            if prev[0]["klt_status"] != "pass" and row["klt_status"] == "pass":
-                pass                       # pass replaces the error row
-            else:
-                row = prev[0]              # earlier (or pass) row stands
-                nv = False
-        by_unit[uid] = (row, nv)
 
     for path in a.reports:
         doc = json.load(open(path))
@@ -385,15 +384,10 @@ def main() -> None:
                 vdd = sv.get("vdd_vco")
                 mv = meas_map(c)
                 grade = grade_unit(mv, vdd)
-                nv = grade["lock_verdict"] is None
-                if nv:
-                    no_verdict.append({"corner_id": c.get("corner_id"), "arm": arm,
-                                       "status": c.get("status"),
-                                       "reason": grade["reason_no_verdict"]})
                 div_pred, reach_pred = predictions(mos, temp, vdd,
                                                    div_bounds, kvco)
                 uid = f"{arm}_{mos}_{temp}c_{str(vdd).replace('.', 'v')}"
-                put({
+                row = {
                     "unit_id": uid, "arm": arm, "mos_corner": mos,
                     "temp_c": temp, "vdd_v": vdd, "corner_id": c.get("corner_id"),
                     "klt_status": c.get("status"),
@@ -403,12 +397,24 @@ def main() -> None:
                     "vc_min_v": mv.get("vc_min"),
                     "pred_divider": div_pred, "pred_vco_band00": reach_pred,
                     **grade,
-                }, nv)
-    rows = [r for r, _ in by_unit.values()]
+                }
+                if uid not in by_unit or attempt_rank(row) > attempt_rank(by_unit[uid]):
+                    by_unit[uid] = row
+    if a.expected_units:
+        with a.expected_units.open() as f:
+            expected = {r["unit_id"]: r for r in csv.DictReader(f)}
+        unexpected = by_unit.keys() - expected.keys()
+        if unexpected:
+            raise SystemExit(f"unexpected grid units: {sorted(unexpected)}")
+        for uid, point in expected.items():
+            if uid not in by_unit:
+                by_unit[uid] = {**point, "corner_id": None, "klt_status": "not_reported",
+                                "lock_verdict": None, "reason_no_verdict": "no corner report"}
+    rows = list(by_unit.values())
     no_verdict = [{"unit_id": r["unit_id"], "corner_id": r["corner_id"],
                    "arm": r["arm"], "klt_status": r["klt_status"],
                    "reason": r["reason_no_verdict"]}
-                  for r, nv in by_unit.values() if nv]
+                  for r in rows if r["lock_verdict"] is None]
 
     cols = ["unit_id", "arm", "mos_corner", "temp_c", "vdd_v", "corner_id",
             "klt_status", "i_pfd_a", "i_cp_a", "i_vco_a", "i_div_a",
@@ -438,7 +444,7 @@ def main() -> None:
                                        if r["arm"] == arm and r["lock_verdict"] == "locked")}
                    for arm in ("real", "control")},
         "units_with_no_verdict": no_verdict,
-        "staged_pdk_closure_all_ok": all(c["ok"] for c in closure_checks),
+        "staged_pdk_closure_all_ok": bool(closure_checks) and all(c["ok"] for c in closure_checks),
         "staged_pdk_checks": closure_checks,
         "batch_jobs": jobs,
     }

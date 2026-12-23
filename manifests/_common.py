@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Helpers shared by the manifests/ coverage gates and their self-tests.
 
-Six facts live here instead of once per gate:
+Shared evidence conventions:
 
   * `record_from_evidence` / `record_from_manifest` -- the authoritative
     layout record is the directory of the manifest's `4.analog` file
@@ -28,6 +28,8 @@ Six facts live here instead of once per gate:
   * `check_hash_bound` -- the adjacent-GDS binding pair (GDS present,
     recorded hash equal) with the caller's mismatch wording, the one check
     behind "hash-bound evidence" in all four gates.
+  * `gds_citations` -- the repo-relative GDS paths accepted by the PEX and
+    ERC gates for reports that use scoped paths.
 
 Stdlib only (`manifests/README.md`) and side-effect-free on import. Callers
 reach it with the idiom the gates already use:
@@ -43,7 +45,11 @@ from pathlib import Path
 
 # Physical evidence whose layout predates the current schematic. The tracking
 # issue refreshes the layout, LVS and PEX before the block can be cited again.
-STALE_PENDING = {"divider_chain": "#519"}
+# Empty: cp's entry is retired by #683 (the DR-010 Amendment 1 redraw of
+# pll_cp, its LVS, ERC and PEX evidence all describe the export #671 landed),
+# as #195 retired cp's first entry and #519 retired divider_chain's. Every
+# block is held to the full freshness checks.
+STALE_PENDING = {}
 
 
 def sha256_file(path):
@@ -53,6 +59,22 @@ def sha256_file(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return "sha256:" + h.hexdigest()
+
+
+def gds_citations(root, gds):
+    """Return the record's GDS path and its verified store path, if present.
+
+    klt can record the resolved path of a deduplicated GDS (#646). That
+    target must be in the sibling reports/objects directory and named by
+    the SHA-256 of the layout bytes.
+    """
+    paths = {gds.relative_to(root).as_posix()}
+    if gds.is_symlink() and gds.is_file():
+        target = gds.resolve()
+        if target.parent == gds.parent.parent / "objects" \
+                and target.name == sha256_file(gds).removeprefix("sha256:"):
+            paths.add(target.relative_to(root).as_posix())
+    return paths
 
 
 def load(path):

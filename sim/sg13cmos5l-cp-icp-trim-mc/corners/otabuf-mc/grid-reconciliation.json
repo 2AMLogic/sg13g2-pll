@@ -1,0 +1,145 @@
+{
+ "probe": {
+  "report": "reports/sim.otabuf_mc_positive_probe.json",
+  "request": "otabuf_mc_positive_probe.request.json",
+  "job_ids": [
+   "klt-sim-0329e509c0fc"
+  ],
+  "populations_expected": 1,
+  "populations_collected": 1,
+  "units_expected": 3,
+  "units_collected": 3,
+  "units_missing": 0,
+  "units_duplicated": [],
+  "units_unexpected": 0,
+  "measurement_rows_ok": true,
+  "measurements_declared": 25,
+  "counted_totals": {
+   "pass": 3,
+   "fail": 0,
+   "error": 0,
+   "inconclusive": 0
+  },
+  "header_totals": {
+   "pass": 3,
+   "fail": 0,
+   "error": 0,
+   "inconclusive": 0
+  },
+  "requested_mc": {
+   "n": 3,
+   "seed": 178,
+   "vary": "mismatch"
+  },
+  "reported_mc": {
+   "n": 3,
+   "seed": 178,
+   "vary": "mismatch"
+  },
+  "ok": true
+ },
+ "control": {
+  "report": "reports/sim.otabuf_mc_negative_control.json",
+  "request": "otabuf_mc_negative_control.request.json",
+  "job_ids": [
+   "klt-sim-4dccb015ab61"
+  ],
+  "populations_expected": 1,
+  "populations_collected": 1,
+  "units_expected": 20,
+  "units_collected": 20,
+  "units_missing": 0,
+  "units_duplicated": [],
+  "units_unexpected": 0,
+  "measurement_rows_ok": true,
+  "measurements_declared": 25,
+  "counted_totals": {
+   "pass": 20,
+   "fail": 0,
+   "error": 0,
+   "inconclusive": 0
+  },
+  "header_totals": {
+   "pass": 20,
+   "fail": 0,
+   "error": 0,
+   "inconclusive": 0
+  },
+  "requested_mc": {
+   "n": 20,
+   "seed": 178,
+   "vary": "mismatch"
+  },
+  "reported_mc": {
+   "n": 20,
+   "seed": 178,
+   "vary": "mismatch"
+  },
+  "ok": true
+ },
+ "grid": {
+  "report": "reports/sim.otabuf_mc.json",
+  "request": "otabuf_mc.request.json",
+  "job_ids": [
+   "klt-sim-89bffcb7c735",
+   "klt-sim-7bea7319ccd6",
+   "klt-sim-2a7a64db0f3c",
+   "klt-sim-1ce80e464be3",
+   "klt-sim-7d176817b4b3",
+   "klt-sim-21b8d777c93e",
+   "klt-sim-ac7dbccecdf2",
+   "klt-sim-fc6dcf2110cd",
+   "klt-sim-ed1effff4743",
+   "klt-sim-4056ace43b64",
+   "klt-sim-555d0c55e6ec",
+   "klt-sim-6832639716c4",
+   "klt-sim-e0b9f44419b0"
+  ],
+  "populations_expected": 15,
+  "populations_collected": 15,
+  "units_expected": 1500,
+  "units_collected": 1500,
+  "units_missing": 0,
+  "units_duplicated": [],
+  "units_unexpected": 0,
+  "measurement_rows_ok": true,
+  "measurements_declared": 25,
+  "counted_totals": {
+   "pass": 1500,
+   "fail": 0,
+   "error": 0,
+   "inconclusive": 0
+  },
+  "header_totals": {
+   "pass": 1500,
+   "fail": 0,
+   "error": 0,
+   "inconclusive": 0
+  },
+  "requested_mc": {
+   "n": 100,
+   "seed": 178,
+   "vary": "mismatch",
+   "quantiles": [
+    0.5,
+    5,
+    50,
+    95,
+    99.5
+   ]
+  },
+  "reported_mc": {
+   "n": 100,
+   "seed": 178,
+   "vary": "mismatch",
+   "quantiles": [
+    0.5,
+    5.0,
+    50.0,
+    95.0,
+    99.5
+   ]
+  },
+  "ok": true
+ }
+}

@@ -15,9 +15,11 @@
   (the sibling design and compatibility test this ports);
   `sim/sg13cmos5l-closed-loop-lock/records/RECORD-005`, `RECORD-006`;
   `sim/sg13cmos5l-cp-icp-trim/records/RECORD-002`; spec row 1 (`VCTRL`
-  0.3-2.7 V)
+  0.3-2.7 V); Amendment 1: #671,
+  `sim/sg13cmos5l-cp-icp-trim/records/RECORD-008`
 - **Evidence**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-005`,
-  `sim/sg13cmos5l-closed-loop-lock/records/RECORD-007`
+  `sim/sg13cmos5l-closed-loop-lock/records/RECORD-007`; Amendment 1 (#671):
+  `sim/sg13cmos5l-cp-icp-trim/records/RECORD-009`
 
 ---
 
@@ -59,16 +61,18 @@ solved the identical tail-charge term this way:
   `VDUMP`. Outside its range, an OTA's tail collapses and its output device
   turns off, so the two OTAs do not fight.
 
-Sizing (all `sg13_hv_*`, DR-002 Decision 0):
+Sizing (all `sg13_hv_*`, DR-002 Decision 0). The right-hand column is
+Amendment 1 below (#671); the 2026-10-09 sizes are kept for the records that
+measured them (RECORD-005, RECORD-008):
 
-| Device | W/L | Why |
-|---|---|---|
-| `MTN` (gate `IBN`) | 12u/1u | 1.5x the 8u/1u NMOS mirror device, so about 1.5x `Icp`. The tail scales with the trim code and exceeds `Icp` at every code, so a one-sided PFD state (acquisition) cannot collapse `VDUMP` |
-| `MTP` (gate `IBP`) | 36u/1u | 1.5x the 24u/1u PMOS mirror device, same reason |
-| `MN1`/`MN2` | 2u/1u | Small on purpose; see "Loading" below |
-| `MP1`/`MP2` | 6u/0.5u | Small on purpose. Bulk is on `PSRC` (no body effect) |
-| `MN3`/`MN4` (PMOS) | 24u/1u | 1:1 mirror load. A ratioed load adds systematic offset |
-| `MP3`/`MP4` (NMOS) | 16u/1u | 1:1 mirror load |
+| Device | W/L (2026-10-09) | W/L (Amendment 1) | Why |
+|---|---|---|---|
+| `MTN` (gate `IBN`) | 12u/1u | 12u/1u | 1.5x the 8u/1u NMOS mirror device, so about 1.5x `Icp`. The tail scales with the trim code and exceeds `Icp` at every code, so a one-sided PFD state (acquisition) cannot collapse `VDUMP` |
+| `MTP` (gate `IBP`) | 36u/1u | 36u/1u | 1.5x the 24u/1u PMOS mirror device, same reason |
+| `MN1`/`MN2` | 2u/1u | 2u/1u | Small on purpose; see "Loading" below |
+| `MP1`/`MP2` | 6u/0.5u | 9u/0.5u | Small on purpose. Bulk is on `PSRC` (no body effect). 9u from Amendment 1 |
+| `MN3`/`MN4` (PMOS) | 24u/1u | 96u/2u | 1:1 mirror load. A ratioed load adds systematic offset. 96u/2u from Amendment 1 |
+| `MP3`/`MP4` (NMOS) | 16u/1u | 64u/2u | 1:1 mirror load. 64u/2u from Amendment 1 |
 
 **Interface change**: `cp_dumpbuf`'s `IBIAS` pin is replaced by `IBN`, and a
 new `IBP` pin is added. `cp.sch` wires them to its own mirror-bias nodes
@@ -188,3 +192,121 @@ unchanged.
 - **SG13G2 is untouched.** `design/cp_dumpbuf.sch` (the SG13G2 original) is
   still the source follower. Porting this change there is a separate
   decision.
+
+## Amendment 1 (2026-12-21, #671): mirror loads widened and lengthened, PMOS input pair widened, so condition 1 holds at the 80 uA code across PVT
+
+- **Decided by**: Builder agent, issue #671
+- **Trigger**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-008` (#517)
+  graded condition 1 on the pinned closure at 15 PVT corners and failed it
+  at the 80 uA code at `mos_ss`/125 C (103.12 mV) and `mos_sf`/125 C
+  (101.35 mV), with `mos_tt`/125 C a near miss (97.57 mV).
+- **Verification**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-009`
+  (same decks, same limits, pinned closure, batch fleet).
+- **Scope**: `cp_dumpbuf` only. `cp_leg_p`, `cp_leg_n`, the switches, the
+  inverters, the DR-006 bias replica and every pass bound are unchanged.
+
+### Where the bound is lost, and what holds it there
+
+RECORD-008 reports a maximum over `VOUT` 0.30-2.70 V without saying where
+in the window it lies. On the baseline at the binding corner
+(`mos_ss`/125 C, 80 uA code) it lies at the **bottom**: the signed offset is
+**+103.12 mV at `VOUT` = 0.30 V** (`VDUMP` above `VOUT`), crosses zero near
+1.1 V, and reaches -36.1 mV at 2.7 V. At that point the NMOS-input OTA is
+off (`NSRC` = 0 V, `VOUT` is below its input range), so the PMOS-input OTA
+acts alone: `PSRC` = 1.581 V, its mirror diode `PDA` = 0.925 V, and
+`VDUMP` = 0.403 V. The N leg is sinking its 80 uA *from* `VDUMP` through the
+dump switch and the DR-006 cascode, and its nodes show what that costs at
+80 uA: `tail` = 0.324 V (the leg mirror's own overdrive), `sw` = 0.388 V,
+so the cascode device has **64 mV** of `VDS` and the 6u/0.3u dump switch
+15 mV. Below about 0.40 V the leg cannot sink its full current, and with the
+P leg sourcing all of it into `VDUMP` the buffer must sink the difference;
+with the PMOS OTA's finite transconductance that costs
+`VDUMP - VOUT = deficit / gm`. A scratch diagnostic (single corner, not
+committed evidence) separated the two terms:
+
+| Variant at `mos_ss`/125 C, 80 uA code | `VDUMP` at `VOUT` = 0.30 V | max idle offset 0.30-2.70 V |
+|---|---|---|
+| DR-010 baseline | 0.403 V | 103.12 mV |
+| Tail ratio 1.5x -> 1.25x, 1.1x | 0.404 V | 103.27, 104.14 mV |
+| Mirror loads 4x wider, 2x longer (no pair change) | 0.388 V | 88.27 mV |
+| PMOS pair L 0.5 -> 1.0 um at W = 6u / at equal area (3u/1u) | 0.40 V | 123.05, 154.00 mV |
+| N leg 2x / 4x wider (diagnostic only, out of scope) | 0.379 / 0.368 V | 79.02, 67.98 mV |
+| N-leg dump switch 10x wider (diagnostic only) | 0.400 V | 99.91 mV |
+
+In the buffer-only variants tabled above, `VDUMP` stays at 0.39-0.40 V, so the
+N leg's sink compliance at 80 uA, converted by the buffer's transconductance,
+is the larger term. From these scratch runs, roughly 88 mV of the 103 mV is
+that term and about 15 mV is the PMOS OTA's own mirror-level systematic offset
+(the level gap `PDA - VOUT` = 0.625 V, the mechanism the issue named). Treat
+the split as a single-corner estimate, not a measured decomposition, and the
+two terms as not independent: the adopted sizing below, which leaves the leg
+unchanged and also widens the PMOS pair, holds 76.95 mV at `VOUT` = 0.30 V, so
+its `VDUMP` is at most 0.377 V there. A stronger buffer therefore moves
+`VDUMP` too. The leg's compliance
+floor is a `cp_leg_n` property, rises with the trim code (it is 0.315 V at
+the 10 uA code) and is outside this amendment; the buffer-side levers are the
+mirror level and the PMOS OTA's transconductance.
+
+### Decision
+
+| Device | 2026-10-09 | Amendment 1 | Effect |
+|---|---|---|---|
+| `MN3`/`MN4` (PMOS mirror load) | 24u/1u | **96u/2u** | The NMOS OTA's mirror load (on `NDA`). 4x the width at 2x the length doubles W/L, which lowers its overdrive (not measured at each code), so `NDA` moves up (2.230 -> 2.369 V at 80 uA, `mos_ss`/125 C), which is the top-of-range error; the longer L reduces channel-length modulation. 1:1 kept |
+| `MP3`/`MP4` (NMOS mirror load) | 16u/1u | **64u/2u** | The PMOS OTA's mirror load (on `PDA`), also W/L doubled: its zero-error level `PDA` moves down (0.925 -> 0.789 V at 80 uA, `mos_ss`/125 C). Same 1.5 PMOS:NMOS width ratio as before |
+| `MP1`/`MP2` (PMOS input pair) | 6u/0.5u | **9u/0.5u** | The PMOS OTA is the one that works at the bottom of the range; 1.5x its width cuts the leg-deficit term by its transconductance and lowers its `|VGS|`, so it keeps headroom to a higher `VOUT` |
+| `MTN`, `MTP`, `MN1`/`MN2` | 12u/1u, 36u/1u, 2u/1u | unchanged | The tail stays 1.5x `Icp` at every code (tail > `Icp` holds); the NMOS pair does not act at the binding point |
+
+Measured at `mos_ss`/125 C with the DR-010 decks (scratch; RECORD-009 is the
+committed, full-PVT run):
+
+| Trim code | 2.5 uA | 5 uA | 10 uA | 20 uA | 40 uA | 80 uA |
+|---|---|---|---|---|---|---|
+| baseline, max idle offset (mV) | 13.69 | 14.51 | 15.36 | 28.50 | 54.09 | 103.12 |
+| Amendment 1 (mV) | 8.00 | 8.71 | 9.39 | 18.98 | 38.54 | **76.95** |
+
+The same sizing at the second failing corner, `mos_sf`/125 C: 101.35 ->
+75.02 mV at 80 uA. Over the PVT grid (RECORD-009) the binding value is
+**76.95 mV at `mos_ss`/125 C**, 23.05 mV inside the bound, and all 102
+condition-1 checks pass. Loading at its own binding corner (`mos_ff`/-40 C,
+`VOUT` = 2.7 V): 10.84 -> 14.69 fF against 16.9 fF (all 210 checks pass). Buffer PM at
+`mos_ss`/125 C: 74.1-79.3 -> 75.9-86.2 deg. DC loop gain +3.5 dB; UGF 99 ->
+50 MHz at the 2.7 V point. Over the PVT grid (RECORD-009) the UGF minimum
+is 43.0 MHz, 1.76x the highest reference frequency in row 2 (24.4 MHz). The 10 uA code the closed-loop records operate drops from 15.4 to
+9.4 mV at this corner. Whole-`cp` idle current at the 10 uA code moves
+61.01 -> 61.31 uA. One-sided (acquisition) offsets improve at both codes
+(`mos_ss`/125 C, 10 uA: 182.5 / 204.5 -> 161.8 / 173.8 mV).
+
+### Alternatives measured and not adopted
+
+- **Capping the tail's scaling** (the issue's first example). A lower tail
+  ratio moves `PDA` but not the leg's compliance: 1.25x and 1.1x give 103.3
+  and 104.1 mV, and they spend the tail > `Icp` margin that acquisition
+  relies on. Rejected on the measurement, not on principle.
+- **Lengthening the input pairs** (the issue's second example). At 80 uA the
+  pair's overdrive (`I/gm`) grows faster than its channel-length modulation
+  falls: 6u/1u gives 123 mV and 3u/1u (equal area) 154 mV. Rejected.
+- **Wider still.** A 1.8x PMOS pair gives 72.43 mV but 14.78 fF at
+  `mos_ss`/125 C, which leaves single-digit loading margin at the corner
+  that binds; 6x mirror loads give 74.80 mV for a further UGF drop to
+  35 MHz. The chosen point balances a 23.05 % condition-1 margin against a 13 %
+  condition-2 margin.
+
+### Consequences of Amendment 1
+
+- **Condition 2 margin shrinks, by design.** The buffer adds 14.69 fF at its
+  worst point (was 10.84 fF), still under the 16.9 fF = 1 % of C1 bound. At
+  the loop's own operating point the added capacitance is lower (the PMOS
+  pair's gate is bootstrapped below about 2.4 V); the loop-phase-margin
+  consequence stays with #196.
+- **Buffer bandwidth halves** with the larger loads: UGF 43-118 MHz over the
+  15 corners (RECORD-008: 99-278 MHz), 1.76x the highest reference frequency
+  in row 2 at the minimum; the settling time constant stays a few ns against
+  a 41-286 ns period.
+- **Random offset** is still not bounded (#672); the 1.5x PMOS pair improves
+  its input-referred mismatch by about `sqrt(1.5)` by area alone, unmeasured.
+- **The N leg's sink compliance at the top codes** (about 0.40 V at 80 uA) is
+  the remaining term at the bottom of the range and is not addressed here.
+- **Layout and PEX evidence for `pll_cp` is stale again** until #683 redraws
+  the #195 layout for these six devices and refreshes its LVS, ERC and PEX;
+  `manifests/check_pex_coverage.py` carries `cp` in `STALE_PENDING` against
+  #683, as it did against #195 for the first DR-010 sizing.

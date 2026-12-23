@@ -8,6 +8,11 @@ revision. Nothing in klt can grade that, so this gate checks it directly.
 sim/README.md carries a "Cold start" section with (a) a pin block, one line
 per PDK tree, ``PDK-PIN <tree> <40-hex commit | UNKNOWN>``, and (b) a bench
 index table, one row per bench: ``| `slug` | `entry` | `invocation` |``.
+The pin block is read through ``sim/tools/cold_start.py``, the one reader of
+that section, shared with the pinned-PDK staging helper
+(``stage_pinned_pdk.resolve_pinned_pdk``), whose opt-in checkout check used to
+take the first concrete pin line anywhere in the README instead (#686); the
+bench index table and the pin rules below stay this gate's own.
 
 For every sim/<slug>/ that has a records/ directory the gate requires:
   * the slug is in the index, and every indexed slug exists (both ways);
@@ -49,16 +54,20 @@ the same bench through ``KEY: value`` lines (format: sim/README.md,
     a defect-free record, never resolves a defect, and must not carry
     ``ADDENDUM-PDK``/``ADDENDUM-TOOL``/``ADDENDUM-RERUN``.
 The ``ADDENDUM-<KEY>: <value>`` line grammar, the four keys every kind
-carries, the supported kinds and the same-bench record target are read once
-for this gate and the records gate (characterization/addendum.py, #645); the
-kind-specific payloads, the hash binding and the resolution rules are this
-gate's own.
+carries, the supported kinds and the same-bench record target of ``FOR`` and
+``RERUN`` are read once for this gate and the records gate
+(characterization/addendum.py, #645); the kind-specific payloads, the hash
+binding and the resolution rules are this gate's own.
 A valid association resolves the original's defect (the KNOWN_DEFECTS entry
 stays until a human removes it; it is then reported as resolved). Missing,
 contradictory, dangling, cyclic, cross-bench, duplicate or hash-mismatched
-associations fail closed. Historical revisions that differ from today's pin
-are kept as-is and reported, never rewritten. Item 9 stays unmet/uncited
-while any defect is unresolved or any pin is UNKNOWN.
+associations fail closed. A recovered addendum contradicts its original
+when a revision the original cites is not a prefix of a recovered revision:
+any of them for an unqualified citation, the one for the tree a
+tree-qualified citation names (both read by ``cited_revisions``, the one
+citation grammar, as in ``check_record``). Historical revisions that differ
+from today's pin are kept as-is and reported, never rewritten. Item 9 stays
+unmet/uncited while any defect is unresolved or any pin is UNKNOWN.
 
 Stdlib only. Exit 0 = pass, 1 = fail.
 
@@ -73,7 +82,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "characterization"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sim" / "tools"))
 import addendum  # noqa: E402
+import cold_start  # noqa: E402
 
 FOLLOWUP = 182  # backfill of PDK revision for pre-gate records
 
@@ -121,7 +132,6 @@ KNOWN_DEFECTS = {p: FOLLOWUP for p in _GRANDFATHERED}
 
 REV_RE = re.compile(r"PDK[^\n]{0,60}?(?:revision|commit|rev)[^\n]{0,40}?\b([0-9a-f]{12,40})\b", re.I)
 TOOL_RE = re.compile(r"ngspice[- ]?\d+|\bklt \d+\.\d+", re.I)
-PIN_RE = re.compile(r"^PDK-PIN (\S+) ([0-9a-f]{40}|UNKNOWN)\s*$", re.M)
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
 
 
@@ -236,10 +246,11 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
     if a is None:
         pass
     elif a["KIND"] == "recovered":
-        text = (sim / rel).read_text(errors="replace")
-        revs = {m.lower() for m in REV_RE.findall(text)}
-        allrevs = set(a["pdk"].values())
-        bad = [r for r in revs if not any(x.startswith(r) for x in allrevs)]
+        unqualified, qualified = cited_revisions((sim / rel).read_text(errors="replace"))
+        rec = a["pdk"]
+        bad = [r for r in unqualified if not any(x.startswith(r) for x in rec.values())]
+        bad += [f"{r} ({t})" for r, trees in qualified.items() for t in trees
+                if t not in rec or not rec[t].startswith(r)]
         if bad:
             errs.append(f"{a['addendum']}: contradicts revision(s) {sorted(bad)} cited by {rel}")
         else:
@@ -254,11 +265,12 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
     else:
         rr = a["RERUN"]
         rp = sim / rr
-        if not rr.startswith(a["bench"] + "/records/") or ".." in rr or "/" in rr[len(a["bench"]) + 9:]:
+        problem = addendum.target_problem(rr, sim, a["bench"])
+        if problem and problem[0] == addendum.CROSS_BENCH:
             errs.append(f"{a['addendum']}: ADDENDUM-RERUN {rr} is not a record in the same bench")
         elif rr == rel:
             errs.append(f"{a['addendum']}: record cannot supersede itself")
-        elif not (rp.is_file() and Path(rr).name.startswith("RECORD-")):
+        elif problem:
             errs.append(f"{a['addendum']}: dangling ADDENDUM-RERUN {rr}")
         elif Path(rel).name not in rp.read_text(errors="replace"):
             errs.append(f"{a['addendum']}: rerun {rr} does not cite {Path(rel).name} (unrelated)")
@@ -280,12 +292,27 @@ def benches(sim):
 
 
 def parse_readme(sim):
+    """The Cold start pins (``cold_start.pins``) and the bench index rows of
+    ``sim/README.md``; ``(None, None, errors)`` when there is no such section."""
     text = (sim / "README.md").read_text()
-    if "## Cold start" not in text:
+    sect = cold_start.section(text)
+    if sect is None:
         return None, None, ['sim/README.md has no "## Cold start" section']
-    sect = text.split("## Cold start", 1)[1]
-    sect = re.split(r"\n## ", sect, 1)[0]
-    return dict(PIN_RE.findall(sect)), {m[0]: m[1:] for m in ROW_RE.findall(sect)}, []
+    return (cold_start.pins(text),
+            {m[0]: m[1:] for m in ROW_RE.findall(sect)}, [])
+
+
+def cited_revisions(text):
+    """`(unqualified, qualified)`: the PDK revisions a record cites, lowercased.
+
+    `qualified` maps a revision written in the tree-qualified form ("<tree>
+    [revision] <hex>") to the trees it names; `unqualified` holds every other
+    cited revision.
+    """
+    qualified = {}  # hex -> {trees}
+    for t, h in TREE_REV_RE.findall(text):
+        qualified.setdefault(h.lower(), set()).add(t.lower())
+    return {m.lower() for m in REV_RE.findall(text)} - set(qualified), qualified
 
 
 def check_record(path, pin, tree_pins=None):
@@ -299,10 +326,8 @@ def check_record(path, pin, tree_pins=None):
     text = path.read_text(errors="replace")
     errs, disc = [], []
     tree_pins = tree_pins or {}
-    qualified = {}  # hex -> {trees}
-    for t, h in TREE_REV_RE.findall(text):
-        qualified.setdefault(h.lower(), set()).add(t.lower())
-    revs = {m.lower() for m in REV_RE.findall(text)} | set(qualified)
+    unqualified, qualified = cited_revisions(text)
+    revs = unqualified | set(qualified)
     if not revs:
         errs.append("no PDK revision (commit hash) cited")
     else:
