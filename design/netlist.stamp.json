@@ -2,12 +2,12 @@
   "schema_version": 1,
   "trees": {
     "design": {
-      "source_files": 60,
-      "sources_sha256": "2dd0e4a8982dfa39fa9a9b9155720f00811399dc9ce69013b13a6ed493d02d01"
+      "source_files": 70,
+      "sources_sha256": "f18d5f4ec04e19a4d53427b1f60f9c93a12aa353c5b1addf4dc850278b9650e1"
     },
     "design/sg13cmos5l": {
-      "source_files": 60,
-      "sources_sha256": "f9b42f61f7a693de9f3e03e82b75c5ff8c2ff21207a7c396db22df96bf13203a"
+      "source_files": 70,
+      "sources_sha256": "a9747541e3753d074825713a90a361b0105a66685b97c70e52fb84e88ad1825d"
     }
   },
   "netlists": {
