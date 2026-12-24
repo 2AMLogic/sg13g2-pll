@@ -5,7 +5,8 @@
 `gen_frontend_dut.py` renders every candidate RECORD-004 and RECORD-005 score from the
 committed DR-018 snapshot; these tests keep the committed snapshot bytes reproducible and
 the `_xd2` conversion confined to XD1 and XD2. `swallow_evidence.py` reads the per-stage
-swallow vector RECORD-005's stage attribution rests on.
+swallow vector RECORD-005's stage attribution rests on; `xd0_launch_evidence.py` reads the
+XD0 one-shot and launch timing RECORD-006 reads on the committed `mech` dumps.
 """
 import importlib.util
 import re
@@ -28,6 +29,7 @@ def load(name, path):
 
 gen = load("gen_frontend_dut", HERE / "gen_frontend_dut.py")
 ev = load("swallow_evidence", HERE / "frontends" / "swallow_evidence.py")
+xl = load("xd0_launch_evidence", HERE / "frontends" / "xd0_launch_evidence.py")
 
 
 def counts(ck, ck1, ck2, ck3, ck4, ck5):
@@ -176,6 +178,87 @@ class MechPhase(unittest.TestCase):
                 text = snapshot.read_text()
                 for probe in probes:
                     self.assertTrue(resolves(text, probe), probe)
+
+
+class Xd0LaunchEvidence(unittest.TestCase):
+    """`xd0_launch_evidence.py` on synthetic dumps and on RECORD-006's committed mech waves."""
+
+    STEP = 10e-12
+
+    def square(self, low_from, high_for, period, n=4000):
+        """0 before low_from, then high for high_for every period (integer ps)"""
+        out = []
+        for i in range(n + 1):
+            ph = (i * 10 - low_from) % period
+            out.append(1.0 if 0 <= ph < high_for else 0.0)
+        return out
+
+    def low_windows(self, start, end, period, n=4000):
+        """1 except inside [start, end) of every period (integer ps)"""
+        return [0.0 if start <= (i * 10) % period < end else 1.0 for i in range(n + 1)]
+
+    def waves(self, net1, dmodout):
+        # CK rises at 995 ps and every 1000 ps (ideal steps interpolate to the
+        # half sample); dq copies CK; the modulus flop master node peaks at 0.5 V
+        ck = self.square(0, 500, 1000)
+        return {"t": [i * self.STEP for i in range(len(ck))], "ck": ck, "net1": net1,
+                "xd0_dmodout": dmodout, "xd0_dq": ck[:],
+                "xd0_dffq_m": ck[:], "xd0_dffq_s": ck[:],
+                "xd0_dffm_m": [0.5 * v for v in ck], "xd0_dffm_s": ck[:]}
+
+    IDEAL_LAUNCH = (1, 1000, 3000, 1300, 2300, 4000)
+
+    def test_period_one_shot_and_launch_delay_of_an_ideal_unit(self):
+        # net1 rises 10 ps after every third CK rise and stays high one period;
+        # dmodout falls and rises 300 ps after a CK rise
+        a, b, c, d, e, f = self.IDEAL_LAUNCH
+        w = self.waves(self.square(a, b, c), self.low_windows(d, e, f))
+        period, widths, gaps = xl.one_shot(w)
+        self.assertAlmostEqual(period, 1000.0, places=0)
+        for width in widths:
+            self.assertAlmostEqual(width, 1.0, places=2)
+        for gap in gaps:
+            self.assertAlmostEqual(gap, 2.0, places=2)
+        lvl = 0.5
+        cks = xl.crossings(w["t"], w["ck"], lvl, True)
+        falls = xl.after(cks, xl.crossings(w["t"], w["xd0_dmodout"], lvl, False))
+        rises = xl.after(cks, xl.crossings(w["t"], w["xd0_dmodout"], lvl, True))
+        self.assertTrue(falls and rises)
+        for delay in falls + rises:
+            self.assertAlmostEqual(delay, 300.0, places=0)
+        self.assertEqual(xl.after(cks[:0], [1e-9]), [])
+
+    def test_a_stuck_one_shot_is_one_long_run(self):
+        w = self.waves([1.0] * 4001, [0.0] * 4001)
+        _, widths, gaps = xl.one_shot(w)
+        self.assertEqual((len(widths), gaps), (1, []))
+        self.assertAlmostEqual(widths[0], 40.0)  # the whole 40-period window
+        self.assertEqual(xl.high_runs(w["t"], [0.0] * 4001, 0.5), [])
+
+    def test_report_names_each_quantity(self):
+        a, b, c, d, e, f = self.IDEAL_LAUNCH
+        w = self.waves(self.square(a, b, c), self.low_windows(d, e, f))
+        lines = xl.report(w)
+        self.assertEqual(lines[0], "T = 1000 ps")
+        self.assertIn("net1 high, CK periods (min/med/max): 1.00/1.00/1.00; gaps: 2.00/2.00/2.00", lines[1])
+        self.assertIn("xd0_dq after its CK rise (ps, min/med/max): fall 500.00/500.00/500.00, rise 0.00/0.00/0.00",
+                      lines[2])
+        self.assertIn("xd0_dmodout after its CK rise (ps, min/med/max): fall 300.00/300.00/300.00, "
+                      "rise 300.00/300.00/300.00", lines[3])
+        self.assertIn("  xd0_dffm_m low/high (V): 0.00/0.50", lines)
+
+    def test_record_006_one_shot_never_sticks_at_any_corner(self):
+        root = HERE / "frontends" / "tspc_mstg_xd2" / "corners"
+        waves = sorted(root.glob("waves-n127_*_f1562_mech.csv.gz"))
+        if not waves:
+            self.skipTest("tspc_mstg_xd2 mech waves not collected here")
+        self.assertEqual(len(waves), 9)
+        for path in waves:
+            with self.subTest(unit=path.name):
+                _, widths, _ = xl.one_shot(xl.load_waves(path))
+                self.assertTrue(widths)
+                self.assertLess(max(widths), 1.25)
+                self.assertGreater(min(widths), 0.7)
 
 
 if __name__ == "__main__":
