@@ -64,3 +64,28 @@ Still proposed; spec unchanged. RECORD-003 saved the `XFRT` D, CK, Q and interna
 Consequence: the 825 to 1277 MHz deck-arithmetic figures are not a logical-failure bound and should not be
 used alone to pick a lower top-of-band; whether duty-distorted, k+1/k+2 retiming at 1562.0 MHz is acceptable is
 a ratification question, with the other seven corners' waveforms still missing. R-3 is unchanged.
+
+## Update (RECORD-005, issue #514: the front end converted through XD2)
+
+Still proposed; spec unchanged. RECORD-005 read RECORD-004's band-top units per FB period
+(`swallows(XD_i) = ck_i - 2 * ck_(i+1)`) and extended the structural candidates from XD0 to XD1 and XD2
+(schematic level, batch fleet). Findings:
+
+- The N=127 miscounts at 1562 MHz of the XD0-replaced candidates are a missed swallow in XD1: every scored
+  125 reads `XD0..XD4 = 1, 0, 1, 1, 1`. XD1 swallows only where the committed flop's clk->Q is 571 ps or less,
+  because `mod1` reaches XD1's modulus register at least 1204 ps after the `ck1` edge that opened its window,
+  before a NAND2 and an inverter, against the 1280 ps `ck1` period.
+- With XD1 and XD2 converted as well, N=127 divides exactly at 1562 MHz at 8 of 9 corners (dynamic
+  transmission-gate flops) and 6 of 9 (TSPC). `mos_ss`/27 C, one of the corners the RECORD-002 update recorded
+  as stopping between 1400 and 1562 MHz, is exact for N=64 and N=127 at both band ends with the dynamic
+  transmission-gate flops and for every screened point except N=127 at 1562 MHz with TSPC, so a structural
+  change of the first three cells replaces the "needs chain-stage sizing" consequence there.
+- `mos_tt`/125 C fails in XD0 by two measured mechanisms (the keeper-less transmission-gate flop's toggle loop
+  does not settle within the period; the TSPC modulus register misses zeros that arrive after its precharge
+  phase), and the keeper-less flop gives different verdicts on two correct simulators at 640 MHz. The TSPC
+  front end also counts 128 at `mos_ss`/27 C and 2.97 V, in XD0.
+- No per-corner bracket is measured for any converted design, and the 1562.0 MHz top of band is not exact for
+  N=127 at all nine corners.
+
+Consequence: R-3 is unchanged and no lower top of band follows from these endpoints. The remaining limit is
+XD0 at 125 C and at the slow corners; the brackets, the all-code sweep and any landing stay on #514.

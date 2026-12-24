@@ -30,6 +30,11 @@ PHASE is one of:
             current; at band top also dump both polarities through XFRT.
   firstfail  per-stage counts at each measured first failure (--brackets).
   alln      every programming word at 1562 MHz across the nine corners.
+  mech      issue #514's swallow-timing evidence: N=127 at 1562 MHz at the
+            nine corners plus both codes at mos_tt/125 C/640 MHz, per-stage
+            counts and a two-period dump of the XD0..XD2 modulus path
+            (mod0..mod2, the one-shot net1, the three cells' dq/dmodout and
+            the XD0 flops' state nodes) with the stage nodes. Batch fleet.
   controls  one 10 ps resolution-control unit at the nominal first-failing
             frequency plus two wave-dump units (first-fail + neighbour,
             N=64 nominal) for the failing-stage isolation. Batch fleet.
@@ -481,12 +486,34 @@ def repair_units():
             for mos, temp in (("mos_tt", 125), ("mos_ss", 125), ("mos_tt", 27))]
 
 
+# mech wave units: the stage nodes, then the XD0..XD2 modulus path and the two
+# XD0 flops' state nodes (the template's .ic nodes). Every node exists in the
+# committed chain and in each structural candidate, so the same vectors read
+# the swallow timing of both.
+MECH_PROBES = [
+    ("xdiv.mod0", "mod0"), ("xdiv.mod1", "mod1"), ("xdiv.mod2", "mod2"),
+    ("xdiv.net1", "net1"),
+    ("xdiv.xd0.dq", "xd0_dq"), ("xdiv.xd0.dmodout", "xd0_dmodout"),
+    ("xdiv.xd0.xdffq.m", "xd0_dffq_m"), ("xdiv.xd0.xdffq.s", "xd0_dffq_s"),
+    ("xdiv.xd0.xdffm.m", "xd0_dffm_m"), ("xdiv.xd0.xdffm.s", "xd0_dffm_s"),
+    ("xdiv.xd1.dq", "xd1_dq"), ("xdiv.xd1.dmodout", "xd1_dmodout"),
+    ("xdiv.xd2.dq", "xd2_dq"), ("xdiv.xd2.dmodout", "xd2_dmodout"),
+]
+# The hot corner at the band floor: the 125 C point is where the candidates'
+# XD0 flops change regime, at both ends of the band.
+MECH_FLOOR = ("mos_tt", 125, 3.3)
+
+
 def frontend_units(phase, brackets):
     """Operating points for the structural candidates and the matched comparator."""
     if phase == "firstfail":
         cells = json.loads(pathlib.Path(brackets).read_text())["cells"]
         points = [(c["mos"], c["temp"], c["vdd"], c["n_nominal"], int(c["first_fail_mhz"]))
                   for c in cells if c["first_fail_mhz"] is not None]
+    elif phase == "mech":
+        points = [(mos, temp, vdd, 127, TOP_MHZ) for mos, temp, vdd in PVT]
+        points.append((*MECH_FLOOR, 127, BOTTOM_MHZ))
+        points.append((*MECH_FLOOR, 64, BOTTOM_MHZ))
     else:
         codes = range(64, 128) if phase == "alln" else N_LIST
         freqs = (TOP_MHZ,) if phase == "alln" else (BOTTOM_MHZ, TOP_MHZ)
@@ -501,7 +528,14 @@ def frontend_units(phase, brackets):
         meta = {"unit": unit_id(n, mos, temp, vdd, freq, "_" + phase),
                 "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
                 "temp": temp, "vdd": vdd, "fin_mhz": freq, "tstep_ps": 20.0}
-        if phase != "alln":
+        if phase == "mech":
+            f = freq * 1e6
+            meta.update(stage_counts=True, supply_current=True, waves=True,
+                        wave_nodes=STAGE_NODES + [f"v({node})" for node, _ in MECH_PROBES],
+                        wave_names=[node[2:-1].split(".")[-1] for node in STAGE_NODES]
+                        + [name for _, name in MECH_PROBES],
+                        wave_window_s=[SETTLE_PERIODS * n / f, 4.0 * n / f])
+        elif phase != "alln":
             meta.update(stage_counts=True, supply_current=True)
             if freq == TOP_MHZ:
                 meta.update(waves=True, wave_nodes=[f"v({node})" for node in names],
@@ -517,7 +551,7 @@ def main():
                          "revision 607e18d4... (required)")
     ap.add_argument("--outdir", default=str(pathlib.Path(HERE) / "maxfreq"))
     ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag",
-                                      "repair", "detail", "alln", "firstfail"])
+                                      "repair", "detail", "alln", "firstfail", "mech"])
     ap.add_argument("--dut-snapshot", default=None,
                     help="repo-relative DUT netlist staged beside the decks as "
                          "divider_chain.spice; default netlist-snapshots/"
@@ -549,14 +583,14 @@ def main():
     ap.add_argument("--max-units-per-job", type=int, default=None,
                     help="batch shard size; default floor((3600-120)/timeout-s)")
     ap.add_argument("--job-timeout-s", type=int, default=None,
-                    help="detail/alln/firstfail: request.batch.job_timeout_s, the "
+                    help="any sweep phase: request.batch.job_timeout_s, the "
                          "caller-stated wall bound of one shard (<= 3600); with it "
                          "the serial ceiling no longer limits the shard size")
     ap.add_argument("--max-workers", type=int, default=1,
-                    help="detail/alln/firstfail: options.max_workers, how many "
+                    help="any sweep phase: options.max_workers, how many "
                          "units one shard's worker pool runs at once")
     args = ap.parse_args()
-    if args.phase in ("detail", "alln", "firstfail") and not args.dut_snapshot:
+    if args.phase in ("detail", "alln", "firstfail", "mech") and not args.dut_snapshot:
         ap.error("pass --dut-snapshot for the candidate or sized comparator")
     if args.phase == "firstfail" and not args.brackets:
         ap.error("firstfail needs --brackets FILE from the candidate sweep")
@@ -591,7 +625,7 @@ def main():
         k.setdefault("ic_map_sha", ic_sha)
         return emit(*a, **k)
 
-    if args.phase in ("detail", "alln", "firstfail"):
+    if args.phase in ("detail", "alln", "firstfail", "mech"):
         metas = frontend_units(args.phase, args.brackets)
         emit_phase(out, decks_dir, args.phase, filt(metas), "batch", args.timeout_s, max_upj, 6,
                    job_timeout_s=args.job_timeout_s, max_workers=args.max_workers)
@@ -634,7 +668,12 @@ def main():
                                   "n_nominal": n, "p_word": WORDS[n], "mos": mos,
                                   "temp": temp, "vdd": vdd, "fin_mhz": float(fmhz),
                                   "tstep_ps": 20.0})
-        emit_phase(out, decks_dir, "coarse", filt(metas), "batch", args.timeout_s, max_upj, 6)
+        # A caller-stated job bound packs a whole bracket's units into few
+        # wide shards (one fleet launch each); without it the serial ceiling
+        # keeps the default three-unit shards.
+        emit_phase(out, decks_dir, "coarse", filt(metas), "batch", args.timeout_s, max_upj, 6,
+                   job_timeout_s=args.job_timeout_s,
+                   max_workers=args.max_workers if args.job_timeout_s else 1)
         return
 
     if args.phase == "refine":
@@ -654,7 +693,9 @@ def main():
                               "mos": b["mos"], "temp": b["temp"], "vdd": b["vdd"],
                               "fin_mhz": round(f, 3), "tstep_ps": 20.0})
                 f += REFINE_STEP_MHZ
-        emit_phase(out, decks_dir, "refine", filt(metas), "batch", args.timeout_s, max_upj, 4)
+        emit_phase(out, decks_dir, "refine", filt(metas), "batch", args.timeout_s, max_upj, 4,
+                   job_timeout_s=args.job_timeout_s,
+                   max_workers=args.max_workers if args.job_timeout_s else 1)
         return
 
     # controls
