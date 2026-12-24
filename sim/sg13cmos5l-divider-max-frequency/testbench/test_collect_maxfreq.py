@@ -7,6 +7,7 @@ brackets from the phase CSVs alone, so the phase tables and the collector are
 all a replay needs. Unit collection reads each unit's phase and operating point
 from the generator manifest and must keep refusing without one.
 """
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -97,6 +98,53 @@ class UnitCollectionNeedsManifest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(str(root / "manifest.json"), result.stderr)
             self.assertEqual(list(corners.iterdir()), [])
+
+
+class SupplyCurrent(unittest.TestCase):
+    """A `supply_current` unit carries the sign-corrected mean VDD_DIV current."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("collect_maxfreq", COLLECTOR)
+        self.collector = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.collector)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.res = Path(tmp.name)
+        self.uid = "n4_detail"
+        (self.res / self.uid).mkdir()
+        lines = [f"tck_{k}               =   {(k - 1) * 1e-9:.5e}" for k in range(1, 17)]
+        lines += [f"tfb_{j}               =   {(j - 1) * 4e-9:.5e}" for j in range(1, 5)]
+        self.stdout = "\n".join(lines) + "\n"
+        self.meas = "i_vdd_avg           =  -2.62849e-03 from=  0.0 to=  1.2e-08\n"
+        self.manifest = {"phase": "detail", "mos": "mos_tt", "temp": 27, "vdd": 3.3,
+                         "p_word": "000000", "n_nominal": 4, "fin_mhz": 1562.0,
+                         "tstep_ps": 20.0, "tstop_s": 1.2e-8, "t_settle_s": 0.0,
+                         "t_score_end_s": 1.2e-8, "reltol": "0.001", "k_ck": 16, "k_fb": 4,
+                         "supply_current": True}
+
+    def collect(self, stdout, status="pass"):
+        (self.res / self.uid / "stdout.bin").write_text(stdout)
+        return self.collector.collect_unit(self.res, {"id": self.uid, "status": status},
+                                           self.manifest)
+
+    def test_passing_unit_reports_the_sign_corrected_current(self):
+        art = self.collect(self.stdout + self.meas)
+        self.assertAlmostEqual(art["vdd_div_draw_a"], 2.62849e-03)
+
+    def test_passing_unit_without_the_measurement_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.collect(self.stdout)
+
+    def test_failed_unit_without_the_measurement_records_none(self):
+        art = self.collect("", status="timeout")
+        self.assertIsNone(art["vdd_div_draw_a"])
+
+    def test_unit_without_the_flag_carries_no_current(self):
+        manifest = dict(self.manifest)
+        del manifest["supply_current"]
+        (self.res / self.uid / "stdout.bin").write_text(self.stdout + self.meas)
+        art = self.collector.collect_unit(self.res, {"id": self.uid, "status": "pass"}, manifest)
+        self.assertNotIn("vdd_div_draw_a", art)
 
 
 if __name__ == "__main__":

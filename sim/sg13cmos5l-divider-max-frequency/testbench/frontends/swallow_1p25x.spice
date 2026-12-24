@@ -1,0 +1,12 @@
+* DQ = !(Q | (MODIN & P & MODOUT)). The AOI31 of the first cell with DR-018's
+* 1.25x widths on all eight devices.
+.subckt swallow_aoi31 MODIN P MODOUT Q DQ VDD VSS
+XMPQ DQ Q PU VDD sg13_hv_pmos w=6.25u l=0.5u ng=1 m=1
+XMPM PU MODIN VDD VDD sg13_hv_pmos w=6.25u l=0.5u ng=1 m=1
+XMPP PU P VDD VDD sg13_hv_pmos w=6.25u l=0.5u ng=1 m=1
+XMPO PU MODOUT VDD VDD sg13_hv_pmos w=6.25u l=0.5u ng=1 m=1
+XMNQ DQ Q VSS VSS sg13_hv_nmos w=2.5u l=0.5u ng=1 m=1
+XMN1 DQ MODIN N1 VSS sg13_hv_nmos w=2.5u l=0.5u ng=1 m=1
+XMN2 N1 P N2 VSS sg13_hv_nmos w=2.5u l=0.5u ng=1 m=1
+XMN3 N2 MODOUT VSS VSS sg13_hv_nmos w=2.5u l=0.5u ng=1 m=1
+.ends

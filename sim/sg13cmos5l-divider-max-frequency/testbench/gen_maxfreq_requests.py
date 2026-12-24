@@ -324,7 +324,7 @@ def render_deck(meta, t, ic_map=None):
 
 
 def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_conc=None,
-         job_timeout_s=None, ic_map=None, ic_map_sha=None):
+         job_timeout_s=None, ic_map=None, ic_map_sha=None, max_workers=1):
     decks, rows, manifest = [], [], {}
     mpath = pathlib.Path(out) / "manifest.json"
     if mpath.exists():
@@ -357,7 +357,7 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
         "decks": decks,
         "options": {"timeout_s": max((u["timeout_s"] for u in decks),
                                      default=timeout_s),
-                    "max_workers": 1},
+                    "max_workers": max_workers},
     }
     if backend == "batch":
         # models.pdk selects the fleet IMAGE only; the model bytes are the
@@ -548,6 +548,13 @@ def main():
     ap.add_argument("--timeout-s", type=int, default=TIMEOUT_S)
     ap.add_argument("--max-units-per-job", type=int, default=None,
                     help="batch shard size; default floor((3600-120)/timeout-s)")
+    ap.add_argument("--job-timeout-s", type=int, default=None,
+                    help="detail/alln/firstfail: request.batch.job_timeout_s, the "
+                         "caller-stated wall bound of one shard (<= 3600); with it "
+                         "the serial ceiling no longer limits the shard size")
+    ap.add_argument("--max-workers", type=int, default=1,
+                    help="detail/alln/firstfail: options.max_workers, how many "
+                         "units one shard's worker pool runs at once")
     args = ap.parse_args()
     if args.phase in ("detail", "alln", "firstfail") and not args.dut_snapshot:
         ap.error("pass --dut-snapshot for the candidate or sized comparator")
@@ -586,7 +593,8 @@ def main():
 
     if args.phase in ("detail", "alln", "firstfail"):
         metas = frontend_units(args.phase, args.brackets)
-        emit_phase(out, decks_dir, args.phase, filt(metas), "batch", args.timeout_s, max_upj, 6)
+        emit_phase(out, decks_dir, args.phase, filt(metas), "batch", args.timeout_s, max_upj, 6,
+                   job_timeout_s=args.job_timeout_s, max_workers=args.max_workers)
         return
 
     if args.phase == "anchors":
