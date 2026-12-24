@@ -238,10 +238,15 @@ shards submitted for the all-code sweep, five launched. The stale holds are trac
   `run-detail/` and `run-mech/`. All-code sweep: `klt-sim-ba35bd998504` (`mos_tt`/27 C, all codes, and
   `mos_ss` N=64 to 71; launched 05:42Z) and `klt-sim-d11b2d205611` (3.63 V; 06:06Z) from `alln`;
   `klt-sim-7c80d6883264` (2.97 V; 06:00Z), `klt-sim-a8223445b9af` (125 C; 06:22Z) and `klt-sim-22b4305a8cde`
-  (`mos_ss`, all codes; 06:29Z) from `alln_hot`, the last two after one `--resume` pass. `alln.report.json`
-  and `alln_hot.report.json` carry these jobs; `run-alln/batch-shards.json` and
-  `run-alln_hot/batch-shards.json` are the dispatch state at the end of this pass, the shards still to run
-  included.
+  (`mos_ss`, all codes; 06:29Z) from `alln_hot`, the last two after one `--resume` pass. Receipts:
+  `alln.report.json` carries the two `alln` jobs. `alln_hot` was rendered as three 64-unit shards; its first pass
+  launched only the 2.97 V shard, and the later `--resume` pass rewrote `run-alln_hot/batch-shards.json` with the
+  other two (125 C, `mos_ss`). `alln_hot.report.json` is the all-resumed merge of the three and names no job
+  (`environment.remote` is absent). The 2.97 V job is attested by `alln_hot-2v97.report.json`, read back afterwards
+  with `--attach klt-sim-7c80d6883264` on `alln_hot-2v97.request.json` (the 64 decks of that shard; nothing
+  re-simulated): 64 of 64 `pass`, deck sha256 equal to `alln.decks.sha256.csv`, and its re-collected edge files
+  byte-identical to those in `corners-hot/`. `run-alln/batch-shards.json` and `run-alln_hot/batch-shards.json`
+  are the dispatch state at the end of this pass, the shards still to run included.
 - **Scoring**: `testbench/collect_maxfreq.py --phase detail` and `--phase mech` into the design's `corners/`,
   `--phase alln` into `corners/` (`alln`) and `corners-hot/` (`alln_hot`); the collector's `vdd_div_draw_a` is
   covered by `testbench/test_collect_maxfreq.py`.

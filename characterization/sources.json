@@ -9004,7 +9004,7 @@
     "Retimed FB at 1562 MHz: both polarities capture at k+1 at mos_tt/27 C, mos_sf, mos_fs and -40 C, at k+2 at mos_ss/27 C and mos_tt/125 C, and rising at k+1 with falling at k+2 at mos_ff, 2.97 V and 3.63 V, on the unchanged XFRT.",
     "The all-code sweep at 1562 MHz (alln, 576 units) is only partly measured in this record; the units not run are listed there. No design is carried forward to landing until every N is exact at all nine corners."
    ],
-   "record_sha256": "3ae007f407e59fcfd556754aa83fd0eff797fb4c1ae89b2da6d607340bf4dff2"
+   "record_sha256": "24c08d181572a2db66bb734160b9f2eff235e9b32d96d25c87c3938c764838b5"
   },
   {
    "id": "cp-dumpbuf-charge-per-cycle",

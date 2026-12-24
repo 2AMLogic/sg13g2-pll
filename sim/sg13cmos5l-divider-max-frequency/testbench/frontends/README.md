@@ -22,7 +22,7 @@ RECORD-005 showed the XD0-only candidates are bounded at 1562 MHz by XD1's
 modulus loop, so the `_xd2` topologies convert XD1 and XD2 the same way, as
 `div23_cell_fast` with the same flop and the unit-width AOI31. `tspc_mstg_xd2`,
 `tspc_tgl_xd2` and `tg_static_xd2` are XD0 variants aimed at the 125 C point
-(`dff_tg_static.spice`, `launch_tg.spice`, `swallow_2x.spice`); RECORD-005
+(`tg_static.spice`, `launch_tg.spice`, `swallow_2x.spice`); RECORD-005
 scores the first two `_xd2` designs on the fleet and holds the others as local
 diagnostics. RECORD-006 scores `tspc_mstg_xd2` on the fleet after its five
 local units passed: it is exact at every screened point at all nine corners
