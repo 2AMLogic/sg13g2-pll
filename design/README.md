@@ -57,6 +57,12 @@ design/
   nand3_hv_first.sch/.sym   nand3_hv with its A1 (MODIN) and A3 (MODOUT) branches
                             on the 1.25x widths (#519)
   nor2_hv_first.sch/.sym    nor2_hv with its A (Q) branch on the 1.25x widths (#519)
+  swallow_aoi31.sch/.sym     the /2//3 cell's next-state gate as one static AOI31 (#514)
+  dff_tspc.sch/.sym          positive-edge TSPC flop (#514)
+  dff_dynamic_tg.sch/.sym    rising-edge transmission-gate master/slave flop, no keepers (#514)
+  and_tg.sch/.sym            two-input AND through one transmission gate (#514)
+  div23_cell_fast.sch/.sym   div23_cell with swallow_aoi31 and dff_tspc (#514); the five
+                            cells above are not instantiated until #514's candidate lands
 
   # Shared static-CMOS logic library (used by 2+ blocks)
   inv_hv, inv2x_hv, nand2_hv, nand3_hv, nor2_hv, xor2_hv,
@@ -206,6 +212,19 @@ comment, not silently:
   is the shared gate with only those branch devices widened; topology,
   instance names and pin interfaces are the shared gate's, and the shared
   gates and every later stage are unchanged.
+- **The five #514 candidate cells are sources only for now** (issue #514, both
+  PDK trees): `swallow_aoi31`, `dff_tspc`, `dff_dynamic_tg`, `and_tg` and
+  `div23_cell_fast` are the front end RECORD-006 of
+  `sim/sg13cmos5l-divider-max-frequency` scored on the batch fleet
+  (`tspc_mstg_xd2`), at the unit widths of `inv_hv` and `dff_tg_hv`. No
+  committed block instantiates them, so no committed netlist changes; they
+  are wired into `divider_chain.sch` (XD0's two flops, swallow gate and
+  modulus launch; XD1 and XD2 as `div23_cell_fast`) only when every N from
+  64 to 127 divides exactly at 1562 MHz at all nine corners, with the
+  layout/LVS/PEX refresh filed as its own issue.
+  `testbench/frontends/compare_schematic_export.py` in that bench checks a
+  `klt netlist` export of the wired chain against the netlist the fleet
+  simulated.
 - **`lock_detector.sch`**'s integrating window (`VWIN`) uses a fixed
   `rhigh` pull-up + `WIDE`-gated NMOS pull-down + `cap_cmim` load, rather
   than a sized, corner-swept RC — same "topology now, numbers later"
