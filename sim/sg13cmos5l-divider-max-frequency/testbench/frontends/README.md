@@ -164,6 +164,81 @@ and hashes) as three 64-unit shards, 125 C first, then `mos_ss`, then
 hole there ends the candidate before the other 384 units are spent. The
 merged sweep is the union of the two collections by unit id.
 
+When the fleet refuses every launch (RECORD-006's pass: 160 to 512 vCPU reserved
+against a 224 budget; the next pass: 58 to 65 launching instances against a cap
+of 50), a shard's own 600 s wait is the only launch attempt that costs nothing,
+so name each corner as its own request and submit them one at a time:
+
+```bash
+out=$tb/frontends/tspc_mstg_xd2
+python3 -I "$tb/frontends/subset_request.py" "$out/alln.request.json" \
+    "$out/alln_rest_ff.request.json" --select "_mos_ff_" \
+    --exclude-csv "$out/corners/maxfreq-alln.csv" \
+    --exclude-csv "$out/corners-hot/maxfreq-alln.csv" --max-units-per-job 64
+klt sim "$out/alln_rest_ff.request.json" --backend batch --submit-only \
+    --wait-for-capacity 600 --format json -o "$out/run-alln_rest_ff"
+klt sim "$out/alln_rest_ff.request.json" --backend batch --attach <job id> \
+    -o "$out/run-alln_rest_ff" --report-out "$out/alln_rest_ff.report.json"
+python3 -I "$tb/collect_maxfreq.py" "$out/run-alln_rest_ff" \
+    "$out/alln_rest_ff.report.json" --phase alln --manifestdir "$out" \
+    --outdircorners "$out/corners"
+```
+
+`subset_request.py` copies the selected `decks[]` entries of a committed request
+(same ids, paths and bytes) and drops every unit a collector CSV already scored,
+so the request is exactly what a refused shard never ran; the four committed
+`alln_rest_{ff,sf,fs,m40}.request.json` files are the 256 units RECORD-006 left
+(64 codes each). `batch_no_capacity` and `batch_concurrency_cap` are both
+capacity refusals: repeat the submit; the collector keeps an unrun unit's
+`engine-error` row until a report carries it. `coarse_<corner>.request.json`
+(32 units: both codes x 16 frequencies of one corner, nine files) is the same
+split of the `coarse` grid, so each launch completes a corner's bracket;
+collect with `--phase coarse`, then `--merge`.
+
+## Schematic sources of the carried candidate
+
+The `tspc_mstg_xd2` circuit is committed as xschem cells under `design/` and
+`design/sg13cmos5l/` (issue #514, `design/README.md`): `swallow_aoi31`,
+`dff_tspc`, `and_tg`, `dff_dynamic_tg` and `div23_cell_fast`, at the unit
+widths the fleet scored. No committed block instantiates them until the
+all-code sweep closes, so no committed netlist changes; `netlist.sh --check`
+stays green in both trees.
+
+`schematic_cells.py` reads such a label-driven cell as SPICE from its text
+(the same lines `klt netlist` writes), and `compare_schematic_export.py`
+compares two xschem-style netlists block by block, order-insensitive.
+`test_frontend_tools.py` checks with them, without xschem, that the reader
+reproduces both committed `divider_chain.spice` exports and that the five cells
+equal their blocks in `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`,
+the netlist the fleet simulated.
+
+The landing's wiring is checked the same way against a scratch copy of
+`design/`, never the repo: copy the tree, replace `div23_cell_first.sch`'s
+instances with `XSW` (`swallow_aoi31`), `XDFFQ` (`dff_tspc`), `XPB`
+(`inv_hv`), `XLAND` (`and_tg`) and `XDFFM` (`dff_dynamic_tg`), retype `XD1`
+and `XD2` of `divider_chain.sch` to `div23_cell_fast`, and export beside the
+PDK pair the committed netlists were exported with (the `607e18d4` split-repo
+tree, whose device symbols are symlinks into the sibling `ihp-sg13g2`; a tree
+at or after the `mm_ok` symbol change appends `mm_ok=1` to every device line
+and differs from the committed netlists in that alone):
+
+```bash
+cp -a design /tmp/scratch/design      # then apply the wiring in the copy
+PDK_ROOT=<pinned tree pair> PDK=ihp-sg13cmos5l klt netlist --backend local \
+    --rcfile /tmp/scratch/design/sg13cmos5l/xschemrc --no-provenance-header \
+    --format json -o /tmp/scratch/candidate.spice \
+    /tmp/scratch/design/sg13cmos5l/divider_chain.sch
+python3 -I "$tb/frontends/compare_schematic_export.py" /tmp/scratch/candidate.spice \
+    "$bench/netlist-snapshots/divider_chain_tspc_mstg_xd2.spice"
+```
+
+On 2026-12-24 that export differed from the snapshot in nothing: every block
+it carries is the snapshot's, and the snapshot's `dff_tg_hv_first`,
+`inv1p25x_hv`, `nand2_hv_first`, `nand3_hv_first` and `nor2_hv_first` are
+defined but never instantiated (the DR-018 text keeps them; an export does not
+emit an unused cell). A landing therefore changes the netlist only through
+`divider_chain.sch` and `div23_cell_first.sch`.
+
 ## Local replays
 
 Host policy keeps grids on the fleet and allows single units locally. The

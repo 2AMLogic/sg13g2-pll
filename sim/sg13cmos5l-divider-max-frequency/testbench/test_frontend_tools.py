@@ -6,11 +6,14 @@
 committed DR-018 snapshot; these tests keep the committed snapshot bytes reproducible and
 the `_xd2` conversion confined to XD1 and XD2. `swallow_evidence.py` reads the per-stage
 swallow vector RECORD-005's stage attribution rests on; `xd0_launch_evidence.py` reads the
-XD0 one-shot and launch timing RECORD-006 reads on the committed `mech` dumps.
+XD0 one-shot and launch timing RECORD-006 reads on the committed `mech` dumps. `subset_request.py`
+writes the per-corner requests the all-code sweep resumes with when the fleet is tight.
 """
 import importlib.util
+import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -30,6 +33,9 @@ def load(name, path):
 gen = load("gen_frontend_dut", HERE / "gen_frontend_dut.py")
 ev = load("swallow_evidence", HERE / "frontends" / "swallow_evidence.py")
 xl = load("xd0_launch_evidence", HERE / "frontends" / "xd0_launch_evidence.py")
+sr = load("subset_request", HERE / "frontends" / "subset_request.py")
+sc = load("schematic_cells", HERE / "frontends" / "schematic_cells.py")
+cx = load("compare_schematic_export", HERE / "frontends" / "compare_schematic_export.py")
 
 
 def counts(ck, ck1, ck2, ck3, ck4, ck5):
@@ -126,6 +132,109 @@ class SwallowVectors(unittest.TestCase):
         self.assertIn("    XD0 output ck1: 200/200/200", out)
         for name in ("XD1", "XD2", "XD3", "XD4"):
             self.assertFalse(any(line.strip().startswith(name + " ") for line in out))
+
+
+class SubsetRequest(unittest.TestCase):
+    """`subset_request.py` names exactly the units a refused shard never ran."""
+
+    DUT = HERE / "frontends" / "tspc_mstg_xd2"
+    REST = ("ff", "sf", "fs", "m40")
+
+    def test_scored_units_are_the_rows_without_an_engine_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csv = Path(tmp) / "maxfreq-alln.csv"
+            csv.write_text("unit,verdict\na,exact\nb,engine-error\nc,miscount\n")
+            self.assertEqual(sr.scored_units([csv]), {"a", "c"})
+
+    def test_select_keeps_request_order_and_drops_scored_units(self):
+        source = {"engine": "ngspice", "backend": "batch", "decks": [
+            {"id": "n64_mos_ff_27c_3v3_f1562_alln", "deck": "decks/a.sp"},
+            {"id": "n64_mos_tt_27c_3v3_f1562_alln", "deck": "decks/b.sp"},
+            {"id": "n65_mos_ff_27c_3v3_f1562_alln", "deck": "decks/c.sp"}]}
+        scored = {"n64_mos_tt_27c_3v3_f1562_alln"}
+        self.assertEqual([d["id"] for d in sr.subset(source, ["_mos_ff_", "_mos_tt_"], scored)],
+                         ["n64_mos_ff_27c_3v3_f1562_alln", "n65_mos_ff_27c_3v3_f1562_alln"])
+        self.assertEqual(sr.subset(source, ["_mos_ss_"]), [])
+
+    def test_rest_requests_are_the_unmeasured_corners_of_the_alln_request(self):
+        source = json.loads((self.DUT / "alln.request.json").read_text())
+        decks = {d["id"]: d for d in source["decks"]}
+        head = {k: v for k, v in source.items() if k not in ("decks", "batch")}
+        ids = []
+        for corner in self.REST:
+            rest = json.loads((self.DUT / f"alln_rest_{corner}.request.json").read_text())
+            self.assertEqual({k: v for k, v in rest.items() if k not in ("decks", "batch")}, head)
+            self.assertEqual(rest["batch"], dict(source["batch"], max_units_per_job=64))
+            self.assertEqual(len(rest["decks"]), 64)
+            for deck in rest["decks"]:
+                self.assertEqual(decks[deck["id"]], deck)
+            ids += [d["id"] for d in rest["decks"]]
+        self.assertEqual(len(set(ids)), 256)
+        self.assertEqual({i.split("_")[0] for i in ids}, {f"n{n}" for n in range(64, 128)})
+        self.assertEqual({"_".join(i.split("_")[2:5]) for i in ids},
+                         {"ff_27c_3v3", "sf_27c_3v3", "fs_27c_3v3", "tt_m40c_3v3"})
+
+
+class CandidateCells(unittest.TestCase):
+    """The #514 candidate cells committed under design/ read as the netlist the fleet simulated."""
+
+    REPO = HERE.parents[2]
+    TREES = (REPO / "design" / "sg13cmos5l", REPO / "design")
+    SNAPSHOT = SNAPSHOTS / "divider_chain_tspc_mstg_xd2.spice"
+    CANDIDATE = ("swallow_aoi31", "dff_tspc", "and_tg", "dff_dynamic_tg", "div23_cell_fast")
+    CHAIN = ("divider_chain", "div23_cell_first", "div23_cell", "dff_tg_hv", "dff_tg_hv_first",
+             "nand3_hv_first", "nand3_hv", "nand2_hv_first", "nand2_hv", "nor2_hv_first", "nor2_hv",
+             "inv1p25x_hv", "inv_hv", "tgate_hv")
+
+    def spice(self, tree, cells):
+        return "\n".join(sc.spice(tree / f"{cell}.sch", [tree]) for cell in cells)
+
+    def test_reader_reproduces_xschem_s_export_of_the_committed_chain(self):
+        """Every block of both committed divider_chain netlists, the floating
+        XD0 MODOUT (`net1`) included: the reader is xschem's equal on label-driven cells."""
+        for tree in self.TREES:
+            with self.subTest(tree=tree.name):
+                differences, unused = cx.compare(
+                    self.spice(tree, self.CHAIN), (tree / "netlist" / "divider_chain.spice").read_text())
+                self.assertEqual((differences, unused), ([], []))
+
+    def test_candidate_cells_are_the_simulated_circuit(self):
+        for tree in self.TREES:
+            for cell in self.CANDIDATE:
+                with self.subTest(tree=tree.name, cell=cell):
+                    differences, _ = cx.compare(sc.spice(tree / f"{cell}.sch", [tree]),
+                                                self.SNAPSHOT.read_text())
+                    self.assertEqual(differences, [])
+
+    def test_the_committed_chain_does_not_instantiate_the_candidate(self):
+        """Until the all-code sweep closes, div23_cell_first is the DR-018 cell and
+        the committed chain carries no candidate cell."""
+        snapshot = self.SNAPSHOT.read_text()
+        for tree in self.TREES:
+            with self.subTest(tree=tree.name):
+                differences, _ = cx.compare(sc.spice(tree / "div23_cell_first.sch", [tree]), snapshot)
+                self.assertTrue(differences)
+                used = {}
+                for sch in tree.glob("*.sch"):
+                    if sch.stem in self.CANDIDATE:
+                        continue
+                    body = sch.read_text().split("E {}")[-1]
+                    hits = [cell for cell in self.CANDIDATE if f"{{{cell}.sym}}" in body]
+                    if hits:
+                        used[sch.name] = hits
+                self.assertEqual(used, {})
+
+    def test_compare_reports_each_kind_of_difference(self):
+        a = ".subckt t A B VDD VSS\nX1 A B VDD VSS inv_hv\n.ends\n"
+        self.assertEqual(cx.compare(a, a), ([], []))
+        differences, unused = cx.compare(a, a + ".subckt u X VDD VSS\nX2 X VDD VSS inv_hv\n.ends\n")
+        self.assertEqual((differences, unused), ([], ["u"]))
+        differences, _ = cx.compare(a, ".subckt t A C VDD VSS\nX1 A B VSS VSS inv_hv\n.ends\n")
+        self.assertEqual(differences, ["t: header\n  export   .subckt t A B VDD VSS\n  snapshot .subckt t A C VDD VSS",
+                                       "t: export only   X1 A B VDD VSS inv_hv",
+                                       "t: snapshot only X1 A B VSS VSS inv_hv"])
+        differences, _ = cx.compare(a, "")
+        self.assertEqual(differences, ["t: not in the snapshot"])
 
 
 SUBCKT_RE = re.compile(r"(?ms)^\.subckt (\S+)[^\n]*\n(.*?)^\.ends")
