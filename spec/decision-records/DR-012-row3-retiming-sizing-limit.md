@@ -89,3 +89,30 @@ Still proposed; spec unchanged. RECORD-005 read RECORD-004's band-top units per 
 
 Consequence: R-3 is unchanged and no lower top of band follows from these endpoints. The remaining limit is
 XD0 at 125 C and at the slow corners; the brackets, the all-code sweep and any landing stay on #514.
+
+## Update (RECORD-006, issue #514: the mixed XD0 is exact at every screened point)
+
+Still proposed; spec unchanged. RECORD-006 screens `tspc_mstg_xd2` on the batch fleet with the unchanged bench:
+XD0 with the AOI31 swallow gate, the TSPC toggle flop, the keeper-less transmission-gate modulus flop and the
+one-transmission-gate launch; XD1 and XD2 as `div23_cell_fast`. Findings:
+
+- It divides exactly at all 36 endpoint units: N=64 and N=127 at 640 and 1562 MHz at all nine corners. It is
+  the first candidate exact for N=127 at the band top at every corner, and the three corners where the TSPC
+  front end of the RECORD-005 update counts 128 (`mos_ss`/27 C, `mos_tt`/125 C, 2.97 V) are exact.
+- The two XD0 mechanisms of the RECORD-005 update are absent on the fleet dumps: the one-shot is high for
+  0.76 to 1.16 CK periods at every corner, and XD0's launch is valid 121 ps or more before the next CK rise
+  at 125 C and 1562 MHz.
+- On the unchanged retimer both FB polarities capture at k+1 at `mos_tt`/27 C, `mos_sf`, `mos_fs` and -40 C,
+  at k+2 at `mos_ss`/27 C and 125 C, and rising at k+1 with falling at k+2 at `mos_ff`, 2.97 V and 3.63 V.
+  Every count is taken on FB and none changes.
+- At 640 MHz it draws 45 to 49 % less `VDD_DIV` current than the committed chain at every corner.
+- The modulus flop's keeper-less master node reaches 73 to 80 % of VDD at the band top at `mos_ss`, `mos_fs`,
+  125 C and 2.97 V. It is exact there, with about half the noise margin of a full-swing node, and extraction
+  adds capacitance to it.
+- Not shown: every N from 64 to 127 at 1562 MHz at all nine corners. The all-code sweep is partly measured
+  because the fleet held about two workers for every client, and no per-corner bracket is measured. Nothing is
+  landed under `design/`.
+
+Consequence: R-3 is unchanged and no lower top of band follows from these endpoints. What remains is the
+all-code sweep, the brackets and the landing of this candidate, with a keeper on the modulus master node as
+the first variant to screen if the extracted chain loses a corner.

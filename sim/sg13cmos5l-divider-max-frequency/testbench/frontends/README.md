@@ -24,7 +24,9 @@ modulus loop, so the `_xd2` topologies convert XD1 and XD2 the same way, as
 `tspc_tgl_xd2` and `tg_static_xd2` are XD0 variants aimed at the 125 C point
 (`dff_tg_static.spice`, `launch_tg.spice`, `swallow_2x.spice`); RECORD-005
 scores the first two `_xd2` designs on the fleet and holds the others as local
-diagnostics.
+diagnostics. RECORD-006 scores `tspc_mstg_xd2` on the fleet after its five
+local units passed: it is exact at every screened point at all nine corners
+and is the design the all-code sweep and the brackets are queued on.
 
 ## Fleet campaign
 
@@ -32,9 +34,10 @@ diagnostics.
 `netlist-snapshots/divider_chain_<topology>.spice` from the DR-018 snapshot.
 The comparator is the DR-018 snapshot itself. Requests, manifests, per-unit
 deck hashes, reports and collected artifacts live under `frontends/<dut>/`
-for `dut` in `committed`, `dynamic_tg`, `tspc`, `dynamic_tg_xd2` and
-`tspc_xd2`. Per-unit decks and the staged pinned-PDK closure are re-rendered
-by the generator and are not committed.
+for `dut` in `committed`, `dynamic_tg`, `tspc`, `dynamic_tg_sized`,
+`dynamic_tg_xd2`, `tspc_xd2` and `tspc_mstg_xd2`. Per-unit decks and the
+staged pinned-PDK closure are re-rendered by the generator and are not
+committed.
 
 From the repository root, set `PINNED_PDK` to the pinned ihp-sg13cmos5l tree
 with its ihp-sg13g2 sibling (the eleven staged files must match
@@ -48,7 +51,8 @@ for t in dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2 \
          tspc_mstg_xd2 tspc_tgl_xd2 tg_static_xd2; do
     python3 -I "$tb/gen_frontend_dut.py" $t "$bench/netlist-snapshots/divider_chain_$t.spice"
 done
-for dut in committed dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2; do
+for dut in committed dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2 \
+          tspc_mstg_xd2; do
     case $dut in committed) snap=swallow_sized;; *) snap=$dut;; esac
     out=$tb/frontends/$dut
     python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
@@ -90,7 +94,17 @@ python3 -I "$tb/frontends/swallow_evidence.py" \
 ```
 
 `swallows(XD_i) = ck_i - 2 * ck_(i+1)` per FB period; the ideal N=127 period
-reads `1,1,1,1,1`.
+reads `1,1,1,1,1`. XD0's one-shot and launch timing on a collected `mech`
+dump are
+
+```bash
+python3 -I "$tb/frontends/xd0_launch_evidence.py" \
+    "$out/corners/waves-<uid>_mech.csv.gz"
+```
+
+It prints the runs of `net1` high in CK periods and the fall and rise of
+`xd0_dmodout` and of `xd0_dq` (the AOI31 output) after the CK rise that
+launched them.
 
 The `detail` phase screens 36 endpoint units per design: 640 and 1562 MHz,
 both endpoint codes, nine corners. One shard runs them eight at a time on a
@@ -123,6 +137,32 @@ collect and merge again, then use the refined brackets with `firstfail` for
 per-stage counts. Generate and score `alln` for the candidate carried
 forward. That request covers N=64 through 127 at 1562 MHz across all nine
 corners (576 units).
+
+## All-code sweep when the fleet is tight
+
+The shared fleet budget is often held by stale launch reservations (160 to
+512 vCPU in flight against `BATCH_MAX_VCPU` 224), which leaves about two
+16-vCPU workers for every client. A sharded request then loses every shard
+whose 600 s capacity wait runs out. Run it as a blocking sharded request
+with a concurrency cap below the shard count, so each shard's wait starts
+when its own launch does, and repeat with `--resume`, which harvests the
+finished shards and launches only the rest:
+
+```bash
+out=$tb/frontends/tspc_mstg_xd2
+klt sim "$out/alln.request.json" --backend batch --resume --wait-for-capacity 600 \
+    --max-units-per-job 72 --max-concurrent-jobs 4 --max-workers 8 \
+    -o "$out/run-alln" --report-out "$out/alln.report.json"
+```
+
+`alln` is rendered in the order of the corner star, so its last shards hold
+125 C and 2.97 V. `alln_hot.request.json` is the same 192 decks (ids, bytes
+and hashes) as three 64-unit shards, 125 C first, then `mos_ss`, then
+2.97 V: the corners where `tspc_xd2` counts 128. Run it first, with
+`--max-units-per-job 64 --max-concurrent-jobs 3`, and collect it with
+`--phase alln --manifestdir "$out" --outdircorners "$out/corners-hot"`; a
+hole there ends the candidate before the other 384 units are spent. The
+merged sweep is the union of the two collections by unit id.
 
 ## Local replays
 
