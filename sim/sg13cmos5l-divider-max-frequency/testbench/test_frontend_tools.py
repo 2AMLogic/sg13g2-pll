@@ -11,7 +11,9 @@ writes the per-corner requests the all-code sweep resumes with when the fleet is
 """
 import importlib.util
 import json
+import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -235,6 +237,56 @@ class CandidateCells(unittest.TestCase):
                                        "t: snapshot only X1 A B VSS VSS inv_hv"])
         differences, _ = cx.compare(a, "")
         self.assertEqual(differences, ["t: not in the snapshot"])
+
+
+SUBMIT_STUB = """#!/usr/bin/env bash
+n=$(( $(wc -l < "$STUB_CALLS" 2>/dev/null || echo 0) + 1 ))
+echo "$n $*" >> "$STUB_CALLS"
+case "$n" in
+%s
+esac
+"""
+
+
+class SubmitUntilLaunched(unittest.TestCase):
+    """`submit_until_launched.sh` retries only the two capacity refusals."""
+
+    SCRIPT = HERE / "frontends" / "submit_until_launched.sh"
+
+    def run_script(self, script, *args, outcomes):
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / "klt"
+            calls = Path(tmp) / "calls"
+            stub.write_text(SUBMIT_STUB % outcomes)
+            stub.chmod(0o755)
+            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"], STUB_CALLS=str(calls))
+            run = subprocess.run(["bash", str(self.SCRIPT), *args, "req.json", f"{tmp}/run"],
+                                 env=env, capture_output=True, text=True)
+            return run, calls.read_text().splitlines() if calls.exists() else []
+
+    def test_retries_a_capacity_refusal_and_stops_at_the_launch(self):
+        run, calls = self.run_script(
+            None, "--max-attempts", "5",
+            outcomes='  1) echo \'{"error": {"code": "batch_no_capacity"}}\' >&2; exit 1 ;;\n'
+                     '  2) echo \'{"error": {"code": "batch_concurrency_cap"}}\' >&2; exit 1 ;;\n'
+                     '  3) echo \'{"status": "submitted", "job_id": "klt-sim-0123456789ab"}\'; exit 0 ;;')
+        self.assertEqual((run.returncode, len(calls)), (0, 3))
+        self.assertIn("klt-sim-0123456789ab", run.stdout)
+        self.assertIn("launched on attempt 3", run.stderr)
+        self.assertIn("--submit-only --wait-for-capacity 600", calls[0])
+
+    def test_any_other_failure_ends_the_loop_with_klt_s_status(self):
+        run, calls = self.run_script(
+            None, outcomes='  1) echo \'{"error": {"code": "resume_fingerprint_mismatch"}}\'; exit 4 ;;')
+        self.assertEqual((run.returncode, len(calls)), (4, 1))
+        self.assertIn("other than capacity", run.stderr)
+
+    def test_max_attempts_bounds_an_endless_refusal(self):
+        run, calls = self.run_script(
+            None, "--max-attempts", "2",
+            outcomes='  *) echo \'{"error": {"code": "batch_no_capacity"}}\'; exit 1 ;;')
+        self.assertEqual((run.returncode, len(calls)), (1, 2))
+        self.assertIn("every launch refused for capacity", run.stderr)
 
 
 SUBCKT_RE = re.compile(r"(?ms)^\.subckt (\S+)[^\n]*\n(.*?)^\.ends")

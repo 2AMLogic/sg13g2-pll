@@ -175,14 +175,19 @@ python3 -I "$tb/frontends/subset_request.py" "$out/alln.request.json" \
     "$out/alln_rest_ff.request.json" --select "_mos_ff_" \
     --exclude-csv "$out/corners/maxfreq-alln.csv" \
     --exclude-csv "$out/corners-hot/maxfreq-alln.csv" --max-units-per-job 64
-klt sim "$out/alln_rest_ff.request.json" --backend batch --submit-only \
-    --wait-for-capacity 600 --format json -o "$out/run-alln_rest_ff"
+"$tb/frontends/submit_until_launched.sh" "$out/alln_rest_ff.request.json" "$out/run-alln_rest_ff"
 klt sim "$out/alln_rest_ff.request.json" --backend batch --attach <job id> \
     -o "$out/run-alln_rest_ff" --report-out "$out/alln_rest_ff.report.json"
 python3 -I "$tb/collect_maxfreq.py" "$out/run-alln_rest_ff" \
     "$out/alln_rest_ff.report.json" --phase alln --manifestdir "$out" \
     --outdircorners "$out/corners"
 ```
+
+`submit_until_launched.sh` repeats the `--submit-only --wait-for-capacity 600`
+submit while the refusal is `batch_no_capacity` or `batch_concurrency_cap`
+and stops at the first launch or at any other failure (`--max-attempts N`
+bounds it); its receipt is `OUTDIR/submit.json` and klt's own is
+`OUTDIR/batch-receipt.json`.
 
 `subset_request.py` copies the selected `decks[]` entries of a committed request
 (same ids, paths and bytes) and drops every unit a collector CSV already scored,
