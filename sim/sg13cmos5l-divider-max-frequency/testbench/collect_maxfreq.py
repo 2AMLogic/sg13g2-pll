@@ -151,6 +151,12 @@ def collect_unit(res, rep_unit, m):
         "first_bad_period": next((p["j"] for p in scored if p["count"] != m["n_nominal"]), None),
         "verdict": v,
     }
+    if m.get("supply_current"):
+        # SPICE reports current into the positive terminal of the Vdd source.
+        avg = re.search(r"(?m)^i_vdd_avg\s*=\s*([-+0-9.eE]+)", so)
+        if rep_unit.get("status") == "pass" and not avg:
+            raise ValueError(f"{uid}: successful unit lacks i_vdd_avg")
+        art["vdd_div_draw_a"] = -float(avg[1]) if avg else None
     if m.get("stage_counts"):
         art["stage_counts"] = stage_counts(ok, bad, scored, nodes)
         art["divout_ratio"] = divout_ratio(clk, edges(ok, "tdvo", m["k_fb"]),
