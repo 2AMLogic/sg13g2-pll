@@ -293,11 +293,15 @@ def benches(sim):
 
 def parse_readme(sim):
     """The Cold start pins (``cold_start.pins``) and the bench index rows of
-    ``sim/README.md``; ``(None, None, errors)`` when there is no such section."""
+    ``sim/README.md``; ``(None, None, errors)`` unless the file has exactly one
+    such section."""
     text = (sim / "README.md").read_text()
     sect = cold_start.section(text)
     if sect is None:
-        return None, None, ['sim/README.md has no "## Cold start" section']
+        n = len(cold_start.HEADING_RE.findall(text))
+        problem = (f'has {n} "## Cold start" headings, expected exactly one'
+                   if n else 'has no "## Cold start" section')
+        return None, None, [f"sim/README.md {problem}"]
     return (cold_start.pins(text),
             {m[0]: m[1:] for m in ROW_RE.findall(sect)}, [])
 
