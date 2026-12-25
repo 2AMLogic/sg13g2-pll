@@ -31,12 +31,12 @@
     },
     "vco": {
       "source": "design/sg13cmos5l/netlist/vco.spice",
-      "source_sha256": "sha256:479eacab10a71e3b991f18c7f64b52737dd7152992d27d3151c0bb0115f79d64",
+      "source_sha256": "cbca345d40c5be4b8c8686451c53304600b29fbde6b0349c8d306e11092435c8",
       "top": "vco",
       "new_name": "pll_vco",
       "pins": "B0,B1,CLK,GND_VCO,VCTRL,VDD_VCO",
       "leg": "sim/sg13cmos5l-klt-pex-signoff/dut/pll_vco.schematic.sp",
-      "leg_sha256": "sha256:03cfeae2652e3b78fb6d029c2c890c7f85e094ff3314bdb50005148bed3d0d0f"
+      "leg_sha256": "b51fbef87315c8fa012eeadc49dbfc92df17b1f64e31ee7b62056f46f1609e66"
     },
     "divider_chain": {
       "source": "design/sg13cmos5l/netlist/divider_chain.spice",
