@@ -54,15 +54,16 @@ the same bench through ``KEY: value`` lines (format: sim/README.md,
     "a committed scratch dir is superseded and not evidence"); it may target
     a defect-free record, never resolves a defect, and must not carry
     ``ADDENDUM-PDK``/``ADDENDUM-TOOL``/``ADDENDUM-RERUN``.
-  * ``old-revision`` (issue #731): the record was made on a PDK revision
-    that was the pin when it was written and no longer is. Records are never
-    edited, and a rerun on today's pin is separate work, so the record stays
-    as written and this mark names the revision it ran on. It carries one or
+  * ``old-revision`` (issue #731): the record cites a former pin, a PDK
+    revision that was the pin and no longer is. Records are never edited, so
+    the record stays as written and this mark names the cited former pin. It
+    asserts a citation only, never which tree the run read (a record may cite
+    the pin and say it ran elsewhere, or could not tell). It carries one or
     more ``ADDENDUM-PDK: <tree> <40-hex>`` lines and must not carry
     ``ADDENDUM-TOOL`` or ``ADDENDUM-RERUN``. A mark is sound only when every
-    revision it names is off that tree's pin and is one the record itself
-    cites (prefix rule, read by ``cited_revisions``); an unsound mark fails
-    and marks nothing.
+    revision it names is listed for that tree in ``FORMER_PINS``, is off that
+    tree's pin, and is one the record itself cites (prefix rule, read by
+    ``cited_revisions``); an unsound mark fails and marks nothing.
 The ``ADDENDUM-<KEY>: <value>`` line grammar, the four keys every kind
 carries, the supported kinds and the same-bench record target of ``FOR`` and
 ``RERUN`` are read once for this gate and the records gate
@@ -155,6 +156,12 @@ ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", r
 
 
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
+# Every revision that has been a tree's `PDK-PIN` in sim/README.md and no longer
+# is: the only revisions an old-revision mark may name. Moving a pin means
+# adding the outgoing revision here.
+FORMER_PINS = {
+    "ihp-sg13cmos5l": {"607e18d4bd9214a52575c194b4181ef449f9252f"},
+}
 # Tree-qualified citation: "<tree> [revision] <hex>" (e.g. "PDK ihp-sg13g2 revision <hex>").
 TREE_REV_RE = re.compile(
     r"\b(ihp-sg13g2|ihp-sg13cmos5l)\b[\s:=@`]{0,4}(?:(?:revision|commit|rev)\b[\s:=@`]{0,4})?([0-9a-f]{12,40})\b",
@@ -396,16 +403,19 @@ def mark_problems(rel, a, sim, pins):
     """Why the old-revision mark `a` for record `rel` marks nothing; [] when
     it is sound.
 
-    Sound means each revision it names is a revision the record itself cites
-    under that tree (an unqualified citation is the bench tree's) and is not
-    that tree's pin today: a mark may only account for a citation the gate
-    would otherwise fail, never vouch for a revision the record does not name
-    or relabel one that already matches the pin.
+    Sound means each revision it names was once that tree's pin
+    (``FORMER_PINS``) and is not today, and is a revision the record itself
+    cites under that tree (an unqualified citation is the bench tree's). So a
+    record cannot excuse an arbitrary off-pin revision by shipping its own
+    mark, nor vouch for one it does not name or one that matches the pin.
     """
     unqualified, qualified = cited_revisions((sim / rel).read_text(errors="replace"))
     bench_tree = tree_of(rel.split("/")[0])
     errs = []
     for tree, rev in sorted(a["pdk"].items()):
+        if rev not in FORMER_PINS.get(tree, ()):
+            errs.append(f"{a['addendum']}: marks {tree} {rev} in {rel}, "
+                        "which is not a former pin of that tree (FORMER_PINS)")
         if pins.get(tree) == rev:
             errs.append(f"{a['addendum']}: marks {tree} {rev} in {rel}, "
                         "which is that tree's pin (nothing off the pin to mark)")

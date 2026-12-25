@@ -1,4 +1,4 @@
-# ADDENDUM-001: RECORD-001 was made on the old `ihp-sg13cmos5l` revision
+# ADDENDUM-001: RECORD-001 cites the former `ihp-sg13cmos5l` pin
 
 Append-only provenance addendum (issue #731). It does not edit
 `RECORD-001-pfd-ref-input-thresholds.md`, add a measurement, or change any claim in it. Contract:
@@ -7,12 +7,16 @@ Append-only provenance addendum (issue #731). It does not edit
 `sim/README.md`'s `PDK-PIN ihp-sg13cmos5l` moved from
 `607e18d4bd9214a52575c194b4181ef449f9252f` to
 `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`
-(issue #731). This record was made before that move and names the older
-revision itself, so the item-9 gate (`manifests/check_testbench_coverage.py`)
-reports the citation as old-revision instead of failing it against the new
-pin. The mark asserts only which revision the record ran on: it does not
-rerun, re-grade or re-stamp anything on `f7bca326...`, and it resolves no
-other provenance defect.
+(issue #731). This record cites the former pin, so the item-9 gate
+(`manifests/check_testbench_coverage.py`) reports that citation as
+old-revision instead of failing it against the new pin.
+
+The mark asserts only that the record cites that former pin. It does **not**
+say which tree the run read: for that, the record's own text is the only
+authority. It does not rerun, re-grade or re-stamp anything on
+`f7bca326...`, and it resolves no other provenance defect.
+
+**About the tree that ran:** the record says the fleet worker's `ihp-sg13cmos5l` revision was not observed; the pin it cites is not a claim about what the worker read.
 
 ADDENDUM-FOR: sg13cmos5l-pfd-input-threshold/records/RECORD-001-pfd-ref-input-thresholds.md
 ADDENDUM-KIND: old-revision

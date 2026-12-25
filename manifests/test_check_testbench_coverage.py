@@ -568,10 +568,9 @@ class NoteAddenda(AddendaBase):
 
 
 class OldRevision(AddendaBase):
-    """ADDENDUM-KIND: old-revision (issue #731): a record made on a revision
-    that was the pin when it was written and no longer is (OLD here, the
-    `ihp-sg13cmos5l` pin before #731 moved it to PIN). The mark names that
-    revision per tree; the gate reports the citation as old-revision instead
+    """ADDENDUM-KIND: old-revision (issue #731): a record that cites a former
+    pin (OLD here, the `ihp-sg13cmos5l` pin before #731 moved it to PIN). The
+    mark names that cited revision per tree; the gate reports the citation as old-revision instead
     of failing it, and changes nothing else about the record."""
 
     def old_record(self, body, name="RECORD-099-old.md", **kw):
@@ -651,6 +650,22 @@ class OldRevision(AddendaBase):
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
         self.assertIn("which is that tree's pin", err)
+
+    def test_self_written_mark_cannot_excuse_an_arbitrary_revision(self):
+        rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {REV2}\n",
+                              PDK=f"ihp-sg13cmos5l {REV2}")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 1)
+        self.assertIn("which is not a former pin of that tree", err)
+        self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {REV2}", err)
+        self.assertNotIn(f"old-revision {rel}", out + err)
+
+    def test_former_pin_of_one_tree_is_not_one_of_another(self):
+        rel = self.old_record(f"ngspice-46, ihp-sg13g2 {OLD}\n", PDK=f"ihp-sg13g2 {OLD}")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("which is not a former pin of that tree", err)
+        self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {OLD}", err)
 
     def test_mark_naming_an_uncited_revision_fails(self):
         rel = self.new_record(GOOD).relative_to(self.sim).as_posix()

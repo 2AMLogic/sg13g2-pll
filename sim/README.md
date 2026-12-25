@@ -190,11 +190,11 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
 ```
 
 ```
-ADDENDUM-FOR: <slug>/records/RECORD-001-....md     # a record made on a former pin
+ADDENDUM-FOR: <slug>/records/RECORD-001-....md     # a record citing a former pin
 ADDENDUM-KIND: old-revision
 ADDENDUM-SHA256: <sha256 of the original>
-ADDENDUM-PDK: ihp-sg13cmos5l <40-hex former pin>   # repeat per tree
-ADDENDUM-EVIDENCE: <why the record is read as made on that revision>
+ADDENDUM-PDK: ihp-sg13cmos5l <40-hex former pin>   # the cited pin; repeat per tree
+ADDENDUM-EVIDENCE: <where the record cites that former pin>
 ```
 
 * `recovered` establishes the *historical* PDK revision(s) and tool of the old
@@ -217,17 +217,22 @@ ADDENDUM-EVIDENCE: <why the record is read as made on that revision>
   a provenance defect, and must not carry `ADDENDUM-PDK`, `ADDENDUM-TOOL` or
   `ADDENDUM-RERUN`. `ADDENDUM-FOR`/`ADDENDUM-SHA256`/`ADDENDUM-EVIDENCE`
   are validated exactly as for the other kinds.
-* `old-revision` (issue #731) marks a record as made on a PDK revision that
-  was the pin when it was written and no longer is. It names, per tree, a
-  full revision that the record itself cites and that is off that tree's pin
-  today. For each such citation the gate prints an `old-revision` line
+* `old-revision` (issue #731) marks a record that cites a former pin: a PDK
+  revision that was a tree's `PDK-PIN` and no longer is. It asserts that
+  citation only. Here `ADDENDUM-PDK` names the **cited former pin**, not the
+  revision of the run (unlike `recovered`): a record may cite the pin and also
+  say it ran on another tree, or could not tell, and its own text is the only
+  authority on that. It names, per tree, a full revision that is listed in the
+  gate's `FORMER_PINS`, that the record itself cites and that is off that
+  tree's pin today, so a mark cannot excuse an arbitrary revision. Moving a
+  pin means adding the outgoing revision to `FORMER_PINS`. For each such citation the gate prints an `old-revision` line
   instead of a DISCREPANCY; nothing else about the record changes. It must
   not carry `ADDENDUM-TOOL` or `ADDENDUM-RERUN`, it resolves no other defect
   (a marked record that cites no revision or no tool version still fails,
   and still blocks item 9), and like a `note` it never
   collides with a `recovered`/`superseded` addendum for the same record. It
-  reruns nothing: the evidence stands on the old revision until a rerun on
-  the pin supersedes it (#250).
+  reruns nothing: the evidence stays as recorded until a rerun on the pin
+  supersedes it (#250).
 * A `RECORD-*.md` (including a rerun) may cite revisions for more than one
   known tree, written `PDK <tree> revision <hex>` or `<tree> <hex>`. Each
   tree-qualified revision is compared with **that tree's** pin; a mismatch is
@@ -241,8 +246,8 @@ ADDENDUM-EVIDENCE: <why the record is read as made on that revision>
   contradictory revisions, an addendum for a record with no defect (a
   provenance kind; a `note` may target one), forbidden `PDK`/`TOOL`/`RERUN`
   fields on a `note`, forbidden `TOOL`/`RERUN` on an `old-revision` mark, an
-  `old-revision` mark that names a tree's pin or a revision its record does
-  not cite, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
+  `old-revision` mark that names a tree's pin, a revision that is not a
+  former pin, or a revision its record does not cite, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
   resolved) until a human removes them; unresolved ones stay open.
   Item 9 stays unmet and uncited while any record is unresolved or any pin is
   `UNKNOWN`.
@@ -261,8 +266,8 @@ ADDENDUM-EVIDENCE: <why the record is read as made on that revision>
    tree new evidence is recorded on. The records made before that move cite
    the legacy split-repository commit
    `607e18d4bd9214a52575c194b4181ef449f9252f` and carry an `old-revision`
-   addendum each; they were not rerun on this pin, and reproducing one of
-   them needs a `607e18d4...` tree ("Records made on `607e18d4...`" below).
+   addendum each; the move reran none of them ("Records that cite
+   `607e18d4...`" below).
    The reruns are still owed (#250).
    The `ihp-sg13g2` tree is the `ihp-sg13g2/` subdirectory of
    `https://github.com/IHP-GmbH/IHP-Open-PDK` at its pin:
@@ -338,7 +343,7 @@ and its `records/RECORD-002`.
 **`sg13cmos5l-cp-icp-trim`'s `gen_otabuf_pvt_pinned.py` also takes
 `$PINNED_PDK`, and there `$PINNED_PDK` is the `ihp-sg13g2` tree, not the
 `ihp-sg13cmos5l` one.** At `607e18d4...`, the `ihp-sg13cmos5l` revision that
-bench's records were made on, every file of its HV-MOS closure is a symlink
+bench's records cite, every file of its HV-MOS closure is a symlink
 into the sibling `ihp-sg13g2` tree, so the generator points the `.pinned`
 requests at that tree and verifies the eleven files it will stage by sha256
 against the committed pinned-closure manifests, refusing any tree whose
@@ -349,11 +354,15 @@ DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
 
-**Records made on `607e18d4...`.** Sixty-four `sg13cmos5l-*` records across
+**Records that cite `607e18d4...`.** Sixty-four `sg13cmos5l-*` records across
 16 benches cite the former pin; each carries an `old-revision` addendum, and
-the gate lists them on every run. They were made on an `ihp-sg13cmos5l`
-tree at `607e18d4bd9214a52575c194b4181ef449f9252f`, which
-#731 did not rerun, so reproducing their simulations means using that tree:
+the gate lists them on every run. #731 did not rerun them. They did **not**
+all run on a `607e18d4...` tree: some name a `f7bca326...` install as the
+tree that ran (measured or inferred), some staged the old model bytes for one
+step only, and some say the run's revision was never observed. Read the
+record's own PDK section (its addendum flags the cases where it differs from
+the citation) before choosing a tree. Where it says the simulations read a
+`607e18d4...` tree, reproducing them means using that tree:
 a clone of the archived split repository
 `IHP-GmbH/ihp-sg13cmos5l` at that commit, placed beside the same
 `ihp-sg13g2` tree as above (its model cards symlink into it). Where a
