@@ -19,7 +19,8 @@ so the grammar below is the one both enforce:
     of the line without the blanks around it, and any nonempty value is a
     value, however short; any other line is prose;
   * ``FOR``, ``KIND``, ``SHA256`` and ``EVIDENCE`` are present and nonempty;
-  * ``KIND`` is one of ``recovered``, ``superseded``, ``note``;
+  * ``KIND`` is one of ``recovered``, ``superseded``, ``note``,
+    ``old-revision``;
   * ``FOR`` names an existing ``RECORD-*.md`` directly inside the addendum's
     own ``<bench>/records/``.
 
@@ -39,7 +40,7 @@ from pathlib import Path
 
 LINE_RE = re.compile(r"^ADDENDUM-([A-Z0-9]+):[ \t]*(.*?)[ \t]*$", re.MULTILINE)
 REQUIRED = ("FOR", "KIND", "SHA256", "EVIDENCE")
-KINDS = ("recovered", "superseded", "note")
+KINDS = ("recovered", "superseded", "note", "old-revision")
 
 MISSING = "missing"
 BAD_KIND = "kind"

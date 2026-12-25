@@ -22,7 +22,8 @@ import check_records as cr  # noqa: E402
 import check_testbench_coverage as chk  # noqa: E402
 import cold_start as cs  # noqa: E402
 
-PIN = "607e18d4bd9214a52575c194b4181ef449f9252f"
+PIN = "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
+OLD = "607e18d4bd9214a52575c194b4181ef449f9252f"
 SLUG = "sg13cmos5l-vco-kvco-table"
 GOOD = f"- **Tooling**: `ngspice-46`, PDK revision `{PIN}`.\n"
 BAD = "- **Tooling**: `ngspice-46`, installed `~/share/pdk/ihp-sg13cmos5l`.\n"
@@ -48,6 +49,9 @@ class CovBase(unittest.TestCase):
         for rec in Path("sim").glob("*/records/RECORD-*.md"):
             dst = self.sim / rec.relative_to("sim")
             shutil.copy(rec, dst)
+        for add in Path("sim").glob("*/records/ADDENDUM-*.md"):
+            if "ADDENDUM-KIND: old-revision" in add.read_text():
+                shutil.copy(add, self.sim / add.relative_to("sim"))
         self.man = self.tmp / "m.json"
         self.man.write_text(json.dumps({"evidence": {}}))
         self.tier = self.tmp / "t.json"
@@ -63,11 +67,15 @@ class CovBase(unittest.TestCase):
         self.tier.write_text(json.dumps({"items": [{"id": 9, "status": status}]}))
 
     def run_main(self):
-        err = io.StringIO()
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+        rc, _, err = self.run_capture()
+        return rc, err
+
+    def run_capture(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             rc = chk.main(["--sim", str(self.sim), "--manifest", str(self.man),
                            "--tier-report", str(self.tier)])
-        return rc, err.getvalue()
+        return rc, out.getvalue(), err.getvalue()
 
     def new_record(self, body, slug=SLUG, name="RECORD-099-new.md"):
         p = self.sim / slug / "records" / name
@@ -559,6 +567,185 @@ class NoteAddenda(AddendaBase):
         self.assertIn("note addendum must not name a rerun", err)
 
 
+class OldRevision(AddendaBase):
+    """ADDENDUM-KIND: old-revision (issue #731): a record made on a revision
+    that was the pin when it was written and no longer is (OLD here, the
+    `ihp-sg13cmos5l` pin before #731 moved it to PIN). The mark names that
+    revision per tree; the gate reports the citation as old-revision instead
+    of failing it, and changes nothing else about the record."""
+
+    def old_record(self, body, name="RECORD-099-old.md", **kw):
+        """A new record and an old-revision mark naming the old cmos5l revision."""
+        rel = self.new_record(body, name=name).relative_to(self.sim).as_posix()
+        kw.setdefault("name", f"ADDENDUM-099-mark-{Path(name).stem}.md")
+        kw.setdefault("PDK", f"ihp-sg13cmos5l {OLD}")
+        self.addendum(rel, "old-revision", **kw)
+        return rel
+
+    def test_committed_readme_pins_the_new_revision_and_leaves_the_other_tree_alone(self):
+        pins, _, errs = chk.parse_readme(Path("sim"))
+        self.assertEqual(errs, [])
+        self.assertEqual(pins, {"ihp-sg13cmos5l": PIN, "ihp-sg13g2": PIN_G2})
+
+    def test_committed_marks_are_reported_not_silently_accepted(self):
+        marks = list(Path("sim").glob("*/records/ADDENDUM-*-old-revision.md"))
+        self.assertTrue(marks)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(chk.main([]), 0)
+        text = out.getvalue()
+        self.assertIn(f"; {len(marks)} on a marked old revision", text.splitlines()[0])
+        self.assertEqual(sum(l.startswith("  old-revision ") for l in text.splitlines()),
+                         len(marks))
+        for add in marks:
+            self.assertIn(f"marked by {add.relative_to('sim').as_posix()}", text)
+
+    def test_marked_record_passes_and_is_reported_as_old_revision(self):
+        forms = {"qualified": (f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n",
+                               " (ihp-sg13cmos5l)"),
+                 "unqualified": (f"ngspice-46, PDK revision {OLD}\n", "")}
+        for form, (body, where) in forms.items():
+            with self.subTest(citation=form):
+                rel = self.old_record(body, name=f"RECORD-098-{form}.md")
+                rc, out, err = self.run_capture()
+                self.assertEqual(rc, 0, err)
+                self.assertIn(f"  old-revision {rel}: cites PDK revision {OLD}, "
+                              f"pin is {PIN}{where}", out)
+
+    def test_unmarked_record_citing_old_revision_fails(self):
+        for cite in (f"PDK ihp-sg13cmos5l revision {OLD}", f"PDK revision {OLD}"):
+            with self.subTest(citation=cite):
+                p = self.new_record(f"ngspice-46, {cite}\n")
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"DISCREPANCY {p.relative_to(self.sim).as_posix()}: "
+                              f"cites PDK revision {OLD}", err)
+                p.unlink()
+
+    def test_marked_record_citing_a_third_revision_fails(self):
+        rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {REV2}\n")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {REV2}", err)
+        self.assertIn(f"which {rel} does not cite", err)
+
+    def test_marked_record_citing_old_and_a_third_revision_fails_on_the_third_only(self):
+        rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n"
+                              f"PDK ihp-sg13g2 revision {REV2}\n")
+        rc, _, err = self.run_capture()
+        self.assertEqual(rc, 1)
+        self.assertEqual(err.count("DISCREPANCY"), 1)
+        self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {REV2}, "
+                      f"pin is {PIN_G2} (ihp-sg13g2)", err)
+
+    def test_mark_covers_the_cited_prefix(self):
+        rel = self.old_record(f"ngspice-46, ihp-sg13cmos5l {OLD[:12]}\n")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}, pin is {PIN} "
+                      "(ihp-sg13cmos5l)", out)
+
+    def test_mark_naming_the_pin_is_stale_and_fails(self):
+        rel = self.new_record(GOOD).relative_to(self.sim).as_posix()
+        self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {PIN}")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("which is that tree's pin", err)
+
+    def test_mark_naming_an_uncited_revision_fails(self):
+        rel = self.new_record(GOOD).relative_to(self.sim).as_posix()
+        self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {OLD}")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"which {rel} does not cite", err)
+
+    def test_mark_is_per_tree(self):
+        rel = self.old_record(f"ngspice-46, ihp-sg13g2 {OLD}\n")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {OLD}, pin is {PIN_G2} (ihp-sg13g2)",
+                      err)
+        self.assertIn(f"which {rel} does not cite", err)
+
+    def test_mark_without_pdk_line_fails(self):
+        rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n", PDK=None)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("old-revision addendum has no ADDENDUM-PDK line", err)
+        self.assertIn("DISCREPANCY", err)
+
+    def test_mark_with_unknown_tree_or_short_revision_fails(self):
+        for pdk in (f"ihp-sg13zz {OLD}", f"ihp-sg13cmos5l {OLD[:12]}"):
+            with self.subTest(pdk=pdk):
+                rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n", PDK=pdk)
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn("DISCREPANCY", err)
+
+    def test_mark_forbidden_tool_and_rerun_fail(self):
+        rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n",
+                              TOOL="ngspice-46", RERUN=f"{SLUG}/records/RECORD-777-x.md")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("old-revision addendum must not assert a tool version", err)
+        self.assertIn("old-revision addendum must not name a rerun", err)
+        self.assertIn(f"DISCREPANCY {rel}", err)
+
+    def test_mark_bad_hash_fails_and_marks_nothing(self):
+        rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n", SHA256="0" * 64)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("SHA256", err)
+        self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {OLD}", err)
+
+    def test_duplicate_marks_fail(self):
+        rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n")
+        self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {OLD}", name="ADDENDUM-003-y.md")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("more than one old-revision addendum", err)
+
+    def test_mark_does_not_resolve_a_missing_tool_version(self):
+        rel = self.old_record(f"PDK ihp-sg13cmos5l revision {OLD}\n")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{rel}: no tool version cited", err)
+        self.assertNotIn("DISCREPANCY", err)
+
+    def test_mark_does_not_resolve_a_missing_revision(self):
+        rel = self.new_record("ngspice-46, and no PDK revision at all\n") \
+            .relative_to(self.sim).as_posix()
+        self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {OLD}")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{rel}: no PDK revision", err)
+        self.assertIn(f"which {rel} does not cite", err)
+
+    def test_mark_does_not_resolve_a_grandfathered_defect(self):
+        p, rel = self.orig()
+        p.write_text(f"PDK ihp-sg13cmos5l revision {OLD}\n")
+        self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {OLD}")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"old-revision {rel}", out)
+        self.assertIn(f"known (follow-up #{chk.FOLLOWUP}) {rel}: no tool version", out)
+        self.set_tier("met")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("grades item 9 met while records still lack a PDK revision", err)
+
+    def test_mark_coexists_with_a_recovered_addendum_and_a_note(self):
+        p, rel = self.orig()
+        p.write_text(f"PDK ihp-sg13cmos5l revision {OLD}\n")
+        self.recovered(rel, ("ihp-sg13cmos5l", OLD))
+        self.addendum(rel, "note", name="ADDENDUM-009-note.md")
+        self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {OLD}", name="ADDENDUM-004-mark.md")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"old-revision {rel}", out)
+        self.assertIn(f"resolved {rel} via", out)
+
+
 class SharedAddendumGrammar(AddendaBase):
     """The header checks both gates take from characterization/addendum.py
     (#645): one addendum file is accepted or rejected by the records gate
@@ -571,7 +758,7 @@ class SharedAddendumGrammar(AddendaBase):
         p, _ = self.orig()
         add = p.parent / "ADDENDUM-001-x.md"
         add.write_text(text)
-        _, errs = chk.load_associations(self.sim, chk.benches(self.sim))
+        _, _, errs = chk.load_associations(self.sim, chk.benches(self.sim))
         return cr.check_addendum(self.tmp, add), errs
 
     def header(self, **fields):
@@ -591,7 +778,9 @@ class SharedAddendumGrammar(AddendaBase):
         bodies = {"recovered": self.header(KIND="recovered", PDK=f"{tree_for(rel)} {PIN}",
                                            TOOL="ngspice-46"),
                   "superseded": self.header(KIND="superseded", RERUN=self.rerun(rel)),
-                  "note": self.header()}
+                  "note": self.header(),
+                  "old-revision": self.header(KIND="old-revision",
+                                              PDK=f"{tree_for(rel)} {OLD}")}
         for kind, text in bodies.items():
             with self.subTest(kind=kind):
                 self.assertEqual(self.gates(text), ([], []))
@@ -610,7 +799,8 @@ class SharedAddendumGrammar(AddendaBase):
         self.assertEqual(len(records), 1, records)
         self.assertEqual(len(coverage), 1, coverage)
         self.assertIn("ADDENDUM-KIND must be", records[0])
-        self.assertIn("ADDENDUM-KIND must be recovered|superseded|note, got 'bogus'", coverage[0])
+        self.assertIn("ADDENDUM-KIND must be recovered|superseded|note|old-revision, got 'bogus'",
+                      coverage[0])
 
     def test_invalid_target_fails_both_gates(self):
         p, _ = self.orig()
@@ -651,35 +841,37 @@ class MultiTreeCitation(CovBase):
         return chk.check_record(p, PIN, TREE_PINS)
 
     def test_two_trees_both_match(self):
-        errs, disc = self.check(
+        errs, disc, olds = self.check(
             f"`ngspice-46`, PDK ihp-sg13cmos5l revision {PIN}\n"
             f"PDK ihp-sg13g2 revision {PIN_G2} (symlinked models)\n")
-        self.assertEqual((errs, disc), ([], []))
+        self.assertEqual((errs, disc, olds), ([], [], []))
 
     def test_two_trees_short_form_both_match(self):
-        errs, disc = self.check(
+        errs, disc, olds = self.check(
             f"`ngspice-46`, PDK revision {PIN}; ihp-sg13g2 {PIN_G2[:12]}\n")
-        self.assertEqual((errs, disc), ([], []))
+        self.assertEqual((errs, disc, olds), ([], [], []))
 
     def test_second_tree_mismatch_is_discrepancy(self):
-        errs, disc = self.check(
+        errs, disc, olds = self.check(
             f"`ngspice-46`, PDK ihp-sg13cmos5l revision {PIN}\n"
             f"PDK ihp-sg13g2 revision {REV2}\n")
-        self.assertEqual(errs, [])
+        self.assertEqual((errs, olds), ([], []))
         self.assertEqual(len(disc), 1)
         self.assertIn(REV2, disc[0])
 
     def test_revision_checked_against_its_own_tree_not_bench_tree(self):
         # the g2 hash is wrong for the bench tree but right for its own tree: no discrepancy;
         # swapped trees: both are discrepancies.
-        errs, disc = self.check(
+        errs, disc, olds = self.check(
             f"`ngspice-46`, PDK ihp-sg13cmos5l revision {PIN_G2}\n"
             f"PDK ihp-sg13g2 revision {PIN}\n")
+        self.assertEqual((errs, olds), ([], []))
         self.assertEqual(len(disc), 2)
 
     def test_single_tree_unchanged(self):
-        self.assertEqual(self.check(GOOD), ([], []))
-        errs, disc = self.check(f"`ngspice-46`, PDK revision {REV2}\n")
+        self.assertEqual(self.check(GOOD), ([], [], []))
+        errs, disc, olds = self.check(f"`ngspice-46`, PDK revision {REV2}\n")
+        self.assertEqual((errs, olds), ([], []))
         self.assertEqual(len(disc), 1)
 
     def test_main_gate_flags_second_tree_mismatch(self):

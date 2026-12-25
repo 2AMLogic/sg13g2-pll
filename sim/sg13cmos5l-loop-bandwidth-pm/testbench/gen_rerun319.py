@@ -27,10 +27,11 @@ historical DUT rather than today's design.
 Pinned PDK (required)
 ---------------------
 `--pinned-pdk DIR` (the `ihp-sg13cmos5l` tree at `sim/README.md`'s
-`PDK-PIN ihp-sg13cmos5l 607e18d4...` revision -- a clean checkout of it) is
-required, because the fleet image's `/opt/pdk/ihp-sg13cmos5l` is a *newer*
-tree and a deck resolving `$PDK_ROOT/...` on the runner would run on the
-wrong revision.  The way out is the #374 staging route: after the rewrite
+`PDK-PIN ihp-sg13cmos5l` revision -- a clean checkout of it; `render` checks
+the tree's `HEAD` against that line and refuses any other revision) is
+required, because a deck resolving `$PDK_ROOT/...` on the runner runs on
+whatever tree the fleet image carries, not on the pinned one.  The way out
+is the #374 staging route: after the rewrite
 below, every PDK reference in every deck is *deck-relative* into a staged
 closure copied from the pinned tree, so klt ships those bytes with the deck
 and nothing is left for the runner's own PDK tree to resolve (`klt sim
@@ -40,6 +41,18 @@ two corner libraries the decks name plus their same-directory includes
 symlinks into the sibling ihp-sg13g2 tree) and the three OSDI objects;
 `render` manifests every staged byte with its sha256 and asserts all four
 arms staged identical files.
+
+Which revision `render` needs
+-----------------------------
+Only the `PDK-PIN ihp-sg13cmos5l` of the `sim/README.md` beside this file.
+That pin moved from `607e18d4bd9214a52575c194b4181ef449f9252f` to
+`f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` in #731, and nothing was rerun:
+this bench's RECORD-006 to RECORD-008 were rendered from `607e18d4...`, so
+on a checkout at or after #731 `render` refuses the tree they were made on.
+To reproduce those decks, run this generator from a checkout of the repo
+from before #731 with a clean `607e18d4...` tree.  Rendering from an
+`f7bca326...` checkout is a new measurement on the new pin and belongs in a
+new record, not in a reproduction of the old ones.
 
 Deck deltas vs. what `run.sh` ran (the only ones, all forced by the transport):
   * `.lib` / `.include` paths into the PDK become `models/<name>` -- staged

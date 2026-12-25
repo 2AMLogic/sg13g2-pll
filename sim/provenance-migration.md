@@ -23,6 +23,12 @@ unresolved and item 9 stays `unmet`. Execution belongs to the batch issues
 | `ihp-sg13cmos5l` | `607e18d4bd9214a52575c194b4181ef449f9252f` | Unchanged from #179. The worker's `~/share/pdk/ihp-sg13cmos5l` is a clean git checkout (`git status --porcelain` empty). Its reflog has a single entry, `clone` at 2026-08-25 15:54:11 UTC, with no later checkout. |
 | `ihp-sg13g2` | `5cccb161f7492697cfa52eb14dc03beb00bdca9e` | **New (this issue).** Upstream `IHP-GmbH/IHP-Open-PDK` tag `v0.3.0` (lightweight tag, commit date 2026-03-11T13:53:59Z). Verified against the worker's installed tree with a separate user-space checkout (§ "Pin verification"). |
 
+Moved since: #731 (2026-12-25) re-pinned `ihp-sg13cmos5l` to
+`f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` without rerunning anything. The
+64 `sg13cmos5l-*` records that cite `607e18d4...` each carry an
+`old-revision` addendum (`sim/README.md`, "Provenance addenda"). This
+file's inventory, and its "today", are as of the base commit above.
+
 The worker's `ihp-sg13g2` tree is a release-tarball install. Its
 `.fetched-version` marker reads `0.3.0` (mtime 2026-08-24 23:18 UTC). It
 matches `2AMLogic/klayout-tools`'s `scripts/fetch-ihp-sg13g2.sh`, which

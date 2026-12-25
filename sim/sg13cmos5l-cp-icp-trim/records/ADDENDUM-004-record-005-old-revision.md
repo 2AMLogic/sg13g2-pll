@@ -1,0 +1,21 @@
+# ADDENDUM-004: RECORD-005 was made on the old `ihp-sg13cmos5l` revision
+
+Append-only provenance addendum (issue #731). It does not edit
+`RECORD-005-issue165-tracking-dumpbuf-dc.md`, add a measurement, or change any claim in it. Contract:
+`sim/README.md` "Provenance addenda", kind `old-revision`.
+
+`sim/README.md`'s `PDK-PIN ihp-sg13cmos5l` moved from
+`607e18d4bd9214a52575c194b4181ef449f9252f` to
+`f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`
+(issue #731). This record was made before that move and names the older
+revision itself, so the item-9 gate (`manifests/check_testbench_coverage.py`)
+reports the citation as old-revision instead of failing it against the new
+pin. The mark asserts only which revision the record ran on: it does not
+rerun, re-grade or re-stamp anything on `f7bca326...`, and it resolves no
+other provenance defect.
+
+ADDENDUM-FOR: sg13cmos5l-cp-icp-trim/records/RECORD-005-issue165-tracking-dumpbuf-dc.md
+ADDENDUM-KIND: old-revision
+ADDENDUM-SHA256: d01c0de774e62511fb250eb573cbceef050af33cbf872627009011f0eb40e9e9
+ADDENDUM-PDK: ihp-sg13cmos5l 607e18d4bd9214a52575c194b4181ef449f9252f
+ADDENDUM-EVIDENCE: the record's own text names PDK revision `607e18d4bd9214a52575c194b4181ef449f9252f` without a tree, which the gate reads as this bench's tree `ihp-sg13cmos5l`; that revision was the `PDK-PIN ihp-sg13cmos5l` until #731 moved it to `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`; the sha256 above binds this mark to the record's unmodified bytes.

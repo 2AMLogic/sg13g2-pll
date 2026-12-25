@@ -104,16 +104,28 @@ below and vice versa.
 staging helper (`sim/tools/stage_pinned_pdk.py`) share:
 
 ```
-PDK-PIN ihp-sg13cmos5l 607e18d4bd9214a52575c194b4181ef449f9252f
+PDK-PIN ihp-sg13cmos5l f7bca32694fe3d58be0cc7d9df4b9f5db7161a14
 PDK-PIN ihp-sg13g2 5cccb161f7492697cfa52eb14dc03beb00bdca9e
 ```
 
 Provenance of the pins, stated honestly: none of the 37 grandfathered
 records cites a full PDK commit. They name only the install path and
-`ngspice-46`/`-47`. The `ihp-sg13cmos5l` pin is the clean git checkout
+`ngspice-46`/`-47`.
+
+The `ihp-sg13cmos5l` pin (issue #731) is upstream `IHP-GmbH/IHP-Open-PDK`
+commit `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` (commit date 2026-10-09;
+the re-stamp #250 asked for), the `ihp-sg13cmos5l/` subtree that install
+step 1 below fetches as an
+exact-commit tarball and `.github/workflows/netlist.yml` installs (#252). It
+replaced the legacy split-repository commit
+`607e18d4bd9214a52575c194b4181ef449f9252f`: the clean git checkout that was
 installed at `~/share/pdk` on the worker host as of 2026-10-09 (commit date
-2026-08-25). Its reflog shows one clone at 2026-08-25 15:54 UTC and no later
-checkout.
+2026-08-25; one clone in its reflog, at 2026-08-25 15:54 UTC, and no later
+checkout) and the pin until #731. The move reran nothing. Every record that
+cites `607e18d4...` stays as written and carries an `old-revision` addendum
+naming it (below), which the gate reports instead of failing the
+citation against the new pin; rerunning that evidence on `f7bca326...` is
+still owed (#250).
 
 The `ihp-sg13g2` pin (issue #210) is upstream `IHP-GmbH/IHP-Open-PDK` tag
 `v0.3.0`, commit `5cccb161f7492697cfa52eb14dc03beb00bdca9e`. The worker's
@@ -151,7 +163,7 @@ Committed records are never edited, renamed or deleted. A grandfathered
 record (`KNOWN_DEFECTS` in `manifests/check_testbench_coverage.py`) is
 resolved only by a **new** file `sim/<slug>/records/ADDENDUM-NNN-<topic>.md`
 in the same bench, one addendum per original, made of `KEY: value` lines
-(other prose is ignored). Three kinds:
+(other prose is ignored). Four kinds:
 
 ```
 ADDENDUM-FOR: <slug>/records/RECORD-001-....md   # the original, same bench
@@ -177,6 +189,14 @@ ADDENDUM-SHA256: <sha256 of the original>
 ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not evidence>
 ```
 
+```
+ADDENDUM-FOR: <slug>/records/RECORD-001-....md     # a record made on a former pin
+ADDENDUM-KIND: old-revision
+ADDENDUM-SHA256: <sha256 of the original>
+ADDENDUM-PDK: ihp-sg13cmos5l <40-hex former pin>   # repeat per tree
+ADDENDUM-EVIDENCE: <why the record is read as made on that revision>
+```
+
 * `recovered` establishes the *historical* PDK revision(s) and tool of the old
   run from evidence. Revisions are never inferred from today's installed PDK
   or from the slug; a bench that used both trees lists both `ADDENDUM-PDK`
@@ -186,7 +206,8 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
 * `superseded` replaces the *evidence claim* with a new measurement. It must
   not carry `ADDENDUM-PDK`/`ADDENDUM-TOOL`: a new run does not prove the old
   run's environment. The rerun is an ordinary `RECORD-*.md` and must itself
-  cite a PDK revision and tool version (and match the pin).
+  cite a PDK revision and tool version (and match the pin, or carry an
+  `old-revision` addendum of its own).
 * `note` is a non-provenance annotation (issue #398): it discloses something
   the record tree should carry -- e.g. that a committed directory is a
   superseded scratch cache and **not evidence** -- without asserting anything
@@ -196,10 +217,22 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
   a provenance defect, and must not carry `ADDENDUM-PDK`, `ADDENDUM-TOOL` or
   `ADDENDUM-RERUN`. `ADDENDUM-FOR`/`ADDENDUM-SHA256`/`ADDENDUM-EVIDENCE`
   are validated exactly as for the other kinds.
+* `old-revision` (issue #731) marks a record as made on a PDK revision that
+  was the pin when it was written and no longer is. It names, per tree, a
+  full revision that the record itself cites and that is off that tree's pin
+  today. For each such citation the gate prints an `old-revision` line
+  instead of a DISCREPANCY; nothing else about the record changes. It must
+  not carry `ADDENDUM-TOOL` or `ADDENDUM-RERUN`, it resolves no other defect
+  (a marked record that cites no revision or no tool version still fails,
+  and still blocks item 9), and like a `note` it never
+  collides with a `recovered`/`superseded` addendum for the same record. It
+  reruns nothing: the evidence stands on the old revision until a rerun on
+  the pin supersedes it (#250).
 * A `RECORD-*.md` (including a rerun) may cite revisions for more than one
   known tree, written `PDK <tree> revision <hex>` or `<tree> <hex>`. Each
   tree-qualified revision is compared with **that tree's** pin; a mismatch is
-  a DISCREPANCY. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
+  a DISCREPANCY unless an `old-revision` addendum marks that tree and
+  revision for the record. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
   content through the upstream symlinks (cite both trees; never drop one).
   An unqualified revision is compared with the bench tree's pin, as before.
 * The gate fails closed on: missing fields, bad hash, dangling or cross-bench
@@ -207,7 +240,9 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
   self supersession, duplicate addenda for one record, unknown PDK tree or
   contradictory revisions, an addendum for a record with no defect (a
   provenance kind; a `note` may target one), forbidden `PDK`/`TOOL`/`RERUN`
-  fields on a `note`, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
+  fields on a `note`, forbidden `TOOL`/`RERUN` on an `old-revision` mark, an
+  `old-revision` mark that names a tree's pin or a revision its record does
+  not cite, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
   resolved) until a human removes them; unresolved ones stay open.
   Item 9 stays unmet and uncited while any record is unresolved or any pin is
   `UNKNOWN`.
@@ -222,10 +257,13 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
    into `$PDK_ROOT/ihp-sg13cmos5l`; do not symlink it, so its relative model
    symlinks resolve to the sibling `ihp-sg13g2`):
    `curl -fsSL -o pdk.tgz https://codeload.github.com/IHP-GmbH/IHP-Open-PDK/tar.gz/f7bca32694fe3d58be0cc7d9df4b9f5db7161a14 && echo "5eb6f8a9b0b2ecc4fa08cc30627668406f85b1a97834f278036c43f0c0dbc70b  pdk.tgz" | sha256sum -c - && tar -xzf pdk.tgz --strip-components=1 -C "$PDK_UNIFIED" IHP-Open-PDK-f7bca32694fe3d58be0cc7d9df4b9f5db7161a14/ihp-sg13cmos5l && cp -a "$PDK_UNIFIED/ihp-sg13cmos5l" "$PDK_ROOT/ihp-sg13cmos5l"`
-   Note: the `PDK-PIN ihp-sg13cmos5l` line above and the recorded evidence
-   still name the legacy split-repository commit; evidence reruns on the new
-   pin and the pin switch are owned by #213-#218, so records made before that
-   cite the legacy revision, not this install pin.
+   Note: this is the `PDK-PIN ihp-sg13cmos5l` revision since #731, and the
+   tree new evidence is recorded on. The records made before that move cite
+   the legacy split-repository commit
+   `607e18d4bd9214a52575c194b4181ef449f9252f` and carry an `old-revision`
+   addendum each; they were not rerun on this pin, and reproducing one of
+   them needs a `607e18d4...` tree ("Records made on `607e18d4...`" below).
+   The reruns are still owed (#250).
    The `ihp-sg13g2` tree is the `ihp-sg13g2/` subdirectory of
    `https://github.com/IHP-GmbH/IHP-Open-PDK` at its pin:
    `git clone https://github.com/IHP-GmbH/IHP-Open-PDK "$PDK_SRC" && git -C "$PDK_SRC" checkout 5cccb161f7492697cfa52eb14dc03beb00bdca9e`,
@@ -283,27 +321,52 @@ fleet rather than hand-launched ngspice loops.
 does `sg13cmos5l-closed-loop-lock`'s `gen_mismatch_gain_requests.py`, for a
 different reason: it ships the pinned model bytes with each batch job via
 `options.stage_model_inputs` rather than resolving them on the fleet image.)
-`sg13cmos5l-cp-icp-trim-mc` is the bench whose *result* depends on which of
-the two `ihp-sg13cmos5l` revisions above it reads: the newer install defaults the HV MOS mismatch
+`sg13cmos5l-cp-icp-trim-mc` is the bench whose *result* depends on which
+`ihp-sg13cmos5l` revision it reads, and it does **not** run at the pin. The
+pinned install (`f7bca326...`) defaults the HV MOS mismatch
 subcircuits to `mm_ok=0`, and this repo's netlists carry no `mm_ok=` on their
 instance lines, so the Monte Carlo campaign would return sigma exactly 0 on
-every measurement and still report `pass`. `$PINNED_PDK` must be an
-`ihp-sg13cmos5l` checkout at the `PDK-PIN` revision above; the bench's
-generator refuses to emit a request against a tree it cannot prove will draw.
-See `sg13cmos5l-cp-icp-trim-mc/README.md` and its `records/RECORD-002`.
+every measurement and still report `pass`. `$PINNED_PDK` must therefore be
+an `ihp-sg13cmos5l` checkout at the old revision
+`607e18d4bd9214a52575c194b4181ef449f9252f`, where the default is `mm_ok=1`;
+the bench's generator refuses to emit a request against a tree it cannot
+prove will draw, the pin among them. Its records were made on that old
+revision and each carries an `old-revision` addendum; moving the bench to
+the pin is not done by #731 (#250). See `sg13cmos5l-cp-icp-trim-mc/README.md`
+and its `records/RECORD-002`.
 
 **`sg13cmos5l-cp-icp-trim`'s `gen_otabuf_pvt_pinned.py` also takes
 `$PINNED_PDK`, and there `$PINNED_PDK` is the `ihp-sg13g2` tree, not the
-`ihp-sg13cmos5l` one.** At the `ihp-sg13cmos5l` pin every file of that bench's
-HV-MOS closure is a symlink into the sibling `ihp-sg13g2` tree, so the
-generator points the `.pinned` requests at that tree and verifies the eleven
-files it will stage by sha256 against the committed pinned-closure manifests,
-refusing any tree whose bytes differ (the newer `ihp-sg13cmos5l` install
-differs in four of the eight HV-MOS model libraries). See
+`ihp-sg13cmos5l` one.** At `607e18d4...`, the `ihp-sg13cmos5l` revision that
+bench's records were made on, every file of its HV-MOS closure is a symlink
+into the sibling `ihp-sg13g2` tree, so the generator points the `.pinned`
+requests at that tree and verifies the eleven files it will stage by sha256
+against the committed pinned-closure manifests, refusing any tree whose
+bytes differ (at the pinned install, `f7bca326...`, four of the eight HV-MOS
+model libraries differ). See
 `sg13cmos5l-cp-icp-trim/records/RECORD-008`. `gen_otabuf_r2_pinned.py` (the
 DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
+
+**Records made on `607e18d4...`.** Sixty-four `sg13cmos5l-*` records across
+16 benches cite the former pin; each carries an `old-revision` addendum, and
+the gate lists them on every run. They were made on an `ihp-sg13cmos5l`
+tree at `607e18d4bd9214a52575c194b4181ef449f9252f`, which
+#731 did not rerun, so reproducing their simulations means using that tree:
+a clone of the archived split repository
+`IHP-GmbH/ihp-sg13cmos5l` at that commit, placed beside the same
+`ihp-sg13g2` tree as above (its model cards symlink into it). Where a
+generator's own docstring or a record's command line names `607e18d4...` as
+"the pin", that tree is what `--pinned-pdk` means. One generator reads the
+pin line itself: `sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun319.py`
+checks its `--pinned-pdk` against the `PDK-PIN`, so since #731 its `render`
+accepts only an `f7bca326...` checkout and refuses a `607e18d4...` one. That
+bench's RECORD-006 to RECORD-008 were rendered from `607e18d4...`, and their
+command lines say "at the PDK-PIN": to reproduce those decks, run the
+generator from a checkout of this repo from before #731 with a `607e18d4...`
+tree. Rendering on today's pin is a new measurement and belongs in a new
+record.
 
 **The `±3.5 %` that bench grades against is retired** (issue #385).
 `spec/decision-records/DR-013-cp-mismatch-limit.md` retires it and proposes
