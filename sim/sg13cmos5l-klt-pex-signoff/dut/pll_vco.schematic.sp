@@ -40,8 +40,8 @@ XXS5_MPH XS5_nh VBP VDD_VCO VDD_VCO sg13_hv_pmos w=10u l=0.5u ng=1 m=1
 XXS5_MP ring5 ring4 XS5_nh VDD_VCO sg13_hv_pmos w=5u l=0.28u ng=1 m=1
 XXS5_MN ring5 ring4 XS5_nt GND_VCO sg13_hv_nmos w=2u l=0.28u ng=1 m=1
 XXS5_MNT XS5_nt VBN GND_VCO GND_VCO sg13_hv_nmos w=4u l=0.5u ng=1 m=1
-XXBUF1_MP bufmid ring1 VDD_VCO VDD_VCO sg13_hv_pmos w=10u l=0.5u ng=1 m=1
-XXBUF1_MN bufmid ring1 GND_VCO GND_VCO sg13_hv_nmos w=4u l=0.5u ng=1 m=1
+XMBP1 bufmid ring1 VDD_VCO VDD_VCO sg13_hv_pmos w=8.5u l=0.5u ng=1 m=1
+XMBN1 bufmid ring1 GND_VCO GND_VCO sg13_hv_nmos w=4u l=0.5u ng=1 m=1
 XXBUF2_MP CLK bufmid VDD_VCO VDD_VCO sg13_hv_pmos w=10u l=0.5u ng=1 m=1
 XXBUF2_MN CLK bufmid GND_VCO GND_VCO sg13_hv_nmos w=4u l=0.5u ng=1 m=1
 XCDECAP VDD_VCO GND_VCO cap_cmomi w=70u l=70u mmin=1 mmax=4 feed=double subblock=0 m=1 mm_ok=1
