@@ -37,7 +37,6 @@ import itertools
 import math
 import os
 import re
-import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -433,15 +432,6 @@ def stdout_of(outdir, uid):
         if p.exists():
             return p.read_text(errors="replace")
     return None
-
-
-def run_local(deck_text, work, name):
-    work = Path(work)
-    (work / name).write_text(deck_text)
-    p = subprocess.run(["ngspice", "-b", name], cwd=str(work), capture_output=True, text=True, timeout=3600)
-    (work / (name + ".out")).write_text(p.stdout)
-    (work / (name + ".err")).write_text(p.stderr)
-    return p.returncode, p.stdout
 
 
 def rc_time_constant(corner, xrpu_l_um, xcw_side_um):

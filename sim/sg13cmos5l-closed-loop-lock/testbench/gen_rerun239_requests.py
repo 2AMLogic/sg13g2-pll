@@ -15,7 +15,7 @@ cpdiag_post.py, which a batch report does not return, so a batch result from
 these requests could NOT reproduce RECORD-006's phase-error figures.
 Nominal corner only (mos_tt, res_typ, 27 C, 3.3 V).
 """
-import json, os, pathlib, re, subprocess, sys
+import json, os, pathlib, subprocess, sys
 
 here = pathlib.Path(__file__).resolve().parent
 snap = here.parent / "netlist-snapshots"
