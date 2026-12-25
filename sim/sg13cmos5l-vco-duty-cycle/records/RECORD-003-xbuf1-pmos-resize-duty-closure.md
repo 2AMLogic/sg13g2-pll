@@ -48,7 +48,9 @@
   single-corner diagnosis probes above. Request sha256
   `3557b5c560c74420c6a20bed71ca0410d5ea3e0fccfe37faa4a8784a745c006f`.
   PDK pins and the worker-PDK observation are as RECORD-002 (same image); this
-  record did not re-probe the worker PDK.
+  record did not re-probe the worker PDK. The repo pins are PDK ihp-sg13cmos5l
+  revision 607e18d4bd9214a52575c194b4181ef449f9252f and PDK ihp-sg13g2 revision
+  5cccb161f7492697cfa52eb14dc03beb00bdca9e; neither was read off the worker.
 - **Command** (repository root, `KLT_SIM_BACKEND=batch`):
 
   ```

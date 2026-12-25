@@ -100,12 +100,13 @@
    "section": "sg13cmos5l-nominal-pex",
    "pdk": "SG13CMOS5L",
    "status": "current",
-   "dut_revision": "routed GDS layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293 (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 Amendment 1 redraw of the #195 two-OTA dump buffer, #683, GDS sha256 80a59b14...577f; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; the five non-cp GDS are byte-identical to 20261221-034901-49a4c45a); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/",
+   "dut_revision": "routed GDS layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2 (pll_vco redrawn for the XBUF1 split, #356, RECORD-014; the other five GDS are byte-identical to 20261222-020503-1db2f293; pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 Amendment 1 redraw of the #195 two-OTA dump buffer, #683, GDS sha256 80a59b14...577f; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; at 20261222-020503-1db2f293 the five non-cp GDS were byte-identical to 20261221-034901-49a4c45a); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/",
    "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
-   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP",
+   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. For #356 (RECORD-014) only the vco envelope was re-run. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP",
    "method": "klt pex envelopes (schema_version 2); one corner per block, nominal only. cp's two benches measure the output current and, beside it (#683), the dump node VDUMP, the held VOUT and the tracking offset VDUMP - VOUT on both legs: VDUMP is an internal node of the nine-pin DUT, read hierarchically as v(xdut.vdump), a post-analysis vector read that adds no element",
-   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-014-vco-xbuf1-redraw-pex-refresh.md",
    "extra_records": [
+    "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-001-klt-pex-nominal-envelopes.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-002-dr010-cp-redraw-pex-refresh.md",
@@ -139,7 +140,7 @@
      "path": "sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json",
      "kind": "json",
      "rows_path": "delta",
-     "sha256": "e5296a9624af951d87005c0da2a83302d2ee17d144bbaf0784155a6a55256397"
+     "sha256": "69abacf4c1ee1af1e795d47246a0b74a917d8a2594941f6eb02c4814861394a0"
     },
     {
      "id": "pex_divider_chain",
@@ -285,8 +286,9 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba",
+   "record_sha256": "25edfe202660880c242d096bd8705cdfe845db13f307ad3384a3b8457f56ef6a",
    "extra_records_sha256": [
+    "26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba",
     "691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8",
     "6d27e42d100ebda96fb297222d1ab6a3b8debbada9d5cd65f002bdb403108eee",
     "c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb",
@@ -6804,7 +6806,7 @@
    "gap_ids": [
     "no-ratified-spec"
    ],
-   "record_sha256": "b65d25e46b443582acd804a6deb74b1deb4433a595befdb9b35690365a2f82db"
+   "record_sha256": "5e72a2d22c7300d9142b00cfa8ff3d81ff44ad6bd2ea7e799d4fd3a26fe4daed"
   },
   {
    "id": "divider-retiming-sizing-sweep",
