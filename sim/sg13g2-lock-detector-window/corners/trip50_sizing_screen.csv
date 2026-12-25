@@ -1,0 +1,9 @@
+xc1_side,candidate_sizings,below_floor_corners,above_assert_ceiling_corners,sizings_excluded_by_delay
+16u,1050,404,0,1050
+20u,1050,404,0,1050
+24u,1050,368,0,1050
+28u,1050,188,0,1050
+32u,1050,39,3,1050
+36u,1050,3,72,1050
+40u,1050,0,201,1050
+45u,1050,0,342,1050

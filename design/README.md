@@ -47,6 +47,22 @@ design/
 
   # Feedback-divider-owned leaf cells
   div23_cell.sch/.sym       one /2//3 divider cell (Vaucher-style)
+  div23_cell_first.sch/.sym the chain's first /2//3 cell: div23_cell with the
+                            MODOUT flop's AND on P instead of MODIN (#515)
+  dff_tg_hv_first.sch/.sym  div23_cell_first's two flops (XDFFQ, XDFFM): dff_tg_hv
+                            with its clock inverters and Q driver on inv1p25x_hv (#519)
+  inv1p25x_hv.sch/.sym      1.25x inverter: dff_tg_hv_first's three, and
+                            div23_cell_first's XI1 and XI2 (#519)
+  nand2_hv_first.sch/.sym   nand2_hv with its A2 (Q) branch on the 1.25x widths (#519)
+  nand3_hv_first.sch/.sym   nand3_hv with its A1 (MODIN) and A3 (MODOUT) branches
+                            on the 1.25x widths (#519)
+  nor2_hv_first.sch/.sym    nor2_hv with its A (Q) branch on the 1.25x widths (#519)
+  swallow_aoi31.sch/.sym     the /2//3 cell's next-state gate as one static AOI31 (#514)
+  dff_tspc.sch/.sym          positive-edge TSPC flop (#514)
+  dff_dynamic_tg.sch/.sym    rising-edge transmission-gate master/slave flop, no keepers (#514)
+  and_tg.sch/.sym            two-input AND through one transmission gate (#514)
+  div23_cell_fast.sch/.sym   div23_cell with swallow_aoi31 and dff_tspc (#514); the five
+                            cells above are not instantiated until #514's candidate lands
 
   # Shared static-CMOS logic library (used by 2+ blocks)
   inv_hv, inv2x_hv, nand2_hv, nand3_hv, nor2_hv, xor2_hv,
@@ -135,7 +151,8 @@ comment, not silently:
   `design/sg13cmos5l/cp_dumpbuf.sch` is gf180-pll's complementary pair of
   unity-gain 5T OTAs (outputs tied on `VDUMP`, tails mirrored 1.5x off
   `IBN`/`IBP`, so the symbol gains an `IBP` pin), re-sized with deliberately
-  small input pairs (2u/1u NMOS, 6u/0.5u PMOS) so the loop-filter node sees
+  small input pairs (2u/1u NMOS, 6u/0.5u PMOS as of #165; DR-010 Amendment 1, #671, widens the
+  PMOS pair to 9u/0.5u) so that as of #165 the loop-filter node sees
   at most ~10.5 fF more (nominal, <= 1% of this loop's 1.69 pF C1). `VDUMP`
   now tracks `VOUT` to ~15 mV (nominal) instead of sitting ~0.94 V below it,
   which removes the dump-node charge-sharing term
@@ -150,6 +167,64 @@ comment, not silently:
   range instead. DR-001 Decision 3's own Consequences already state chain
   length and per-cell sizing are open until real divider-ratio design/sim
   work runs (out of this issue's scope).
+- **`divider_chain.sch`'s first stage is `div23_cell_first`** (issue #515,
+  both PDK trees), not a sixth copy of `div23_cell`. It is `div23_cell` with
+  one input changed: the AND before the MODOUT flop takes `P` where
+  `div23_cell` takes `MODIN`, so the first stage's one-shot is `P.Q` instead
+  of `MODIN.Q`. In `div23_cell` that one-shot has to capture a signal which
+  is launched by the cell's own `Q` through the next cell's MODOUT flop —
+  two flop delays inside one CKIN period — and at `mos_tt`/125 C from
+  640 MHz it misses, which cost the weight-1 swallow (N=127 divided by 126;
+  `sim/sg13cmos5l-divider-max-frequency` RECORD-002, repair RECORD-003).
+  Stages XD1..XD5 keep `div23_cell`: their MODOUT feeds the previous stage
+  and has two or more CKIN periods for that capture.
+- **`div23_cell_first`'s toggle flop is `dff_tg_hv_first`** (issue #519,
+  both PDK trees,
+  [DR-017](../spec/decision-records/DR-017-divider-first-stage-flop-sizing.md)),
+  not a thirteenth copy of `dff_tg_hv`. It is `dff_tg_hv` with three
+  inverters widened: the clock inverters `XICLK` and `XICKBB` and the Q
+  driver `XBQ` are `inv1p25x_hv` (PMOS 6.25u, NMOS 2.5u — `inv_hv`'s 5u/2u
+  scaled by 1.25); the four latch inverters, the four transmission gates,
+  every instance name and the pin interface are `dff_tg_hv`'s. The size is
+  measured, not provisional: on the extracted first stage at
+  `mos_tt`/125 C and 640 MHz the unit inverters miss clock edges
+  (`sim/sg13cmos5l-klt-pex-signoff` RECORD-006 to RECORD-008), and x1.25 is
+  the smallest tested width scale that restores its divide-by-two. It is
+  necessary, not sufficient: the matched comparison's hot N=127 point still
+  counts 128 because the swallow's return path is too slow (RECORD-009),
+  which is [DR-018](../spec/decision-records/DR-018-divider-first-stage-swallow-path-sizing.md)'s
+  subject below. XD1..XD5 and the retime flop keep `inv_hv` throughout.
+- **`div23_cell_first`'s swallow path is sized at the same 1.25x** (issue
+  #519, both PDK trees,
+  [DR-018](../spec/decision-records/DR-018-divider-first-stage-swallow-path-sizing.md)).
+  The swallow's return path -- MODOUT's clk-to-Q through `XN3`, `XI1` and
+  `XNOR` to the toggle flop's D, and Q's launch through `XN2` and `XI2` into
+  the MODOUT flop -- has no device of `XDFFQ` in it, so DR-017 could not
+  reach it: on the DR-017 layout's own extraction `dq` crossed mid-supply
+  at the sampling edge and N=127 counted 128 at `mos_tt`/125 C and 640 MHz,
+  while a control widening the whole path by 1.25 counted 127 (RECORD-009
+  section 7). So `XDFFM` is `dff_tg_hv_first` too, `XI1` and `XI2` are
+  `inv1p25x_hv`, `XN2` is `nand2_hv_first` (its Q branch, A2), `XN3` is
+  `nand3_hv_first` (its MODIN and MODOUT branches, A1 and A3; the P branch
+  keeps the unit widths) and `XNOR` is `nor2_hv_first` (its Q branch, A).
+  Eighteen devices of XD0 carry the 1.25x widths on top of DR-017's six
+  (twenty-four in all). Each `_first` gate
+  is the shared gate with only those branch devices widened; topology,
+  instance names and pin interfaces are the shared gate's, and the shared
+  gates and every later stage are unchanged.
+- **The five #514 candidate cells are sources only for now** (issue #514, both
+  PDK trees): `swallow_aoi31`, `dff_tspc`, `dff_dynamic_tg`, `and_tg` and
+  `div23_cell_fast` are the front end RECORD-006 of
+  `sim/sg13cmos5l-divider-max-frequency` scored on the batch fleet
+  (`tspc_mstg_xd2`), at the unit widths of `inv_hv` and `dff_tg_hv`. No
+  committed block instantiates them, so no committed netlist changes; they
+  are wired into `divider_chain.sch` (XD0's two flops, swallow gate and
+  modulus launch; XD1 and XD2 as `div23_cell_fast`) only when every N from
+  64 to 127 divides exactly at 1562 MHz at all nine corners, with the
+  layout/LVS/PEX refresh filed as its own issue.
+  `testbench/frontends/compare_schematic_export.py` in that bench checks a
+  `klt netlist` export of the wired chain against the netlist the fleet
+  simulated.
 - **`lock_detector.sch`**'s integrating window (`VWIN`) uses a fixed
   `rhigh` pull-up + `WIDE`-gated NMOS pull-down + `cap_cmim` load, rather
   than a sized, corner-swept RC — same "topology now, numbers later"
@@ -190,6 +265,73 @@ a settled-`VWIN` "narrow-pulse knee" that makes the hysteresis criterion
 non-monotonic in `XMPD`'s length, and the resulting narrowness of the
 admissible `XMPD` band — so they are read alongside the numbers rather than
 only in a commit message.
+
+### SG13G2 `lock_detector` at 50 MHz: positive-phase trips after resizing (issue #302, Part of #296)
+
+`2AMLogic/sg13g2-lc-pll` runs this block at a 50 MHz reference. The #82 sizing
+put release beyond half a period in many corners (DR-015 Decision 1).
+Issue #302 re-sized the block and graded the proposed DR-015 Decision 3
+band (assertion 11–25 %, release 18–37 % of the reference period).
+The positive-phase stimulus pulses UP before DN. [RECORD-003](../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
+
+| Instance | #82 | #302 | Why |
+|---|---|---|---|
+| `XDW.XC1` (`cap_cmim`) | `w=45u l=45u` | `w=37u l=37u` | the loaded comparator delay is 3.79–10.24 ns over the full PVT grid as #82 sized it; its slow-corner value alone exceeds the 50 MHz assertion ceiling (5.0 ns). at 37 µm both delays clear row 16's 2.5 ns floor at all 404 characterized corners (fastest loaded delay 2.64 ns). The loaded delay exceeds 5.0 ns at 102 corners |
+| `XMPD` (`sg13_hv_nmos`) | `w=0.25u l=12u` | `w=0.25u l=8u` | stronger pull-down shrinks the integrator term `g = I_RPU / I_MPD` so the trips stay near the window at 50 MHz |
+| `XRPU` (`rhigh`) | `w=0.5u l=500u` | `w=0.5u l=700u` | the measured `R·C` is 6.90 µs nominal and 3.705–11.037 µs across resistor/MIM corners and temperature (12.97–38.63 periods at 3.5 MHz) |
+| `XSCH` (`schmitt_hv.sch`) feedback devices | `MP3 w=5u`, `MN3 w=2u` (1:1) | `MP3 w=10u`, `MN3 w=4u` (2:1) | wider trip-point separation (nominal `V_TH+` 2.08 → 2.29 V, `V_TH-` 1.14 → 0.96 V) increases the modeled separation between assertion and release |
+
+`XCW` is unchanged (`w=45u l=45u m=1`, 3.04 pF).
+
+On the consumer's 45 corners (five MOS × three paired R/MIM × three
+temperatures at 3.3 V), the model puts both positive-phase trips within
+10 ns at **39/45**, up from 17/45 for #82. Of the 39, **35** also meet
+the hysteresis and delay floors and **18** meet the provisional band.
+The published current-balance sweep covered 23 of the 45 corners and bracketed both
+trips at 22. On the separate independent R/MIM grid at 27 °C, all 45
+modeled corners and all 40 measured corners reach both trips. Across
+all 77 paired rows, balance minus corrected model spans −0.249…+0.210 ns
+on assertion and −0.554…+0.046 ns on release. At 50 MHz the finite-time ladder intervals
+contain 7/7 modeled assertions and 5/7 releases. Four of the seven corners
+ran for less than four measured RC time constants. Settled trip bounds
+remain unresolved.
+Reverse-order edges remain unmeasured.
+
+The measured comparator delays exclude all eight swept capacitor sizes
+from full-grid band compliance. At 40 µm the delay floors pass everywhere
+and the loaded delay alone exceeds the 5.0 ns assertion ceiling at
+**201/404** corners. At 32 µm, 39 corners miss a delay floor and three exceed
+the ceiling. A positive integrator term can only increase the trip delay.
+RECORD-003 proposes a different delay element or a superseding decision.
+DR-006 and DR-015 continue to govern the design.
+
+At 3.5 MHz the model meets the delay floor, reach and hysteresis criteria at
+404/404 characterized corners. At 24.4 MHz all 404 meet the delay floors and
+hysteresis, but three hot, slow releases are 20.73–21.93 ns against a 20.49 ns
+half-period. These three cases lack settled confirmation. Each copy of
+`LOCK` stayed on one rail over the final two periods at all 82 completed
+ladder points across the three frequencies. Two failed points are ungraded.
+
+**Pin contract (DR-015 Decision 4).** With both inputs driven, settled
+`LOCK` is active-low below the assertion trip and high above release.
+Between the trips its state depends on history. Both PFD outputs idle low
+permit `XRPU` to precharge `VWIN` and drive `LOCK` low. With just one input
+idle, pulses on the other can still activate the pull-down. The cell has no
+clock-presence or reset input. A wrapper must qualify both clocks, discard
+prior acquisition at startup or clock loss, and export `LOCK_N` / `LOCKB`
+or invert the signal for a high-true pin.
+
+**Layout/extraction impact (not redone here).** `layout/pll` draws this block
+against the #82 values; `XDW.XC1` is now a 37 × 37 µm MIM (was 45 × 45 µm,
+`lock_detector_XDW.XC1`), `XMPD` is shorter (8 µm), `XRPU` longer (700 µm)
+and the two Schmitt feedback devices are twice as wide. The block's layout,
+its `klt extract` recognition and any post-layout trip measurement are owed
+against the new values; the committed sim evidence is schematic-level only.
+
+The SG13CMOS5L port (`design/sg13cmos5l/`) is not touched: #296 names the
+SG13G2 block, and that flavor keeps the #52/#66 sizing measured by its own
+RECORD-003/011. Its `lock_detector` has the same topology and will need the
+same rework if it is ever run at 50 MHz.
 
 None of these simplifications changes a DR-001/DR-002 architecture decision;
 each is a sizing/implementation-detail reduction explicitly flagged here and
@@ -272,10 +414,45 @@ ordinary xschem files: open, edit, and save them in xschem as normal —
 cd design && xschem --rcfile ./xschemrc vco.sch   # interactive
 ```
 
-— then re-run `./design/netlist.sh --top <block>` to refresh the committed
-netlist. A future testbench under `sim/` will `.include` the exported
-netlist, so a schematic change is picked up automatically once that
-convention lands.
+— then re-run `./design/netlist.sh --top <block>` (with `--klt` on a host
+that forbids a raw `xschem`, see below) to refresh the committed netlist. A
+future testbench under `sim/` will `.include` the exported netlist, so a
+schematic change is picked up automatically once that convention lands.
+
+### Netlisting through `klt` (`--klt`)
+
+The fleet workers' host rules forbid netlisting with a raw `xschem`: `klt
+netlist` forces the headless flags and kills a hung run, where a raw `xschem`
+can hang for hours. The default path above is that raw call, so following the
+host rule and running the repo's own documented command used to conflict, and
+the way around it was an unrecorded `xschem` shim on `PATH`. `--klt` makes the
+host-rule-compliant path the script's own:
+
+```bash
+./design/netlist.sh --klt                 # rewrite design/netlist/*.spice
+./design/netlist.sh --klt --check         # fail if any committed export is stale
+./design/netlist.sh --klt --top <block>   # one block
+./design/sg13cmos5l/netlist.sh --klt ...  # the SG13CMOS5L port, same flags
+```
+
+`--klt` changes only where the one xschem run per block comes from. The
+exporter hands it to `klt netlist --backend local --xschem-binary <the xschem
+on PATH> --no-provenance-header` and never starts `xschem` itself, not even
+for the banner's version, which it reads from klt's report. The banner, the
+`**.subckt` promotion, the `** sch_path:` normalization, the connectivity
+guard and `--check` are the shared pipeline, so the written file is
+byte-identical to the default path's, banner and comments included. Two klt
+flags are load-bearing for that: `--no-provenance-header` keeps klt's own
+`** klt-netlist-inputs:` record line out of the export, and klt's `--block`
+is deliberately not used, because it also restores subcircuit parameters onto
+the header. Put `xschem` and a `klt` build whose `klt netlist --help` lists
+`--no-provenance-header` on PATH. The PyPI release `klayout-tools==0.10.9`
+was verified with both wrappers.
+
+`--klt --check` against the committed exports is the live proof of that
+identity (the `netlist.yml` gate keeps them equal to the default path's
+output); `design/test_netlist_export_klt.py` pins the exporter's side offline,
+with stub tools.
 
 ## SG13CMOS5L port
 
@@ -479,8 +656,8 @@ pattern for its *layout* phase.
   assert window **3.688–11.24 ns** at 102/102 points (worst-case margin
   1.475×, unchanged — `XMPD` is not inside `delaywin_hv`); hysteresis
   **50–800% of the window, 0 of 21 corners below the ≥25% criterion**, worst
-  case 50% at the 24.4 MHz corners; **`steady` at 21/21** at a **20×**-window
-  static phase error (RECORD-002 probed 10×). `R·C` re-extracts **byte-identical**
+  case 50% at the 24.4 MHz corners; **`steady` at 21/21** on the synthetic **20×**-window
+  reference-leading probe (RECORD-002 probed 10×). `R·C` re-extracts **byte-identical**
   to RECORD-002 at 8.0–19.5× `T_ref`, so #52's margin is confirmed spent by
   nothing.
 
@@ -537,23 +714,22 @@ pattern for its *layout* phase.
   measurable criteria still pass, byte-identical to RECORD-003 on the two
   criteria `schmitt_hv` cannot touch (assert window, `R·C`) and unchanged in
   substance on hysteresis (50–800% of window, 0/21 below the 25% floor) and
-  chatter (`steady` 21/21 at 20×-window phase error). Row 11's
+  chatter (`steady` 21/21 on the synthetic 20×-window probe). Row 11's
   `lock_detector` domain re-bounds to **2.48–113 µA** (10×-window probe,
   down from 234 µA) / 40.75–103.29 µA (20×-window probe, now measured across
   the full 21-corner matrix rather than the single corner RECORD-003 spot-
   checked) — the ceiling on the residual is lowered without claiming the
   residual is common.
 
-  **Usable phase-error threshold bound — `f_ref`-dependent by construction,
+  **Phase-error threshold disclosure — `f_ref`-dependent by construction,
   accepted (issue #77, Part of #16):** `VWIN` settles to the balance between
   `XRPU`'s continuous charge over one *reference period* and `XMPD`'s
   discharge over one `WIDE` pulse, so `T_ref` sits in the denominator of the
   settling slope and the assert/de-assert phase-error thresholds scale with
-  `1/f_ref`. At the DR-005-amended 3.5–24.4 MHz `f_ref` range, RECORD-003
-  measures the assert threshold at **11.7–24.4% of `T_ref`** and the
-  de-assert threshold at **18.7–36.6% of `T_ref`** (both at
-  `mos_tt`/`res_typ`/27 °C; see RECORD-003 "What the re-size costs" for the
-  full corner table). **[DR-006](../spec/decision-records/DR-006-lock-detector-fref-dependent-threshold.md)
+  `1/f_ref`. At 3.5 and 24.4 MHz, RECORD-003's largest sampled in-lock
+  widths were **11.7–24.4% of `T_ref`** on the discharged start and
+  **18.7–36.6%** on the charged start at `mos_tt`/`res_typ`/27 °C
+  (see RECORD-003 "What the re-size costs"). **[DR-006](../spec/decision-records/DR-006-lock-detector-fref-dependent-threshold.md)
   ratifies accepting this as intended topology behaviour rather than
   redesigning it**: `2AMLogic/gf180-pll`'s own `lock_detector` uses the
   identical continuous-pull-up / event-gated-pull-down integrator and has
@@ -563,6 +739,52 @@ pattern for its *layout* phase.
   quantity in this range, not a fixed number; DR-006 leaves open what happens
   below the ported 3.5 MHz floor, where gf180-pll's own (unmeasured) hand
   argument predicts chatter — this repo has not measured that regime either.
+
+  **`LOCK` polarity is active-low** (`LOCK` = 0 means locked, `LOCK` = VDD
+  means not locked), as netlisted and as measured
+  on the body-fixed netlist (in-window rail `lo` in all 21 samples of
+  [RECORD-011's ladder](../sim/sg13cmos5l-lock-detector-window/corners/ladder_bodyfix_batch.csv)).
+  The consumer wrapper must export `LOCK_N` or invert the cell output for
+  a high-true pin. It must qualify reference and feedback clock presence
+  independently because idle UP and DN inputs can also drive `LOCK` low.
+  Row 16 requires wrapper traces at startup, on sustained clock mismatch,
+  on phase loss with both clocks running, on loss of either or both clocks,
+  and through recovery. On phase release, ready must drop within the documented
+  response time from settled raw `LOCK` high and stay low until fresh acquisition.
+  On clock loss, ready must drop within the documented clock-loss timeout.
+  At startup and after each outage the wrapper must qualify acquisition
+  afresh. With both clocks running between the two trips, a low `LOCK`
+  retained from idle precharge must leave ready inactive. Fresh acquisition
+  requires consecutive one-to-one pairing of all REF and feedback rising
+  edges. An unmatched edge invalidates the interval. After idle precharge,
+  verify ready stays low at aligned 2:1 and 1:2 clock ratios, each held
+  longer than the qualification interval. Also test each ratio from qualified
+  1:1 clocks with ready high and raw `LOCK` held low during the mismatch.
+  In each trace, measure the time from the first unmatched rising edge to
+  ready low. Compare both latencies with the consumer’s published worst-case
+  deadline in ns and verify ready stays low during the mismatch.
+  After each test, restore 1:1 clocks inside the assertion trip and verify
+  ready rises only after a full fresh qualification interval.
+  [DR-015](../spec/decision-records/DR-015-lock-detector-fref-50mhz-and-lock-polarity.md)
+  proposes 50 MHz as a detector rework target. The flag-trip targets
+  are 11–25% of `T_ref` for assertion and 18–37% for de-assertion.
+  At 3.5–24.4 MHz, grading the two trip brackets on RECORD-011's
+  unpinned resistor model gives 7 passes, 6 misses and 6 unresolved
+  among 19 real SG13CMOS5L points. The historical RECORD-003 ladder
+  gives 7 passes, 5 misses and 7 unresolved. Both ideal-capacitor
+  controls pass in each ladder. The pinned body-fixed ladder covers
+  one nominal point. At 50 MHz the consumer's SG13G2 quasi-static nominal
+  estimates exceed both ceilings; those are interpolated current-balance
+  estimates, not graded `LOCK` transitions (DR-015 Decision 3, #302/#303).
+  DR-015 Decision 2 (retirement of DR-006's ratified 12–37% span) is deferred
+  alongside Decision 3 (the proposed trip band). The consumer must supply
+  its maximum tolerable phase error while qualified ready is high and its
+  acquisition and jitter budgets before both decisions can be explicitly
+  ratified on #296 with supporting #302/#303 evidence. DR-006's ratified
+  disclosure remains in force until then. With valid clocks the flag asserts
+  low on the inward trip. It can remain low between the two trips on the
+  outward sweep while `XMPD` pulses and charge balance keeps `VWIN` above
+  the Schmitt release threshold (DR-015 Decision 4).
 
 **Rail boundary**: DR-003 Finding 3's recommendation (Challenge #6's "1.2V
 digital / 3.3V analog" is the wrapper's I/O-boundary convention only,
@@ -575,7 +797,7 @@ boundary (no chip-level `pll_top`/pad-ring wrapper is drawn by this port).
 
 **Netlist export**: `design/sg13cmos5l/netlist.sh` and `design/netlist.sh`
 are both thin wrappers over the same shared pipeline,
-`design/lib/netlist-export.sh` (issue #45) -- same `--top`/`--check`
+`design/lib/netlist-export.sh` (issue #45) -- same `--top`/`--check`/`--klt`
 interface, same six blocks, same expected-`.subckt` connectivity guard --
 each wrapper just parameterizes the shared script with its own design
 directory (`design/sg13cmos5l/` vs `design/`) and PDK label

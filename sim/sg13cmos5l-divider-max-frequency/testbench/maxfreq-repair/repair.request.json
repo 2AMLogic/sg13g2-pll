@@ -1,0 +1,43 @@
+{
+  "engine": "ngspice",
+  "backend": "batch",
+  "decks": [
+    {
+      "id": "n127_mos_tt_125c_3v3_f0640_rw",
+      "deck": "decks/n127_mos_tt_125c_3v3_f0640_rw.sp",
+      "timeout_s": 900,
+      "outputs": [
+        "waves.txt"
+      ]
+    },
+    {
+      "id": "n127_mos_ss_125c_3v3_f0640_rw",
+      "deck": "decks/n127_mos_ss_125c_3v3_f0640_rw.sp",
+      "timeout_s": 900,
+      "outputs": [
+        "waves.txt"
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0640_rw",
+      "deck": "decks/n127_mos_tt_27c_3v3_f0640_rw.sp",
+      "timeout_s": 900,
+      "outputs": [
+        "waves.txt"
+      ]
+    }
+  ],
+  "options": {
+    "timeout_s": 900,
+    "max_workers": 1
+  },
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "batch": {
+    "capacity_wait_s": 600,
+    "max_units_per_job": 1,
+    "max_concurrent_jobs": 3,
+    "job_timeout_s": 900
+  }
+}

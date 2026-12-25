@@ -16,20 +16,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check_drc_coverage as chk  # noqa: E402
+from _common import record_from_manifest  # noqa: E402
 
 MANIFEST = Path("manifests/sg13g2-pll.json")
-REC = Path(json.loads(MANIFEST.read_text())["evidence"]["4.analog"]["file"]).parent
+REC = record_from_manifest(MANIFEST)
 
 
 class Cov(unittest.TestCase):
     def setUp(self):
+        self.doCleanups()
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
         for b in chk.BLOCKS:
             shutil.copy(REC / f"drc.pll_{b}.json", self.tmp)
             shutil.copy(REC / f"pll_{b}.gds", self.tmp)
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp)
 
     def edit(self, b, fn):
         p = self.tmp / f"drc.pll_{b}.json"
@@ -108,6 +108,15 @@ class Cov(unittest.TestCase):
         self.edit("cp", lambda d: d["response"].pop("provenance"))
         self.assertTrue(self.fails())
 
+    def test_toplevel_content_hash_fallback_is_dead(self):
+        # Operator ruling 2026-11-23 (issue #410, option a): only
+        # provenance.input.content_hash is a valid recorded hash. An envelope
+        # carrying just the top-level provenance.content_hash -- even with the
+        # correct hash value -- fails instead of binding through the fallback.
+        self.edit("cp", lambda d: d["response"]["provenance"].update(
+            content_hash=d["response"]["provenance"]["input"].pop("content_hash")))
+        self.assertTrue(self.fails())
+
     def test_coverage_disclosures_required(self):
         self.edit("lock_detector", lambda d: d["response"].pop("coverage"))
         self.assertTrue(self.fails())
@@ -141,6 +150,20 @@ class Cov(unittest.TestCase):
         bad["evidence"]["3"]["command"][2] = str(other)
         bad["evidence"]["3"]["content_hash"] = chk.sha256_file(other)
         self.assertTrue(good(bad))
+
+    def test_record_citations_must_resolve_into_the_record(self):
+        # 4.digital rejoins 2.analog/2.digital/4.analog since #519: a digital
+        # LVS sample left in another record directory fails the DRC gate too.
+        m = json.loads(MANIFEST.read_text())
+        for key in ("2.analog", "2.digital", "4.analog", "4.digital"):
+            with self.subTest(key):
+                bad = json.loads(json.dumps(m))
+                bad["evidence"][key]["file"] = f"layout/sg13cmos5l-pll/reports/other/{Path(bad['evidence'][key]['file']).name}"
+                errs = chk.check_manifest(self._write(bad), REC)
+                self.assertTrue(any(f"{key} does not cite the record" in e for e in errs), errs)
+        bad = json.loads(json.dumps(m))
+        bad["evidence"].pop("4.digital")
+        self.assertTrue(chk.check_manifest(self._write(bad), REC))
 
     def _write(self, m):
         p = self.tmp / "m.json"

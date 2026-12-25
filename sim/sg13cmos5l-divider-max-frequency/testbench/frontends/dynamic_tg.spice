@@ -1,0 +1,10 @@
+* Rising-edge dynamic master/slave. The master tracks D while CK is low.
+* During CK high the slave tracks MB. The second inverter restores polarity.
+* M and S hold capacitively during the other half-cycle.
+.subckt dff_dynamic_tg D CK Q VDD VSS
+XICK CK CKB VDD VSS inv_hv
+XMASTER D CKB CK M VDD VSS tgate_hv
+XIM M MB VDD VSS inv_hv
+XSLAVE MB CK CKB S VDD VSS tgate_hv
+XIQ S Q VDD VSS inv_hv
+.ends

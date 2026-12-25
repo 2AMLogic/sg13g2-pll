@@ -1,0 +1,8 @@
+dump | ck first 1.65 V rise ns | ck1 first 10% rise ns | ck1 rises | ck1 median 10-90 ns | ck1 max 10-90 ns
+waves-schematic.txt.gz (../run/) | 0.040 | 2.029 | 20 | 0.316 | 0.317
+waves-extracted.txt.gz (../run/) | 0.040 | 7.478 | 5 | 1.064 | 1.069
+waves-125c-chunk.txt | 0.040 | 2.377 | 14 | 0.580 | 0.581
+waves-e6-scale0p5.txt | 0.040 | 2.559 | 10 | 0.657 | 0.657
+waves-e7-scale0p25.txt | 0.040 | 2.274 | 20 | 0.491 | 0.491
+waves-e8-cell.txt | 0.040 | 2.256 | 20 | 0.465 | 0.465
+waves-e9-cell-chunk.txt | 0.040 | 2.210 | 20 | 0.479 | 0.479

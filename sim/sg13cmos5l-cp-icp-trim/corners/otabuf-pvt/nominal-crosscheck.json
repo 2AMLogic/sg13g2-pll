@@ -1,0 +1,18 @@
+{
+ "probe_vs_RECORD-005_sim.otabuf_nominal.json": {
+  "measurements": 45,
+  "identical": 45
+ },
+ "dc_pvt_mos_tt_27C_vs_RECORD-005_sim.otabuf_nominal.json": {
+  "measurements": 45,
+  "identical": 45
+ },
+ "cin_pvt_mos_tt_27C_vs_RECORD-005_sim.otabuf_cin_nominal.json": {
+  "measurements": 14,
+  "identical": 14
+ },
+ "lg_pvt_mos_tt_27C_vs_RECORD-005_sim.otabuf_lg_nominal.json": {
+  "measurements": 15,
+  "identical": 15
+ }
+}

@@ -16,21 +16,30 @@ same evidence shape, one structural difference:
   That gap is now closed and present at this repo's pin, and the local
   drawing and routing stay anyway -- a decision made against measurement
   rather than habit (issue #35), and re-measured on **every** run so it
-  cannot go stale silently:
+  cannot go stale silently. The three probes that take that measurement live
+  in `cmos5l_probes.py` (split out by issue #372) and are called from
+  :func:`build`:
 
-  * :func:`probe_gen_compose_router` -- the original two-pad probe, which now
-    reports the family accepted;
-  * :func:`probe_gen_compose_block_routing` -- the same request shape against
-    a **real** block (`cp`: 8 groups, 14 devices, 13 multi-pin nets), where
-    `gen-compose` still routes 1 of 13 nets (klayout-tools#1467) and offers
-    no second routing plane on this family to move the rest onto;
-  * :func:`probe_generator_footprints` -- `klt gen mos_array`/`res_array` run
-    on this design's own group parameters, which shows `mos_array` output
-    extracting as the *thin*-oxide `sg13_lv_*` devices, leaving every PMOS
-    body unbiased, and reporting terminal columns too tight for
-    `cmos5l_route`'s risers. See `cmos5l_devices.py`'s own docstring for the
-    three findings and `layout/sg13cmos5l-pll/README.md`'s friction log for
-    what is filed upstream.
+  * :func:`cmos5l_probes.probe_gen_compose_router` -- the original two-pad
+    probe, which now reports the family accepted;
+  * :func:`cmos5l_probes.probe_gen_compose_block_routing` -- the same request
+    shape against a **real** block (`cp`, this design's smallest composed
+    one), where `gen-compose` still routes only a minority of the declared
+    nets and rejects the rest with ``crosses already-routed net``
+    (klayout-tools#1467), with and without a second routing plane
+    (``routing.cross_block_layer_role``). Every count this probe reports --
+    groups, devices, ports, declared nets, and how many nets each attempt
+    routed -- is whatever this run measures; read them from the record's
+    `build.json` -> `gen_compose_block_probe` rather than from any figure
+    quoted in prose;
+  * :func:`cmos5l_probes.probe_generator_footprints` -- `klt gen
+    mos_array`/`res_array` run on this design's own group parameters, which
+    shows `mos_array` output extracting as the *thin*-oxide `sg13_lv_*`
+    devices, leaving every PMOS body unbiased, and reporting terminal columns
+    too tight for `cmos5l_route`'s risers. See `cmos5l_devices.py`'s own
+    docstring for the three findings and
+    `layout/sg13cmos5l-pll/README.md`'s friction log for what is filed
+    upstream.
 
   The verification half is unchanged and is still entirely `klt`'s: `klt drc
   --deck sg13cmos5l`, `klt extract --deck sg13cmos5l --pdk ihp-sg13cmos5l`
@@ -74,9 +83,9 @@ drawn by this flow as of issue #114 -- locally, because no `klt gen`
 generator draws MoM geometry on this family (see
 `pll_layout.BLOCKED_REASONS["cap_cmomi"]` for the tracked upstream state),
 and LVS-compared through a caller-side reference rewrite (see
-`_mom_cap_reference`) that emits the `X ... cap_cmomi PARAMS: W= L=` card
-shape `klt lvs`'s custom-device-class reader (klayout-tools#1942/#1944)
-recognises.
+`mom_cap_reference`) that emits the unit-suffixed `X ... cap_cmomi W= U
+L= U` card shape `klt lvs`'s custom-device-class reader
+(klayout-tools#1942/#1944) recognises.
 
 Nothing here relaxes a claim to make it pass: every `klt` invocation's raw
 JSON response is written into the record directory, and the summary is derived
@@ -97,6 +106,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cmos5l_devices as dev  # noqa: E402
 import cmos5l_floorplan  # noqa: E402
+import cmos5l_probes  # noqa: E402
 import cmos5l_route as route  # noqa: E402
 import pll_layout  # noqa: E402
 
@@ -152,8 +162,6 @@ DRAIN_RISER_DX_UM = 1.05
 DEFAULT_DECK = "sg13cmos5l"
 DEFAULT_PDK = "ihp-sg13cmos5l"
 
-DRAWABLE_KINDS = ("mos_array", "res_array", "capacitor")
-
 #: The model this flow draws with its own MoM footprint (issue #114). The
 #: shared planner still records `cap_cmomi` groups with the upstream
 #: generator's blocked reason (`klt gen` has no MoM generator for this
@@ -175,35 +183,50 @@ def _parse_mom_cap_um(value: str) -> float:
     return float(value) * 1e6
 
 
-_MOM_CAP_RUN_RE = re.compile(r"^\* loom-mom-cap-run (\d+)$")
-
-#: A converted resistor card: `R<name> <nets...> 0 <class> L=<l>U W=<w>U` --
-#: `_convert_geometry_card`'s own output shape (value `0` placeholder,
-#: uppercase-suffixed geometry). The value is the first positional token
-#: after the nets, immediately before the class name.
+#: A plain-element resistor card naming one of this deck's drawn-resistor
+#: classes: `R<name> <nets...> <value> <class> L=<l>U W=<w>U[ A=<a>P P=<p>U]`.
+#: `_convert_geometry_card`'s own output is the prefix of it with the
+#: literal `0` placeholder value and no `A`/`P`; :func:`_fill_resistor_values`
+#: completes the card. The value is the first positional token after the
+#: nets, immediately before the class name.
 _RESISTOR_CARD_RE = re.compile(
-    r"^(?P<name>R\S+)\s+(?P<nets>\S+(?:\s+\S+)*?)\s+(?P<value>0)\s+"
-    r"(?P<model>rppd|rhigh|rsil)\s+(?P<params>L=\S+\s+W=\S+)\s*$"
+    r"^(?P<name>R\S+)\s+(?P<nets>\S+(?:\s+\S+)*?)\s+(?P<value>\S+)\s+"
+    r"(?P<model>rppd|rhigh|rsil)\s+(?P<params>L=\S+\s+W=\S+)"
+    r"(?:\s+A=\S+\s+P=\S+)?\s*$"
 )
 
+#: Every parameter a drawn-resistor device class declares. What an LVS
+#: request names in `options.compare_parameters` for such a class
+#: (:func:`resistor_compare_parameters`): KLayout declares a resistor's
+#: `L`/`W`/`A`/`P` *secondary* and compares only `R` unless asked.
+RESISTOR_COMPARE_PARAMETERS = ["R", "L", "W", "A", "P"]
 
-def _deck_resistor_sheet_ohm_per_sq() -> dict[str, tuple[float, float]]:
-    """`{class: (sheet_ohm_per_sq, fixed_offset_ohm)}` for this deck's
-    resistors -- the same curated coefficients `klt extract` computes a drawn
-    resistor's reported resistance from, read straight out of the deck so the
-    reference value and the extracted value cannot drift apart."""
+
+def _format_reference_number(value: float) -> str:
+    """`'70'`, `'1621.2'`, `'7823.47912524851'` -- 15 significant digits.
+
+    Enough that no digit a compare at KLayout's parameter tolerance could
+    see is ever rounded away, few enough to strip double-precision noise
+    (`810 * 0.6` is `486.00000000000006`, and a reference card should read
+    `486`).
+    """
+    return f"{value:.15g}"
+
+
+def _deck_resistors() -> dict[str, Any]:
+    """`{class: ResistorDevice}` for this deck's resistors -- the same curated
+    coefficients `klt extract` computes a drawn resistor's reported
+    resistance from, read straight out of the deck so the reference value and
+    the extracted value cannot drift apart."""
     from klayout_tools.decks import get_extraction_deck
 
     deck = get_extraction_deck(DEFAULT_DECK)
-    return {
-        resistor.name: (resistor.sheet_rho_ohm_sq, resistor.fixed_offset_ohm)
-        for resistor in deck.resistors
-    }
+    return {resistor.name: resistor for resistor in deck.resistors}
 
 
 def _fill_resistor_values(converted: str) -> str:
     """Replace converted resistor cards' `0` value placeholder with the real
-    resistance (and area/perimeter) the deck's own coefficients compute.
+    resistance and the area/perimeter of the card's own `L`/`W` rectangle.
 
     `netlist_normalize`'s converter writes the literal `0` because it
     deliberately carries no PDK sheet-resistance table; `klt lvs`'s own
@@ -212,15 +235,37 @@ def _fill_resistor_values(converted: str) -> str:
     `device.placeholder_value` disclosure). This flow has the deck one call
     away, so it computes the real value instead -- which means the compare
     verifies the resistance dimension too, rather than disclosing that it
-    skipped it. `A`/`P` ride along for the same reason: the extracted device
-    reports them (a plain `L*W` / `2(L+W)` rectangle), while the converted
-    card leaves them unset.
+    skipped it.
+
+    The value comes from `klayout_tools.extract.resistor_r_ohm_for_geometry`
+    (klayout-tools#2905): the one function `klt extract` itself reports a
+    drawn resistor's `r_ohm` through, so the two sides evaluate the PDK's
+    closed-form model -- `end_term_ohm_um / W + sheet * L / (W +
+    width_offset_um) + fixed_offset_ohm` -- with the same coefficients on the
+    same geometry. This flow used to evaluate a bare `sheet * L / W` of its
+    own, which was the deck's whole model until klayout-tools#2660 added the
+    end term and the line-width delta: after that bump the reference sat
+    0.3 % off the extracted `rppd` and up to 9 % off the narrow `rhigh`
+    (issue #646).
+
+    `A`/`P` ride along for the same reason: the extracted device reports them
+    (a plain `L*W` / `2(L+W)` rectangle), while the converted card leaves
+    them unset. For resistor area, the SPICE suffix `P` scales the number
+    multiplying square metres by 1e-12, so `A=30P` means 30e-12 m^2 =
+    30 um^2. For perimeter, `P=<um>U` uses the same metre scaling as
+    `L`/`W`. A bare `A=30` reads back as 3e13 um^2.
     """
-    sheets = _deck_resistor_sheet_ohm_per_sq()
+    from klayout_tools.extract import resistor_r_ohm_for_geometry
+
+    resistors = _deck_resistors()
     out: list[str] = []
     for raw in converted.splitlines():
         match = _RESISTOR_CARD_RE.match(raw.strip())
-        if match is None or match.group("model") not in sheets:
+        if (
+            match is None
+            or match.group("model") not in resistors
+            or match.group("value") != "0"
+        ):
             out.append(raw)
             continue
         params = dict(
@@ -228,49 +273,81 @@ def _fill_resistor_values(converted: str) -> str:
         )
         l_um = _parse_mom_cap_um(params["L"])
         w_um = _parse_mom_cap_um(params["W"])
-        sheet, offset = sheets[match.group("model")]
-        value = sheet * l_um / w_um + offset
+        model = match.group("model")
+        value = resistor_r_ohm_for_geometry(resistors[model], l_um, w_um)
         area = l_um * w_um
         perim = 2.0 * (l_um + w_um)
         out.append(
-            f"{match.group('name')} {match.group('nets')} {value:g} "
-            f"{match.group('model')} {match.group('params')} "
-            f"A={area:g} P={perim:g}"
+            f"{match.group('name')} {match.group('nets')} "
+            f"{_format_reference_number(value)} {model} {match.group('params')} "
+            f"A={_format_reference_number(area)}P "
+            f"P={_format_reference_number(perim)}U"
         )
     return "\n".join(out) + "\n"
+
+
+def resistor_compare_parameters(reference: str) -> dict[str, list[str]]:
+    """`options.compare_parameters` for the resistor cards a plain-element
+    `reference` carries: every drawn-resistor class it instantiates, each
+    scoped to every parameter that class declares.
+
+    KLayout compares only a resistor class's primary `R` and discloses the
+    rest as `device.geometry_not_compared` -- "this resistor's geometry
+    could differ between the two sides by any amount and this run would
+    still report 'match'". Naming all five here puts the card's `L`/`W`/`A`/
+    `P` into the compare itself, so a resistor drawn at the wrong width fails
+    on `w_um` and not only on whatever that does to `r`. The class set is
+    read off the reference because the option rejects a class present on
+    neither side.
+    """
+    classes: list[str] = []
+    for raw in reference.splitlines():
+        match = _RESISTOR_CARD_RE.match(raw.strip())
+        if match is not None and match.group("model") not in classes:
+            classes.append(match.group("model"))
+    return {name: list(RESISTOR_COMPARE_PARAMETERS) for name in classes}
 
 
 def mom_cap_reference(text: str) -> str:
     """Convert a committed schematic netlist into an LVS-readable reference.
 
-    Two rewrites, both caller-side because no single `klt lvs` request shape
-    performs them together (the gap between `reference.form:
-    "subckt-call"`'s converter and the custom-device-class reader of
-    klayout-tools#1942/#1944 is itself filed upstream -- see the README's
-    friction log):
+    Two rewrites, both caller-side by necessity rather than by workaround:
 
-    * Every ``X<name> <a> <b> cap_cmomi w= l= ... m=M ...`` card becomes `M`
-      cards of the exact shape that reader recognises --
-      ``X<name>__<k> <a> <b> cap_cmomi PARAMS: W=<w_um> L=<l_um>`` -- with
-      `W`/`L` in **microns as bare numbers** (the extractor reports the
-      marker bbox in um; a `40u` suffix would parse as SI metres and
-      mismatch by 1e6) and the `m=` multiplier expanded one card per unit,
-      matching the one-marker-per-unit layout the footprint draws. The
-      PDK-cell parameters the card also carries (`mmin`/`mmax`/`feed`/
-      `subblock`/`mm_ok`) describe the *generator's* geometry; the
-      extracted device's only matched parameters are `W`/`L`, so the card
-      carries exactly those.
+    * Every ``X<name> <a> <b> cap_cmomi w= l= ... m=M ...`` card becomes
+      ``M`` cards of the exact shape the custom-device-class reader
+      recognises -- ``X<name>__<k> <a> <b> cap_cmomi W=<w>U L=<l>U`` -- which
+      is the card `klt extract` itself writes for a drawn MoM device
+      (klayout-tools#1942/#1944, unit-suffixed and ``PARAMS:``-free since
+      klayout-tools#2355). The suffix is load-bearing: the reader's
+      parameter parsing SI-scales every value it reads and converts `W`/`L`
+      to microns by ``* 1e6``, so ``70U`` lands on the marker's own 70 um
+      while a bare ``70`` reads back as 70,000,000 um (issue #646 -- the
+      bare-micron form this function once emitted compared equal at
+      `klt 0.6.0` and regressed to a 1e6 mismatch at the 0.8.0 pin). The
+      `m=` multiplier is expanded one card per unit, matching the
+      one-marker-per-unit layout the footprint draws. The PDK-cell parameters
+      the card also carries (`mmin`/`mmax`/`feed`/`subblock`/`mm_ok`)
+      describe the *generator's* geometry; the extracted device's only
+      primary parameters are `W`/`L`, so the card carries exactly those.
+      This expansion is caller-side because no `klt lvs` request shape
+      performs it: the normalizer converts curated subckt calls, not
+      custom-device-class cards, so a raw ``w=40u ... m=3`` cap card rides
+      through untouched. (The gap that once forced the cap cards to be
+      *lifted out* of the text entirely -- klayout-tools#2327, the converter
+      rejecting the rewritten card -- closed 2026-09-22 via upstream PR
+      #2334, present at this repo's `klayout-tools==0.8.0` pin, so the
+      rewritten cards now normalize in place.)
     * Everything else (MOS `sg13_hv_*` X cards, `rppd`/`rhigh` resistor X
       cards, the `.subckt` hierarchy itself) is converted to plain-element
       form by `klayout_tools.netlist_normalize.normalize_reference_netlist`
       -- the same conversion `reference.form: "subckt-call"` performs --
-      run on the text with the cap cards lifted out, so its converter never
-      sees the `PARAMS:` token it would otherwise reject. Converted resistor
-      cards then get their `0` value placeholder replaced with the real
-      resistance/area/perimeter the deck's own curated coefficients compute
-      (:func:`_fill_resistor_values`), so nothing in the final reference
-      relies on `klt lvs`'s placeholder-exclusion disclosure -- the compare
-      verifies the resistance dimension instead of skipping it.
+      run once over the whole rewritten text, whose cap cards pass through
+      untouched. Converted resistor cards then get their `0` value
+      placeholder replaced with the real resistance/area/perimeter the
+      deck's own model computes (:func:`_fill_resistor_values`), so nothing
+      in the final reference relies on `klt lvs`'s placeholder-exclusion
+      disclosure -- the compare verifies the resistance dimension instead
+      of skipping it.
 
     The returned text is a `form: "plain-element"` reference: `klt lvs`
     reads it with `reference.deck` set, and that deck's `mom_capacitors`
@@ -278,12 +355,11 @@ def mom_cap_reference(text: str) -> str:
     """
     from klayout_tools.netlist_normalize import normalize_reference_netlist
 
-    keepers: list[str] = []
-    lifted: list[str] = []
+    rewritten: list[str] = []
     for raw in text.splitlines():
         stripped = raw.strip()
         if not (stripped[:1].upper() == "X" and MOM_CAP_MODEL in stripped.split()):
-            lifted.append(raw)
+            rewritten.append(raw)
             continue
         tokens = stripped.split()
         name, net_a, net_b, rest = tokens[0], tokens[1], tokens[2], tokens[3:]
@@ -312,33 +388,16 @@ def mom_cap_reference(text: str) -> str:
             )
         for k in range(multiplicity):
             suffix = "" if multiplicity == 1 else f"__{k}"
-            keepers.append(
+            rewritten.append(
                 f"{name}{suffix} {net_a} {net_b} {MOM_CAP_MODEL} "
-                f"PARAMS: W={w_um:g} L={l_um:g}"
+                f"W={_format_reference_number(w_um)}U "
+                f"L={_format_reference_number(l_um)}U"
             )
-        # One slot line per original card; the splice re-expands the run.
-        lifted.append(f"* loom-mom-cap-run {multiplicity}")
 
     converted = normalize_reference_netlist(
-        "\n".join(lifted) + "\n", deck=DEFAULT_DECK
+        "\n".join(rewritten) + "\n", deck=DEFAULT_DECK
     )
-
-    out: list[str] = []
-    taken = 0
-    for raw in converted.splitlines():
-        match = _MOM_CAP_RUN_RE.match(raw.strip())
-        if match is None:
-            out.append(raw)
-            continue
-        count = int(match.group(1))
-        out.extend(keepers[taken : taken + count])
-        taken += count
-    if taken != len(keepers):
-        raise ValueError(
-            "mom_cap_reference: the normalizer dropped a lifted cap slot "
-            f"({taken} of {len(keepers)} cards spliced back)"
-        )
-    return _fill_resistor_values("\n".join(out) + "\n")
+    return _fill_resistor_values(converted)
 
 
 def promote_local_mom_caps(plan: dict[str, Any]) -> list[str]:
@@ -652,12 +711,13 @@ class Verifier:
         reference: str,
         request_name: str,
         report_name: str,
+        compare_parameters: dict[str, list[str]] | None = None,
     ) -> dict[str, Any]:
         """Compare one composed block against its own schematic netlist.
 
         `reference` is already the **plain-element** text
         :func:`mom_cap_reference` produced (MOS/resistor X cards converted,
-        `cap_cmomi` cards in the `X ... PARAMS: W= L=` shape the
+        `cap_cmomi` cards in the `X ... W= U L= U` shape the
         custom-device-class reader of klayout-tools#1942/#1944 recognises),
         so the request reads it with `form: "plain-element"` plus
         `reference.deck` -- the deck is what makes both the curated
@@ -666,7 +726,16 @@ class Verifier:
         device-set-vs-device-set: the reference is hierarchical (six
         `.subckt` levels deep in places) while the composed layout is one
         flat cell of per-group instances.
+
+        `compare_parameters` (:func:`resistor_compare_parameters`) names,
+        per drawn-resistor class the reference carries, every parameter of
+        that class -- KLayout's default compares a resistor's `R` alone and
+        discloses `L`/`W`/`A`/`P` as not compared. It rides in the committed
+        request, so the record shows the compare that was actually run.
         """
+        options: dict[str, Any] = {"flatten_layout": True, "flatten_reference": True}
+        if compare_parameters:
+            options["compare_parameters"] = compare_parameters
         request = {
             "schema": "klt.lvs.request/1",
             "engine": "klayout",
@@ -675,7 +744,7 @@ class Verifier:
                 "netlist": reference,
                 "deck": self.deck,
             },
-            "options": {"flatten_layout": True, "flatten_reference": True},
+            "options": options,
         }
         (self.out_dir / request_name).write_text(json.dumps(request, indent=2) + "\n")
         result = self._run(["lvs", request_name, "--format", "json"])
@@ -703,6 +772,19 @@ class Verifier:
         (self.out_dir / report_name).write_text(json.dumps(result, indent=2) + "\n")
         return result
 
+    def gen_compose(self, request_name: str, report_name: str) -> dict[str, Any]:
+        """Run one `klt gen-compose` request and record the raw response.
+
+        Used **only** by :mod:`cmos5l_probes` -- this flow composes and routes
+        its own blocks (see `cmos5l_route.py` for the two measured reasons
+        why), so nothing in the drawn, DRC'd, LVS'd layout comes from here.
+        `request_name` is resolved relative to the record directory, which is
+        also `klt`'s own working directory.
+        """
+        result = self._run(["gen-compose", request_name, "--format", "json"])
+        (self.out_dir / report_name).write_text(json.dumps(result, indent=2) + "\n")
+        return result
+
     def gen(
         self,
         generator: str,
@@ -712,7 +794,8 @@ class Verifier:
     ) -> dict[str, Any]:
         """Run one `klt gen <generator>` request and record the raw response.
 
-        Used **only** by :func:`probe_generator_footprints` -- this flow draws
+        Used **only** by :func:`cmos5l_probes.probe_generator_footprints` --
+        this flow draws
         its own footprints (see that function for the measurement that says
         why). Nothing in the drawn, DRC'd, LVS'd layout comes from here.
         """
@@ -737,20 +820,6 @@ class Verifier:
         return result
 
 
-def write_cell(builder: dev.Builder, cell_name: str, path: Path) -> None:
-    """Write `cell_name` (and its subtree) out as its own GDS stream."""
-    import klayout.db as kdb  # local import: only needed on the impure path
-
-    cell = builder.layout.cell(cell_name)
-    if cell is None:  # pragma: no cover - defensive
-        raise RuntimeError(f"no such cell: {cell_name}")
-    opts = kdb.SaveLayoutOptions()
-    opts.gds2_write_timestamps = False
-    opts.clear_cells()
-    opts.add_cell(cell.cell_index())
-    builder.layout.write(str(path), opts)
-
-
 # --- Placement and terminal collection --------------------------------------
 
 
@@ -772,9 +841,92 @@ def write_cell(builder: dev.Builder, cell_name: str, path: Path) -> None:
 #: comparisons are unchanged; only the wire length moves. Applied per block
 #: by name: a block not listed here keeps byte-for-byte the composition its
 #: committed record and PEX netlist were produced from.
+#:
+#: ``"cell_locality"`` (issue #519) first splits every matched MOS group of
+#: the block into one placement group per schematic cell
+#: (:func:`cmos5l_floorplan.split_block_groups_by_cell`, applied to the plan
+#: before anything is drawn, so each placement group is drawn, DRC'd and
+#: extracted as the cell it is), then hands those groups to
+#: :func:`cmos5l_floorplan.cell_locality_floorplan`: a weighted member->slot
+#: and group-order search under a track order that puts the fast cells' nets
+#: on the lowest tracks. It exists because a per-type group cell leaves every
+#: net that joins an n- and a p-device spanning the two type cells, which is
+#: what stopped the extracted `divider_chain` at 640 MHz (RECORD-006). The
+#: split preserves every schematic device, net and device-terminal connection.
+#: Extra placement groups carry extra physical supply-tie terminals.
 DEFAULT_FLOORPLAN_STRATEGY = "single_row"
 
-FLOORPLAN_STRATEGIES: dict[str, str] = {"vco": "locality"}
+FLOORPLAN_STRATEGIES: dict[str, str] = {
+    "vco": "locality",
+    "divider_chain": "cell_locality",
+}
+
+#: Largest placement group the cell split draws, in devices. A cell's
+#: members are cut into chunks of consecutive sub-blocks up to this size, so
+#: a flip-flop's own nodes stay inside a group a few tens of microns wide
+#: instead of a whole cell's. Below the divider's largest sub-block (the
+#: 14-device `XDFFQ`/`XN2`/`XI2` run at the earlier cap of 16) it would cut
+#: a flip-flop in two; far above it the chunks are whole cells again. At 8
+#: the first stage's chunks are its combinational logic (`XN3`, `XI1`,
+#: `XNOR`), `XDFFQ` alone, `XN2` with `XI2`, and `XDFFM` alone (RECORD-008).
+CELL_GROUP_MAX_DEVICES = 8
+
+#: Floorplan priority per schematic cell for the `cell_locality` blocks: the
+#: weighted span a net is minimised under is the largest weight of the cells
+#: it joins. On `divider_chain` XD0 is clocked at the full input frequency
+#: and must complete clock-to-Q plus its own feedback path within one input
+#: period; every later cell has at least twice that budget, so the first
+#: cell carries the weight and the rest none. A net weight is a placement
+#: priority, not a timing model; the extracted comparison is the evidence.
+CELL_WEIGHTS: dict[str, dict[str, float]] = {
+    "divider_chain": {"XD0": 4.0},
+}
+
+#: The first stage's nets on its forward paths (RECORD-008), per schematic
+#: net name. In divide-by-two the loop is `CKIN` -> `CLKB` -> `CKBB` -> `S`
+#: -> `SB` -> `Q` -> `XNOR` -> `dq` -> the master node; in divide-by-three
+#: `Q` -> `XN2` -> `XI2` -> `dmodout` and `XDFFM`'s `Q` -> `XN3` -> `XI1` ->
+#: `XNOR` -> `dq` are on it too. The latch-keeper nodes (`MB`, `MFB`,
+#: `SFB`) are on no forward path: a slow keeper loop only weakens the
+#: feedback the input must overpower while the latch is transparent.
+DIVIDER_FORWARD_NETS: tuple[str, ...] = (
+    "XDFFQ.CLKB", "XDFFQ.CKBB", "XDFFQ.M", "XDFFQ.S", "XDFFQ.SB",
+    "XDFFM.CLKB", "XDFFM.CKBB", "XDFFM.M", "XDFFM.S", "XDFFM.SB",
+    "dq", "dmodout", "nm", "nt", "t1",
+)
+DIVIDER_KEEPER_NETS: tuple[str, ...] = (
+    "XDFFQ.MB", "XDFFQ.MFB", "XDFFQ.SFB",
+    "XDFFM.MB", "XDFFM.MFB", "XDFFM.SFB",
+)
+
+#: Multipliers on named nets, on top of the cell weight. The stage clocks
+#: `ck1`..`ck5` are one cell's Q output and the next cell's clock: their
+#: wire is the first cell's output load, so they rank with the cell that
+#: drives them. The first stage's forward-path nodes rank at four times
+#: their cell and its keeper nodes at a quarter. Within the first stage two
+#: loops close inside one CKIN period at `mos_tt`/125 C and 640 MHz and are
+#: as critical as the toggle loop: the swallow's return path (MODOUT ->
+#: `XN3` -> `XI1` -> `XNOR` -> `dq`) and the launch into the MODOUT flop (Q ->
+#: `XN2` -> `XI2` -> `dmodout`), measured in RECORD-009 and RECORD-010 of
+#: `sim/sg13cmos5l-klt-pex-signoff`. The input clock and the program bit
+#: its first stage takes directly (`XICLK`, `XN3`, `XN2`) rank at four.
+NET_WEIGHT_OVERRIDES: dict[str, dict[str, float]] = {
+    "divider_chain": {
+        **{f"ck{n}": 4.0 for n in range(1, 6)},
+        **{f"XD0.{net}": 4.0 for net in DIVIDER_FORWARD_NETS},
+        **{f"XD0.{net}": 0.25 for net in DIVIDER_KEEPER_NETS},
+        # The first stage's Q and its `XNOR` output sit on every loop the
+        # stage closes, in both modulus modes, so they rank above its other
+        # forward nodes.
+        "ck1": 8.0,
+        "XD0.dq": 8.0,
+        "XD0.nm": 8.0,
+        "XD0.dmodout": 8.0,
+        "net1": 4.0,
+        "CKIN": 4.0,
+        "P0": 2.0,
+    },
+}
 
 
 def single_row_pack(
@@ -949,7 +1101,7 @@ def build_block(
             geometry = draw_cap_group(builder, group)
         else:
             geometry = draw_res_group(builder, group)
-        write_cell(builder, group["id"], out_dir / f"{group['id']}.gds")
+        dev.write_cell(builder, group["id"], out_dir / f"{group['id']}.gds")
 
         drc_result = verifier.drc(
             f"{group['id']}.gds", group["id"], f"drc.{group['id']}.json"
@@ -992,17 +1144,28 @@ def build_block(
         floorplan: dict[str, Any] | None = None
         track_order: list[str] | None = None
         ordered_groups = drawn_groups
-        if strategy == "locality":
+        if strategy in ("locality", "cell_locality"):
             sizes_for_plan = [
                 (g["id"], *group_size_um(g)) for g in drawn_groups
             ]
-            floorplan = cmos5l_floorplan.locality_floorplan(
-                drawn_groups,
-                geometries,
-                sizes_for_plan,
-                GROUP_SPACING_UM,
-                collect=collect_terminals,
-            )
+            if strategy == "cell_locality":
+                floorplan = cmos5l_floorplan.cell_locality_floorplan(
+                    drawn_groups,
+                    geometries,
+                    sizes_for_plan,
+                    GROUP_SPACING_UM,
+                    collect=collect_terminals,
+                    cell_weights=CELL_WEIGHTS[block["name"]],
+                    net_weight_overrides=NET_WEIGHT_OVERRIDES[block["name"]],
+                )
+            else:
+                floorplan = cmos5l_floorplan.locality_floorplan(
+                    drawn_groups,
+                    geometries,
+                    sizes_for_plan,
+                    GROUP_SPACING_UM,
+                    collect=collect_terminals,
+                )
             ordered_groups = floorplan["ordered_groups"]
             track_order = floorplan["track_order"]
         sizes = [(g["id"], *group_size_um(g)) for g in ordered_groups]
@@ -1024,7 +1187,7 @@ def build_block(
             track_order=track_order,
         )
         gds_name = f"{block['cell_name']}.gds"
-        write_cell(builder, block["cell_name"], out_dir / gds_name)
+        dev.write_cell(builder, block["cell_name"], out_dir / gds_name)
         compose = {
             "cell_name": block["cell_name"],
             "gds": gds_name,
@@ -1037,7 +1200,11 @@ def build_block(
         }
         if floorplan is not None:
             compose["floorplan"] = {
-                "pass": "cmos5l_floorplan.locality_floorplan",
+                "pass": (
+                    "cmos5l_floorplan.cell_locality_floorplan"
+                    if strategy == "cell_locality"
+                    else "cmos5l_floorplan.locality_floorplan"
+                ),
                 "baseline_wire_length_um": floorplan["baseline_wire_length_um"],
                 "baseline_per_net_wire_length_um": floorplan[
                     "baseline_per_net_wire_length_um"
@@ -1053,6 +1220,19 @@ def build_block(
                 "track_order": floorplan["track_order"],
                 "passes": floorplan["passes"],
             }
+            if strategy == "cell_locality":
+                # The cell pass's own audit: what was split, what was
+                # weighted, how the member order was searched.
+                for key in (
+                    "cells",
+                    "cell_weights",
+                    "net_weight_overrides",
+                    "net_weights",
+                    "track_order_source",
+                    "anneal",
+                ):
+                    compose["floorplan"][key] = floorplan[key]
+                compose["cell_split_groups"] = block.get("cell_split_groups")
         (out_dir / f"compose.{block['name']}.json").write_text(
             json.dumps(compose, indent=2) + "\n"
         )
@@ -1071,9 +1251,10 @@ def build_block(
         # evidence is self-contained and `klt lvs --check` can re-hash it
         # later without reaching back out of the record directory.
         reference_name = f"{block['name']}.reference.spice"
-        (out_dir / reference_name).write_text(
-            mom_cap_reference((netlist_dir / f"{block['name']}.spice").read_text())
+        reference = mom_cap_reference(
+            (netlist_dir / f"{block['name']}.spice").read_text()
         )
+        (out_dir / reference_name).write_text(reference)
         block_lvs = _lvs_summary(
             verifier.lvs(
                 gds_name,
@@ -1081,6 +1262,7 @@ def build_block(
                 reference_name,
                 f"lvs.{block['name']}.request.json",
                 f"lvs.{block['name']}.json",
+                compare_parameters=resistor_compare_parameters(reference),
             )
         )
 
@@ -1119,444 +1301,20 @@ def build_block(
     }
 
 
-def probe_gen_compose_router(verifier: Verifier, out_dir: Path) -> dict[str, Any]:
-    """Re-check, every run, whether `klt gen-compose` can route on this PDK.
-
-    This flow routes its own interconnect (`cmos5l_route.py`) because at this
-    repo's pin `klt gen-compose`'s router resolves `routing.layer_role`
-    through the same per-PDK-family role->layer table every `klt gen`
-    generator uses, and that table has no `sg13cmos5l` entry -- the gap
-    klayout-tools#1462 tracked. That is a claim about the *tool*, and #1462
-    closed upstream on 2026-08-30 (after this pin), so it is re-measured on
-    every run rather than asserted: two otherwise identical `gen-compose`
-    requests are sent against a throwaway two-pad cell, one placement-only
-    and one with `routing`, and both raw responses are written into the
-    record.
-
-    When the routing probe starts returning exit 0 the pin has moved past
-    #1462 -- at which point the second, independent reason still stands
-    (klayout-tools#1467: 1 of 13 nets routed on this design's smallest
-    block). This cell is far too small to exercise that second reason, so
-    this probe is deliberately **not** the one that decides anything about
-    the router; :func:`probe_gen_compose_block_routing` re-measures #1467
-    against a real block on every run, and is what that decision rests on.
-    """
-    builder = dev.Builder()
-    builder.open_cell("gencompose_probe")
-    builder.box(dev.L_METAL1, 0.0, 0.0, 1.0, 0.3)
-    builder.box(dev.L_METAL1, 0.0, 1.0, 1.0, 1.3)
-    write_cell(builder, "gencompose_probe", out_dir / "gencompose_probe.gds")
-
-    def _cell_block(block_id: str) -> dict[str, Any]:
-        return {
-            "id": block_id,
-            "cell": {
-                "gds_path": "gencompose_probe.gds",
-                "cell_name": "gencompose_probe",
-                "ports": [
-                    {
-                        "name": "P",
-                        "x_um": 0.5,
-                        "y_um": 1.15,
-                        "width_um": 0.3,
-                        "direction_deg": 90,
-                        "layer": {"layer": 8, "datatype": 0},
-                    }
-                ],
-            },
-        }
-
-    base = {
-        "schema": "klt.gen_compose.request/1",
-        "pdk": {"variant": verifier.pdk},
-        "blocks": [_cell_block("a"), _cell_block("b")],
-        "placement": {"strategy": "row", "order": ["a", "b"], "spacing_um": 2.0},
-        "options": {"cell_name": "gencompose_probe_top", "output": "gencompose_probe_top.gds"},
-    }
-    routed = json.loads(json.dumps(base))
-    routed["connectivity"] = [
-        {"net": "PROBE", "pins": [{"block": "a", "port": "P"}, {"block": "b", "port": "P"}]}
-    ]
-    routed["routing"] = {"layer_role": "metal", "width_um": dev.ROUTE_W_UM}
-
-    results: dict[str, Any] = {}
-    for name, request in (("placement", base), ("routing", routed)):
-        request_name = f"gen-compose.probe.{name}.request.json"
-        (out_dir / request_name).write_text(json.dumps(request, indent=2) + "\n")
-        result = verifier._run(["gen-compose", request_name, "--format", "json"])
-        (out_dir / f"gen-compose.probe.{name}.json").write_text(
-            json.dumps(result, indent=2) + "\n"
-        )
-        results[name] = {
-            "ok": result["ok"],
-            "returncode": result["returncode"],
-            "error": result["response"].get("error", {}).get("message"),
-        }
-    return results
-
-
-#: Block the real-block `gen-compose` routing re-probe is taken against
-#: (issue #35). `cp` is this design's *smallest* composed block -- 8 groups,
-#: 14 devices, 13 multi-pin nets -- and is the same block klayout-tools#1467
-#: was originally measured on, so the two measurements are comparable rather
-#: than merely both "a real block".
-ROUTER_PROBE_BLOCK = "cp"
-
-#: The second routing plane a two-layer `gen-compose` route would need. Not a
-#: guess: `routing.cross_block_layer_role` is the only mechanism `klt
-#: gen-compose` has for putting a rejected net on a different metal, and
-#: `"metal2"` is the role name sky130/gf180mcu expose for it. Requested here
-#: purely to record, in this run's own evidence, whether this PDK family has
-#: such a role at all.
-ROUTER_PROBE_CROSS_LAYER_ROLE = "metal2"
-
-#: The `mos_array` `voltage_flavor` this design's MOS devices would need.
-#: DR-002 Decision 0 ratifies the **thick-gate-oxide (HV)** flavour, and the
-#: committed netlists instantiate `sg13_hv_nmos`/`sg13_hv_pmos`, so a
-#: generator-drawn footprint must carry `ThickGateOx` (44/0) or it extracts as
-#: the thin-oxide device instead. The exact spelling is not load-bearing here:
-#: `klt gen` resolves a flavour name through a per-PDK-family table, and a
-#: family absent from that table resolves *every* name to no layer -- which is
-#: precisely what the probe is measuring, and what its recorded
-#: `drc_hints.notes` reports in the tool's own words.
-MOS_VOLTAGE_FLAVOR = "thick_oxide"
-
-
-def _port_column_pitch(ports: list[dict[str, Any]]) -> float | None:
-    """Smallest gap between two distinct reported port x columns (um).
-
-    :mod:`cmos5l_route`'s whole no-short claim rests on every terminal owning
-    its own riser column at least :data:`cmos5l_devices.ROUTE_PITCH_UM` from
-    the next (`check_riser_columns`), so this is the one number that decides
-    whether a generator-drawn footprint's `ports[]` is routable *by this
-    flow's router* at all.
-    """
-    xs = sorted({round(float(p["x_um"]), 4) for p in ports})
-    if len(xs) < 2:
-        return None
-    return round(min(b - a for a, b in zip(xs, xs[1:])), 4)
-
-
-def _extracted_models(out_dir: Path, cell_name: str) -> list[str]:
-    """PDK subcircuit names `klt extract --pdk` bound a cell's devices to.
-
-    Read back out of the written netlist rather than the JSON response,
-    because the response reports the *deck* device class (`nfet`/`pfet`) while
-    the PDK binding -- `sg13_hv_nmos` vs `sg13_lv_nmos`, i.e. the ratified
-    thick-oxide flavour (DR-002 Decision 0) vs the thin-oxide one -- only
-    appears on the emitted `X` cards.
-    """
-    path = out_dir / f"{cell_name}.extracted.spice"
-    if not path.exists():
-        return []
-    models: list[str] = []
-    for line in path.read_text().splitlines():
-        for token in line.split():
-            if token.startswith("sg13_") and token not in models:
-                models.append(token)
-    return sorted(models)
-
-
-def probe_generator_footprints(
-    plan: dict[str, Any], verifier: Verifier, out_dir: Path
-) -> list[dict[str, Any]]:
-    """Measure `klt gen mos_array`/`res_array` output against what this flow
-    needs, every run (issue #35).
-
-    klayout-tools#1462 -- the gap that made the local footprints necessary in
-    the first place -- closed upstream, and both generators now draw on
-    `ihp-sg13cmos5l`. "Draws" is not the bar, though: the footprints this flow
-    substitutes have to (a) carry the ratified **thick-oxide** flavour so
-    `klt extract --pdk` binds them to `sg13_hv_nmos`/`sg13_hv_pmos`, (b) put a
-    biased, *schematic-named* body under every PMOS so
-    `unbiased_pmos_body_nets[]` stays empty and LVS has a body net to match,
-    and (c) report terminal columns at least
-    :data:`cmos5l_devices.ROUTE_PITCH_UM` apart so `cmos5l_route`'s riser
-    scheme can escape them.
-
-    Each of those three is measured here, on the *design's own* group
-    parameters (taken verbatim out of `plan.json`, never a synthetic device),
-    and every raw `klt` response is committed. The generator's output is
-    DRC'd and extracted with the same deck the drawn layout uses -- it is
-    never composed, routed or LVS'd, and nothing it draws reaches the
-    layout this record's verdict is about.
-    """
-    picks: list[tuple[str, dict[str, Any]]] = []
-    ordered_blocks = sorted(
-        plan["blocks"], key=lambda b: b["name"] != ROUTER_PROBE_BLOCK
-    )
-    for block in ordered_blocks:
-        for group in block["groups"]:
-            if group["kind"] == "mos_array":
-                key = f"mos_{group['params']['flavor']}"
-            elif group["kind"] == "res_array":
-                key = "res"
-            else:
-                continue
-            if any(name == key for name, _ in picks):
-                continue
-            picks.append((key, group))
-
-    results: list[dict[str, Any]] = []
-    for key, group in picks:
-        cell_name = f"genprobe_{key}"
-        params = dict(group["params"])
-        if group["generator"] == "mos_array":
-            # Ask for the thick-oxide flavour explicitly. This design's MOS
-            # devices *are* the HV ones (DR-002 Decision 0), so this is the
-            # request a swap would have to make -- and asking for it is what
-            # makes the generator report, in its own words, whether the
-            # resolved PDK family has a marker layer for it at all.
-            params["voltage_flavor"] = MOS_VOLTAGE_FLAVOR
-        gen_result = verifier.gen(
-            group["generator"],
-            params,
-            cell_name,
-            f"gen.probe.{key}.json",
-        )
-        response = gen_result["response"]
-        entry: dict[str, Any] = {
-            "key": key,
-            "generator": group["generator"],
-            "source_group": group["id"],
-            "params": params,
-            "drew": gen_result["ok"],
-            "returncode": gen_result["returncode"],
-            "error": response.get("error", {}).get("message"),
-        }
-        if not gen_result["ok"]:
-            results.append(entry)
-            continue
-
-        ports = response.get("ports") or []
-        pitch = _port_column_pitch(ports)
-        drc_result = verifier.drc(
-            f"{cell_name}.gds", cell_name, f"drc.{cell_name}.json"
-        )
-        extract_result = verifier.extract(
-            f"{cell_name}.gds", cell_name, f"extract.{cell_name}.json"
-        )
-        extract_response = extract_result["response"]
-        entry.update(
-            {
-                "port_names": [p["name"] for p in ports],
-                "port_columns_um": sorted(
-                    {round(float(p["x_um"]), 4) for p in ports}
-                ),
-                "min_port_column_pitch_um": pitch,
-                "required_column_pitch_um": dev.ROUTE_PITCH_UM,
-                "column_pitch_ok": pitch is None or pitch >= dev.ROUTE_PITCH_UM - 1e-9,
-                # A body/bulk terminal this flow could route to. `mos_array`
-                # names a MOS body port `U<i>_B` and `res_array` a resistor
-                # bulk `R<i>_BULK`, matching the plan's own port vocabulary --
-                # checked per generator so `res_array`'s ordinary `R<i>_B`
-                # end terminal is not mistaken for a bulk port.
-                "body_port_declared": any(
-                    p["name"].endswith("_B" if group["generator"] == "mos_array" else "_BULK")
-                    for p in ports
-                ),
-                "drc_clean": drc_result["clean"],
-                "drc_violation_count": drc_result["response"].get("violation_count"),
-                "extract_ok": extract_result["ok"],
-                "device_counts": extract_response.get("device_counts"),
-                "pdk_models": _extracted_models(out_dir, cell_name),
-                "unbiased_pmos_body_nets": len(
-                    extract_response.get("unbiased_pmos_body_nets") or []
-                ),
-                "drc_hint_notes": (response.get("drc_hints") or {}).get("notes") or [],
-                "voltage_flavor_mark_present": (response.get("drc_hints") or {}).get(
-                    "voltage_flavor_mark_present"
-                ),
-            }
-        )
-        results.append(entry)
-    return results
-
-
-def probe_gen_compose_block_routing(
-    plan: dict[str, Any],
-    blocks: list[dict[str, Any]],
-    verifier: Verifier,
-    out_dir: Path,
-) -> dict[str, Any]:
-    """Re-measure klayout-tools#1467 against a **real multi-net block**
-    (issue #35), every run.
-
-    :func:`probe_gen_compose_router`'s two-pad cell answers only "does the
-    router accept this PDK family at all" -- it is far too small to exercise
-    the finding that actually keeps `cmos5l_route.py` alive: that
-    `gen-compose`'s router routes the *first* net and then rejects the rest
-    with ``crosses already-routed net``. So this probe rebuilds
-    :data:`ROUTER_PROBE_BLOCK` as a `gen-compose` request from exactly the
-    inputs this flow's own router consumes -- the already-drawn group cells,
-    their declared terminal coordinates, and the plan's own schematic-derived
-    port->net map -- and sends it three times:
-
-    1. **declare-only** (no `routing` block): validates `connectivity[]`
-       without drawing, so an accept here separates "the request is
-       well-formed" from "the router can route it";
-    2. **routed** (`routing.layer_role: "metal"`): the measurement itself;
-    3. **routed with a second plane** (`routing.cross_block_layer_role`):
-       records whether this PDK family even *has* a second routing metal role
-       for the router to fall back onto.
-
-    Single-pin nets are excluded because `gen-compose` rejects the whole
-    request on one (`pins must be an array of at least 2 entries`); they are
-    counted and reported rather than silently dropped.
-    """
-    block_plan = next(
-        (b for b in plan["blocks"] if b["name"] == ROUTER_PROBE_BLOCK), None
-    )
-    block_build = next(
-        (b for b in blocks if b["name"] == ROUTER_PROBE_BLOCK), None
-    )
-    if block_plan is None or block_build is None or not block_build.get("compose"):
-        return {"block": ROUTER_PROBE_BLOCK, "ran": False, "reason": "block not composed"}
-
-    origins = block_build["compose"]["placements"]
-    geometries = {
-        r["group_id"]: r["geometry"]
-        for r in block_build["results"]
-        if r.get("geometry")
-    }
-
-    request_blocks: list[dict[str, Any]] = []
-    order: list[str] = []
-    pins_by_net: dict[str, list[dict[str, str]]] = {}
-    for group in block_plan["groups"]:
-        gid = group["id"]
-        geometry = geometries.get(gid)
-        if geometry is None:
-            continue
-        ports = [
-            {
-                "name": port,
-                "x_um": x,
-                "y_um": y,
-                "width_um": dev.ROUTE_W_UM,
-                # Every terminal is a Metal1 pad this flow escapes straight up
-                # onto its own riser, so every port faces the channel.
-                "direction_deg": 90,
-                "layer": {"layer": dev.L_METAL1[0], "datatype": dev.L_METAL1[1]},
-            }
-            for port, (x, y) in geometry["terminals"].items()
-        ]
-        body = geometry.get("body_tie") or {}
-        tie = geometry.get("tie_point")
-        if tie:
-            ports.append(
-                {
-                    "name": "BODY",
-                    "x_um": tie[0],
-                    "y_um": tie[1],
-                    "width_um": dev.ROUTE_W_UM,
-                    "direction_deg": 180,
-                    "layer": {"layer": dev.L_METAL1[0], "datatype": dev.L_METAL1[1]},
-                }
-            )
-            if body.get("net"):
-                pins_by_net.setdefault(body["net"], []).append(
-                    {"block": gid, "port": "BODY"}
-                )
-        request_blocks.append(
-            {
-                "id": gid,
-                "cell": {"gds_path": f"{gid}.gds", "cell_name": gid, "ports": ports},
-            }
-        )
-        order.append(gid)
-        for member in group["members"]:
-            for port, net in member["ports"].items():
-                if port in geometry["terminals"]:
-                    pins_by_net.setdefault(net, []).append({"block": gid, "port": port})
-
-    declared = [{"net": net, "pins": pins} for net, pins in sorted(pins_by_net.items())]
-    connectivity = [entry for entry in declared if len(entry["pins"]) > 1]
-    single_pin = [entry["net"] for entry in declared if len(entry["pins"]) == 1]
-
-    base: dict[str, Any] = {
-        "schema": "klt.gen_compose.request/1",
-        "pdk": {"variant": verifier.pdk},
-        "blocks": request_blocks,
-        "placement": {
-            "strategy": "row",
-            "order": order,
-            "spacing_um": GROUP_SPACING_UM,
-        },
-        "connectivity": connectivity,
-        "options": {
-            "cell_name": f"gencompose_{ROUTER_PROBE_BLOCK}_probe",
-            "output": f"gencompose_{ROUTER_PROBE_BLOCK}_probe.gds",
-        },
-    }
-    routed = json.loads(json.dumps(base))
-    routed["routing"] = {"layer_role": "metal", "width_um": dev.ROUTE_W_UM}
-    two_layer = json.loads(json.dumps(routed))
-    two_layer["routing"]["cross_block_layer_role"] = ROUTER_PROBE_CROSS_LAYER_ROLE
-
-    summary: dict[str, Any] = {
-        "block": ROUTER_PROBE_BLOCK,
-        "ran": True,
-        "group_count": len(request_blocks),
-        "device_count": block_plan["device_count"],
-        "port_count": sum(len(b["cell"]["ports"]) for b in request_blocks),
-        "nets_declared": len(connectivity),
-        "single_pin_nets_excluded": single_pin,
-        "attempts": {},
-    }
-    for name, request in (
-        ("block-declare", base),
-        ("block-routing", routed),
-        ("block-routing-two-layer", two_layer),
-    ):
-        request_name = f"gen-compose.probe.{name}.request.json"
-        (out_dir / request_name).write_text(json.dumps(request, indent=2) + "\n")
-        result = verifier._run(["gen-compose", request_name, "--format", "json"])
-        (out_dir / f"gen-compose.probe.{name}.json").write_text(
-            json.dumps(result, indent=2) + "\n"
-        )
-        response = result["response"]
-        nets = response.get("nets") or []
-        reason_counts: dict[str, int] = {}
-        for net in nets:
-            for leg in net.get("legs") or []:
-                if not leg.get("routed"):
-                    reason = str(leg.get("reason") or "unreported")
-                    # The per-leg reasons are long, geometry-specific prose;
-                    # tally them by their first clause so the summary stays
-                    # readable. The full strings are in the committed response.
-                    reason_counts[reason.split(" -- ")[0][:120]] = (
-                        reason_counts.get(reason.split(" -- ")[0][:120], 0) + 1
-                    )
-        summary["attempts"][name] = {
-            "ok": result["ok"],
-            "returncode": result["returncode"],
-            "error": response.get("error", {}).get("message"),
-            "net_count": len(nets),
-            "routed_net_count": sum(
-                1
-                for net in nets
-                if (net.get("legs") or [])
-                and all(leg.get("routed") for leg in net["legs"])
-            ),
-            "unrouted_nets": response.get("unrouted_nets"),
-            "leg_rejection_reasons": dict(
-                sorted(reason_counts.items(), key=lambda kv: -kv[1])
-            ),
-        }
-    return summary
-
-
 def build(
     plan: dict[str, Any], verifier: Verifier, out_dir: Path, netlist_dir: Path
 ) -> dict[str, Any]:
     blocks = [build_block(b, verifier, out_dir, netlist_dir) for b in plan["blocks"]]
     return {
-        "gen_compose_probe": probe_gen_compose_router(verifier, out_dir),
-        "gen_compose_block_probe": probe_gen_compose_block_routing(
+        "gen_compose_probe": cmos5l_probes.probe_gen_compose_router(
+            verifier, out_dir
+        ),
+        "gen_compose_block_probe": cmos5l_probes.probe_gen_compose_block_routing(
             plan, blocks, verifier, out_dir
         ),
-        "generator_footprint_probe": probe_generator_footprints(plan, verifier, out_dir),
+        "generator_footprint_probe": cmos5l_probes.probe_generator_footprints(
+            plan, verifier, out_dir
+        ),
         "blocks": blocks,
     }
 
@@ -1587,10 +1345,23 @@ def main(argv: list[str] | None = None) -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     plan = pll_layout.build_plan(args.netlist_dir)
     promoted = promote_local_mom_caps(plan)
+    # The cell-locality blocks are split per schematic cell before anything
+    # is drawn, so `plan.json` shows the placement groups the record is
+    # built from and every group cell is drawn, DRC'd and extracted as the
+    # cell it is (issue #519).
+    cell_splits = {}
+    for block in plan["blocks"]:
+        if FLOORPLAN_STRATEGIES.get(block["name"]) == "cell_locality":
+            lineage = cmos5l_floorplan.split_block_groups_by_cell(
+                block, CELL_GROUP_MAX_DEVICES
+            )
+            block["cell_split_groups"] = lineage
+            cell_splits[block["name"]] = lineage
     plan["schema"] = "sg13g2-pll.pll_cmos5l_layout_plan/1"
     plan["pdk"] = args.pdk
     plan["deck"] = args.deck
     plan["local_mom_cap_groups"] = promoted
+    plan["cell_split_groups"] = cell_splits
     (args.out_dir / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     print(f"plan: {sum(b['device_count'] for b in plan['blocks'])} device(s) planned")
     if args.plan_only:

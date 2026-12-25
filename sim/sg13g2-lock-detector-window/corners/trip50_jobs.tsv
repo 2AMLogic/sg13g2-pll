@@ -1,0 +1,11 @@
+# every batch submission made for issue #302, successful or not; failed submissions are NOT evidence	# role	job_id	status	passed	errored	units	instance_type	elapsed_s	note
+char405	klt-sim-99c00c8d221d	timeout	359	46	405	c7i.4xlarge	3615	full405 characterization; runner default width, hit the 3600 s whole-job ceiling after 359 decks
+bal82	klt-sim-368b5362c1a5	done	80	0	80	m6i.4xlarge	740	current balance, valid82 grid, 80 decks
+lad50	klt-sim-d091ac21538c	done	28	0	28	m6i.4xlarge	348	two-start ladder 50 MHz, 7 corners x 4 tau
+lad24	klt-sim-f72ad8b626a8	failed	27	1	28	c7i.4xlarge	144	two-start ladder 24.4 MHz, 7 corners x 4 tau; 1 deck timestep-too-small
+lad3p5	klt-sim-ebe89855341b	failed	27	1	28	m6i.4xlarge	41	two-start ladder 3.5 MHz, 7 corners x 4 tau; 1 deck timestep-too-small
+char405r	klt-sim-2f8d583a5e5a	failed	45	1	46	m6i.4xlarge	360	resubmission of the 46 unreached char decks (trtol=1 on mos_sf_res_typ_cap_wcs_m40_3p6V); that one deck still fails at the solver
+bal_ext	klt-sim-7a23494a94f2	done	11	0	11	m6i.4xlarge	44	current balance, extended tau grid 8.5-10.0 ns on the 11 decks whose de-assertion was not bracketed
+char405r_a	klt-sim-f7af095ae478	refused: batch_no_capacity	-	-	46	-	-	288 vCPU already running against BATCH_MAX_VCPU=224; wait 600 s, 4 attempts
+bal_fs	klt-sim-357efc8a70b2	cancelled while queued	-	-	5	-	-	current balance, the 5 mos_fs model-grid corners that had no char data when bal82 was built; outcome not in this record
+lad_retry	klt-sim-33b6c72bb5f6	cancelled while queued	-	-	2	-	-	trtol=1 retry of the two ladder failures; outcome not in this record

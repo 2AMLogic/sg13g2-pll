@@ -16,7 +16,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "characterization"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sim" / "tools"))
+import check_records as cr  # noqa: E402
 import check_testbench_coverage as chk  # noqa: E402
+import cold_start as cs  # noqa: E402
 
 PIN = "607e18d4bd9214a52575c194b4181ef449f9252f"
 SLUG = "sg13cmos5l-vco-kvco-table"
@@ -24,16 +28,17 @@ GOOD = f"- **Tooling**: `ngspice-46`, PDK revision `{PIN}`.\n"
 BAD = "- **Tooling**: `ngspice-46`, installed `~/share/pdk/ihp-sg13cmos5l`.\n"
 
 
-class Cov(unittest.TestCase):
+class CovBase(unittest.TestCase):
+    """Temporary sim/ tree fixture shared by every test class; defines no tests."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.sim = self.tmp / "sim"
-        shutil.copy("sim/README.md", self.tmp / "README.md")
         self.sim.mkdir()
         shutil.copy("sim/README.md", self.sim / "README.md")
-        text = (self.sim / "README.md").read_text()
-        for m in re.finditer(r"^\| `([^`]+)` \| `([^`]+)` \|", text, re.M):
-            slug, entry = m.groups()
+        _, index, errors = chk.parse_readme(self.sim)
+        self.assertEqual(errors, [])
+        for slug, (entry, _) in index.items():
             (self.sim / slug / "records").mkdir(parents=True, exist_ok=True)
             ep = self.sim / slug / entry
             ep.parent.mkdir(parents=True, exist_ok=True)
@@ -69,6 +74,8 @@ class Cov(unittest.TestCase):
         p.write_text(body)
         return p
 
+
+class Cov(CovBase):
     def test_committed_tree(self):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(chk.main([]), 0)
@@ -132,7 +139,40 @@ class Cov(unittest.TestCase):
     def test_missing_cold_start_fails(self):
         p = self.sim / "README.md"
         p.write_text(p.read_text().replace("## Cold start", "## Warm start"))
-        self.assertEqual(self.run_main()[0], 1)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn('has no "## Cold start" section', err)
+
+    def test_duplicate_cold_start_heading_fails(self):
+        p = self.sim / "README.md"
+        p.write_text("<!--\n## Cold start\n-->\n\n" + p.read_text())
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn('has 2 "## Cold start" headings, expected exactly one', err)
+        self.assertNotIn("has no", err)
+
+    def test_inline_cold_start_mention_preserves_pins_and_bench_index(self):
+        p = self.sim / "README.md"
+        expected = chk.parse_readme(self.sim)
+        p.write_text("See `## Cold start` for pins.\n\n" + p.read_text())
+        self.assertEqual(chk.parse_readme(self.sim), expected)
+
+    def test_pins_are_read_by_the_shared_cold_start_reader(self):
+        # #686: the gate and the pinned-PDK staging helper read the same
+        # Cold start pins through sim/tools/cold_start.py.
+        pins, _, errs = chk.parse_readme(self.sim)
+        self.assertEqual((errs, pins), ([], cs.read_pins(self.sim / "README.md")))
+        self.assertEqual(sorted(pins), ["ihp-sg13cmos5l", "ihp-sg13g2"])
+
+    def test_pin_line_outside_the_cold_start_section_is_not_a_pin(self):
+        inside, outside = "c" * 40, "d" * 40
+        (self.sim / "README.md").write_text(
+            f"PDK-PIN ihp-sg13g2 {outside}\n"
+            "\n## Cold start\n"
+            f"\nPDK-PIN ihp-sg13g2 {inside}\n"
+            "\n## Next section\n"
+            f"\nPDK-PIN ihp-sg13g2 {outside}\n")
+        self.assertEqual(chk.parse_readme(self.sim), ({"ihp-sg13g2": inside}, {}, []))
 
     def test_stale_known_defect_fails(self):
         rec = next(iter(chk.KNOWN_DEFECTS))
@@ -173,7 +213,9 @@ SG = "sg13g2-vco-kvco-table"
 REV2 = "b" * 40
 
 
-class Addenda(Cov):
+class AddendaBase(CovBase):
+    """Addendum/rerun helpers for Addenda and NoteAddenda; defines no tests."""
+
     def orig(self, slug=SLUG):
         p = sorted((self.sim / slug / "records").glob("RECORD-*.md"))[0]  # the grandfathered original, not a later rerun
         return p, p.relative_to(self.sim).as_posix()
@@ -192,6 +234,28 @@ class Addenda(Cov):
             lines = [l for l in lines if not l.startswith("ADDENDUM-PDK: None")]
         (self.sim / rel).parent.joinpath(name).write_text("\n".join(lines) + "\n")
 
+    def rerun(self, rel, body=None, name="RECORD-098-rerun.md"):
+        body = body or f"Supersedes {Path(rel).name}.\n{GOOD}"
+        return self.new_record(body, name=name).relative_to(self.sim).as_posix()
+
+    def citing(self, *cites, slug=SLUG):
+        """Rewrite the temporary original to cite the PDK revisions `cites`
+        and no tool version, so it still needs a recovered addendum."""
+        p, rel = self.orig(slug)
+        p.write_text("".join(f"{c}\n" for c in cites))
+        return p, rel
+
+    def recovered(self, rel, *pdk):
+        """A recovered addendum for `rel`, one ADDENDUM-PDK line per (tree, revision) pair."""
+        self.addendum(rel, PDK=None)
+        a = (self.sim / rel).parent / "ADDENDUM-001-x.md"
+        a.write_text(a.read_text() + "".join(f"ADDENDUM-PDK: {t} {r}\n" for t, r in pdk))
+
+
+QUALIFIED = (f"PDK ihp-sg13cmos5l revision {PIN}", f"ihp-sg13cmos5l {PIN}")
+
+
+class Addenda(AddendaBase):
     def test_recovered_resolves_and_original_untouched(self):
         p, rel = self.orig()
         before = p.read_bytes()
@@ -295,13 +359,22 @@ class Addenda(Cov):
         self.assertEqual(rc, 1)
         self.assertIn("more than one addendum", err)
 
-    def rerun(self, rel, body=None, name="RECORD-098-rerun.md"):
-        body = body or f"Supersedes {Path(rel).name}.\n{GOOD}"
-        return self.new_record(body, name=name).relative_to(self.sim).as_posix()
-
     def test_superseding_rerun_resolves(self):
         p, rel = self.orig()
         rr = self.rerun(rel)
+        self.addendum(rel, "superseded", RERUN=rr)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+
+    def test_non_markdown_rerun_fails_markdown_rerun_resolves(self):
+        p, rel = self.orig()
+        body = f"Supersedes {Path(rel).name}.\n{GOOD}"
+        rr = self.rerun(rel, body=body, name="RECORD-098-rerun.txt")
+        self.addendum(rel, "superseded", RERUN=rr)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("dangling ADDENDUM-RERUN", err)
+        rr = self.rerun(rel, body=body)
         self.addendum(rel, "superseded", RERUN=rr)
         rc, err = self.run_main()
         self.assertEqual(rc, 0, err)
@@ -360,6 +433,207 @@ class Addenda(Cov):
         a.write_text(a.read_text() + f"ADDENDUM-PDK: ihp-sg13g2 {REV2}\n")
         self.assertEqual(self.run_main()[0], 0)
 
+    def test_recovered_contradicting_qualified_citation_fails_in_both_forms(self):
+        for cite in QUALIFIED:
+            with self.subTest(citation=cite):
+                _, rel = self.citing(cite)
+                self.recovered(rel, ("ihp-sg13cmos5l", REV2))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"contradicts revision(s) ['{PIN} (ihp-sg13cmos5l)'] cited by {rel}", err)
+
+    def test_recovered_matching_qualified_citation_passes_in_both_forms(self):
+        for cite in QUALIFIED:
+            with self.subTest(citation=cite):
+                _, rel = self.citing(cite)
+                self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 0, err)
+
+    def test_qualified_citation_is_answered_only_by_its_own_tree(self):
+        for cite in QUALIFIED:
+            with self.subTest(citation=cite):
+                _, rel = self.citing(cite)
+                self.recovered(rel, ("ihp-sg13g2", PIN))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"contradicts revision(s) ['{PIN} (ihp-sg13cmos5l)'] cited by {rel}", err)
+                self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+                self.assertEqual(self.run_main()[0], 0)
+
+    def test_mixed_tree_citations_are_checked_per_tree(self):
+        _, rel = self.citing(f"PDK ihp-sg13cmos5l revision {PIN}", f"ihp-sg13g2 {PIN_G2}")
+        self.recovered(rel, ("ihp-sg13cmos5l", PIN), ("ihp-sg13g2", PIN_G2))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+        self.recovered(rel, ("ihp-sg13cmos5l", REV2), ("ihp-sg13g2", PIN_G2))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"contradicts revision(s) ['{PIN} (ihp-sg13cmos5l)'] cited by {rel}", err)
+
+    def test_qualified_citation_follows_the_prefix_rule(self):
+        _, rel = self.citing(f"ihp-sg13cmos5l {PIN[:12]}")
+        self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+        self.assertEqual(self.run_main()[0], 0)
+        _, rel = self.citing(f"PDK ihp-sg13cmos5l revision {REV2[:12]}")
+        self.recovered(rel, ("ihp-sg13cmos5l", PIN))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"contradicts revision(s) ['{REV2[:12]} (ihp-sg13cmos5l)'] cited by {rel}", err)
+
+    def test_unqualified_citation_is_checked_against_all_recovered_revisions(self):
+        _, rel = self.citing(f"PDK revision {PIN}")
+        self.recovered(rel, ("ihp-sg13cmos5l", REV2), ("ihp-sg13g2", PIN))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+        self.recovered(rel, ("ihp-sg13cmos5l", REV2))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"contradicts revision(s) ['{PIN}'] cited by {rel}", err)
+
+
+class NoteAddenda(AddendaBase):
+    """ADDENDUM-KIND: note -- annotation only (issue #398): never resolves a
+    defect, may target a defect-free record, never collides with a
+    provenance addendum, and fails closed on bad hash / dangling or
+    cross-bench target / forbidden PDK/TOOL/RERUN."""
+
+    def test_note_on_clean_record_passes(self):
+        new = self.new_record(GOOD)  # defect-free target, like RECORD-007
+        self.addendum(new.relative_to(self.sim).as_posix(), "note")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+
+    def test_note_alongside_provenance_addendum_no_collision(self):
+        p, rel = self.orig()
+        self.addendum(rel)  # recovered: takes assocs[rel]
+        self.addendum(rel, "note", name="ADDENDUM-009-note.md")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+
+    def test_note_does_not_resolve_grandfathered_defect(self):
+        p, rel = self.orig()
+        self.addendum(rel, "note")
+        self.set_tier("met")  # an unresolved defect must still block item 9
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("grades item 9 met", err)
+
+    def test_note_bad_hash_fails(self):
+        p, rel = self.orig()
+        self.addendum(rel, "note", SHA256="0" * 64)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("SHA256", err)
+
+    def test_note_one_character_evidence_passes(self):
+        _, rel = self.orig()
+        self.addendum(rel, "note", EVIDENCE="x")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+
+    def test_note_dangling_and_cross_bench_for_fail(self):
+        p, rel = self.orig()
+        self.addendum(rel, "note", FOR=f"{SLUG}/records/RECORD-777-none.md")
+        self.assertIn("dangling ADDENDUM-FOR", self.run_main()[1])
+        _, other = self.orig(SG)
+        self.addendum(rel, "note", FOR=other)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("not a record in the same bench", err)
+
+    def test_note_forbidden_pdk_and_tool_fail(self):
+        p, rel = self.orig()
+        self.addendum(rel, "note", PDK=f"{tree_for(rel)} {PIN}", TOOL="ngspice-46")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("note addendum must not assert PDK provenance", err)
+        self.assertIn("note addendum must not assert a tool version", err)
+
+    def test_note_forbidden_rerun_fails(self):
+        p, rel = self.orig()
+        rr = self.rerun(rel)
+        self.addendum(rel, "note", RERUN=rr)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("note addendum must not name a rerun", err)
+
+
+class SharedAddendumGrammar(AddendaBase):
+    """The header checks both gates take from characterization/addendum.py
+    (#645): one addendum file is accepted or rejected by the records gate
+    (check_records.check_addendum) and by the item-9 gate
+    (load_associations) together, on the value grammar, the four required
+    keys, the three kinds and the same-bench record target."""
+
+    def gates(self, text):
+        """`(records errors, coverage errors)` of one addendum file."""
+        p, _ = self.orig()
+        add = p.parent / "ADDENDUM-001-x.md"
+        add.write_text(text)
+        _, errs = chk.load_associations(self.sim, chk.benches(self.sim))
+        return cr.check_addendum(self.tmp, add), errs
+
+    def header(self, **fields):
+        """A complete note addendum as ``ADDENDUM-<KEY>: <value>`` lines; `None`
+        drops a line, other keys add one."""
+        p, rel = self.orig()
+        f = {"FOR": rel, "KIND": "note", "SHA256": hashlib.sha256(p.read_bytes()).hexdigest(),
+             "EVIDENCE": "host checkout log"}
+        f.update(fields)
+        return "".join(f"ADDENDUM-{k}: {v}\n" for k, v in f.items() if v is not None)
+
+    def test_one_character_values_pass_both_gates(self):
+        self.assertEqual(self.gates(self.header(EVIDENCE="x")), ([], []))
+
+    def test_every_kind_passes_both_gates(self):
+        _, rel = self.orig()
+        bodies = {"recovered": self.header(KIND="recovered", PDK=f"{tree_for(rel)} {PIN}",
+                                           TOOL="ngspice-46"),
+                  "superseded": self.header(KIND="superseded", RERUN=self.rerun(rel)),
+                  "note": self.header()}
+        for kind, text in bodies.items():
+            with self.subTest(kind=kind):
+                self.assertEqual(self.gates(text), ([], []))
+
+    def test_missing_required_key_fails_both_gates(self):
+        for key in ("FOR", "KIND", "SHA256", "EVIDENCE"):
+            with self.subTest(missing=key):
+                records, coverage = self.gates(self.header(**{key: None}))
+                self.assertEqual(len(records), 1, records)
+                self.assertEqual(len(coverage), 1, coverage)
+                self.assertIn(f"missing ADDENDUM-{key}", records[0])
+                self.assertIn(f"missing ADDENDUM-{key}", coverage[0])
+
+    def test_unknown_kind_fails_both_gates(self):
+        records, coverage = self.gates(self.header(KIND="bogus"))
+        self.assertEqual(len(records), 1, records)
+        self.assertEqual(len(coverage), 1, coverage)
+        self.assertIn("ADDENDUM-KIND must be", records[0])
+        self.assertIn("ADDENDUM-KIND must be recovered|superseded|note, got 'bogus'", coverage[0])
+
+    def test_invalid_target_fails_both_gates(self):
+        p, _ = self.orig()
+        _, other = self.orig(SG)
+        nested = f"{SLUG}/records/sub/RECORD-001-nested.md"
+        (self.sim / nested).parent.mkdir(parents=True)
+        (self.sim / nested).write_text(GOOD)
+        (self.sim / SLUG / "records" / "notes.md").write_text("x")
+        wrong_suffix = f"{SLUG}/records/RECORD-001-example.txt"
+        (self.sim / wrong_suffix).write_text(GOOD)
+        for target in (f"{SLUG}/records/RECORD-777-none.md", other, nested,
+                       f"{SLUG}/records/../records/{p.name}", f"{SLUG}/records/notes.md",
+                       wrong_suffix):
+            with self.subTest(target=target):
+                path = self.sim / target
+                sha = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "0" * 64
+                records, coverage = self.gates(self.header(FOR=target, SHA256=sha))
+                expected = (f"sim/{SLUG}/records/ADDENDUM-001-x.md: ADDENDUM-FOR {target} "
+                            "is not an existing record of the same bench")
+                self.assertEqual(records, [expected], records)
+                self.assertEqual(len(coverage), 1, coverage)
+                self.assertIn(f"ADDENDUM-FOR {target}", coverage[0])
+
 
 def tree_for(rel):
     return chk.tree_of(rel.split("/")[0])
@@ -369,7 +643,7 @@ PIN_G2 = "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
 TREE_PINS = {"ihp-sg13cmos5l": PIN, "ihp-sg13g2": PIN_G2}
 
 
-class MultiTreeCitation(Cov):
+class MultiTreeCitation(CovBase):
     """A record may cite one revision per known tree; each is checked against that tree's pin."""
 
     def check(self, body):

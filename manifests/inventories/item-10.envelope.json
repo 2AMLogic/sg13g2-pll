@@ -3,35 +3,42 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 22/22 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
   "source": "manifests/inventories/item-10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 22,
-    "passed_count": 22,
+    "check_count": 35,
+    "passed_count": 35,
     "checks": [
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": ".github/scripts/install-xschem",
+        "passed": true,
+        "content_hash": "sha256:651f0298b85120721267ff2e3e7afe43ce8e1c5616cbcd70ae47e60aeacec6dc"
+      },
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/layout-tests.yml",
         "passed": true,
-        "content_hash": "sha256:294307a6d0b3e92d3b21589cb19087188ea2498fe893448928c25b11b3617cc4"
+        "content_hash": "sha256:43e054d5f1150c96063a25b47d3331395ab8838999fdf21e71f7fcc392a58ecd"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/netlist.yml",
         "passed": true,
-        "content_hash": "sha256:474428807ce74842b9ce3cb5995c473eb75c14d7d1170e108b4655786e2d0b3f"
+        "content_hash": "sha256:7cd9118a7e7d467009a4bac047adec18c92630dd92c2939e7e57a8d159c5d049"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:891eb9ec3d63256059362542d6179d717df932d6334f1b50d21468892a44829a"
+        "content_hash": "sha256:a97312079669fb606db6449548330a60d70e17b950388653051977ee32e21a5a"
       },
       {
         "check": "present",
@@ -50,9 +57,16 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": "scripts/run_gates.py",
+        "passed": true,
+        "content_hash": "sha256:2cd9e231fcb3d900322c19c892246c894799f84632524929219833b4e7471955"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:f3f406c053a5b885dbf3c6a4d7473647b5e8c580f4155c16feb249e8a2d32bfc"
+        "content_hash": "sha256:edbb22d3a9a2d7d16bfefc636890e56510d05376a2ad424115c2356f8b9afe0d"
       },
       {
         "check": "command",
@@ -262,6 +276,149 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "netlist-stamp-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "manifests/test_check_netlist_stamp.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "pfd-reset-parity-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "design/test_check_pfd_reset_parity.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "pfd-reset-parity",
+        "argv": [
+          "python3",
+          "-B",
+          "design/check_pfd_reset_parity.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "cpdiag-metrics-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "sim/sg13cmos5l-closed-loop-lock/testbench/test_cpdiag_metrics.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "mismatch-gain-metrics-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "sim/sg13cmos5l-closed-loop-lock/testbench/test_mismatch_gain_metrics.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "collect-125c-acquisition-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "sim/sg13cmos5l-closed-loop-lock/testbench/test_collect_125c_acquisition.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "threshold-grid-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "sim/sg13cmos5l-pfd-input-threshold/testbench/test_threshold_grid.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "run-pex-guard-self-test",
+        "argv": [
+          "python3",
+          "-B",
+          "sim/sg13cmos5l-postlayout-pex-pvt/extraction/test_run_pex_guard.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "stage-pinned-pdk-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "sim/tools/test_stage_pinned_pdk.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "vco-period-jitter-extract-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "netlist-export-klt-unit-tests",
+        "argv": [
+          "python3",
+          "-B",
+          "design/test_netlist_export_klt.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -275,7 +432,7 @@
         "path": "manifests/inventories/item-10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:9e36e9597fed02501d57bd5b31489f7b7208eb86f0a0685e9a9490424f7261b9"
+      "content_hash": "sha256:a3a3f1dbd89c04fa23c81bd658fa58ca65cdeb630603b733216956d683ccf71f"
     }
   }
 }

@@ -8,25 +8,26 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check_lvs_coverage as chk  # noqa: E402
+from _common import record_from_manifest  # noqa: E402
 
-REC = Path(json.loads(Path("manifests/sg13g2-pll.json").read_text())["evidence"]["4.analog"]["file"]).parent
+REC = record_from_manifest(Path("manifests/sg13g2-pll.json"))
 BLOCKS = chk.ANALOG_BLOCKS + (chk.DIGITAL_BLOCK,)
 
 
 class Cov(unittest.TestCase):
     def setUp(self):
+        self.doCleanups()
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
         for b in BLOCKS:
             shutil.copy(REC / f"lvs.{b}.json", self.tmp)
             shutil.copy(REC / f"extract.pll_{b}.json", self.tmp)
             shutil.copy(REC / f"pll_{b}.gds", self.tmp)
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp)
 
     def edit(self, b, fn):
         p = self.tmp / f"lvs.{b}.json"
@@ -42,6 +43,42 @@ class Cov(unittest.TestCase):
 
     def test_committed_record(self):
         self.assertEqual(chk.main([]), 0)
+
+    def test_digital_lvs_citation_required_and_bound(self):
+        # Since #519's promotion the digital LVS sample is cited again: it must
+        # name the record's lvs.divider_chain.json with pointer /response.
+        manifest = json.loads(Path("manifests/sg13g2-pll.json").read_text())
+        path = self.tmp / "manifest.json"
+        ev = manifest["evidence"]
+        self.assertEqual(ev["4.digital"]["file"], (REC / f"lvs.{chk.DIGITAL_BLOCK}.json").as_posix())
+        for key, mutate in (("missing", lambda e: e.pop("4.digital")),
+                            ("foreign record", lambda e: e["4.digital"].update(
+                                file=f"layout/sg13cmos5l-pll/reports/other/lvs.{chk.DIGITAL_BLOCK}.json")),
+                            ("no pointer", lambda e: e["4.digital"].pop("pointer"))):
+            with self.subTest(key):
+                fresh = json.loads(json.dumps(ev))
+                mutate(fresh)
+                manifest["evidence"] = fresh
+                path.write_text(json.dumps(manifest))
+                errs = chk.check_manifest(path, REC)
+                self.assertTrue(any(err.startswith("manifest: 4.digital") for err in errs), errs)
+        manifest["evidence"] = ev
+
+    def test_stale_divider_lvs_citations(self):
+        # The divider is not stale-pending; the mechanism keeps its negative
+        # coverage by injecting it (the patch restores the real entries).
+        manifest = json.loads(Path("manifests/sg13g2-pll.json").read_text())
+        path = self.tmp / "manifest.json"
+        patcher = mock.patch.dict(chk.STALE_PENDING, {chk.DIGITAL_BLOCK: "#999"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        for key in ("4.digital", "4", "11.digital", "11"):
+            with self.subTest(key=key):
+                manifest["evidence"][key] = manifest["evidence"][key.split(".")[0] + ".analog"]
+                path.write_text(json.dumps(manifest))
+                self.assertTrue(any(f"{key} claims digital LVS" in err
+                                    for err in chk.check_manifest(path, REC)))
+                del manifest["evidence"][key]
 
     def test_each_mismatch(self):
         for b in BLOCKS:

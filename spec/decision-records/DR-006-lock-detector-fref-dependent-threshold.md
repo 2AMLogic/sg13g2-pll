@@ -194,3 +194,44 @@ reference period — this repo has not measured that regime either (RECORD-003
 stops at row 2's amended 3.5 MHz floor) and would need to before extending
 any claim there. This decision does not close that door; it only settles
 that the currently-ported range does not need it closed today.
+
+---
+
+## Addendum (2026-12-10, appended under DR-015 review of #304; existing text above unchanged)
+
+Status of this addendum: **proposed, deferred alongside DR-015 Decision 3**.
+On 2026-12-18 the operator authorized the proposed retirement and ruled that
+the rework trip band is specified as fractions of the reference period.
+[Operator ruling on #304](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7855099179).
+Under the 2026-12-19 scoped cycle grant, the ratified disclosure above remains
+in force until the consumer supplies its maximum tolerable phase error and
+jitter budget while ready is high and Decisions 2 and 3 are explicitly
+ratified on #296 with supporting evidence.
+[Operator cycle grant](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7869352264).
+
+The Consequences wording "roughly 12–37% of a reference period at the ported
+3.5–24.4 MHz range" is **proposed for retirement as a consumer-facing span**.
+It identifies only RECORD-003's nominal ladders (`mos_tt`/`res_typ`/27 °C) at the two
+endpoints, 3.5 and 24.4 MHz: last in-lock widths of 11.7–24.4% for assertion
+and 18.7–36.6% for de-assertion. It is not a bound between the endpoints or
+over PVT. Later ladders (RECORD-011, RECORD-003 full grid) exceed it.
+No wider functional guarantee replaces it; the measured misses stay open
+until a consumer phase-error budget justifies one. The `f_ref` dependence
+itself, as a disclosure, stays accepted. See DR-015 Decision 2.
+
+**Row 16 status as of DR-015 (appended 2026-12-19, issue #625; a status note
+only, no decision changes).** The Alternatives-considered premise that the
+reference-gated integrator is not warranted by any failing spec row ("row 16
+is fully met, per RECORD-003") described the spec until #304 moved row 16
+from M to O and is superseded: `spec/target-spec.md` row 16 is **open**.
+Graded against DR-015 Decision 3's proposed trip band, the committed
+SG13CMOS5L trip ladders give 7 pass / 6 miss / 6 unresolved real-DUT points
+on RECORD-011 and 7 / 5 / 7 on RECORD-003. The alternative is still not the
+remedy for that band (DR-015 Decisions 2 and 3): it delivers a fixed time
+per reference period, so as a fraction of `T_ref` its threshold spans 14.3×
+over 3.5 to 50 MHz where the band allows 2.27×, and no single design point
+lands in it. It could serve only a per-`f_ref` or absolute-time band, which
+would need its own record. DR-015's trip band and the retirement of the
+"roughly 12–37%" span above stay **pending explicit ratification on #296**;
+until then this record's Decision and its ratified disclosure stand as
+written.

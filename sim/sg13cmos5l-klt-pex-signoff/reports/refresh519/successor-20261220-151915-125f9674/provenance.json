@@ -1,0 +1,21 @@
+{
+  "_comment": "Archived, NOT promoted (RECORD-006, issue #519): the six nominal klt pex envelopes re-produced against the successor layout record 20261220-151915-125f9674 after it passed six-block LVS (#650). Each one is status pass, body-biased and bound to its block's object-store GDS path, and reproduces the committed envelope's deltas to the printed digit. They cannot be cited yet: the matched 640 MHz comparison (compare640/) failed on the extracted leg, so the manifest still cites 20261010-012952-a4ca1b8, divider_chain stays in STALE_PENDING, and the gate requires every envelope's layout.path to lie inside that record. Kept so the promotion does not have to re-run them.",
+  "layout_record": "layout/sg13cmos5l-pll/reports/20261220-151915-125f9674",
+  "envelopes": {
+    "pfd": "pex.pfd.json (sha256:c9087b9c9c7532b9c60aa88423636bded8dfc2ad2d9d5be1ae877741be28fc11)",
+    "cp": "pex.cp.json (sha256:43354eda4f36e5e5c119f71ff6dcae7ccf79d95073c6695dae3ebe5a21358a5f)",
+    "loop_filter": "pex.loop_filter.json (sha256:6bfde3403b244851f358b9fdd777bcf31ad812a3d790b2f0f134e78e98137c34)",
+    "vco": "pex.vco.json (sha256:e5296a9624af951d87005c0da2a83302d2ee17d144bbaf0784155a6a55256397)",
+    "divider_chain": "pex.divider_chain.json (sha256:729d1c1723a216649832ca1e40a8099dddcda0fc9b6010644add4c79c57d1f3b; byte-identical to ../pex.divider_chain.json, RECORD-005's archive against 20261220-143917-dab6b138)",
+    "lock_detector": "pex.lock_detector.json (sha256:b73b5b505708178b71aca70d58ef4f8b8b5962336b5b262442b516e4bf30172e)"
+  },
+  "divider_source": "design/sg13cmos5l/netlist/divider_chain.spice",
+  "divider_source_sha256": "sha256:eb91753a3fcf893958e8dec9456f88bad6cae3c11a4790a728bf8aea7d0628b0",
+  "divider_leg_sha256": "sha256:37f31345c191883631695d035e59cd71bac6985cf18f380100e49d826d7cbeb6 (../pll_divider_chain.schematic.sp, RECORD-005's archive, byte-equal to a fresh re-flatten)",
+  "divider_gds_sha256": "sha256:49c33ed0bf3a526eb86f7ba66ba903846112ea28388aaa0d65d9dee626323a9a",
+  "klt_version": "0.8.0",
+  "klayout_version": "0.30.12",
+  "simulator": "ngspice-47",
+  "deck": "sg13cmos5l (sha256:5a43b8eb0e1a4c228169cd33d820bf75ca5640812587f68c07f24f4aa2a1738f)",
+  "corner": "mos_tt / 27 C / 3.3 V (--backend local, single corner)"
+}

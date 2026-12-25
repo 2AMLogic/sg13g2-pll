@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import addendum  # noqa: E402
 import check_records as c  # noqa: E402
 
 REC = "# RECORD-{n}: title (issue #1)\n\n## Result\n\nAll corners ok.\n"
@@ -88,6 +89,12 @@ class Addendum(Fixture):
         (self.root / self.paths[0]).rename(self.root / "sim/bench/records/RECORD-003-a.md")
         self.assertTrue(any("gap" in e for e in c.check_layout(self.root, {})))
 
+    def test_every_kind_accepted(self):
+        for kind in ("recovered", "superseded", "note"):
+            with self.subTest(kind=kind):
+                self.put(ADD.replace("recovered", kind))
+                self.assertEqual(self.errs(), [])
+
     def test_addendum_missing_keys(self):
         self.put("# nothing\n")
         self.assertTrue(any("missing ADDENDUM-FOR" in e for e in self.errs()))
@@ -101,6 +108,80 @@ class Addendum(Fixture):
     def test_malformed_addendum_name_rejected(self):
         self.put(name="ADDENDUM-1-x.md")
         self.assertTrue(any("not named" in e for e in self.errs()))
+
+
+NOTE = ("# ADDENDUM-005: scratch cache is not evidence\n\n"
+        "ADDENDUM-FOR: bench/records/RECORD-001-a.md\n"
+        "ADDENDUM-KIND: note\nADDENDUM-SHA256: <sha256>\n"
+        "ADDENDUM-EVIDENCE: committed .klt/ scratch cache is superseded, not evidence\n")
+
+
+class NoteAddendum(Fixture):
+    """ADDENDUM-KIND: note -- structural checks (issue #398)."""
+
+    def put(self, text=NOTE, name="ADDENDUM-005-scratch-not-evidence.md"):
+        write(self.root, f"sim/bench/records/{name}", text)
+
+    def test_note_accepted_and_not_numbered(self):
+        self.put()
+        self.assertEqual(self.errs(), [])
+
+    def test_note_dangling_target_fails(self):
+        self.put(NOTE.replace("RECORD-001-a", "RECORD-009-x"))
+        self.assertTrue(any("not an existing record" in e for e in self.errs()))
+
+    def test_note_cross_bench_target_fails(self):
+        self.put(NOTE.replace("bench/records/RECORD-001-a", "other/records/RECORD-001-a"))
+        self.assertTrue(any("not an existing record" in e for e in self.errs()))
+
+    def test_note_missing_keys_fail(self):
+        self.put("# nothing\n")
+        self.assertTrue(any("missing ADDENDUM-FOR" in e for e in self.errs()))
+
+    def test_one_character_evidence_is_a_value(self):
+        self.put(NOTE.replace("committed .klt/ scratch cache is superseded, not evidence", "x"))
+        self.assertEqual(self.errs(), [])
+
+    def check_target(self, target):
+        rel = "sim/bench/records/ADDENDUM-005-scratch-not-evidence.md"
+        write(self.root, rel, NOTE.replace("bench/records/RECORD-001-a.md", target))
+        return c.check_addendum(self.root, self.root / rel)
+
+    def test_target_must_be_a_record_file_directly_in_the_bench_records(self):
+        write(self.root, "sim/bench/records/sub/RECORD-001-a.md", REC.format(n="001"))
+        write(self.root, "sim/bench/records/notes.md", "x")
+        rel = "sim/bench/records/ADDENDUM-005-scratch-not-evidence.md"
+        for target in ("bench/records/sub/RECORD-001-a.md",
+                       "bench/records/../records/RECORD-001-a.md",
+                       "bench/records/notes.md"):
+            with self.subTest(target=target):
+                self.assertEqual(self.check_target(target), [
+                    f"{rel}: ADDENDUM-FOR {target} is not an existing record of the same bench"])
+
+
+class HeaderGrammar(unittest.TestCase):
+    """addendum.py -- the one line grammar and base checks both gates read (#645)."""
+
+    def test_only_a_line_starting_with_a_key_is_a_field(self):
+        text = ("# ADDENDUM-001: title\n\nADDENDUM-KIND: note\n  ADDENDUM-FOR: indented prose\n"
+                "see ADDENDUM-PDK: named mid-line\n")
+        self.assertEqual(addendum.parse(text), [("KIND", "note")])
+
+    def test_value_loses_the_blanks_around_it_and_keeps_every_character(self):
+        text = "ADDENDUM-EVIDENCE: \t x \t\nADDENDUM-SHA256:abc\nADDENDUM-EVIDENCE:\n"
+        self.assertEqual(addendum.parse(text), [("EVIDENCE", "x"), ("SHA256", "abc"), ("EVIDENCE", "")])
+
+    def test_repeated_key_counts_once_by_its_first_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = Path(tmp) / "sim" / "bench" / "records" / "RECORD-001-a.md"
+            rec.parent.mkdir(parents=True)
+            add = rec.parent / "ADDENDUM-001-x.md"
+            add.write_text("ADDENDUM-FOR: bench/records/RECORD-009-x.md\n"
+                           "ADDENDUM-FOR: bench/records/RECORD-001-a.md\n"
+                           "ADDENDUM-KIND: note\nADDENDUM-SHA256: abc\nADDENDUM-EVIDENCE: x\n")
+            pairs, problems = addendum.check(add, Path(tmp) / "sim")
+        self.assertEqual(len(pairs), 5)
+        self.assertEqual(problems, [(addendum.DANGLING, "bench/records/RECORD-009-x.md")])
 
 
 class Format(Fixture):

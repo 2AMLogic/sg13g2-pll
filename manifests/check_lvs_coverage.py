@@ -13,27 +13,24 @@ lock_detector):
   * response.provenance.input.content_hash == "sha256:" + sha256 of the
     adjacent pll_<block>.gds (which must exist).
 
-It also checks the manifest's 4.analog / 4.digital citations resolve into that
-record with pointer "/response". Stdlib only. Exit 0 = pass, 1 = fail.
+It checks the cited LVS and extract envelopes resolve into that record with
+pointer "/response": 2.analog, 2.digital, 4.analog and, since #519 promoted the
+sized divider's record (20261221-034901-49a4c45a), 4.digital. While a block is
+listed in STALE_PENDING its archived match cannot support digital LVS or the
+ERC/LVS pair (items 4 and 11), and every digital key is refused. Stdlib only. Exit 0 = pass, 1 = fail.
 
 Usage: check_lvs_coverage.py [--manifest PATH] [--record DIR]
 """
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from _common import STALE_PENDING, check_hash_bound, open_envelope, record_from_manifest  # noqa: E402
+
 ANALOG_BLOCKS = ("pfd", "cp", "loop_filter", "vco", "lock_detector")
 DIGITAL_BLOCK = "divider_chain"
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return "sha256:" + h.hexdigest()
 
 
 def check_block(record, block, kind="lvs"):
@@ -46,36 +43,13 @@ def check_block(record, block, kind="lvs"):
     rep = record / (f"lvs.{block}.json" if kind == "lvs" else f"extract.pll_{block}.json")
     want_status = "match" if kind == "lvs" else "extracted"
     gds = record / f"pll_{block}.gds"
-    if not rep.is_file():
-        return [f"{block}: missing report {rep}"]
-    try:
-        doc = json.loads(rep.read_text())
-    except (OSError, ValueError) as e:
-        return [f"{block}: unreadable report {rep}: {e}"]
-    errs = []
-    if not isinstance(doc, dict):
-        return [f"{block}: report is not a JSON object"]
-    if doc.get("ok") is not True:
-        errs.append(f"{block}: wrapper ok is {doc.get('ok')!r}, expected true")
-    if doc.get("returncode") != 0:
-        errs.append(f"{block}: wrapper returncode is {doc.get('returncode')!r}, expected 0")
-    resp = doc.get("response")
-    if not isinstance(resp, dict):
-        return errs + [f"{block}: no /response object"]
+    resp, errs = open_envelope(rep, block, wrapped=True)
+    if resp is None:
+        return errs
     if resp.get("status") != want_status:
         errs.append(f"{block}: response.status is {resp.get('status')!r}, expected {want_status!r}")
-    prov = resp.get("provenance")
-    inp = prov.get("input") if isinstance(prov, dict) else None
-    recorded = inp.get("content_hash") if isinstance(inp, dict) else None
-    if not recorded:
-        errs.append(f"{block}: response.provenance.input.content_hash missing")
-    if not gds.is_file():
-        errs.append(f"{block}: missing adjacent GDS {gds}")
-    elif recorded and sha256_file(gds) != recorded:
-        errs.append(
-            f"{block}: stale evidence, envelope hash {recorded} != "
-            f"{sha256_file(gds)} ({gds.name})"
-        )
+    errs += check_hash_bound(resp, gds, block,
+                             "stale evidence, envelope hash {h} != {sha} ({name})")
     return errs
 
 
@@ -84,10 +58,18 @@ def check_manifest(manifest_path, record):
     ev = json.loads(Path(manifest_path).read_text()).get("evidence", {})
     # Items 1.* are not listed: since #267 they cite the item-1 attestation
     # envelope, not this record.
-    cites = (
+    cites = [
         ("2.analog", "extract", "lock_detector"), ("2.digital", "extract", DIGITAL_BLOCK),
-        ("4.analog", "lvs", "lock_detector"), ("4.digital", "lvs", DIGITAL_BLOCK),
-    )
+        ("4.analog", "lvs", "lock_detector"),
+    ]
+    if DIGITAL_BLOCK in STALE_PENDING:
+        # The grader uses the unqualified item as a fallback for either partition.
+        for key in ("4.digital", "4", "11.digital", "11"):
+            if key in ev:
+                errs.append(f"manifest: {key} claims digital LVS while {DIGITAL_BLOCK} "
+                            f"awaits {STALE_PENDING[DIGITAL_BLOCK]}")
+    else:
+        cites.append(("4.digital", "lvs", DIGITAL_BLOCK))
     for key, kind, block in cites:
         c = ev.get(key)
         if not isinstance(c, dict):
@@ -100,13 +82,6 @@ def check_manifest(manifest_path, record):
         if c.get("pointer") != "/response":
             errs.append(f"manifest: {key} pointer is {c.get('pointer')!r}, expected '/response'")
     return errs
-
-
-def record_from_manifest(manifest_path):
-    c = json.loads(Path(manifest_path).read_text()).get("evidence", {}).get("4.analog")
-    if not isinstance(c, dict) or "file" not in c:
-        sys.exit("manifest has no 4.analog file citation")
-    return Path(c["file"]).parent
 
 
 def main(argv=None):

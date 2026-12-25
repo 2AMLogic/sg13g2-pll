@@ -18,13 +18,14 @@ the min/max.
 | --- | --- | --- |
 | No ratified spec table | none filed | The target spec is drafted in spec/target-spec.md (Status: DRAFT) but not ratified: it awaits the two-key ratification under ratification/. This summary therefore carries no pass/fail-versus-spec column and derives no target from any measurement. |
 | Partial PVT axes | none filed | Most campaigns use a 3-bundle PVT convention (typ/slow/fast), a fixed supply (3.3 V) and a subset of band codes or trim codes; none is a full cross-product. Each dataset lists the corner coverage actually present in its CSVs. Targeted fine-trim and nominal records cover single tuples only. |
-| Bodyfix (#136) not re-verified across PVT | #139 | The lock_detector bulk-on-VSS change (#136) was verified at the nominal corner only (RECORD-005). The last full-PVT evidence is for the previous DUT. |
-| lock_detector PVT gaps | #139 | The full-PVT lock_detector grid for the current DUT is owed. |
-| lock_detector post-layout/PEX gap | #157 | lock_detector PEX evidence is stale relative to the current GDS and withheld from T1 item 7. |
-| Divider speed evidence | none filed | Maximum-input-frequency evidence for the repaired divider_chain is not part of this summary's selected sources (the edge counts exist in the SG13CMOS5L divider slug but are not selected); the SG13G2 divider has none. |
-| cp up/dn mismatch Monte Carlo not run | #178 | The hv MOS mismatch model is confirmed live and the bench's controls pass (sg13cmos5l-cp-icp-trim-mc RECORD-001), but the Monte Carlo campaign is blocked on the batch fleet (klayout-tools#2727, #2851, #2901). No cp mismatch yield estimate exists. |
-| cp tracking dump buffer (DR-010) nominal-only | #178 | The VDUMP-tracks-VOUT buffer (DR-010) is evidenced at mos_tt/27 C/3.3 V only: the \|VDUMP-VOUT\| offset across PVT, the cp-icp-trim re-run across PVT, row 7 across PVT, Monte Carlo (random offset) and low Icp*Tref are owed (batch fleet: klayout-tools#2727, #2851, #2901). The cp layout was redrawn for DR-010 by #195 (LVS match, DRC/ERC clean, nominal klt pex re-run), but that nominal PEX bench measures only the output current and does not observe VDUMP tracking, so no post-layout tracking evidence exists. |
-| Real-cp VOUT capacitance in the PM bench: typ only, DR-008 fast at risk | #203 | The DR-007/DR-008 row 6/6a tuples are re-checked with the real idle cp on VCTRL only at the typ bundle (mos_tt + res_typ, 27 C, 3.3 V), schematic-level. The fast/slow bundle grid is blocked on the batch fleet (klayout-tools#2851, #2727; job klt-sim-3a086f48e27a exited 87). DR-008 fast is projected to fall below 45 deg PM (about 44.77-44.93 deg) once the cp is included; that projection applies a typ-model sensitivity to the fast baseline, is an estimate and not a verdict, and the measured answer is tracked in #203. Layout parasitics of the cp (#195) are not included. |
+| Bodyfix (#136): full-grid rerun has disclosed PVT gaps | none filed | The lock_detector bulk-on-VSS change (#136) was verified at the nominal corner only in the records citing this gap (RECORD-005 and its nominal rerun). A full-grid rerun of the bodyfix DUT exists (RECORD-011) with its own disclosed gaps (20x probe not run; ladder PDK-confounded); those records themselves are not re-verified across PVT. |
+| lock_detector PVT gaps | none filed | RECORD-011 re-ran the full PVT lock_detector grid on the bodyfix DUT on the batch fleet, so the grid itself exists; what that run leaves open: the 20x-window idd_outlock probe was not run (row 11's 20x bound is still RECORD-004's figure), and the ladder rows are PDK-confounded (the ran-on PDK revision is inferred, not the pin), so a DUT-only attribution of the ladder criteria is not claimed (RECORD-011). |
+| Divider speed evidence | none filed (SG13G2 side) | SG13G2's (non-port) divider has no maximum-input-frequency evidence at all; the SG13CMOS5L repaired divider_chain is now characterised per corner by sim/sg13cmos5l-divider-max-frequency/records/RECORD-001 (issue #402), schematic-level only - post-layout speed remains uncovered there. |
+| cp up/dn mismatch yield graded against the retired +/-3.5 % screening value, undersized for the default CI | #389 | The 1500-sample campaign has run (sg13cmos5l-cp-icp-trim-mc RECORD-002): pooled yield 63.47 % (95 % CI 60.97-65.91 %) against the +/-3.5 % screening value the committed envelope carries. That value is retired: RECORD-014 re-measured on the committed DR-010 cp the gain it was derived from (-0.0394 to -0.0484 pp/pp, about 30x smaller and of the opposite sign, linear-through-origin rejected), and DR-013 (proposed) retires +/-3.5 %, proposing no replacement bound and no target_yield. RECORD-003 re-grades the same 1500 draws against DR-013's +/-11.92 % evidence-coverage bound (NOT a spec limit, NOT a pass/fail threshold): 99.60 % inside it (95 % CI [99.13 %, 99.85 %]), Cpk 0.9973, and klt yield's sample-size verdict turns `sufficient` (required_n 8907 -> 154) -- at that bound the campaign is no longer undersized. None of that re-grades the committed row: the manifest still cites yield.mc.json (RECORD-002), which still self-reports `insufficient` at its default +/-1 pp target, so klt signoff grades T1 item 6 analog unmet / undersized_sample. What a met needs is the R-12 ruling (whether a cp mismatch limit must exist for T1 at all, which row owns it, what evidence it requires) -- ratifying or explicitly declining a limit is the blocker, not resizing the campaign. Still open on the campaign itself: no negative control, and the 125 C deck gap (both tracked in #389); vco duty cycle (row 13) and lock_detector threshold offset (row 16) still have no Monte Carlo evidence at all (no tracking issue filed). |
+| cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured | #672 | The DR-010 dump buffer's evidence on the Amendment 1 sizing: RECORD-009 (#671) is the systematic PVT grid on the schematic (condition 1 passes at every trim code at all 15 corners and both supply endpoints, 80 uA binding 76.95 mV against the 100 mV bound). #672 has now delivered three of the four campaigns it tracked. Monte Carlo on the buffer offset (sg13cmos5l-cp-icp-trim-mc RECORD-005): 1500 samples over 5 mismatch sections x 3 temperatures x N=100, seed 178, VDUMP observed at idle; no sample reaches the bound, the worst of 9000 idle-offset samples being 90.03 mV at mos_ss/125 C, 80 uA code (9.97 mV inside), sample sigma 2.6-5.8 mV against systematic 7.4-77.0 mV, with a live positive probe and a dead negative control that reproduces RECORD-009's nominal unit; no yield target is ratified. Post-layout idle tracking across PVT (sg13cmos5l-klt-pex-signoff RECORD-013): RECORD-009's grid reproduced on the flattened schematic leg and on the matched #683 extraction, 17 units each, 102/102 verdicts per leg, extracted 80 uA binding 80.28 mV at mos_ss/125 C (19.72 mV inside), the extraction adding +0.02 to +5.73 mV in proportion to the systematic offset. Low Icp*Tref (sg13cmos5l-cp-icp-trim RECORD-010): RECORD-006's open-loop pulse-charge method re-pointed at the amended cp over 6 trim codes x 3 held-VOUT values x 17 corners with actual, ideal zero-offset and matched-offset controls (918 grid units, batch fleet, pinned closure). The simultaneous-pulse intercept is -15.34 to -2.73 fC at the 2.5-20 uA codes over 204 actual conditions. With an ideal buffer held at the actual buffer's measured idle level (matched at all 306 conditions), the dump-level term RECORD-006 isolated is -0.46 to +1.51 fC there and the real buffer's own term -4.69 to +3.03 fC; the ideal zero-offset control alone intercepts at -13.95 to -5.10 fC. Using the correcting-leg fit slope, the predicted static phase error is 0.96-2.14 % at the requested 2.5 uA / 3.506 MHz case and 6.69-14.91 % at the smallest charge per cycle (2.5 uA, 24.4058 MHz, 90-103 fC per cycle), above the 5 % dual-lock criterion at all 51 conditions, so the 2.5 uA code crosses 5 % above 8.2-18.2 MHz and the 5 uA code above 16.5-39.3 MHz (by held VOUT) while 10 uA and above stay within 3.67 % across the corner union. Using the 6.4 ns plateau current at 2.5 uA gives 1.00-2.23 % at 3.506 MHz and 6.99-15.52 % at 24.4058 MHz. At 9.375 MHz, 10 of 51 conditions reach 5 % using the plateau and 7 of 51 using the fit slope. These open-loop isolated pulses do not establish closed-loop row 7. Row 7 remains open. RECORD-003 of sg13cmos5l-closed-loop-real-divider measured dual lock at 16 of 17 conditions at 600 MHz with the pre-Amendment 1 DR-010 cp and the earlier divider. The divider miscounted at mos_ss/125 C. The same 17 conditions on the amended cp and DR-018 divider await fleet measurement under #672. Monte Carlo offset on the extracted cp is a separate outstanding measurement with no open tracking issue. |
+| Real-cp VOUT capacitance in the PM bench: typ only, DR-008 fast at risk | #203 | The DR-007/DR-008 row 6/6a tuples are re-checked with the real idle cp on VCTRL only at the typ bundle (mos_tt + res_typ, 27 C, 3.3 V), schematic-level. The fast/slow bundle grid has not been produced: the attempt behind this row exited 87 on the batch fleet (job klt-sim-3a086f48e27a) while klayout-tools#2851/#2727 were open, and both capability gaps have since closed as completed without the grid being re-attempted. DR-008 fast is projected to fall below 45 deg PM (about 44.77-44.93 deg) once the cp is included; that projection applies a typ-model sensitivity to the fast baseline, is an estimate and not a verdict, and the measured answer is tracked in #203. Layout parasitics of the cp (#195) are not included. |
+| VCO period-jitter method and per-point PVT calibration exist; the seeded fleet grid waits on the batch runner image | #518 | The row 8 method gap (R-7) is closed at method level: RECORD-001 builds and validates injected calibrated trrandom noise (noise-off, timestep, amplitude and seed controls all pass) and takes a first single-corner floor measurement (~460 fs rms, ~0.030% of period at mos_tt/27C/band 00/VCTRL=1.5V). The upstream seed contract now exists (klayout-tools#5772 closed via #5876; dispatch client klt 0.9.3.dev5253 carries options.transient_noise_seed and its report echo), and the per-operating-point fleet calibration is committed (12 points, 3 bundles x band 00/11 x VCTRL 1.5/2.1, sigma spread 7.49e-07..8.23e-07 A; the reference point reproduces RECORD-001 exactly at CSV precision -- corners/calibration_pvt.csv, fleet job klt-sim-e86689a78f3b). What stays open: the seeded PVT grid and the row-12 supply-ripple units themselves. The 1-unit fleet probe (job klt-sim-24ca92ff605e) was REFUSED by the client's seed echo check -- the runner image's klt (0.9.0) predates #5876 and drops the option -- so the campaign is parked on the runner re-bake (2AMLogic/2am#8459, see also #6568), NOT on the closed klt issue. The full request machinery (generator, extractor, driver) is committed; the local method bridge reproduces RECORD-001 through the structured crossings path at seed 42 (corners/bridge_local_report.json). Rows 8/12 stay O with no proposed bound. |
+| Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open | #515 (repair landed), #514 (top of band) | Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners, no swept N=127 point counts N-1 any more, and the N=127 last-exact frequency rises at every corner. N=64 and N=127 still miscount above their measured bounds (at or above N: the capture-rate family), so row 3's 1562 MHz closure stays unmet and is tracked in #514. |
 
 ## SG13CMOS5L: nominal-corner PEX (not PVT)
 
@@ -32,31 +33,42 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: current
-- **DUT revision**: routed GDS layout/sg13cmos5l-pll/reports/20261010-012952-a4ca1b8 (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 redraw, #195); schematic leg design/sg13cmos5l/netlist/<block>.spice
+- **DUT revision**: routed GDS layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293 (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 Amendment 1 redraw of the #195 two-OTA dump buffer, #683, GDS sha256 80a59b14...577f; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; the five non-cp GDS are byte-identical to 20261221-034901-49a4c45a); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
-- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-46; klt 0.6.0+g1eb3e4bfd0f5; KLayout 0.30.12; --backend local
-- **Method**: klt pex envelopes (schema_version 2); one corner per block, nominal only
-- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-002-dr010-cp-redraw-pex-refresh.md` (sha256 `c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb`)
+- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP
+- **Method**: klt pex envelopes (schema_version 2); one corner per block, nominal only. cp's two benches measure the output current and, beside it (#683), the dump node VDUMP, the held VOUT and the tracking offset VDUMP - VOUT on both legs: VDUMP is an internal node of the nine-pin DUT, read hierarchically as v(xdut.vdump), a post-analysis vector read that adds no element
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md` (sha256 `26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-001-klt-pex-nominal-envelopes.md` (sha256 `6d27e42d100ebda96fb297222d1ab6a3b8debbada9d5cd65f002bdb403108eee`)
-- **Table `pex_pfd`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.pfd.json` (sha256 `e6010bd66571435875b54976bc607db4e5365168637af5a840c0f454b034d66c`)
-- **Table `pex_cp`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json` (sha256 `cc4c86a08e1e2125a9533bf52f26268d718d130de3462c8610086942bb358a5c`)
-- **Table `pex_loop_filter`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.loop_filter.json` (sha256 `06652d39d28c364c82267ea7c7e2a4483c9cbad2367bf31b475b626bc72137b4`)
-- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `56e094dcf3c5edceaedc9319f596ccb9552593e0b4dab36f61d36b3f2d3072b4`)
-- **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `54e3a04331d61fb31fe881cbad3ef563be93ef5dd576c807aac4453af977d3c3`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-002-dr010-cp-redraw-pex-refresh.md` (sha256 `c964b52ac1f568dcc0d936d487dad14fbe50288c97525a3f742d02324db75cfb`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-010-divider-swallow-path-sizing-matched-chunks.md` (sha256 `2cd6d5c39a833a2d02007ed2f0a3bacb48ef8dbc8ff9a8c982a7e470ebb5e75a`)
+- **Table `pex_pfd`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.pfd.json` (sha256 `c9087b9c9c7532b9c60aa88423636bded8dfc2ad2d9d5be1ae877741be28fc11`)
+- **Table `pex_cp`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json` (sha256 `929009cfe6200a88127ab6a8702dbe44f7da95a244197fef9f35e148f63a4b15`)
+- **Table `pex_loop_filter`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.loop_filter.json` (sha256 `6bfde3403b244851f358b9fdd777bcf31ad812a3d790b2f0f134e78e98137c34`)
+- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `e5296a9624af951d87005c0da2a83302d2ee17d144bbaf0784155a6a55256397`)
+- **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `f7e1c44c15c29aa08415e08c8714066ff38bc9368fcd3536e5430e87ebf1e039`)
 - **Note**: Nominal PEX, one corner per block: this is NOT a PVT result.
 - **Note**: No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.
-- **Note**: lock_detector was not run (stale committed PEX, #157).
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), lock_detector post-layout/PEX gap (#157)
+- **Note**: lock_detector's envelope landed with #157 (RECORD-004); see the lock-detector-pex-envelope dataset.
+- **Note**: Refreshed for #683 (RECORD-012) on layout record 20261222-020503-1db2f293, the DR-010 Amendment 1 pll_cp redraw. All six envelopes were re-run; the five unchanged blocks' files are byte-identical to RECORD-011's, and the cp envelope compares the re-sized leg (sha256 c4d695cb...cb6c, flattened from export sha256 f2f1e888...4575). cp's benches now observe the dump buffer: at the nominal 10 uA point the tracking offset VDUMP - VOUT is -76.0 / +71.9 mV (up / dn) on the schematic leg and -76.3 / +72.2 mV extracted, so the redrawn parasitics move it by under 0.4 mV. The output-current rows are unchanged on the schematic leg; their extracted values moved (icp_up_a +0.141 % -> -0.07 %, icp_dn_a -0.039 % -> +0.001 %) with the redrawn routing (5293.66 um of wire against 4112.49 um). check_pex_coverage.py holds cp to those rows (CP_TRACKING).
+- **Note**: Promoted for #519 (RECORD-011) on layout record 20261221-034901-49a4c45a. The manifest cites 7.analog (vco) and 7.digital (divider_chain), and check_pex_coverage.py checks all six envelopes against the committed schematic leg hashes. The nominal divider leg (sha256 6a0c19a2...4caf) is flattened from the sized export. The 8-of-8 matched 640 MHz comparison staged the hierarchical snapshot of that export (sha256 8a5c4401...03a). Its raw extraction is byte-identical to the nominal run's retained netlist (sha256 19b5aed0...08b5). For the extracted points the comparison staged the direct DUT derived from that netlist by build-extracted-dut.py (sha256 20868927...c40e).
+- **Note**: The five analog envelopes are the #652 figures (ngspice-47), which differ from the #195 envelopes they replace in the third digit: vco +151.008 % -> +150.968 %, loop_filter +29.646 % -> +29.682 %.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pfd extracted-vs-schematic delta (up_avg, dn_avg rows) (`delta_pct`) | % | `pex_pfd` | - | 2 | 0 | 9.251 | 77.848 | `spec_row`: dn_avg, up_avg; `corner_id`: mos_tt/novdd/27C |
-| cp extracted-vs-schematic delta (icp_up_a, icp_dn_a rows) (`delta_pct`) | % | `pex_cp` | - | 2 | 0 | -0.039 | 0.141 | `spec_row`: cp_dn.request.icp_dn_a, cp_up.request.icp_up_a; `corner_id`: mos_tt/novdd/27C |
-| loop_filter extracted-vs-schematic delta (t63_nz_s row) (`delta_pct`) | % | `pex_loop_filter` | - | 1 | 0 | 29.646 | 29.646 | `spec_row`: t63_nz_s; `corner_id`: typ/novdd/27C |
-| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 151.008 | 151.008 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
-| divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | -0.002 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
-| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 3.64896e-09 | 3.64896e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
-| vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.45372e-09 | 1.45372e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| pfd extracted-vs-schematic delta (up_avg, dn_avg rows) (`delta_pct`) | % | `pex_pfd` | - | 2 | 0 | 9.254 | 77.86 | `spec_row`: dn_avg, up_avg; `corner_id`: mos_tt/novdd/27C |
+| cp extracted-vs-schematic delta (icp_up_a, icp_dn_a, vdump_up_v, vout_up_v, vtrack_up_v, vdump_dn_v, vout_dn_v, vtrack_dn_v rows) (`delta_pct`) | % | `pex_cp` | - | 8 | 0 | -0.457 | 0.462 | `spec_row`: cp_dn.request.icp_dn_a, cp_dn.request.vdump_dn_v, cp_dn.request.vout_dn_v, cp_dn.request.vtrack_dn_v, cp_up.request.icp_up_a, cp_up.request.vdump_up_v, cp_up.request.vout_up_v, cp_up.request.vtrack_up_v; `corner_id`: mos_tt/novdd/27C |
+| cp DR-010 tracking offset VDUMP - VOUT, up bench, schematic leg (nominal 10 uA point; the PVT campaign is #672) (`schematic_value`) | V | `pex_cp` | spec_row=cp_up.request.vtrack_up_v | 1 | 0 | -0.0759864 | -0.0759864 | `spec_row`: cp_up.request.vtrack_up_v; `corner_id`: mos_tt/novdd/27C |
+| cp DR-010 tracking offset VDUMP - VOUT, up bench, extracted leg (nominal 10 uA point; the PVT campaign is #672) (`extracted_value`) | V | `pex_cp` | spec_row=cp_up.request.vtrack_up_v | 1 | 0 | -0.0763338 | -0.0763338 | `spec_row`: cp_up.request.vtrack_up_v; `corner_id`: mos_tt/novdd/27C |
+| cp DR-010 tracking offset VDUMP - VOUT, dn bench, schematic leg (nominal 10 uA point; the PVT campaign is #672) (`schematic_value`) | V | `pex_cp` | spec_row=cp_dn.request.vtrack_dn_v | 1 | 0 | 0.071858 | 0.071858 | `spec_row`: cp_dn.request.vtrack_dn_v; `corner_id`: mos_tt/novdd/27C |
+| cp DR-010 tracking offset VDUMP - VOUT, dn bench, extracted leg (nominal 10 uA point; the PVT campaign is #672) (`extracted_value`) | V | `pex_cp` | spec_row=cp_dn.request.vtrack_dn_v | 1 | 0 | 0.0721897 | 0.0721897 | `spec_row`: cp_dn.request.vtrack_dn_v; `corner_id`: mos_tt/novdd/27C |
+| loop_filter extracted-vs-schematic delta (t63_nz_s row) (`delta_pct`) | % | `pex_loop_filter` | - | 1 | 0 | 29.682 | 29.682 | `spec_row`: t63_nz_s; `corner_id`: typ/novdd/27C |
+| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 150.968 | 150.968 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | -0.001 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
+| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 3.66469e-09 | 3.66469e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.46022e-09 | 1.46022e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 
 ### klt-pex-nominal-rerun-pinned
 
@@ -75,7 +87,7 @@ the min/max.
 - **Note**: Reproduces RECORD-001 on the old layout record; it does NOT refresh the current PEX envelopes (layout 20261010-012952-a4ca1b8, RECORD-002) or whole-design sign-off.
 - **Note**: Nominal PEX, one corner per block: this is NOT a PVT result. No request declares limits; `status: pass` means 'ran and compared', not 'met a spec'.
 - **Note**: lock_detector was not run (#157).
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), lock_detector post-layout/PEX gap (#157)
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -85,7 +97,86 @@ the min/max.
 | vco extracted-vs-schematic delta (clk_period_s rows), old layout record (`delta_pct`) | % | `rerun_vco` | - | 1 | 0 | 151.008 | 151.008 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 | divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows), old layout record (`delta_pct`) | % | `rerun_divider_chain` | - | 2 | 0 | -0.002 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
 
+### lock-detector-pex-envelope
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: pll_lock_detector routed GDS layout/sg13cmos5l-pll/reports/20261010-012952-a4ca1b8 (sha256 54bea524...afc, byte-identical in 20261003-183059-dc5644a and the LATEST record; the #136 substrate-split re-route); schematic leg design/sg13cmos5l/netlist/lock_detector.spice
+- **Context**: extracted (klt pex) vs schematic; delta_pct is extracted relative to schematic
+- **Conditions**: mos_tt + res_typ + cap_typ, 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local; one nominal corner. Re-produced at the pinned build for #519 (RECORD-005): the leg's pins are declared in the extracted, alphabetical order (DN,LOCK,UP,VDD,VSS) so klt 0.8.0's pin_order_mismatch pre-flight passes; every delta reproduces RECORD-004 (klt 0.9.3.dev3, KLayout 0.30.13) to the printed digit
+- **Method**: klt pex envelope; top-level-pin bench (2 us error burst on UP, then release): lock_cross1_t (fast delaywin-chain transition), lock_cross2_t (XRPU/XCW integrating-node recovery), idd_lock_avg (settled supply current)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-004-lock-detector-envelope-withhold-resolved.md` (sha256 `57927a702e76d8d1817e6a87f78e54f820f83f107b54215091348f75db90e3f7`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-005-divider-refresh-layout-erc-pex.md` (sha256 `318fa4a52b79279b3f5dc1fd9796dfc5275b2e9452c361a89fb4d74b226050fc`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8`)
+- **Table `pex_lock_detector`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.lock_detector.json` (sha256 `b73b5b505708178b71aca70d58ef4f8b8b5962336b5b262442b516e4bf30172e`)
+- **Note**: Nominal PEX, one corner: NOT a PVT result. The PVT re-measurement on the current extraction is the postlayout-pex-pvt campaign's RECORD-009.
+- **Note**: model_mismatch is klt pex's benign count_only (the m=2 XDW.XC1 cap drawn as two cells; both family lists empty; item-4 LVS match 41/41 devices on the same GDS).
+- **Note**: body_bias.status biased, unbiased_device_count 0 -- the audit step #152 withheld the block for.
+- **Note**: RECORD-011 (#519) promoted this envelope with the other five onto layout record 20261221-034901-49a4c45a: pll_lock_detector.gds (sha256 54bea524...afc) is byte-identical there, and the archived bytes are the #652 successor run's, which equal the RECORD-005 re-run at the pinned build.
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lock_detector extracted-vs-schematic delta (lock_cross1_t, lock_cross2_t, idd_lock_avg rows; the idd percentage is a nanoamp-scale quiescent current) (`delta_pct`) | % | `pex_lock_detector` | - | 3 | 0 | -91.225 | 33.569 | `spec_row`: idd_lock_avg, lock_cross1_t, lock_cross2_t; `corner_id`: typ/novdd/27C |
+
 ## SG13CMOS5L: post-layout (PEX) PVT campaigns
+
+### cp-dumpbuf-postlayout-tracking-pvt
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: two legs of the DR-010 Amendment 1 cp (#671): the flattened schematic sim/sg13cmos5l-klt-pex-signoff/dut/pll_cp.schematic.sp (sha256 c4d695cb...) and the matched #683 extraction reports/refresh683/pll_cp.pex.spice (sha256 cae95b24...) on layout record 20261222-020503-1db2f293; the generator proves the legs carry the same 28-device (model, W, L) multiset and that the committed legs and RECORD-012's cp testbenches hash to reports/pex.cp.json before emitting anything
+- **Context**: extracted (klt extract parasitics) vs schematic, both legs across PVT; `extracted_minus_schematic` is the extracted leg relative to the schematic leg of the same unit
+- **Conditions**: 5 MOS corners x -40/27/125 C at 3.3 V, plus mos_tt/27 C at VDD 3.0 and 3.6 V, per leg (17 units x 2 legs), plus one fleet probe per leg; batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report; ngspice-47, klt client 0.10.11, fleet runner 0.10.0
+- **Method**: RECORD-009's idle DC grid (sg13cmos5l-cp-icp-trim) re-run on both legs: klt sim batch runs of decks derived from tb_cp_otabuf_dc_r2.sp with the six idle off<code> instances re-pinned onto the 9-pin pll_cp (gen_track672.py; every measurement expression and the 100 mV bound unchanged, the 30 trim-table measurements dropped as their instances are not in the deck); VDUMP is an internal node on both legs, read hierarchically; collected with corner identity, per-unit verdicts and leg deltas by collect_track672.py
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-013-issue672-idle-vdump-tracking-both-legs-pvt.md` (sha256 `9caea50713317b34a0a991150b70ae9d17915de888154c36093ef5c2ee68529f`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md` (sha256 `26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba`)
+- **Table `extrema`**: `sim/sg13cmos5l-klt-pex-signoff/track672/results/collected/extrema.csv` (sha256 `fe5461bce103fc3d76ee5befde18819a881a7bca780fe13a3fe6bf1002fd715e`)
+- **Table `units`**: `sim/sg13cmos5l-klt-pex-signoff/track672/results/collected/units.csv` (sha256 `4300e9b33d894a325f6c45ea2a76956ae3b774d4947e847e81803f5a6c09556e`)
+- **Table `verdicts`**: `sim/sg13cmos5l-klt-pex-signoff/track672/results/collected/verdicts.csv` (sha256 `05ff1a98478bdfa193f64160b6134d4a90c063854198828e330f94cc5d5a9e2a`)
+- **Table `leg_delta`**: `sim/sg13cmos5l-klt-pex-signoff/track672/results/collected/leg-delta.csv` (sha256 `39ccd70b1104fa83ae3a13f2347814477cb0e9e821be2ef298f85b5dceb46d23`)
+- **Table `batch_jobs`**: `sim/sg13cmos5l-klt-pex-signoff/track672/results/collected/batch-jobs.csv` (sha256 `6b3c23ceacd153831ecadcae76746aa3598aa7787c64acdd88e410d5c55db5ec`)
+- **Note**: VERDICT: post-layout, DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) holds at every trim code at every corner and both supply endpoints on both legs: 102 of 102 checks per leg, 204 of 204 in all. The extracted 80 uA binding value is 80.28 mV at mos_ss/125 C, 3.3 V, 19.72 mV (20 %) inside the bound (schematic leg 76.95 mV, RECORD-009's figure). At 80 uA, the 3.3 V mos_sf/125 C result has the second-smallest extracted margin (21.68 mV at 78.32 mV offset). The 3.0 V endpoint ranks fifth (28.25 mV at 71.75 mV offset).
+- **Note**: The extraction costs offset in proportion to the systematic offset: extracted minus schematic idle max |offset| is +0.02 to +0.03 mV at 2.5 uA, +0.06 to +0.56 mV at 10 uA and +2.63 to +5.73 mV at 80 uA over the 17 common units (ratio 1.0023 to 1.0868), the largest at the VDD = 3.0 V unit. The signed offset at 2.40 V and the supply current at 10 uA move by under 0.43 mV and 0.12 uA on every unit.
+- **Note**: The schematic leg is RECORD-009's DUT flattened: every graded quantity agrees with RECORD-009 to 2.1e-7 over the 17 common units; the report-only 0.30-2.90 V diagnostics agree to 0.23 % (the VDD = 3.0 V unit lands on a different homotopy path). RECORD-012's -76.3 / +72.2 mV extracted figures were single-steered at a held VOUT of 1.65 V, a different operating state from the idle one measured here (-2.05 mV signed at 1.65 V, 9.39 mV worst over the window, 10 uA, mos_tt/27 C).
+- **Note**: Every unit's DC solve reports dc_homotopy_recovery (dynamic gmin stepping, info): the 0.30 V end of the sweep drives the buffer into its headroom limit and ngspice recovers the operating point; all values are graded and finite. Two probes waited for Spot capacity (2 attempts each) under --wait-for-capacity; no grid ran locally.
+- **Note**: Still owed, tracked in #672: low Icp*Tref (the dynamic consequence of the level error), row 7 (static phase error) across PVT on the amended cp and the current sized divider, and Monte Carlo on the extracted leg (RECORD-005 of sg13cmos5l-cp-icp-trim-mc covers the schematic leg).
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over 15 PVT corners at 3.3 V, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_pvt, name=ofs_off_max_mv_2p5 | 1 | 0 | 8.70891 | 8.70891 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: binding value over 15 PVT corners at 3.3 V, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_pvt, name=ofs_off_max_mv_5 | 1 | 0 | 9.75671 | 9.75671 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over 15 PVT corners at 3.3 V, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_pvt, name=ofs_off_max_mv_10 | 1 | 0 | 10.5971 | 10.5971 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: binding value over 15 PVT corners at 3.3 V, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_pvt, name=ofs_off_max_mv_20 | 1 | 0 | 18.9817 | 18.9817 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over 15 PVT corners at 3.3 V, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_pvt, name=ofs_off_max_mv_40 | 1 | 0 | 38.5406 | 38.5406 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over 15 PVT corners at 3.3 V, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_pvt, name=ofs_off_max_mv_80 | 1 | 0 | 76.951 | 76.951 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_supply, name=ofs_off_max_mv_2p5 | 1 | 0 | 7.7376 | 7.7376 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_supply, name=ofs_off_max_mv_10 | 1 | 0 | 10.6284 | 10.6284 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_supply, name=ofs_off_max_mv_40 | 1 | 0 | 26.1274 | 26.1274 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, schematic leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=schematic, grid=sch_supply, name=ofs_off_max_mv_80 | 1 | 0 | 66.0178 | 66.0178 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, 2.5 uA code: extracted minus schematic, over the 17 common units (`extracted_minus_schematic`) | mV | `leg_delta` | name=ofs_off_max_mv_2p5 | 17 | 0 | 0.0186609 | 0.0310953 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 10 uA code: extracted minus schematic, over the 17 common units (`extracted_minus_schematic`) | mV | `leg_delta` | name=ofs_off_max_mv_10 | 17 | 0 | 0.0564891 | 0.559261 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 80 uA code: extracted minus schematic, over the 17 common units (`extracted_minus_schematic`) | mV | `leg_delta` | name=ofs_off_max_mv_80 | 17 | 0 | 2.63159 | 5.73286 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 2.5 uA code: extracted over schematic, over the 17 common units (`ratio_extracted_over_schematic`) | ratio | `leg_delta` | name=ofs_off_max_mv_2p5 | 17 | 0 | 1.0023 | 1.00397 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 10 uA code: extracted over schematic, over the 17 common units (`ratio_extracted_over_schematic`) | ratio | `leg_delta` | name=ofs_off_max_mv_10 | 17 | 0 | 1.00531 | 1.06868 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 80 uA code: extracted over schematic, over the 17 common units (`ratio_extracted_over_schematic`) | ratio | `leg_delta` | name=ofs_off_max_mv_80 | 17 | 0 | 1.0433 | 1.08684 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over 15 PVT corners at 3.3 V, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_pvt, name=ofs_off_max_mv_2p5 | 1 | 0 | 8.7289 | 8.7289 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: binding value over 15 PVT corners at 3.3 V, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_pvt, name=ofs_off_max_mv_5 | 1 | 0 | 9.80462 | 9.80462 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over 15 PVT corners at 3.3 V, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_pvt, name=ofs_off_max_mv_10 | 1 | 0 | 10.6725 | 10.6725 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: binding value over 15 PVT corners at 3.3 V, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_pvt, name=ofs_off_max_mv_20 | 1 | 0 | 19.5368 | 19.5368 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over 15 PVT corners at 3.3 V, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_pvt, name=ofs_off_max_mv_40 | 1 | 0 | 39.9195 | 39.9195 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over 15 PVT corners at 3.3 V, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_pvt, name=ofs_off_max_mv_80 | 1 | 0 | 80.2829 | 80.2829 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_supply, name=ofs_off_max_mv_2p5 | 1 | 0 | 7.75626 | 7.75626 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_supply, name=ofs_off_max_mv_10 | 1 | 0 | 10.6849 | 10.6849 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_supply, name=ofs_off_max_mv_40 | 1 | 0 | 27.5379 | 27.5379 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C, extracted leg (limit 100 mV) (`binding`) | mV | `extrema` | leg=extracted, grid=pex_supply, name=ofs_off_max_mv_80 | 1 | 0 | 71.7506 | 71.7506 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, 2.5 uA code: extracted minus schematic, over the 17 common units (`extracted_minus_schematic`) | mV | `leg_delta` | name=ofs_off_max_mv_2p5 | 17 | 0 | 0.0186609 | 0.0310953 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 10 uA code: extracted minus schematic, over the 17 common units (`extracted_minus_schematic`) | mV | `leg_delta` | name=ofs_off_max_mv_10 | 17 | 0 | 0.0564891 | 0.559261 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 80 uA code: extracted minus schematic, over the 17 common units (`extracted_minus_schematic`) | mV | `leg_delta` | name=ofs_off_max_mv_80 | 17 | 0 | 2.63159 | 5.73286 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 2.5 uA code: extracted over schematic, over the 17 common units (`ratio_extracted_over_schematic`) | ratio | `leg_delta` | name=ofs_off_max_mv_2p5 | 17 | 0 | 1.0023 | 1.00397 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 10 uA code: extracted over schematic, over the 17 common units (`ratio_extracted_over_schematic`) | ratio | `leg_delta` | name=ofs_off_max_mv_10 | 17 | 0 | 1.00531 | 1.06868 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, 80 uA code: extracted over schematic, over the 17 common units (`ratio_extracted_over_schematic`) | ratio | `leg_delta` | name=ofs_off_max_mv_80 | 17 | 0 | 1.0433 | 1.08684 | `corner_id`: 17 distinct (mos_ff/novdd/-40C .. mos_tt/novdd/27C) |
+| margin to the 100 mV bound, every idle unit x trim code, both legs (204 checks) (`margin_mv`) | mV | `verdicts` | - | 204 | 0 | 19.7171 | 93.2631 | `leg`: extracted, schematic; `verdict`: pass |
 
 ### postlayout-pex-vco
 
@@ -216,7 +307,7 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: historical
-- **DUT revision**: pll_lock_detector extracted from layout record 20260921-155747-c44fa68 (RECORD-003) -- PRE-#136 DUT; the #136 bodyfix GDS has not been re-extracted (#157)
+- **DUT revision**: pll_lock_detector extracted from layout record 20260921-155747-c44fa68 (RECORD-003) -- PRE-#136 DUT; superseded for the current (post-#136) GDS by the postlayout-pex-lock-detector-rerun157 dataset (#157)
 - **Context**: extracted (postlayout arm) vs whole-cell schematic; only postlayout-arm rows summarised
 - **Conditions**: mos_corner x res_corner x temp x VSUP per coverage; ngspice-46
 - **Method**: transient window-width (twin) measurement
@@ -224,7 +315,7 @@ the min/max.
 - **Table `ld_window`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_window.csv` (sha256 `fd88ed4bf2da7b99996728e371585a4af48a51fd66d46ecef59b27da4557a9ab`)
 - **Table `ld_deviation`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_deviation.csv` (sha256 `8d961cabb1f816e47a32c5212cf33eb4dd115be918929281d18e1d08ce656647`)
 - **Note**: Measured on the DUT before the #136 bodyfix; not re-verified across PVT after it.
-- **Gaps**: No ratified spec table (none filed), Bodyfix (#136) not re-verified across PVT (#139), lock_detector post-layout/PEX gap (#157), lock_detector PVT gaps (#139)
+- **Gaps**: No ratified spec table (none filed), Bodyfix (#136): full-grid rerun has disclosed PVT gaps (none filed), lock_detector PVT gaps (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -261,7 +352,7 @@ the min/max.
 - **Record**: `sim/sg13cmos5l-postlayout-pex-pvt/records/RECORD-004-postlayout-pex-pvt-loop-filter-and-divider-chain.md` (sha256 `f2642e6134182c4de7f4a41d7501b552c9514b48b8d94944fdb7949ecd99304a`)
 - **Table `div_results`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/div_results.csv` (sha256 `df72af3fa1ad6fcfa13ac28fcba8f78dd9a03045d029edf1012030248cdaa745`)
 - **Note**: Functional speed (max input frequency) is not covered here; see the divider-speed gap.
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed)
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -299,13 +390,203 @@ the min/max.
 - **Table `ld_window`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_window-rerun325.csv` (sha256 `def0a13be84ffe2f97ab8813d984e17445b66e5b8190b3121ae4a166632dae3e`)
 - **Table `ld_deviation`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_deviation-rerun325.csv` (sha256 `9f2a4056fc1a1d61c766b1520d774c205fc7a10d8a9aa1931afaaee05d37c0a0`)
 - **Note**: Supersedes the evidence claim of RECORD-003 (ADDENDUM-002); magnitude differs from the original (+66% vs +46% mean), resistor-model tree difference attributed in the record.
-- **Gaps**: No ratified spec table (none filed), Bodyfix (#136) not re-verified across PVT (#139), lock_detector post-layout/PEX gap (#157), lock_detector PVT gaps (#139)
+- **Gaps**: No ratified spec table (none filed), Bodyfix (#136): full-grid rerun has disclosed PVT gaps (none filed), lock_detector PVT gaps (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | lock_detector window width (rising), postlayout arm (rerun) (`twin_r_s`) | s | `ld_window` | arm=postlayout | 29 | 0 | 3.41504e-10 | 5.9891e-10 | `deck`: wholecell; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
 | lock_detector window width (falling), postlayout arm (rerun) (`twin_f_s`) | s | `ld_window` | arm=postlayout | 29 | 0 | 3.46495e-10 | 6.1242e-10 | `deck`: wholecell; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
 | lock_detector whole-cell postlayout-vs-schematic twin_r deviation (rerun) (`twin_r_delta_pct`) | % | `ld_deviation` | - | 29 | 0 | 62.887 | 68.9657 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
+
+### postlayout-pex-loop-filter-rerun326
+
+- **PDK**: SG13CMOS5L
+- **Status**: historical
+- **DUT revision**: historical extractions at commit bd62f15 (layout record 20260923-020931-a95a887-dirty), NOT today's design; run on the batch fleet image whose ihp-sg13cmos5l tree is not the pinned checkout
+- **Context**: extracted (postlayout arm) vs frozen schematic, rerun on the batch fleet; only postlayout-arm rows summarised
+- **Conditions**: 18 AC units (2 arms x 3 res corners x 3 temps) expanded to the 27-point corner x MoM-cap fraction matrix; ngspice-46; klt batch job klt-sim-bf8d98d51465
+- **Method**: AC response; zero/pole frequencies and total capacitance extracted (as RECORD-004)
+- **Record**: `sim/sg13cmos5l-postlayout-pex-pvt/records/RECORD-008-postlayout-pex-pvt-loop-filter-and-divider-chain-rerun.md` (sha256 `b82114ca25069a40dc43c2ae0d3fbc13f039c933305a52db17c4870464348a2e`)
+- **Table `lf_results`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/lf_results-rerun326.csv` (sha256 `fef092003b311571bf28b7da062ae52b846de448423b7486deda6ef74a5a55eb`)
+- **Note**: Supersedes the evidence claim of RECORD-004 (ADDENDUM-004); capacitances reproduce, absolute R1 (hence fz/fp) shifts -3.6% to +6.0% by resistor corner, reproduced exactly on the pinned tree for one deck (record section 3).
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| loop_filter zero frequency, postlayout arm (rerun) (`fz_hz`) | Hz | `lf_results` | arm=postlayout | 27 | 0 | 167894 | 345917 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+| loop_filter pole frequency, postlayout arm (rerun) (`fp_hz`) | Hz | `lf_results` | arm=postlayout | 27 | 0 | 1.79397e+06 | 3.6899e+06 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+| loop_filter total capacitance, postlayout arm (rerun) (`ctot_f`) | F | `lf_results` | arm=postlayout | 27 | 0 | 2.50091e-12 | 2.50091e-12 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+
+### postlayout-pex-divider-chain-rerun326
+
+- **PDK**: SG13CMOS5L
+- **Status**: historical
+- **DUT revision**: historical extractions at commit bd62f15 (layout record 20260923-020931-a95a887-dirty), NOT today's design; run on the batch fleet image whose ihp-sg13cmos5l tree is not the pinned checkout
+- **Context**: extracted (postlayout arm) vs frozen schematic, rerun on the batch fleet; only postlayout-arm rows summarised
+- **Conditions**: 36 transient units (14 postlayout, 22 schematic) at mos_corner x temp x VDD, programming words per coverage; ngspice-46; 9 klt batch jobs of 4 decks
+- **Method**: transient; division period and supply current (as RECORD-004)
+- **Record**: `sim/sg13cmos5l-postlayout-pex-pvt/records/RECORD-008-postlayout-pex-pvt-loop-filter-and-divider-chain-rerun.md` (sha256 `b82114ca25069a40dc43c2ae0d3fbc13f039c933305a52db17c4870464348a2e`)
+- **Table `div_results`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/div_results-rerun326.csv` (sha256 `2cf822c7355caf538067367a71efd2619b0a421c643ab1c4d160d4b31af6b301`)
+- **Note**: Supersedes the evidence claim of RECORD-004 (ADDENDUM-004); division ratio N identical on all 36 rows; tdiv_a differs on two ff/-40C rows by a shifted measurement edge, N unchanged.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| divider_chain output period (tdiv_a), postlayout arm (rerun) (`tdiv_a_s`) | s | `div_results` | arm=postlayout | 14 | 0 | 6.60115e-07 | 1.2986e-06 | `tag`: baseline, code, edge; `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `p_word`: 10 distinct (000000 .. 111111) |
+| divider_chain output period (tdiv_b), postlayout arm (rerun) (`tdiv_b_s`) | s | `div_results` | arm=postlayout | 14 | 0 | 1.30012e-06 | 2.5686e-06 | `tag`: baseline, code, edge; `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `p_word`: 10 distinct (000000 .. 111111) |
+| divider_chain supply current, postlayout arm (rerun) (`idd_a`) | A (ngspice source sign: negative = drawn from supply) | `div_results` | arm=postlayout | 14 | 0 | -0.000860848 | -0.000809456 | `tag`: baseline, code, edge; `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `p_word`: 10 distinct (000000 .. 111111) |
+
+### divider-pex-640mhz-compare
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: two legs on one layout: the repaired schematic sim/sg13cmos5l-divider-max-frequency/netlist-snapshots/divider_chain_repaired.spice (sha256 dbf50e9f..., RECORD-003's chain) and the klt pex extraction of pll_divider_chain.gds from layout/sg13cmos5l-pll/reports/20261220-151915-125f9674 (GDS sha256 49c33ed0...3a9a; retained netlist sim/sg13cmos5l-klt-pex-signoff/compare640/pex/pll_divider_chain.pex.spice, sha256 a112e375...)
+- **Context**: schematic vs parasitic-extracted (klt pex, lumped RC) on the same drive, programming word, timestep, scoring window and latch initial conditions; divider alone, ideal pulse clock on CKIN=CKIN_VCO, 80 ps edges; evidence under sim/sg13cmos5l-klt-pex-signoff/compare640/results/, apart from every other chain
+- **Conditions**: mos_tt at 27 C and 125 C, 3.3 V; N in {64 (000000), 127 (111111)}; 640 MHz only; 20 ps timestep, reltol 0.001; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...; staged manifest row for row RECORD-003's); ngspice-47; extraction klt 0.8.0 / KLayout 0.30.12, deck sg13cmos5l
+- **Method**: RECORD-003's scoring unchanged: per-FB-period rising CKIN edges from ngspice .meas VDD/2 crossings, counted in the half-open interval [FB rise, next FB rise), scored over the FB periods inside [2.0*N/f, 7.5*N/f]; a point passes only with verdict exact on at least 4 settled periods (score.py); the extracted leg's decks differ from the schematic leg's in the 26 .ic node names only (gen_maxfreq_requests.py --ic-map)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-006-divider-640mhz-pex-compare-extracted-fb-stopped.md` (sha256 `b4e8e9d431c8ab6e346effa26f51addc126ddd48a6782bb984e8ce1d68157c68`)
+- **Table `schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640/results/schematic/maxfreq-coarse.csv` (sha256 `8055f2f33727a8c62ed590bb6025e40f25c5dfefbb9cfedd248b5b8df28ddd0a`)
+- **Table `extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640/results/extracted/maxfreq-coarse.csv` (sha256 `31a74e76861e7eb9bea8c7a253bbbd7ff7477fd3425cc54ec817eb45dafb2673`)
+- **Note**: Result: the schematic leg is exact at all four points (5 settled periods each, exactly N edges); the extracted leg produces no FB edge at any of them (collector verdict fb-stopped; score.py exits 1, 4 of 8). The divider_chain sign-off evidence therefore stays stale-pending and digital items 4, 7 and 11 stay uncited (issue #519).
+- **Note**: Removing all PEX capacitors restores the schematic edge counts (RECORD-006 section 5). In the 64 ns, 640 MHz traces, linear interpolation at 0.33 V and 2.97 V gives a median 10%–90% rise time at xdiv.ck1 of 1.064 ns for five extracted rises and 0.316 ns for twenty schematic rises. The PEX netlist carries 16.3 pF to vsubs over 181 nets. Whether that capacitance represents the silicon remains open.
+- **Note**: Two temperatures at one MOS corner, one supply and one frequency: a modulus check of the #515 repair with parasitics, not a maximum-frequency sweep. Top of band belongs to #514.
+- **Note**: The extracted leg is a different netlist from the schematic leg (31 758 PEX lines, R/C parasitics, vsubs tied to 0 V); its 26 latch .ic nodes are renamed onto the flat PEX nets, the form the nominal klt pex testbench already uses.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point, schematic leg (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point, extracted leg (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `extracted` | - | 4 | 0 | 0 | 0 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| ngspice engine seconds per point on the fleet, schematic leg (`duration_s`) | s | `schematic` | - | 4 | 0 | 166.273 | 337.092 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `n_nominal`: 64, 127 |
+| ngspice engine seconds per point on the fleet, extracted leg (`duration_s`) | s | `extracted` | - | 4 | 0 | 1388.37 | 2641.86 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `n_nominal`: 64, 127 |
+
+### divider-pex-640mhz-cell-locality-diagnostic
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: RECORD-003's repaired divider_chain schematic and full PEX netlists from layout records 20261220-193443-b2864e36 (per-cell floorplan) and 20261220-195731-5ed5d91f (cell and sub-block chunks)
+- **Context**: Matched 640 MHz comparisons on the two physical remedies for the RECORD-006 type-sorted route, with each layout's own unmodified extraction. Diagnostic candidate evidence with signoff pending (issue #519).
+- **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz, 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.12, deck sg13cmos5l.
+- **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each); RECORD-007 also prices routed wire with cap_model.py and brackets the loading with capacitor-scaled probe controls.
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-007-divider-640mhz-extracted-loading-diagnosis-cell-locality.md` (sha256 `b0f77ffc1ee3ef59591a9bc92c2b96970120f2e74b1dff05a780c77880838608`)
+- **Table `cell-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/schematic/maxfreq-coarse.csv` (sha256 `297d55aaac0e6b92ef805ccb94ea1374ea19e7ebb6d6cef1192ee06166d40be5`)
+- **Table `cell-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell/results/extracted/maxfreq-coarse.csv` (sha256 `813582140c1dbf49470b9d66789c0daccc16c687ff5a85e64eb84667c0134623`)
+- **Table `chunk-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell-chunk/results/schematic/maxfreq-coarse.csv` (sha256 `c8393ab356f3baf8644ed1996fc6b57fad8d9f5e0b429ff3b10e9ab9f6e43899`)
+- **Table `chunk-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-cell-chunk/results/extracted/maxfreq-coarse.csv` (sha256 `4a253e34275d21efeb1b88fc36abfea63beb93f6d971c0acd4b8d43ef674b1c0`)
+- **Note**: The route-capacitance model reproduces each baseline signal net within 2 fF. Routed wire length falls from 234415 um (type-sorted) to 88264 um (per-cell) and 77318 um (chunked). Both candidate layouts have matching LVS (394/394 devices, 181/181 nets) and clean DRC/ERC.
+- **Note**: Per-cell comparison: 5 of 8 exact. Both schematic legs are 4/4 exact. On the per-cell extraction, only N=64 at 27 C is exact; N=127 at 27 C counts 128, and at 125 C the N=64/127 counts are 96/189.
+- **Note**: Chunked comparison: 6 of 8 exact. Both extracted 27 C points are exact (N=64 and N=127); at 125 C the extracted N=64/127 points miscount 96/191. The full comparison still fails. The archived nominal envelope pass is candidate evidence, and #519 remains STALE_PENDING until all eight points pass.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `cell-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `cell-extracted` | - | 4 | 0 | 2 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `chunk-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `chunk-extracted` | - | 4 | 0 | 2 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+
+### divider-pex-640mhz-order-search-hot-bracket
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: RECORD-003's repaired divider_chain schematic and the full PEX netlist (sha256 9ae63699...) of layout record 20261220-214103-bdb16ce5-dirty (GDS sha256 5b6af326...117e; group-order annealing, 8-device chunks, forward-path weights)
+- **Context**: Matched 640 MHz comparison on the RECORD-008 candidate with each leg's own unmodified extraction, plus a 125 C frequency bracket (480-640 MHz) on both legs from the 64 ns diagnostic probe. Candidate evidence with signoff pending (issue #519).
+- **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (bracket: 125 C, N=64, 480-640 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (bracket) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.
+- **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each); RECORD-008 brackets the hot extracted first stage by counting VDD/2 up-crossings of ck1 against ck in the 64 ns probe at six CKIN frequencies, and screens a sizing control (scale_devices.py) on the extracted DUT.
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-008-divider-640mhz-order-search-forward-weights-hot-bracket.md` (sha256 `1b1fc62c4ae7d8d8b5b55699df84b6c5a1f9bc39b2e23eaf5a2022470f411ea7`)
+- **Table `r8-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r8/results/schematic/maxfreq-coarse.csv` (sha256 `6d81dd40c2df6cd63b4f3eac1cd4e015ba134f3da6cd01364d45185f9cf2c5e1`)
+- **Table `r8-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r8/results/extracted/maxfreq-coarse.csv` (sha256 `4d78894437ee5ca3dda6a91a2efae8de6fa0720e2434872f951d7b71076ba76f`)
+- **Note**: Group-order annealing, 8-device chunks and forward-path weights cut the first stage's forward-path wire from 286 to 244 fF (ck1 38.1 -> 30.2, XD0.dq 27.4 -> 11.5, XD0.XDFFQ.CLKB 13.9 -> 9.6 fF) at the cost of its divide-by-three path (dmodout 16.1 -> 26.7, net1 15.7 -> 23.3 fF); routed wire 77318 -> 78218 um over 52 groups. LVS matches 394/394 devices and 181/181 nets, DRC and both ERC specs are clean, the other five blocks' GDS are byte-identical.
+- **Note**: Comparison: 6 of 8 exact, the same two failures as RECORD-007 (extracted 125 C N=64/127 miscount 96/191). Both extracted 27 C points are exact.
+- **Note**: At 125 C the extracted first stage passes at 480, 512, 544, 576 and 608 MHz. At 640 MHz it drops every third edge (ck1 14 edges against 20 in 64 ns). No points lie between the tested pass at 608 MHz and failure at 640 MHz. The target is 5.3 % above the highest tested pass, and the increase needed by this probe could be smaller. The schematic passes at all six points and at 864 MHz (RECORD-003).
+- **Note**: For the six devices in XD0.XDFFQ's clock inverters and Q driver, x1.25 is the smallest tested passing width scale on the extracted DUT. At 125 C and 640 MHz both programming words pass the 64 ns probe with x1.25. For N=64, ck1 rises in 0.458 ns versus 0.547 ns at x1, 0.403 ns at x1.5 and 0.341 ns at x2. The sized design needs its own extraction and strict scoring over full feedback periods.
+- **Note**: The archived nominal envelope pass is candidate evidence. #519 remains STALE_PENDING until all eight points pass. The width controls give starting points for localized sizing of XD0.XDFFQ's clock inverters and Q driver.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r8-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r8-extracted` | - | 4 | 0 | 2 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+
+### divider-pex-640mhz-first-stage-sizing
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: the sized divider_chain export (sha256 0c97ce28..., frozen as netlist-snapshots/divider_chain_sized.spice): RECORD-003's repaired chain with XD0's toggle flop as dff_tg_hv_first, its clock inverters and Q driver at 1.25x inv_hv (DR-017, proposed); and the full PEX netlist (sha256 b7cb8b8c...) of layout record 20261220-234004-bbec8b04 (GDS sha256 1dd299cd...374e)
+- **Context**: Matched 640 MHz comparison on the sized first stage's own extraction, the 64 ns hot probes at 640-768 MHz on both legs, and the settled-window controls and XD0 swallow-path timing that locate the remaining hot N=127 miscount. Candidate evidence with signoff pending (issue #519).
+- **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (probes and controls: 125 C, 640-768 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (probes, controls) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.
+- **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each) with the sized export as the schematic leg; make_hot_probes.py counts VDD/2 up-crossings of ck1 against ck in the 64 ns probe; settled_counts.py scores the hot N=127 unit's settled periods on control DUTs (scale_devices.py --targets); modulus_path.py times XD0's swallow path against the CKIN edge that samples it.
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-009-divider-640mhz-first-stage-sizing-matched-comparison.md` (sha256 `9a7de1a0444ab1781e87874af584f460fcf556644ac0c993b98ba67b87ee6c92`)
+- **Table `r9-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r9/results/schematic/maxfreq-coarse.csv` (sha256 `84ab2b932881c0e235cb034ee6876fc4b53f434619d48510c087901459e6756c`)
+- **Table `r9-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r9/results/extracted/maxfreq-coarse.csv` (sha256 `a896d6e4545fe6c5edcd5e1c63bd59f889fa467a22fda762543d6d5d304bcb9e`)
+- **Note**: On the RECORD-008 extraction, x1.05, x1.10, x1.15 and x1.20 scales of XDFFQ's six devices give 16, 17, 18 and 20 rising ck1 crossings at 1.65 V against 41 on both words in the 64 ns probe. At x1.10, N=64 completes 16 rises from 0.33 V to 2.97 V. At x1.20, net1 toggles twice at N=127 against 20 at x1.25. The x1.25 short probe gives the exact cascade on both words (RECORD-008).
+- **Note**: Sized layout: 54 placement groups, the sized pair directly after XDFFQ's chunk; LVS matches 394/394 devices and 181/181 nets, block DRC and both ERC specs are clean, the other five blocks' GDS are byte-identical; routed wire 78350 um. ck1 30.2 -> 27.0 fF, CKIN 11.2 -> 15.8 fF, XD0.XDFFQ.CLKB 9.6 -> 12.3 fF against RECORD-008.
+- **Note**: Hot probes at 125 C on the sized extraction: at 640 MHz ck1 gives 20 edges against 41 for both words (10-90 % rise 0.446 and 0.452 ns). At x1.25 overall, 672, 704, 736 and 768 MHz give 15, 15, 16 and 12. At 672 MHz, x1.375 and x1.5 overall recover edges, giving 17 and 18 rising ck1 crossings per 43 CKIN crossings on both words. Both still fail the short probe, and the limiting path at 672 MHz remains undetermined.
+- **Note**: Comparison: 7 of 8 exact. Both 27 C points and the 125 C N=64 point are exact on the extracted leg (5 settled periods each); the 125 C N=127 point counts 128 on all five settled periods.
+- **Note**: The remaining miscount is the swallow's return path: after the swallowing CKIN edge MODOUT falls at 939 ps and the toggle flop's D rises through mid-supply at 1567 ps against the next edge at 1562 ps, and Q first rises at 4024 ps, after the following CKIN edge at 3125 ps, consistent with a missed toggle. Scaling XDFFQ's six devices to x1.5 or x2 overall still counts 128. The x1.25 swallow-path control on the same extraction counts 127 on all five settled periods. It widens 18 MOS devices across one flop and five gates. That includes six in XDFFM (clock inverters and Q driver), two in XN2 (Q branch), two in XI2, four in XN3 (MODOUT and MODIN branches), two in XI1 and two in XNOR (Q branch). The tested smaller controls (xdffm, launch, term, and xdffm,launch) count 128. Standalone xnor and three-group combinations remain untested, so the minimum sufficient sizing remains undetermined. The 18-device control is the candidate for a separate sizing decision under #519. The divider remains STALE_PENDING until all eight points pass on an extraction.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r9-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r9-extracted` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+
+### postlayout-pex-lock-detector-rerun157
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: pll_lock_detector extracted from routed GDS layout record 20261010-012952-a4ca1b8 (sha256 54bea524...afc, the post-#136 layout; netlist-snapshots/rerun-157/, klt 0.9.3.dev3)
+- **Context**: extracted (postlayout arm) vs whole-cell schematic twin (as-layout); batch-fleet rerun of RECORD-003's lock_detector matrices on the CURRENT layout
+- **Conditions**: mos_corner x res_corner x temp x VSUP per coverage; ngspice-47 on the klt batch fleet (runner klt 0.9.0, client klt 0.9.3.dev3); ran-on worker PDK revision unknown (stamp unreadable, same unattributed image as RECORD-006/011); window control 101/102 rows byte-identical and the one remainder numerically identical, R/C control 6/15 byte-identical (all 6 C rows; the 9 R rows carry the current-tree resistor content, -8.69 % vs the committed crowbarfix values)
+- **Method**: transient whole-cell window (twin) + ladder/recovery + timestep convergence, via the rerun157/tools ngspice replay/record bridge and klt sim deck-list batch requests
+- **Record**: `sim/sg13cmos5l-postlayout-pex-pvt/records/RECORD-009-lock-detector-reextraction-and-pex-remeasurement.md` (sha256 `fe597ffff231b8db3c30c21f20d849915f4c46a87a9c398611f5aaa873ec0feb`)
+- **Table `ld_window`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_window-rerun157.csv` (sha256 `e919da8438768ff5f85df950ae553ab00779a8bfba7c2efadff3d6543e028406`)
+- **Table `ld_deviation`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_deviation-rerun157.csv` (sha256 `2368b077e839d2be9d4187d74aa175bb13a3f631fe71b5d716a73997ca1b8033`)
+- **Table `ld_ladder`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_ladder-rerun157.csv` (sha256 `bfff0f2173dec16c904ef62ee47e34218a2ee1e69d8584e3d316e2d8601b1418`)
+- **Table `ld_ladder_raw`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_ladder_raw-rerun157.csv` (sha256 `87b3f8577c03765a55176f5c7a6f9aac82e09a3352ced2e0bc7666c38684d86c`)
+- **Table `ld_rc_extract`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_rc_extract-rerun157.csv` (sha256 `5983eecc29a1192f891a14dd3ef1c9143d969f9ffc1c152416329ff59135152c`)
+- **Table `ld_rc_control`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_rc_control-rerun157.csv` (sha256 `88f30b2515d284588cb3eb28884e3dba355c88bfd52f0d44cdbf3ecd42d54ea2`)
+- **Table `ld_window_control`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_window_control-rerun157.csv` (sha256 `3704da3514bb590d0603bbc45b796feed954e14535475afea48372ac2904d87e`)
+- **Table `ld_window_control_delta`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_window_control_delta-rerun157.csv` (sha256 `079dc06913ed18bde8e1ae8d439088b1f6c0be03c3526a775673059d34ee32dc`)
+- **Table `ld_tstep_convergence`**: `sim/sg13cmos5l-postlayout-pex-pvt/corners/ld_tstep_convergence-rerun157.csv` (sha256 `7c8c0ffd77b02e93283db6047d1b020e28561f38bfa44862250c9c0625e6f718`)
+- **Note**: Not a spec pass: row 16's ratified window criterion is the schematic campaign's bare-chain measure, not this slug's whole-cell A/B.
+- **Note**: The pfd arm of RECORD-003 is not re-measured (RECORD-006 remains the latest pfd evidence).
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| postlayout vs as-layout whole-cell window deviation on the post-#136 extraction; ~14x the RECORD-003-era percentages, attributed to the extraction-model generation (same-tool old-GDS extraction is parasitic-identical), not the re-route (RECORD-009 sec 3) (`twin_r_delta_pct`) | % | `ld_deviation` | - | 29 | 0 | 1970.5 | 2785.42 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
+| whole-cell window twin_r, postlayout arm (`twin_r_s`) | s | `ld_window` | arm=postlayout | 29 | 0 | 4.34097e-09 | 1.0255e-08 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
+| whole-cell window twin_r, as-layout arm (`twin_r_s`) | s | `ld_window` | arm=aslayout | 56 | 0 | 1.78744e-10 | 3.55408e-10 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
+
+### divider-pex-640mhz-swallow-path-sizing
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: the swallow-path sized divider_chain export (sha256 8a5c4401..., frozen as netlist-snapshots/divider_chain_swallow_sized.spice): RECORD-003's repaired chain with both XD0 flops as dff_tg_hv_first and XD0's swallow-path gates on 1.25x cells (DR-017 and DR-018, proposed); and two full PEX netlists of it, sha256 b3988134... of layout record 20261221-030006-7a271499 (GDS sha256 15718dc9...1892, the flow's packed width-variant chunks) and sha256 19b5aed0... of layout record 20261221-034901-49a4c45a (GDS sha256 7a6e5b3e...0d28, matched chunks)
+- **Context**: Matched 640 MHz comparison on the sized swallow path's two extractions (7 of 8 with the hot N=127 point at 126 on the packed chunks, 8 of 8 on the matched chunks), the 64 ns hot probes at 640-704 MHz on both legs, the swallow-path and launch timing, and the settled-window controls testing device-only changes on the first wire, each of which still miscounted. Evidence promoted for sign-off by RECORD-011 (#519): the second candidate's record is the manifest's authoritative record.
+- **Conditions**: mos_tt, 27 C and 125 C, 3.3 V, N=64/127, 640 MHz (probes and controls: 125 C, 640-704 MHz), 20 ps timestep, reltol 0.001; ngspice-47 on the batch fleet (comparison) and the local host (probes, controls, envelopes) with the RECORD-006 pinned model bytes staged. Layout and extraction with klt 0.8.0 / KLayout 0.30.14, deck sg13cmos5l.
+- **Method**: RECORD-006's matched bench and score.py criterion (at least 4 settled periods with exactly N CKIN edges each) with the sized export as the schematic leg; make_hot_probes.py counts VDD/2 up-crossings of ck1 against ck in the 64 ns probe; settled_counts.py scores the hot N=127 unit's settled periods on a leg's own or a control DUT (scale_devices.py --targets); modulus_path.py times XD0's swallow path against the CKIN edge that samples it, or the launch into the MODOUT flop when the one-shot never opens; cap_model.py prices each record's routed wire against its PEX cards.
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-010-divider-swallow-path-sizing-matched-chunks.md` (sha256 `2cd6d5c39a833a2d02007ed2f0a3bacb48ef8dbc8ff9a8c982a7e470ebb5e75a`)
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8`)
+- **Table `r10-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/schematic/maxfreq-coarse.csv` (sha256 `90fc7386205c262567ffe7f5a37d50dde4e57f2f86bae80edefce1b85e4bba92`)
+- **Table `r10-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r10/results/extracted/maxfreq-coarse.csv` (sha256 `9ea1695368836290df3443a5ad3b1ac1c99f065bbc95c043b82452ef59409c85`)
+- **Table `r11-schematic`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r11/results/schematic/maxfreq-coarse.csv` (sha256 `3433e3e850424134794b25a127f3bfa39a22b2d4612d55f3d62e3567fd089f4b`)
+- **Table `r11-extracted`**: `sim/sg13cmos5l-klt-pex-signoff/compare640-r11/results/extracted/maxfreq-coarse.csv` (sha256 `1e0ec87cfabc1c61f941b5dfb012b16f027272472bd83cc4a73611d03a024e7e`)
+- **Note**: DR-018 sizes the eighteen swallow-path devices of XD0 at DR-017's 1.25x (XDFFM on dff_tg_hv_first, XI1 and XI2 on inv1p25x_hv, XN2's Q branch, XN3's MODIN and MODOUT branches, XNOR's Q branch); with DR-017's six, 24 XD0 devices carry the width. Only divider_chain.spice changed on either tree.
+- **Note**: Sizing controls on RECORD-009's extraction: four smaller selections (MODOUT flop, launch, swallow term, and MODOUT flop plus launch) each counted 128 at hot N=127. The full 1.25x swallow path counted 127 there. The minimum sufficient sizing remains unknown.
+- **Note**: First extraction (packed width-variant chunks): LVS 394/394 and 181/181, DRC and both ERC specs clean, nominal envelope pass. Hot probes divide by two at 640 MHz. Net1 crosses once in 64 ns at N=127 (RECORD-009: 20), and the matched comparison is 7 of 8 with the hot N=127 point at 126. XD0.nm grew from 28 to 322 um of trunk (7.8 to 26.9 fF). In the failed capture, dmodout crosses mid-supply 21–22 ps before the sampling edge and the one-shot never opens.
+- **Note**: Controls on the first extraction: returning both Q-driven branches to unit width together gives 137/138. The toggle flop's Q driver at x1.5 counts 128. Both Q drivers at x1.5 with XNOR's t1 branch, and with every XD0 logic gate whole at x1.25, still count 128. Each branch's individual necessity remains unknown, as does whether a different sizing would give an exact count on this wire.
+- **Note**: Second extraction (matched chunks): the flow cuts a cell's width variant on the cell's own sub-block boundaries and seeds each sized pair behind its unit pair, and ranks XD0's launch and return nets with its toggle loop. 60 groups, LVS 394/394 and 181/181, DRC and ERC clean, the other five blocks' GDS byte-identical, nominal envelope pass. XD0.nm 6.3 fF, net1 10.5 fF, dmodout 8.9 fF (RECORD-009: 7.8, 24.2, 28.6); ck1 39.2 fF (27.0) and mod0 45.2 fF (36.2) are the placement's cost.
+- **Note**: Second extraction: at 640 MHz and 125 C ck1 gives 20 edges against 41 for both words with net1 20 at N=127 (10-90 % rise 0.53-0.54 ns, RECORD-009: 0.45); 672 and 704 MHz fail. After the swallowing edge dq crosses mid-supply at 1438 ps against the next edge at 1563 ps (RECORD-009: 1567 ps) and Q rises within the next cycle; the launch reaches the MODOUT flop's master 133 ps before its edge.
+- **Note**: Second extraction: settled screen seven periods of 127; matched comparison 8 of 8, every point exact with five settled periods, the hot extracted N=127 point included (jobs klt-sim-64f9b0c16e59, klt-sim-660f5ea856f9, klt-sim-379a04034705, klt-sim-e4d2ecd27919, klt-sim-f8e25283a159, klt-sim-2a1703249064). The result is at mos_tt only; the manifest, the gated leg, STALE_PENDING and the digital citations are unchanged, and the RECORD-005 section 8 promotion is the next increment.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r10-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r10-extracted` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r11-schematic` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
+| settled FB periods scored per point (verdict exact requires at least 4, each holding exactly N CKIN edges) (`scored_periods`) | FB periods | `r11-extracted` | - | 4 | 0 | 5 | 5 | `mos_corner`: mos_tt; `temp_c`: 27, 125; `vdd_v`: 3.3; `n_nominal`: 64, 127; `fin_mhz`: 640.0 |
 
 ## SG13CMOS5L: schematic-level campaigns (current)
 
@@ -367,7 +648,7 @@ the min/max.
 - **Table `func`**: `sim/sg13cmos5l-divider-nrange-retiming/corners/func.csv` (sha256 `f011369c7ce3ccf25fa6aa1d7a0ee35a302e275b0c0c3b0ed6eeb1a2375acd63`)
 - **Note**: Evidence is at a fixed input frequency per row (see fin_hz coverage). Maximum-speed evidence is a separate gap (divider-speed).
 - **Note**: Superseded as the provenance claim by RECORD-004 (issue #233: ADDENDUM-001 -> RECORD-004-divider-repair-reverification-rerun-pinned.md, full rerun of all five stages on the batch fleet at the pinned PDK; same logic outcomes, analog values equal to the last printed digit). Retained as history; its figures are unreplaced, so no consumer was re-pointed.
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed)
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -389,7 +670,7 @@ the min/max.
 - **Table `func`**: `sim/sg13cmos5l-divider-nrange-retiming/corners/rerun-func.csv` (sha256 `4db634b281922e82268dd18d373b1d0f73444389094d4a80055d2a0789bda56f`)
 - **Note**: Evidence is at a fixed input frequency per row (see fin_hz coverage). Maximum-speed evidence is a separate gap (divider-speed).
 - **Note**: Rerun of RECORD-003 (issue #233); same matrices, no coverage added. The two reltol=5e-3 arms fail as RECORD-003 Finding 2 records.
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed)
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -397,6 +678,257 @@ the min/max.
 | divider output period tdiv_a (`tdiv_a_s`) | s | `func` | - | 20 | 0 | 6.53068e-07 | 1.28497e-06 | `tag`: baseline, code, edge; `variant`: repaired; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63; `fin_hz`: 1.000000e+08; `p_word`: 10 distinct (000000 .. 111111) |
 | divider output period tdiv_b (`tdiv_b_s`) | s | `func` | - | 20 | 0 | 1.29307e-06 | 2.55497e-06 | `tag`: baseline, code, edge; `variant`: repaired; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63; `fin_hz`: 1.000000e+08; `p_word`: 10 distinct (000000 .. 111111) |
 | divider supply current (`idd_a`) | A (ngspice source sign: negative = drawn from supply) | `func` | - | 20 | 0 | -0.000256839 | -0.000199282 | `tag`: baseline, code, edge; `variant`: repaired; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63; `fin_hz`: 1.000000e+08; `p_word`: 10 distinct (000000 .. 111111) |
+
+### cp-tracking-dumpbuf-pvt
+
+- **PDK**: SG13CMOS5L
+- **Status**: historical
+- **DUT revision**: PRE-#671 sizing (DR-010 as of 2026-10-09): cp with the DR-010 tracking dump buffer, snapshot netlist-snapshots/cp_otabuf.spice (sha256 c8a55d8d...); superseded for the current (Amendment 1) cp by the cp-tracking-dumpbuf-pvt-resized dataset (#671, RECORD-009), which re-runs the same grids on the re-sized buffer
+- **Context**: schematic, not extracted; systematic only (one unit per corner, no Monte Carlo draws)
+- **Conditions**: 5 MOS corners x -40/27/125 C at 3.3 V (DC tracking and trim table, AC loading, AC loop gain), plus mos_tt/27 C at VDD 3.0 and 3.6 V (DC only); batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report
+- **Method**: klt sim batch runs of RECORD-005's four committed grids re-issued as .pinned requests (testbench/gen_otabuf_pvt_pinned.py; only the model/OSDI paths differ): DC sweeps (VDUMP-VOUT offset, Icp trim and up/dn mismatch, supply current), AC input-capacitance probe, AC buffer loop-gain probe; collected with corner identity by testbench/collect_otabuf_pvt.py
+- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-008-issue517-tracking-dumpbuf-pvt-pinned.md` (sha256 `e4e6a8b543cb45aaa4afb5d6be3d37c8809ccccf1aebce478e1f795b9d37aae7`)
+- **Table `extrema`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt/extrema.csv` (sha256 `0a0ee8af9fa000057973f16558681b137936e6d0cdce1c5f661314de96c6ed21`)
+- **Table `units`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt/units.csv` (sha256 `6362003b3066adaaa45dea0b9489fe5350c90592d2eb86a5347f0a39ebdf3ada`)
+- **Table `batch-jobs`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt/batch-jobs.csv` (sha256 `8103a1738f817b4005d7d2952adba5d50ea32b0cb3e85252c063a7ca9fdd0392`)
+- **Note**: FAILING CORNER KEPT: DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) fails at the 80 uA trim code at mos_ss/125 C (103.12 mV) and mos_sf/125 C (101.35 mV); 100 of 102 offset checks pass, all at the 2.5-40 uA codes and at both supply endpoints. Bounded cp_dumpbuf re-sizing follow-up #671 closed this in RECORD-009 (cp-tracking-dumpbuf-pvt-resized).
+- **Note**: All 210 buffer-loading checks (<= 16.9 fF) and all 75 buffer phase-margin checks (>= 0.785398 rad) pass; max 10.84 fF at mos_ff/-40 C, 2.7 V; min PM 1.26194 rad (72.3 deg) at mos_fs/-40 C, 2.7 V.
+- **Note**: The `binding` column is the value closest to violating its limit (the largest magnitude where a measurement has no limit); `binding_corner` names mos/temperature/supply. `min_corner`/`max_corner` do the same for the min/max columns. The bench's own limit verdicts are not reproduced as a pass/fail column (no ratified spec); `pass`/`fail` count klt's per-unit limit verdicts.
+- **Note**: The nominal unit of each grid reproduces RECORD-005's local nominal report to the last digit (45/45, 14/14, 15/15; corners/otabuf-pvt/nominal-crosscheck.json).
+- **Note**: Still owed, tracked in #672: Monte Carlo on the buffer offset, low Icp*Tref, post-layout tracking, row 7 across PVT.
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_2p5 | 1 | 0 | 15.126 | 15.126 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_5 | 1 | 0 | 16.2631 | 16.2631 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_10 | 1 | 0 | 17.0226 | 17.0226 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_20 | 1 | 0 | 28.5027 | 28.5027 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_40 | 1 | 0 | 54.0888 | 54.0888 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_80 | 1 | 0 | 103.125 | 103.125 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 13; `fail`: 2 |
+| signed VDUMP-VOUT idle at VOUT = 2.40 V, 10 uA code (most negative over 15 corners) (`min`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_at2p40_mv_10 | 1 | 0 | -15.5362 | -15.5362 | `min_corner`: mos_fs/125C/3.3V |
+| signed VDUMP-VOUT idle at VOUT = 2.40 V, 10 uA code (most positive over 15 corners) (`max`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_at2p40_mv_10 | 1 | 0 | -12.8197 | -12.8197 | `max_corner`: mos_ss/-40C/3.3V |
+| max \|VDUMP-VOUT\| with UP alone, VOUT 0.3-2.7 V, 10 uA code (most negative over 15 corners) (`min`) | mV | `extrema` | grid=dc_pvt, name=ofs_up_max_mv_10 | 1 | 0 | 135.799 | 135.799 | `min_corner`: mos_ff/-40C/3.3V |
+| max \|VDUMP-VOUT\| with UP alone, VOUT 0.3-2.7 V, 10 uA code (most positive over 15 corners) (`max`) | mV | `extrema` | grid=dc_pvt, name=ofs_up_max_mv_10 | 1 | 0 | 182.468 | 182.468 | `max_corner`: mos_ss/125C/3.3V |
+| max \|VDUMP-VOUT\| with DN alone, VOUT 0.3-2.7 V, 10 uA code (most negative over 15 corners) (`min`) | mV | `extrema` | grid=dc_pvt, name=ofs_dn_max_mv_10 | 1 | 0 | 152.376 | 152.376 | `min_corner`: mos_ff/-40C/3.3V |
+| max \|VDUMP-VOUT\| with DN alone, VOUT 0.3-2.7 V, 10 uA code (most positive over 15 corners) (`max`) | mV | `extrema` | grid=dc_pvt, name=ofs_dn_max_mv_10 | 1 | 0 | 204.495 | 204.495 | `max_corner`: mos_ss/125C/3.3V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (most negative over 15 corners) (`min`) | uA | `extrema` | grid=dc_pvt, name=idd_off_at2p40_ua_10 | 1 | 0 | 56.818 | 56.818 | `min_corner`: mos_ss/-40C/3.3V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (most positive over 15 corners) (`max`) | uA | `extrema` | grid=dc_pvt, name=idd_off_at2p40_ua_10 | 1 | 0 | 62.7378 | 62.7378 | `max_corner`: mos_ff/-40C/3.3V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code (most negative over 15 corners) (`min`) | % | `extrema` | grid=dc_pvt, name=mm_at1p65_pct_10 | 1 | 0 | -0.208077 | -0.208077 | `min_corner`: mos_ff/-40C/3.3V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code (most positive over 15 corners) (`max`) | % | `extrema` | grid=dc_pvt, name=mm_at1p65_pct_10 | 1 | 0 | -0.143062 | -0.143062 | `max_corner`: mos_ss/125C/3.3V |
+| up/dn mismatch at VOUT = 2.40 V, 10 uA code (most negative over 15 corners) (`min`) | % | `extrema` | grid=dc_pvt, name=mm_at2p40_pct_10 | 1 | 0 | -0.36433 | -0.36433 | `min_corner`: mos_ff/-40C/3.3V |
+| up/dn mismatch at VOUT = 2.40 V, 10 uA code (most positive over 15 corners) (`max`) | % | `extrema` | grid=dc_pvt, name=mm_at2p40_pct_10 | 1 | 0 | -0.240261 | -0.240261 | `max_corner`: mos_ss/125C/3.3V |
+| max \|UP/DN mismatch\|, VOUT 0.9-2.9 V, 10 uA code (most negative over 15 corners) (`min`) | % | `extrema` | grid=dc_pvt, name=mm_absmax_0p90_2p90_pct_10 | 1 | 0 | 0.538242 | 0.538242 | `min_corner`: mos_ss/-40C/3.3V |
+| max \|UP/DN mismatch\|, VOUT 0.9-2.9 V, 10 uA code (most positive over 15 corners) (`max`) | % | `extrema` | grid=dc_pvt, name=mm_absmax_0p90_2p90_pct_10 | 1 | 0 | 0.720603 | 0.720603 | `max_corner`: mos_fs/125C/3.3V |
+| net both-switches-on current at VOUT = 2.70 V, 10 uA code (most negative over 15 corners) (`min`) | nA | `extrema` | grid=dc_pvt, name=inet_both_at2p70_na_10 | 1 | 0 | -47.9557 | -47.9557 | `min_corner`: mos_ff/-40C/3.3V |
+| net both-switches-on current at VOUT = 2.70 V, 10 uA code (most positive over 15 corners) (`max`) | nA | `extrema` | grid=dc_pvt, name=inet_both_at2p70_na_10 | 1 | 0 | -31.1375 | -31.1375 | `max_corner`: mos_ss/125C/3.3V |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_2p5 | 1 | 0 | 14.1896 | 14.1896 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_10 | 1 | 0 | 17.4885 | 17.4885 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_40 | 1 | 0 | 37.7869 | 37.7869 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_80 | 1 | 0 | 74.4293 | 74.4293 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle over the diagnostic window VOUT 0.3-2.9 V, 80 uA code (no limit; P-leg / buffer headroom at a 3.0 V rail) (`max`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_to2p9_80 | 1 | 0 | 173.601 | 173.601 | `max_corner`: mos_tt/27C/3.0V |
+| max \|UP/DN mismatch\|, VOUT 0.9-2.9 V, 10 uA code (no limit; the 3.0 V unit's P-leg headroom) (`max`) | % | `extrema` | grid=supply, name=mm_absmax_0p90_2p90_pct_10 | 1 | 0 | 24.0624 | 24.0624 | `max_corner`: mos_tt/27C/3.0V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code, both supply endpoints (`min`) | % | `extrema` | grid=supply, name=mm_at1p65_pct_10 | 1 | 0 | -0.171654 | -0.171654 | `min_corner`: mos_tt/27C/3.0V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code, both supply endpoints (`max`) | % | `extrema` | grid=supply, name=mm_at1p65_pct_10 | 1 | 0 | -0.169196 | -0.169196 | `max_corner`: mos_tt/27C/3.6V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (3.0 V / 3.6 V) (`min`) | uA | `extrema` | grid=supply, name=idd_off_at2p40_ua_10 | 1 | 0 | 47.9356 | 47.9356 | `min_corner`: mos_tt/27C/3.0V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (3.0 V / 3.6 V) (`max`) | uA | `extrema` | grid=supply, name=idd_off_at2p40_ua_10 | 1 | 0 | 62.7995 | 62.7995 | `max_corner`: mos_tt/27C/3.6V |
+| buffer-added VOUT capacitance at VOUT = 0.3 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p3 | 1 | 0 | 5.78522 | 5.78522 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 0.5 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p5 | 1 | 0 | 6.97146 | 6.97146 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 0.7 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p7 | 1 | 0 | 7.18487 | 7.18487 | `binding_corner`: mos_ff/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 0.9 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p9 | 1 | 0 | 6.294 | 6.294 | `binding_corner`: mos_ss/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.1 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p1 | 1 | 0 | 4.4845 | 4.4845 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.3 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p3 | 1 | 0 | 4.03432 | 4.03432 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.5 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p5 | 1 | 0 | 3.94166 | 3.94166 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.7 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p7 | 1 | 0 | 3.87875 | 3.87875 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.9 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p9 | 1 | 0 | 3.83196 | 3.83196 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.1 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p1 | 1 | 0 | 3.79933 | 3.79933 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.3 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p3 | 1 | 0 | 5.21774 | 5.21774 | `binding_corner`: mos_ss/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.5 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p5 | 1 | 0 | 10.3704 | 10.3704 | `binding_corner`: mos_ss/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.7 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p7 | 1 | 0 | 10.8434 | 10.8434 | `binding_corner`: mos_ff/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.9 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p9 | 1 | 0 | 10.5841 | 10.5841 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer loop phase margin at VOUT = 0.5 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_0p5 | 1 | 0 | 1.28054 | 1.28054 | `min_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 1.0 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1 | 1 | 0 | 1.31811 | 1.31811 | `min_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 1.65 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1p65 | 1 | 0 | 1.26868 | 1.26868 | `min_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 2.4 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p4 | 1 | 0 | 1.27475 | 1.27475 | `min_corner`: mos_ff/27C/3.3V |
+| buffer loop phase margin at VOUT = 2.7 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p7 | 1 | 0 | 1.26194 | 1.26194 | `min_corner`: mos_fs/-40C/3.3V |
+| buffer DC loop gain at VOUT = 0.5 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 30.1591 | 30.1591 | `min_corner`: mos_ss/125C/3.3V |
+| buffer DC loop gain at VOUT = 0.5 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 32.0297 | 32.0297 | `max_corner`: mos_sf/-40C/3.3V |
+| buffer unity-gain frequency at VOUT = 0.5 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 1.16827e+08 | 1.16827e+08 | `min_corner`: mos_ss/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 0.5 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 1.8158e+08 | 1.8158e+08 | `max_corner`: mos_ff/-40C/3.3V |
+| buffer DC loop gain at VOUT = 1.0 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 34.5396 | 34.5396 | `min_corner`: mos_ff/125C/3.3V |
+| buffer DC loop gain at VOUT = 1.0 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 35.2887 | 35.2887 | `max_corner`: mos_sf/-40C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.0 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 1.94885e+08 | 1.94885e+08 | `min_corner`: mos_ff/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.0 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 2.77905e+08 | 2.77905e+08 | `max_corner`: mos_ff/-40C/3.3V |
+| buffer DC loop gain at VOUT = 1.65 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 35.0478 | 35.0478 | `min_corner`: mos_ff/125C/3.3V |
+| buffer DC loop gain at VOUT = 1.65 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 35.8438 | 35.8438 | `max_corner`: mos_ss/-40C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.65 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 1.5086e+08 | 1.5086e+08 | `min_corner`: mos_ss/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.65 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 2.19655e+08 | 2.19655e+08 | `max_corner`: mos_ff/-40C/3.3V |
+
+### cp-tracking-dumpbuf-pvt-resized
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: cp with the DR-010 tracking dump buffer as amended by DR-010 Amendment 1 (#671): MN3/MN4 96u/2u, MP3/MP4 64u/2u, MP1/MP2 9u/0.5u (tails and NMOS pair unchanged), snapshot netlist-snapshots/cp_otabuf_r2.spice (sha256 d251fd5e...), equal to design/sg13cmos5l/netlist/cp.spice modulo its 11-line provenance header
+- **Context**: schematic, not extracted; systematic only (one unit per corner, no Monte Carlo draws)
+- **Conditions**: 5 MOS corners x -40/27/125 C at 3.3 V (DC tracking and trim table, AC loading, AC loop gain), plus mos_tt/27 C at VDD 3.0 and 3.6 V (DC only), plus the pre-#165 source-follower control at mos_tt/27 C; batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report
+- **Method**: klt sim batch runs of RECORD-008's five pinned grids re-issued against the re-sized buffer (testbench/gen_otabuf_r2_pinned.py: only `netlist` differs in each request, and each deck differs only in its banner, .include and the six cp_dumpbuf device lines): DC sweeps (VDUMP-VOUT offset, Icp trim and up/dn mismatch, supply current), AC input-capacitance probe, AC buffer loop-gain probe, and RECORD-005's follower control on the pinned closure; collected with corner identity by testbench/collect_otabuf_r2.py
+- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-009-issue671-tracking-dumpbuf-resized-pvt-pinned.md` (sha256 `35e9aff2f92e065b1d1fbe6bb753223ea1feb5a26c6b209e67b46bce2b2a8d72`)
+- **Table `extrema`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/extrema.csv` (sha256 `c2a8a459bf61601e48d9f1ece5ff9c35733594738baca456f3b0fecb9655b8dc`)
+- **Table `units`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/units.csv` (sha256 `499c22964d487eab540151b9c0d21fbe3e70af09dcb06799ed438404367d6d7f`)
+- **Table `batch-jobs`**: `sim/sg13cmos5l-cp-icp-trim/corners/otabuf-pvt-r2/batch-jobs.csv` (sha256 `8cfb827121c87f293c9401a12fd897d920212958faad47e8f80ebb7f9312860b`)
+- **Note**: DR-010 condition 1 (max |VDUMP-VOUT| idle <= 100 mV, VOUT 0.3-2.7 V) now passes at every trim code: 102 of 102 offset checks over 15 PVT corners and both supply endpoints; the 80 uA code's binding value is 76.95 mV at mos_ss/125 C (23.05 mV inside the bound), against 103.12 mV on the pre-#671 sizing (RECORD-008). The mechanism the amendment addressed is in DR-010 Amendment 1: at the top code the N leg cannot sink its full current at low VDUMP, and the buffer's finite transconductance turns that deficit into offset; the mirror loads were widened and lengthened and the PMOS input pair widened.
+- **Note**: Condition 2 passes at all 210 points but with less margin than before: max 14.69 fF at mos_ff/-40 C, 2.7 V, against 16.9 fF (was 10.84 fF; the wider PMOS pair's gate capacitance). Condition 4 passes at all 75 points: min PM 1.25949 rad (72.2 deg) at mos_ss/-40 C, 2.7 V. Buffer UGF fell from 98.6-277.9 MHz to 43.0-117.7 MHz; DC loop gain rose from 30.2-36.1 dB to 33.9-38.8 dB.
+- **Note**: Whole-cp idle supply current at VOUT = 2.40 V, 10 uA code: 58.42-62.57 uA over PVT (RECORD-008: 56.82-62.74 uA), nominal 61.56 -> 61.80 uA. The Icp trim table and up/dn mismatch are unchanged within 1.7e-6 relative.
+- **Note**: The `binding` column is the value closest to violating its limit (the largest magnitude where a measurement has no limit); `binding_corner` names mos/temperature/supply. The bench's own limit verdicts are not reproduced as a pass/fail column (no ratified spec); `pass`/`fail` count klt's per-unit limit verdicts.
+- **Note**: The pre-#165 source-follower control, re-run on the same closure and engine, still fails condition 1 at all six trim codes with RECORD-005's figures to the last digit (930.4-1126.0 mV); the bound discriminates the follower from the tracking buffer.
+- **Note**: Still owed, tracked in #672: Monte Carlo on the buffer offset, low Icp*Tref, post-layout tracking across PVT (one nominal post-layout point exists since #683, sg13cmos5l-klt-pex-signoff RECORD-012), row 7 across PVT. A closed-loop re-run on the amended buffer is not part of RECORD-009.
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_2p5 | 1 | 0 | 8.70891 | 8.70891 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_5 | 1 | 0 | 9.75671 | 9.75671 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_10 | 1 | 0 | 10.5971 | 10.5971 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_20 | 1 | 0 | 18.9817 | 18.9817 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_40 | 1 | 0 | 38.5406 | 38.5406 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over 15 PVT corners (limit 100 mV) (`binding`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_max_mv_80 | 1 | 0 | 76.951 | 76.951 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| signed VDUMP-VOUT idle at VOUT = 2.40 V, 10 uA code (most negative over 15 corners) (`min`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_at2p40_mv_10 | 1 | 0 | -9.31677 | -9.31677 | `min_corner`: mos_ff/-40C/3.3V |
+| signed VDUMP-VOUT idle at VOUT = 2.40 V, 10 uA code (most positive over 15 corners) (`max`) | mV | `extrema` | grid=dc_pvt, name=ofs_off_at2p40_mv_10 | 1 | 0 | -8.40583 | -8.40583 | `max_corner`: mos_ss/-40C/3.3V |
+| max \|VDUMP-VOUT\| with UP alone, VOUT 0.3-2.7 V, 10 uA code (most negative over 15 corners) (`min`) | mV | `extrema` | grid=dc_pvt, name=ofs_up_max_mv_10 | 1 | 0 | 118.149 | 118.149 | `min_corner`: mos_ff/-40C/3.3V |
+| max \|VDUMP-VOUT\| with UP alone, VOUT 0.3-2.7 V, 10 uA code (most positive over 15 corners) (`max`) | mV | `extrema` | grid=dc_pvt, name=ofs_up_max_mv_10 | 1 | 0 | 161.756 | 161.756 | `max_corner`: mos_ss/125C/3.3V |
+| max \|VDUMP-VOUT\| with DN alone, VOUT 0.3-2.7 V, 10 uA code (most negative over 15 corners) (`min`) | mV | `extrema` | grid=dc_pvt, name=ofs_dn_max_mv_10 | 1 | 0 | 130.556 | 130.556 | `min_corner`: mos_ff/-40C/3.3V |
+| max \|VDUMP-VOUT\| with DN alone, VOUT 0.3-2.7 V, 10 uA code (most positive over 15 corners) (`max`) | mV | `extrema` | grid=dc_pvt, name=ofs_dn_max_mv_10 | 1 | 0 | 173.88 | 173.88 | `max_corner`: mos_ss/27C/3.3V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (most negative over 15 corners) (`min`) | uA | `extrema` | grid=dc_pvt, name=idd_off_at2p40_ua_10 | 1 | 0 | 58.4163 | 58.4163 | `min_corner`: mos_ss/-40C/3.3V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (most positive over 15 corners) (`max`) | uA | `extrema` | grid=dc_pvt, name=idd_off_at2p40_ua_10 | 1 | 0 | 62.5714 | 62.5714 | `max_corner`: mos_ff/-40C/3.3V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code (most negative over 15 corners) (`min`) | % | `extrema` | grid=dc_pvt, name=mm_at1p65_pct_10 | 1 | 0 | -0.208077 | -0.208077 | `min_corner`: mos_ff/-40C/3.3V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code (most positive over 15 corners) (`max`) | % | `extrema` | grid=dc_pvt, name=mm_at1p65_pct_10 | 1 | 0 | -0.143062 | -0.143062 | `max_corner`: mos_ss/125C/3.3V |
+| up/dn mismatch at VOUT = 2.40 V, 10 uA code (most negative over 15 corners) (`min`) | % | `extrema` | grid=dc_pvt, name=mm_at2p40_pct_10 | 1 | 0 | -0.36433 | -0.36433 | `min_corner`: mos_ff/-40C/3.3V |
+| up/dn mismatch at VOUT = 2.40 V, 10 uA code (most positive over 15 corners) (`max`) | % | `extrema` | grid=dc_pvt, name=mm_at2p40_pct_10 | 1 | 0 | -0.240261 | -0.240261 | `max_corner`: mos_ss/125C/3.3V |
+| max \|UP/DN mismatch\|, VOUT 0.9-2.9 V, 10 uA code (most negative over 15 corners) (`min`) | % | `extrema` | grid=dc_pvt, name=mm_absmax_0p90_2p90_pct_10 | 1 | 0 | 0.538242 | 0.538242 | `min_corner`: mos_ss/-40C/3.3V |
+| max \|UP/DN mismatch\|, VOUT 0.9-2.9 V, 10 uA code (most positive over 15 corners) (`max`) | % | `extrema` | grid=dc_pvt, name=mm_absmax_0p90_2p90_pct_10 | 1 | 0 | 0.720603 | 0.720603 | `max_corner`: mos_fs/125C/3.3V |
+| net both-switches-on current at VOUT = 2.70 V, 10 uA code (most negative over 15 corners) (`min`) | nA | `extrema` | grid=dc_pvt, name=inet_both_at2p70_na_10 | 1 | 0 | -47.9557 | -47.9557 | `min_corner`: mos_ff/-40C/3.3V |
+| net both-switches-on current at VOUT = 2.70 V, 10 uA code (most positive over 15 corners) (`max`) | nA | `extrema` | grid=dc_pvt, name=inet_both_at2p70_na_10 | 1 | 0 | -31.1375 | -31.1375 | `max_corner`: mos_ss/125C/3.3V |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_2p5 | 1 | 0 | 7.7376 | 7.7376 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_10 | 1 | 0 | 10.6284 | 10.6284 | `binding_corner`: mos_tt/27C/3.6V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_40 | 1 | 0 | 26.1274 | 26.1274 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: binding value over VDD 3.0/3.6 V at mos_tt/27 C (limit 100 mV) (`binding`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_80 | 1 | 0 | 66.0178 | 66.0178 | `binding_corner`: mos_tt/27C/3.0V; `pass`: 2; `fail`: 0 |
+| max \|VDUMP-VOUT\| idle over the diagnostic window VOUT 0.3-2.9 V, 80 uA code (no limit; P-leg / buffer headroom at a 3.0 V rail) (`max`) | mV | `extrema` | grid=supply, name=ofs_off_max_mv_to2p9_80 | 1 | 0 | 156.077 | 156.077 | `max_corner`: mos_tt/27C/3.0V |
+| max \|UP/DN mismatch\|, VOUT 0.9-2.9 V, 10 uA code (no limit; the 3.0 V unit's P-leg headroom) (`max`) | % | `extrema` | grid=supply, name=mm_absmax_0p90_2p90_pct_10 | 1 | 0 | 24.0624 | 24.0624 | `max_corner`: mos_tt/27C/3.0V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code, both supply endpoints (`min`) | % | `extrema` | grid=supply, name=mm_at1p65_pct_10 | 1 | 0 | -0.171654 | -0.171654 | `min_corner`: mos_tt/27C/3.0V |
+| up/dn mismatch at VOUT = 1.65 V, 10 uA code, both supply endpoints (`max`) | % | `extrema` | grid=supply, name=mm_at1p65_pct_10 | 1 | 0 | -0.169196 | -0.169196 | `max_corner`: mos_tt/27C/3.6V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (3.0 V / 3.6 V) (`min`) | uA | `extrema` | grid=supply, name=idd_off_at2p40_ua_10 | 1 | 0 | 48.3158 | 48.3158 | `min_corner`: mos_tt/27C/3.0V |
+| cp supply current idle at VOUT = 2.40 V, 10 uA code (3.0 V / 3.6 V) (`max`) | uA | `extrema` | grid=supply, name=idd_off_at2p40_ua_10 | 1 | 0 | 62.4773 | 62.4773 | `max_corner`: mos_tt/27C/3.6V |
+| buffer-added VOUT capacitance at VOUT = 0.3 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p3 | 1 | 0 | 6.19719 | 6.19719 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 0.5 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p5 | 1 | 0 | 7.48178 | 7.48178 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 0.7 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p7 | 1 | 0 | 7.63212 | 7.63212 | `binding_corner`: mos_ff/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 0.9 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_0p9 | 1 | 0 | 6.7148 | 6.7148 | `binding_corner`: mos_ss/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.1 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p1 | 1 | 0 | 4.94346 | 4.94346 | `binding_corner`: mos_ss/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.3 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p3 | 1 | 0 | 4.54146 | 4.54146 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.5 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p5 | 1 | 0 | 4.44911 | 4.44911 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.7 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p7 | 1 | 0 | 4.38622 | 4.38622 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 1.9 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_1p9 | 1 | 0 | 4.33947 | 4.33947 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.1 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p1 | 1 | 0 | 4.30674 | 4.30674 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.3 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p3 | 1 | 0 | 4.93003 | 4.93003 | `binding_corner`: mos_ss/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.5 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p5 | 1 | 0 | 13.3689 | 13.3689 | `binding_corner`: mos_ss/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.7 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p7 | 1 | 0 | 14.6882 | 14.6882 | `binding_corner`: mos_ff/-40C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer-added VOUT capacitance at VOUT = 2.9 V: binding value over 15 PVT corners (limit 16.9 fF) (`binding`) | fF | `extrema` | grid=cin_pvt, name=cin_ff_2p9 | 1 | 0 | 14.234 | 14.234 | `binding_corner`: mos_ff/125C/3.3V; `pass`: 15; `fail`: 0 |
+| buffer loop phase margin at VOUT = 0.5 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_0p5 | 1 | 0 | 1.29447 | 1.29447 | `min_corner`: mos_ss/-40C/3.3V |
+| buffer loop phase margin at VOUT = 1.0 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1 | 1 | 0 | 1.45511 | 1.45511 | `min_corner`: mos_ff/-40C/3.3V |
+| buffer loop phase margin at VOUT = 1.65 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_1p65 | 1 | 0 | 1.38369 | 1.38369 | `min_corner`: mos_ss/-40C/3.3V |
+| buffer loop phase margin at VOUT = 2.4 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p4 | 1 | 0 | 1.3959 | 1.3959 | `min_corner`: mos_sf/125C/3.3V |
+| buffer loop phase margin at VOUT = 2.7 V: minimum over 15 PVT corners (limit 0.785398 rad) (`min`) | rad | `extrema` | grid=lg_pvt, name=pm_rad_2p7 | 1 | 0 | 1.25949 | 1.25949 | `min_corner`: mos_ss/-40C/3.3V |
+| buffer DC loop gain at VOUT = 0.5 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 33.934 | 33.934 | `min_corner`: mos_ss/125C/3.3V |
+| buffer DC loop gain at VOUT = 0.5 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_0p5 | 1 | 0 | 36.3653 | 36.3653 | `max_corner`: mos_ff/27C/3.3V |
+| buffer unity-gain frequency at VOUT = 0.5 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 5.13529e+07 | 5.13529e+07 | `min_corner`: mos_ss/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 0.5 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_0p5 | 1 | 0 | 7.59707e+07 | 7.59707e+07 | `max_corner`: mos_ff/-40C/3.3V |
+| buffer DC loop gain at VOUT = 1.0 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 37.3857 | 37.3857 | `min_corner`: mos_ff/125C/3.3V |
+| buffer DC loop gain at VOUT = 1.0 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1 | 1 | 0 | 38.4512 | 38.4512 | `max_corner`: mos_ss/27C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.0 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 8.24472e+07 | 8.24472e+07 | `min_corner`: mos_ss/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.0 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1 | 1 | 0 | 1.17672e+08 | 1.17672e+08 | `max_corner`: mos_ff/-40C/3.3V |
+| buffer DC loop gain at VOUT = 1.65 V (minimum over 15 corners) (`min`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 37.8046 | 37.8046 | `min_corner`: mos_ff/125C/3.3V |
+| buffer DC loop gain at VOUT = 1.65 V (maximum over 15 corners) (`max`) | dB | `extrema` | grid=lg_pvt, name=a0_db_1p65 | 1 | 0 | 38.8415 | 38.8415 | `max_corner`: mos_ss/-40C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.65 V (minimum over 15 corners) (`min`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 6.85503e+07 | 6.85503e+07 | `min_corner`: mos_ss/125C/3.3V |
+| buffer unity-gain frequency at VOUT = 1.65 V (maximum over 15 corners) (`max`) | Hz | `extrema` | grid=lg_pvt, name=ugf_hz_1p65 | 1 | 0 | 1.01317e+08 | 1.01317e+08 | `max_corner`: mos_ff/-40C/3.3V |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure) (`max`) | mV | `extrema` | grid=control, name=ofs_off_max_mv_2p5 | 1 | 0 | 930.425 | 930.425 | `max_corner`: mos_tt/27C/3.3V; `pass`: 0; `fail`: 1 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure) (`max`) | mV | `extrema` | grid=control, name=ofs_off_max_mv_5 | 1 | 0 | 954.748 | 954.748 | `max_corner`: mos_tt/27C/3.3V; `pass`: 0; `fail`: 1 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure) (`max`) | mV | `extrema` | grid=control, name=ofs_off_max_mv_10 | 1 | 0 | 983.678 | 983.678 | `max_corner`: mos_tt/27C/3.3V; `pass`: 0; `fail`: 1 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure) (`max`) | mV | `extrema` | grid=control, name=ofs_off_max_mv_20 | 1 | 0 | 1019.52 | 1019.52 | `max_corner`: mos_tt/27C/3.3V; `pass`: 0; `fail`: 1 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure) (`max`) | mV | `extrema` | grid=control, name=ofs_off_max_mv_40 | 1 | 0 | 1065.41 | 1065.41 | `max_corner`: mos_tt/27C/3.3V; `pass`: 0; `fail`: 1 |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: the pre-#165 source-follower control at mos_tt/27 C (fails the 100 mV bound by design; equals RECORD-005's figure) (`max`) | mV | `extrema` | grid=control, name=ofs_off_max_mv_80 | 1 | 0 | 1125.95 | 1125.95 | `max_corner`: mos_tt/27C/3.3V; `pass`: 0; `fail`: 1 |
+
+### cp-dumpbuf-offset-monte-carlo
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: cp with the DR-010 tracking dump buffer as amended by DR-010 Amendment 1 (#671), frozen as netlist-snapshots/cp_otabuf_r2.spice (sha256 d251fd5e...), a byte copy of sg13cmos5l-cp-icp-trim's RECORD-009 snapshot; equal to design/sg13cmos5l/netlist/cp.spice modulo its provenance header
+- **Context**: schematic, not extracted; Monte Carlo (per-instance mismatch draws, vary=mismatch) on the idle buffer offset VDUMP - VOUT, the random counterpart of sg13cmos5l-cp-icp-trim RECORD-009's systematic grid
+- **Conditions**: 5 mismatch process sections (mos_tt/ss/ff/sf/fs_mismatch) x -40/27/125 C at 3.3 V, N = 100 per section, monte_carlo seed 178 (1500 samples); all six trim codes in one deck sharing one VOUT sweep 0.30-2.90 V, graded over 0.30-2.70 V; batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report and on every runner side; ngspice-47, klt client 0.10.11, fleet runner 0.10.0; controls first: a 3-sample positive probe with non-zero spread and a 20-sample mismatch-disabled control with spread exactly 0 whose single value equals RECORD-009's mos_tt/27 C unit
+- **Method**: klt sim Monte Carlo over tb_cp_otabuf_mc.sp (GENERATED by gen_otabuf_mc.py: the six idle off<code> instances of RECORD-009's DC deck, byte for byte, re-pinned on the Amendment 1 snapshot); per code the idle max |VDUMP - VOUT| over 0.30-2.70 V with RECORD-005/009's expression and 100 mV bound unchanged, the signed offset at 1.65/2.40/2.70 V and the 10 uA supply current; collected, cross-checked (klt's statistics recomputed from the raw samples) and compared with RECORD-009's systematic values by testbench/collect_otabuf_mc.py
+- **Record**: `sim/sg13cmos5l-cp-icp-trim-mc/records/RECORD-005-issue672-dumpbuf-offset-monte-carlo.md` (sha256 `b237c5a12ee8aa802c72102bc484688d8cb773517ee060d816eb428e8ad2e488`)
+- **Table `excursions`**: `sim/sg13cmos5l-cp-icp-trim-mc/corners/otabuf-mc/excursions.csv` (sha256 `77e4f9507ea3a8b6b4c1d153d89002f1c81ba64dd9f815a1687da5b401b12976`)
+- **Table `per_corner`**: `sim/sg13cmos5l-cp-icp-trim-mc/corners/otabuf-mc/per-corner.csv` (sha256 `bf5a7614b53bef4aff0cb2170576b4d3b66e4bfb697e2eda0b4f83dbcaba0541`)
+- **Table `samples`**: `sim/sg13cmos5l-cp-icp-trim-mc/corners/otabuf-mc/samples.csv` (sha256 `b9065c354f27bae225a5cd26bf2c53957ef2d4360c388e8e0cb83b9877feb604`)
+- **Note**: VERDICT against DR-010 condition 1's existing 100 mV bound: no sample of any code at any section reaches it. The worst of 9000 idle-offset samples (1500 x 6 codes) is 90.03 mV at mos_ss/125 C, 80 uA code, 9.97 mV inside the bound; that population has mean 77.50 mV, sigma 4.56 mV, p99.5 89.07 mV against RECORD-009's systematic 76.95 mV. 1500 of 1500 samples pass; no yield target is graded or ratified (spec row 7 proposes none).
+- **Note**: The sample standard deviation of idle max |offset| spans 2.6-5.8 mV across codes and sections. RECORD-009's systematic values span 7.4-77.0 mV. At 10 uA and VOUT = 2.40 V the signed offset has a sample standard deviation of 4.33-5.27 mV across 15 sections. At mos_tt/27 C the mean is -9.39 mV. Six of the 100 draws there shift the signed offset by more than the magnitude of its -9.053 mV systematic value. Sample mc65 measures +1.423 mV, a shift of +10.476 mV.
+- **Note**: For each section and code, the sample mean of max |offset| over the 49 sweep points minus RECORD-009's systematic maximum ranges from +1.64 to +4.53 mV at 2.5-10 uA and from -0.88 to +2.97 mV at 40-80 uA. N = 100 per section resolves a tail to about the 1-2 % level and does not bound the excursion probability below that.
+- **Note**: Mismatch is PDK-revision sensitive (../README): the generator refuses to emit unless the pinned tree's HV MOS subcircuits default to mm_ok=1, and the positive probe is what fails loudly if the draw is dead. klt's own family_mismatch report cannot verify sg13cmos5l (2AMLogic/klayout-tools#5486).
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: population mean over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`mean_mv`) | mV | `excursions` | code=2p5 | 15 | 0 | 10.1291 | 11.6321 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: sample sigma over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`sigma_mv`) | mV | `excursions` | code=2p5 | 15 | 0 | 2.61083 | 4.00932 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: largest sample over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`max_mv`) | mV | `excursions` | code=2p5 | 15 | 0 | 17.9919 | 24.5661 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 2.5 uA code: samples over 100 mV, summed over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`samples_over_bound`) | count | `excursions` | code=2p5 | 15 | 0 | 0 | 0 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: population mean over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`mean_mv`) | mV | `excursions` | code=5 | 15 | 0 | 10.8387 | 12.4728 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: sample sigma over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`sigma_mv`) | mV | `excursions` | code=5 | 15 | 0 | 3.11881 | 4.15727 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: largest sample over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`max_mv`) | mV | `excursions` | code=5 | 15 | 0 | 19.675 | 28.4166 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 5 uA code: samples over 100 mV, summed over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`samples_over_bound`) | count | `excursions` | code=5 | 15 | 0 | 0 | 0 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: population mean over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`mean_mv`) | mV | `excursions` | code=10 | 15 | 0 | 12.2482 | 13.8828 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: sample sigma over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`sigma_mv`) | mV | `excursions` | code=10 | 15 | 0 | 3.07678 | 5.0406 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: largest sample over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`max_mv`) | mV | `excursions` | code=10 | 15 | 0 | 21.6185 | 32.4369 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 10 uA code: samples over 100 mV, summed over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`samples_over_bound`) | count | `excursions` | code=10 | 15 | 0 | 0 | 0 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: population mean over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`mean_mv`) | mV | `excursions` | code=20 | 15 | 0 | 15.273 | 19.8154 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: sample sigma over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`sigma_mv`) | mV | `excursions` | code=20 | 15 | 0 | 3.66627 | 4.64865 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: largest sample over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`max_mv`) | mV | `excursions` | code=20 | 15 | 0 | 25.347 | 34.696 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 20 uA code: samples over 100 mV, summed over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`samples_over_bound`) | count | `excursions` | code=20 | 15 | 0 | 0 | 0 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: population mean over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`mean_mv`) | mV | `excursions` | code=40 | 15 | 0 | 20.7753 | 38.4271 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: sample sigma over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`sigma_mv`) | mV | `excursions` | code=40 | 15 | 0 | 4.72562 | 5.69501 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: largest sample over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`max_mv`) | mV | `excursions` | code=40 | 15 | 0 | 35.0452 | 51.8919 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code: samples over 100 mV, summed over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`samples_over_bound`) | count | `excursions` | code=40 | 15 | 0 | 0 | 0 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: population mean over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`mean_mv`) | mV | `excursions` | code=80 | 15 | 0 | 37.544 | 77.5041 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: sample sigma over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`sigma_mv`) | mV | `excursions` | code=80 | 15 | 0 | 4.09936 | 5.80418 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: largest sample over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`max_mv`) | mV | `excursions` | code=80 | 15 | 0 | 51.8211 | 90.029 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+| max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code: samples over 100 mV, summed over 15 mismatch sections (Monte Carlo, N=100 each; limit 100 mV) (`samples_over_bound`) | count | `excursions` | code=80 | 15 | 0 | 0 | 0 | `corner_id`: 15 distinct (mos_ff_mismatch/novdd/-40C .. mos_tt_mismatch/novdd/27C) |
+
+### closed-loop-real-divider-pvt
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: same DUT as RECORD-002's _o2 runs: committed pfd, DR-010 cp (cp-dr010.spice), loop_filter, vco (XCDECAP stripped, ideal caps at campaign values) and the repaired divider_chain (netlist-snapshots at design/sg13cmos5l/netlist @3da79b6; RECORD-002 sha256 table)
+- **Context**: schematic, pre-layout, closed loop, PVT campaign
+- **Conditions**: RECORD-002's operating point (band 00, f_ref 9.375 MHz, N = 64, 600 MHz): 5 MOS corners x {-40, 27, 125} C at 3.3 V plus mos_tt/27 C at 3.0 and 3.6 V, real arm; behavioural-divider control arm at mos_tt x 3 temps; res_typ everywhere; one 10 us warm-started (.ic vctrl = 1.23 V) transient per unit; ngspice-47, klt client 0.9.3.dev2575+g6bd18bbc8637, runner 0.9.0, staged pinned closure verified per report (PDK-PIN ihp-sg13cmos5l 607e18d4, PDK ihp-sg13g2 5cccb161)
+- **Method**: pre-composed per-unit decks from gen_pvt_requests.py (byte-identical to run.sh's RECORD-002 _o2 body minus klt-owned cards) submitted with klt sim --backend batch --wait-for-capacity 600; graded by pvt_metrics.py: dual-lock verdict and warm lock time from the t_ref/t_fb crossing series via mismatch_gain_metrics.lock_trace_from_edges, per-domain 8-10 us supply-current averages, pre-stated per-unit predictions from divider-max-frequency RECORD-001 and vco-kvco-table RECORD-002 (unpredicted corners marked, never extrapolated)
+- **Record**: `sim/sg13cmos5l-closed-loop-real-divider/records/RECORD-003-closed-loop-pvt-divider-compatible-point.md` (sha256 `652007ce4cdbdcab0a8c3829dd6746b9abde00c849e41b56bca218d6f250cbec`)
+- **Table `units`**: `sim/sg13cmos5l-closed-loop-real-divider/corners/pvt1/pvt_units.csv` (sha256 `8114db7e6458498c3908aa1f215e15684727a2afb112f377126d96f729432bf4`)
+- **Table `batch-jobs`**: `sim/sg13cmos5l-closed-loop-real-divider/corners/pvt1/batch-jobs.csv` (sha256 `4ab67dddf1c316c3b73065c1e1ca0546ec08fe8854d855fe975ba2522926130a`)
+- **Note**: FAILURE RETAINED: mos_ss/125 C / 3.3 V does NOT lock (15/20 scored FB periods at exactly 64 clk edges, 2 at 63, 2 at 65); failing block named divider_chain (vctrl settled mid-range, ruling out vco reach / cp drive). Column bounds over the full table include that row.
+- **Note**: 19/20 units meet the dual-lock criterion (|df/f_ref| < 1 % AND |phase| < 5 % T_ref for >= 20 consecutive cycles); every lock time is warm-started, one run per corner, simulator-deterministic.
+- **Note**: Solver options differ from RECORD-002's nominal deck (cold-corner line reltol=1e-3 vntol=1e-4 abstol=1e-9 trtol=7; ss/-40C additionally uic): at the nominal tuple the two agree to ~0.6 % on static phase and ~0.1 uA per domain current.
+- **Note**: ss/-40C unit ran the uic deck (starts directly from .ic cards); the other 19 units are plain tran starts.
+- **Note**: Row 7/10/11 numbers are NOT proposed by this dataset; R-2's 5 % static-phase gate is evidenced at 16/17 real corners, not all of PVT.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dual-lock acquisition time (longest dual-lock run start); ss/125C row is a non-locked trajectory's longest partial run (`lock_time_s`) | s (WARM-STARTED: .ic vctrl = 1.23 V; not a cold-start acquisition) | `units` | - | 20 | 0 | 1.06717e-07 | 2.02672e-06 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| final-20-cycle static phase error mean (dual-lock criterion bound: 5 %) (`final20_phase_mean`) | fraction of T_ref | `units` | - | 20 | 0 | 0.0124449 | 0.0194503 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| VCO frequency from v(clk) crossings over 8-10 us (`f_vco_hz_8_10us`) | Hz | `units` | - | 20 | 0 | 5.99952e+08 | 6.00026e+08 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| settled control voltage (8-10 us average) (`vc_avg_v`) | V | `units` | - | 20 | 0 | 1.04271 | 1.40071 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| pfd supply current, 8-10 us average (`i_pfd_a`) | A (ngspice source sign: negative = drawn from supply) | `units` | - | 20 | 0 | -2.81547e-05 | -2.25422e-05 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| charge pump supply current, 8-10 us average (`i_cp_a`) | A (ngspice source sign: negative = drawn from supply) | `units` | - | 20 | 0 | -6.26194e-05 | -6.06082e-05 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| vco supply current, 8-10 us average (`i_vco_a`) | A (ngspice source sign: negative = drawn from supply) | `units` | - | 20 | 0 | -0.00175034 | -0.00117545 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| divider_chain supply current, 8-10 us average (0 for the control arm: behavioural divider unloaded) (`i_div_a`) | A (ngspice source sign: negative = drawn from supply) | `units` | - | 20 | 0 | -0.00154064 | 0 | `arm`: control, real; `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
 
 ### schmitt-rewire-rerun-pinned
 
@@ -558,7 +1090,7 @@ the min/max.
 - **Table `schmitt`**: `sim/sg13cmos5l-lock-detector-window/corners/schmitt_bodyfix_batch.csv` (sha256 `79d280073b38fc934f0998aa101898e1597a3534aa69bb883cc29e077d0e0d21`)
 - **Note**: Part of #16 (#139): full-grid rerun on the bodyfix DUT. Ran-on PDK revision is inferred, not pinned, so DUT-only attribution is not claimed; the 20x idd_outlock probe is not covered and RECORD-004's figure stays unreplicated.
 - **Note**: RECORD-004 remains the cited full-PVT source; no consumer figure was replaced.
-- **Gaps**: No ratified spec table (none filed), lock_detector PVT gaps (#139)
+- **Gaps**: No ratified spec table (none filed), lock_detector PVT gaps (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -586,6 +1118,568 @@ the min/max.
 | VCO output duty cycle, XBUF1 PMOS 8.5u (`duty_pct`) | % | `results` | - | 300 | 0 | 46.0241 | 53.866 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `band_code`: 00, 01, 10, 11; `vctrl_v`: 0.3, 0.9, 1.5, 2.1, 2.7 |
 | VCO average supply current, XBUF1 PMOS 8.5u (`idd_avg_a`) | A | `results` | - | 300 | 0 | 0.000914338 | 0.00269779 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `band_code`: 00, 01, 10, 11; `vctrl_v`: 0.3, 0.9, 1.5, 2.1, 2.7 |
 | VCO output duty cycle at 20p/5p timestep, XBUF1 PMOS 8.5u (`duty_pct`) | % | `tstep` | - | 8 | 0 | 48.8546 | 51.8693 | `mos_corner`: mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_typ, res_wcs; `temp_c`: 27, 125; `band_code`: 00, 11; `vctrl_v`: 0.9, 1.5, 2.7; `tstep`: 20p, 5p |
+
+### divider-retiming-sizing-sweep
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: dff_tg_hv width variants (per-group scaling of forward TGs, storage inverters, feedback, output buffer) in the row-3 repaired divider chain; baseline is the frozen divider_chain_repaired.spice
+- **Context**: schematic, pre-layout, partial campaign (issue #189)
+- **Conditions**: setup-time brackets at 3 corners (mos_tt 27 C, mos_ff -40 C, mos_ss 125 C); retime at tt/27 C/3.3 V only for the baseline; ngspice-46 on the klt batch fleet; ran-on PDK revision inferred (f7bca326), NOT the README pin (RECORD-001)
+- **Method**: klt sim batch setup sweeps over width variants x 16 TSU points; t_setup bracket per variant and corner (testbench/analyze.py); closing bound F_close = 1/(t_arr + t_setup)
+- **Record**: `sim/sg13cmos5l-divider-retiming-sizing/records/RECORD-001-xfrt-latch-sizing-sweep.md` (sha256 `98e4cdd24e44c7be51f7d000a97aba43bf67b24d9b838814172838bdd6ed7f8a`)
+- **Table `setup_brackets`**: `sim/sg13cmos5l-divider-retiming-sizing/corners/setup-sizing-sweep2.csv` (sha256 `c7b256baf1845392868bcd6b721f9766698d84f5639148eeec247d0a810ddc91`)
+- **Note**: NOT MET, PARTIAL CAMPAIGN: the closing bound of 1562.0 MHz at 9 corners was not reached and the record claims no closing bound for any resized variant; the baseline closes at <= 922 MHz (t_arr 484.9 ps at tt/27 C, one point; not in the table).
+- **Note**: TABLE IS A TRANSCRIPTION: setup-sizing-sweep2.csv is a 1:1 mechanical transcription of the 24 lines of setup-sizing-sweep2.txt (the 8-variant sizing sweep only) into columns; no value was recomputed. The uniform-scale sweep and retime results are in the record and corners/*.txt, not in this table. The raw batch reports are corners/*.json.gz.
+- **Note**: PDK-CONFOUNDED: the ran-on PDK revision is inferred, not stamped, and is not the README pin.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| t_setup bracket lower bound (captures fail at or below this TSU) (`t_setup_lo_ps`) | ps | `setup_brackets` | - | 24 | 0 | 500 | 1000 | `variant`: cb_f1-0p5-0p5-1, cb_f1-1-0p25-1, cb_f1-1-0p5-1, cb_f1-1-0p5-2, cb_f2-0p5-0p5-1, cb_f2-1-0p25-1, cb_f2-1-0p5-1, cb_fb; `corner`: mos_ff, mos_ss, mos_tt |
+| t_setup bracket upper bound (every tested TSU at or above this captures) (`t_setup_hi_ps`) | ps | `setup_brackets` | - | 24 | 0 | 600 | 1500 | `variant`: cb_f1-0p5-0p5-1, cb_f1-1-0p25-1, cb_f1-1-0p5-1, cb_f1-1-0p5-2, cb_f2-0p5-0p5-1, cb_f2-1-0p25-1, cb_f2-1-0p5-1, cb_fb; `corner`: mos_ff, mos_ss, mos_tt |
+
+### supply-range-vco-lockdet-divider
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: vco.spice, lock_detector_bodyfix.spice (real DUT, cap_cmomi) and divider_chain_repaired.spice, frozen copies in sim/sg13cmos5l-supply-range/netlist-snapshots/
+- **Context**: schematic, pre-layout, supply-range sweep (issue #187, spec row 18 / risk R-9)
+- **Conditions**: VDD 3.0/3.3/3.6 V x 3 bundles (typ mos_tt/27 C, slow mos_ss/125 C, fast mos_ff/-40 C); 225 decks via klt sim --backend batch (ngspice-46, Spot fleet); fleet PDK tree is unstamped and not the README pin (RECORD-001)
+- **Method**: klt sim batch deck-list requests (testbench/run_batch.sh, supply_grid.py); vco frequency over 4 band codes x 5 VCTRL; lock-detector comparator window and bare Schmitt thresholds; divider functional N=64/127 at 100 MHz and retiming at 1562.0 MHz
+- **Record**: `sim/sg13cmos5l-supply-range/records/RECORD-001-supply-range-3p0-3p3-3p6.md` (sha256 `3c7a9fad1b201a61faf3f2f92a4244eab01abaeeab45f164a55ae8432bcceb1e`)
+- **Table `vco`**: `sim/sg13cmos5l-supply-range/corners/vco.csv` (sha256 `6f3f46dbbc2fab5a8565cd9dfda8add0d8e529d7d626e49c3acb1bdd0dbd20e8`)
+- **Table `lock_detector`**: `sim/sg13cmos5l-supply-range/corners/lock_detector.csv` (sha256 `a4ba2d5fcab65459b01bd4b00a574336b9af4452eedb6757ef591669323e28b3`)
+- **Table `divider`**: `sim/sg13cmos5l-supply-range/corners/divider.csv` (sha256 `ff8ea6ac72aa7cabcd47b0b0e93375a9f4232adfaa48d9efaa50106da3a0501b`)
+- **Note**: SUPPLY ENDPOINTS ONLY, 3 BUNDLES: row 18 stays Proposed; no spec bound is moved. mos_sf/mos_fs, resistor-only axis, MOM band and Monte Carlo are not swept.
+- **Note**: CONTROL DISAGREES WITH vco-kvco-table: the 3.3 V vco rows differ from that dataset by up to 3.08 % (floor 431.6 vs 445.3 MHz; ceiling 1575.6 vs 1562.0 MHz); undiagnosed, so supply effects are stated against this run's own 3.3 V rows.
+- **Note**: NOT MEASURED: lock-detector time-domain hysteresis and chatter at 3.0/3.6 V; only the window and bare Schmitt thresholds are covered.
+- **Note**: DIVIDER NOT TABULATED: divider.csv is pinned but has no summarised metric (tdiv_s has NA rows by design). Retiming at 1562.0 MHz is unmet at slow for all VDD (pre-existing, R-3); the typ/3.0 V retime tdiv anomaly (128.8 ns vs ~86 ns) is undiagnosed and a follow-up probe is owed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side)), lock_detector PVT gaps (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| VCO output frequency (`freq_hz`) | Hz | `vco` | - | 180 | 0 | 4.29068e+08 | 1.57559e+09 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6; `band_code`: 00, 01, 10, 11; `vctrl_v`: 0.3, 0.9, 1.5, 2.1, 2.7 |
+| comparator window (rising), row 16 floor >= 2.5 ns (`twin_r_s`) | s | `lock_detector` | - | 9 | 0 | 4.60152e-09 | 1.02485e-08 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6 |
+| bare schmitt_hv upper threshold (`vth_up_v`) | V | `lock_detector` | - | 9 | 0 | 1.89424 | 2.26357 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6 |
+| bare schmitt_hv lower threshold (`vth_dn_v`) | V | `lock_detector` | - | 9 | 0 | 1.02715 | 1.25601 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6 |
+
+### vco-output-levels
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: design/sg13cmos5l/netlist/vco.spice at c62d98c9 (netlist-snapshots/vco.spice), XCDECAP stripped; schematic, current design
+- **Context**: schematic, not extracted; open loop, 50 fF capacitive load on the CLK output pin
+- **Conditions**: 3 PVT bundles (tt/typ, ss/wcs, ff/bcs) x -40/27/125 C x band codes 00/11 x VCTRL 0.3/1.5/2.7 V = 54 transient runs, VDD 3.3 V; ngspice-46 on the klt batch fleet (job klt-sim-3544dd136d8c), runner klt 0.9.0; PDK revisions are the repo pins (ihp-sg13cmos5l 607e18d4 / ihp-sg13g2 5cccb161), commits not read from the worker
+- **Method**: transient; V_OH = minimum of v(clk) over the middle half of a settled high phase, V_OL = maximum over the middle half of a settled low phase (conservative, overshoot not credited)
+- **Record**: `sim/sg13cmos5l-vco-output-levels/records/RECORD-001-vco-output-levels.md` (sha256 `26b03e5bea46fe698386173f0c106997409d076d9dba1dc8916ef86c3a8af400`)
+- **Table `results`**: `sim/sg13cmos5l-vco-output-levels/corners/results.csv` (sha256 `d58433f219434ea602ed3153bdce6615799d5dd340696c0f48df5007ca8323c9`)
+- **Note**: Measures spec row 14 inputs only; no pass/fail bound is stored here. Schematic-level, no mismatch, no post-layout parasitics, mos_sf/mos_fs and band codes 01/10 not swept.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| VCO output high level into 50 fF (`voh_v`) | V | `results` | - | 54 | 0 | 3.00277 | 3.29586 | `mos_corner`: mos_ff, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `band_code`: 00, 11; `vctrl_v`: 0.3, 1.5, 2.7 |
+| VCO output low level into 50 fF (`vol_v`) | V | `results` | - | 54 | 0 | 0.00083 | 0.12174 | `mos_corner`: mos_ff, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `band_code`: 00, 11; `vctrl_v`: 0.3, 1.5, 2.7 |
+
+### divider-retiming-sizing-setup-pvt9
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: dff_tg_hv variants (base; kf=.5; kf=.25; 2/.5/.5/1 on XFRT) in the row-3 repaired divider chain; baseline is the frozen divider_chain_repaired.spice
+- **Context**: schematic, pre-layout, issue #189 remaining increment (RECORD-002)
+- **Conditions**: isolated-flop setup brackets at 9 PVT points (5 MOS corners at 27 C/3.3 V, tt at -40 and 125 C, tt at 2.97 and 3.63 V); ngspice-46 on the klt batch fleet; ran-on PDK revision inferred (f7bca326), NOT the README pin (RECORD-002)
+- **Method**: klt sim batch setup sweeps over width variants x 16 TSU points; t_setup bracket per variant and corner (testbench/analyze.py); closing bound F_close = 1/(t_arr + t_setup)
+- **Record**: `sim/sg13cmos5l-divider-retiming-sizing/records/RECORD-002-retime-and-structural.md` (sha256 `f18b78ab5d69cec057429359ef9bf65cf6abba54b97dd55f585662556b844215`)
+- **Table `setup_brackets_pvt9`**: `sim/sg13cmos5l-divider-retiming-sizing/corners/setup-pvt9.csv` (sha256 `01bc541dc9b6775d2fa13d45b2fba4d4df34bd3aca8aab49437802cf82822245`)
+- **Note**: NOT MET: the closing bound of 1562.0 MHz at 9 corners was not reached by any variant (best deck-arithmetic bound 1301 MHz at tt/-40 C with opposite-edge retiming); ss/27 C and tt/125 C do not divide at 1562 MHz in any variant.
+- **Note**: TABLE IS A TRANSCRIPTION: setup-pvt9.csv is a 1:1 mechanical transcription of the 'setup' lines of corners/analysis-record002.txt into columns; no value was recomputed. Retime results are in the record and corners/analysis-record002.txt. Raw outputs: corners/raw-*.tar.gz.
+- **Note**: PDK-CONFOUNDED: the ran-on PDK revision is inferred, not stamped, and is not the README pin.
+- **Note**: UNRESOLVED: in-situ tfb-tdiv is consistent with next-edge capture, in conflict with these isolated-flop brackets (RECORD-002 Finding 4).
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| t_setup bracket lower bound (captures fail at or below this TSU) (`t_setup_lo_ps`) | ps | `setup_brackets_pvt9` | - | 36 | 0 | 500 | 600 | `variant`: cb_f1-1-0p25-1, cb_f1-1-0p5-1, cb_f2-0p5-0p5-1, cb_fb; `corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt, mos_tt@2.97V, mos_tt@3.63V |
+| t_setup bracket upper bound (every tested TSU at or above this captures) (`t_setup_hi_ps`) | ps | `setup_brackets_pvt9` | - | 36 | 0 | 600 | 700 | `variant`: cb_f1-1-0p25-1, cb_f1-1-0p5-1, cb_f2-0p5-0p5-1, cb_fb; `corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt, mos_tt@2.97V, mos_tt@3.63V |
+
+### divider-retiming-capture-edge-waveform
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: base dff_tg_hv in the row-3 repaired divider chain (frozen divider_chain_repaired.spice), N=64
+- **Context**: schematic, pre-layout, issue #362 (RECORD-003)
+- **Conditions**: 1562.0 MHz, tt/27 C and tt/-40 C at 3.3 V only; ngspice-46 on the klt batch fleet; ran-on PDK revision inferred (f7bca326), NOT the README pin (RECORD-003)
+- **Method**: klt sim batch retime deck with XFRT D/CK/Q and internal nodes saved (gen_sizing_requests.py --waves); 50% crossings read from wrdata output (testbench/analyze_waves.py --csv)
+- **Record**: `sim/sg13cmos5l-divider-retiming-sizing/records/RECORD-003-capture-edge-waveform.md` (sha256 `83d63f69a7ec74ea94b0c27f5a6c9762de697ef73d1d81ad5b0d390d3cb9335b`)
+- **Table `capture_edges`**: `sim/sg13cmos5l-divider-retiming-sizing/corners/capture-edge-waveform.csv` (sha256 `d00bace5948db9ee8b52e21916cf264ae27842a59d45f771fc96299d484b5f93`)
+- **Note**: TWO CORNERS ONLY: tt/27 C and tt/-40 C at 3.3 V; no other PVT point was run with waveforms.
+- **Note**: RISE k+1, FALL k+2: the rising DIVOUT edge is captured at the next CK edge (clk->Q 387 to 451 ps), the falling edge one period later; the isolated setup deck scores Q only within T/4 (RECORD-003 Finding 2).
+- **Note**: PDK-CONFOUNDED: the ran-on PDK revision is inferred, not stamped, and is not the README pin.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| XFRT clk->Q: FB 50% crossing minus the capturing CK rising edge (`clkq_ps`) | ps | `capture_edges` | - | 8 | 0 | 383.8 | 488.2 | `corner`: tt/-40C, tt/27C; `edge`: fall, rise |
+
+### loop-filter-momcap-rerun321
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: loop_filter as drawn (XR1 rppd w=4u l=120u; XC1 cap_cmomi 40u/40u; XC2 10u/10u), frozen snapshot of fac4e4a
+- **Context**: schematic, pre-layout (single-device R1/C1/C2 extraction, closed-form fz/fp)
+- **Conditions**: 3 res corners x -40/27/125 C x 3 uniform MOM-cap fractions (-20/0/+20 %, an engineering placeholder band) = 27 rows; ngspice-46 on the klt batch fleet (probe klt-sim-ace9d0bf810c, grid klt-sim-c165c43bf163), runner klt 0.9.0; ran-on cmos5l tree inferred as store version f7bca326, NOT the legacy README pin; not byte-identical to the original
+- **Method**: 24 klt sim batch decks (testbench/gen_rerun321.py) rendering the original extraction templates; collect_rerun321.py applies run.sh's arithmetic
+- **Record**: `sim/sg13cmos5l-loop-filter-momcap/records/RECORD-003-rc-corner-momcap-rerun-batch.md` (sha256 `75b585175a4d64d1bcceb81be38d512634dbe14ccdba1655ab16fee4a279f061`)
+- **Table `grid`**: `sim/sg13cmos5l-loop-filter-momcap/corners/results_rerun321.csv` (sha256 `6c089f496f1f5d5daed9dc5930c0ca76f25e174038dcfff9bafcee6f43751383`)
+- **Note**: Rerun of RECORD-001 (#321); R1 differs 0.15-0.90 % per row from the original on current PDK content; composite AC cross-check not rerun; MOM band is a placeholder, not a PDK number.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 (rppd) resistance (`r1_ohm`) | ohm | `grid` | - | 27 | 0 | 6909.24 | 8824.63 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+| loop-filter zero fz = 1/(2 pi R1 C1) (`fz_hz`) | Hz | `grid` | - | 27 | 0 | 8.88686e+06 | 1.70257e+07 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+| loop-filter pole fp (`fp_hz`) | Hz | `grid` | - | 27 | 0 | 1.58952e+08 | 3.04524e+08 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+
+### loop-filter-momcap-resized-rerun321
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: loop_filter with resized XR1 (rppd w=0.6u l=810u), frozen snapshot of ffec56a
+- **Context**: schematic, pre-layout (single-device R1/C1/C2 extraction, closed-form fz/fp)
+- **Conditions**: 3 res corners x -40/27/125 C x 3 uniform MOM-cap fractions (-20/0/+20 %, an engineering placeholder band) = 27 rows; ngspice-46 on the klt batch fleet (probe klt-sim-ace9d0bf810c, grid klt-sim-c165c43bf163), runner klt 0.9.0; ran-on cmos5l tree inferred as store version f7bca326, NOT the legacy README pin; not byte-identical to the original
+- **Method**: 24 klt sim batch decks (testbench/gen_rerun321.py) rendering the original extraction templates; collect_rerun321.py applies run.sh's arithmetic
+- **Record**: `sim/sg13cmos5l-loop-filter-momcap/records/RECORD-004-r1-resize-momcap-rerun-batch.md` (sha256 `2bc724204bff570d34d7f49ed430d72f54c7d7d0734ed7c0ffbf18a582ff2ce7`)
+- **Table `grid`**: `sim/sg13cmos5l-loop-filter-momcap/corners/results_resized_rerun321.csv` (sha256 `0688dcc7e27108a4b03bcd40e01ec0746636bdc1437e7896391b9e25c76535d5`)
+- **Note**: Rerun of RECORD-002 (#321); R1 differs 0.99-6.25 % per row from the original and the resized/as-drawn R1 ratio is 42.7-46.5x (not the original's 44.15-44.18x); fz process+temp spread widens to x1.39.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 (rppd) resistance (`r1_ohm`) | ohm | `grid` | - | 27 | 0 | 295284 | 410538 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+| loop-filter zero fz = 1/(2 pi R1 C1) (`fz_hz`) | Hz | `grid` | - | 27 | 0 | 191025 | 398380 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+| loop-filter pole fp (`fp_hz`) | Hz | `grid` | - | 27 | 0 | 3.41671e+06 | 7.12547e+06 | `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `mom_frac`: -0.20, 0.00, 0.20 |
+
+### vco-kvco-table-rerun-pinned
+
+- **PDK**: SG13CMOS5L
+- **Status**: historical
+- **DUT revision**: original vco.spice snapshot (netlist-snapshots/vco.spice, sha256 2d4433ce...b68b, frozen at commit 6250ba8), XCDECAP stripped as run.sh does; NOT today's design
+- **Context**: schematic, not extracted; open loop, no external load
+- **Conditions**: 3 PVT bundles (typ/slow/fast) x 4 band codes x 5 VCTRL points = 60 transient runs; 3.3 V; ngspice-47 on the klt batch fleet (job klt-sim-9c012bb4ecf5), runner klt 0.9.0; run on the PINNED PDK bytes (ihp-sg13cmos5l 607e18d4 / ihp-sg13g2 5cccb161), staged per deck from a clean pinned checkout rather than read from the fleet image, host_resolved empty on all 60 units
+- **Method**: unmodified rerun of RECORD-001's grid as a 60-deck klt sim deck-list request (testbench/gen_rerun318.py); open-loop transient, CLK period measured by ngspice .meas between two later rising edges; byte-identical to RECORD-001 at all 60 points
+- **Record**: `sim/sg13cmos5l-vco-kvco-table/records/RECORD-002-kvco-band-code-table-rerun-pinned.md` (sha256 `3807c3953100855ff6d739087da8f66f4a4d2e83d1935a453cf026c27cd7d959`)
+- **Table `results`**: `sim/sg13cmos5l-vco-kvco-table/corners/results_rerun318.csv` (sha256 `88edf49fa4fb8862ccbbb8cc306ebf37d63d741858271703602b8edae5fe3ad7`)
+- **Note**: Provenance rerun (issue #318: ADDENDUM-001 -> RECORD-002). Supersedes RECORD-001 as the evidence claim; RECORD-001 stays the cited source of the spec figures and no consumer was re-pointed. RECORD-001 itself is grandfathered in records_baseline.json and is not listed here.
+- **Note**: All 60 period_s values are byte-identical to RECORD-001's corners/results.csv, so its table, band floor (445.26 MHz) and top-of-band (1562.0 MHz, fast/band 11/2.7 V) are reproduced rather than replaced. Coverage is RECORD-001's own: a 3-bundle PVT subset, not a full cross-product.
+- **Note**: Device coverage is not identical to the original run: the two cap_cmom* OSDI objects that failed to load on RECORD-001's arm64 host do load here (probe klt-sim-a8b56f40dc7e, 5.315078 pF for the snapshot's own XCDECAP device), while this rerun still keeps XCDECAP stripped exactly as run.sh does, so neither run simulates a cap_cmom device.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| vco open-loop frequency (`freq_hz`) | Hz | `results` | - | 60 | 0 | 4.4526e+08 | 1.56197e+09 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 01, 10, 11; `vctrl_v`: 0.3, 0.9, 1.5, 2.1, 2.7 |
+
+### loop-bw-pm-asdrawn-rerun319
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: as-drawn loop_filter (XR1 rppd w=4u l=120u; XC1 cap_cmomi 40u/40u; XC2 10u/10u), frozen snapshot of b37918d, with that commit's own Kvco / R-C / Icp input tables
+- **Context**: schematic, pre-layout (linearised open-loop AC around the real loop_filter subckt)
+- **Conditions**: 3 PVT bundles x 2 band codes x 2 Kvco intervals (mid/top) x the f_ref/N scenarios admissible at 25 and 10 MHz x 6 Icp trim codes = 90 real-subckt rows; ngspice-47 on the klt batch fleet (probe klt-sim-e183a39e0aa7, chunks klt-sim-997eb4944388 / klt-sim-7f10e2c88d6f / klt-sim-21533b443486 / klt-sim-9bcc4d50231a), runner klt 0.9.0, client klt 0.9.3.dev256; pinned PDK model bytes staged with the decks (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...), nothing host-resolved on the runner; the originals state ngspice-46 and no host, so neither is reproduced
+- **Method**: 254 klt sim batch decks (testbench/gen_rerun319.py) re-driving b37918d's own run.sh Python with only the ngspice call replaced
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-006-loop-bandwidth-pm-rerun-batch.md` (sha256 `c2e2c135cba2c388d2d70c03183f3e5a79056a7bfae8ac75853ecc6e6c2dd0d8`)
+- **Table `results`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_rerun319.csv` (sha256 `5ce739c56dd651c37f0acb2c5399a4e19dae94e83c4dca7190293d1387887a74`)
+- **Note**: Rerun of RECORD-001 (#319). All four outputs byte-identical to the original's committed artifacts, sha256 for sha256 (results_rerun319.csv 90 rows, mom_band_rerun319.csv, proposal_rerun319.csv, crosscheck_rerun319.txt): 0 of 90 rows meet PM >= 45 deg, 0 meet both criteria, 0 verdict flips. Byte-identity across the engine-build/host/transport differences bounds their aggregate effect at zero at the committed precision and confirms the original ran on PDK content equal to the pinned trees.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| loop crossover frequency (`fc_hz`) | Hz | `results` | - | 90 | 0 | 331773 | 4.63866e+06 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: mid, top; `fref_hz`: 1.000000e+07, 2.500000e+07; `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+| phase margin (all rows, including rows that fail the record's own PM threshold) (`pm_deg`) | deg | `results` | - | 90 | 0 | 1.55 | 20.331 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: mid, top; `fref_hz`: 1.000000e+07, 2.500000e+07; `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+
+### loop-bw-pm-icp-refresh-rerun319
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: as-drawn loop_filter, frozen snapshot of f54b9ef — identical to the b37918d arm except for the post-DR-006 Icp input table that commit introduced
+- **Context**: schematic, pre-layout (linearised open-loop AC around the real loop_filter subckt)
+- **Conditions**: 3 PVT bundles x 2 band codes x 2 Kvco intervals (mid/top) x the f_ref/N scenarios admissible at 25 and 10 MHz x 6 Icp trim codes = 90 real-subckt rows; ngspice-47 on the klt batch fleet (probe klt-sim-e183a39e0aa7, chunks klt-sim-d2360b2b6ca5 / klt-sim-22334b66be5c / klt-sim-db47ac78080f / klt-sim-80a15f762b4a), runner klt 0.9.0, client klt 0.9.3.dev256; pinned PDK model bytes staged with the decks (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...), nothing host-resolved on the runner; the originals state ngspice-46 and no host, so neither is reproduced
+- **Method**: 254 klt sim batch decks (testbench/gen_rerun319.py) re-driving f54b9ef's own run.sh Python with only the ngspice call replaced
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-007-icp-input-refresh-rerun-batch.md` (sha256 `afd1a0528bcda159bbc9eb8fe6b87f152fecd48c3987c6fb46ed9b43ff3abb4a`)
+- **Table `results`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_icp_refresh_rerun319.csv` (sha256 `6d9ec4448ddff62afc1e69fd47525455d33ec7e7b4f60c7285621642693ccb17`)
+- **Note**: Rerun of RECORD-002 (#319). All four outputs byte-identical to the original's committed artifacts, sha256 for sha256: 0 of 90 rows meet PM >= 45 deg, 0 verdict flips. Running this arm against the b37918d arm on one fleet, engine and pinned PDK re-tests the original's own differential claim on its committed artifacts: max 0.788 % on icp_a, 0.394 % on fc_hz, 0.430 % on pm_deg, no verdict flips (the original's prose quotes 0.782/0.392/0.428 from its unrounded in-memory values).
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| loop crossover frequency (`fc_hz`) | Hz | `results` | - | 90 | 0 | 330676 | 4.63564e+06 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: mid, top; `fref_hz`: 1.000000e+07, 2.500000e+07; `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+| phase margin (all rows, including rows that fail the record's own PM threshold) (`pm_deg`) | deg | `results` | - | 90 | 0 | 1.545 | 20.345 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: mid, top; `fref_hz`: 1.000000e+07, 2.500000e+07; `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+
+### loop-bw-pm-resized-rerun319
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: resized loop_filter (XR1 rppd w=0.6u l=810u, ~x44.2), frozen snapshot of ffec56a, with that commit's own input tables
+- **Context**: schematic, pre-layout (linearised open-loop AC around the real resized loop_filter subckt)
+- **Conditions**: 3 PVT bundles x 2 band codes x 3 Kvco intervals (low/mid/top) x the 12-point DR-005 amended f_ref grid where N lands in [64,127] x 6 Icp trim codes = 426 real-subckt rows; ngspice-47 on the klt batch fleet (probe klt-sim-e183a39e0aa7, 11 chunk jobs per arm), runner klt 0.9.0, client klt 0.9.3.dev256; pinned PDK model bytes staged with the decks (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...), nothing host-resolved on the runner; the originals state ngspice-46 and no host, so neither is reproduced; plus a 682-deck control arm on the Icp table the original actually consumed
+- **Method**: 682 klt sim batch decks per arm (testbench/gen_rerun319.py) re-driving ffec56a's own run.sh Python with only the ngspice call replaced, on the pinned PDK bytes staged beside the decks; two arms differing only in the Icp input table
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-008-r1-resize-full-fref-range-rerun-batch.md` (sha256 `c890437ebbbef504044526c59c8bc65bf43f7dc24be960bf44bb44e74bd47058`)
+- **Table `results_resized`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_rerun319.csv` (sha256 `c00bdecdab3781a81b94fc2154c6fe0a7d9c6532c9bc353cefec11ddacc59a24`)
+- **Table `results_resized_origicp`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_origicp_rerun319.csv` (sha256 `a2397a8ac202820ac380b898b0d4543cdd41bcd0e4f17f6cdbd0ba7db29f5370`)
+- **Note**: Rerun of RECORD-002 (r1-resize) (#319). The control arm (the Icp table the original actually consumed) is byte-identical to the original's committed results_resized.csv and crosscheck_resized.txt; the primary arm (that commit's own refreshed table) differs only through that input: max dPM 0.128 deg, 0 verdict flips of 426 rows, 16 of 17 full-3-bundle-coverage (band, Kvco interval, f_ref) regions meet both criteria, exactly as in the original.
+- **Note**: The original's committed results_resized.csv carries the pre-#72 Icp values its own tree had already superseded, so it is not what that commit's run.sh reproduces; the control arm's byte-identity proves the original consumed exactly the older table. Recorded, not corrected.
+- **Note**: An earlier in-PR version of this rerun (commit 156716f) ran the same grids on the fleet image's own newer PDK tree and reported 14 flips / 14 of 17 with PM moving up to 1.997 deg; that observation is PDK drift (cornerRES.lib, amplified by the x44.2 R1 resize), kept labelled as such in RECORD-008, and raises no consequence for DR-007/DR-008, whose sizing bases stand as originally recorded.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| loop crossover frequency (`fc_hz`) | Hz | `results_resized` | - | 426 | 0 | 147584 | 1.03768e+07 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: low, mid, top; `fref_hz`: 10 distinct (4.500000e+06 .. 2.200000e+07); `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+| phase margin (all rows, including rows that fail the record's own PM threshold) (`pm_deg`) | deg | `results_resized` | - | 426 | 0 | 17.611 | 59.199 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: low, mid, top; `fref_hz`: 10 distinct (4.500000e+06 .. 2.200000e+07); `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+| loop crossover frequency (`fc_hz`) | Hz | `results_resized_origicp` | - | 426 | 0 | 148227 | 1.03836e+07 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: low, mid, top; `fref_hz`: 10 distinct (4.500000e+06 .. 2.200000e+07); `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+| phase margin (all rows, including rows that fail the record's own PM threshold) (`pm_deg`) | deg | `results_resized_origicp` | - | 426 | 0 | 17.609 | 59.199 | `pvt_bundle`: fast, slow, typ; `band_code`: 00, 11; `kvco_interval`: low, mid, top; `fref_hz`: 10 distinct (4.500000e+06 .. 2.200000e+07); `trim_code`: 10u, 2.5u, 20u, 40u, 5u, 80u |
+
+### cp-mismatch-mc
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: DR-010 cp: netlist-snapshots/cp.spice frozen from design/sg13cmos5l/netlist/cp.spice at commit 093ab2c (the pre-DR-010 snapshot RECORD-001 used is preserved as cp-f54b9ef.spice)
+- **Context**: schematic, not extracted; ideal reference currents; UP/DN switches held static (DC)
+- **Conditions**: 5 mismatch-enabled MOS sections (mos_{tt,ss,ff,sf,fs}_mismatch) x -40/27/125 C x N = 100 = 1500 samples, monte_carlo seed 178, vary=mismatch; VDD 3.3 V, VOUT 2.40 V, Iref 10 uA; batch fleet, 13 shards, client klt 0.9.2.dev930, runner klt 0.9.0, ngspice-47; pinned PDK model bytes staged with the job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...)
+- **Method**: klt sim Monte Carlo over the process/temperature corner axes; one DC sweep of Vup over {0, VDD} per sample so both legs come from the same draw; klt yield (0.9.1) envelope over mismatch_pct
+- **Record**: `sim/sg13cmos5l-cp-icp-trim-mc/records/RECORD-002-cp-mismatch-mc-yield.md` (sha256 `b2c468d8d76779806ff6432e30b74f80d9d60d095d89713ea1f91ef74ad63ea0`)
+- **Record**: `sim/sg13cmos5l-cp-icp-trim-mc/records/RECORD-001-mismatch-model-confirmed-campaign-blocked.md` (sha256 `955933709c0009bc54c31ac566518f6fe72f8ab843f2694ebd07ee1a925777ba`)
+- **Record**: `sim/sg13cmos5l-cp-icp-trim-mc/records/RECORD-003-regrade-proposed-limit.md` (sha256 `fd399096307c12e9d698f62bf9e77b3364cbd4c1896fd8b7aa442a02a8783d51`)
+- **Table `mc_samples`**: `sim/sg13cmos5l-cp-icp-trim-mc/corners/mc-samples.csv` (sha256 `050a211d68445e9e052ae46807008a4461b20aea8d50a1aee52ec8ee403abde2`)
+- **Note**: Yield estimate and confidence interval are in reports/yield.mc.json and RECORD-002, not here: this table is the raw sample set, so the yield stays recomputable against any later ratified limit without re-simulating.
+- **Note**: The +/-3.5 % the samples were graded against was the bench's own evidence-derived screening limit, NOT a ratified spec number, and no target_yield was declared. It is now RETIRED by spec/decision-records/DR-013-cp-mismatch-limit.md (issue #385): the gain it was derived from was re-measured on the DR-010 cp and is ~30x smaller, of the opposite sign, and not through the origin (see dataset cp-mismatch-phase-error-gain). testbench/mc.request.json is unedited, so its min/max is history rather than a live bound.
+- **Note**: klt yield's sample-size verdict is `insufficient` (N = 1500 gives +/-2.47 pp; 8907 needed for the default +/-1 pp), so T1 item 6 analog grades unmet / undersized_sample.
+- **Note**: Mismatch is only live on the PDK pin: the newer ihp-sg13cmos5l install defaults sg13_hv_[np]mos to mm_ok=0 and this repo's netlists carry no mm_ok=, which silently yields sigma 0. See RECORD-002 and 2AMLogic/klayout-tools#5486.
+- **Note**: RECORD-003 re-grades these same 1500 draws with klt yield --limits against DR-013's evidence-coverage bound of +/-11.92 % (how far RECORD-014's evidence reaches, NOT a spec limit): 99.60 % (95 % CI [99.13 %, 99.85 %]), Cpk 0.9973, required_n 154, and klt yield's sample-size verdict turns `sufficient`. Still no target_yield; the manifest is not re-pointed and T1 item 6 analog still grades unmet / undersized_sample against reports/yield.mc.json.
+- **Note**: The negative_control warning survives both envelopes: no seeded known-bad variant has shown these statistics can detect a degraded design. The bench's zero-spread control is the opposite kind of control and does not qualify; see RECORD-003 for the disposition.
+- **Gaps**: No ratified spec table (none filed), cp up/dn mismatch yield graded against the retired +/-3.5 % screening value, undersized for the default CI (#389), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cp up/dn mirror mismatch, per Monte Carlo sample (`mismatch_pct`) | % | `mc_samples` | - | 1500 | 0 | -13.6157 | 14.0069 | `process`: mos_ff_mismatch, mos_fs_mismatch, mos_sf_mismatch, mos_ss_mismatch, mos_tt_mismatch; `temperature_c`: -40, 27, 125 |
+| cp UP-leg current, per Monte Carlo sample (`iup_a`) | A | `mc_samples` | - | 1500 | 0 | 9.5424e-06 | 1.06827e-05 | `process`: mos_ff_mismatch, mos_fs_mismatch, mos_sf_mismatch, mos_ss_mismatch, mos_tt_mismatch; `temperature_c`: -40, 27, 125 |
+| cp DN-leg current, per Monte Carlo sample (`idn_a`) | A | `mc_samples` | - | 1500 | 0 | -1.14617e-05 | -8.89743e-06 | `process`: mos_ff_mismatch, mos_fs_mismatch, mos_sf_mismatch, mos_ss_mismatch, mos_tt_mismatch; `temperature_c`: -40, 27, 125 |
+
+### divider-max-frequency
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: netlist-snapshots/divider_chain.spice frozen from design/sg13cmos5l/netlist/divider_chain.spice at commit 1b0f9c9 (origin/main; comment-stripped body identical to the closed-loop-real-divider snapshot)
+- **Context**: schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT
+- **Conditions**: 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x N in {64 (000000), 127 (111111)} x 640-1562 MHz (coarse 64 MHz, refine 16 MHz); 20 ps timestep, reltol 0.001; 80 ps clock edges (tb_div_speed convention); batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47
+- **Method**: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings (ck, and ck1..ck5/divout on stage-count units), bucketed per FB period, scored against N; per-corner exact-N bound = last swept frequency with all scored periods == N (scored = FB period fully inside the time window [2.0*N/f, 7.5*N/f]: the first scored period is 2 or 3 in practice, >= 4 required for exact); anchored against the closed-loop slug's committed 640 MHz / 1.28 GHz bracket on the byte-identical DUT
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-001-divider-max-frequency-per-corner.md` (sha256 `89a9c27cc0cd202041128a0d6ec5faa086fd47c903bbc4b23d97339577670787`)
+- **Table `by-corner`**: `sim/sg13cmos5l-divider-max-frequency/corners/max-freq-by-corner.csv` (sha256 `ec71f4fe77deb56dfbf406c818a32747ddc53fa29040065bdc00523ec174f65e`)
+- **Table `per-unit`**: `sim/sg13cmos5l-divider-max-frequency/corners/maxfreq.csv` (sha256 `8fef66024fca98c851b1bd02e7f41ac69099b45c0ea1c9a4a8fb292891a81bcf`)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| highest swept input frequency where every scored FB period contains exactly N clock edges (one-sided cells: NA means no exact point anywhere in the swept range) (`last_exact_fin_mhz`) | MHz | `by-corner` | - | 18 | 1 | 656 | 1312 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63; `n_nominal`: 64, 127 |
+| lowest swept input frequency where a scored FB period miscounts (one-sided cells: NA means exact at every swept frequency) (`first_fail_fin_mhz`) | MHz | `by-corner` | - | 18 | 0 | 640 | 1328 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63; `n_nominal`: 64, 127 |
+
+### cp-mismatch-mc-negative-control
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: netlist-snapshots/cp-mm_p12.spice: this bench's committed cp.spice (sha256 063450257a9b3ab2...) with ONLY the two cp_leg_p cascode mirror widths scaled by k = 1.131043 (24u -> 27.145036u) -- RECORD-014's mm_p12 point, a +11.97 % DC mismatch, about 3.1 sigma of the campaign's measured 3.8769 % sigma; every other device line byte-identical
+- **Context**: seeded known-bad negative control for the cp-mismatch-mc campaign, closing RECORD-003's carried disposition (the klt yield 'no measurement declared a negative_control' warning). The committed campaign and both committed envelopes are NOT re-simulated or edited; the two new envelopes sit beside them and the manifest citation is not re-pointed
+- **Conditions**: mos_tt_mismatch / 27 C, N = 100, monte_carlo seed 178 (the campaign's own seed; per-sample seeds key on the corner's index in the request, so the single-corner control's draws coincide seed-for-seed with the campaign's first slice, mos_tt_mismatch/-40C -- control draw i is seed-identical to that slice's draw i (100/100) and shares no seeds with the 27C slice; no same-temperature draw pairing exists and the grading is unpaired against the nominal population); VDD 3.3 V, VOUT 2.40 V, Iref 10 uA; control campaign on the batch fleet (klt-sim-8ecae6282d9f), ngspice-47, client klt 0.9.2.dev1029+g76f47afa48f1; merge and both re-grades offline, klt yield-samples / klt yield 0.9.2 in a uvx throwaway env, no simulator
+- **Method**: klt sim Monte Carlo over tb_cp_mc_mm_p12.sp (tb_cp_mc.sp byte for byte apart from the .include and header: same operating point, same mismatch_pct expression and limits); klt yield-samples merges the control with the committed 1500-draw set; klt yield re-grades at both committed limit sets (+/-3.5 % and +/-11.92 %)
+- **Record**: `sim/sg13cmos5l-cp-icp-trim-mc/records/RECORD-004-negative-control-mm-p12.md` (sha256 `88bffe3303ffe267f8414533af227bf80003590cccff4919ab59b13cd2784983`)
+- **Table `mm_p12_report`**: `sim/sg13cmos5l-cp-icp-trim-mc/reports/sim.mc.mm_p12.json` (sha256 `d5d2d47658eab1c0a78a607c2267c1ad65f20bd4ce4f286623157f21eb501275`)
+- **Note**: VERDICT: negative_control reads detected at BOTH committed limit sets -- control empirical yield 1 % (CI [0.03, 5.45]) at +/-3.5 % against nominal 63.47 %, and 46 % (CI [35.98, 56.26]) at +/-11.92 % against nominal 99.60 %; no CI overlap either way.
+- **Note**: Sanity: the nominal fields of both new envelopes are byte-identical to the committed ones (the merge changed nothing but the control), and the 'no measurement declared a negative_control' warning is gone; each new envelope carries only the same no-declared-yield advisory the committed envelopes carry.
+- **Note**: NOT shown by this control: one process section (mos_tt_mismatch only), one temperature (27 C only -- RECORD-002 reports the spread peaks at -40 C), one injected defect on one mirror leg (RECORD-014's substitution style, not switching-charge, bias-replica or dump-buffer offset).
+- **Note**: A discarded first submission (sigma exactly 0 on all 100 draws, job klt-sim-70583a612331) ran against the newer-install tree whose HV MOS mismatch subcircuits default to mm_ok=0; the committed control comes from the request re-pointed at the pinned tree, verified with gen_requests.py's mm_ok closure check first.
+- **Gaps**: No ratified spec table (none filed), cp up/dn mismatch yield graded against the retired +/-3.5 % screening value, undersized for the default CI (#389)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| seeded-control mismatch_pct distribution mean (draws centre +12.27 %, where the k = 1.131043 seeding aims) (`mean`) | % | `mm_p12_report` | - | 1 | 0 | 12.2735 | 12.2735 | `corner_id`: mos_tt_mismatch/novdd/27C |
+| seeded-control mismatch_pct sigma (about 12 % below the committed campaign's 3.973 % per-corner sigma at this corner) (`stddev`) | % | `mm_p12_report` | - | 1 | 0 | 3.47971 | 3.47971 | `corner_id`: mos_tt_mismatch/novdd/27C |
+| seeded-control lowest draw -- the one draw inside +/-3.5 % (`min`) | % | `mm_p12_report` | - | 1 | 0 | 1.60893 | 1.60893 | `corner_id`: mos_tt_mismatch/novdd/27C |
+| seeded-control highest draw (`max`) | % | `mm_p12_report` | - | 1 | 0 | 18.3034 | 18.3034 | `corner_id`: mos_tt_mismatch/novdd/27C |
+
+### pfd-ref-input-thresholds
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: design/sg13cmos5l/netlist/pfd.spice as committed at run time (byte-identical snapshot under sim/sg13cmos5l-pfd-input-threshold/netlist-snapshots/)
+- **Context**: schematic, not extracted
+- **Conditions**: 9 correlated PVT bundle x VDD corners of the row-2 operating box (fast = mos_ff/res_bcs/-40 C, typ = mos_tt/res_typ/27 C, slow = mos_ss/res_wcs/125 C; x 3.0/3.3/3.6 V); stimulus at the row-2 range endpoints 3.5 and 24.4 MHz, 30 % and 70 % duty
+- **Method**: DC sweep trip points on the REF edgedet's internal nodes (d1, xd5; ntmp reported as sweep minimum -- it never crosses mid-rail in DC) plus 32-step edge-registration ladders counted on edgedet OUT, FB driven as a full-rail copy so the PFD reset path cycles
+- **Record**: `sim/sg13cmos5l-pfd-input-threshold/records/RECORD-001-pfd-ref-input-thresholds.md` (sha256 `6a5c84669946f017caac62a28ee9e5bfe928f1e99cfab28dc87cdc803a5a849d`)
+- **Table `results`**: `sim/sg13cmos5l-pfd-input-threshold/corners/results.csv` (sha256 `3336e0cf06dc3464ea1fcac0d82b553b5986b7cfd95d4cb9659beb8ef4176cbf`)
+- **Note**: Proposes no V_IL / V_IH spec value; row 2's electrical levels stay open pending DR-002 (target-spec R-5).
+- **Note**: The boundary is one ladder step deep (0.9 x VDD / 31, ~96 mV at 3.3 V); the pass/fail pair in the CSV brackets it, and the V_IL boundary brackets the DC d1 trip at 32/36 stimulus points.
+- **Note**: Boundary values are identical across all four stimulus points at every corner: no frequency/duty dependence resolved at ladder resolution.
+- **Note**: DR-005's proposed 1-25 MHz widening is NOT covered; the grid is row 2's ratified 3.5-24.4 MHz endpoints, which is what R-5 gates on.
+- **Note**: The fleet image's ihp-sg13cmos5l working tree is unstamped; see the record's PDK note (same disclosure as sg13cmos5l-supply-range RECORD-001).
+- **Note**: The res_corner column (res_typ/res_wcs/res_bcs) records PVT bundle identity only: the named resistor corner is NOT applied to any deck (every deck loads only cornerMOShv.lib) and is immaterial here, since the DUT instantiates no resistor devices -- see the bench's corners/matrix.md.
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DC switching threshold of the REF input inverter (edgedet d1) (`vth_d1_v`) | V | `results` | kind=dc | 9 | 0 | 1.3461 | 1.71992 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6 |
+| DC trip of the edgedet 5-inverter delayed leg (xd5) (`vth_xd5_v`) | V | `results` | kind=dc | 9 | 0 | 1.35 | 1.72196 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6 |
+| mid-rail crossing of the nand output ntmp in the DC sweep (none exists at any corner; column is NA) (`vth_ntmp_v`) | V | `results` | kind=dc | 9 | 9 | n/a | n/a | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6 |
+| highest REF low level that still registers every rising edge (last passing il ladder step) (`v_pass_v`) | V | `results` | kind=il | 36 | 0 | 1.30645 | 1.67226 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6; `freq_mhz`: 3.5, 24.4; `duty_pct`: 30, 70 |
+| first failing REF low level (one ladder step above the il boundary) (`v_fail_v`) | V | `results` | kind=il | 36 | 0 | 1.39355 | 1.77677 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6; `freq_mhz`: 3.5, 24.4; `duty_pct`: 30, 70 |
+| lowest REF high level that still registers every rising edge (last passing ih ladder step) (`v_pass_v`) | V | `results` | kind=ih | 36 | 0 | 1.60645 | 2.03226 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6; `freq_mhz`: 3.5, 24.4; `duty_pct`: 30, 70 |
+| first failing REF high level (one ladder step below the ih boundary) (`v_fail_v`) | V | `results` | kind=ih | 36 | 0 | 1.51936 | 1.92774 | `bundle`: fast, slow, typ; `vdd_v`: 3.0, 3.3, 3.6; `freq_mhz`: 3.5, 24.4; `duty_pct`: 30, 70 |
+
+### sg13cmos5l-vco-period-jitter-method
+
+- **PDK**: SG13CMOS5L (reads both trees: ihp-sg13cmos5l + ihp-sg13g2 model symlinks)
+- **Status**: current
+- **DUT revision**: design/sg13cmos5l/netlist/vco.spice frozen at commit c62d98c9 (netlist-snapshots/vco.spice)
+- **Context**: schematic, open loop, free-running ring with injected calibrated trrandom noise sources
+- **Conditions**: method bench at ONE corner (mos_tt/res_typ, 27C, 3.3V, band 00, VCTRL=1.5V) plus the committed per-op PVT calibration (3 bundles x bands 00/11 x VCTRL 1.5/2.1, fleet jobs klt-sim-39e7c6d71222 + klt-sim-e86689a78f3b, ngspice-47); the seeded PVT grid itself is parked on the batch runner image (2AMLogic/2am#8459), not on the closed klt seed issue
+- **Method**: transient-noise injection: one aggregate white current source per ring stage (trrandom gaussian, ts=10ps), calibrated against .noise on a linear-biased single vco_stage; crossings of the buffered output
+- **Record**: `sim/sg13cmos5l-vco-period-jitter/records/RECORD-001-period-jitter-method.md` (sha256 `e2c495a002841dce7ae51f4e99794518efec82960674a1f4668147511c04f18c`)
+- **Record**: `sim/sg13cmos5l-vco-period-jitter/records/RECORD-002-calibration-devices-split.md` (sha256 `ad0e80abba16d1fe4ae4c3a4d0123cb114feec96ea452effceb5533c22a0e90a`)
+- **Table `jitter`**: `sim/sg13cmos5l-vco-period-jitter/corners/period_jitter.csv` (sha256 `73a685a2d7df6fe636b961e496592d60f5658d60323dfc162b1cb1716a3717e5`)
+- **Table `psd`**: `sim/sg13cmos5l-vco-period-jitter/corners/calibration_psd.csv` (sha256 `e0ca894dc0533c84f9b6f71e5f05bcf8cbc3d1eac04a5d7e8b749b96520576bb`)
+- **Table `cal_pvt`**: `sim/sg13cmos5l-vco-period-jitter/corners/calibration_pvt.csv` (sha256 `37b85720f41407b80ba206f2639b839c273eb10f10019b8704082559f0eb1a6a`)
+- **Note**: White-thermal floor only: flicker, bias-network, buffer, resistor, substrate and supply noise excluded; calibrated at a linear-region bias and applied to the switching ring (RECORD-001 'What this does not bound').
+- **Note**: Not a spec figure: no row 8/12 bound is proposed; rows stay O (gate R-7).
+- **Gaps**: No ratified spec table (none filed), VCO period-jitter method and per-point PVT calibration exist; the seeded fleet grid waits on the batch runner image (#518)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| period jitter rms, noise-on units at calibrated sigma and .tran 10p (3 seeds + bit-identical rerun) (`rms_jitter_s`) | s | `jitter` | sigma_a=7.68923e-07, tran_step_s=10p | 4 | 0 | 4.44695e-13 | 4.714e-13 | `unit`: ring_s42_t10p, ring_s42_t10p_rep, ring_s43_t10p, ring_s44_t10p; `seed`: 42, 43, 44 |
+| period jitter rms as % of period, same units (`rms_pct_of_period`) | % | `jitter` | sigma_a=7.68923e-07, tran_step_s=10p | 4 | 0 | 0.029008 | 0.03075 | `unit`: ring_s42_t10p, ring_s42_t10p_rep, ring_s43_t10p, ring_s44_t10p; `seed`: 42, 43, 44 |
+| calibration transient-PSD vs .noise density ratio, in-band (100MHz-10GHz), both seeds (`ratio`) | ratio | `psd` | - | 82 | 0 | 0.7859 | 1.1981 | `unit`: cal_tran_s42, cal_tran_s43 |
+| per-op calibrated trrandom source sigma (one aggregate white current per ring stage, ts=10ps), fleet .noise/.ac calibration per (bundle, band, VCTRL) (`sigma_a`) | A | `cal_pvt` | - | 12 | 0 | 7.49153e-07 | 8.22837e-07 | `bundle`: fast, slow, typ; `band_code`: 00, 11; `vctrl_v`: 1.5, 2.1 |
+
+### vco-decap-momcap-rerun316
+
+- **PDK**: SG13CMOS5L (reads both trees: ihp-sg13cmos5l + ihp-sg13g2 model symlinks)
+- **Status**: current
+- **DUT revision**: vco.XCDECAP as drawn (cap_cmomi w=70u l=70u mmin=1 mmax=4 feed=double subblock=0 m=1 mm_ok=1), same DUT line as RECORD-001; no netlist edited
+- **Context**: schematic, pre-layout (single-device C extraction and an RC pole against an illustrative R_src = 3000 ohm, not a measured impedance)
+- **Conditions**: 3 temperature extractions (-40/27/125 C) and 3 MOM-fraction pole sweeps (-20/0/+20 %, an engineering placeholder band) at 27 C; ngspice-46 on the klt batch fleet (4 jobs, runner klt 0.9.0); ran-on cmos5l tree inferred as store version f7bca326, NOT the legacy README pin; worker model-card revision not proven
+- **Method**: klt sim --batch-set of 4 requests (testbench/gen_rerun316_requests.py); C from .meas ac im_z_100k at 1 A drive, pole from .meas WHEN vdb(vdd_vco)=-3.0103; cdecap_f sign in the as-run request is an expression error (magnitude correct), CSV recomputes from the raw im_z_100k
+- **Record**: `sim/sg13cmos5l-vco-decap-momcap/records/RECORD-002-decap-momcap-rerun-batch.md` (sha256 `b9fe472ca2fde9438864a0ab46847407e3a1f3a43d8d921648e7c817c2d6cf71`)
+- **Table `grid`**: `sim/sg13cmos5l-vco-decap-momcap/corners/results_rerun316.csv` (sha256 `bb647712b3f8398de3d968139898b0a60f9670302ee22b9d80bc2b84b1cfcea6`)
+- **Note**: Rerun of RECORD-001's grid (#316); poles agree with RECORD-001 within 0.02 % (nominal, -20 %) and 0.16 % (+20 %), the difference being ngspice's own linear-in-frequency .meas interpolation. Absolute jitter / ripple numbers stay insufficient-evidence; MOM band is a placeholder, not a PDK number.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| XCDECAP capacitance from the 100 kHz imaginary-impedance extraction (`cdecap_f`) | F | `grid` | measurement=extract | 3 | 0 | 5.28617e-12 | 5.28617e-12 | `measurement`: extract; `temp_c`: -40, 27, 125; `mom_frac`: 0.00 |
+| -3 dB pole of XCDECAP against the illustrative R_src = 3000 ohm (`pole_hz_db3`) | Hz | `grid` | measurement=pole | 3 | 0 | 8.36253e+06 | 1.25421e+07 | `measurement`: pole; `temp_c`: 27; `mom_frac`: -0.20, 0.00, 0.20 |
+
+### divider-hot-modulus-diagnosis
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: the RECORD-001 snapshot, netlist-snapshots/divider_chain.spice frozen from design/sg13cmos5l/netlist/divider_chain.spice at commit 1b0f9c9 (no design change in this record)
+- **Context**: schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO; a diagnosis bracket, not a bound
+- **Conditions**: Measured at 3.3 V: N=127 at mos_tt/125 C and 100, 200, 320, 480 and 640 MHz; at mos_ss, mos_ff, mos_sf and mos_fs at 125 C and 640 MHz; at mos_tt at 27, 60, 85, 105 and 125 C and 640 MHz; and at mos_ss/125 C and 100 MHz with both the max-frequency bench and functional-deck drives. At mos_tt/125 C/640 MHz the additional measured words are N=65, 66, 68, 72, 80, 95, 96, 126. 20 ps timestep, reltol 0.001; 22 ngspice-47 fleet units and the local ngspice-47p1 27 C control used the staged PDK closure (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...). All 23 points of the planned bracket are measured.
+- **Method**: the generator's diag phase: per-stage .meas VDD/2 edge counts per scored FB period as in RECORD-001, settled DIVOUT period ratios, plus a 19-vector wave dump of XD0/XD1's modulus path at the two 640 MHz mos_tt points, read back by testbench/diag_events.py as clk-to-Q, launch-chain and setup-margin timings
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-002-hot-divider-modulus-diagnosis.md` (sha256 `9345b27eddb1a841297636ab450d022a99d67598f9c5fba84003d954f530c417`)
+- **Table `diag`**: `sim/sg13cmos5l-divider-max-frequency/corners/maxfreq-diag.csv` (sha256 `2f715e4540d6769e76827693d7ff1b2e3127a1e2dbbdda8064c39f5fe8501ea3`)
+- **Note**: Diagnosis only: no schematic, netlist or layout change, and max-freq-by-corner.csv (RECORD-001's bounds) is untouched.
+- **Note**: At the failing points every scored FB period counts exactly N-1 with the downstream cascade at the N ideal: the weight-1 (P0) swallow of XD0 is lost once per FB period.
+- **Note**: Every word with P0 = 1 that was measured at mos_tt/125 C/640 MHz loses one (N=65 -> 64, N=95 -> 94, N=127 -> 126) and every measured P0 = 0 word is exact.
+- **Note**: The repair of this failure is dataset divider-hot-modulus-repair (RECORD-003).
+- **Gaps**: No ratified spec table (none filed), Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open (#515 (repair landed), #514 (top of band))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| input frequency of each diagnosis point (`fin_mhz`) | MHz | `diag` | - | 23 | 0 | 100 | 640 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: 27, 60, 85, 105, 125; `n_nominal`: 9 distinct (65 .. 127); `p_word`: 9 distinct (000001 .. 111111) |
+| sampled diagnostic frequencies at which the committed chain miscounts N=127 at mos_tt/125 C/3.3 V (640 MHz fails; 100, 200, 320 and 480 MHz pass) (`fin_mhz`) | MHz | `diag` | verdict=miscount, mos_corner=mos_tt, temp_c=125, n_nominal=127 | 1 | 0 | 640 | 640 |  |
+
+### divider-hot-modulus-repair
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: netlist-snapshots/divider_chain_repaired.spice (sha256 dbf50e9f...) frozen from design/sg13cmos5l/netlist/divider_chain.spice at commit 1815922: RECORD-001's chain with XD0 as div23_cell_first (MODOUT one-shot P.Q; DR-016, proposed); stages XD1..XD5 are RECORD-001's div23_cell
+- **Context**: schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT; evidence kept in corners/repair/, apart from RECORD-001's corners/
+- **Conditions**: RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x N in {64 (000000), 127 (111111)} x 640-1562 MHz (coarse 64 MHz, refine 16 MHz); the same decks as RECORD-001 (executable lines byte-identical; only template header comments differ); 20 ps timestep, reltol 0.001; 80 ps clock edges; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47; pool width 1 for the first 63 coarse units and 8 afterwards (two repeat units are bit-identical)
+- **Method**: RECORD-001's scoring unchanged: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings, scored against N over the FB periods inside [2.0*N/f, 7.5*N/f]; per-corner exact-N bound = last swept frequency with all scored periods == N; collect_maxfreq.py --merge against the repaired DUT's own manifest and evidence directory. The hot-point code bracket (eight words) and the 19-vector XD0 modulus-path wave dumps (diag_events.py) are re-run on the repaired chain
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md` (sha256 `fa108750f18b9fa51fec91dc1d491794219c99b0ebd16b018caf8f9621216c3c`)
+- **Table `coarse`**: `sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-coarse.csv` (sha256 `6ac60710b25a260e1d43352230d87c37fbb4152cd199723f1567976d4166cdba`)
+- **Table `refine`**: `sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-refine.csv` (sha256 `c08beae617c033c254db7407ed4b4c9dc6d234ad555c2cb011252c48acb30a4f`)
+- **Table `per-unit`**: `sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq.csv` (sha256 `8197f3e0a022fa550dd76f1704f9ffd8c3d94e902069b25dc66c9c087005984e`)
+- **Table `by-corner`**: `sim/sg13cmos5l-divider-max-frequency/corners/repair/max-freq-by-corner.csv` (sha256 `1d0b3eb006455ddbad26da4915696d6ee4e0a96dbec32b73edb70b4ac5eb5683`)
+- **Table `wave-units`**: `sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-repair.csv` (sha256 `4c92b52fbd7a48ffff61bc45442d274191b7b77707c4056943162247d02b85d1`)
+- **Table `code-bracket`**: `sim/sg13cmos5l-divider-max-frequency/corners/repair/maxfreq-diag.csv` (sha256 `5772b1ee6e0ba0506048cfab8b987688f6edbab3e515b3e8a4d946eee7591464`)
+- **Table `pool-width-check`**: `sim/sg13cmos5l-divider-max-frequency/corners/repair/pool-width-check/maxfreq-coarse.csv` (sha256 `db343274dc48ddaf38510d12d36ed87874e8506d37267066877dd5b053272fac`)
+- **Table `batch-jobs`**: `sim/sg13cmos5l-divider-max-frequency/corners/batch-jobs.csv` (sha256 `cf6b81cffe301489574df6bbed69ab93661a16215638e2966329a9b427259aa0`)
+- **Note**: N=64 holds RECORD-001's verdict at every coarse point; its scored FB edges move by at most one 20 ps timestep, because P0 = 0 leaves XD0's swallow term at 0 in both cells.
+- **Note**: No swept N=127 unit on the repaired chain counts N-1 (RECORD-001 held 52 units at a flat 126). The miscounts that remain are all at or above N.
+- **Note**: The schematic-level grid covers N=64 and N=127. Eight intermediate words (65, 66, 68, 72, 80, 95, 96 and 126) were measured only at mos_tt/125 C/640 MHz. The other 54 words and the repaired chain's supply current were unmeasured.
+- **Gaps**: No ratified spec table (none filed), Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open (#515 (repair landed), #514 (top of band))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| highest swept input frequency where every scored FB period contains exactly N clock edges, repaired chain (all 18 cells are two-sided) (`last_exact_fin_mhz`) | MHz | `by-corner` | - | 18 | 0 | 864 | 1312 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63; `n_nominal`: 64, 127 |
+| lowest swept input frequency where a scored FB period miscounts, repaired chain (`first_fail_fin_mhz`) | MHz | `by-corner` | - | 18 | 0 | 880 | 1328 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63; `n_nominal`: 64, 127 |
+| N=127 last-exact frequency on the repaired chain (RECORD-001: 656 to 880 MHz at eight corners, none at mos_tt/125 C) (`last_exact_fin_mhz`) | MHz | `by-corner` | n_nominal=127 | 9 | 0 | 864 | 1296 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+
+### divider-xd0-structural-candidates
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: netlist-snapshots/divider_chain_swallow_sized.spice (sha256 8a5c4401...), the byte-identical snapshot of design/sg13cmos5l/netlist/divider_chain.spice with DR-017's sized toggle flop and DR-018's 1.25x swallow path, as the comparator; candidates netlist-snapshots/divider_chain_dynamic_tg.spice (sha256 d2a6a9b9...), divider_chain_tspc.spice (sha256 852cf51b...) and divider_chain_dynamic_tg_sized.spice (sha256 e3c8e2fd...) rendered from it by testbench/gen_frontend_dut.py: XD0's swallow path as one AOI31 and both XD0 flops replaced, XD1..XD5, XFRT and the registered modulus unchanged
+- **Context**: schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT; evidence kept in testbench/frontends/<design>/corners/, apart from RECORD-001's corners/
+- **Conditions**: RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x N in {64 (000000), 127 (111111)} x {640, 1562 MHz} (the detail endpoint screen, two frequencies and no bracket); RECORD-001's decks, scoring and window; 20 ps timestep, reltol 0.001; 80 ps clock edges; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47; worker pool width 8, one 36-unit shard per design
+- **Method**: RECORD-001's scoring unchanged: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings, scored against N over the FB periods inside [2.0*N/f, 7.5*N/f]; per-stage counts of ck1..ck5 and DIVOUT; mean divider supply current measured over the scoring window (collect_maxfreq.py vdd_div_draw_a in each edges_*.json); retimed-FB capture edge at 1562 MHz from the XFRT wave dumps, read by retiming-sizing's analyze_waves.py
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-004-divider-xd0-structural-candidates.md` (sha256 `f08bfa6ffd41ea88803196293bc20dcde4d7098a262635aa75ea8cf18a72d12c`)
+- **Table `committed-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/committed/corners/maxfreq-detail.csv` (sha256 `d9cc356ac22766bec817db99815d082825ceaeabf1fb3930e21d93cb567152cd`)
+- **Table `dynamic-tg-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/dynamic_tg/corners/maxfreq-detail.csv` (sha256 `242ce13d689672f45f0c06de889d732f430a152926a93e8a47702d550619aaac`)
+- **Table `tspc-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc/corners/maxfreq-detail.csv` (sha256 `72f94c6ed4d7f20f8f9e51edd58588a468a2d22766c26353ab5c1a1bfc01cabe`)
+- **Note**: Endpoint screen only: two frequencies per corner, so it gives no exact-N bracket. The coarse/refine brackets of every design remain on issue #514's checklist.
+- **Note**: The committed DR-017/DR-018 chain divides exactly at 640 MHz for N=64 and N=127 at all 9 corners and miscounts at 1562 MHz at all 9 corners for both codes, with ck1 at its ideal count: XD0's capture-rate failure of RECORD-001 at the band top.
+- **Note**: dynamic_tg + AOI31 and tspc + AOI31 each divide exactly at 1562 MHz for N=64 at all 9 corners and for N=127 at mos_tt/-40 C only; at the other 8 corners N=127 counts 125, 126 or 128 with ck1 the first stage to depart, so XD0's modulus loop remains the limit at the band top and the two flops do not tell apart.
+- **Note**: The retimed FB captures every settled DIVOUT edge at k+1 at 6 of 9 corners and at k+2 at mos_ss/27 C and mos_tt/125 C; at mos_tt/27 C/2.97 V the dynamic_tg N=127 falling edge captures at k+2 and every other edge at k+1.
+- **Note**: No candidate is carried forward: no design divides exactly for every N at 1562 MHz, so the all-code sweep and any schematic change stay open in #514. The 1.25x-AOI31 screen (dynamic_tg_sized) was refused by the fleet (batch_no_capacity) in this pass and is unscored.
+- **Gaps**: No ratified spec table (none filed), Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open (#515 (repair landed), #514 (top of band))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=64 clock edges, committed DR-017/DR-018 chain; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `committed-per-unit` | verdict=exact, n_nominal=64 | 9 | 0 | 640 | 640 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=127 clock edges, committed DR-017/DR-018 chain; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `committed-per-unit` | verdict=exact, n_nominal=127 | 9 | 0 | 640 | 640 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=64 clock edges, dynamic_tg + AOI31 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `dynamic-tg-per-unit` | verdict=exact, n_nominal=64 | 18 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=127 clock edges, dynamic_tg + AOI31 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `dynamic-tg-per-unit` | verdict=exact, n_nominal=127 | 10 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=64 clock edges, tspc + AOI31 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-per-unit` | verdict=exact, n_nominal=64 | 18 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=127 clock edges, tspc + AOI31 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-per-unit` | verdict=exact, n_nominal=127 | 10 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+
+### divider-xd1-xd2-structural-candidates
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: netlist-snapshots/divider_chain_swallow_sized.spice (sha256 8a5c4401...), the committed DR-017/DR-018 chain, as RECORD-004's comparator; candidates netlist-snapshots/divider_chain_dynamic_tg_xd2.spice (sha256 61ad9c6c...) and divider_chain_tspc_xd2.spice (sha256 3d9b3b0e...) rendered from it by testbench/gen_frontend_dut.py: XD0's swallow path as one AOI31 and both XD0 flops replaced as in RECORD-004, and XD1 and XD2 converted the same way as div23_cell_fast (same flop, unit-width AOI31); XD3..XD5, XFRT and the registered modulus unchanged
+- **Context**: schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT; evidence kept in testbench/frontends/<design>/corners/, apart from RECORD-001's corners/; the local single-unit diagnostics of corners/frontends/xd2-local.csv are not scored
+- **Conditions**: RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x N in {64 (000000), 127 (111111)} x {640, 1562 MHz} (the detail endpoint screen, two frequencies and no bracket); RECORD-001's decks, scoring and window; 20 ps timestep, reltol 0.001; 80 ps clock edges; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47; worker pool width 8, one 36-unit shard per design
+- **Method**: RECORD-004's scoring unchanged: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings, scored against N over the FB periods inside [2.0*N/f, 7.5*N/f]; per-stage counts of ck1..ck5 and DIVOUT; mean divider supply current measured over the scoring window (collect_maxfreq.py vdd_div_draw_a in each edges_*.json); retimed-FB capture edge at 1562 MHz from the XFRT wave dumps, read by retiming-sizing's analyze_waves.py; the per-stage swallow vector swallows(XD_i) = ck_i - 2*ck_(i+1) of every scored FB period, read from the same stage counts by testbench/frontends/swallow_evidence.py
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-005-divider-xd1-xd2-structural-candidates.md` (sha256 `cab5e6515667755739cf33abb269c58b9b107ccba8a566cb29bec2c3d9365144`)
+- **Table `dynamic-tg-xd2-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/dynamic_tg_xd2/corners/maxfreq-detail.csv` (sha256 `7b76171e030d1472a538a194f9724664e2fd46241ad89f387a62b282cbd406f5`)
+- **Table `tspc-xd2-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_xd2/corners/maxfreq-detail.csv` (sha256 `29d98e68a81671801df058a74d9538ff5592e253e3ce0c6c65b48ab74d299902`)
+- **Note**: Endpoint screen only: two frequencies per corner, so it gives no exact-N bracket. The coarse/refine brackets of every design remain on issue #514's checklist.
+- **Note**: RECORD-004's N=127 band-top miscounts of the XD0-only candidates are a missed swallow in XD1: every scored 125 reads XD0..XD4 = 1,0,1,1,1 by swallows(XD_i) = ck_i - 2*ck_(i+1); XD1 swallows only where the committed flop's clk->Q on ck2 is 571 ps or less, and at the corners where it fails mod1 reaches XD1's modulus register at least 1204 ps after the ck1 edge that opened its window, before a NAND2 and an inverter, against the 1280 ps ck1 period.
+- **Note**: Converting XD1 and XD2 as well makes N=127 exact at 1562 MHz at 8 of 9 corners for the dynamic transmission-gate flop (dynamic_tg_xd2; mos_tt/125 C fails at both band ends) and at 6 of 9 for TSPC (tspc_xd2; mos_ss/27 C, mos_tt/125 C and mos_tt/2.97 V count 128). N=64 stays exact at both ends at all 9 corners for dynamic_tg_xd2 and at 1562 MHz for tspc_xd2; tspc_xd2 keeps both codes exact at 640 MHz at all 9 corners.
+- **Note**: The remaining failures are in XD0: with the keeper-less transmission-gate flop at 125 C the toggle loop settles into a three-period limit cycle, and the same deck bytes give different verdicts on the fleet worker and on a local replay; with the TSPC flop at the slow corners XD0's modulus register misses zeros because its D falls after the CK-low precharge phase has ended, so XD0 swallows twice.
+- **Note**: The N=127 current of both converted designs barely changes between 640 and 1562 MHz and is about 2.3 times their N=64 current, unlike RECORD-004's designs; the row 11 figure should not be read from these designs until that is explained.
+- **Note**: No candidate is carried forward: no design divides exactly for N=127 at 1562 MHz at all 9 corners on the fleet, so the all-code sweep and any schematic change stay open in #514. A mixed XD0 (TSPC toggle flop, transmission-gate modulus flop, one-transmission-gate launch; tspc_mstg_xd2) passes five local hot-corner units and has no fleet screen in this pass.
+- **Gaps**: No ratified spec table (none filed), Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open (#515 (repair landed), #514 (top of band))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=64 clock edges, dynamic_tg_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `dynamic-tg-xd2-per-unit` | verdict=exact, n_nominal=64 | 17 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=127 clock edges, dynamic_tg_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `dynamic-tg-xd2-per-unit` | verdict=exact, n_nominal=127 | 17 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=64 clock edges, tspc_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-xd2-per-unit` | verdict=exact, n_nominal=64 | 18 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest screened input frequency (640 or 1562 MHz endpoints) where every scored FB period contains exactly N=127 clock edges, tspc_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-xd2-per-unit` | verdict=exact, n_nominal=127 | 15 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+
+### divider-mixed-xd0-nine-corner-screen
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: netlist-snapshots/divider_chain_tspc_mstg_xd2.spice (sha256 20cdd1b3...), rendered from divider_chain_swallow_sized.spice (sha256 8a5c4401..., the committed DR-017/DR-018 chain) by testbench/gen_frontend_dut.py: XD0 with the unit-width AOI31 swallow gate, the positive-edge TSPC toggle flop, the keeper-less transmission-gate modulus flop and the one-transmission-gate launch; XD1 and XD2 as div23_cell_fast (TSPC flops); XD3..XD5, XFRT and the registered modulus unchanged; comparator RECORD-004's committed chain
+- **Context**: schematic, not extracted; divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT; evidence kept in testbench/frontends/tspc_mstg_xd2/corners/, apart from RECORD-001's corners/; the local single-unit diagnostics of RECORD-005 are not scored
+- **Conditions**: RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x N in {64 (000000), 127 (111111)} x {640, 1562 MHz} (the detail endpoint screen, two frequencies and no bracket), plus the mech phase (N=127 at 1562 MHz at the nine corners, both codes at mos_tt/125 C/640 MHz); RECORD-001's decks, scoring and window; 20 ps timestep, reltol 0.001; 80 ps clock edges; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47; worker pool width 8, one shard per phase
+- **Method**: RECORD-004's scoring unchanged: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings, scored against N over the FB periods inside [2.0*N/f, 7.5*N/f]; per-stage counts of ck1..ck5 and DIVOUT; mean divider supply current measured over the scoring window (collect_maxfreq.py vdd_div_draw_a in each edges_*.json); retimed-FB capture edge at 1562 MHz from the XFRT wave dumps, read by retiming-sizing's analyze_waves.py; XD0's one-shot and launch timing read from the mech dumps by testbench/frontends/xd0_launch_evidence.py
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-006-divider-mixed-xd0-nine-corner-screen.md` (sha256 `24c08d181572a2db66bb734160b9f2eff235e9b32d96d25c87c3938c764838b5`)
+- **Table `tspc-mstg-xd2-detail-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners/maxfreq-detail.csv` (sha256 `58ff552e9e1b86b0a8abe7c192cb6d364907690caced1c940080446b09c46faf`)
+- **Table `tspc-mstg-xd2-mech-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners/maxfreq-mech.csv` (sha256 `4f311b5a240922a0b07b6210a94489baf1aafff89190dde590622b162fb9a5e1`)
+- **Table `tspc-mstg-xd2-alln-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners/maxfreq-alln.csv` (sha256 `2d64d022777a2e5de75af2ebdb54717faf7e4c21edb8bba483b18b3ec1f5ab76`)
+- **Table `tspc-mstg-xd2-alln-hot-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners-hot/maxfreq-alln.csv` (sha256 `b0be78b6b2fe4c560e861e7b83f66896864e1824d8dc5bde2eb081daf27de505`)
+- **Note**: Endpoint screen only: two frequencies per corner, so it gives no exact-N bracket. The coarse/refine brackets of every design remain on issue #514's checklist.
+- **Note**: tspc_mstg_xd2 is exact at all 36 endpoint units at the nine corners, the first candidate in this bench exact for N=127 at 1562 MHz at every corner; its 11 mech units are exact with the ideal swallow vector.
+- **Note**: On the fleet mech dumps XD0's one-shot net1 is high for 0.76 to 1.16 CK periods at every corner and its launch dmodout falls 494 to 519 ps after its CK rise at mos_tt/125 C/1562 MHz, before the next rise: neither XD0 mechanism RECORD-005 named is present.
+- **Note**: The modulus flop's keeper-less master storage node reaches only 73 to 80 % of VDD at the band top at mos_ss, mos_fs, mos_tt/125 C and 2.97 V (89 % at mos_tt/27 C); its noise margin is the first thing to re-check once the chain is extracted.
+- **Note**: At 640 MHz the candidate draws 45 to 49 % less VDD_DIV current than the committed chain at every corner; its current rises 2.36 to 2.47 times from 640 to 1562 MHz and differs by 5 to 8 % between N=64 and N=127.
+- **Note**: Retimed FB at 1562 MHz: both polarities capture at k+1 at mos_tt/27 C, mos_sf, mos_fs and -40 C, at k+2 at mos_ss/27 C and mos_tt/125 C, and rising at k+1 with falling at k+2 at mos_ff, 2.97 V and 3.63 V, on the unchanged XFRT.
+- **Note**: The all-code sweep at 1562 MHz (alln, 576 units) is only partly measured in this record; the units not run are listed there. No design is carried forward to landing until every N is exact at all nine corners.
+- **Gaps**: No ratified spec table (none filed), Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open (#515 (repair landed), #514 (top of band))
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| highest measured input frequency where every scored FB period contains exactly N=64 clock edges, tspc_mstg_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-mstg-xd2-detail-per-unit` | verdict=exact, n_nominal=64 | 18 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest measured input frequency where every scored FB period contains exactly N=127 clock edges, tspc_mstg_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-mstg-xd2-detail-per-unit` | verdict=exact, n_nominal=127 | 18 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+| highest measured input frequency where every scored FB period contains exactly N=64 clock edges, tspc_mstg_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-mstg-xd2-mech-per-unit` | verdict=exact, n_nominal=64 | 1 | 0 | 640 | 640 | `mos_corner`: mos_tt; `temp_c`: 125; `vdd_v`: 3.3 |
+| highest measured input frequency where every scored FB period contains exactly N=127 clock edges, tspc_mstg_xd2 candidate; a corner where the unit miscounts contributes no row (`fin_mhz`) | MHz | `tspc-mstg-xd2-mech-per-unit` | verdict=exact, n_nominal=127 | 10 | 0 | 640 | 1562 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 2.97, 3.3, 3.63 |
+
+### cp-dumpbuf-charge-per-cycle
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: cp with the DR-010 tracking dump buffer as amended by DR-010 Amendment 1 (#671), frozen as netlist-snapshots/cp_otabuf_r2.spice (sha256 d251fd5e...), RECORD-009's own snapshot; equal to design/sg13cmos5l/netlist/cp.spice modulo its provenance header. Two diagnostic controls replace its six-pin XBUF with an ideal VCVS: VDUMP = VOUT (ideal0) and VDUMP = VOUT + (VDUMP_actual - VOUT_actual), the actual buffer's measured idle level (matched)
+- **Context**: schematic, not extracted; systematic only (one unit per condition); open-loop isolated-pulse charge per switching pulse, RECORD-006's method (sg13cmos5l-closed-loop-lock) re-pointed at the amended cp; the normalization predicts the static phase a locked loop needs and is not a closed-loop measurement
+- **Conditions**: 6 trim codes (2.5-80 uA) x held VOUT 0.50/1.20/2.40 V x 17 corners (5 MOS x -40/27/125 C at 3.3 V plus mos_tt/27 C at 3.0 and 3.6 V) x 3 controls = 918 units, plus two fleet probes; UP-only, DN-only and simultaneous pulses of 1.6/3.2/6.4 ns, twice each, 100 ns apart, charge integrated to 60 ns after each pulse; 10 ps timestep; batch fleet on the pinned model closure (PDK ihp-sg13cmos5l 607e18d4..., PDK ihp-sg13g2 5cccb161...), verified per report and on every runner side; ngspice-47, klt client 0.10.11, fleet runner 0.10.0
+- **Method**: klt sim batch runs of three generated decks (testbench/gen_pulse_charge_r2.py: the cp alone, ideal bias sources as v(Vbias) x 1 uA, VOUT held by an ideal source, ideal PWL drive scaled by VDD; 92 .meas cards per unit); per unit and mode a least-squares fit Q(w) = I w + Q0 over six baseline-corrected pulse charges, Q0 normalized by the correcting leg current magnitude (UP for negative Q0, DN for positive Q0) times T_ref, using its fit slope and 6.4 ns plateau at DR-014's reference endpoints; collected, checked (reconciliation, staged PDK, deck and snapshot closure, probe = grid unit over all 92 measurements, settling, zero-offset idle level, matched idle level against the actual measurement) and decomposed into level (matched - ideal0) and buffer (actual - matched) terms by testbench/collect_pulse_r2.py
+- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-010-issue672-charge-per-pulse-amendment1-pvt.md` (sha256 `b6fc07b8f131b25544a1968c7ae3f813c60e0f73772071c182ac48a1932af212`)
+- **Table `fits`**: `sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/fits.csv` (sha256 `674245c920e21644555c1491828395bb50558a21f1e9a719d221e1627a1d505f`)
+- **Table `per_cycle`**: `sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/per-cycle.csv` (sha256 `61d0d9c3851f91711619770f7793f6ef2a0ef479b790af2456764997e883667f`)
+- **Table `decomposition`**: `sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/decomposition.csv` (sha256 `f4aa7c6270f46738e85d59577b4993f1305f9c3cb9488cb179ad7874b487e419`)
+- **Table `units`**: `sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/units.csv` (sha256 `0ad1b8dfe2d4bdd58a2154e46432374d72119eb16579de11de64e303266024ea`)
+- **Table `offsets`**: `sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/offsets.csv` (sha256 `1bcc1d8aec42f54c468787404b1eafd99d57f4789b8075df57f1e47cd87672fb`)
+- **Table `batch_jobs`**: `sim/sg13cmos5l-cp-icp-trim/corners/pulse-r2/batch-jobs.csv` (sha256 `26ac90f942fa1788b28bbda6d046924aa0b4b1f93e103c1d1bc44640ab04026f`)
+- **Note**: VERDICT: on the amended cp the simultaneous-pulse intercept, the charge a locked loop must replace each reference cycle, is -15.34 to -2.73 fC at the 2.5-20 uA codes over 204 conditions (-14.4 to +1.9 fC at 40 uA, -12.8 to +10.0 fC at 80 uA), largest in magnitude at mos_tt/27 C/3.6 V and VOUT 0.50 V (-15.34 fC at 2.5 uA) and shrinking with VOUT. It is nearly independent of the trim code and is carried by the N leg's turn-on (DN-only -17.1 to +4.9 fC against UP-only -6.5 to +9.7 fC).
+- **Note**: With VDUMP held at VOUT the zero-offset control has a simultaneous intercept of -13.95 to +10.46 fC (-13.95 to -5.10 fC at the 2.5-20 uA codes): most of the intercept is there with an ideal buffer at zero offset. The matched control, an ideal buffer held at the actual buffer's measured idle VDUMP, measures that level at all 306 conditions (largest difference 0 V at the six-digit resolution against a 20 uV tolerance; the earlier reversed-offset grid missed it at all 306 and is rejected). The dump-level term RECORD-006 isolated (matched - ideal0; -36.6 fC of -41.3 fC on the 2026-10-09 follower) is -0.26 to +0.66 fC at the 2.5 uA code and -0.46 to +1.51 fC up to 20 uA, with the sign of the idle offset at all 306 conditions; it reaches +3.73 fC at 40 uA and +9.00 fC at 80 uA (VOUT 0.50 V, offset +6.6 to +34.1 mV). The real buffer's own term (actual - matched) is -4.69 to +3.03 fC at 2.5-20 uA, -7.42 to +2.58 fC at 40 uA and -13.18 to +2.23 fC at 80 uA. At the 2.5 uA code the level term is -0.04 to +0.09 % of T_ref at 3.5060 MHz and -0.29 to +0.65 % at 24.4058 MHz, and the two ideal controls themselves predict 8.49-13.60 % (ideal0) and 8.72-13.25 % (matched) at 24.4058 MHz, at or above 5 % at all 51 conditions.
+- **Note**: Normalized by the measured correcting-leg fit slope magnitude times T_ref: at the requested 2.5 uA / 3.5060 MHz case (624-717 fC per cycle) the predicted static phase error is 0.96-2.14 % of T_ref; at the smallest charge per cycle (2.5 uA, 24.4058 MHz, 89.7-103.1 fC) it is 6.69-14.91 %, above the 5 % dual-lock criterion at all 51 conditions (8.75-11.63 % at VOUT 1.20 V). At 600 MHz / N = 64 the 2.5 uA code reads 2.57-5.73 % (7 of 51 at or above 5 %) and the 10 uA code 0.51-1.41 %; the 5 uA code crosses 5 % in 4 of 51 conditions at 17.4029 MHz and 24 of 51 at 24.4058 MHz; 10 uA and above stay within 3.67 % across the corner union. In the charge-error sense the 2.5 uA code holds 5 % only below 8.2-18.2 MHz and the 5 uA code below 16.5-39.3 MHz (by held VOUT); those tuples are the holes this campaign names. No spec row is edited and no row-7 number is ratified: this is an open-loop, isolated-pulse prediction with VOUT held by an ideal source.
+- **Note**: At short pulse widths the delivered currents are not the DC trim table's: the UP-leg fit slope is 99.99-101.11 % of the nominal code at VOUT 0.50-1.20 V and 87.6-98.2 % at 2.40 V (2.5 uA), and the up/dn mismatch from the slopes differs from RECORD-009's DC mm_at2p40 by up to 10.1 pp at 2.5 uA and 1.8 pp at 10 uA (from the 6.4 ns plateau: 2.8 and 1.1 pp). At 2.5 uA the UP plateau differs from the slope by up to 10.34 % relative to the slope. per-cycle.csv therefore carries both normalizations.
+- **Note**: All 306 actual units, 303 of 306 zero-offset units and 303 of 306 matched units report dc_homotopy_recovery (dynamic gmin stepping, info) as the sibling decks do. The post-window remainder is below 0.0031 fC per pulse, both probes are byte-identical to their grid's unit, the idle offset at VOUT 2.40 V and 10 uA agrees with RECORD-009's DC grid to 0.016 mV, and every staged model byte matches the pinned closure on the 14 accepted runner sides. The matched grid was submitted with klt client 0.10.11.dev303 (the other grids with dev228; same runner 0.10.0 and ngspice binary), and three of its four shards ran on m6i.4xlarge where every other job ran on c7i.4xlarge. The ideal-deck grids were re-run once to correct the deck banner (same circuit body); no number of the first run is cited. No grid ran locally.
+- **Note**: Still owed, tracked in #672: row 7 (static phase error) across PVT on the amended cp with the current sized divider (the closed-loop counterpart of this prediction), and Monte Carlo on the extracted leg.
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| simultaneous-pulse charge intercept Q0_both, 2.5 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle) (`q0_c`) | C | `fits` | grid=actual, mode=both, code_ua=2.5 | 51 | 0 | -1.53374e-14 | -6.72745e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| simultaneous-pulse charge intercept Q0_both, 5.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle) (`q0_c`) | C | `fits` | grid=actual, mode=both, code_ua=5.0 | 51 | 0 | -1.52941e-14 | -6.39031e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| simultaneous-pulse charge intercept Q0_both, 10.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle) (`q0_c`) | C | `fits` | grid=actual, mode=both, code_ua=10.0 | 51 | 0 | -1.51862e-14 | -5.56844e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| simultaneous-pulse charge intercept Q0_both, 20.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle) (`q0_c`) | C | `fits` | grid=actual, mode=both, code_ua=20.0 | 51 | 0 | -1.4837e-14 | -2.72889e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| simultaneous-pulse charge intercept Q0_both, 40.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle) (`q0_c`) | C | `fits` | grid=actual, mode=both, code_ua=40.0 | 51 | 0 | -1.43646e-14 | 1.85327e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| simultaneous-pulse charge intercept Q0_both, 80.0 uA code, actual cp: over 3 held-VOUT values x 17 corners (RECORD-010; a negative value is charge the loop must replace each cycle) (`q0_c`) | C | `fits` | grid=actual, mode=both, code_ua=80.0 | 51 | 0 | -1.27624e-14 | 1.00327e-14 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 2.5 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=2.5, fref_name=union_floor | 51 | 0 | 0.961034 | 2.14168 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 5.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=5.0, fref_name=union_floor | 51 | 0 | 0.445837 | 1.06307 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 10.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=10.0, fref_name=union_floor | 51 | 0 | 0.190996 | 0.527146 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 20.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=20.0, fref_name=union_floor | 51 | 0 | 0.0472944 | 0.258259 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 40.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=40.0, fref_name=union_floor | 51 | 0 | -0.0161597 | 0.1256 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 80.0 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=80.0, fref_name=union_floor | 51 | 0 | -0.0438719 | 0.055894 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 2.5 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=2.5, fref_name=intersection_floor | 51 | 0 | 1.18326 | 2.6369 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 5.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=5.0, fref_name=intersection_floor | 51 | 0 | 0.548929 | 1.30889 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 10.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=10.0, fref_name=intersection_floor | 51 | 0 | 0.235161 | 0.649039 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 20.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=20.0, fref_name=intersection_floor | 51 | 0 | 0.0582304 | 0.317976 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 40.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=40.0, fref_name=intersection_floor | 51 | 0 | -0.0198963 | 0.154643 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 80.0 uA code, actual cp, 4.3167 MHz, PVT-intersection floor: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=80.0, fref_name=intersection_floor | 51 | 0 | -0.0540165 | 0.0688185 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 2.5 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=2.5, fref_name=lock_point | 51 | 0 | 2.56979 | 5.72682 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 5.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=5.0, fref_name=lock_point | 51 | 0 | 1.19216 | 2.84264 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 10.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=10.0, fref_name=lock_point | 51 | 0 | 0.510722 | 1.40958 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 20.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=20.0, fref_name=lock_point | 51 | 0 | 0.126465 | 0.69058 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 40.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=40.0, fref_name=lock_point | 51 | 0 | -0.0432108 | 0.335853 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 80.0 uA code, actual cp, 9.375 MHz, the real-divider loop's 600 MHz / N = 64 tuple: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=80.0, fref_name=lock_point | 51 | 0 | -0.117313 | 0.14946 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 2.5 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=2.5, fref_name=intersection_ceiling | 51 | 0 | 4.77033 | 10.6307 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 5.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=5.0, fref_name=intersection_ceiling | 51 | 0 | 2.21302 | 5.27682 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 10.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=10.0, fref_name=intersection_ceiling | 51 | 0 | 0.948058 | 2.61662 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 20.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=20.0, fref_name=intersection_ceiling | 51 | 0 | 0.234757 | 1.28193 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 40.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=40.0, fref_name=intersection_ceiling | 51 | 0 | -0.0802126 | 0.623447 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 80.0 uA code, actual cp, 17.4029 MHz, PVT-intersection ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=80.0, fref_name=intersection_ceiling | 51 | 0 | -0.217769 | 0.277444 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 2.5 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=2.5, fref_name=union_ceiling | 51 | 0 | 6.6899 | 14.9085 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 5.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=5.0, fref_name=union_ceiling | 51 | 0 | 3.10354 | 7.4002 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 10.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=10.0, fref_name=union_ceiling | 51 | 0 | 1.32956 | 3.66954 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 20.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=20.0, fref_name=union_ceiling | 51 | 0 | 0.329223 | 1.79778 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 40.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=40.0, fref_name=union_ceiling | 51 | 0 | -0.11249 | 0.874321 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| predicted static phase error -Q0_both/(\|I_correcting\| T_ref), 80.0 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010; open-loop isolated-pulse prediction, 5 % is the dual-lock criterion) (`phase_err_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=80.0, fref_name=union_ceiling | 51 | 0 | -0.305399 | 0.389087 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| the same normalized by the 6.4 ns plateau current instead of the fit slope, 2.5 uA code, actual cp, 3.5060 MHz, corner-union floor: over 3 held-VOUT values x 17 corners (RECORD-010) (`phase_err_pl_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=2.5, fref_name=union_floor | 51 | 0 | 1.00405 | 2.22894 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| the same normalized by the 6.4 ns plateau current instead of the fit slope, 2.5 uA code, actual cp, 24.4058 MHz, corner-union ceiling: over 3 held-VOUT values x 17 corners (RECORD-010) (`phase_err_pl_pct`) | % of T_ref | `per_cycle` | grid=actual, code_ua=2.5, fref_name=union_ceiling | 51 | 0 | 6.98932 | 15.516 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| dump-level term of the simultaneous-pulse intercept, matched - ideal0 (an ideal buffer at the actual buffer's measured idle VDUMP against one at VOUT), 2.5 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`level_both_c`) | C | `decomposition` | code_ua=2.5 | 51 | 0 | -2.5775e-16 | 6.62725e-16 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| dump-level term of the simultaneous-pulse intercept, matched - ideal0 (an ideal buffer at the actual buffer's measured idle VDUMP against one at VOUT), 5.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`level_both_c`) | C | `decomposition` | code_ua=5.0 | 51 | 0 | -3.1035e-16 | 7.2275e-16 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| dump-level term of the simultaneous-pulse intercept, matched - ideal0 (an ideal buffer at the actual buffer's measured idle VDUMP against one at VOUT), 10.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`level_both_c`) | C | `decomposition` | code_ua=10.0 | 51 | 0 | -3.72207e-16 | 9.88725e-16 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| dump-level term of the simultaneous-pulse intercept, matched - ideal0 (an ideal buffer at the actual buffer's measured idle VDUMP against one at VOUT), 20.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`level_both_c`) | C | `decomposition` | code_ua=20.0 | 51 | 0 | -4.62095e-16 | 1.50504e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| dump-level term of the simultaneous-pulse intercept, matched - ideal0 (an ideal buffer at the actual buffer's measured idle VDUMP against one at VOUT), 40.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`level_both_c`) | C | `decomposition` | code_ua=40.0 | 51 | 0 | -1.38655e-15 | 3.73339e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| dump-level term of the simultaneous-pulse intercept, matched - ideal0 (an ideal buffer at the actual buffer's measured idle VDUMP against one at VOUT), 80.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`level_both_c`) | C | `decomposition` | code_ua=80.0 | 51 | 0 | -2.48132e-15 | 9.00403e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| buffer term of the simultaneous-pulse intercept, actual - matched (the real buffer against an ideal one at the same idle VDUMP), 2.5 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`buffer_both_c`) | C | `decomposition` | code_ua=2.5 | 51 | 0 | -3.43273e-15 | 3.03299e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| buffer term of the simultaneous-pulse intercept, actual - matched (the real buffer against an ideal one at the same idle VDUMP), 5.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`buffer_both_c`) | C | `decomposition` | code_ua=5.0 | 51 | 0 | -3.50477e-15 | 2.8111e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| buffer term of the simultaneous-pulse intercept, actual - matched (the real buffer against an ideal one at the same idle VDUMP), 10.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`buffer_both_c`) | C | `decomposition` | code_ua=10.0 | 51 | 0 | -3.75165e-15 | 2.6701e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| buffer term of the simultaneous-pulse intercept, actual - matched (the real buffer against an ideal one at the same idle VDUMP), 20.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`buffer_both_c`) | C | `decomposition` | code_ua=20.0 | 51 | 0 | -4.68716e-15 | 2.84254e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| buffer term of the simultaneous-pulse intercept, actual - matched (the real buffer against an ideal one at the same idle VDUMP), 40.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`buffer_both_c`) | C | `decomposition` | code_ua=40.0 | 51 | 0 | -7.42205e-15 | 2.5791e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
+| buffer term of the simultaneous-pulse intercept, actual - matched (the real buffer against an ideal one at the same idle VDUMP), 80.0 uA code: over 3 held-VOUT values x 17 corners (RECORD-010) (`buffer_both_c`) | C | `decomposition` | code_ua=80.0 | 51 | 0 | -1.31833e-14 | 2.22475e-15 | `vout_v`: 0.5, 1.2, 2.4; `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.0, 3.3, 3.6 |
 
 ## SG13CMOS5L: nominal single-point and closed-loop results (failures retained)
 
@@ -619,7 +1713,7 @@ the min/max.
 - **Record**: `sim/sg13cmos5l-closed-loop-lock/records/RECORD-011-cascbias-real-cp-rerun-pinned.md` (sha256 `2dad8252173c82d6d7ec9d402a24c69a68a36d1ee0cccffcca00d8b8ee8be6ac`)
 - **Table `trace`**: `sim/sg13cmos5l-closed-loop-lock/corners/lock_trace_proposal_cascbias_rerun229.csv` (sha256 `fda199af313678f6a36f552f1594a6b73ff8e9997a7337dd34169f318cc437f7`)
 - **Note**: FAILURE RETAINED: the rerun reproduces RECORD-005 exactly, including its static phase-error plateau of ~8.2 % of T_ref (final 20 cycles 8.200 % to 8.221 %) against the 5 % criterion and lock_time = None (longest dual-lock run 4 cycles); the extrema above span the full trace including the startup transient and are not a steady-state figure.
-- **Note**: NOMINAL ONLY, PROPOSAL DECK: supersedes RECORD-005's evidence claim at one point; it implies no PVT grid coverage (the full-grid re-run for this DUT is owed, #139).
+- **Note**: NOMINAL ONLY, PROPOSAL DECK: supersedes RECORD-005's evidence claim at one point; it implies no PVT grid coverage (no full-PVT re-run of the closed-loop deck exists; no tracking issue filed).
 - **Note**: Pre-DR-010 cp (before the VDUMP-tracks-VOUT correction, #165); the corrected-cp nominal row 7 is in cp-tracking-dumpbuf-dc.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
@@ -685,7 +1779,8 @@ the min/max.
 - **Note**: NOMINAL ONLY. Every table here is a single corner (mos_tt/27 C/3.3 V). The |VDUMP-VOUT| offset across PVT and the cp-icp-trim re-run across PVT are not established; the PVT batch report (reports/sim.otabuf_pvt.batch.json) is 15/15 errored and carries no measurement.
 - **Note**: Coverage column `name` is the measurement name in the klt report; the bench's own limit verdicts in those reports are not reproduced here (no pass/fail column).
 - **Note**: Random (Monte Carlo) offset and low Icp*Tref are not bounded by this record.
-- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010) nominal-only (#178)
+- **Note**: The PVT and supply grids this record owed, with the buffer loading and loop gain grids across PVT, are the dataset cp-tracking-dumpbuf-pvt (RECORD-008, #517); the tables above stay the nominal-only evidence of RECORD-005.
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -705,11 +1800,11 @@ the min/max.
 | NEGATIVE CONTROL (pre-#165 source follower): max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 40 uA code (`value`) | mV | `control` | name=ofs_off_max_mv_40 | 1 | 0 | 1065.41 | 1065.41 | `name`: ofs_off_max_mv_40 |
 | NEGATIVE CONTROL (pre-#165 source follower): max \|VDUMP-VOUT\| idle, VOUT 0.3-2.7 V, 80 uA code (`value`) | mV | `control` | name=ofs_off_max_mv_80 | 1 | 0 | 1125.95 | 1125.95 | `name`: ofs_off_max_mv_80 |
 | buffer-added VOUT capacitance over VOUT 0.3-2.9 V (one row per VOUT point) (`value`) | fF | `cin` | - | 14 | 0 | 3.72779 | 10.4602 | `name`: 14 distinct (cin_ff_0p3 .. cin_ff_2p9) |
-| buffer loop phase margin at VDUMP = 0.5 V (`value`) | rad | `loopgain` | name=pm_rad_0p5 | 1 | 0 | 1.30048 | 1.30048 | `name`: pm_rad_0p5 |
-| buffer loop phase margin at VDUMP = 1 V (`value`) | rad | `loopgain` | name=pm_rad_1 | 1 | 0 | 1.34506 | 1.34506 | `name`: pm_rad_1 |
-| buffer loop phase margin at VDUMP = 1.65 V (`value`) | rad | `loopgain` | name=pm_rad_1p65 | 1 | 0 | 1.28203 | 1.28203 | `name`: pm_rad_1p65 |
-| buffer loop phase margin at VDUMP = 2.4 V (`value`) | rad | `loopgain` | name=pm_rad_2p4 | 1 | 0 | 1.30931 | 1.30931 | `name`: pm_rad_2p4 |
-| buffer loop phase margin at VDUMP = 2.7 V (`value`) | rad | `loopgain` | name=pm_rad_2p7 | 1 | 0 | 1.32612 | 1.32612 | `name`: pm_rad_2p7 |
+| buffer loop phase margin at VOUT = 0.5 V (`value`) | rad | `loopgain` | name=pm_rad_0p5 | 1 | 0 | 1.30048 | 1.30048 | `name`: pm_rad_0p5 |
+| buffer loop phase margin at VOUT = 1 V (`value`) | rad | `loopgain` | name=pm_rad_1 | 1 | 0 | 1.34506 | 1.34506 | `name`: pm_rad_1 |
+| buffer loop phase margin at VOUT = 1.65 V (`value`) | rad | `loopgain` | name=pm_rad_1p65 | 1 | 0 | 1.28203 | 1.28203 | `name`: pm_rad_1p65 |
+| buffer loop phase margin at VOUT = 2.4 V (`value`) | rad | `loopgain` | name=pm_rad_2p4 | 1 | 0 | 1.30931 | 1.30931 | `name`: pm_rad_2p4 |
+| buffer loop phase margin at VOUT = 2.7 V (`value`) | rad | `loopgain` | name=pm_rad_2p7 | 1 | 0 | 1.32612 | 1.32612 | `name`: pm_rad_2p7 |
 
 ### closed-loop-tracking-dumpbuf
 
@@ -723,7 +1818,7 @@ the min/max.
 - **Table `trace`**: `sim/sg13cmos5l-closed-loop-lock/corners/lock_trace_cpdiag_otabuf.csv` (sha256 `2c598a4d7b1590d672ad40634f7c1f153a6a5dcd24d272fbc13e8c03112f2602`)
 - **Note**: NOMINAL ONLY, PROPOSAL DECK. RECORD-007 reports a static phase error of 0.779 % of T_ref at this one point (was 8.20 % in RECORD-005); row 7 is not established across PVT, on the committed loop, or post-layout. The extrema above span the full trace including the startup transient and are not a steady-state figure.
 - **Note**: The repeat run (corners/lock_trace_cpdiag_otabuf_rep.csv) is byte-identical to the cited trace.
-- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010) nominal-only (#178), Partial PVT axes (none filed)
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -770,7 +1865,7 @@ the min/max.
 - **Table `vctrl`**: `sim/sg13cmos5l-closed-loop-real-divider/corners/vctrl_real.csv` (sha256 `e7bdb538654ba6006680beb91ba3d39df95fd263006e583cf71e0ec058458df8`)
 - **Note**: FAILURE RETAINED: the loop does NOT acquire (no dual-lock run; longest_dual_lock_run_cycles = 0 in corners/summary_real.json). The extrema above describe a non-locked trajectory.
 - **Note**: Divider functional-speed margin evidence from #168 is recorded in the same slug (edges_divspeed_*.json) but is not selected into this first version.
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed)
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -835,6 +1930,54 @@ the min/max.
 | per-cycle frequency error (whole trace, includes startup transient) (`delta_f_frac`) | fraction of f_ref | `trace` | - | 49 | 0 | -0.229352 | 0.00836313 | `t_s`: 49 distinct (5.004999999999987e-08 .. 2.4500500000004544e-06) |
 | per-cycle phase error (whole trace, includes startup transient) (`phase_err_frac`) | fraction of T_ref | `trace` | - | 49 | 0 | -0.564611 | 0.573715 | `t_s`: 49 distinct (5.004999999999987e-08 .. 2.4500500000004544e-06) |
 
+### cp-mismatch-phase-error-gain
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: DR-010 cp: netlist-snapshots/cp_otabuf.spice (sha256 c8a55d8d...), perturbed ONLY by scaling the two cascode mirror devices of the UP leg (.subckt cp_leg_p XM1/XM2) by one factor k; k=1 is the committed snapshot byte for byte. design/sg13cmos5l/cp.sch is not edited. The other four blocks are RECORD-006's frozen proposal-deck snapshots
+- **Context**: schematic, pre-layout, closed loop on the RECORD-005/006/007 PROPOSAL deck (behavioural XSPICE divide-by-64, R1 resized 120u->2400u, ideal MOM caps, XCDECAP stripped, ideal IREF). NOT committed-PLL performance and NOT sign-off evidence
+- **Conditions**: 6 injected DC mismatch points (-11.998 to +12.009 %, i.e. +/-3.1 sigma of the campaign's 3.8769 % sigma) x mos_tt/res_typ x -40/27/125 C x 3.3 V, 20 MHz REF, Iref 10 uA, 2.5 us transient, final 20 of 49 reference cycles; Spot batch fleet, ngspice-47 on the workers, client klt 0.9.2.dev964, pinned PDK model bytes staged with each job (ihp-sg13cmos5l 607e18d4...); a 7th point (mm_n4) was lost to a batch_poll_timeout and is absent, not failed
+- **Method**: klt sim --batch-set: one DC request per perturbed snapshot measures its own mismatch_pct with the Monte Carlo bench's definition (the x-axis is measured, never the requested value), one closed-loop transient request per point returns the 1.65 V rising-crossing series of v(ref) and v(fb) as measurements[].crossings; mismatch_gain_post.py feeds those to mismatch_gain_metrics.lock_trace_from_edges, which test_mismatch_gain_metrics.py pins to be the same function cpdiag_metrics.lock_trace computes from a sampled trace
+- **Record**: `sim/sg13cmos5l-closed-loop-lock/records/RECORD-014-cp-mismatch-phase-error-gain.md` (sha256 `49ec22afef33617d9aa8513d9f5751c82106fdb05a8f8bc3bf2a81d140462b66`)
+- **Table `mismatch_gain`**: `sim/sg13cmos5l-closed-loop-lock/corners/mismatch_gain.csv` (sha256 `e871fd4012a60daefb977a249c221e54e1b9c156fbf7d9091372938272680f07`)
+- **Note**: HEADLINE: the fitted gain is -0.03940 pp/pp at -40 C and -0.04842 pp/pp at 27 C, with intercepts +0.84199 and +0.75401 pp -- about 30x SMALLER than the +1.4293 pp/pp the sim/sg13cmos5l-cp-icp-trim-mc +/-3.5 % screening limit assumed, and of the OPPOSITE sign.
+- **Note**: A linear-through-origin model is rejected: forcing the intercept to zero multiplies the fit residual RMS by 90x at -40 C (0.0094 -> 0.8401 pp) and 22x at 27 C (0.0348 -> 0.7528 pp). The intercept is the DR-010 cp's own zero-mismatch residual, which RECORD-007 measured independently at 0.779 %.
+- **Note**: Across the whole measured span the worst static phase error is 1.3265 % (worst single cycle +1.447 %) against spec row 7's 5 % criterion -- at least 3.55 pp of margin at every point that locks. Inverting the fit puts the 5 % crossing 7x-9x outside the measured span (about 23 sigma), so no bound is extrapolated from it; see spec/decision-records/DR-013-cp-mismatch-limit.md, which retires +/-3.5 % and proposes no replacement.
+- **Note**: RESULT RETAINED (failure kept, not dropped): at 125 C the proposal deck does not acquire lock at ANY mismatch point, including the unperturbed one (vctrl rails at 3.289 V, df/f_ref -0.60 %, longest dual-lock run 0). That is a deck limitation newly visible because every earlier closed-loop record in this slug ran at 27 C only, and it bounds the gain to two of three temperatures.
+- **Note**: Baseline reproduction: the unperturbed point reads 0.7662 % here against RECORD-007's 0.779 %. The committed run_closed_loop_otabuf.sh re-run on this host under ngspice-47 reads 0.7780 % with i_cp and vc_avg equal to this run's to every printed digit, so the 0.012 pp (= 6 ps) difference is the edge-extraction path (klt sim crossings on the simulator's own grid vs cpdiag_post.py on the deck's linearized 100 ps grid), not the simulation.
+- **Note**: The mismatch is INJECTED on one mirror leg, not drawn. A real Monte Carlo sample perturbs every device, so this measures sensitivity to the up/dn current ratio -- the quantity sg13cmos5l-cp-icp-trim-mc grades -- not sensitivity to 'all mismatch'.
+- **Gaps**: No ratified spec table (none filed), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| measured DC up/dn mismatch of each perturbed cp snapshot (the sweep's x-axis) (`mismatch_pct`) | % | `mismatch_gain` | - | 18 | 0 | -11.9984 | 12.0089 | `temp_c`: -40, 27, 125; `tag`: mm_n12, mm_n8, mm_nom, mm_p12, mm_p4, mm_p8 |
+| closed-loop static phase error, final-20-cycle mean, at points that HELD dual lock (the measured quantity) (`phase_mean_pct`) | % of T_ref | `mismatch_gain` | dual_lock=1 | 12 | 0 | 0.115956 | 1.32654 | `temp_c`: -40, 27 |
+| same statistic at points that did NOT hold dual lock -- 125 C only, where the proposal deck rails vctrl at 3.289 V; NOT a static phase error and excluded from every fit (`phase_mean_pct`) | % of T_ref | `mismatch_gain` | dual_lock=0 | 6 | 0 | -39.7046 | -33.5256 | `temp_c`: 125 |
+| control-voltage average over 2.0-2.5 us (3.289 V at 125 C is the rail, i.e. the non-acquisition) (`vc_avg_v`) | V | `mismatch_gain` | - | 18 | 0 | 2.22491 | 3.29065 | `temp_c`: -40, 27, 125 |
+
+### proposal-deck-125c-acquisition
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: RECORD-006-frozen proposal-deck snapshots (behavioural XSPICE divide-by-64, R1 120u->2400u, ideal MOM caps, ideal IREF); the open-loop DUT is this slug's frozen netlist-snapshots/vco.spice with XCDECAP commented out (byte-identical device lines to sg13cmos5l-vco-kvco-table's copy); the closed-loop sanity point is RECORD-014's unperturbed mm_nom deck (k = 1, cp_otabuf.spice sha256 c8a55d8d...)
+- **Context**: diagnosis of RECORD-014's 125 C non-acquisition: an open-loop VCO band sweep plus an unperturbed closed-loop sanity point, both at the single failing corner, failure retained. The finding is a DESIGN limitation (VCO band-11 range), filed as #426 -- not a deck finding; no vco change is made
+- **Conditions**: mos_tt/res_typ/125 C, 3.3 V rail, band 11 = the proposal deck's own selection (B0V=B1V=VDD per run_closed_loop_otabuf.sh), band liveness verified first (39.5 % spread across the four codes at 2.1 V; band 11 fastest); band-11 vctrl sweep 0.3/0.9/1.5/2.1/2.7/3.0/3.3 V, ten units per point, one 40 ns transient each; closed-loop sanity point unperturbed, 2.5 us transient, final 20 of 49 reference cycles; Spot batch fleet (klt-sim-dcc446b0de33, klt-sim-36052c300e2a), ngspice-47, client klt 0.9.2.dev1029+g76f47afa48f1, pinned PDK ihp-sg13cmos5l 607e18d4...
+- **Method**: open loop: klt sim --batch-set over the sg13cmos5l-vco-kvco-table bench's own period measurement (rising edges 3-4 at 1.65 V, .ic v(xvco.ring1)=0.5, staged-closure deck body), collected by collect_125c_acquisition.py; closed loop: the report's v(ref)/v(fb) crossing series through the committed, self-tested mismatch_gain_metrics.lock_trace_from_edges + cpdiag_metrics.summarize
+- **Record**: `sim/sg13cmos5l-closed-loop-lock/records/RECORD-015-proposal-deck-125c-acquisition.md` (sha256 `da5deaf9ac2c2dfe4e3bc7202904637d1da31e99a463c9ceb7549db6f339bba8`)
+- **Table `vco_openloop_125c`**: `sim/sg13cmos5l-closed-loop-lock/corners/vco_openloop_125c.csv` (sha256 `a831f8a3d9773ed39d60755595ddb0d011ac138ab0aa8f764327824b326c07fd`)
+- **Table `loop_nominal_125c`**: `sim/sg13cmos5l-closed-loop-lock/corners/sim_125c_nominal.json` (sha256 `5d09ab126270ff01512e5eafa4bfd9c393590aea2ffb7c17b8e33ecd599c6944`)
+- **Note**: HEADLINE: the 125 C non-acquisition is the VCO's own band-11 tuning range -- 1270.1 MHz at the 3.3 V rail, 9.9 MHz short of f_ref x N = 20 MHz x 64 = 1280 MHz; the curve saturates into the rail (the last whole volt delivers 55.6 MHz, the final 0.3 V only 22.5 MHz).
+- **Note**: The behavioural divider is ruled out by measurement: the railed loop's df/f_ref = -0.5985 % implies f_fb = 19.880 MHz, the /64 rate of a ~1272 MHz clk -- 0.23 % from the open-loop curve at the same rail voltage.
+- **Note**: R1 x20 and the VC0 = 2.46 V start point are NOT TESTED and moot: the loop drives vctrl UP into the rail (charge direction correct), so the filter conducts, and the start point only sets where the transient begins on an already-saturated curve.
+- **Note**: Design finding filed as #426 (loom:triage): band ladder range, VCO core sizing or a spec-row re-scope are that issue's to weigh. matrix.md's 'filed as issue #389' deferral is replaced with this diagnosed cause (outcome (b)).
+- **Note**: A discarded first submission ran against a tree whose cornerMOShv.lib matches the pin's sha256 but whose mismatch defaults are the newer install's mm_ok=0; every unit of it was discarded uncommitted -- see the record's own note for the lesson.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| open-loop VCO frequency, band-11 sweep, per vctrl point; the max (1.27015e9 at the 3.3 V rail) is 9.9 MHz short of the 1.28e9 an N = 64 loop at 20 MHz f_ref needs (`freq_hz`) | Hz | `vco_openloop_125c` | band_code=11 | 7 | 0 | 4.87257e+08 | 1.27015e+09 | `vctrl_v`: 0.3, 0.9, 1.5, 2.1, 2.7, 3.0, 3.3 |
+| closed-loop control-voltage average at the sanity point: 3.28989 V, the rail -- reproduces RECORD-014's mm_nom 125 C value to every printed digit (`value`) | V | `loop_nominal_125c` | name=vc_avg | 1 | 0 | 3.28989 | 3.28989 | `name`: vc_avg |
+
 ### lock-detector-bodyfix-nominal
 
 - **PDK**: SG13CMOS5L
@@ -846,9 +1989,9 @@ the min/max.
 - **Record**: `sim/sg13cmos5l-lock-detector-window/records/RECORD-005-rpu-body-on-vss.md` (sha256 `15313f19b3bb3d73e0ef5f9687eb0a016901f58fb578d7f79e6821a93ffa03a6`)
 - **Table `ladder`**: `sim/sg13cmos5l-lock-detector-window/corners/ladder_bodyfix_nominal.csv` (sha256 `e4038f438b07b5b17be0917b7a0fa778eedc1e41dbffcf787587ecf677d9733e`)
 - **Table `schmitt`**: `sim/sg13cmos5l-lock-detector-window/corners/schmitt_bodyfix_nominal.csv` (sha256 `97ac47a0bc658b3e9548991edd91fe64daa3f90c7c1d85cd110d157a3e737999`)
-- **Note**: Bodyfix not re-verified across PVT (#139): RECORD-004 (pre-bodyfix, crowbar-fix DUT) stays the full-PVT evidence.
+- **Note**: Bodyfix PVT evidence has since moved: RECORD-011 re-runs the full grid on the bodyfix DUT, with disclosed gaps (20x probe not run; ladder rows PDK-confounded); RECORD-004 (pre-bodyfix, crowbar-fix DUT) remains the 20x probe's only evidence.
 - **Note**: Superseded as the provenance claim by RECORD-006 (issue #256: ADDENDUM-001 -> RECORD-006-rpu-body-on-vss-rerun-pinned.md, nominal rerun at the pinned dual-tree PDK revisions; every output byte-identical). Retained as history; its figures are unreplaced, so no consumer was re-pointed.
-- **Gaps**: No ratified spec table (none filed), Bodyfix (#136) not re-verified across PVT (#139), lock_detector PVT gaps (#139)
+- **Gaps**: No ratified spec table (none filed), Bodyfix (#136): full-grid rerun has disclosed PVT gaps (none filed), lock_detector PVT gaps (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -871,9 +2014,9 @@ the min/max.
 - **Table `rc_extract`**: `sim/sg13cmos5l-lock-detector-window/corners/rc_extract_bodyfix_nominal_rerun256.csv` (sha256 `5c2401af67b3d99b5f70b2e4ea71bce399ca01482c24cb2ef19d5573c94b93fd`)
 - **Table `tstep`**: `sim/sg13cmos5l-lock-detector-window/corners/tstep_convergence_bodyfix_nominal_rerun256.csv` (sha256 `d09457ae685a1bd77604bc98fbd43dece4d5a84b407571995006457d1e88dadd`)
 - **Note**: Rerun evidence for RECORD-005's claim (issue #256): every one of the seven output files is byte-identical to the committed *_bodyfix_nominal.* set RECORD-005 cites, so the two datasets carry the same numbers.
-- **Note**: Nominal corner only (mos_tt/res_typ/27 C/3.3 V/3.5 MHz): this is NOT a PVT result. Bodyfix not re-verified across PVT (#139): RECORD-004 (pre-bodyfix, crowbar-fix DUT) stays the full-PVT evidence.
+- **Note**: Nominal corner only (mos_tt/res_typ/27 C/3.3 V/3.5 MHz): this is NOT a PVT result. Bodyfix PVT evidence has since moved: RECORD-011 re-runs the full grid on the bodyfix DUT, with disclosed gaps (20x probe not run; ladder rows PDK-confounded).
 - **Note**: Dual-tree PDK provenance is in the record: ihp-sg13cmos5l 607e18d4 + ihp-sg13g2 5cccb161, ngspice-46, loom-worker-3.
-- **Gaps**: No ratified spec table (none filed), Bodyfix (#136) not re-verified across PVT (#139), lock_detector PVT gaps (#139)
+- **Gaps**: No ratified spec table (none filed), Bodyfix (#136): full-grid rerun has disclosed PVT gaps (none filed), lock_detector PVT gaps (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -881,6 +2024,27 @@ the min/max.
 | hysteresis as % of window (`hysteresis_pct_of_window`) | % of window | `ladder` | - | 1 | 0 | 300 | 300 | `corner_tag`: mos_tt_res_typ_27c_3.3v_3p5MHz_real |
 | schmitt_hv hysteresis (`hysteresis_v`) | V | `schmitt` | - | 1 | 0 | 0.94179 | 0.94179 | `mos_corner`: mos_tt; `temp_c`: 27; `vsup_v`: 3.3 |
 | bare delaywin_hv window width (rising) (`twin_r_s`) | s | `window` | - | 1 | 0 | 6.66809e-09 | 6.66809e-09 | `corner_tag`: mos_tt_res_typ_27c_3.3v_24p4MHz_real |
+
+### closed-loop-real-divider-o2
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: repaired transistor-level divider_chain + DR-010 cp in the loop (netlist-snapshots at design/sg13cmos5l/netlist @ab6e9f1; RECORD-002 sha256 table; pfd/loop_filter/vco/divider_chain snapshots byte-identical to RECORD-001's)
+- **Context**: schematic, pre-layout, closed loop
+- **Conditions**: one nominal point (mos_tt, res_typ, 27 C, 3.3 V), band 00, f_ref 9.375 MHz (target 600 MHz), N=64; 10 us; local ngspice-47
+- **Method**: closed-loop transient; trace_real_o2 = per-reference-cycle error, vctrl_real_o2 = control-voltage waveform
+- **Record**: `sim/sg13cmos5l-closed-loop-real-divider/records/RECORD-002-divider-compatible-operating-point-nominal.md` (sha256 `051da83198ab7a1e8e0d26f89953fd0e1c0aa88a55240de6d7d35385b4674047`)
+- **Table `trace`**: `sim/sg13cmos5l-closed-loop-real-divider/corners/trace_real_o2.csv` (sha256 `2de0238652967eccfd35718f9e9456d480cc1eaf1e965120be7b4febd1375857`)
+- **Table `vctrl`**: `sim/sg13cmos5l-closed-loop-real-divider/corners/vctrl_real_o2.csv` (sha256 `43271a577cd0e63909e9d4232faaf2c51fc6e81c74bf7d3a0602a9e85aa2abea`)
+- **Note**: First real-block closed loop in this slug to meet the dual-lock criterion: locks in 3 ref cycles (warm-started .ic), exact /64 in-loop (93/93 FB periods), 599.996 MHz, static phase error 1.729% of T_ref. Control arm likewise locks (213 ns, 1.741%). Localizes RECORD-001's no-lock to the top-of-band operating point; not a PVT or post-layout result.
+- **Note**: Row 6/6a loop-bandwidth / phase-margin criteria are NOT re-verified at this (band, f_ref) tuple; ideal 10 uA IREF carried over, no trim code re-selected.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side)), cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured (#672)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| per-cycle phase error (`phase_err_frac`) | fraction of T_ref | `trace` | - | 93 | 0 | 0.0169177 | 0.0303543 | `t_s`: 93 distinct (1.0672503748125937e-07 .. 9.920051599582039e-06) |
+| per-cycle frequency error (`delta_f_frac`) | fraction of f_ref | `trace` | - | 93 | 0 | -0.00132818 | 0.025126 | `t_s`: 93 distinct (1.0672503748125937e-07 .. 9.920051599582039e-06) |
+| VCTRL over the 10 us run (`vctrl_v`) | V | `vctrl` | - | 10001 | 0 | 1.23 | 1.50629 | `t_s`: 10001 distinct (0.000000e+00 .. 1.000000e-05) |
 
 ## SG13G2 (non-port design)
 
@@ -944,6 +2108,30 @@ the min/max.
 | schmitt_hv hysteresis (`hysteresis_v`) | V | `schmitt` | - | 45 | 0 | 0.83314 | 1.03465 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
 | hysteresis as % of window (`hysteresis_pct_of_window`) | % of window | `ladder` | - | 21 | 0 | 25 | 800 | `corner_tag`: 21 distinct (mos_ff_res_typ_cap_typ_27c_3.3v_3p5MHz .. mos_tt_res_wcs_cap_typ_27c_3.3v_3p5MHz) |
 
+### g2-lock-detector-window-50mhz
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: design/netlist/lock_detector.spice as re-sized by issue #302 (XRPU l=700u, XMPD 0.25u/8u, XDW.XC1 37u, schmitt_hv feedback 2:1); the #82 sizing is measured alongside through the parameterized cell
+- **Context**: schematic
+- **Conditions**: MOS x resistor x MIM corner x temperature (-40/27/125 C) x supply (3.0/3.3/3.6 V); f_ref 3.5, 24.4 and 50 MHz; ngspice-47 on the batch fleet; IHP-Open-PDK 0.3.0
+- **Method**: per-corner delay, Schmitt-trip and DC-current characterization feeding a first-order trip model; current-balance trips with VWIN held at the trip point; two-start-state ladders reporting the final two periods on the committed netlist
+- **Record**: `sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md` (sha256 `d1c130b333ed812d7fe1043d296f2931d0b8ef5af1a27b32143aeb2737bba0c7`)
+- **Table `model`**: `sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv` (sha256 `4026d78d9064904b67481b9cbe1a0e924bd63799157f9d80580dfbf93b0e2307`)
+- **Table `balance`**: `sim/sg13g2-lock-detector-window/corners/balance_50mhz.csv` (sha256 `66f91fd597f13312bdfafcdb0d2efcbb945f4387a21433f81c84249a5792a9f3`)
+- **Table `ladder50`**: `sim/sg13g2-lock-detector-window/corners/ladder_50mhz.csv` (sha256 `c9808547a2d85a169fab6f60ad4e28c343f32804dfaeed41758280d1c80136e7`)
+- **Note**: Measured against DR-015 Decision 3's provisional trip band; the band is not met and the record states the measured refutation. The model and balance tables carry the band/reach grades as 0/1 columns. Four of seven ladder corners ran for less than four measured RC time constants. Settled trip bounds remain unresolved. The published balance CSV omits the averaging windows, which have not been revalidated from raw logs.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| loaded comparator delay ERR to ERRD, XDW.XC1 37u (full grid) (`t_loaded_s`) | s | `model` | - | 404 | 0 | 2.63582e-09 | 7.06708e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz assertion trip, first-order model (full grid) (`50MHz_a_s`) | s | `model` | - | 404 | 0 | 2.98146e-09 | 9.1939e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz de-assertion trip, first-order model (full grid) (`50MHz_d_s`) | s | `model` | - | 404 | 0 | 3.74113e-09 | 1.43212e-08 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz assertion trip, current balance (NA where outside the 2-10 ns sweep) (`a_s`) | s | `balance` | - | 80 | 0 | 3.2677e-09 | 7.997e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| 50 MHz de-assertion trip, current balance (NA where the published sweep gives no bracket) (`d_s`) | s | `balance` | - | 80 | 3 | 4.104e-09 | 9.9378e-09 | `mos`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res`: res_bcs, res_typ, res_wcs; `cap`: cap_bcs, cap_typ, cap_wcs; `temp_c`: -40, 27, 125; `vsup_v`: 3.0, 3.3, 3.6 |
+| final two-period mean VWIN from a charged start at 50 MHz (7 corners x 4 tau) (`vwin_charged_start_avg_v`) | V | `ladder50` | - | 28 | 0 | 0.536529 | 3.6 | `corner_tag`: 28 distinct (mos_ff_res_bcs_cap_bcs_27_3p3V_t0339 .. mos_tt_res_wcs_cap_typ_m40_3p3V_t0574); `tau_ns`: 28 distinct (2.4 .. 11.44) |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2
@@ -957,7 +2145,7 @@ the min/max.
 - **Table `func`**: `sim/sg13g2-divider-repair-reverification/corners/func.csv` (sha256 `186d60c2d4c6b332bc533128ea5d111ab2e3e401a358c4d18e835a0e9aaec102`)
 - **Note**: Divider maximum-speed evidence absent (#168 covers SG13CMOS5L only).
 - **Note**: Superseded as the provenance claim by RECORD-002 (issue #235: ADDENDUM-001 -> RECORD-002-divider-repair-reverification-rerun-pinned.md, opconv/hold/func re-measured on the batch fleet; every shared row reproduces). Retained as history; its figures are unreplaced, so no consumer was re-pointed.
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed)
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -977,7 +2165,7 @@ the min/max.
 - **Table `hold`**: `sim/sg13g2-divider-repair-reverification/corners/hold_r002.csv` (sha256 `66a896e35b1229b838ffdaa984874e85dbb8ea216530f8e654514717747a2d82`)
 - **Table `func`**: `sim/sg13g2-divider-repair-reverification/corners/func_r002.csv` (sha256 `f011369c7ce3ccf25fa6aa1d7a0ee35a302e275b0c0c3b0ed6eeb1a2375acd63`)
 - **Note**: Rerun of RECORD-001 (#235) on the batch fleet. Transferred CMOS5L setup/retime evidence is excluded, not re-measured (owed to #233). Divider maximum-speed evidence absent (#168 covers SG13CMOS5L only).
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed)
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed), Divider speed evidence (none filed (SG13G2 side))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1054,14 +2242,14 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: superseded
-- **DUT revision**: lock_detector_crowbarfix.spice (RECORD-004, #76); superseded by the #136 bodyfix DUT, whose PVT re-verification is owed (#139)
+- **DUT revision**: lock_detector_crowbarfix.spice (RECORD-004, #76); superseded by the #136 bodyfix DUT, whose full-PVT rerun is RECORD-011 (disclosed gaps: 20x probe not run; ladder rows PDK-confounded)
 - **Context**: schematic
 - **Conditions**: corner lists per coverage; ngspice-46
 - **Method**: transient window width and Schmitt threshold extraction
 - **Record**: `sim/sg13cmos5l-lock-detector-window/records/RECORD-004-crowbar-current-mitigation.md` (sha256 `a9b432b67c4cf9cd0d23dfa8552300d0c33f8166fc5b507e5201aa8fa234b0cf`)
 - **Table `window`**: `sim/sg13cmos5l-lock-detector-window/corners/window_crowbarfix.csv` (sha256 `2ee284dfacde951f0fbc1f9f183c533d652755280902f9d484f313481d2bf8fc`)
 - **Note**: Last full-PVT lock_detector window evidence, but of a DUT that has since changed (bodyfix).
-- **Gaps**: No ratified spec table (none filed), Bodyfix (#136) not re-verified across PVT (#139), lock_detector PVT gaps (#139)
+- **Gaps**: No ratified spec table (none filed), Bodyfix (#136): full-grid rerun has disclosed PVT gaps (none filed), lock_detector PVT gaps (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
