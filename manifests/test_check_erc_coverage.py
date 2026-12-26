@@ -22,7 +22,11 @@ TIER = Path("manifests/sg13g2-pll.tier-report.json")
 EV = json.loads(MANIFEST.read_text())["evidence"]
 ERC_REC = Path(EV["11.analog"][0]["file"]).parent
 DIGITAL = chk.DIGITAL_BLOCK
-DIGITAL_ERC_REC = Path(EV["11.digital"][0]["file"]).parent
+# While the divider is STALE_PENDING the committed manifest withholds the
+# digital pair (#514's landing, #735); the record its #519 pair lives in is the
+# gate's own default then.
+DIGITAL_ERC_REC = (Path(EV["11.digital"][0]["file"]).parent if EV.get("11.digital")
+                   else Path(chk.DEFAULT_DIGITAL_ERC_RECORD))
 LVS_REC = record_from_evidence(EV)
 SPECS = Path(chk.DEFAULT_SPECS)
 BLOCKS = chk.ANALOG_BLOCKS
@@ -74,6 +78,16 @@ class Cov(unittest.TestCase):
         ev["4.analog"]["file"] = (self.lvs / "lvs.lock_detector.json").as_posix()
         ev["11.analog"][0]["file"] = (self.erc / "erc.supply-spec.pll_lock_detector.json").as_posix()
         ev["11.analog"][1]["file"] = (self.lvs / "lvs.lock_detector.json").as_posix()
+        if "11.digital" not in ev:
+            # Withheld in the committed manifest while the divider is
+            # STALE_PENDING: restore its promoted pair from the committed
+            # reports, so the pair's own checks keep their coverage.
+            gds_hash = sha256_file(LVS_REC / f"pll_{DIGITAL}.gds")
+            ev["11.digital"] = [
+                {"file": (DIGITAL_ERC_REC / f"{chk.DIGITAL_CITED_READ}.pll_{DIGITAL}.json").as_posix(),
+                 "content_hash": gds_hash},
+                {"file": (LVS_REC / f"lvs.{DIGITAL}.json").as_posix(), "pointer": "/response",
+                 "content_hash": gds_hash}]
         ev["11.digital"][0]["file"] = (self.erc / f"{chk.DIGITAL_CITED_READ}.pll_{DIGITAL}.json").as_posix()
         ev["11.digital"][1]["file"] = (self.lvs / f"lvs.{DIGITAL}.json").as_posix()
         self.manifest = self.tmp / "manifest.json"

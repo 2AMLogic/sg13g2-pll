@@ -11,7 +11,9 @@ writes the per-corner requests the all-code sweep resumes with when the fleet is
 """
 import importlib.util
 import json
+import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -181,10 +183,9 @@ class CandidateCells(unittest.TestCase):
     REPO = HERE.parents[2]
     TREES = (REPO / "design" / "sg13cmos5l", REPO / "design")
     SNAPSHOT = SNAPSHOTS / "divider_chain_tspc_mstg_xd2.spice"
-    CANDIDATE = ("swallow_aoi31", "dff_tspc", "and_tg", "dff_dynamic_tg", "div23_cell_fast")
-    CHAIN = ("divider_chain", "div23_cell_first", "div23_cell", "dff_tg_hv", "dff_tg_hv_first",
-             "nand3_hv_first", "nand3_hv", "nand2_hv_first", "nand2_hv", "nor2_hv_first", "nor2_hv",
-             "inv1p25x_hv", "inv_hv", "tgate_hv")
+    CHAIN = ("divider_chain", "div23_cell_first", "div23_cell_fast", "div23_cell", "dff_tg_hv",
+             "swallow_aoi31", "dff_tspc", "inv_hv", "and_tg", "dff_dynamic_tg", "nand2_hv",
+             "nand3_hv", "nor2_hv", "tgate_hv")
 
     def spice(self, tree, cells):
         return "\n".join(sc.spice(tree / f"{cell}.sch", [tree]) for cell in cells)
@@ -198,31 +199,15 @@ class CandidateCells(unittest.TestCase):
                     self.spice(tree, self.CHAIN), (tree / "netlist" / "divider_chain.spice").read_text())
                 self.assertEqual((differences, unused), ([], []))
 
-    def test_candidate_cells_are_the_simulated_circuit(self):
-        for tree in self.TREES:
-            for cell in self.CANDIDATE:
-                with self.subTest(tree=tree.name, cell=cell):
-                    differences, _ = cx.compare(sc.spice(tree / f"{cell}.sch", [tree]),
-                                                self.SNAPSHOT.read_text())
-                    self.assertEqual(differences, [])
-
-    def test_the_committed_chain_does_not_instantiate_the_candidate(self):
-        """Until the all-code sweep closes, div23_cell_first is the DR-018 cell and
-        the committed chain carries no candidate cell."""
+    def test_landed_exports_match_the_simulated_front_end(self):
+        """The snapshot also defines the five sized cells retired by DR-019."""
         snapshot = self.SNAPSHOT.read_text()
+        retired = ["dff_tg_hv_first", "inv1p25x_hv", "nand2_hv_first", "nand3_hv_first",
+                   "nor2_hv_first"]
         for tree in self.TREES:
             with self.subTest(tree=tree.name):
-                differences, _ = cx.compare(sc.spice(tree / "div23_cell_first.sch", [tree]), snapshot)
-                self.assertTrue(differences)
-                used = {}
-                for sch in tree.glob("*.sch"):
-                    if sch.stem in self.CANDIDATE:
-                        continue
-                    body = sch.read_text().split("E {}")[-1]
-                    hits = [cell for cell in self.CANDIDATE if f"{{{cell}.sym}}" in body]
-                    if hits:
-                        used[sch.name] = hits
-                self.assertEqual(used, {})
+                export = (tree / "netlist" / "divider_chain.spice").read_text()
+                self.assertEqual(cx.compare(export, snapshot), ([], retired))
 
     def test_compare_reports_each_kind_of_difference(self):
         a = ".subckt t A B VDD VSS\nX1 A B VDD VSS inv_hv\n.ends\n"
@@ -235,6 +220,76 @@ class CandidateCells(unittest.TestCase):
                                        "t: snapshot only X1 A B VSS VSS inv_hv"])
         differences, _ = cx.compare(a, "")
         self.assertEqual(differences, ["t: not in the snapshot"])
+
+
+SUBMIT_STUB = """#!/usr/bin/env bash
+n=$(( $(wc -l < "$STUB_CALLS") + 1 ))
+echo "$n $*" >> "$STUB_CALLS"
+case "$n" in
+%s
+esac
+"""
+
+
+class SubmitUntilLaunched(unittest.TestCase):
+    """`submit_until_launched.sh` retries only the two capacity refusals."""
+
+    SCRIPT = HERE / "frontends" / "submit_until_launched.sh"
+
+    def run_script(self, *args, outcomes):
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / "klt"
+            calls = Path(tmp) / "calls"
+            calls.touch()
+            stub.write_text(SUBMIT_STUB % outcomes)
+            stub.chmod(0o755)
+            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"], STUB_CALLS=str(calls))
+            run = subprocess.run(["bash", str(self.SCRIPT), *args, "req.json", f"{tmp}/run"],
+                                 env=env, capture_output=True, text=True)
+            log = Path(tmp) / "run/submit.log"
+            return run, calls.read_text().splitlines(), log.read_text() if log.exists() else ""
+
+    def test_retries_a_capacity_refusal_and_stops_at_the_launch(self):
+        run, calls, _ = self.run_script(
+            "--max-attempts", "5",
+            outcomes='  1) echo \'{"error": {"code": "batch_no_capacity"}}\' >&2; exit 1 ;;\n'
+                     '  2) echo \'{"error": {"code": "batch_concurrency_cap"}}\' >&2; exit 1 ;;\n'
+                     '  3) echo \'{"status": "submitted", "job_id": "klt-sim-0123456789ab"}\'; exit 0 ;;')
+        self.assertEqual((run.returncode, len(calls)), (0, 3))
+        self.assertIn("klt-sim-0123456789ab", run.stdout)
+        self.assertIn("launched on attempt 3", run.stderr)
+        self.assertIn("--submit-only --wait-for-capacity 600", calls[0])
+
+    def test_any_other_failure_ends_the_loop_with_klt_s_status(self):
+        run, calls, _ = self.run_script(
+            outcomes='  1) echo \'{"error": {"code": "resume_fingerprint_mismatch"}}\'; exit 4 ;;')
+        self.assertEqual((run.returncode, len(calls)), (4, 1))
+        self.assertIn("other than capacity", run.stderr)
+
+    def test_permanent_failure_after_capacity_refusal_stops_on_that_attempt(self):
+        run, calls, log = self.run_script(
+            "--max-attempts", "3",
+            outcomes="  1) echo batch_no_capacity >&2; exit 1 ;;\n"
+                     "  *) echo resume_fingerprint_mismatch >&2; exit 4 ;;")
+        self.assertEqual((run.returncode, len(calls)), (4, 2))
+        self.assertEqual(log.splitlines(), ["batch_no_capacity", "resume_fingerprint_mismatch"])
+
+    def test_max_attempts_bounds_an_endless_refusal(self):
+        run, calls, _ = self.run_script(
+            "--max-attempts", "2",
+            outcomes='  *) echo \'{"error": {"code": "batch_no_capacity"}}\'; exit 1 ;;')
+        self.assertEqual((run.returncode, len(calls)), (1, 2))
+        self.assertIn("every launch refused for capacity", run.stderr)
+
+    def test_invalid_limits_are_rejected_before_submitting(self):
+        for args in (("--max-attempts",), ("--max-attempts", "1x"),
+                     ("--max-attempts", "0"), ("--max-attempts", "-1"),
+                     ("--max-attempts", "9223372036854775808")):
+            with self.subTest(args=args):
+                run, calls, log = self.run_script(
+                    *args, outcomes="  *) echo resume_fingerprint_mismatch >&2; exit 4 ;;")
+                self.assertEqual((run.returncode, calls, log), (2, [], ""))
+                self.assertIn("--max-attempts requires a positive integer", run.stderr)
 
 
 SUBCKT_RE = re.compile(r"(?ms)^\.subckt (\S+)[^\n]*\n(.*?)^\.ends")

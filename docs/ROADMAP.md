@@ -14,23 +14,23 @@ generated label-state view. This file says what comes next and why.
 
 ## Where it stands
 
-Tier report: `tier: null`, **14 of 22 T1 items met** (11 items x analog and digital partition),
+Tier report: `tier: null`, **11 of 22 T1 items met** (11 items x analog and digital partition),
 graded by `klt signoff` 0.8.0 and byte-compared in CI (`.github/workflows/signoff.yml`).
 Tracker: #6.
 
 | T1 item | Analog | Digital | State behind it |
 |---|---|---|---|
-| 1 Design sources | met | met | attested envelope, `manifests/inventories/item-1.envelope.json` |
+| 1 Design sources | met | met | attested envelope, `manifests/inventories/item-1.envelope.json` (70 schematics since #514's landing) |
 | 2 Layout | met | met | SG13CMOS5L record `20261222-020503-1db2f293`, six composed blocks, sized divider (#519), DR-010 Amendment 1 `cp` redraw (#683) |
 | 3 DRC clean | met | met | curated `sg13cmos5l` deck; coverage gaps disclosed in `manifests/README.md` |
-| 4 LVS clean | met | met | same record; no chip-level top exists (DR-004) |
+| 4 LVS clean | met | unmet | analog: same record; no chip-level top exists (DR-004). digital: withheld since #514 landed the `tspc_mstg_xd2` front end ahead of `pll_divider_chain.gds` (`STALE_PENDING`, redraw and LVS under #735) |
 | 5 Corners vs ratified spec | unmet | unmet | `spec/target-spec.md` is DRAFT; no ratified table to grade against |
 | 6 Monte Carlo | unmet | unmet | analog: 1500-sample `cp` campaign cited, `undersized_sample`; digital: no statistical row, uncited |
-| 7 Post-layout | met | met | `sim/sg13cmos5l-klt-pex-signoff`; all six blocks gate-checked; the cp bench observes `VDUMP` tracking at the nominal point (#683), its PVT campaign is #672 |
+| 7 Post-layout | met | unmet | analog: `sim/sg13cmos5l-klt-pex-signoff`; the cp bench observes `VDUMP` tracking at the nominal point (#683), its PVT campaign is #672. digital: the divider's PEX leg describes the sized chain, not the landed one; refresh under #735 |
 | 8 Characterization report | unmet | unmet | `characterization/SUMMARY.md` exists, deliberately not cited |
 | 9 Testbenches shipped | unmet | unmet | `check_testbench_coverage.py`: 37 grandfathered records, 4 still unresolved |
 | 10 Repo hygiene | met | met | attested envelope |
-| 11 Power delivery | met | met | `klt erc` supply-spec records |
+| 11 Power delivery | met | unmet | analog: `klt erc` supply-spec records. digital: the divider's `[erc, lvs]` pair describes the sized chain's GDS; refresh under #735 |
 
 Design facts that shape the plan, each from a committed record:
 
@@ -40,15 +40,15 @@ Design facts that shape the plan, each from a committed record:
   `divider_chain` miscount in-loop. RECORD-003 is still the latest closed-loop record: the
   divider sized since then (DR-016 to DR-018, #515, #519) has not been re-run in the loop.
   Rows 7, 10 and 11 depend on closed-loop lock (target-spec R-2).
-- **Row 3 retiming closure is unmet at the 1562 MHz top of band** and not relaxed (R-3; DR-012,
-  proposed). The measured last exact N=64 frequency, 880 to 1312 MHz by corner, belongs to two
-  earlier revisions of the chain: the one `sim/sg13cmos5l-divider-max-frequency` RECORD-001
-  measured, where the failing stage is `XD0` (#514), and the DR-016 repair, on which RECORD-003
-  reproduced the same nine bounds. DR-017 and DR-018 have since widened 24 devices of `XD0`
-  (#519). For that sized chain DR-018 records a matched 640 MHz comparison, schematic against
-  extracted at `mos_tt`, 27 C and 125 C (`sim/sg13cmos5l-klt-pex-signoff` RECORD-010), not a
-  nine-corner result, and the max-frequency bench has not been re-run on it: the current
-  divider's nine-corner maximum is open.
+- **Row 3 at schematic level: the landed front end divides exactly at the 1562 MHz top of band
+  for every N** (#514; DR-019, proposed). `tspc_mstg_xd2` -- XD0 as `swallow_aoi31` + `dff_tspc`
+  + `and_tg` + `dff_dynamic_tg`, XD1 and XD2 as `div23_cell_fast` -- is exact for all 64 codes at
+  all nine corners at 1562.0 MHz (576 of 576 units) and for N=64 and N=127 at every swept
+  frequency from 640 to 1562 MHz at the 5 coarse corners the fleet admitted (`sim/sg13cmos5l-divider-max-frequency`
+  RECORD-007). RECORD-001 and the DR-016 repair in RECORD-003 measured 880 to 1312 MHz for
+  N=64 on those earlier designs. Issue #514 tracks the remaining candidate brackets. The
+  extracted nine-corner sweep follows the redraw, LVS, ERC and PEX in #735. R-3 still awaits
+  a ruling on the k+1/k+2 capture of `FB` at 1562 MHz (DR-012).
 - **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
 - **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`
   holds 45.592 deg on `ihp-sg13cmos5l` `607e18d4`, the tree `sim/README.md` pins, and falls to
@@ -67,13 +67,11 @@ Design facts that shape the plan, each from a committed record:
 
 In progress or approved by label on the tracker:
 
-1. **`XD0` front-end redesign so the chain divides exactly at 1562 MHz across the 9-corner
-   star** (#514, very important). Two candidates are on the issue's branch and both count 64
-   at the single local diagnostic point; ranking and the nine-corner bounds need batch-fleet
-   results, and the issue is held on that submission. Done when a record closes row 3 at top
-   of band. If no candidate closes it, done when the record states the best bound per corner
-   with the limiting stage and mechanism, DR-012 carries an appended update, and a follow-up
-   issue names the next candidate. Neither outcome lowers the top of band or edits R-3.
+1. **Complete the divider front-end brackets** (#514, very important). RECORD-007 establishes
+   exact division at 1562 MHz for every code at all nine corners on the landed schematic.
+   Four coarse corners remain for that design. The other candidates screened in RECORD-004/005
+   still need brackets across the star. Run N=64 and N=127, refine each measured boundary,
+   and collect stage counts at each first failure.
 2. **Full-PVT lock-detector bench at 3.5, 24.4 and 50 MHz, both phase-error signs** (#303,
    PR #639, changes requested). Done when the record carries a verdict per corner, misses
    included, for both PDK flavors as DR-015 asks. Parent: #296.

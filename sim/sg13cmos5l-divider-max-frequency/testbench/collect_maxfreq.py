@@ -25,7 +25,9 @@ For every unit of `phase` in REPORT (a `mode: "decks"` report):
 Verdicts: exact (>= SCORE_PERIODS scored periods, all == N), exact-partial
 (all == N but fewer periods scored -- see README in the record), miscount
 (any scored period != N), fb-stopped (< 2 FB edges in the window),
-engine-error (unit status not "pass").
+engine-error (unit status not "pass"). A passing batch report still needs
+the unit's measurements. If its log is missing or incomplete, collection
+exits before replacing the phase table or any unit's evidence.
 
     python3 -I collect_maxfreq.py --merge OUTDIR [--outdircorners ../corners] \
         [--manifestdir ../maxfreq]
@@ -40,15 +42,18 @@ bounds (their frequencies duplicate grid points).
 the units (default: this bench's maxfreq/). A run against another DUT
 (--dut-snapshot, a separate generator --outdir) is collected with that
 outdir and its own --outdircorners, so two chains' evidence never share a
-directory: a unit id names an operating point, not a DUT. Only unit
-collection reads the manifest; --merge accepts the option and needs just
-the phase CSVs.
+directory: a unit id names an operating point, not a DUT. The merge uses
+the refinement units in OUTDIR/manifest.json (or --manifestdir) to track
+which requested frequencies still lack a measurement. The phase CSVs alone
+can replay the archived sweeps refined from established coarse brackets.
 
 The per-period LIST is always reported, never a single ratio: an adjacent
 N-1, N+1 pair summing to 2N is the signature of a sampling-boundary artifact,
 a real failure shows a sustained wrong count (as 1.28 GHz's flat 96,96,96,96,96
 does).
 """
+import argparse
+from collections import defaultdict
 import csv
 import gzip
 import json
@@ -57,9 +62,11 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # python3 -I: no script dir
+from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, COARSE_STEP_MHZ, TOP_MHZ, refine_frequencies  # noqa: E402
+
 RECORD = HERE.parent
 SCORE_PERIODS = 4
-BOTTOM_MHZ, TOP_MHZ = 640.0, 1562.0
 STAGE_NODES = ["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb", "divout"]
 MEAS_NAME = {"tck": "ck", "tck1": "ck1", "tck2": "ck2", "tck3": "ck3",
              "tck4": "ck4", "tck5": "ck5", "tfb": "fb", "tdvo": "divout"}
@@ -122,15 +129,48 @@ def stage_counts(meas, bad, scored, nodes):
     return out
 
 
+def measured_rises(times, node, stdout):
+    """ngspice numbers successive rises starting at one."""
+    rises = [t for t in times if t is not None]
+    if times[:len(rises)] != rises or any(b <= a for a, b in zip(rises, rises[1:])):
+        raise ValueError(f"{stdout}: missing or out-of-order {node} rising edges")
+    return rises
+
+
+def validate_scoring_edges(stdout, text, bad, clk, fb, m):
+    clocks = measured_rises(clk, "CKIN", stdout)
+    first_in_window = m["t_settle_s"] + 1e-6 / m["fin_mhz"]
+    if len(clocks) < 2 or clocks[0] > first_in_window or clocks[-1] < m["t_score_end_s"]:
+        raise ValueError(f"{stdout}: missing CKIN measurements through the scoring window")
+
+    feedback = measured_rises(fb, "FB", stdout)
+    if len(feedback) == len(fb) or (feedback and feedback[-1] >= m["t_score_end_s"]):
+        return
+    # ngspice prints successful .meas values to stdout and can send missed
+    # crossings to stderr. Older runs archive only the completed stdout.
+    if re.search(r"^Total analysis time \(seconds\) =", text, re.M):
+        return
+    next_rise = f"tfb_{len(feedback) + 1}"
+    if next_rise in bad:
+        return
+    stderr = stdout.with_name("stderr.bin")
+    if stderr.is_file() and next_rise in FAIL_RE.findall(stderr.read_text(errors="replace")):
+        return
+    raise ValueError(f"{stdout}: incomplete FB measurements (missing {next_rise})")
+
+
 def collect_unit(res, rep_unit, m):
     uid = rep_unit["id"]
-    ud = res / uid
-    so = (ud / "stdout.bin").read_bytes().decode(errors="replace") if (ud / "stdout.bin").exists() else ""
+    stdout = res / uid / "stdout.bin"
+    so = stdout.read_text(errors="replace") if stdout.is_file() else ""
     ok, bad = parse_stdout(so)
     clk = edges(ok, "tck", m["k_ck"])
     fb = edges(ok, "tfb", m["k_fb"])
+    status = rep_unit.get("status", "pass")
+    if status == "pass":
+        validate_scoring_edges(stdout, so, bad, clk, fb, m)
     periods, scored = bucket(clk, fb, m["n_nominal"], m["t_settle_s"], m["t_score_end_s"])
-    v = verdict_of(rep_unit.get("status", "pass"), scored, m["n_nominal"])
+    v = verdict_of(status, scored, m["n_nominal"])
     nodes = STAGE_NODES if m.get("stage_counts") else ["ck", "fb"]
     art = {
         "unit": uid, "phase": m["phase"],
@@ -232,23 +272,36 @@ def do_collect(res, report, phase, corners, manifestdir):
     units = [u for u in report["units"] if man[u["id"]]["phase"] == phase]
     out = corners / f"maxfreq-{phase}.csv"
     rows = {}
+    completed = set()
     if out.exists():
         with out.open() as fp:
-            rows = {r["unit"]: ",".join(r[c] for c in CSV_COLS.split(","))
-                    for r in csv.DictReader(fp)}
-    collected = 0
+            for r in csv.DictReader(fp):
+                rows[r["unit"]] = ",".join(r[c] for c in CSV_COLS.split(","))
+                if r["unit_status"] == "pass":
+                    completed.add(r["unit"])
+    # Validate the whole report before writing. A missing log in a later
+    # unit must not leave earlier edge files out of sync with the phase CSV.
+    artifacts = {}
     for u in units:
         uid = u["id"]
         m = man[uid]
         art_path = corners / f"edges_{uid}.json"
-        # A capacity refusal cannot supersede a completed simulation.
-        if (u["status"] != "pass" and art_path.is_file()
-                and any(d["code"] == "batch_no_capacity" for d in u.get("diagnostics", []))):
-            previous = json.loads(art_path.read_text())
-            if previous["unit_status"] == "pass":
+        # A failed attempt supplies no evidence about division at this point.
+        if u["status"] != "pass":
+            previous = artifacts.get(uid)
+            if previous is None and art_path.is_file():
+                previous = json.loads(art_path.read_text())
+            if previous and previous["unit_status"] == "pass":
                 rows[uid] = csv_row(previous)
                 continue
+            if uid in completed:
+                continue
         art = collect_unit(res, u, m)
+        artifacts[uid] = art
+        rows[uid] = csv_row(art)
+
+    for uid, art in artifacts.items():
+        m = man[uid]
         if m.get("waves"):
             if write_waves_gz(res, uid, corners, m):
                 try:
@@ -258,59 +311,92 @@ def do_collect(res, report, phase, corners, manifestdir):
                 art["waves_committed"] = f"{where}/waves-{uid}.csv.gz"
             else:
                 print(f"WARNING: {uid}: waves.txt not collected", file=sys.stderr)
-        art_path.write_text(json.dumps(art, indent=1) + "\n")
-        rows[uid] = csv_row(art)
-        collected += 1
+        (corners / f"edges_{uid}.json").write_text(json.dumps(art, indent=1) + "\n")
     out.write_text("\n".join([CSV_COLS, *rows.values()]) + "\n")
-    print(f"collected {collected} units -> {out}", file=sys.stderr)
+    print(f"collected {len(artifacts)} units -> {out}", file=sys.stderr)
 
 
-def do_merge(res, corners):
-    cells = {}
+def requested_refinements(manifestdir):
+    """All refinement units emitted for this DUT, including earlier requests."""
+    path = manifestdir / "manifest.json"
+    if not path.is_file():
+        return None
+    requested = defaultdict(set)
+    for unit in json.loads(path.read_text()).values():
+        if unit["phase"] == "refine":
+            key = (unit["mos"], unit["temp"], unit["vdd"], unit["n_nominal"], unit["p_word"])
+            requested[key].add(unit["fin_mhz"])
+    return requested
+
+
+def do_merge(res, corners, manifestdir=None):
+    cells = defaultdict(list)
+    refined_cells = set()
     allrows = []
     for phase in ("coarse", "refine"):
-        f = corners / f"maxfreq-{phase}.csv"
-        if not f.exists():
+        path = corners / f"maxfreq-{phase}.csv"
+        if not path.is_file():
             continue
-        for r in csv.DictReader(f.open()):
-            allrows.append(r)
-            key = (r["mos_corner"], float(r["temp_c"]), float(r["vdd_v"]),
-                   int(r["n_nominal"]))
-            cell = cells.setdefault(key, {"mos": r["mos_corner"], "temp": float(r["temp_c"]),
-                                          "vdd": float(r["vdd_v"]),
-                                          "n_nominal": int(r["n_nominal"]),
-                                          "p_word": r["p_word"],
-                                          "last_exact_mhz": None, "first_fail_mhz": None,
-                                          "verdicts": {}})
-            cell["verdicts"][float(r["fin_mhz"])] = r["verdict"]
+        with path.open() as fp:
+            for row in csv.DictReader(fp):
+                key = (row["mos_corner"], float(row["temp_c"]), float(row["vdd_v"]),
+                       int(row["n_nominal"]), row["p_word"])
+                cells[key].append((float(row["fin_mhz"]), row["verdict"]))
+                allrows.append(row)
+                if phase == "refine":
+                    refined_cells.add(key)
+
     hdr = ("mos_corner,temp_c,vdd_v,n_nominal,p_word,last_exact_fin_mhz,"
            "first_fail_fin_mhz,resolution_mhz,bound")
     lines = [hdr]
     brackets = {"cells": []}
-    for key in sorted(cells, key=lambda k: (k[0], float(k[1]), float(k[2]), int(k[3]))):
-        c = cells[key]
-        exact = [f for f, v in c["verdicts"].items() if v in ("exact", "exact-partial")]
-        fail = [f for f, v in c["verdicts"].items() if v in ("miscount", "fb-stopped")]
-        le = max(exact) if exact else None
-        ff = min(fail) if fail else None
-        if le is not None and ff is not None and le > ff:
-            raise SystemExit(f"{key}: exact at {le} MHz above a fail at {ff} MHz "
+    refinements = requested_refinements(manifestdir or res)
+    csv_only_refinement = refinements is None and (corners / "maxfreq-refine.csv").is_file()
+    for key, attempts in sorted(cells.items()):
+        mos, temp, vdd, n, p_word = key
+        exact = {f for f, verdict in attempts if verdict in ("exact", "exact-partial")}
+        fail = {f for f, verdict in attempts if verdict in ("miscount", "fb-stopped")}
+        le = max(exact, default=None)
+        ff = min(fail, default=None)
+        if le is not None and ff is not None and le >= ff:
+            raise SystemExit(f"{key}: exact at {le} MHz and failure at {ff} MHz "
                              "-- inconsistent bounds; investigate before merging")
-        res_mhz = (ff - le) if (le is not None and ff is not None) else 64.0
-        if le is None:
+        measured = exact | fail
+        requested = set(COARSE_MHZ).union(f for f, _ in attempts)
+        if refinements is not None and key in refinements:
+            requested.update(refinements[key])
+        elif csv_only_refinement or key in refined_cells:
+            # CSV-only archive replay: the standard request interpolated the
+            # established coarse bracket. Only its lower points affect firstfail.
+            coarse_lo = max(exact.intersection(COARSE_MHZ), default=None)
+            requested.update(refine_frequencies(coarse_lo, ff))
+        missing = requested - measured
+        res_mhz = COARSE_STEP_MHZ if not missing else None
+        if le is None and ff is None:
+            bound = "unmeasured"
+        elif le is None and missing:
+            bound = f"no measured exact point (failure observed at {g(ff)} MHz)"
+        elif le is None:
             bound = (f"miscounts at every swept frequency (no exact point in "
                      f"{g(BOTTOM_MHZ)}-{g(TOP_MHZ)} MHz)")
         elif ff is None:
-            bound = f"exact at every swept frequency (up to {g(le)} MHz)"
+            coverage = "measured" if missing else "swept"
+            bound = f"exact at every {coverage} frequency (up to {g(le)} MHz)"
         else:
+            res_mhz = ff - le
             bound = f"exact at {g(le)} MHz, miscounts at {g(ff)} MHz"
         lines.append(",".join([
-            c["mos"], g(c["temp"]), g(c["vdd"]), str(c["n_nominal"]), c["p_word"],
+            mos, g(temp), g(vdd), str(n), p_word,
             g(le) if le is not None else "NA", g(ff) if ff is not None else "NA",
-            g(res_mhz), bound]))
-        brackets["cells"].append({"mos": c["mos"], "temp": c["temp"], "vdd": c["vdd"],
-                                  "n_nominal": c["n_nominal"], "p_word": c["p_word"],
-                                  "last_exact_mhz": le, "first_fail_mhz": ff})
+            g(res_mhz) if res_mhz is not None else "NA", bound]))
+        bracket = {"mos": mos, "temp": temp, "vdd": vdd, "n_nominal": n, "p_word": p_word,
+                   "last_exact_mhz": le, "first_fail_mhz": ff}
+        if ff is not None:
+            missing_lower = sorted(f for f in missing if f < ff)
+            if missing_lower:
+                bracket.update(first_fail_mhz=None, observed_fail_mhz=ff,
+                               missing_lower_mhz=missing_lower)
+        brackets["cells"].append(bracket)
     (corners / "maxfreq.csv").write_text("\n".join(allrows and
                                                    [",".join(allrows[0].keys())] +
                                                    [",".join(r.values()) for r in allrows]) + "\n")
@@ -323,15 +409,16 @@ def do_merge(res, corners):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     manifestdir = HERE / "maxfreq"
+    if argv[:1] == ["--merge"]:
+        parser = argparse.ArgumentParser(description="Merge coarse and refinement measurements.")
+        parser.add_argument("outdir", nargs="?", type=pathlib.Path)
+        parser.add_argument("--manifestdir", type=pathlib.Path)
+        parser.add_argument("--outdircorners", type=pathlib.Path, default=RECORD / "corners")
+        args = parser.parse_args(argv[1:])
+        out = args.outdir or args.manifestdir or manifestdir
+        return do_merge(out, args.outdircorners, args.manifestdir)
     if "--manifestdir" in argv:
         manifestdir = pathlib.Path(argv[argv.index("--manifestdir") + 1]).resolve()
-    if argv and argv[0] == "--merge":
-        rest = argv[1:]
-        res = pathlib.Path(rest[0]) if rest else manifestdir
-        corners = RECORD / "corners"
-        if "--outdircorners" in rest:
-            corners = pathlib.Path(rest[rest.index("--outdircorners") + 1])
-        return do_merge(res.resolve(), corners.resolve())
     res = pathlib.Path(argv[0]).resolve()
     report = json.loads(pathlib.Path(argv[1]).read_text())
     phase = argv[argv.index("--phase") + 1]
@@ -340,7 +427,10 @@ def main(argv=None):
         corners = pathlib.Path(argv[argv.index("--outdircorners") + 1])
     if report.get("mode") != "decks":
         raise SystemExit(f"{argv[1]}: not a deck report (mode={report.get('mode')!r})")
-    do_collect(res, report, phase, corners, manifestdir)
+    try:
+        do_collect(res, report, phase, corners, manifestdir)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 if __name__ == "__main__":

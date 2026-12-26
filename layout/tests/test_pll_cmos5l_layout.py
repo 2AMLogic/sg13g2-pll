@@ -1281,9 +1281,27 @@ def test_locality_floorplan_never_worsens_a_single_group_block(vco_composed):
 
 
 @pytest.fixture(scope="module")
+def sized_divider():
+    """The DR-017/018 schematic implemented by the GDS pending the #735 redraw."""
+    snapshot = (REPO_ROOT / "sim" / "sg13cmos5l-divider-max-frequency" / "netlist-snapshots"
+                / "divider_chain_swallow_sized.spice")
+    devices = pll_layout.flatten_block(pll_layout.read_cards(snapshot.read_text()), "divider_chain")
+    return pll_layout.plan_block("divider_chain", devices)
+
+
+@pytest.fixture(scope="module")
+def sized_divider_split(sized_divider):
+    return _draw_split_divider(sized_divider)
+
+
+@pytest.fixture(scope="module")
 def divider_split(cmos5l_plan):
-    """The plan's divider block split per schematic cell and drawn once."""
-    block = copy.deepcopy(next(b for b in cmos5l_plan["blocks"] if b["name"] == "divider_chain"))
+    block = next(b for b in cmos5l_plan["blocks"] if b["name"] == "divider_chain")
+    return _draw_split_divider(block)
+
+
+def _draw_split_divider(plan_block):
+    block = copy.deepcopy(plan_block)
     lineage = cmos5l_floorplan.split_block_groups_by_cell(
         block, flow.CELL_GROUP_MAX_DEVICES
     )
@@ -1294,15 +1312,6 @@ def divider_split(cmos5l_plan):
         groups.append(group)
     sizes = [(g["id"], *flow.group_size_um(g)) for g in groups]
     return block, builder, groups, geometries, sizes, lineage
-
-
-def _unsplit_divider_groups():
-    """The divider's two type groups straight from the planner."""
-    block = next(
-        b for b in pll_layout.build_plan(CMOS5L_NETLIST_DIR)["blocks"]
-        if b["name"] == "divider_chain"
-    )
-    return block["groups"]
 
 
 def _cell_floorplan(groups, geometries, sizes, **overrides):
@@ -1322,12 +1331,12 @@ def _cell_floorplan(groups, geometries, sizes, **overrides):
     )
 
 
-def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
+def test_split_by_cell_conserves_devices_nets_and_pin_counts(sized_divider_split, sized_divider):
     """Two type groups become one placement group per schematic cell: every
     device, every member's nets and every net's pin count survive, each
     placement group holds exactly one cell's devices, and the cells keep
     their netlist order."""
-    block, builder, groups, geometries, sizes, lineage = divider_split
+    block, builder, groups, geometries, sizes, lineage = sized_divider_split
     # 7 cells; the six divider cells cut into four sub-block chunks each
     # (RECORD-008: the logic, `XDFFQ`, `XN2` with `XI2`, `XDFFM`) and the
     # retime flip-flop, eleven sub-blocks of one device, into two. The first
@@ -1359,7 +1368,7 @@ def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
             }
     plan_pins = sorted(
         net
-        for g in _unsplit_divider_groups()
+        for g in sized_divider["groups"]
         for m in g["members"]
         for net in m["ports"].values()
     )
@@ -1373,7 +1382,7 @@ def test_split_by_cell_conserves_devices_nets_and_pin_counts(divider_split):
 
 
 def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
-    divider_split,
+    sized_divider_split,
 ):
     """A sub-block is never cut, and the n- and the p-group of a chunk hold
     the same sub-blocks: `XDFFQ`'s latch and gate NMOS and PMOS land in the
@@ -1382,7 +1391,7 @@ def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
     of their own, each cut on the same sub-blocks as the unit-width pair of
     its index, so the flip-flop's and the swallow path's nodes stay inside
     one group pair each."""
-    block, builder, groups, geometries, sizes, lineage = divider_split
+    block, builder, groups, geometries, sizes, lineage = sized_divider_split
     by_chunk = {}
     for group in groups:
         chunk = group["id"][len(group["split_of"]) + 1 :]
@@ -1474,19 +1483,19 @@ def test_split_chunks_keep_every_sub_block_whole_and_matched_across_flavours(
     )
 
 
-def test_split_by_cell_leaves_a_single_cell_group_and_non_mos_groups_alone(divider_split):
+def test_split_by_cell_leaves_a_single_cell_group_and_non_mos_groups_alone(sized_divider_split, sized_divider):
     """Nothing to interleave: a group whose members share one cell and one
     chunk keeps its members and slot keys, but carries its cell so the
     floorplan seeds it with that cell (a width variant one cell instantiates,
     issue #519); a resistor group comes back unchanged."""
-    block, builder, groups, geometries, sizes, lineage = divider_split
+    block, builder, groups, geometries, sizes, lineage = sized_divider_split
     one = groups[0]
     assert cmos5l_floorplan.split_group_by_cell(one, flow.CELL_GROUP_MAX_DEVICES) == [one]
     # the first stage's twelve 1.25x NMOS are one cell's but two chunks; the
     # chunk with the swallow term is one cell and one chunk, so it comes back
     # as it was planned, still tagged with the plan group it split from
     planned = next(
-        g for g in _unsplit_divider_groups() if g["id"] == "divider_chain_nfet_w2p5_l0p5"
+        g for g in sized_divider["groups"] if g["id"] == "divider_chain_nfet_w2p5_l0p5"
     )
     (first, second) = cmos5l_floorplan.split_group_by_cell(
         planned, flow.CELL_GROUP_MAX_DEVICES
@@ -1504,12 +1513,12 @@ def test_split_by_cell_leaves_a_single_cell_group_and_non_mos_groups_alone(divid
 
 
 def test_cell_locality_floorplan_shortens_the_fast_cells_nets_and_keeps_connectivity(
-    divider_split,
+    sized_divider_split,
 ):
     """Against the same placement groups in plan order with by-name tracks,
     the pass must cut the total wire, cut the 640 MHz stage's clock and
     latch nodes many-fold, and conserve every device, net and pin."""
-    block, builder, groups, geometries, sizes, lineage = divider_split
+    block, builder, groups, geometries, sizes, lineage = sized_divider_split
     result = _cell_floorplan(groups, geometries, sizes)
     assert result["wire_length_um"] < result["baseline_wire_length_um"]
     assert result["strategy"] == "cell_locality"
@@ -1536,14 +1545,14 @@ def test_cell_locality_floorplan_shortens_the_fast_cells_nets_and_keeps_connecti
 
 
 def test_cell_locality_floorplan_keeps_the_sized_devices_with_their_cells(
-    divider_split,
+    sized_divider_split,
 ):
     """The width variants' eight placement groups are seeded and weighted as the
     first stage's, not left loose at the end of the row: all land inside XD0's
     run of groups, each beside the unit-width piece of its own sub-blocks, and
     the toggle flop's clock nodes, the launch into the MODOUT flop and the
     swallow's return path all stay far shorter than the plan-order baseline."""
-    block, builder, groups, geometries, sizes, lineage = divider_split
+    block, builder, groups, geometries, sizes, lineage = sized_divider_split
     result = _cell_floorplan(groups, geometries, sizes)
     order = result["group_order"]
     cell_of = {g["id"]: g["cell"] for g in groups}
@@ -1602,14 +1611,14 @@ def test_cell_locality_floorplan_prediction_matches_the_router(divider_split):
 
 
 def test_cell_locality_track_order_ranks_nets_by_the_earliest_cell_they_join(
-    divider_split,
+    sized_divider_split,
 ):
     """Tracks go to the earliest cell a net joins first -- so the 640 MHz
     stage's nets, and the clock it drives into the next stage, ride below
     every later cell's nets -- then by descending net weight, so within a
     cell the forward-path nodes ride below its keeper nodes whatever their
     pin count, then by descending pin count within a weight."""
-    block, builder, groups, geometries, sizes, lineage = divider_split
+    block, builder, groups, geometries, sizes, lineage = sized_divider_split
     result = _cell_floorplan(groups, geometries, sizes)
     cells = cmos5l_floorplan.cell_order(groups)
     ranks = cmos5l_floorplan.net_cell_ranks(groups, cells)

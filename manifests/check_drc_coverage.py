@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _common import (  # noqa: E402
+    STALE_PENDING,
     check_hash_bound,
     open_envelope,
     record_from_manifest,
@@ -77,9 +78,15 @@ def check_manifest(manifest_path, record, cites=True):
     errs = []
     ev = json.loads(Path(manifest_path).read_text()).get("evidence", {})
     # Items 1.* cite the item-1 attestation envelope (#267), not this record.
-    # 4.digital is back since #519 promoted the sized divider's record: the
+    # 4.digital is required since #519 promoted the sized divider's record: the
     # digital LVS sample must resolve into the same record as its siblings.
-    for key in (("2.analog", "2.digital", "4.analog", "4.digital") if cites else ()):
+    # While the divider is STALE_PENDING (its layout behind its export) the
+    # manifest withholds 4.digital (check_lvs_coverage.py refuses it), so the
+    # gate cannot require it; a 4.digital that is present still resolves.
+    keys = ["2.analog", "2.digital", "4.analog"]
+    if "4.digital" in ev or DIGITAL_BLOCK not in STALE_PENDING:
+        keys.append("4.digital")
+    for key in (keys if cites else ()):
         c = ev.get(key)
         if not isinstance(c, dict) or Path(c.get("file", "")).parent != record:
             errs.append(f"manifest: {key} does not cite the record {record}")

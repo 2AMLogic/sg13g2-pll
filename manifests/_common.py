@@ -45,11 +45,15 @@ from pathlib import Path
 
 # Physical evidence whose layout predates the current schematic. The tracking
 # issue refreshes the layout, LVS and PEX before the block can be cited again.
-# Empty: cp's entry is retired by #683 (the DR-010 Amendment 1 redraw of
-# pll_cp, its LVS, ERC and PEX evidence all describe the export #671 landed),
-# as #195 retired cp's first entry and #519 retired divider_chain's. Every
-# block is held to the full freshness checks.
-STALE_PENDING = {}
+# divider_chain: #514 landed the tspc_mstg_xd2 front end (div23_cell_first as
+# swallow_aoi31 + dff_tspc + inv_hv + and_tg + dff_dynamic_tg, XD1/XD2 as
+# div23_cell_fast), so pll_divider_chain.gds (record 20261225-163316-cc8284e2,
+# the DR-017/DR-018 sized chain) no longer matches its export; #735 redraws
+# the cell and re-runs LVS, ERC and PEX. Earlier entries: cp's, retired by #683
+# (the DR-010 Amendment 1 redraw) as #195 retired cp's first, and
+# divider_chain's, retired by #519. Every other block is held to the full
+# freshness checks.
+STALE_PENDING = {"divider_chain": "#735"}
 
 
 def sha256_file(path):

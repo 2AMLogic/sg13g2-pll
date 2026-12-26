@@ -16,9 +16,9 @@ Issue #515: the first stage is div23_cell_first, whose MODOUT flop's AND takes
 P instead of MODIN (one-shot MODOUT' = P.Q), so XD1's modulus launch no
 longer has to be captured inside one CKIN period (it missed by 0.09 ns at
 mos_tt/125 C/640 MHz and N=127 divided by 126;
-sim/sg13cmos5l-divider-max-frequency RECORD-002, RECORD-003). XD1..XD5 keep
-div23_cell: their MODOUT feeds the previous stage and gets two or more CKIN
-periods for that capture.
+sim/sg13cmos5l-divider-max-frequency RECORD-002, RECORD-003). Under DR-019,
+XD1 and XD2 use div23_cell_fast. XD3 through XD5 use div23_cell. For XD1
+through XD5, MODOUT feeds the previous stage with two or more CKIN periods for capture.
 }
 G {}
 K {}
@@ -29,11 +29,11 @@ C {div23_cell_first.sym} 0 -300 0 0 {name=XD0 }
 C {lab_pin.sym} -40 -300 0 0 {name=l1 lab=P0}
 C {lab_pin.sym} -20 -420 0 0 {name=l2 lab=VDD_DIV}
 C {lab_pin.sym} 20 -180 0 0 {name=l3 lab=VSS}
-C {div23_cell.sym} 500 -300 0 0 {name=XD1 }
+C {div23_cell_fast.sym} 500 -300 0 0 {name=XD1 }
 C {lab_pin.sym} 460 -300 0 0 {name=l4 lab=P1}
 C {lab_pin.sym} 480 -420 0 0 {name=l5 lab=VDD_DIV}
 C {lab_pin.sym} 520 -180 0 0 {name=l6 lab=VSS}
-C {div23_cell.sym} 1000 -300 0 0 {name=XD2 }
+C {div23_cell_fast.sym} 1000 -300 0 0 {name=XD2 }
 C {lab_pin.sym} 960 -300 0 0 {name=l7 lab=P2}
 C {lab_pin.sym} 980 -420 0 0 {name=l8 lab=VDD_DIV}
 C {lab_pin.sym} 1020 -180 0 0 {name=l9 lab=VSS}

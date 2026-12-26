@@ -47,16 +47,20 @@ with its ihp-sg13g2 sibling (the eleven staged files must match
 set -e
 bench=sim/sg13cmos5l-divider-max-frequency
 tb=$bench/testbench
+campaign=$(mktemp -d)
 for t in dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2 \
          tspc_mstg_xd2 tspc_tgl_xd2 tg_static_xd2; do
-    python3 -I "$tb/gen_frontend_dut.py" $t "$bench/netlist-snapshots/divider_chain_$t.spice"
+    python3 -I "$tb/gen_frontend_dut.py" "$t" "$campaign/divider_chain_$t.spice"
 done
 for dut in committed dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2 \
           tspc_mstg_xd2; do
-    case $dut in committed) snap=swallow_sized;; *) snap=$dut;; esac
-    out=$tb/frontends/$dut
+    case $dut in
+        committed) snapshot=$bench/netlist-snapshots/divider_chain_swallow_sized.spice ;;
+        *) snapshot=$campaign/divider_chain_$dut.spice ;;
+    esac
+    out=$campaign/$dut
     python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
-        --dut-snapshot "$bench/netlist-snapshots/divider_chain_$snap.spice" \
+        --dut-snapshot "$snapshot" \
         --outdir "$out" \
         --max-units-per-job 36 --max-workers 8 --job-timeout-s 3000 detail
     diff <(cut -d, -f1,3 "$tb/maxfreq/staged_pdk.sha256.csv") \
@@ -79,9 +83,9 @@ plus both codes at `mos_tt`/125 C/640 MHz) dumps the XD0 to XD2 modulus path
 for two FB periods:
 
 ```bash
-out=$tb/frontends/$dut
+out=$campaign/$dut
 python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
-    --dut-snapshot "$bench/netlist-snapshots/divider_chain_$dut.spice" \
+    --dut-snapshot "$campaign/divider_chain_$dut.spice" \
     --outdir "$out" --max-units-per-job 11 --max-workers 8 --job-timeout-s 3000 mech
 ```
 
@@ -134,7 +138,27 @@ Collect each with `collect_maxfreq.py`, then run `collect_maxfreq.py --merge
 "$out" --manifestdir "$out" --outdircorners "$out/corners"` to produce
 `$out/brackets.json`. Pass that file with `--brackets` to the `refine` phase,
 collect and merge again, then use the refined brackets with `firstfail` for
-per-stage counts. Generate and score `alln` for the candidate carried
+per-stage counts. A cell starts refinement once it has an exact point, a failure,
+and measurements at every coarse frequency below that failure.
+
+The merge reads the generated refinement units from `manifest.json` in
+`--manifestdir` (by default the merge output directory). The manifest
+retains earlier requests if a later coarse result narrows the bracket.
+A completed measurement from either phase counts at its frequency, including
+when a duplicate attempt ends in an engine error. The CSV records the lowest
+observed failure. If any lower requested frequency lacks a measurement,
+`brackets.json` lists it in `missing_lower_mhz`, keeps the observation in
+`observed_fail_mhz`, and leaves `first_fail_mhz` null. Once the lower coarse
+points are measured, regenerating `refine` requests the outstanding lower
+refinement points. Merge their results before generating the diagnostic. A
+one-sided partial sweep reports `NA` for resolution.
+
+The phase CSVs alone reproduce RECORD-001 and RECORD-003, which refined
+established coarse brackets. For a partial replay of an older run that
+requested refinement across coarse gaps, supply its original generator
+directory with `--manifestdir` so the merge can recover the full request.
+
+Generate and score `alln` for the candidate carried
 forward. That request covers N=64 through 127 at 1562 MHz across all nine
 corners (576 units).
 
@@ -146,43 +170,92 @@ The shared fleet budget is often held by stale launch reservations (160 to
 whose 600 s capacity wait runs out. Run it as a blocking sharded request
 with a concurrency cap below the shard count, so each shard's wait starts
 when its own launch does, and repeat with `--resume`, which harvests the
-finished shards and launches only the rest:
+finished shards and launches only the rest. Stage the decks and pinned
+models in scratch before submitting.
 
 ```bash
-out=$tb/frontends/tspc_mstg_xd2
-klt sim "$out/alln.request.json" --backend batch --resume --wait-for-capacity 600 \
-    --max-units-per-job 72 --max-concurrent-jobs 4 --max-workers 8 \
-    -o "$out/run-alln" --report-out "$out/alln.report.json"
+set -e
+bench=sim/sg13cmos5l-divider-max-frequency
+tb=$bench/testbench
+archive=$tb/frontends/tspc_mstg_xd2
+alln_inputs=$(mktemp -d)
+python3 -IB "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+    --dut-snapshot "$bench/netlist-snapshots/divider_chain_tspc_mstg_xd2.spice" \
+    --outdir "$alln_inputs" --max-units-per-job 72 --max-workers 8 --job-timeout-s 3000 alln
+cmp "$archive/alln.decks.sha256.csv" "$alln_inputs/alln.decks.sha256.csv"
+diff <(cut -d, -f1,3 "$archive/staged_pdk.sha256.csv") \
+     <(cut -d, -f1,3 "$alln_inputs/staged_pdk.sha256.csv")
 ```
+
+```bash
+run=$(mktemp -d)
+klt sim "$alln_inputs/alln.request.json" --backend batch --resume --wait-for-capacity 600 \
+    --max-units-per-job 72 --max-concurrent-jobs 4 --max-workers 8 \
+    -o "$run/units" --report-out "$run/alln.report.json"
+```
+
+Use the same scratch directory when resuming this run.
 
 `alln` is rendered in the order of the corner star, so its last shards hold
 125 C and 2.97 V. `alln_hot.request.json` is the same 192 decks (ids, bytes
 and hashes) as three 64-unit shards, 125 C first, then `mos_ss`, then
-2.97 V: the corners where `tspc_xd2` counts 128. Run it first, with
+2.97 V, the corners where `tspc_xd2` counts 128. Copy the request to
+`$alln_inputs` and run it first in its own scratch directory, with
 `--max-units-per-job 64 --max-concurrent-jobs 3`, and collect it with
-`--phase alln --manifestdir "$out" --outdircorners "$out/corners-hot"`; a
-hole there ends the candidate before the other 384 units are spent. The
-merged sweep is the union of the two collections by unit id.
+`--phase alln --manifestdir "$alln_inputs"` into that run's scratch directory.
+A hole there ends the candidate before the other 384 units are spent.
+The merged sweep is the union of the two collections by unit id.
 
-When the fleet refuses every launch (RECORD-006's pass: 160 to 512 vCPU reserved
-against a 224 budget; the next pass: 58 to 65 launching instances against a cap
-of 50), a shard's own 600 s wait is the only launch attempt that costs nothing,
-so name each corner as its own request and submit them one at a time:
+### Replay RECORD-007 offline
+
+From the repository root, rebuild the all-code table by recounting the archived
+CKIN crossings over each scored FB period. The replay takes the first measured
+row for each RECORD-006 unit and adds the units from the four remainder
+reports in collection order. Rebuild the coarse bounds from their archived
+phase CSV. Both commands read the archive and write their results to scratch.
 
 ```bash
+set -e
+tb=sim/sg13cmos5l-divider-max-frequency/testbench
 out=$tb/frontends/tspc_mstg_xd2
-python3 -I "$tb/frontends/subset_request.py" "$out/alln.request.json" \
-    "$out/alln_rest_ff.request.json" --select "_mos_ff_" \
-    --exclude-csv "$out/corners/maxfreq-alln.csv" \
-    --exclude-csv "$out/corners-hot/maxfreq-alln.csv" --max-units-per-job 64
-klt sim "$out/alln_rest_ff.request.json" --backend batch --submit-only \
-    --wait-for-capacity 600 --format json -o "$out/run-alln_rest_ff"
-klt sim "$out/alln_rest_ff.request.json" --backend batch --attach <job id> \
-    -o "$out/run-alln_rest_ff" --report-out "$out/alln_rest_ff.report.json"
-python3 -I "$tb/collect_maxfreq.py" "$out/run-alln_rest_ff" \
-    "$out/alln_rest_ff.report.json" --phase alln --manifestdir "$out" \
-    --outdircorners "$out/corners"
+replay=$(mktemp -d)
+python3 -IB "$tb/replay_record_007.py" > "$replay/maxfreq-alln.csv"
+cmp "$replay/maxfreq-alln.csv" "$out/corners-record-007/maxfreq-alln.csv"
+mkdir "$replay/coarse"
+cp "$out/corners/maxfreq-coarse.csv" "$replay/coarse/"
+python3 -IB "$tb/collect_maxfreq.py" --merge "$replay" --outdircorners "$replay/coarse"
+cmp "$replay/coarse/max-freq-by-corner.csv" "$out/corners/max-freq-by-corner.csv"
+cmp "$replay/brackets.json" "$out/brackets.json"
 ```
+
+### Submit a fresh shard
+
+When fleet capacity is limited, submit each corner's committed request
+separately. Use the staged `alln_inputs` directory above for the request and
+decks. Give each new launch and its report a fresh scratch directory.
+For example, submit the `mos_ff` remainder and set `job` to the job ID from
+its submit receipt before attaching.
+
+```bash
+run=$(mktemp -d)
+request=$alln_inputs/alln_rest_ff.request.json
+cp "$archive/alln_rest_ff.request.json" "$request"
+"$tb/frontends/submit_until_launched.sh" "$request" "$run/units"
+```
+
+```bash
+klt sim "$request" --backend batch --attach "$job" \
+    -o "$run/units" --report-out "$run/alln_rest_ff.report.json"
+mkdir "$run/corners"
+python3 -IB "$tb/collect_maxfreq.py" "$run/units" "$run/alln_rest_ff.report.json" \
+    --phase alln --manifestdir "$alln_inputs" --outdircorners "$run/corners"
+```
+
+`submit_until_launched.sh` repeats the `--submit-only --wait-for-capacity 600`
+submit while the refusal is `batch_no_capacity` or `batch_concurrency_cap`
+and stops at the first launch or at any other failure (`--max-attempts N`
+bounds it); its receipt is `OUTDIR/submit.json` and klt's own is
+`OUTDIR/batch-receipt.json`.
 
 `subset_request.py` copies the selected `decks[]` entries of a committed request
 (same ids, paths and bytes) and drops every unit a collector CSV already scored,
@@ -195,49 +268,51 @@ capacity refusals: repeat the submit; the collector keeps an unrun unit's
 split of the `coarse` grid, so each launch completes a corner's bracket;
 collect with `--phase coarse`, then `--merge`.
 
-## Schematic sources of the carried candidate
+## Schematic sources of the carried candidate (landed)
 
-The `tspc_mstg_xd2` circuit is committed as xschem cells under `design/` and
-`design/sg13cmos5l/` (issue #514, `design/README.md`): `swallow_aoi31`,
-`dff_tspc`, `and_tg`, `dff_dynamic_tg` and `div23_cell_fast`, at the unit
-widths the fleet scored. No committed block instantiates them until the
-all-code sweep closes, so no committed netlist changes; `netlist.sh --check`
-stays green in both trees.
+The `tspc_mstg_xd2` circuit is landed (issue #514, DR-019, `design/README.md`): `XSW`
+(`swallow_aoi31`), `XDFFQ` (`dff_tspc`), `XPB` (`inv_hv`), `XLAND` (`and_tg`) and `XDFFM`
+(`dff_dynamic_tg`) are the instances of `div23_cell_first.sch`, and `XD1` and `XD2` of
+`divider_chain.sch` are `div23_cell_fast`, on both PDK trees. Both committed
+`divider_chain.spice` exports equal `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`
+block for block: the snapshot's `dff_tg_hv_first`, `inv1p25x_hv`, `nand2_hv_first`,
+`nand3_hv_first` and `nor2_hv_first` are defined but never instantiated (the DR-018 text
+keeps them; an export does not emit an unused cell), and those five cells stay under
+`design/` as unreferenced sources until #735's layout refresh decides their removal.
 
-`schematic_cells.py` reads such a label-driven cell as SPICE from its text
-(the same lines `klt netlist` writes), and `compare_schematic_export.py`
-compares two xschem-style netlists block by block, order-insensitive.
-`test_frontend_tools.py` checks with them, without xschem, that the reader
-reproduces both committed `divider_chain.spice` exports and that the five cells
-equal their blocks in `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`,
+`schematic_cells.py` reads such a label-driven cell as SPICE from its text (the same lines
+`klt netlist` writes), and `compare_schematic_export.py` compares two xschem-style netlists
+block by block, order-insensitive. `test_frontend_tools.py` checks with them, without
+xschem, that the reader reproduces both committed `divider_chain.spice` exports and that
+the five cells equal their blocks in `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`,
 the netlist the fleet simulated.
 
-The landing's wiring is checked the same way against a scratch copy of
-`design/`, never the repo: copy the tree, replace `div23_cell_first.sch`'s
-instances with `XSW` (`swallow_aoi31`), `XDFFQ` (`dff_tspc`), `XPB`
-(`inv_hv`), `XLAND` (`and_tg`) and `XDFFM` (`dff_dynamic_tg`), retype `XD1`
-and `XD2` of `divider_chain.sch` to `div23_cell_fast`, and export beside the
-PDK pair the committed netlists were exported with (the `607e18d4` split-repo
-tree, whose device symbols are symlinks into the sibling `ihp-sg13g2`; a tree
-at or after the `mm_ok` symbol change appends `mm_ok=1` to every device line
-and differs from the committed netlists in that alone):
+The export was taken beside the PDK pair the committed netlists were exported with. A host
+whose `ihp-sg13cmos5l` install carries its own copies of the device symbols (the
+artifact-broker install of `f7bca326`, whose symbol format appends `mm_ok=@mm_ok`) exports
+every device line with `mm_ok=1` and fails `netlist.sh --check` against the committed
+netlists; the CI pair (`netlist.yml`: `ihp-sg13g2` at the last commit before the `mm_ok`
+symbol change, with `ihp-sg13cmos5l`'s device symbols resolving into it) exports them as
+committed. On such a host rebuild that layout in a scratch `PDK_ROOT`: `ihp-sg13g2` as the
+`v0.3.0` tree and `ihp-sg13cmos5l` as a copy whose `libs.tech/xschem/sg13cmos5l_pr/<device>.sym`
+(and `libs.tech/ngspice/{models,osdi}/<file>`) entries that also exist in the sibling are
+relative symlinks into `ihp-sg13g2`. The same scratch pair stages the pinned model closure:
+`stage_pinned_pdk.py` dereferences those symlinks, so the eleven staged files hash to
+`testbench/maxfreq/staged_pdk.sha256.csv` (RECORD-007's provenance); the broker install's own
+copies differ from the pin in `mm_ok`, in `dsubw vj` and in the three OSDI builds, and must
+not be staged.
 
 ```bash
-cp -a design /tmp/scratch/design      # then apply the wiring in the copy
-PDK_ROOT=<pinned tree pair> PDK=ihp-sg13cmos5l klt netlist --backend local \
-    --rcfile /tmp/scratch/design/sg13cmos5l/xschemrc --no-provenance-header \
-    --format json -o /tmp/scratch/candidate.spice \
-    /tmp/scratch/design/sg13cmos5l/divider_chain.sch
+cp -a design /tmp/scratch/design      # only for a wiring experiment; the landed tree exports as is
+PDK_ROOT=<pinned-layout tree pair> PDK=ihp-sg13cmos5l klt netlist --backend local \
+    --rcfile design/sg13cmos5l/xschemrc --no-provenance-header \
+    --format json -o /tmp/scratch/candidate.spice design/sg13cmos5l/divider_chain.sch
 python3 -I "$tb/frontends/compare_schematic_export.py" /tmp/scratch/candidate.spice \
     "$bench/netlist-snapshots/divider_chain_tspc_mstg_xd2.spice"
 ```
 
-On 2026-12-24 that export differed from the snapshot in nothing: every block
-it carries is the snapshot's, and the snapshot's `dff_tg_hv_first`,
-`inv1p25x_hv`, `nand2_hv_first`, `nand3_hv_first` and `nor2_hv_first` are
-defined but never instantiated (the DR-018 text keeps them; an export does not
-emit an unused cell). A landing therefore changes the netlist only through
-`divider_chain.sch` and `div23_cell_first.sch`.
+On 2026-12-24 (a scratch wiring, PR #725) and on 2026-12-26 (the landed tree, before the
+netlists were regenerated) that export differed from the snapshot in nothing.
 
 ## Local replays
 
