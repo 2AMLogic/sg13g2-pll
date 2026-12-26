@@ -367,7 +367,7 @@
         "role": "source",
         "path": "design/sg13cmos5l/vco.sch",
         "passed": true,
-        "content_hash": "sha256:2a50e292a4082bbd66dbaf6a0601ae0451c78daad5207653c8fa731b0fee34be"
+        "content_hash": "sha256:8536d84f89ead174da356302d11b682d8b85c56937b62e5c1a7c028f517fffb2"
       },
       {
         "check": "present",
@@ -514,7 +514,7 @@
         "role": "derived",
         "path": "design/sg13cmos5l/netlist/vco.spice",
         "passed": true,
-        "content_hash": "sha256:479eacab10a71e3b991f18c7f64b52737dd7152992d27d3151c0bb0115f79d64"
+        "content_hash": "sha256:cbca345d40c5be4b8c8686451c53304600b29fbde6b0349c8d306e11092435c8"
       },
       {
         "check": "command",

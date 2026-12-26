@@ -3,7 +3,6 @@
 
 Run:  python3 -I test_cpdiag_metrics.py      (stdlib only; exit 0 = pass)
 """
-import math
 import os
 import sys
 
