@@ -5,7 +5,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scale_devices import (
-    GROUPS,
     PATH_GROUPS,
     TARGETS,
     logical_cards,

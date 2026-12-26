@@ -30,8 +30,6 @@ Subcommands (WORKDIR is created if missing; no PDK_ROOT needed):
 """
 import argparse
 import importlib.util
-import json
-import math
 import pathlib
 import re
 import subprocess

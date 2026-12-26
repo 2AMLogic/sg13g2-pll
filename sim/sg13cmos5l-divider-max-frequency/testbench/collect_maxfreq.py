@@ -296,8 +296,6 @@ def do_merge(res, corners):
         if le is not None and ff is not None and le > ff:
             raise SystemExit(f"{key}: exact at {le} MHz above a fail at {ff} MHz "
                              "-- inconsistent bounds; investigate before merging")
-        lo = le if le is not None else ff
-        hi = ff if ff is not None else le
         res_mhz = (ff - le) if (le is not None and ff is not None) else 64.0
         if le is None:
             bound = (f"miscounts at every swept frequency (no exact point in "

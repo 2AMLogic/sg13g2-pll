@@ -8,7 +8,6 @@ new files only (never the originals).
 
 Usage: collect_rerun233.py <results-dir>   (stages: opconv hold setup func retime)
 """
-import csv
 import json
 import re
 import sys
