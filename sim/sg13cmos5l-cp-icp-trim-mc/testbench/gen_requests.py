@@ -31,8 +31,9 @@ both trees at `f7bca326...`, four libraries differ and both defaults are
 
 The frozen netlist has no instance-level `mm_ok` overrides.  With both
 defaults off, every `agauss(...)` collapses to its nominal and the campaign
-would report zero sigma.  `check_mismatch_enabled()` reads the resolved
-libraries and aborts unless both devices default to `mm_ok=1`.
+would report zero sigma.  `check_mismatch_enabled()` follows the model
+includes in the campaign's mismatch sections and requires `mm_ok=1` for
+both HV devices in each section.
 See ../records/RECORD-002 and ../README.md "Mismatch is PDK-revision
 sensitive".
 
@@ -55,42 +56,73 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sim" / "tools"))  # python3 -I: no script dir
-from stage_pinned_pdk import resolve_pinned_pdk, walk_model_closure  # noqa: E402
+from stage_pinned_pdk import INCLUDE_RE, resolve_pinned_pdk, walk_model_closure  # noqa: E402
+
+CORNER_LIB = "cornerMOShv.lib"
+POSITIVE_CORNER = "mos_tt_mismatch"
+MISMATCH_CORNERS = (POSITIVE_CORNER, "mos_ss_mismatch", "mos_ff_mismatch",
+                    "mos_sf_mismatch", "mos_fs_mismatch")
+HV_DEVICES = ("sg13_hv_nmos", "sg13_hv_pmos")
+# Match a named section through its own .endl without crossing another section.
+LIB_SECTION = re.compile(
+    r"^[ \t]*\.lib[ \t]+(\w+)[ \t]*\n"
+    r"((?:^(?![ \t]*\.(?:lib|endl)\b).*\n)*)"
+    r"^[ \t]*\.endl(?:[ \t]+\1)?[ \t]*$", re.I | re.M)
 
 #: `.subckt <name> ... mm_ok=<v> ...` -- the per-instance mismatch enable.
 SUBCKT_MM_OK = re.compile(
-    r"^\.subckt\s+(sg13_hv_[np]mos)\b(?:[^\n]*\n\+[^\n]*)*", re.I | re.M)
-MM_OK = re.compile(r"\bmm_ok\s*=\s*([0-9.]+)")
+    r"^[ \t]*\.subckt[ \t]+(sg13_hv_[np]mos)\b[^\n]*(?:\n[ \t]*\+[^\n]*)*", re.I | re.M)
+MM_OK = re.compile(
+    r"\bmm_ok[ \t]*=[ \t]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?=\s|$)", re.I)
 
 
-def check_mismatch_enabled(models: pathlib.Path) -> list[str]:
-    """Require ``mm_ok=1`` for both HV MOS devices in the resolved libraries.
-    Return the names of the files declaring those defaults."""
-    found = {}
-    for _, src in walk_model_closure(models, ["cornerMOShv.lib"]):
-        text = src.read_text(errors="replace")
-        for block in SUBCKT_MM_OK.finditer(text):
-            dev = block.group(1).lower()
-            m = MM_OK.search(block.group(0))
-            if m:
-                found.setdefault(dev, (float(m.group(1)), src))
-    missing = {"sg13_hv_nmos", "sg13_hv_pmos"} - set(found)
-    if missing:
+def check_mismatch_enabled(models: pathlib.Path) -> list[pathlib.Path]:
+    """Verify the declarations selected in every requested mismatch corner."""
+    corner_lib = (models / CORNER_LIB).resolve()
+    if not corner_lib.is_file():
+        raise SystemExit(f"mm_ok guard: {corner_lib} is not a readable file")
+    sections = LIB_SECTION.findall(corner_lib.read_text(errors="replace"))
+    proof = set()
+    problems = []
+    for corner in MISMATCH_CORNERS:
+        bodies = [body for name, body in sections if name.lower() == corner]
+        if len(bodies) != 1:
+            problems.append(f"{corner}: expected one section in {corner_lib}, found {len(bodies)}")
+            continue
+        body, = bodies
+        seeds = INCLUDE_RE.findall(body)
+        if any("/" in target or target.startswith("$") for target in seeds):
+            raise SystemExit(f"mm_ok guard ({corner}): expected same-directory includes in {corner_lib}")
+        inputs = walk_model_closure(models, seeds, label=f"mm_ok guard ({corner})")
+        sources = [(corner_lib, body)]
+        sources.extend((src, src.read_text(errors="replace")) for _, src in inputs)
+        declarations = {dev: [] for dev in HV_DEVICES}
+        for src, text in sources:
+            for block in SUBCKT_MM_OK.finditer(text):
+                default = MM_OK.search(block.group(0))
+                value = float(default.group(1)) if default else None
+                declarations[block.group(1).lower()].append((value, src))
+        for dev, found in declarations.items():
+            if len(found) != 1:
+                files = ", ".join(str(src) for _, src in found)
+                problems.append(f"{corner}: expected one {dev} declaration, found {len(found)}"
+                                + (f" in {files}" if files else f" from {corner_lib}"))
+                continue
+            (value, src), = found
+            if value != 1.0:
+                default = f"mm_ok={value:g}" if value is not None else "no numeric mm_ok default"
+                problems.append(f"{corner}: {dev} has {default} in {src}")
+            else:
+                proof.add(src)
+    if problems:
         raise SystemExit(
-            f"mm_ok guard: no `.subckt {'/'.join(sorted(missing))}` with an "
-            f"mm_ok parameter under {models}. This generator cannot prove the "
-            "campaign would draw per-instance mismatch; refusing to emit a "
-            "request. See the module docstring.")
-    off = [f"{dev} mm_ok={value:g} in {src}" for dev, (value, src) in sorted(found.items())
-           if value != 1.0]
-    if off:
-        raise SystemExit(
-            f"mm_ok guard: expected mm_ok=1 for both HV MOS devices. Found {', '.join(off)}. "
-            "Check the resolved ihp-sg13g2 model libraries. The campaign used "
-            "ihp-sg13cmos5l 607e18d4 beside ihp-sg13g2 5cccb161. "
-            "The cold-start pair (ihp-sg13cmos5l f7bca326, ihp-sg13g2 5cccb161) "
-            "also enables mismatch. With both trees at f7bca326 the defaults are off.")
-    return sorted({src.name for _, src in found.values()})
+            "mm_ok guard: expected mm_ok=1 for both HV MOS devices in each mismatch section.\n"
+            + "\n".join(problems)
+            + "\nCheck the resolved ihp-sg13g2 model libraries. The campaign used "
+              "ihp-sg13cmos5l 607e18d4 beside ihp-sg13g2 5cccb161. "
+              "The cold-start pair (ihp-sg13cmos5l f7bca326, ihp-sg13g2 5cccb161) "
+              "also enables mismatch. With both trees at f7bca326 the defaults are off.")
+    return sorted(proof)
 
 
 def main() -> None:
@@ -110,7 +142,7 @@ def main() -> None:
     base = {
         "engine": "ngspice",
         "netlist": "tb_cp_mc.sp",
-        "models": {"lib": f"{tech}/models/cornerMOShv.lib"},
+        "models": {"lib": str(tech / "models" / CORNER_LIB)},
         "analysis": {"kind": "dc", "args": "Vup 0 3.3 3.3"},
         "measurements": [
             {"name": "iup_a", "unit": "A", "expr": "i(Vout)[1]"},
@@ -157,8 +189,7 @@ def main() -> None:
          # a single draw.
          batch={"capacity_wait_s": 600, "job_ceiling_check": "split",
                 "max_concurrent_jobs": 4},
-         corners={"process": [f"mos_{c}_mismatch"
-                              for c in ("tt", "ss", "ff", "sf", "fs")],
+         corners={"process": MISMATCH_CORNERS,
                   "temperature_c": [-40, 27, 125]},
          monte_carlo={"n": 100, "seed": 178, "vary": "mismatch",
                       "quantiles": [0.5, 5, 50, 95, 99.5]})
@@ -166,10 +197,10 @@ def main() -> None:
          corners={"process": ["mos_tt"], "temperature_c": [27]},
          monte_carlo={"n": 20, "seed": 178, "vary": "mismatch"})
     emit("positive_probe.request.json", backend="local",
-         corners={"process": ["mos_tt_mismatch"], "temperature_c": [27]},
+         corners={"process": [POSITIVE_CORNER], "temperature_c": [27]},
          monte_carlo={"n": 3, "seed": 178, "vary": "mismatch"})
     print(f"mm_ok guard: per-instance mismatch enabled by default in {pdk}"
-          f" (proof read from {', '.join(proof)})")
+          f" (proof read from {', '.join(map(str, proof))})")
 
 
 if __name__ == "__main__":

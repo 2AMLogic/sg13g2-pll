@@ -679,20 +679,41 @@ class GeneratorsEndToEnd(unittest.TestCase):
             pdk = make_synthetic_pdk(Path(td))
             models = pdk / "libs.tech" / "ngspice" / "models"
             sibling = pdk.parent / "ihp-sg13g2" / "libs.tech" / "ngspice" / "models"
-            library = sibling / "sg13g2_moshv_mod_mismatch.lib"
-            (models / "sg13_hv.lib").write_text(f".include {library.name}\n")
-            (models / library.name).symlink_to(library)
+            nominal = sibling / "sg13g2_moshv_mod.lib"
+            mismatch = sibling / "sg13g2_moshv_mod_mismatch.lib"
+            for library in (nominal, mismatch):
+                (models / library.name).symlink_to(library)
+            (models / "cornerMOShv.lib").write_text(
+                f".lib mos_tt\n.include {nominal.name}\n.endl mos_tt\n"
+                + "".join(f".lib {corner}\n.include {mismatch.name}\n.endl {corner}\n"
+                          for corner in gen_requests.MISMATCH_CORNERS))
 
-            # Keep the CMOS5L tree fixed and change only the sibling's defaults.
             enabled = (".subckt sg13_hv_nmos d g s b\n+ mm_ok=1\n.ends\n"
                        ".subckt sg13_hv_pmos d g s b\n+ mm_ok=1\n.ends\n")
-            library.write_text(enabled)
-            self.assertEqual(gen_requests.check_mismatch_enabled(models), [library.name])
-            library.write_text(enabled.replace("mm_ok=1", "mm_ok=0"))
+            disabled = enabled.replace("mm_ok=1", "mm_ok=0")
+
+            nominal.write_text(enabled)
+            mismatch.write_text(disabled)
             with self.assertRaises(SystemExit) as cm:
                 gen_requests.check_mismatch_enabled(models)
             self.assertIn("mm_ok guard", str(cm.exception))
-            self.assertIn(str(library.resolve()), str(cm.exception))
+            self.assertIn(f"mos_tt_mismatch: sg13_hv_nmos has mm_ok=0 in {mismatch}", str(cm.exception))
+            self.assertIn(f"mos_fs_mismatch: sg13_hv_pmos has mm_ok=0 in {mismatch}", str(cm.exception))
+            self.assertNotIn(str(nominal), str(cm.exception))
+
+            nominal.write_text(disabled)
+            mismatch.write_text(enabled)
+            self.assertEqual(gen_requests.check_mismatch_enabled(models), [mismatch])
+
+            # All requested corners must pass, even if one uses different inputs.
+            corner_lib = models / "cornerMOShv.lib"
+            corner_lib.write_text(corner_lib.read_text().replace(
+                f".lib mos_ff_mismatch\n.include {mismatch.name}",
+                f".lib mos_ff_mismatch\n.include {nominal.name}"))
+            with self.assertRaises(SystemExit) as cm:
+                gen_requests.check_mismatch_enabled(models)
+            self.assertIn(f"mos_ff_mismatch: sg13_hv_pmos has mm_ok=0 in {nominal}", str(cm.exception))
+
 
     def test_gen_rerun319_stage_pinned_imported(self):
         sys.path.insert(0, str(BWM))
@@ -714,6 +735,46 @@ class GeneratorsEndToEnd(unittest.TestCase):
                                 for n in gen_rerun319.OSDI_NAMES])
             with self.assertRaises(SystemExit):
                 gen_rerun319.stage_pinned(pdk, decks / "empty", "empty-arm")
+
+    def test_gen_rerun319_verifies_both_pins_and_resolved_model_bytes(self):
+        sys.path.insert(0, str(BWM))
+        try:
+            import gen_rerun319
+        finally:
+            sys.path.remove(str(BWM))
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            pdk = make_synthetic_pdk(root)
+            sibling = root / "ihp-sg13g2"
+            revisions = []
+            for tree in (pdk, sibling):
+                for args in (("init", "-q"), ("add", "."),
+                             ("-c", "user.name=Test", "-c", "user.email=t@example.org",
+                              "commit", "-qm", "Pin fixture")):
+                    subprocess.run(["git", "-C", str(tree), *args], check=True)
+                revisions.append(subprocess.check_output(
+                    ["git", "-C", str(tree), "rev-parse", "HEAD"], text=True).strip())
+            cmos5l_pin, sg13g2_pin = revisions
+            readme = root / "README.md"
+            readme.write_text(cold_start_readme(cmos5l_pin))
+            with self.assertRaisesRegex(SystemExit, f"at {sg13g2_pin}.*pins {SG13G2_PIN}"):
+                gen_rerun319.resolve_render_pdk(str(pdk), readme)
+
+            readme.write_text(cold_start_readme(cmos5l_pin).replace(SG13G2_PIN, sg13g2_pin))
+            resolved, pins = gen_rerun319.resolve_render_pdk(str(pdk), readme)
+            self.assertEqual(resolved, pdk)
+            self.assertEqual(pins, {pdk: cmos5l_pin, sibling: sg13g2_pin})
+            decks = root / "decks"
+            decks.mkdir()
+            (decks / "arm.sp").write_text(".lib models/cornerRES.lib res_typ\n")
+            rows = gen_rerun319.stage_pinned(pdk, decks, "fixture-arm")
+            gen_rerun319.verify_staged_models(rows, pins)
+
+            card = sibling / "libs.tech/ngspice/models/resistors_mod.lib"
+            card.write_text("* wrong resistor data at the pinned HEAD\n")
+            rows = gen_rerun319.stage_pinned(pdk, decks, "fixture-arm")
+            with self.assertRaisesRegex(SystemExit, "resistors_mod.lib: staged bytes.*differ"):
+                gen_rerun319.verify_staged_models(rows, pins)
 
 
 if __name__ == "__main__":

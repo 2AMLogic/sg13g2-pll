@@ -210,7 +210,8 @@ clone that commit. Check the resolved files against RECORD-002's staged
 input digests, including the three OSDI objects. Supply the historical
 CMOS5L checkout through `--pinned-pdk`. The repository cold-start pair
 also passes the generator's `mm_ok` check (see "Mismatch is PDK-revision
-sensitive" above).
+sensitive" above). The check follows each `mos_*_mismatch` section's
+includes and reports the resolved file declaring each HV device's default.
 
     export PINNED_PDK=<ihp-sg13cmos5l checkout at 607e18d4...>
     cd sim/sg13cmos5l-cp-icp-trim-mc

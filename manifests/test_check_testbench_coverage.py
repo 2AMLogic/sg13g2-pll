@@ -210,8 +210,11 @@ class Cov(CovBase):
         self.assertEqual(n, 1)
         p.write_text(text)
         chk.KNOWN_DEFECTS.clear()
-        for rec in (self.sim).glob("*/records/RECORD-*.md"):
-            rec.write_text(GOOD)
+        for rec in self.sim.glob("*/records/RECORD-*.md"):
+            rec.write_text(f"ngspice-46\nPDK ihp-sg13cmos5l revision {PIN}\n"
+                           f"PDK ihp-sg13g2 revision {PIN_G2}\n")
+        for mark in self.sim.glob("*/records/ADDENDUM-*.md"):
+            mark.unlink()
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
         self.assertIn("UNKNOWN", err)
@@ -628,6 +631,39 @@ class OldRevision(AddendaBase):
         rc, out, err = self.run_capture()
         self.assertEqual(rc, 0, err)
         self.assertIn(f"old-revision {rel}: cites PDK revision {OLD}", out)
+
+    def test_dual_tree_record_checks_the_abbreviated_checkout_citation(self):
+        body = (f"- **PDK:** `~/share/pdk/ihp-sg13cmos5l` at git `{OLD[:12]}…`\n"
+                f"  (IHP-GmbH/ihp-sg13cmos5l). PDK `ihp-sg13g2` revision `{PIN_G2}`.\n"
+                "- **Simulator:** `ngspice-47`\n")
+        rec = self.new_record(body)
+        rel = rec.relative_to(self.sim).as_posix()
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {OLD[:12]}, "
+                      f"pin is {PIN} (ihp-sg13cmos5l)", err)
+        self.assertEqual(err.count("DISCREPANCY"), 1)
+
+        self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {OLD}")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
+
+    def test_marked_checkout_preserves_partial_supersession(self):
+        rel = ("sg13cmos5l-closed-loop-lock/records/"
+               "RECORD-006-cp-dynamic-charge-term-diagnostic.md")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
+        self.assertIn(f"{rel}: no PDK revision cited for ihp-sg13g2", out)
+
+        src = Path("sim/sg13cmos5l-closed-loop-lock/records/"
+                   "ADDENDUM-006-record-006-superseded.md")
+        shutil.copy(src, self.sim / src.relative_to("sim"))
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"superseded {rel} by rerun ", out)
+        self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
 
     def test_tree_and_hash_in_separate_paragraphs_are_not_a_citation(self):
         self.assertEqual(chk.cited_revisions(f"`ihp-sg13cmos5l`\n\n  `{OLD}`"), set())

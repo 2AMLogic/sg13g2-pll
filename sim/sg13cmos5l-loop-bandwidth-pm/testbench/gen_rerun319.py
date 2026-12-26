@@ -24,35 +24,21 @@ touched, and the historical *input* CSVs (Kvco / R-C / Icp tables) are read
 from the same historical tree, so each rerun measures that original's own
 historical DUT rather than today's design.
 
-Pinned PDK (required)
----------------------
-`--pinned-pdk DIR` (the `ihp-sg13cmos5l` tree at `sim/README.md`'s
-`PDK-PIN ihp-sg13cmos5l` revision -- a clean checkout of it; `render` checks
-the tree's `HEAD` against that line and refuses any other revision) is
-required, because a deck resolving `$PDK_ROOT/...` on the runner runs on
-whatever tree the fleet image carries, not on the pinned one.  The way out
-is the #374 staging route: after the rewrite
-below, every PDK reference in every deck is *deck-relative* into a staged
-closure copied from the pinned tree, so klt ships those bytes with the deck
-and nothing is left for the runner's own PDK tree to resolve (`klt sim
---dry-run` reports `host_resolved: []`).  The staged closure per arm is the
-two corner libraries the decks name plus their same-directory includes
-(symlinks dereferenced -- the pinned tree tracks the resistor cards as
-symlinks into the sibling ihp-sg13g2 tree) and the three OSDI objects;
-`render` manifests every staged byte with its sha256 and asserts all four
-arms staged identical files.
+Pinned PDK trees (required)
+---------------------------
+Pass the `ihp-sg13cmos5l` git subtree as `--pinned-pdk DIR`, with the
+`ihp-sg13g2` git subtree exposed alongside it. Follow "Loop-bandwidth
+staged renders" in `sim/README.md` to set up the two checkouts. `render`
+checks both Git HEADs against the Cold start pins and compares every
+staged model library with the pinned blob from the tree it resolves to.
+It records the hashes of the locally built OSDI objects in the same
+manifest. Every PDK file referenced by a deck is staged beside it, so the
+runner uses those bytes.
 
-Which revision `render` needs
------------------------------
-Only the `PDK-PIN ihp-sg13cmos5l` of the `sim/README.md` beside this file.
-That pin moved from `607e18d4bd9214a52575c194b4181ef449f9252f` to
-`f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` in #731, and nothing was rerun:
-this bench's RECORD-006 to RECORD-008 were rendered from `607e18d4...`, so
-on a checkout at or after #731 `render` refuses the tree they were made on.
-To reproduce those decks, run this generator from a checkout of the repo
-from before #731 with a clean `607e18d4...` tree.  Rendering from an
-`f7bca326...` checkout is a new measurement on the new pin and belongs in a
-new record, not in a reproduction of the old ones.
+RECORD-006 to RECORD-008 were rendered on CMOS5L `607e18d4...` alongside
+SG13G2 `5cccb161...`. To reproduce those decks, use this generator from a
+checkout of this repo before #731 with those two PDK revisions. A render
+using today's pair is a new measurement and belongs in a new record.
 
 Deck deltas vs. what `run.sh` ran (the only ones, all forced by the transport):
   * `.lib` / `.include` paths into the PDK become `models/<name>` -- staged
@@ -93,8 +79,9 @@ REC_DIR = HERE.parent                      # sim/sg13cmos5l-loop-bandwidth-pm
 REPO = REC_DIR.parent.parent               # repo root
 
 sys.path.insert(0, str(REPO / "sim" / "tools"))  # python3 -I: no script dir
+from cold_start import read_pins  # noqa: E402
 from stage_pinned_pdk import (  # noqa: E402
-    resolve_pinned_pdk, stage_pinned_pdk, write_staged_manifest,
+    pinned_closure, resolve_pinned_pdk, stage_pinned_pdk, write_staged_manifest,
 )
 
 OUT = HERE / "rerun319"
@@ -224,6 +211,37 @@ def stage_pinned(pdk_root, decks_dir, label):
         raise SystemExit(f"{label}: no staged model references found in decks")
     return stage_pinned_pdk(pdk_root, decks_dir, sorted(referenced),
                             OSDI_NAMES, label=label)
+
+
+def resolve_render_pdk(cli_arg, readme):
+    """Resolve both Git trees that the staged library paths can read."""
+    check = {"allow_env": False, "verify_pin_readme": readme}
+    try:
+        cmos5l = resolve_pinned_pdk(cli_arg, prog="gen_rerun319.py (CMOS5L)", **check)
+        sg13g2 = resolve_pinned_pdk(str(cmos5l.parent / "ihp-sg13g2"),
+                                    prog="gen_rerun319.py (SG13G2 sibling)",
+                                    pdk_name="ihp-sg13g2", **check)
+    except subprocess.CalledProcessError:
+        raise SystemExit("gen_rerun319.py: use the two Git checkouts described in "
+                         "sim/README.md, 'Loop-bandwidth staged renders'") from None
+    pins = read_pins(readme)
+    return cmos5l, {cmos5l: pins[PDK], sg13g2: pins["ihp-sg13g2"]}
+
+
+def verify_staged_models(rows, pins):
+    """Check the bytes copied to the decks against the pinned model blobs."""
+    for name, source, digest in rows:
+        if not name.startswith(f"{MODELS_REL}/"):
+            continue  # The manifest records the hashes of locally built OSDI objects.
+        rel = Path("libs.tech/ngspice") / name
+        tree = next((root for root in pins if root / rel == Path(source)), None)
+        if tree is None:
+            raise SystemExit(f"{name}: resolves outside the pinned model directories: {source}")
+        rev = pins[tree]
+        blob = subprocess.run(["git", "-C", str(tree), "cat-file", "blob", f"{rev}:./{rel}"],
+                              capture_output=True)
+        if blob.returncode or hashlib.sha256(blob.stdout).hexdigest() != digest:
+            raise SystemExit(f"{name}: staged bytes from {source} differ from {rev}:./{rel}")
 
 
 def drive(label, mode, outdir=None, pdk_root=None):
@@ -373,22 +391,24 @@ def main(argv):
     ap.add_argument("mode", choices=("render", "collect", "probe-check"))
     ap.add_argument("outdirs", nargs="*")
     ap.add_argument("--pinned-pdk",
-                    help="the ihp-sg13cmos5l tree at sim/README.md's PDK-PIN "
-                         "revision (render; a clean checkout of it)")
+                    help="the pinned ihp-sg13cmos5l Git tree beside the pinned "
+                         "ihp-sg13g2 Git tree (render; see sim/README.md)")
     ap.add_argument("--chunk-size", type=int, default=64,
                     help="decks per request document (render; 0 = one "
                          "request per arm)")
     a = ap.parse_args(argv)
     if a.mode == "render":
-        pdk_root = resolve_pinned_pdk(
-            a.pinned_pdk, prog="gen_rerun319.py", allow_env=False,
-            verify_pin_readme=REPO / "sim" / "README.md")
+        pdk_root, pins = resolve_render_pdk(a.pinned_pdk, REPO / "sim" / "README.md")
+        # Check the filter and resistor libraries before touching any existing decks.
+        rows = pinned_closure(pdk_root, ("cap_cmomi.lib", "cornerRES.lib"), OSDI_NAMES)
+        verify_staged_models(rows, pins)
         probe = None
         staged_rows, staged_all = {}, {}
         for label in SNAPSHOTS:
             ids, staged = drive(label, "render", pdk_root=pdk_root)
+            verify_staged_models(staged, pins)
             staged_rows[label] = staged
-            staged_all[label] = {name: sha for _, name, sha in staged}
+            staged_all[label] = {name: sha for name, _, sha in staged}
             if a.chunk_size > 0:
                 paths = write_chunks(label, ids, a.chunk_size)
                 print(f"{label}: {len(ids)} decks -> {len(paths)} chunk requests")
@@ -411,6 +431,7 @@ def main(argv):
                               staged_rows[next(iter(SNAPSHOTS))])
         print(f"staged closure: {len(ref)} files, identical across all "
               f"{len(SNAPSHOTS)} arms -> {manifest_path.relative_to(REPO)}")
+        print("staged model library bytes match both PDK pins")
         c, uid = probe
         (HERE / "probe319.request.json").write_text(
             json.dumps(request(c, list(uid)), indent=2) + "\n")

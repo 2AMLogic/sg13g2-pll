@@ -19,8 +19,8 @@ For every sim/<slug>/ that has a records/ directory the gate requires:
   * the indexed entry point exists inside the bench and is executable;
   * the invocation documents that entry point (contains its basename);
   * every records/RECORD-*.md cites a PDK revision (a line naming the PDK
-    ``revision``/``commit`` with a >=12-hex SHA) and a tool version
-    (ngspice-NN or klt X.Y). A cited revision that disagrees with the pin for
+    ``revision``/``commit`` or a tree checkout with a >=12-hex SHA) and a
+    tool version (ngspice-NN or klt X.Y). A cited revision that disagrees with the pin for
     the cited PDK tree (the bench's for an unqualified citation) is a
     DISCREPANCY and always fails, unless an ``old-revision`` addendum marks
     that tree and revision for that record (below).
@@ -109,7 +109,7 @@ import cold_start  # noqa: E402
 
 FOLLOWUP = 182  # backfill of PDK revision for pre-gate records
 
-# Pre-gate records (append-only, no PDK revision). path relative to sim/.
+# Pre-gate records with missing or incomplete PDK provenance. Paths relative to sim/.
 _GRANDFATHERED = (
     "sg13cmos5l-closed-loop-lock/records/RECORD-001-closed-loop-lock-spur-power.md",
     "sg13cmos5l-closed-loop-lock/records/RECORD-002-pfd-reset-parity-root-cause.md",
@@ -151,6 +151,14 @@ _GRANDFATHERED = (
 )
 KNOWN_DEFECTS = {p: FOLLOWUP for p in _GRANDFATHERED}
 
+# This record identifies the CMOS5L checkout and explicitly uses sibling
+# SG13G2 objects, but only gives object hashes for that tree. Recognizing the
+# checkout citation leaves the separate SG13G2 provenance defect in place.
+MISSING_PDK_TREES = {
+    "sg13cmos5l-closed-loop-lock/records/RECORD-006-cp-dynamic-charge-term-diagnostic.md":
+        {"ihp-sg13g2"},
+}
+
 REV_RE = re.compile(r"PDK[^\n]{0,60}?(?:revision|commit|rev)[^\n]{0,40}?\b([0-9a-f]{12,40})\b", re.I)
 TOOL_RE = re.compile(r"ngspice[- ]?\d+|\bklt \d+\.\d+", re.I)
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
@@ -168,7 +176,7 @@ FORMER_PINS = {
 TREE_SEP = r"[ \t:=@`]*(?:\r?\n[ \t:=@`]*)?"
 TREE_REV_RE = re.compile(
     rf"\b(ihp-sg13g2|ihp-sg13cmos5l)\b{TREE_SEP}"
-    rf"(?:(?:revision|commit|rev)\b{TREE_SEP})?([0-9a-f]{{12,40}})\b", re.I)
+    rf"(?:(?:revision|commit|rev|at[ \t]+git)\b{TREE_SEP})?([0-9a-f]{{12,40}})\b", re.I)
 SINGLE = ("FOR", "KIND", "SHA256", "EVIDENCE", "TOOL", "RERUN")
 
 
@@ -293,6 +301,7 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
     elif a["KIND"] == "recovered":
         citations = cited_revisions((sim / rel).read_text(errors="replace"))
         rec = a["pdk"]
+        missing = MISSING_PDK_TREES.get(rel, set()) - rec.keys()
         bad = []
         for tree, rev in citations:
             recovered = (rec.get(tree, ""),) if tree else rec.values()
@@ -300,6 +309,8 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
                 bad.append(f"{rev} ({tree})" if tree else rev)
         if bad:
             errs.append(f"{a['addendum']}: contradicts revision(s) {sorted(bad)} cited by {rel}")
+        elif missing:
+            errs.append(f"{a['addendum']}: missing recovered revision for {', '.join(sorted(missing))}")
         else:
             ok = True
             for tree, rev in sorted(a["pdk"].items()):
@@ -368,14 +379,15 @@ def cited_revisions(text, bench_tree=None):
     return set(qualified.values()) | unqualified
 
 
-def check_record(path, bench_tree, pins, old=None):
+def check_record(path, bench_tree, pins, old=None, *, required_trees=()):
     """Return (errors, discrepancies, old-revision citations) for one record.
 
     Every citation is compared with the pin for its tree. `old` maps trees
     to full former-pin revisions from a sound old-revision mark. Only a
     mismatch against that tree's pin whose cited SHA is a prefix of its
     marked former pin is reported as old-revision. All other mismatches and
-    missing provenance fields still fail.
+    missing provenance fields still fail, including a missing citation for
+    a tree in `required_trees`.
     """
     text = path.read_text(errors="replace")
     errs, disc, olds = [], [], []
@@ -383,6 +395,9 @@ def check_record(path, bench_tree, pins, old=None):
     old = old or {}
     if not citations:
         errs.append("no PDK revision (commit hash) cited")
+    missing = set(required_trees) - {tree for tree, _ in citations}
+    if missing:
+        errs.append(f"no PDK revision cited for {', '.join(sorted(missing))}")
     for tree, rev in sorted(citations):
         pin = pins.get(tree)
         if pin and re.fullmatch(r"[0-9a-f]{40}", pin) and not pin.startswith(rev):
@@ -462,8 +477,9 @@ def main(argv=None):
         for rec in sorted((sim / s / "records").glob("RECORD-*.md")):
             rel = rec.relative_to(sim).as_posix()
             mark = sound.get(rel)
-            re_, disc, olds = check_record(rec, tree_of(s), pins,
-                                           mark["pdk"] if mark else None)
+            re_, disc, olds = check_record(
+                rec, tree_of(s), pins, mark["pdk"] if mark else None,
+                required_trees=MISSING_PDK_TREES.get(rel, ()))
             for d in disc:
                 errs.append(f"DISCREPANCY {rel}: {d}")
             for o in olds:

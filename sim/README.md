@@ -121,7 +121,7 @@ replaced the legacy split-repository commit
 installed at `~/share/pdk` on the worker host as of 2026-10-09 (commit date
 2026-08-25; one clone in its reflog, at 2026-08-25 15:54 UTC, and no later
 checkout) and the pin until #731. The move reran nothing. Each record citing
-the full former pin carries an `old-revision` addendum. The gate reports
+the former pin carries an `old-revision` addendum. The gate reports
 these citations against the new pin. Reruns on `f7bca326...` are tracked
 in #250.
 
@@ -232,8 +232,9 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   reruns nothing: the evidence stays as recorded until a rerun on the pin
   supersedes it (#250).
 * A `RECORD-*.md` (including a rerun) may cite revisions for more than one
-  known tree, written `PDK <tree> revision <hex>` or `<tree> <hex>`. The
-  tree name, revision keyword and hash may wrap within a paragraph. Each
+  known tree, written `PDK <tree> revision <hex>`, `<tree> <hex>` or
+  `<tree path> at git <hex>`. The tree name, revision qualifier and hash
+  may wrap within a paragraph. Each
   tree-qualified revision is compared with **that tree's** pin; a mismatch is
   a DISCREPANCY unless an `old-revision` addendum marks that tree and
   revision for the record. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
@@ -352,15 +353,15 @@ DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
 
-**Records that cite `607e18d4...`.** The gate reports 67 `sg13cmos5l-*`
-records across 16 benches that cite the full former pin. Each has an
-`old-revision` addendum. Separately,
+**Records that cite `607e18d4...`.** The gate reports 68 `sg13cmos5l-*`
+records across 16 benches. Each has an `old-revision` addendum. Of these,
+67 cite the full former pin and
 [`sg13cmos5l-closed-loop-lock/RECORD-006`](sg13cmos5l-closed-loop-lock/records/RECORD-006-cp-dynamic-charge-term-diagnostic.md)
-identifies a checkout as `at git 607e18d4bd92…` in its tooling notes.
-That wording falls outside the gate's citation forms. Its existing
-`superseded` addendum covers the partial rerun of two variants.
+cites the checkout as `at git 607e18d4bd92…`. The sibling SG13G2 revision
+is unestablished in that record. Its `superseded` addendum covers the
+partial rerun of two variants.
 
-The 67 marks identify citations. Some records name a `f7bca326...` install
+The marks identify citations. Some records name a `f7bca326...` install
 as the tree that ran (measured or inferred), some staged the old model bytes
 for one step only, and some say the run's revision was never observed. Read the
 record's own PDK section (its addendum flags the cases where it differs from
@@ -370,14 +371,45 @@ a clone of the archived split repository
 `IHP-GmbH/ihp-sg13cmos5l` at that commit, placed beside the same
 `ihp-sg13g2` tree as above (its model cards symlink into it). Where a
 generator's own docstring or a record's command line names `607e18d4...` as
-"the pin", that tree is what `--pinned-pdk` means. One generator reads the
-pin line itself: `sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun319.py`
-checks its `--pinned-pdk` against the `PDK-PIN`, so since #731 its `render`
-accepts only an `f7bca326...` checkout and refuses a `607e18d4...` one. That
-bench's RECORD-006 to RECORD-008 were rendered from `607e18d4...`, and their
-command lines say "at the PDK-PIN": to reproduce those decks, run the
-generator from a checkout of this repo from before #731 with a `607e18d4...`
-tree. Rendering on today's pin is a new measurement and belongs in a new
+"the pin", follow that record's reproduction instructions.
+
+**Loop-bandwidth staged renders.** To reproduce RECORD-006 through
+RECORD-008, use the generator from this repo before #731 with the
+historical `607e18d4...` CMOS5L and `5cccb161...` SG13G2 checkouts.
+For a new render, `gen_rerun319.py render` requires both current pins in
+Git checkouts. Set up separate sparse checkouts in a new absolute directory
+(`$PDK_WORK`):
+
+```bash
+PDK_WORK=$(mktemp -d)
+pdk_url=https://github.com/IHP-GmbH/IHP-Open-PDK.git
+git init "$PDK_WORK/cmos5l"
+git -C "$PDK_WORK/cmos5l" remote add origin "$pdk_url"
+git -C "$PDK_WORK/cmos5l" sparse-checkout set ihp-sg13cmos5l/libs.tech/ngspice ihp-sg13cmos5l/libs.tech/verilog-a
+git -C "$PDK_WORK/cmos5l" fetch --depth=1 --filter=blob:none origin f7bca32694fe3d58be0cc7d9df4b9f5db7161a14
+git -C "$PDK_WORK/cmos5l" checkout --detach FETCH_HEAD
+
+git init "$PDK_WORK/sg13g2"
+git -C "$PDK_WORK/sg13g2" remote add origin "$pdk_url"
+git -C "$PDK_WORK/sg13g2" sparse-checkout set ihp-sg13g2/libs.tech/ngspice ihp-sg13g2/libs.tech/verilog-a
+git -C "$PDK_WORK/sg13g2" fetch --depth=1 --filter=blob:none origin 5cccb161f7492697cfa52eb14dc03beb00bdca9e
+git -C "$PDK_WORK/sg13g2" checkout --detach FETCH_HEAD
+
+ln -s "$PDK_WORK/sg13g2/ihp-sg13g2" "$PDK_WORK/cmos5l/ihp-sg13g2"
+export PINNED_PDK="$PDK_WORK/cmos5l/ihp-sg13cmos5l"
+```
+
+Build the OSDI objects in `$PINNED_PDK` as in install step 3, then from the
+project root run:
+
+```bash
+python3 -I sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun319.py render --pinned-pdk "$PINNED_PDK"
+```
+
+The CMOS5L model symlinks resolve to the pinned sibling. The generator
+checks both Git revisions and verifies the staged library bytes against
+their pinned Git blobs. Locally built OSDI objects are identified by their
+hashes in the staged manifest. A render using this pair belongs to a new
 record.
 
 **The `±3.5 %` that bench grades against is retired** (issue #385).
