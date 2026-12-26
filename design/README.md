@@ -156,25 +156,22 @@ comment, not silently:
   `sim/sg13cmos5l-closed-loop-lock/records/RECORD-006` isolated as the cause
   of row 7's 8.2% static phase error. Cost: ~26 uA more `cp` supply current at
   the 10 uA code. The SG13G2 original is unchanged.
-- **`divider_chain.sch`** hardwires all 6 `div23_cell` instances always
-  active (a fixed-length chain) rather than gf180-pll's chain-length
-  termination + one-hot output mux, which is the mechanism that covers the
-  full N = 4–64 range with *no holes* using a variably-active shorter chain.
-  This v1 gives continuous N coverage over the fixed chain's own natural
-  range instead. DR-001 Decision 3's own Consequences already state chain
+- **`divider_chain.sch` keeps all six divide-by-2/3 stages active.** This
+  gives continuous N coverage over the fixed chain's natural range.
+  The gf180-pll reference covers N = 4–64 by varying the active chain length
+  and selecting its output with a one-hot mux.
+  DR-001 Decision 3's own Consequences already state chain
   length and per-cell sizing are open until real divider-ratio design/sim
   work runs (out of this issue's scope).
-- **`divider_chain.sch`'s first stage is `div23_cell_first`** (issue #515,
-  both PDK trees), not a sixth copy of `div23_cell`. It is `div23_cell` with
-  one input changed: the AND before the MODOUT flop takes `P` where
-  `div23_cell` takes `MODIN`, so the first stage's one-shot is `P.Q` instead
-  of `MODIN.Q`. In `div23_cell` that one-shot has to capture a signal which
-  is launched by the cell's own `Q` through the next cell's MODOUT flop —
-  two flop delays inside one CKIN period — and at `mos_tt`/125 C from
-  640 MHz it misses, which cost the weight-1 swallow (N=127 divided by 126;
-  `sim/sg13cmos5l-divider-max-frequency` RECORD-002, repair RECORD-003).
-  Stages XD1..XD5 keep `div23_cell`: their MODOUT feeds the previous stage
-  and has two or more CKIN periods for that capture.
+- **Issue #515 introduced `div23_cell_first` at XD0** on both PDK trees.
+  In that revision, the AND before XD0's MODOUT flop took `P`, giving it
+  a `P.Q` one-shot. The original `MODIN.Q` one-shot had to capture a signal
+  launched by the cell's own `Q` through the next cell's MODOUT flop.
+  At `mos_tt`/125 C from 640 MHz, the divider missed the weight-1 swallow
+  and divided by 126 for N=127. RECORD-002 of `sim/sg13cmos5l-divider-max-frequency`
+  documents the miss and RECORD-003 verifies the repair.
+  XD1 through XD5 still used `div23_cell` in #515. Their MODOUT fed the
+  previous stage with two or more CKIN periods for that capture.
 - **History until #514 landed (DR-019): `div23_cell_first`'s toggle flop was
   `dff_tg_hv_first`** (issue #519, both PDK trees,
   [DR-017](../spec/decision-records/DR-017-divider-first-stage-flop-sizing.md)),
@@ -190,25 +187,24 @@ comment, not silently:
   necessary, not sufficient: the matched comparison's hot N=127 point still
   counts 128 because the swallow's return path is too slow (RECORD-009),
   which is [DR-018](../spec/decision-records/DR-018-divider-first-stage-swallow-path-sizing.md)'s
-  subject below. XD1..XD5 and the retime flop keep `inv_hv` throughout.
-- **`div23_cell_first`'s swallow path is sized at the same 1.25x** (issue
+  subject below. XD1..XD5 and the retime flop kept `inv_hv` throughout.
+- **DR-018 widened XD0's swallow path by 1.25x before #514** (issue
   #519, both PDK trees,
   [DR-018](../spec/decision-records/DR-018-divider-first-stage-swallow-path-sizing.md)).
-  The swallow's return path -- MODOUT's clk-to-Q through `XN3`, `XI1` and
-  `XNOR` to the toggle flop's D, and Q's launch through `XN2` and `XI2` into
-  the MODOUT flop -- has no device of `XDFFQ` in it, so DR-017 could not
-  reach it: on the DR-017 layout's own extraction `dq` crossed mid-supply
+  The swallow's return path ran from MODOUT through `XN3`, `XI1` and `XNOR`
+  to the toggle flop's D and from Q through `XN2` and `XI2` to the MODOUT flop.
+  This path lay outside the devices DR-017 widened in `XDFFQ`.
+  On the DR-017 layout's own extraction `dq` crossed mid-supply
   at the sampling edge and N=127 counted 128 at `mos_tt`/125 C and 640 MHz,
   while a control widening the whole path by 1.25 counted 127 (RECORD-009
-  section 7). So `XDFFM` is `dff_tg_hv_first` too, `XI1` and `XI2` are
-  `inv1p25x_hv`, `XN2` is `nand2_hv_first` (its Q branch, A2), `XN3` is
-  `nand3_hv_first` (its MODIN and MODOUT branches, A1 and A3; the P branch
-  keeps the unit widths) and `XNOR` is `nor2_hv_first` (its Q branch, A).
-  Eighteen devices of XD0 carry the 1.25x widths on top of DR-017's six
-  (twenty-four in all). Each `_first` gate
-  is the shared gate with only those branch devices widened; topology,
-  instance names and pin interfaces are the shared gate's, and the shared
-  gates and every later stage are unchanged.
+  section 7). In DR-018 `XDFFM` also used `dff_tg_hv_first`, and `XI1` and
+  `XI2` used `inv1p25x_hv`. The widened branches were A2 (Q) in
+  `XN2` (`nand2_hv_first`), A1 and A3 (MODIN and MODOUT) in `XN3`
+  (`nand3_hv_first`), and A (Q) in `XNOR` (`nor2_hv_first`). The P branch
+  of `XN3` kept its unit widths.
+  DR-018 widened eighteen devices in addition to DR-017's six, for a total
+  of twenty-four in XD0. Each `_first` gate kept the shared gate's topology,
+  instance names and pin interface.
 - **The #514 front end is landed** (issue #514, both PDK trees,
   [DR-019](../spec/decision-records/DR-019-divider-front-end-tspc-mixed.md)):
   `swallow_aoi31`, `dff_tspc`, `dff_dynamic_tg`, `and_tg` and
@@ -218,8 +214,8 @@ comment, not silently:
   in that bench to divide exactly for every N from 64 to 127 at 1562.0 MHz
   at all nine corners. `div23_cell_first` (XD0) instantiates
   `XSW` (`swallow_aoi31`), `XDFFQ` (`dff_tspc`), `XPB` (`inv_hv`),
-  `XLAND` (`and_tg`) and `XDFFM` (`dff_dynamic_tg`); `XD1` and `XD2` of
-  `divider_chain.sch` are `div23_cell_fast`. Both `divider_chain.spice`
+  `XLAND` (`and_tg`) and `XDFFM` (`dff_dynamic_tg`). XD1 and XD2 use
+  `div23_cell_fast`, and XD3 through XD5 use `div23_cell`. Both `divider_chain.spice`
   exports are byte-equal, block for block, to
   `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`, the netlist the
   fleet simulated (`testbench/frontends/compare_schematic_export.py` in

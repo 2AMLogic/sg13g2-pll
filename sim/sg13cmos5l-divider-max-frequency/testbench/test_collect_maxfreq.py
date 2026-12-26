@@ -358,6 +358,84 @@ class AllCodeArchive(unittest.TestCase):
 
 
 class UnitCollectionNeedsManifest(unittest.TestCase):
+    def test_receipt_only_retry_preserves_coarse_and_all_code_measurements(self):
+        dut = HERE / "frontends/tspc_mstg_xd2"
+        for phase, shard, archive in (("coarse", "coarse_ff27c", dut / "corners"),
+                                      ("alln", "alln_rest_ff", dut / "corners-record-007")):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                report = dut / f"{shard}.report.json"
+                uid = json.loads(report.read_text())["units"][0]["id"]
+                csv_name = f"maxfreq-{phase}.csv"
+                edge_name = f"edges_{uid}.json"
+                for name in (csv_name, edge_name):
+                    shutil.copy(archive / name, out)
+                result = run(COLLECTOR, dut / f"run-{shard}", report, "--phase", phase,
+                             "--manifestdir", dut, "--outdircorners", out)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"{uid}/stdout.bin", result.stderr)
+                self.assertEqual({p.name for p in out.iterdir()}, {csv_name, edge_name})
+                for name in (csv_name, edge_name):
+                    self.assertEqual((out / name).read_bytes(), (archive / name).read_bytes())
+                if phase == "coarse":
+                    result = run(COLLECTOR, "--merge", out, "--outdircorners", out)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual((out / "brackets.json").read_bytes(),
+                                     (dut / "brackets.json").read_bytes())
+                    self.assertEqual(firstfail_points(out / "brackets.json"), {})
+
+    def test_incomplete_log_and_measured_stopped_feedback(self):
+        # These four extracted runs have a measured CKIN and no FB rises.
+        archive = BENCH.parent / "sg13cmos5l-klt-pex-signoff/compare640"
+        stage = archive / "extracted"
+        report = stage / "coarse.report.json"
+        saved = archive / "results/extracted"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            units = json.loads(report.read_text())["units"]
+            for unit in units:
+                log = out / unit["stdout"]
+                log.parent.mkdir()
+                shutil.copy(saved / f"stdout-{unit['id']}.txt", log)
+            # Damage only the final unit. No earlier unit should be published
+            # separately from the phase table.
+            last_log = out / units[-1]["stdout"]
+            full_log = last_log.read_text()
+            clocks = [line for line in full_log.splitlines(keepends=True) if line.startswith("tck_")]
+            collect = (out, report, "--phase", "coarse", "--manifestdir", stage, "--outdircorners", out)
+            merge = ("--merge", out, "--outdircorners", out)
+            for text, error in (("", "CKIN"), ("".join(clocks[:2]), "CKIN"),
+                                (full_log.replace(clocks[10], ""), "CKIN"), ("".join(clocks), "FB")):
+                with self.subTest(error=error, log_bytes=len(text)):
+                    last_log.write_text(text)
+                    result = run(COLLECTOR, *collect)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(str(last_log), result.stderr)
+                    self.assertIn(error, result.stderr)
+                    self.assertFalse((out / "maxfreq-coarse.csv").exists())
+                    self.assertEqual(list(out.glob("edges_*.json")), [])
+                    result = run(COLLECTOR, *merge)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(firstfail_points(out / "brackets.json"), {})
+
+            last_log.write_text(full_log)
+            result = run(COLLECTOR, *collect)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((out / "maxfreq-coarse.csv").read_bytes(),
+                             (saved / "maxfreq-coarse.csv").read_bytes())
+            result = run(COLLECTOR, *merge)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(firstfail_points(out / "brackets.json"),
+                             {("mos_tt", temp, 3.3, n): 640 for temp in (27, 125) for n in (64, 127)})
+
+            # ngspice can put the explicit missing crossing in stderr.
+            last_log.write_text("".join(clocks))
+            last_log.with_name("stderr.bin").write_text(".meas tran tfb_1 when v(fb)=1.65 rise=1 failed!\n")
+            result = run(COLLECTOR, *collect)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((out / "maxfreq-coarse.csv").read_bytes(),
+                             (saved / "maxfreq-coarse.csv").read_bytes())
+
     def test_interrupted_retry_preserves_completed_phase_evidence(self):
         row = nominal_127_rows("coarse")[768]
         archive, manifestdir = SWEEPS["RECORD-001"]

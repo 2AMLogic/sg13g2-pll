@@ -25,7 +25,9 @@ For every unit of `phase` in REPORT (a `mode: "decks"` report):
 Verdicts: exact (>= SCORE_PERIODS scored periods, all == N), exact-partial
 (all == N but fewer periods scored -- see README in the record), miscount
 (any scored period != N), fb-stopped (< 2 FB edges in the window),
-engine-error (unit status not "pass").
+engine-error (unit status not "pass"). A passing batch report still needs
+the unit's measurements. If its log is missing or incomplete, collection
+exits before replacing the phase table or any unit's evidence.
 
     python3 -I collect_maxfreq.py --merge OUTDIR [--outdircorners ../corners] \
         [--manifestdir ../maxfreq]
@@ -127,15 +129,48 @@ def stage_counts(meas, bad, scored, nodes):
     return out
 
 
+def measured_rises(times, node, stdout):
+    """ngspice numbers successive rises starting at one."""
+    rises = [t for t in times if t is not None]
+    if times[:len(rises)] != rises or any(b <= a for a, b in zip(rises, rises[1:])):
+        raise ValueError(f"{stdout}: missing or out-of-order {node} rising edges")
+    return rises
+
+
+def validate_scoring_edges(stdout, text, bad, clk, fb, m):
+    clocks = measured_rises(clk, "CKIN", stdout)
+    first_in_window = m["t_settle_s"] + 1e-6 / m["fin_mhz"]
+    if len(clocks) < 2 or clocks[0] > first_in_window or clocks[-1] < m["t_score_end_s"]:
+        raise ValueError(f"{stdout}: missing CKIN measurements through the scoring window")
+
+    feedback = measured_rises(fb, "FB", stdout)
+    if len(feedback) == len(fb) or (feedback and feedback[-1] >= m["t_score_end_s"]):
+        return
+    # ngspice prints successful .meas values to stdout and can send missed
+    # crossings to stderr. Older runs archive only the completed stdout.
+    if re.search(r"^Total analysis time \(seconds\) =", text, re.M):
+        return
+    next_rise = f"tfb_{len(feedback) + 1}"
+    if next_rise in bad:
+        return
+    stderr = stdout.with_name("stderr.bin")
+    if stderr.is_file() and next_rise in FAIL_RE.findall(stderr.read_text(errors="replace")):
+        return
+    raise ValueError(f"{stdout}: incomplete FB measurements (missing {next_rise})")
+
+
 def collect_unit(res, rep_unit, m):
     uid = rep_unit["id"]
-    ud = res / uid
-    so = (ud / "stdout.bin").read_bytes().decode(errors="replace") if (ud / "stdout.bin").exists() else ""
+    stdout = res / uid / "stdout.bin"
+    so = stdout.read_text(errors="replace") if stdout.is_file() else ""
     ok, bad = parse_stdout(so)
     clk = edges(ok, "tck", m["k_ck"])
     fb = edges(ok, "tfb", m["k_fb"])
+    status = rep_unit.get("status", "pass")
+    if status == "pass":
+        validate_scoring_edges(stdout, so, bad, clk, fb, m)
     periods, scored = bucket(clk, fb, m["n_nominal"], m["t_settle_s"], m["t_score_end_s"])
-    v = verdict_of(rep_unit.get("status", "pass"), scored, m["n_nominal"])
+    v = verdict_of(status, scored, m["n_nominal"])
     nodes = STAGE_NODES if m.get("stage_counts") else ["ck", "fb"]
     art = {
         "unit": uid, "phase": m["phase"],
@@ -244,21 +279,29 @@ def do_collect(res, report, phase, corners, manifestdir):
                 rows[r["unit"]] = ",".join(r[c] for c in CSV_COLS.split(","))
                 if r["unit_status"] == "pass":
                     completed.add(r["unit"])
-    collected = 0
+    # Validate the whole report before writing. A missing log in a later
+    # unit must not leave earlier edge files out of sync with the phase CSV.
+    artifacts = {}
     for u in units:
         uid = u["id"]
         m = man[uid]
         art_path = corners / f"edges_{uid}.json"
         # A failed attempt supplies no evidence about division at this point.
         if u["status"] != "pass":
-            if art_path.is_file():
+            previous = artifacts.get(uid)
+            if previous is None and art_path.is_file():
                 previous = json.loads(art_path.read_text())
-                if previous["unit_status"] == "pass":
-                    rows[uid] = csv_row(previous)
-                    continue
+            if previous and previous["unit_status"] == "pass":
+                rows[uid] = csv_row(previous)
+                continue
             if uid in completed:
                 continue
         art = collect_unit(res, u, m)
+        artifacts[uid] = art
+        rows[uid] = csv_row(art)
+
+    for uid, art in artifacts.items():
+        m = man[uid]
         if m.get("waves"):
             if write_waves_gz(res, uid, corners, m):
                 try:
@@ -268,13 +311,9 @@ def do_collect(res, report, phase, corners, manifestdir):
                 art["waves_committed"] = f"{where}/waves-{uid}.csv.gz"
             else:
                 print(f"WARNING: {uid}: waves.txt not collected", file=sys.stderr)
-        art_path.write_text(json.dumps(art, indent=1) + "\n")
-        rows[uid] = csv_row(art)
-        if art["unit_status"] == "pass":
-            completed.add(uid)
-        collected += 1
+        (corners / f"edges_{uid}.json").write_text(json.dumps(art, indent=1) + "\n")
     out.write_text("\n".join([CSV_COLS, *rows.values()]) + "\n")
-    print(f"collected {collected} units -> {out}", file=sys.stderr)
+    print(f"collected {len(artifacts)} units -> {out}", file=sys.stderr)
 
 
 def requested_refinements(manifestdir):
@@ -388,7 +427,10 @@ def main(argv=None):
         corners = pathlib.Path(argv[argv.index("--outdircorners") + 1])
     if report.get("mode") != "decks":
         raise SystemExit(f"{argv[1]}: not a deck report (mode={report.get('mode')!r})")
-    do_collect(res, report, phase, corners, manifestdir)
+    try:
+        do_collect(res, report, phase, corners, manifestdir)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 if __name__ == "__main__":
