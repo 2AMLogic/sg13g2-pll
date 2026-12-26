@@ -139,6 +139,12 @@ cards and the Verilog-A sources for `psp103`, `psp103_nqs`, `mosvar` and
 `r3_cmc` into the sibling SG13G2 tree. The CMOS5L compile script writes
 its OSDI outputs to `ihp-sg13cmos5l/libs.tech/ngspice/osdi/`.
 
+An artifact-broker install labelled `f7bca326` can contain regular copies of
+models, compiled OSDI objects and device symbols in the CMOS5L tree. Those
+copies take precedence over the sibling's files. Use the two-tree install
+below for the current pin. For the recorded divider campaign, use the
+[historical closure and hash check](#historical-divider-closure).
+
 All 37 existing records (append-only, so not editable) stay grandfathered in
 `KNOWN_DEFECTS`, tracked by issue #182. Their per-record inventory and
 recovered/superseded dispositions are in `provenance-migration.md`. Item 9
@@ -301,7 +307,7 @@ fleet rather than hand-launched ngspice loops.
 | `sg13cmos5l-cp-icp-trim` (DR-010 Amendment 1 charge per switching pulse, RECORD-006's method, batch fleet, pinned closure) | `testbench/gen_pulse_charge_r2.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_pulse_charge_r2.py --pinned-pdk $PINNED_PDK && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_ideal0.request.json --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_ideal0.request.json --wait-for-capacity 600 && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_matched.request.json --backend batch --wait-for-capacity 600 (the `matched` request is generated last, with `--offsets corners/pulse-r2/offsets.csv`, from the `actual` grid the first `testbench/collect_pulse_r2.py` pass collects; the final pass is `collect_pulse_r2.py --complete`; see `records/RECORD-010`) |
 | `sg13cmos5l-cp-icp-trim-mc` | `testbench/gen_requests.py` | `cd sim/sg13cmos5l-cp-icp-trim-mc && python3 -I testbench/gen_requests.py --pinned-pdk $PINNED_PDK && klt sim testbench/mc.request.json --backend batch --wait-for-capacity 600 --report-out reports/sim.mc.json` |
 | `sg13cmos5l-divider-nrange-retiming` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-divider-nrange-retiming/testbench/run.sh` |
-| `sg13cmos5l-divider-max-frequency` | `testbench/gen_maxfreq_requests.py` | `python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py --pinned-pdk $PINNED_PDK anchors/coarse/refine/controls && klt sim maxfreq/coarse.request.json --backend batch --wait-for-capacity 600; issue-#515 diagnosis bracket (records/RECORD-002): gen_maxfreq_requests.py --pinned-pdk $PINNED_PDK diag && klt sim maxfreq/diag.request.json --backend batch --wait-for-capacity 600, then collect_maxfreq.py RUN REPORT --phase diag and diag_events.py on the collected corners/waves-n127_*_dw.csv.gz` |
+| `sg13cmos5l-divider-max-frequency` | `testbench/gen_maxfreq_requests.py` | `python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" --expected-manifest "$reference" --outdir "$out" coarse && klt sim "$out/coarse.request.json" --backend batch --wait-for-capacity 600` |
 | `sg13cmos5l-divider-retiming-sizing` | `testbench/gen_sizing_requests.py` | `python3 -I sim/sg13cmos5l-divider-retiming-sizing/testbench/gen_sizing_requests.py setup b:b && klt sim <request> --backend batch --wait-for-capacity 600` |
 | `sg13cmos5l-klt-pex-signoff` | `run-klt-pex.sh` | `PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh <block>` |
 | `sg13cmos5l-lock-detector-window` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-lock-detector-window/testbench/run.sh` |
@@ -355,9 +361,9 @@ DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
 
-**Records that cite `607e18d4...`.** The gate reports 68 `sg13cmos5l-*`
+**Records that cite `607e18d4...`.** The gate reports 69 `sg13cmos5l-*`
 records across 16 benches. Each has an `old-revision` addendum. Of these,
-67 cite the full former pin and
+68 cite the full former pin and
 [`sg13cmos5l-closed-loop-lock/RECORD-006`](sg13cmos5l-closed-loop-lock/records/RECORD-006-cp-dynamic-charge-term-diagnostic.md)
 cites the checkout as `at git 607e18d4bd92…`. The sibling SG13G2 revision
 is unestablished in that record. Its `superseded` addendum covers the
@@ -428,6 +434,55 @@ verdict `sufficient`), writing `reports/yield.mc.proposed-limit.json` beside
 — never over — `reports/yield.mc.json`. `testbench/mc.request.json` is
 unedited, so its `min -3.5 / max 3.5` is history, not a live bound. The
 ruling the ratifiers are asked for is `spec/target-spec.md` R-12.
+
+### Historical divider closure
+
+The historical divider manifests identify eight model libraries and three
+OSDI objects from the SG13G2 sibling at `5cccb161` (`v0.3.0`). The split
+CMOS5L checkout at `607e18d4` exposed them through relative links. On a
+broker-install host, reconstruct just the divider's inputs in scratch as
+in RECORD-007. Set `SG13G2_V030` to the absolute path of the `ihp-sg13g2`
+directory containing those libraries and the original or byte-identical
+OSDI builds. These objects were compiled locally.
+
+Run from the project root. The generator checks every staged name and
+SHA-256 against the committed manifest before it writes the request.
+
+```bash
+set -e
+tb=sim/sg13cmos5l-divider-max-frequency/testbench
+reference=$tb/maxfreq/staged_pdk.sha256.csv
+scratch=$(mktemp -d)
+ln -s "${SG13G2_V030:?Set SG13G2_V030 to the v0.3.0 variant directory}" "$scratch/ihp-sg13g2"
+export PINNED_PDK="$scratch/ihp-sg13cmos5l"
+ng="$PINNED_PDK/libs.tech/ngspice"
+mkdir -p "$ng/models" "$ng/osdi"
+while IFS=, read -r staged rest; do
+    [[ $staged == staged_name ]] && continue
+    ln -s "../../../../ihp-sg13g2/libs.tech/ngspice/$staged" "$ng/$staged"
+done < "$reference"
+out="$scratch/maxfreq"
+python3 -IB "$tb/gen_maxfreq_requests.py" anchors --outdir "$out" \
+    --pinned-pdk "$PINNED_PDK" --expected-manifest "$reference"
+```
+
+Use the same reference for `anchors`, `coarse`, `refine` and `controls`.
+The two RECORD-001 anchor decks predate edits to the template comments.
+Their PDK hashes and non-comment lines reproduce. The [RECORD-007 all-code
+replay](sg13cmos5l-divider-max-frequency/testbench/frontends/README.md#all-code-sweep-when-the-fleet-is-tight)
+also checks all 576 deck hashes.
+For the RECORD-002 diagnosis, render and submit `diag`, then run
+`collect_maxfreq.py RUN REPORT --phase diag` and `diag_events.py` on the
+collected `corners/waves-n127_*_dw.csv.gz`. For an intentional run on a
+new PDK, use a fresh output directory and omit `--expected-manifest`.
+The first phase records its closure for subsequent phases in that directory.
+
+Netlist CI uses a different SG13G2 checkout. Its CMOS5L symbols at
+`f7bca326` link into SG13G2 at `2682d8ef`, before the symbol format added
+`mm_ok`. The broker's copied MOS symbols emit `mm_ok=1` on device lines,
+which makes `netlist.sh --check` report a diff even for an unchanged
+schematic. See the [netlist workflow](../.github/workflows/netlist.yml)
+and the [divider export recipe](sg13cmos5l-divider-max-frequency/testbench/frontends/README.md#schematic-sources-of-the-carried-candidate-landed).
 
 ## PDK scope — two independent campaigns, one convention
 

@@ -2,7 +2,7 @@
 """Render the issue-#402 divider max-frequency campaign as `klt sim` decks
 requests that run against the **pinned** `ihp-sg13cmos5l` tree.
 
-    python3 -I gen_maxfreq_requests.py --pinned-pdk DIR [--outdir DIR] PHASE
+    python3 -I gen_maxfreq_requests.py --pinned-pdk DIR [--expected-manifest CSV] [--outdir DIR] PHASE
         [--units UID[,UID...]] [--brackets FILE] [--first-fail-mhz F --neighbor-mhz F]
         [--timeout-s S] [--dut-snapshot FILE] [--ic-map FILE]
 
@@ -55,10 +55,11 @@ PHASE is one of:
             ordinary coarse/refine phase rendered with `--dut-snapshot`
             into a separate --outdir, so RECORD-001's decks stay untouched.
 
-Why the pinned tree, and how: the fleet image's
-`/opt/pdk/ihp-sg13cmos5l` is the post-2026-10-15 `f7bca326...` install, not
-`sim/README.md`'s `PDK-PIN ihp-sg13cmos5l 607e18d4...`, and a record citing
-any other revision fails the item-9 gate. This generator uses the shared
+The historical divider campaign used the split CMOS5L tree at `607e18d4`
+beside SG13G2 at `5cccb161`. To replay it in a fresh directory, pass
+`--expected-manifest testbench/maxfreq/staged_pdk.sha256.csv` (bench-relative
+path). sim/README.md documents the current pin and the historical layout.
+This generator uses the shared
 `sim/tools/stage_pinned_pdk.py` staging (issue #544; the #318 mechanism
 introduced by `../../sg13cmos5l-vco-kvco-table/testbench/gen_rerun318.py`):
 the pinned tree's corner-library closure and OSDI objects are
@@ -387,7 +388,7 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
     print(f"wrote {len(decks)} decks -> {name} (backend {backend})", flush=True)
 
 
-def stage_pinned(pdk, decks_dir, dut=None):
+def stage_pinned(pdk, decks_dir, dut=None, *, expected_manifests=()):
     """Stage the pinned tree's model closure and OSDI objects beside the
     decks (sim/tools/stage_pinned_pdk.py, issue #544) plus the DUT snapshot
     (`dut`, a repo-relative path; the RECORD-001 chain by default), and
@@ -402,7 +403,8 @@ def stage_pinned(pdk, decks_dir, dut=None):
     if recorded_mismatch or (dst.exists() and sha256(dst) != snap_hash):
         raise SystemExit(f"{decks_dir.parent}: different DUT already staged or recorded; "
                          "use a separate --outdir for this snapshot")
-    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI)
+    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI,
+                              expected_manifests=expected_manifests)
     if not dst.exists():
         shutil.copyfile(snap, dst)
     source = snap.relative_to(REPO) if snap.is_relative_to(REPO) else snap
@@ -547,8 +549,10 @@ def frontend_units(phase, brackets):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-pdk", default=None,
-                    help="the ihp-sg13cmos5l tree at sim/README.md's PDK-PIN "
-                         "revision 607e18d4... (required)")
+                    help="ihp-sg13cmos5l tree supplying the models and OSDI objects")
+    ap.add_argument("--expected-manifest", type=pathlib.Path,
+                    help="require the staged names and hashes from this CSV. Any existing "
+                         "staged_pdk.sha256.csv in the output directory must also match.")
     ap.add_argument("--outdir", default=str(pathlib.Path(HERE) / "maxfreq"))
     ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag",
                                       "repair", "detail", "alln", "firstfail", "mech"])
@@ -599,13 +603,15 @@ def main():
                              allow_env=False)
     out = pathlib.Path(args.outdir).resolve()
     decks_dir = out / "decks"
-    decks_dir.mkdir(parents=True, exist_ok=True)
     if args.phase == "repair" and not args.dut_snapshot:
         raise SystemExit("the repair phase measures the repaired chain: pass "
                          "--dut-snapshot netlist-snapshots/<repaired>.spice")
-    staged = stage_pinned(pdk, decks_dir, args.dut_snapshot)
-    write_staged_manifest(out / "staged_pdk.sha256.csv", staged,
-                          sort_rows=True)
+    manifest_path = out / "staged_pdk.sha256.csv"
+    references = [args.expected_manifest] if args.expected_manifest is not None else []
+    if manifest_path.exists():
+        references.append(manifest_path)
+    staged = stage_pinned(pdk, decks_dir, args.dut_snapshot, expected_manifests=references)
+    write_staged_manifest(manifest_path, staged, sort_rows=True)
 
     max_upj = args.max_units_per_job or max(1, (3600 - 120) // args.timeout_s)
     keep = set(args.units.split(",")) if args.units else None
