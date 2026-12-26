@@ -29,11 +29,11 @@ C {div23_cell_first.sym} 0 -300 0 0 {name=XD0 }
 C {lab_pin.sym} -40 -300 0 0 {name=l1 lab=P0}
 C {lab_pin.sym} -20 -420 0 0 {name=l2 lab=VDD_DIV}
 C {lab_pin.sym} 20 -180 0 0 {name=l3 lab=VSS}
-C {div23_cell.sym} 500 -300 0 0 {name=XD1 }
+C {div23_cell_fast.sym} 500 -300 0 0 {name=XD1 }
 C {lab_pin.sym} 460 -300 0 0 {name=l4 lab=P1}
 C {lab_pin.sym} 480 -420 0 0 {name=l5 lab=VDD_DIV}
 C {lab_pin.sym} 520 -180 0 0 {name=l6 lab=VSS}
-C {div23_cell.sym} 1000 -300 0 0 {name=XD2 }
+C {div23_cell_fast.sym} 1000 -300 0 0 {name=XD2 }
 C {lab_pin.sym} 960 -300 0 0 {name=l7 lab=P2}
 C {lab_pin.sym} 980 -420 0 0 {name=l8 lab=VDD_DIV}
 C {lab_pin.sym} 1020 -180 0 0 {name=l9 lab=VSS}

@@ -46,10 +46,18 @@ class Cov(unittest.TestCase):
 
     def test_digital_lvs_citation_required_and_bound(self):
         # Since #519's promotion the digital LVS sample is cited again: it must
-        # name the record's lvs.divider_chain.json with pointer /response.
+        # name the record's lvs.divider_chain.json with pointer /response. While
+        # the divider is STALE_PENDING the committed manifest withholds it
+        # (#514's landing under #735), so the citation is restored from the
+        # record and the pending entry is cleared for this test.
         manifest = json.loads(Path("manifests/sg13g2-pll.json").read_text())
         path = self.tmp / "manifest.json"
         ev = manifest["evidence"]
+        ev.setdefault("4.digital", {"file": (REC / f"lvs.{chk.DIGITAL_BLOCK}.json").as_posix(),
+                                    "pointer": "/response"})
+        patcher = mock.patch.dict(chk.STALE_PENDING, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.assertEqual(ev["4.digital"]["file"], (REC / f"lvs.{chk.DIGITAL_BLOCK}.json").as_posix())
         for key, mutate in (("missing", lambda e: e.pop("4.digital")),
                             ("foreign record", lambda e: e["4.digital"].update(

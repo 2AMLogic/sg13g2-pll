@@ -1,39 +1,36 @@
 v {xschem version=3.4.8RC file_version=1.3
 sg13g2-pll :: div23_cell_first -- the /2//3 divider cell of the chain's FIRST stage (XD0)
-One change from div23_cell (issue #515, sim/sg13cmos5l-divider-max-frequency
-RECORD-002 and RECORD-003): the AND gate before the MODOUT flop takes P
-where div23_cell takes MODIN, so MODOUT' = P.Q instead of MODIN.Q.
-Why: the swallow term is t1 = MODIN.P.MODOUT and MODOUT is the one-shot that
-limits a swallow to one cycle -- it is 1 for exactly one clock period after a
-Q high, then the flop reloads. In the first stage MODIN is launched by THIS
-cell's Q (it is the next cell's MODOUT, clocked by ck1), so with MODOUT' =
-MODIN.Q that reload has to see a signal which left one flop and passed
-through another, two clk-to-Q delays plus NAND2 + INV, all inside one CKIN
-period. Measured 1.65 ns at mos_tt/125 C against the 1.5625 ns period at
-640 MHz: the capture misses, MODOUT stays low, the weight-1 swallow never
-fires and N=127 divides by 126. With MODOUT' = P.Q the one-shot is high for
-the same single period (Q is high for exactly one period before each
-decision edge) and the next cell's modulus reaches the swallow term through
-MODIN directly. In t1 = MODIN.P.MODOUT, MODOUT holds P.Q sampled at
-the preceding active CK edge. It can still be high after Q has fallen.
-With P = 0 the MODOUT flop holds 0: div23_cell's MODOUT follows MODIN.Q
-there to no effect, since P = 0 already forces t1 = 0, so even words switch
-no more than before. MODOUT of this cell has no downstream consumer (the
-chain's first stage has no faster neighbour). Stages XD1..XD5 keep
-div23_cell: their MODOUT feeds the previous stage and gets two or more CKIN
-periods for that capture.
-Sizing (issue #519, spec/decision-records/DR-017-divider-first-stage-flop-sizing.md
-and DR-018-divider-first-stage-swallow-path-sizing.md): this cell is the
-only one clocked at the full CKIN frequency that must also close a
-feedback loop inside one CKIN period -- MODOUT's clk-to-Q through XN3,
-XI1 and XNOR to the toggle flop's D, the swallow's return path. On the
-extracted 125 C leg at 640 MHz that path reached D at the sampling edge
-and N=127 counted 128 (RECORD-009 section 7), so the cells on it carry
-DR-017's measured 1.25x widths: XDFFQ and XDFFM are dff_tg_hv_first, XI1
-and XI2 inv1p25x_hv, XN2 nand2_hv_first (its Q branch), XN3
-nand3_hv_first (its MODIN and MODOUT branches) and XNOR nor2_hv_first
-(its Q branch). The unit-width gates and flops stay in use everywhere
-else; the registered modulus above is unchanged.
+The landed front end of issue #514 (sim/sg13cmos5l-divider-max-frequency
+RECORD-004 to RECORD-007; DR-019): the design the batch fleet scored as
+tspc_mstg_xd2, the first in that bench to divide exactly for every N from
+64 to 127 at 1562.0 MHz at all nine corners.
+Next state is the committed equation DQ = !(Q | (MODIN & P & MODOUT)), and
+MODOUT' = P.Q: the one-shot of div23_cell (issue #515, DR-016) that limits
+a swallow to one clock period, which RECORD-003 added for the first stage.
+The cell is five instances instead of seven:
+  XSW    swallow_aoi31   the NAND3 / inverter / NOR2 swallow path as one
+                         static AOI31
+  XDFFQ  dff_tspc        the toggle flop: positive-edge TSPC, no
+                         complementary clock and no keepers
+  XPB    inv_hv          P inverted for the launch gate
+  XLAND  and_tg          the launch AND of Q and PB through one
+                         transmission gate
+  XDFFM  dff_dynamic_tg  the modulus flop: keeper-less transmission-gate
+                         master/slave
+Why (RECORD-001, RECORD-004, DR-012): the committed toggle flop
+dff_tg_hv_first missed CKIN edges at the band top, and DR-017/DR-018's
+width sizing of that path reaches 1301 to 1332 MHz. RECORD-005 showed an
+XD0-only change is bounded by XD1's modulus loop, so XD1 and XD2 are
+div23_cell_fast (divider_chain.sch).
+Carried margin (RECORD-006): the modulus flop's master node has no keeper
+and charges only within the CKIN-low phase; at the band top it reaches 73
+to 80 % of VDD at mos_ss, 125 C, mos_fs and 2.97 V. It is exact there, and
+a keeper on that node is the first variant to screen if the extracted
+chain loses a corner.
+The DR-017/DR-018 _first gates this cell used to instantiate
+(dff_tg_hv_first, inv1p25x_hv, nand2_hv_first, nand3_hv_first,
+nor2_hv_first) are no longer instantiated by any block. Their removal,
+and the layout/LVS/PEX refresh, is the follow-up issue of #514.
 Device flavour: SG13G2 3.3V thick-oxide CMOS throughout (sg13_hv_nmos /
 sg13_hv_pmos), per spec/decision-records/DR-002-supply-device-flavor.md
 Connectivity is label-driven (lab_pin stubs on every device terminal),
@@ -45,51 +42,42 @@ K {}
 V {}
 S {}
 E {}
-C {nand3_hv_first.sym} 0 -300 0 0 {name=XN3 }
-C {lab_pin.sym} -40 -340 0 0 {name=l1 lab=MODIN}
-C {lab_pin.sym} -40 -300 0 0 {name=l2 lab=P}
-C {lab_pin.sym} -40 -260 0 0 {name=l3 lab=MODOUT}
-C {lab_pin.sym} 40 -300 0 0 {name=l4 lab=nt}
-C {lab_pin.sym} -20 -420 0 0 {name=l5 lab=VDD}
-C {lab_pin.sym} 20 -180 0 0 {name=l6 lab=VSS}
-C {inv1p25x_hv.sym} 350 -300 0 0 {name=XI1 }
-C {lab_pin.sym} 310 -300 0 0 {name=l7 lab=nt}
-C {lab_pin.sym} 390 -300 0 0 {name=l8 lab=t1}
-C {lab_pin.sym} 330 -340 0 0 {name=l9 lab=VDD}
-C {lab_pin.sym} 370 -260 0 0 {name=l10 lab=VSS}
-C {nor2_hv_first.sym} 650 -100 0 0 {name=XNOR }
-C {lab_pin.sym} 610 -120 0 0 {name=l11 lab=Q}
-C {lab_pin.sym} 610 -80 0 0 {name=l12 lab=t1}
-C {lab_pin.sym} 690 -100 0 0 {name=l13 lab=dq}
-C {lab_pin.sym} 630 -180 0 0 {name=l14 lab=VDD}
-C {lab_pin.sym} 670 -20 0 0 {name=l15 lab=VSS}
-C {dff_tg_hv_first.sym} 1000 -300 0 0 {name=XDFFQ }
-C {lab_pin.sym} 960 -320 0 0 {name=l16 lab=dq}
-C {lab_pin.sym} 960 -280 0 0 {name=l17 lab=CKIN}
-C {lab_pin.sym} 1040 -300 0 0 {name=l18 lab=Q}
-C {lab_pin.sym} 980 -380 0 0 {name=l19 lab=VDD}
-C {lab_pin.sym} 1020 -220 0 0 {name=l20 lab=VSS}
-C {nand2_hv_first.sym} 0 300 0 0 {name=XN2 }
-C {lab_pin.sym} -40 280 0 0 {name=l21 lab=P}
-C {lab_pin.sym} -40 320 0 0 {name=l22 lab=Q}
-C {lab_pin.sym} 40 300 0 0 {name=l23 lab=nm}
-C {lab_pin.sym} -20 220 0 0 {name=l24 lab=VDD}
-C {lab_pin.sym} 20 380 0 0 {name=l25 lab=VSS}
-C {inv1p25x_hv.sym} 350 300 0 0 {name=XI2 }
-C {lab_pin.sym} 310 300 0 0 {name=l26 lab=nm}
-C {lab_pin.sym} 390 300 0 0 {name=l27 lab=dmodout}
-C {lab_pin.sym} 330 260 0 0 {name=l28 lab=VDD}
-C {lab_pin.sym} 370 340 0 0 {name=l29 lab=VSS}
-C {dff_tg_hv_first.sym} 1000 300 0 0 {name=XDFFM }
-C {lab_pin.sym} 960 280 0 0 {name=l30 lab=dmodout}
-C {lab_pin.sym} 960 320 0 0 {name=l31 lab=CKIN}
-C {lab_pin.sym} 1040 300 0 0 {name=l32 lab=MODOUT}
-C {lab_pin.sym} 980 220 0 0 {name=l33 lab=VDD}
-C {lab_pin.sym} 1020 380 0 0 {name=l34 lab=VSS}
+C {swallow_aoi31.sym} 0 0 0 0 {name=XSW}
+C {lab_pin.sym} -40 -60 0 0 {name=l1 lab=MODIN}
+C {lab_pin.sym} -40 -20 0 0 {name=l2 lab=P}
+C {lab_pin.sym} -40 20 0 0 {name=l3 lab=MODOUT}
+C {lab_pin.sym} -40 60 0 0 {name=l4 lab=Q}
+C {lab_pin.sym} 40 0 0 0 {name=l5 lab=dq}
+C {lab_pin.sym} -20 -120 0 0 {name=l6 lab=VDD}
+C {lab_pin.sym} 20 120 0 0 {name=l7 lab=VSS}
+C {dff_tspc.sym} 250 0 0 0 {name=XDFFQ}
+C {lab_pin.sym} 210 -20 0 0 {name=l8 lab=dq}
+C {lab_pin.sym} 210 20 0 0 {name=l9 lab=CKIN}
+C {lab_pin.sym} 290 0 0 0 {name=l10 lab=Q}
+C {lab_pin.sym} 230 -80 0 0 {name=l11 lab=VDD}
+C {lab_pin.sym} 270 80 0 0 {name=l12 lab=VSS}
+C {inv_hv.sym} 500 0 0 0 {name=XPB}
+C {lab_pin.sym} 460 0 0 0 {name=l13 lab=P}
+C {lab_pin.sym} 540 0 0 0 {name=l14 lab=pb}
+C {lab_pin.sym} 480 -40 0 0 {name=l15 lab=VDD}
+C {lab_pin.sym} 520 40 0 0 {name=l16 lab=VSS}
+C {and_tg.sym} 750 0 0 0 {name=XLAND}
+C {lab_pin.sym} 710 -40 0 0 {name=l17 lab=Q}
+C {lab_pin.sym} 710 0 0 0 {name=l18 lab=P}
+C {lab_pin.sym} 710 40 0 0 {name=l19 lab=pb}
+C {lab_pin.sym} 790 0 0 0 {name=l20 lab=dmodout}
+C {lab_pin.sym} 730 -120 0 0 {name=l21 lab=VDD}
+C {lab_pin.sym} 770 120 0 0 {name=l22 lab=VSS}
+C {dff_dynamic_tg.sym} 1000 0 0 0 {name=XDFFM}
+C {lab_pin.sym} 960 -20 0 0 {name=l23 lab=dmodout}
+C {lab_pin.sym} 960 20 0 0 {name=l24 lab=CKIN}
+C {lab_pin.sym} 1040 0 0 0 {name=l25 lab=MODOUT}
+C {lab_pin.sym} 980 -80 0 0 {name=l26 lab=VDD}
+C {lab_pin.sym} 1020 80 0 0 {name=l27 lab=VSS}
 C {ipin.sym} -300 -300 0 0 {name=p1 lab=MODIN}
-C {ipin.sym} -300 -100 0 0 {name=p2 lab=P}
-C {ipin.sym} -300 -700 0 0 {name=p3 lab=CKIN}
-C {opin.sym} 1350 -300 0 0 {name=p4 lab=Q}
-C {opin.sym} 1350 100 0 0 {name=p5 lab=MODOUT}
-C {iopin.sym} -300 -1000 0 0 {name=p6 lab=VDD}
-C {iopin.sym} -300 1000 0 0 {name=p7 lab=VSS}
+C {ipin.sym} -300 -360 0 0 {name=p2 lab=P}
+C {ipin.sym} -300 -420 0 0 {name=p3 lab=CKIN}
+C {opin.sym} -300 300 0 0 {name=p4 lab=Q}
+C {opin.sym} -300 360 0 0 {name=p5 lab=MODOUT}
+C {iopin.sym} -300 600 0 0 {name=p6 lab=VDD}
+C {iopin.sym} -300 660 0 0 {name=p7 lab=VSS}

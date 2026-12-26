@@ -47,22 +47,19 @@ design/
 
   # Feedback-divider-owned leaf cells
   div23_cell.sch/.sym       one /2//3 divider cell (Vaucher-style)
-  div23_cell_first.sch/.sym the chain's first /2//3 cell: div23_cell with the
-                            MODOUT flop's AND on P instead of MODIN (#515)
-  dff_tg_hv_first.sch/.sym  div23_cell_first's two flops (XDFFQ, XDFFM): dff_tg_hv
-                            with its clock inverters and Q driver on inv1p25x_hv (#519)
-  inv1p25x_hv.sch/.sym      1.25x inverter: dff_tg_hv_first's three, and
-                            div23_cell_first's XI1 and XI2 (#519)
-  nand2_hv_first.sch/.sym   nand2_hv with its A2 (Q) branch on the 1.25x widths (#519)
-  nand3_hv_first.sch/.sym   nand3_hv with its A1 (MODIN) and A3 (MODOUT) branches
-                            on the 1.25x widths (#519)
-  nor2_hv_first.sch/.sym    nor2_hv with its A (Q) branch on the 1.25x widths (#519)
+  div23_cell_first.sch/.sym the chain's first /2//3 cell (XD0), the landed #514 front
+                            end: the P.Q one-shot of #515 built from swallow_aoi31,
+                            dff_tspc, inv_hv, and_tg and dff_dynamic_tg (DR-019)
   swallow_aoi31.sch/.sym     the /2//3 cell's next-state gate as one static AOI31 (#514)
   dff_tspc.sch/.sym          positive-edge TSPC flop (#514)
   dff_dynamic_tg.sch/.sym    rising-edge transmission-gate master/slave flop, no keepers (#514)
   and_tg.sch/.sym            two-input AND through one transmission gate (#514)
-  div23_cell_fast.sch/.sym   div23_cell with swallow_aoi31 and dff_tspc (#514); the five
-                            cells above are not instantiated until #514's candidate lands
+  div23_cell_fast.sch/.sym   div23_cell with swallow_aoi31 and dff_tspc (#514): XD1 and XD2
+  dff_tg_hv_first.sch/.sym   DR-017/DR-018's sized first-stage cells (#519), no longer
+  inv1p25x_hv.sch/.sym       instantiated by any block since #514 landed: dff_tg_hv with
+  nand2_hv_first.sch/.sym    1.25x clock inverters and Q driver, the 1.25x inverter, and
+  nand3_hv_first.sch/.sym    nand2/nand3/nor2 with one branch widened. Kept as sources
+  nor2_hv_first.sch/.sym     until #735's layout refresh decides their removal
 
   # Shared static-CMOS logic library (used by 2+ blocks)
   inv_hv, inv2x_hv, nand2_hv, nand3_hv, nor2_hv, xor2_hv,
@@ -178,8 +175,8 @@ comment, not silently:
   `sim/sg13cmos5l-divider-max-frequency` RECORD-002, repair RECORD-003).
   Stages XD1..XD5 keep `div23_cell`: their MODOUT feeds the previous stage
   and has two or more CKIN periods for that capture.
-- **`div23_cell_first`'s toggle flop is `dff_tg_hv_first`** (issue #519,
-  both PDK trees,
+- **History until #514 landed (DR-019): `div23_cell_first`'s toggle flop was
+  `dff_tg_hv_first`** (issue #519, both PDK trees,
   [DR-017](../spec/decision-records/DR-017-divider-first-stage-flop-sizing.md)),
   not a thirteenth copy of `dff_tg_hv`. It is `dff_tg_hv` with three
   inverters widened: the clock inverters `XICLK` and `XICKBB` and the Q
@@ -212,19 +209,24 @@ comment, not silently:
   is the shared gate with only those branch devices widened; topology,
   instance names and pin interfaces are the shared gate's, and the shared
   gates and every later stage are unchanged.
-- **The five #514 candidate cells are sources only for now** (issue #514, both
-  PDK trees): `swallow_aoi31`, `dff_tspc`, `dff_dynamic_tg`, `and_tg` and
-  `div23_cell_fast` are the front end RECORD-006 of
-  `sim/sg13cmos5l-divider-max-frequency` scored on the batch fleet
-  (`tspc_mstg_xd2`), at the unit widths of `inv_hv` and `dff_tg_hv`. No
-  committed block instantiates them, so no committed netlist changes; they
-  are wired into `divider_chain.sch` (XD0's two flops, swallow gate and
-  modulus launch; XD1 and XD2 as `div23_cell_fast`) only when every N from
-  64 to 127 divides exactly at 1562 MHz at all nine corners, with the
-  layout/LVS/PEX refresh filed as its own issue.
-  `testbench/frontends/compare_schematic_export.py` in that bench checks a
-  `klt netlist` export of the wired chain against the netlist the fleet
-  simulated.
+- **The #514 front end is landed** (issue #514, both PDK trees,
+  [DR-019](../spec/decision-records/DR-019-divider-front-end-tspc-mixed.md)):
+  `swallow_aoi31`, `dff_tspc`, `dff_dynamic_tg`, `and_tg` and
+  `div23_cell_fast` are the design RECORD-004 to RECORD-007 of
+  `sim/sg13cmos5l-divider-max-frequency` scored on the batch fleet as
+  `tspc_mstg_xd2`, at the unit widths of `inv_hv` and `dff_tg_hv`: the first
+  in that bench to divide exactly for every N from 64 to 127 at 1562.0 MHz
+  at all nine corners. `div23_cell_first` (XD0) instantiates
+  `XSW` (`swallow_aoi31`), `XDFFQ` (`dff_tspc`), `XPB` (`inv_hv`),
+  `XLAND` (`and_tg`) and `XDFFM` (`dff_dynamic_tg`); `XD1` and `XD2` of
+  `divider_chain.sch` are `div23_cell_fast`. Both `divider_chain.spice`
+  exports are byte-equal, block for block, to
+  `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`, the netlist the
+  fleet simulated (`testbench/frontends/compare_schematic_export.py` in
+  that bench, 0 differences). The DR-017 and DR-018 bullets above are
+  history: the `_first` cells they size are no longer instantiated. The
+  layout, LVS, ERC and PEX refresh is #735, under which `divider_chain` is
+  `STALE_PENDING` in `manifests/_common.py`.
 - **`lock_detector.sch`**'s integrating window (`VWIN`) uses a fixed
   `rhigh` pull-up + `WIDE`-gated NMOS pull-down + `cap_cmim` load, rather
   than a sized, corner-swept RC — same "topology now, numbers later"

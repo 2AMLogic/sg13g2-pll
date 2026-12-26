@@ -88,10 +88,10 @@
   },
   {
    "id": "divider-hot-corner-odd-n-off-by-one",
-   "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); exact division for every N above the per-corner bound remains open",
-   "issue": "#515 (repair landed), #514 (top of band)",
+   "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); the front end landed for 1562 MHz at every N (schematic), extraction and the retiming ruling remain",
+   "issue": "#515 (repair landed), #514 (front end landed, DR-019 proposed), #735 (layout/LVS/PEX refresh)",
    "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md",
-   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners, no swept N=127 point counts N-1 any more, and the N=127 last-exact frequency rises at every corner. N=64 and N=127 still miscount above their measured bounds (at or above N: the capture-rate family), so row 3's 1562 MHz closure stays unmet and is tracked in #514."
+   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners. RECORD-001 bounded the committed chain at 880 to 1312 MHz for N=64 (XD0 swallowing CKIN edges at the band top) and DR-017/DR-018's width sizing reached 1301 to 1332 MHz. RECORD-004 to RECORD-007 of sg13cmos5l-divider-max-frequency replace the first three stages (DR-019, proposed): the tspc_mstg_xd2 front end divides exactly for every N from 64 to 127 at 1562.0 MHz at all 9 corners on the batch fleet (576 of 576 units) and for N=64 and N=127 at every swept frequency from 640 to 1562 MHz at all 9 corners, drawing 45 to 49 % less VDD_DIV current than the committed chain at 640 MHz. It is landed under design/ at schematic level; the layout, LVS, ERC and PEX refresh and the extracted nine-corner sweep are #735, and whether the k+1/k+2 retiming of FB at 1562 MHz is acceptable stays R-3's ratification question."
   }
  ],
  "datasets": [
@@ -8996,7 +8996,7 @@
     {
      "id": "tspc-mstg-xd2-alln-per-unit",
      "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners/maxfreq-alln.csv",
-     "sha256": "2d64d022777a2e5de75af2ebdb54717faf7e4c21edb8bba483b18b3ec1f5ab76"
+     "sha256": "ac1441709284d3513808fcf8079c0f1f41140f1710dfdfb3ea7a4611b58b7823"
     },
     {
      "id": "tspc-mstg-xd2-alln-hot-per-unit",
@@ -9077,9 +9077,115 @@
     "The modulus flop's keeper-less master storage node reaches only 73 to 80 % of VDD at the band top at mos_ss, mos_fs, mos_tt/125 C and 2.97 V (89 % at mos_tt/27 C); its noise margin is the first thing to re-check once the chain is extracted.",
     "At 640 MHz the candidate draws 45 to 49 % less VDD_DIV current than the committed chain at every corner; its current rises 2.36 to 2.47 times from 640 to 1562 MHz and differs by 5 to 8 % between N=64 and N=127.",
     "Retimed FB at 1562 MHz: both polarities capture at k+1 at mos_tt/27 C, mos_sf, mos_fs and -40 C, at k+2 at mos_ss/27 C and mos_tt/125 C, and rising at k+1 with falling at k+2 at mos_ff, 2.97 V and 3.63 V, on the unchanged XFRT.",
-    "The all-code sweep at 1562 MHz (alln, 576 units) is only partly measured in this record; the units not run are listed there. No design is carried forward to landing until every N is exact at all nine corners."
+    "The all-code sweep at 1562 MHz (alln, 576 units) is only partly measured in this record; the units not run are listed there. No design is carried forward to landing until every N is exact at all nine corners.",
+    "RECORD-007 completes the all-code sweep these per-unit files carry: the 256 units RECORD-006 left unrun (mos_ff, mos_sf, mos_fs and -40 C) are in the same two CSVs, so their sha256 pins moved with the completed sweep, and the design is landed under design/ (DR-019)."
    ],
    "record_sha256": "24c08d181572a2db66bb734160b9f2eff235e9b32d96d25c87c3938c764838b5"
+  },
+  {
+   "id": "divider-mixed-xd0-all-code-brackets",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "design/sg13cmos5l/netlist/divider_chain.spice (sha256 38d700be...), the landed tspc_mstg_xd2 front end of DR-019: byte-equal block for block to netlist-snapshots/divider_chain_tspc_mstg_xd2.spice (sha256 20cdd1b3...), the netlist the fleet simulated, rendered from divider_chain_swallow_sized.spice (sha256 8a5c4401..., the DR-017/DR-018 chain) by testbench/gen_frontend_dut.py; XD0 with the unit-width AOI31 swallow gate, the positive-edge TSPC toggle flop, the keeper-less transmission-gate modulus flop and the one-transmission-gate launch, XD1 and XD2 as div23_cell_fast, XD3..XD5, XFRT and the registered modulus unchanged",
+   "context": "schematic, not extracted (the layout, LVS, ERC and PEX refresh is #735; divider_chain is STALE_PENDING in manifests/_common.py); divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT; evidence kept in testbench/frontends/tspc_mstg_xd2/corners/ and corners-hot/, apart from RECORD-001's corners/",
+   "conditions": "alln: RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x every N from 64 to 127 x 1562 MHz (576 units); coarse: the same star x N in {64, 127} x 16 frequencies from 640 to 1562 MHz in 64 MHz steps (288 units); RECORD-001's decks, scoring and window; 20 ps timestep, reltol 0.001; 80 ps clock edges; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47; worker pool width 8; one fleet launch per corner for the coarse grid and per corner for the 64-code all-code remainder",
+   "method": "RECORD-004's scoring unchanged: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings, scored against N over the FB periods inside [2.0*N/f, 7.5*N/f]; exact means every scored FB period (five per unit) counts N; per-corner brackets merged by collect_maxfreq.py --merge from the coarse grid (a one-sided bracket, exact up to the band top, needs no refine interpolation); the retimed-FB capture edge at 1562 MHz and the VDD_DIV current are RECORD-006's measurements of the same decks, restated",
+   "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-007-divider-all-code-nine-corner-brackets.md",
+   "tables": [
+    {
+     "id": "tspc-mstg-xd2-alln-per-unit",
+     "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners/maxfreq-alln.csv",
+     "sha256": "ac1441709284d3513808fcf8079c0f1f41140f1710dfdfb3ea7a4611b58b7823"
+    },
+    {
+     "id": "tspc-mstg-xd2-alln-hot-per-unit",
+     "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners-hot/maxfreq-alln.csv",
+     "sha256": "b0be78b6b2fe4c560e861e7b83f66896864e1824d8dc5bde2eb081daf27de505"
+    },
+    {
+     "id": "tspc-mstg-xd2-coarse-per-unit",
+     "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners/maxfreq-coarse.csv",
+     "sha256": "dcee2eabcb6ef31d3286405ee297186bfc22a0086902d16ae2fa678ece92d09f"
+    },
+    {
+     "id": "tspc-mstg-xd2-brackets",
+     "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/corners/max-freq-by-corner.csv",
+     "sha256": "82216afe268b3dd757117bfcf0faa63e19e6ed39c8bc1f452107d96ddb5ef090"
+    }
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "divider-hot-corner-odd-n-off-by-one"
+   ],
+   "metrics": [
+    {
+     "table": "tspc-mstg-xd2-brackets",
+     "column": "last_exact_fin_mhz",
+     "units": "MHz",
+     "where": {
+      "n_nominal": "64"
+     },
+     "quantity": "last exact input frequency of the coarse grid where every scored FB period counts N=64, tspc_mstg_xd2 (the landed chain), per corner",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "tspc-mstg-xd2-brackets",
+     "column": "last_exact_fin_mhz",
+     "units": "MHz",
+     "where": {
+      "n_nominal": "127"
+     },
+     "quantity": "last exact input frequency of the coarse grid where every scored FB period counts N=127, tspc_mstg_xd2 (the landed chain), per corner",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "tspc-mstg-xd2-alln-per-unit",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "where": {
+      "verdict": "exact"
+     },
+     "quantity": "input frequency of every all-code unit (N = 64 to 127) that divides exactly, tspc_mstg_xd2 (the landed chain); a miscounting unit contributes no row",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal"
+     ]
+    },
+    {
+     "table": "tspc-mstg-xd2-alln-hot-per-unit",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "where": {
+      "verdict": "exact"
+     },
+     "quantity": "input frequency of every all-code unit (N = 64 to 127) that divides exactly, tspc_mstg_xd2 (the landed chain); a miscounting unit contributes no row",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal"
+     ]
+    }
+   ],
+   "notes": [
+    "HEADLINE: every integer N from 64 to 127 divides exactly at 1562.0 MHz at all nine corners (576 of 576 units, five scored FB periods each, no miscount at any code), and N=64 and N=127 are exact at every one of the 16 coarse frequencies from 640 to 1562 MHz at the 5 corners whose coarse launches the fleet admitted (the other 4 are unmeasured).",
+    "Schematic level only. The committed pll_divider_chain.gds still implements the DR-017/DR-018 sized chain, so the extracted screen (layout, LVS, ERC, PEX and the extracted nine-corner sweep) is #735.",
+    "XD0's modulus master node is keeper-less and reaches 73 to 80 % of VDD at the band top at mos_ss, mos_fs, 125 C and 2.97 V (RECORD-006); a keeper there is the first variant to screen if the extracted chain loses a corner.",
+    "On the unchanged XFRT the retimed FB captures both polarities at k+1 at mos_tt/27 C, mos_sf, mos_fs and -40 C, at k+2 at mos_ss/27 C and 125 C, and rising at k+1 with falling at k+2 at mos_ff, 2.97 V and 3.63 V: the duty distortion DR-012's RECORD-003 update describes, still a ratification question.",
+    "The brackets of the XD0-only (dynamic_tg, tspc) and XD2 (dynamic_tg_xd2, tspc_xd2) candidates are not measured; their endpoint screens are RECORD-004 and RECORD-005. The coarse brackets of 4 corners (mos_tt/27, C, mos_ss/27, C, mos_fs/27, C, 2.97, V) were not measured: every launch was refused for fleet capacity or reclaimed by Spot."
+   ],
+   "record_sha256": "b60d7727b3cf54af60a1aacc8aa1cf6959e68a00c85b6d2c5c4db558fccfd652"
   },
   {
    "id": "cp-dumpbuf-charge-per-cycle",

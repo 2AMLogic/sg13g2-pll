@@ -200,49 +200,51 @@ capacity refusals: repeat the submit; the collector keeps an unrun unit's
 split of the `coarse` grid, so each launch completes a corner's bracket;
 collect with `--phase coarse`, then `--merge`.
 
-## Schematic sources of the carried candidate
+## Schematic sources of the carried candidate (landed)
 
-The `tspc_mstg_xd2` circuit is committed as xschem cells under `design/` and
-`design/sg13cmos5l/` (issue #514, `design/README.md`): `swallow_aoi31`,
-`dff_tspc`, `and_tg`, `dff_dynamic_tg` and `div23_cell_fast`, at the unit
-widths the fleet scored. No committed block instantiates them until the
-all-code sweep closes, so no committed netlist changes; `netlist.sh --check`
-stays green in both trees.
+The `tspc_mstg_xd2` circuit is landed (issue #514, DR-019, `design/README.md`): `XSW`
+(`swallow_aoi31`), `XDFFQ` (`dff_tspc`), `XPB` (`inv_hv`), `XLAND` (`and_tg`) and `XDFFM`
+(`dff_dynamic_tg`) are the instances of `div23_cell_first.sch`, and `XD1` and `XD2` of
+`divider_chain.sch` are `div23_cell_fast`, on both PDK trees. Both committed
+`divider_chain.spice` exports equal `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`
+block for block: the snapshot's `dff_tg_hv_first`, `inv1p25x_hv`, `nand2_hv_first`,
+`nand3_hv_first` and `nor2_hv_first` are defined but never instantiated (the DR-018 text
+keeps them; an export does not emit an unused cell), and those five cells stay under
+`design/` as unreferenced sources until #735's layout refresh decides their removal.
 
-`schematic_cells.py` reads such a label-driven cell as SPICE from its text
-(the same lines `klt netlist` writes), and `compare_schematic_export.py`
-compares two xschem-style netlists block by block, order-insensitive.
-`test_frontend_tools.py` checks with them, without xschem, that the reader
-reproduces both committed `divider_chain.spice` exports and that the five cells
-equal their blocks in `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`,
+`schematic_cells.py` reads such a label-driven cell as SPICE from its text (the same lines
+`klt netlist` writes), and `compare_schematic_export.py` compares two xschem-style netlists
+block by block, order-insensitive. `test_frontend_tools.py` checks with them, without
+xschem, that the reader reproduces both committed `divider_chain.spice` exports and that
+the five cells equal their blocks in `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`,
 the netlist the fleet simulated.
 
-The landing's wiring is checked the same way against a scratch copy of
-`design/`, never the repo: copy the tree, replace `div23_cell_first.sch`'s
-instances with `XSW` (`swallow_aoi31`), `XDFFQ` (`dff_tspc`), `XPB`
-(`inv_hv`), `XLAND` (`and_tg`) and `XDFFM` (`dff_dynamic_tg`), retype `XD1`
-and `XD2` of `divider_chain.sch` to `div23_cell_fast`, and export beside the
-PDK pair the committed netlists were exported with (the `607e18d4` split-repo
-tree, whose device symbols are symlinks into the sibling `ihp-sg13g2`; a tree
-at or after the `mm_ok` symbol change appends `mm_ok=1` to every device line
-and differs from the committed netlists in that alone):
+The export was taken beside the PDK pair the committed netlists were exported with. A host
+whose `ihp-sg13cmos5l` install carries its own copies of the device symbols (the
+artifact-broker install of `f7bca326`, whose symbol format appends `mm_ok=@mm_ok`) exports
+every device line with `mm_ok=1` and fails `netlist.sh --check` against the committed
+netlists; the CI pair (`netlist.yml`: `ihp-sg13g2` at the last commit before the `mm_ok`
+symbol change, with `ihp-sg13cmos5l`'s device symbols resolving into it) exports them as
+committed. On such a host rebuild that layout in a scratch `PDK_ROOT`: `ihp-sg13g2` as the
+`v0.3.0` tree and `ihp-sg13cmos5l` as a copy whose `libs.tech/xschem/sg13cmos5l_pr/<device>.sym`
+(and `libs.tech/ngspice/{models,osdi}/<file>`) entries that also exist in the sibling are
+relative symlinks into `ihp-sg13g2`. The same scratch pair stages the pinned model closure:
+`stage_pinned_pdk.py` dereferences those symlinks, so the eleven staged files hash to
+`testbench/maxfreq/staged_pdk.sha256.csv` (RECORD-007's provenance); the broker install's own
+copies differ from the pin in `mm_ok`, in `dsubw vj` and in the three OSDI builds, and must
+not be staged.
 
 ```bash
-cp -a design /tmp/scratch/design      # then apply the wiring in the copy
-PDK_ROOT=<pinned tree pair> PDK=ihp-sg13cmos5l klt netlist --backend local \
-    --rcfile /tmp/scratch/design/sg13cmos5l/xschemrc --no-provenance-header \
-    --format json -o /tmp/scratch/candidate.spice \
-    /tmp/scratch/design/sg13cmos5l/divider_chain.sch
+cp -a design /tmp/scratch/design      # only for a wiring experiment; the landed tree exports as is
+PDK_ROOT=<pinned-layout tree pair> PDK=ihp-sg13cmos5l klt netlist --backend local \
+    --rcfile design/sg13cmos5l/xschemrc --no-provenance-header \
+    --format json -o /tmp/scratch/candidate.spice design/sg13cmos5l/divider_chain.sch
 python3 -I "$tb/frontends/compare_schematic_export.py" /tmp/scratch/candidate.spice \
     "$bench/netlist-snapshots/divider_chain_tspc_mstg_xd2.spice"
 ```
 
-On 2026-12-24 that export differed from the snapshot in nothing: every block
-it carries is the snapshot's, and the snapshot's `dff_tg_hv_first`,
-`inv1p25x_hv`, `nand2_hv_first`, `nand3_hv_first` and `nor2_hv_first` are
-defined but never instantiated (the DR-018 text keeps them; an export does not
-emit an unused cell). A landing therefore changes the netlist only through
-`divider_chain.sch` and `div23_cell_first.sch`.
+On 2026-12-24 (a scratch wiring, PR #725) and on 2026-12-26 (the landed tree, before the
+netlists were regenerated) that export differed from the snapshot in nothing.
 
 ## Local replays
 

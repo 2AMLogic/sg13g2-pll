@@ -56,8 +56,13 @@ cannot check on its own.
 
 ### The one artifact story every citation traces to
 
-The extraction, DRC, LVS, PEX and ERC citations (items 2.digital, 3, 4.digital,
-7.digital and 11.digital) all pin the same `pll_divider_chain` layout revision:
+The extraction and DRC citations (items 2.digital and 3) pin the
+`pll_divider_chain` layout revision below. The LVS, PEX and ERC citations
+(items 4.digital, 7.digital and 11.digital) pinned the same revision until
+#514 landed the `tspc_mstg_xd2` front end under `design/` (DR-019): that
+export no longer matches this GDS, so `divider_chain` is `STALE_PENDING`
+under #735 and the manifest withholds the three keys until the redraw and
+its LVS, ERC and PEX refresh land. The revision the retained citations pin:
 
 ```
 sha256:7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28
@@ -260,6 +265,10 @@ carry no `klayout_version_mismatch` flag.
   until #519 redrew the cell and re-ran LVS (#647, #650, #653, #655, #656,
   #661; RECORD-005 to RECORD-010). `check_lvs_coverage.py` requires it
   again, and refuses every digital key while a block is `STALE_PENDING`.
+  Withheld again since #514 landed the `tspc_mstg_xd2` front end (DR-019):
+  `design/sg13cmos5l/netlist/divider_chain.spice` moved ahead of this GDS,
+  so `divider_chain` is listed in `STALE_PENDING` under #735 and the row
+  grades `unmet/no_evidence` until the redraw's LVS is promoted.
 - `4.analog` = `lvs.lock_detector.json`, pinned to
   `sha256:54bea524…afc` = sha256 of `pll_lock_detector.gds`. **Why
   `lock_detector`:** it is the block whose `SUB!` `PU`/`PD` split was the
@@ -323,7 +332,7 @@ above:
 | Item | Citation | GDS sha256 (= `content_hash`) | Spec row measured (schematic -> extracted) |
 | --- | --- | --- | --- |
 | `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `21d0d72a...18f7` | ring `clk_period_s` at `VCTRL`=1.65 V: 1.460 ns -> 3.665 ns (**+151 %**) |
-| `7.digital` | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `7a6e5b3e...0d28` | word 000000 divide period 640.005 ns -> 640.000 ns (-0.001 %, N = 64 both legs; sized leg vs its own extraction) |
+| `7.digital` (withheld since #514's landing, `STALE_PENDING` #735; the envelope stays committed) | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `7a6e5b3e...0d28` | word 000000 divide period 640.005 ns -> 640.000 ns (-0.001 %, N = 64 both legs; sized leg vs its own extraction) |
 
 The analog partition has five blocks but a manifest key takes **one**
 envelope (a list of envelopes with different hashes grades
@@ -355,9 +364,12 @@ retained netlist is byte-identical to R11's raw extraction
 and ties `vsubs` to 0 V.
 
 As of #519, `STALE_PENDING` was empty; #671's re-sizing listed `cp` again
-until #683's refresh retired the entry, so it is empty again. The gate
-checks the export hash, the committed and recorded leg hashes, and the
-byte-equal re-flatten for every block not listed there.
+until #683's refresh retired the entry. #514's landing lists
+`divider_chain` again under #735: the export is the `tspc_mstg_xd2` chain
+(`sha256:38d700be…2d4c`), not the sized one this leg was flattened from,
+so `7.digital` is withheld until #735 redraws the cell and re-runs the PEX
+leg. The gate checks the export hash, the committed and recorded leg
+hashes, and the byte-equal re-flatten for every block not listed there.
 The effective digital citation, `7.digital` or its item-`7` fallback, must
 name `pex.divider_chain.json` and pin the divider's GDS hash. The nominal
 envelope measures divide-by-64 periods at one corner. The matched
@@ -432,7 +444,11 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 
 ### Item 11 — structural power delivery on both partitions
 
-- **`11.digital` is `met` again, on the sized divider (since #519's
+- **`11.digital` is withheld again since #514's landing** (`STALE_PENDING`
+  #735: the pair's LVS half describes the sized divider, not the landed
+  `tspc_mstg_xd2` export). The pair below is the one #519 promoted and the
+  one #735's refresh will replace.
+- **`11.digital` was `met` again, on the sized divider (since #519's
   promotion).** From #515 the pair was withheld because its companion LVS
   used the schematic before the XD0 repair. The restored pair is on GDS
   revision `7a6e5b3e…0d28`, the record's own divider:
@@ -609,6 +625,7 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 | 1 (both rows) | — | **No longer `unmet`: both rows `met`** (#267; see "Items 1 and 2"). Cited from a `klt signoff --attest 1` envelope; the per-netlist freshness check is an offline digest stamp, not an xschem regeneration (disclosed there).
 | 9 (both rows) | `no_evidence` | Item 9 stays uncited while provenance is unresolved. The #199 campaign owns the `klt signoff --attest 9` attestation. [`check_testbench_coverage.py`](check_testbench_coverage.py) checks the [cold-start index and PDK pins](../sim/README.md#cold-start), each bench's executable entry point, and each record's PDK revision and tool version. A validated [append-only addendum](../sim/README.md#provenance-addenda-append-only-migration) resolves a grandfathered record by recovering its provenance or citing a superseding rerun (#182, #198). The gate prints grandfathered and unresolved totals on each run. See the [per-record dispositions](../sim/provenance-migration.md). |
 | 10 | — | **No longer `unmet`: both rows `met`** (see "Item 10" below). |
+| 4.digital, 7.digital, 11.digital | `no_evidence` | Withheld since #514 landed the `tspc_mstg_xd2` divider front end (DR-019): `pll_divider_chain.gds` still implements the DR-017/DR-018 sized chain, so `divider_chain` is `STALE_PENDING` under #735 (redraw, LVS, ERC, PEX refresh). `2.digital` and `3` still pin that GDS and stay `met`. |
 | 5 (both rows) | `no_evidence` | No **ratified** spec table yet (prerequisite: draft + ratify through `spec/` per the two-key mechanism), so no corner campaign is gradeable "vs a ratified spec"; partial pre-layout PVT evidence exists as ngspice records, not `klt sim` envelopes. |
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
 | 6 (digital) | `no_evidence` | Deliberate. `divider_chain` has **no statistical spec row**, and nothing here fabricates one; see "Item 6" below for why the `not_applicable` outcome is not claimed either. |
