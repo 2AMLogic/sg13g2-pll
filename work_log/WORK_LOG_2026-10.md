@@ -2,6 +2,11 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-24
+
+- **PR #289**: chore(layout): prune superseded flow records, document retention policy
+- **Issue #286** (closed): Prune unreferenced superseded layout flow records (~70 MB)
+
 ### 2026-10-23
 
 - **PR #284**: fix: add third reset-chain inverter to top-level pfd for AND(UP,DN) reset

@@ -9,6 +9,21 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #732**: chore: remove unused imports, dead locals and the uncalled run_local from live Python tooling
+- **Issue #356** (closed): vco layout redraw + PEX sibling refresh after XBUF1 PMOS split (PR #354 / #188)
+- **Issue #730** (closed): Remove unused imports, dead locals and the uncalled run_local from live Python tooling
+
+### 2026-12-25
+
+- **PR #354**: fix: narrow vco output-buffer PMOS to 8.5u to meet row 13 duty bound
+- **PR #728**: Locate the Cold start section by its unique heading instead of scanning Markdown blocks
+- **PR #729**: Retire the unused PEX report withholding path
+- **Issue #188** (closed): vco: close spec row 13 duty-cycle shortfall at -40 C by sizing (R-8, T1 item 5)
+- **Issue #721** (closed): Locate the Cold start section by its unique heading instead of scanning Markdown blocks
+- **Issue #704** (closed): Retire the unused PEX report withholding path
+
 ### 2026-12-24
 
 - **PR #725**: feat(design): add the #514 candidate's divider cells and per-corner resume requests
@@ -454,9 +469,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 - **PR #293**: build: pin klayout-tools to 0.8.0 and regenerate signoff evidence
 - **Issue #292** (closed): Bump klayout-tools pin daf06a51afaf → 0.8.0
-
-### 2026-10-24
-
-- **PR #289**: chore(layout): prune superseded flow records, document retention policy
-- **Issue #286** (closed): Prune unreferenced superseded layout flow records (~70 MB)
 
