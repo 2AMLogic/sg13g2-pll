@@ -14,11 +14,11 @@
  "t_score_end_s": 9.3017578125e-07,
  "reltol": "0.001",
  "threshold_v": 1.65,
- "unit_status": "error",
- "exit_code": null,
- "duration_s": null,
- "engine_version": null,
- "deck_sha256": null,
+ "unit_status": "pass",
+ "exit_code": 0,
+ "duration_s": 254.338,
+ "engine_version": "47",
+ "deck_sha256": "ff11587b881c9e9602b521ec47304e2c3459bc83200728821d41ac8b9a67d5b9",
  "n_clk_edges_found": 1037,
  "n_fb_edges_found": 9,
  "clk_edge_times_s": [
@@ -1174,5 +1174,5 @@
   127
  ],
  "first_bad_period": null,
- "verdict": "engine-error"
+ "verdict": "exact"
 }
