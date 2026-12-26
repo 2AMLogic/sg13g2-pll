@@ -227,6 +227,8 @@ class Launcher:
         self._tmp = None if dest else tempfile.TemporaryDirectory(prefix="lockdet-batch-tree.")
         self.root = pathlib.Path(dest or self._tmp.name)
         self.testbench = build_tree(testbench, self.root)
+        self.tmpdir = self.root / "tmp"
+        self.tmpdir.mkdir()
         self.corners = self.testbench.parent / "corners"
         self.bin = write_stubs(self.root / "bin")
         self._runs = 0
@@ -239,8 +241,8 @@ class Launcher:
         """Run LAUNCHERS[case] with `argv` under the stand-ins; returns a Run.
 
         `seed(work)` prepares WORKDIR before the launcher sees it.  With
-        default_workdir the launcher makes its own mktemp directory; the Run's
-        `work` is that directory and the caller removes it.
+        default_workdir the launcher makes its own directory in the stand's
+        TMPDIR and the Run reports the path printed by the launcher.
         """
         self._runs += 1
         d = self.root / "runs" / str(self._runs)
@@ -253,7 +255,9 @@ class Launcher:
              "BATCH_TEST_KLT_SCRIPT": json.dumps(script or {}), "BATCH_TEST_PY_FAIL": fail}
         if real:
             e["BATCH_TEST_PY_REAL"] = "1"
-        if not default_workdir:
+        if default_workdir:
+            e["TMPDIR"] = str(self.tmpdir)
+        else:
             e["WORKDIR"] = str(work)
         e.update(env or {})
         if seed:
@@ -261,7 +265,7 @@ class Launcher:
         proc = subprocess.run([str(self.testbench / LAUNCHERS[case])] + list(argv), cwd=self.root, env=e,
                               capture_output=True, text=True)
         if default_workdir:
-            work = pathlib.Path(re.search(r"^\[batch\] WORKDIR=(\S+)$", proc.stderr, re.M).group(1))
+            work = pathlib.Path(re.search(r"^\[batch\] WORKDIR=(.+)$", proc.stderr, re.M).group(1))
         return Run(proc, work, rec)
 
 
@@ -335,10 +339,9 @@ class SharedPhase(unittest.TestCase):
 
     def test_without_workdir_the_launcher_keeps_a_mktemp_directory(self):
         r = self.launch("batch", "--dry-run", real=True, default_workdir=True)
-        self.addCleanup(shutil.rmtree, r.work, ignore_errors=True)
         self.assertEqual(r.rc, 0, r.err)
+        self.assertEqual(r.work.resolve().parent, self.stand.tmpdir.resolve())
         self.assertTrue(r.work.name.startswith("lockdet-batch."), r.work)
-        self.assertIn("[batch] WORKDIR=%s" % r.work, r.err)
         self.assertTrue((r.work / "phase0" / "dryrun.json").exists())
 
     # ------------------------------------------------------------ live mode
