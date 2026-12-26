@@ -51,7 +51,9 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cold_start
 
@@ -132,22 +134,17 @@ def pinned_closure(pdk_root: Path, seeds, osdi_names, *,
     return rows
 
 
-def stage_pinned_pdk(pdk_root: Path, decks_dir: Path, seeds, osdi_names, *,
-                     models_rel: str = "models", osdi_rel: str = "osdi",
-                     label: str | None = None) -> list[tuple[str, str, str]]:
-    """Stage the pinned tree's model closure and OSDI objects beside the
-    decks.  Returns manifest rows `(staged_name, resolved_source_path,
-    sha256)`: BFS-staged models first, then the caller's OSDI names in the
-    caller's order."""
+def _stage_files(pdk_root: Path, decks_dir: Path, seeds, osdi_names,
+                 models_rel: str, osdi_rel: str, label: str | None):
     ng = Path(pdk_root) / "libs.tech" / "ngspice"
     pfx = f"{label}: " if label else ""
     rows = []
-    for name in copy_model_closure(ng / "models", Path(decks_dir) / models_rel,
+    for name in copy_model_closure(ng / "models", decks_dir / models_rel,
                                    seeds, label=label):
         rows.append((f"{models_rel}/{name}",
                      str((ng / "models" / name).resolve()),
-                     sha256(Path(decks_dir) / models_rel / name)))
-    osdi_dir = Path(decks_dir) / osdi_rel
+                     sha256(decks_dir / models_rel / name)))
+    osdi_dir = decks_dir / osdi_rel
     osdi_dir.mkdir(exist_ok=True)
     for name in osdi_names:
         src = ng / "osdi" / f"{name}.osdi"
@@ -157,6 +154,66 @@ def stage_pinned_pdk(pdk_root: Path, decks_dir: Path, seeds, osdi_names, *,
         if not (dst.is_file() and sha256(dst) == sha256(src)):
             shutil.copyfile(src, dst)  # follows symlinks
         rows.append((f"{osdi_rel}/{name}.osdi", str(src.resolve()), sha256(dst)))
+    return rows
+
+
+def verify_staged_manifest(csv_path: Path, rows) -> None:
+    """Compare staged names and digests. Source paths are local provenance."""
+    expected = {}
+    try:
+        manifest = open(csv_path, newline="")
+    except OSError as exc:
+        raise SystemExit(f"cannot read reference PDK manifest: {exc}") from exc
+    with manifest as fh:
+        reader = csv.DictReader(fh)
+        if not {"staged_name", "sha256"}.issubset(reader.fieldnames or []):
+            raise SystemExit(f"{csv_path}: expected staged_name and sha256 columns")
+        for row in reader:
+            name, digest = row["staged_name"], row["sha256"]
+            if not name or not re.fullmatch(r"[0-9a-fA-F]{64}", digest or ""):
+                raise SystemExit(f"{csv_path}:{reader.line_num}: "
+                                 f"invalid staged name or sha256 for {name!r}")
+            if name in expected:
+                raise SystemExit(f"{csv_path}:{reader.line_num}: duplicate staged name {name}")
+            expected[name] = digest.lower()
+    actual = {name: digest for name, _, digest in rows}
+    errors = [f"missing {name}" for name in sorted(expected.keys() - actual.keys())]
+    errors.extend(f"unexpected {name}" for name in sorted(actual.keys() - expected.keys()))
+    for name in sorted(actual.keys() & expected.keys()):
+        if actual[name] != expected[name]:
+            errors.append(f"sha256 differs for {name}: "
+                          f"expected {expected[name]}, got {actual[name]}")
+    if errors:
+        raise SystemExit(f"PDK closure differs from {csv_path}:\n" + "\n".join(errors))
+
+
+def stage_pinned_pdk(pdk_root: Path, decks_dir: Path, seeds, osdi_names, *,
+                     models_rel: str = "models", osdi_rel: str = "osdi",
+                     label: str | None = None,
+                     expected_manifests: Sequence[Path] = ()) -> list[tuple[str, str, str]]:
+    """Return (staged name, resolved source, sha256) in BFS-models-then-OSDI order.
+
+    When reproducing a record or extending a campaign, verify the complete
+    copy against each reference before installing any file beside the decks.
+    """
+    decks_dir = Path(decks_dir)
+    if not expected_manifests:
+        return _stage_files(pdk_root, decks_dir, seeds, osdi_names, models_rel, osdi_rel, label)
+
+    # Keep the copy on the destination filesystem for rename, even on the
+    # first render when the campaign directory does not exist yet.
+    parent = next(p for p in (decks_dir, *decks_dir.parents) if p.is_dir())
+    with TemporaryDirectory(dir=parent) as directory:
+        stage = Path(directory)
+        rows = _stage_files(pdk_root, stage, seeds, osdi_names, models_rel, osdi_rel, label)
+        for reference in expected_manifests:
+            verify_staged_manifest(reference, rows)
+        for name, _, digest in rows:
+            dst = decks_dir / name
+            if dst.is_file() and sha256(dst) == digest:
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (stage / name).replace(dst)
     return rows
 
 

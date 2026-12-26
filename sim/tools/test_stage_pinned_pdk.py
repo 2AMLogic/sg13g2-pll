@@ -128,6 +128,10 @@ def read_rows(path):
         return list(csv.reader(fh))
 
 
+def file_contents(directory):
+    return {p: p.read_bytes() for p in directory.rglob("*") if p.is_file()}
+
+
 class CopyModelClosure(unittest.TestCase):
     def test_multihop_case_insensitive_closure_and_symlinks(self):
         with TemporaryDirectory() as td:
@@ -228,6 +232,27 @@ class WalkAndPinnedClosure(unittest.TestCase):
 
 
 class StagePinnedPdk(unittest.TestCase):
+    def test_manifest_guard_reports_missing_extra_and_changed_symlink_target(self):
+        with TemporaryDirectory() as td:
+            pdk = make_synthetic_pdk(Path(td))
+            decks = Path(td) / "decks"
+            seeds = ["cornerRES.lib"]
+            reference = Path(td) / "record.csv"
+            rows = spp.stage_pinned_pdk(pdk, decks, seeds, ["psp103"])
+            spp.write_staged_manifest(reference, rows)
+            card = pdk / "libs.tech/ngspice/models/resistors_mod.lib"
+            original = card.read_bytes()
+            card.resolve().write_bytes(b"* different model\n")
+
+            with self.assertRaises(SystemExit) as cm:
+                spp.stage_pinned_pdk(pdk, decks, seeds, ["mosvar"],
+                                     expected_manifests=[reference])
+            for diagnostic in ("missing osdi/psp103.osdi", "unexpected osdi/mosvar.osdi",
+                               "sha256 differs for models/resistors_mod.lib"):
+                self.assertIn(diagnostic, str(cm.exception))
+            self.assertEqual((decks / "models/resistors_mod.lib").read_bytes(), original)
+            self.assertFalse((decks / "osdi/mosvar.osdi").exists())
+
     def test_rows_are_bfs_models_then_caller_osdi(self):
         with TemporaryDirectory() as td:
             pdk = make_synthetic_pdk(Path(td))
@@ -600,6 +625,56 @@ class GeneratorsEndToEnd(unittest.TestCase):
             self.assertTrue((out / "decks" / "divider_chain.spice").exists())
             self.assertTrue((out / "anchors.request.json").exists())
 
+    def test_gen_maxfreq_keeps_an_existing_campaign_on_one_pdk(self):
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            pdk = make_synthetic_pdk(root / "worker")
+            out = root / "campaign"
+            cmd = [sys.executable, "-I", str(DIVIDER / "gen_maxfreq_requests.py"),
+                   "anchors", "--pinned-pdk", str(pdk)]
+            subprocess.run(cmd + ["--outdir", str(out)], check=True)
+            before = file_contents(out)
+            obj = pdk / "libs.tech/ngspice/osdi/mosvar.osdi"
+            obj.write_bytes(b"different build")
+
+            other = root / "other"
+            subprocess.run(cmd + ["--outdir", str(other)], check=True)
+            for args in ([], ["--expected-manifest", str(other / "staged_pdk.sha256.csv")]):
+                with self.subTest(args=args):
+                    result = subprocess.run(cmd + ["--outdir", str(out)] + args,
+                                            capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("osdi/mosvar.osdi", result.stderr)
+                    self.assertEqual(file_contents(out), before)
+
+    def test_gen_maxfreq_replays_a_relocated_manifest_and_rejects_drift(self):
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            recorded = make_synthetic_pdk(root / "archive")
+            worker = make_synthetic_pdk(root / "worker")
+            rows = spp.pinned_closure(recorded, ["cornerMOShv.lib"],
+                                      ["psp103", "psp103_nqs", "mosvar"])
+            reference = root / "record.csv"
+            spp.write_staged_manifest(reference, reversed(rows))
+            cmd = [sys.executable, "-I", str(DIVIDER / "gen_maxfreq_requests.py"), "anchors",
+                   "--pinned-pdk", str(worker), "--expected-manifest", str(reference)]
+            out = root / "replay"
+            subprocess.run(cmd + ["--outdir", str(out)], check=True)
+            self.assertTrue((out / "anchors.request.json").exists())
+            staged = read_rows(out / "staged_pdk.sha256.csv")[1:]
+            self.assertEqual([(n, h) for n, _, h in staged], sorted((n, h) for n, _, h in rows))
+            self.assertTrue(all(Path(src).is_relative_to(worker) for _, src, _ in staged))
+            before = file_contents(out)
+
+            (worker / "libs.tech/ngspice/osdi/mosvar.osdi").write_bytes(b"different build")
+            fresh = root / "fresh"
+            for dest in (fresh, out):
+                result = subprocess.run(cmd + ["--outdir", str(dest)], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("osdi/mosvar.osdi", result.stderr)
+            self.assertFalse(fresh.exists())
+            self.assertEqual(file_contents(out), before)
+
     def test_gen_maxfreq_rejects_switching_dut_in_existing_campaign(self):
         with TemporaryDirectory() as td:
             pdk = make_synthetic_pdk(Path(td))
@@ -612,12 +687,12 @@ class GeneratorsEndToEnd(unittest.TestCase):
             subprocess.run(cmd + repaired + ["repair"], check=True)
             coarse = ["coarse", "--units", "n64_mos_tt_27c_3v3_f0640"]
             subprocess.run(cmd + repaired + coarse, check=True)
-            before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+            before = file_contents(out)
 
             result = subprocess.run(cmd + coarse, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("different DUT", result.stderr)
-            self.assertEqual({p: p.read_bytes() for p in out.rglob("*") if p.is_file()}, before)
+            self.assertEqual(file_contents(out), before)
 
             # Older campaigns have staged DUT bytes but no hash record.
             stamp = out / "staged_dut.sha256"

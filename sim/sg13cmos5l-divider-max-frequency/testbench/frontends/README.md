@@ -39,9 +39,9 @@ for `dut` in `committed`, `dynamic_tg`, `tspc`, `dynamic_tg_sized`,
 staged pinned-PDK closure are re-rendered by the generator and are not
 committed.
 
-From the repository root, set `PINNED_PDK` to the pinned ihp-sg13cmos5l tree
-with its ihp-sg13g2 sibling (the eleven staged files must match
-`testbench/maxfreq/staged_pdk.sha256.csv`).
+From the repository root, set `PINNED_PDK` to the tree exposing the
+[historical divider closure](../../../README.md#historical-divider-closure).
+Each render checks the eleven staged files against the recorded manifest.
 
 ```bash
 set -e
@@ -60,11 +60,10 @@ for dut in committed dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2 \
     esac
     out=$campaign/$dut
     python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+        --expected-manifest "$tb/maxfreq/staged_pdk.sha256.csv" \
         --dut-snapshot "$snapshot" \
         --outdir "$out" \
         --max-units-per-job 36 --max-workers 8 --job-timeout-s 3000 detail
-    diff <(cut -d, -f1,3 "$tb/maxfreq/staged_pdk.sha256.csv") \
-         <(cut -d, -f1,3 "$out/staged_pdk.sha256.csv")
     klt sim "$out/detail.request.json" --backend batch --wait-for-capacity 600 \
         -o "$out/run-detail" --report-out "$out/detail.report.json"
     mkdir -p "$out/corners"
@@ -85,6 +84,7 @@ for two FB periods:
 ```bash
 out=$campaign/$dut
 python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+    --expected-manifest "$tb/maxfreq/staged_pdk.sha256.csv" \
     --dut-snapshot "$campaign/divider_chain_$dut.spice" \
     --outdir "$out" --max-units-per-job 11 --max-workers 8 --job-timeout-s 3000 mech
 ```
@@ -180,11 +180,10 @@ tb=$bench/testbench
 archive=$tb/frontends/tspc_mstg_xd2
 alln_inputs=$(mktemp -d)
 python3 -IB "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+    --expected-manifest "$archive/staged_pdk.sha256.csv" \
     --dut-snapshot "$bench/netlist-snapshots/divider_chain_tspc_mstg_xd2.spice" \
     --outdir "$alln_inputs" --max-units-per-job 72 --max-workers 8 --job-timeout-s 3000 alln
 cmp "$archive/alln.decks.sha256.csv" "$alln_inputs/alln.decks.sha256.csv"
-diff <(cut -d, -f1,3 "$archive/staged_pdk.sha256.csv") \
-     <(cut -d, -f1,3 "$alln_inputs/staged_pdk.sha256.csv")
 ```
 
 ```bash
