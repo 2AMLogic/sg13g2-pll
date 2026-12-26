@@ -1,4 +1,4 @@
-# RECORD-007: tspc_mstg_xd2 divides exactly for every N from 64 to 127 at 1562 MHz at all nine corners on the batch fleet, and for N=64 and N=127 at every swept frequency from 640 to 1562 MHz; the front end is landed
+# RECORD-007: tspc_mstg_xd2 divides exactly for every N from 64 to 127 at 1562 MHz at all nine corners on the batch fleet, and for N=64 and N=127 at all 16 coarse frequencies at five corners
 
 Issue #514. Part of #16 (row 3 context). Bench: `sim/sg13cmos5l-divider-max-frequency/`. Continues RECORD-006
 (the nine-corner endpoint and mechanism screen of the same design). Decision record: DR-019 (new, the landing);
@@ -14,8 +14,9 @@ DR-012 carries an appended update.
 2. **N=64 and N=127 are exact at every swept frequency of the 16-point coarse grid at 5 of 9 corners** (640 to
    1536 MHz in 64 MHz steps, then 1562 MHz): 160 of 288 units, all exact. The per-corner bracket is one-sided,
    exact up to the band top, at every measured corner and for both codes: there is no first failure to interpolate
-   (`refine`) and none to attribute (`firstfail`). The other 4 corners' coarse launches were refused by the fleet or reclaimed by Spot in this pass (below); their one-sided brackets are not measured.  The landed chain keeps the 640 MHz floor DR-018 asked of
-   whatever replaces XD0.
+   (`refine`) and none to attribute (`firstfail`). Capacity refusals and a Spot interruption left four
+   coarse corners unmeasured. Their brackets remain open under #514. RECORD-006 measured the
+   640 MHz floor at all nine corners.
 3. **The retimed `FB` capture edge and the `VDD_DIV` current** are RECORD-006's measurements of the same decks
    (job `klt-sim-4dc3eff1676e`, restated below): both `FB` polarities capture at k+1 at `mos_tt`/27 C,
    `mos_sf`, `mos_fs` and -40 C, at k+2 at `mos_ss`/27 C and 125 C, and rising at k+1 with falling at k+2 at
@@ -79,8 +80,10 @@ scored FB periods per unit inside [2.0*N/f, 7.5*N/f], `exact` when every one cou
 
 ### All-code sweep at 1562 MHz (batch fleet)
 
-Per-unit rows are in `corners/maxfreq-alln.csv` and `corners-hot/maxfreq-alln.csv`; the union by unit id is the
-sweep.
+`corners-record-007/maxfreq-alln.csv` contains one measured row per requested unit. It uses
+320 distinct results from RECORD-006 and the 256 new edge files in `corners-record-007/`.
+For the 16 units measured in both RECORD-006 tables, it uses the row from `corners/`.
+Both runs agree on all five counts for each overlap.
 
 | Corner | Codes run | Exact | Miscounting codes (counts) | Codes not run |
 | --- | --- | --- | --- | --- |
@@ -104,7 +107,7 @@ sweep.
 
 | Corner | N=64: exact frequencies of 16 | N=127: exact frequencies of 16 | Job |
 | --- | --- | --- | --- |
-| `mos_tt`/27 C/3.3 V | launched, not collected by this record (fleet capacity or a Spot reclaim) | launched, not collected by this record (fleet capacity or a Spot reclaim) | — |
+| `mos_tt`/27 C/3.3 V | unmeasured (Spot interruption) | unmeasured (Spot interruption) | `klt-sim-47a1f0ec9e1f` |
 | `mos_ss`/27 C/3.3 V | not run (fleet capacity) | not run (fleet capacity) | — |
 | `mos_ff`/27 C/3.3 V | 16 | 16 | `klt-sim-7fbc89a70646` |
 | `mos_sf`/27 C/3.3 V | 16 | 16 | `klt-sim-8b5922045b60` |
@@ -159,7 +162,8 @@ corners); the fleet admitted 1 to 2 per release: -40 C at 05:11Z, `mos_ff` and `
 
 ## What this record does not contain
 
-- Brackets of the other candidates. RECORD-004 and RECORD-005 screen `dynamic_tg`, `tspc`, `dynamic_tg_xd2` and
+- Issue #514 tracks the four missing coarse corners above, brackets of the other candidates and applicable
+  first-failure runs. RECORD-004 and RECORD-005 screen `dynamic_tg`, `tspc`, `dynamic_tg_xd2` and
   `tspc_xd2` at the two band ends only; their 16-frequency brackets (nine launches each) were not submitted in
   this pass, which spent its admissions on the carried design's sweep and brackets. Their endpoint verdicts stand:
   N=127 miscounts at 1562 MHz at 8 of 9 corners for the XD0-only pair and at 125 C (both) and at `mos_ss`/27 C
@@ -187,9 +191,10 @@ corners); the fleet admitted 1 to 2 per release: -40 C at 05:11Z, `mos_ff` and `
   (05:39Z, 1271 s), `alln_rest_fs` job `klt-sim-1bd664e0dcfa` (06:32Z, 1213 s); coarse `coarse_ff27c` job `klt-sim-7fbc89a70646`
   (05:33Z, 596 s), `coarse_tt3v63` job `klt-sim-590f5cf8daee` (05:45Z, 786 s), `coarse_m40c` job
   `klt-sim-257c045294c6` (06:01Z, 927 s), `coarse_tt125c` job `klt-sim-97829699b06e` (06:03Z, 677 s),
-  `coarse_ff27c` job `klt-sim-7fbc89a70646` (05:33Z, 596 s), `coarse_tt3v63` job `klt-sim-590f5cf8daee` (05:45Z, 786 s), `coarse_m40c` job `klt-sim-257c045294c6` (06:01Z, 927 s), `coarse_tt125c` job `klt-sim-97829699b06e` (06:03Z, 677 s). Receipts: `run-<request>/submit.json` and `batch-receipt.json`; reports: `alln_rest_*.report.json`
+  `coarse_sf27c` job `klt-sim-8b5922045b60` (07:10Z, 818 s). Receipts are in
+  `run-<request>/submit.json` and `batch-receipt.json`. See `alln_rest_*.report.json`
   and `coarse_*.report.json`, each naming its job in `environment.remote`. RECORD-006's 320 all-code units keep
   their jobs (`klt-sim-ba35bd998504`, `klt-sim-d11b2d205611`, `klt-sim-7c80d6883264`, `klt-sim-a8223445b9af`,
   `klt-sim-22b4305a8cde`).
-- **Scoring**: `testbench/collect_maxfreq.py --phase alln` into the design's `corners/` and `corners-hot/`,
+- **Scoring**: `testbench/collect_maxfreq.py --phase alln` into `corners-record-007/` for this pass (RECORD-006 inputs in `corners/` and `corners-hot/`),
   `--phase coarse` into `corners/`, then `--merge` for `max-freq-by-corner.csv` and `brackets.json`.

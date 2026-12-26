@@ -25,20 +25,23 @@ done
 [ $# -eq 2 ] || { echo "usage: $0 [--max-attempts N] REQUEST OUTDIR" >&2; exit 2; }
 request=$1
 outdir=$2
-mkdir -p "$outdir"
+mkdir -p "$outdir" || exit 1
+attempt_stderr=$(mktemp "$outdir/.submit-stderr.XXXXXX") || exit 1
+trap 'rm -f -- "$attempt_stderr"' EXIT
 
 while :; do
   attempts=$((attempts + 1))
   receipt="$outdir/submit.json"
   klt sim "$request" --backend batch --submit-only --wait-for-capacity 600 \
-      --format json -o "$outdir" >"$receipt" 2>>"$outdir/submit.log"
+      --format json -o "$outdir" >"$receipt" 2>"$attempt_stderr"
   rc=$?
+  cat "$attempt_stderr" >>"$outdir/submit.log" || exit 1
   if [ "$rc" -eq 0 ]; then
     cat "$receipt"
     echo "submit_until_launched.sh: launched on attempt $attempts" >&2
     exit 0
   fi
-  if ! grep -qE 'batch_no_capacity|batch_concurrency_cap' "$receipt" "$outdir/submit.log"; then
+  if ! grep -qE 'batch_no_capacity|batch_concurrency_cap' "$receipt" "$attempt_stderr"; then
     echo "submit_until_launched.sh: attempt $attempts failed (exit $rc) for a reason other than capacity" >&2
     exit "$rc"
   fi

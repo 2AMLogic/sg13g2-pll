@@ -120,13 +120,13 @@ the first variant to screen if the extracted chain loses a corner.
 ## Update (RECORD-007, issue #514: every N exact at 1562 MHz at all nine corners; the front end is landed)
 
 Still proposed; spec unchanged. RECORD-007 completes the all-code sweep of `tspc_mstg_xd2` on the batch fleet
-and measures its per-corner brackets, and DR-019 lands the design under `design/` on both PDK trees. Findings:
+and measures coarse brackets at five of nine corners. DR-019 lands the design under `design/` on both PDK trees.
 
 - Every integer N from 64 to 127 divides exactly at 1562.0 MHz at all nine corners: 576 of 576 units, five scored
   FB periods each, no miscount at any code.
 - N=64 and N=127 are exact at every one of the 16 coarse frequencies from 640 to 1562 MHz at 5 of the nine
   corners, so the per-corner bracket is one-sided at every measured corner (exact up to the band top); the other
-  4 coarse launches were refused by the fleet: the RECORD-001 bounds of 880 to
+  4 coarse corners remain unmeasured (capacity refusals and a Spot interruption): the RECORD-001 bounds of 880 to
   1312 MHz for N=64 and 656 to 880 MHz for N=127 are replaced by a design exact at the ceiling itself, and the
   640 MHz floor DR-018 measured is kept.
 - The retimed `FB` capture edge and the `VDD_DIV` current are RECORD-006's (same decks): k+1 at four corners,
@@ -134,7 +134,6 @@ and measures its per-corner brackets, and DR-019 lands the design under `design/
 - The `_first` cells DR-017 and DR-018 sized are no longer instantiated; those records stay the measured history
   of the sized cell. `divider_chain` is `STALE_PENDING` under #735 until the redraw's LVS, ERC and PEX land.
 
-Consequence: R-3 is unchanged and no lower top of band follows. The structural follow-up this record named is
-closed at schematic level; what remains is the extracted chain (#735, with the keeper on XD0's modulus master
-node as the first variant if a corner is lost) and the ratification of the k+1/k+2 retiming, which this update
-does not settle.
+R-3 remains open. Issue #514 tracks the remaining brackets and applicable first-failure runs.
+Issue #735 tracks the extracted chain, with a keeper on XD0's modulus master node as the first
+variant to screen if a corner loses exact division. The k+1/k+2 retiming still awaits ratification.

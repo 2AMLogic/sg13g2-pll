@@ -45,11 +45,10 @@ Design facts that shape the plan, each from a committed record:
   + `and_tg` + `dff_dynamic_tg`, XD1 and XD2 as `div23_cell_fast` -- is exact for all 64 codes at
   all nine corners at 1562.0 MHz (576 of 576 units) and for N=64 and N=127 at every swept
   frequency from 640 to 1562 MHz at the 5 coarse corners the fleet admitted (`sim/sg13cmos5l-divider-max-frequency`
-  RECORD-007), where the
-  earlier revisions measured 880 to 1312 MHz (RECORD-001, DR-016 to DR-018). R-3 is unchanged and
-  not relaxed: what remains is the extracted chain (#735: redraw, LVS, ERC, PEX and the
-  extracted nine-corner sweep, which flips items 4, 7 and 11 digital back to met when it lands)
-  and the ratification of the k+1/k+2 retiming of `FB` at 1562 MHz (DR-012).
+  RECORD-007). RECORD-001 and the DR-016 repair in RECORD-003 measured 880 to 1312 MHz for
+  N=64 on those earlier designs. Issue #514 tracks the remaining candidate brackets. The
+  extracted nine-corner sweep follows the redraw, LVS, ERC and PEX in #735. R-3 still awaits
+  a ruling on the k+1/k+2 capture of `FB` at 1562 MHz (DR-012).
 - **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
 - **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`
   holds 45.592 deg on `ihp-sg13cmos5l` `607e18d4`, the tree `sim/README.md` pins, and falls to
@@ -68,13 +67,11 @@ Design facts that shape the plan, each from a committed record:
 
 In progress or approved by label on the tracker:
 
-1. **`XD0` front-end redesign so the chain divides exactly at 1562 MHz across the 9-corner
-   star** (#514, very important). Two candidates are on the issue's branch and both count 64
-   at the single local diagnostic point; ranking and the nine-corner bounds need batch-fleet
-   results, and the issue is held on that submission. Done when a record closes row 3 at top
-   of band. If no candidate closes it, done when the record states the best bound per corner
-   with the limiting stage and mechanism, DR-012 carries an appended update, and a follow-up
-   issue names the next candidate. Neither outcome lowers the top of band or edits R-3.
+1. **Complete the divider front-end brackets** (#514, very important). RECORD-007 establishes
+   exact division at 1562 MHz for every code at all nine corners on the landed schematic.
+   Four coarse corners remain for that design. The other candidates screened in RECORD-004/005
+   still need brackets across the star. Run N=64 and N=127, refine each measured boundary,
+   and collect stage counts at each first failure.
 2. **Full-PVT lock-detector bench at 3.5, 24.4 and 50 MHz, both phase-error signs** (#303,
    PR #639, changes requested). Done when the record carries a verdict per corner, misses
    included, for both PDK flavors as DR-015 asks. Parent: #296.

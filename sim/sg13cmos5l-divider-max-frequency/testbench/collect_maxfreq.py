@@ -297,17 +297,24 @@ def do_merge(res, corners):
             raise SystemExit(f"{key}: exact at {le} MHz above a fail at {ff} MHz "
                              "-- inconsistent bounds; investigate before merging")
         res_mhz = (ff - le) if (le is not None and ff is not None) else 64.0
-        if le is None:
+        incomplete = len(exact) + len(fail) < len(c["verdicts"])
+        if le is None and ff is None:
+            bound = "unmeasured"
+            res_mhz = None
+        elif le is None and incomplete:
+            bound = f"no measured exact point (first failure at {g(ff)} MHz)"
+        elif le is None:
             bound = (f"miscounts at every swept frequency (no exact point in "
                      f"{g(BOTTOM_MHZ)}-{g(TOP_MHZ)} MHz)")
         elif ff is None:
-            bound = f"exact at every swept frequency (up to {g(le)} MHz)"
+            coverage = "measured" if incomplete else "swept"
+            bound = f"exact at every {coverage} frequency (up to {g(le)} MHz)"
         else:
             bound = f"exact at {g(le)} MHz, miscounts at {g(ff)} MHz"
         lines.append(",".join([
             c["mos"], g(c["temp"]), g(c["vdd"]), str(c["n_nominal"]), c["p_word"],
             g(le) if le is not None else "NA", g(ff) if ff is not None else "NA",
-            g(res_mhz), bound]))
+            g(res_mhz) if res_mhz is not None else "NA", bound]))
         brackets["cells"].append({"mos": c["mos"], "temp": c["temp"], "vdd": c["vdd"],
                                   "n_nominal": c["n_nominal"], "p_word": c["p_word"],
                                   "last_exact_mhz": le, "first_fail_mhz": ff})

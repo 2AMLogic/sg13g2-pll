@@ -5,8 +5,8 @@ mos_sf,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MH
 mos_sf,27,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,-40,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,-40,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
-mos_tt,27,3.3,64,000000,NA,NA,64,miscounts at every swept frequency (no exact point in 640-1562 MHz)
-mos_tt,27,3.3,127,111111,NA,NA,64,miscounts at every swept frequency (no exact point in 640-1562 MHz)
+mos_tt,27,3.3,64,000000,NA,NA,NA,unmeasured
+mos_tt,27,3.3,127,111111,NA,NA,NA,unmeasured
 mos_tt,27,3.63,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,27,3.63,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,125,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)

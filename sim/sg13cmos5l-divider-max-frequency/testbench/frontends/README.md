@@ -167,10 +167,15 @@ merged sweep is the union of the two collections by unit id.
 When the fleet refuses every launch (RECORD-006's pass: 160 to 512 vCPU reserved
 against a 224 budget; the next pass: 58 to 65 launching instances against a cap
 of 50), a shard's own 600 s wait is the only launch attempt that costs nothing,
-so name each corner as its own request and submit them one at a time:
+so name each corner as its own request. To replay RECORD-007, seed a fresh output
+directory with the 320 distinct measured rows in RECORD-006 (first table wins on overlaps).
+Then collect each of the four remainder reports there. The example shows the first shard.
 
 ```bash
 out=$tb/frontends/tspc_mstg_xd2
+replay=$(mktemp -d)
+awk -F, 'NR == 1 || (FNR > 1 && $14 != "engine-error" && !seen[$2]++)' \
+    "$out/corners/maxfreq-alln.csv" "$out/corners-hot/maxfreq-alln.csv" > "$replay/maxfreq-alln.csv"
 python3 -I "$tb/frontends/subset_request.py" "$out/alln.request.json" \
     "$out/alln_rest_ff.request.json" --select "_mos_ff_" \
     --exclude-csv "$out/corners/maxfreq-alln.csv" \
@@ -180,8 +185,12 @@ klt sim "$out/alln_rest_ff.request.json" --backend batch --attach <job id> \
     -o "$out/run-alln_rest_ff" --report-out "$out/alln_rest_ff.report.json"
 python3 -I "$tb/collect_maxfreq.py" "$out/run-alln_rest_ff" \
     "$out/alln_rest_ff.report.json" --phase alln --manifestdir "$out" \
-    --outdircorners "$out/corners"
+    --outdircorners "$replay"
 ```
+
+After collecting `ff`, `sf`, `fs` and `m40` in that order, the complete table is
+`$replay/maxfreq-alln.csv`. RECORD-007 archives it and the 256 new edge files in
+`$out/corners-record-007/`. The other 320 units retain their RECORD-006 edge files.
 
 `submit_until_launched.sh` repeats the `--submit-only --wait-for-capacity 600`
 submit while the refusal is `batch_no_capacity` or `batch_concurrency_cap`

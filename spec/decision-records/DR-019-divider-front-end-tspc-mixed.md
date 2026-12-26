@@ -18,9 +18,9 @@ Row 3 requires every integer N from 64 to 127 with no holes, and R-3 records tha
 retiming closure at the 1562.0 MHz top of band is unmet and not relaxed. RECORD-001 isolated
 the limit to the first stage: at the band top `XD0` swallows CKIN edges while every later
 stage keeps its ideal count, and the committed chain's last exact frequency for N=64 is 880 to
-1312 MHz across the nine-corner star. DR-017 and DR-018 widened that stage's toggle flop and
-swallow path and reached 1301 to 1332 MHz; DR-012 named a structural change as the open
-follow-up.
+1312 MHz across the nine-corner star. DR-012's opposite-edge experiment on `XFRT` gave calculated
+closing bounds of 1301 MHz at `mos_tt`/-40 C and 1332 MHz at `mos_tt`/27 C. DR-017 and DR-018
+widened XD0's toggle flop and swallow path. DR-018 measured the sized chain at 640 MHz.
 
 On the batch fleet, with the unchanged bench (RECORD-001's decks, scoring and nine-corner
 star):
@@ -34,7 +34,7 @@ star):
   N=127 at 1562 MHz at every corner.
 - RECORD-007: every integer N from 64 to 127 divides exactly at 1562.0 MHz at all nine
   corners (576 of 576 units), N=64 and N=127 are exact at every swept frequency from 640 to
-  1562 MHz at 5 of the nine corners (the other 4 coarse launches were refused by the fleet), and the
+  1562 MHz at 5 of the nine corners (four coarse corners remain unmeasured), and the
   chain keeps the 640 MHz floor DR-018 asked of whatever replaces XD0.
 
 ## Decision
@@ -83,9 +83,12 @@ Two questions this record does not settle:
 
 ## Alternatives considered
 
-- **Width sizing of the committed cell** (DR-017, DR-018) -- 1301 to 1332 MHz with opposite-edge
-  retiming, and the core stops dividing between 1400 and 1562 MHz at `mos_ss`/27 C and
-  `mos_tt`/125 C (DR-012).
+- **Width sizing of XD0** (DR-017, DR-018) preserved the 640 MHz floor in the matched schematic
+  and extracted comparison at `mos_tt`/27 C and 125 C. RECORD-004 screens that sized chain at
+  the band endpoints.
+- **Opposite-edge retiming of XFRT** (DR-012) reached the calculated bounds above. The core
+  stopped dividing between 1400 and 1562 MHz at `mos_ss`/27 C and `mos_tt`/125 C in every
+  variant of that experiment.
 - **Replacing XD0 only** (`dynamic_tg`, `tspc`, RECORD-004) -- exact for N=64 at the band top at
   all nine corners, but N=127 fails at eight of them because XD1's modulus loop misses its
   swallow: the next stage becomes the limit, as #514's third step anticipated.
