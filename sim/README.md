@@ -45,33 +45,22 @@ so "supply corner" does not apply) must state the reason explicitly in the
 record, not silently drop an axis. The corner *count* is PDK-specific — see
 each record for the axes it actually swept and why.
 
-**Host requirement — `cap_cmomi`-bearing decks need an x86-64 host, unless
-the two MOM-capacitor OSDI models are rebuilt locally first.** The installed
-`ihp-sg13cmos5l` tree ships `cap_cmomi.osdi` and `cap_cmomf.osdi` as
-**prebuilt x86-64 ELF binaries tracked in upstream git** — unlike
-`psp103`/`psp103_nqs`/`mosvar`/`r3_cmc`, which are host-local build products
-of the sibling `ihp-sg13g2` tree. On an arm64 macOS host the two therefore
-fail `dlopen` ("slice is not valid mach-o file") and every deck that
-*instantiates* a `cap_cmomi` device aborts with `Unable to find definition of
-model xcap:cap_cmomi_mod`. **That failure is a host/PDK-provisioning gap, not
-a broken testbench.** The PDK ships its own fix —
-`ihp-sg13cmos5l/libs.tech/verilog-a/openvaf-compile-va.sh` recompiles exactly
-those two models from the Verilog-A sources in the same tree — and issue #59
-verified on x86-64 that a locally rebuilt model reproduces two whole committed
-campaigns byte-identically. What is *not* verified is the arm64 build itself
-(OpenVAF-Reloaded publishes no macOS binary, so `openvaf-r` has to be built
-from source there first). Read
-[`PORTING-osdi-host-arch.md`](PORTING-osdi-host-arch.md) before running any
-`sim/` campaign on a non-x86-64 host: it carries the rebuild command, what
-stays unverified, and the numeric cross-check a rebuilt model must pass before
-it is trusted for a **new** record. `sim/tools/check-osdi-arch.sh` is the
-preflight the `cap_cmomi`-loading campaigns call, so they abort with that
-diagnosis instead of with ngspice's message. One campaign
-(`sg13cmos5l-lock-detector-window`) opts that single object out of the abort
-with the preflight's `--soft` flag, because it has a validated closed-form
-substitute for it and records which source produced every affected number in
-the CSV's own `source` column — see `PORTING-osdi-host-arch.md` § "`--soft`".
-Every other object stays a hard abort in every campaign, including that one.
+**Build the OSDI objects for the host that runs ngspice.** At the CMOS5L pin
+`f7bca326`, a fresh checkout contains zero CMOS5L OSDI binaries. On every
+host, including x86-64 Linux, run
+`(cd "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/verilog-a" && ./openvaf-compile-va.sh)`
+after installing the sibling trees. It builds all six objects, including
+`cap_cmomi` and `cap_cmomf`, in the CMOS5L tree. Install step 3 below lists
+the compiler and output paths.
+
+On the legacy split checkout at `607e18d4`, the two MOM capacitors were
+tracked x86-64 ELF binaries and the other four objects linked to SG13G2.
+Issue #59 verified the rebuilt capacitors against two campaigns on x86-64.
+The arm64 macOS build still needs the numeric cross-check for a new
+record. See the [historical porting note](PORTING-osdi-host-arch.md).
+`sim/tools/check-osdi-arch.sh` checks object headers before a campaign loads
+them. For `cap_cmomi`, `sg13cmos5l-lock-detector-window` can use a validated
+closed-form substitute and records that choice in the CSV's `source` column.
 
 **Closed-loop internal-timestep bound** and **charge-domain PFD/CP
 characterization** (the other two `spec/porting-plan.md` §1.3 methodology
@@ -104,16 +93,26 @@ below and vice versa.
 staging helper (`sim/tools/stage_pinned_pdk.py`) share:
 
 ```
-PDK-PIN ihp-sg13cmos5l 607e18d4bd9214a52575c194b4181ef449f9252f
+PDK-PIN ihp-sg13cmos5l f7bca32694fe3d58be0cc7d9df4b9f5db7161a14
 PDK-PIN ihp-sg13g2 5cccb161f7492697cfa52eb14dc03beb00bdca9e
 ```
 
-Provenance of the pins, stated honestly: none of the 37 grandfathered
-records cites a full PDK commit. They name only the install path and
-`ngspice-46`/`-47`. The `ihp-sg13cmos5l` pin is the clean git checkout
+None of the 37 grandfathered records cites a full PDK commit. One records
+a 12-digit checkout prefix (see "Records that cite `607e18d4...`" below).
+
+The `ihp-sg13cmos5l` pin (issue #731) is upstream `IHP-GmbH/IHP-Open-PDK`
+commit `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` (commit date 2026-10-09;
+the re-stamp #250 asked for), the `ihp-sg13cmos5l/` subtree that install
+step 1 below fetches as an
+exact-commit tarball and `.github/workflows/netlist.yml` installs (#252). It
+replaced the legacy split-repository commit
+`607e18d4bd9214a52575c194b4181ef449f9252f`: the clean git checkout that was
 installed at `~/share/pdk` on the worker host as of 2026-10-09 (commit date
-2026-08-25). Its reflog shows one clone at 2026-08-25 15:54 UTC and no later
-checkout.
+2026-08-25; one clone in its reflog, at 2026-08-25 15:54 UTC, and no later
+checkout) and the pin until #731. The move reran nothing. Each record citing
+the former pin carries an `old-revision` addendum. The gate reports
+these citations against the new pin. Reruns on `f7bca326...` are tracked
+in #250.
 
 The `ihp-sg13g2` pin (issue #210) is upstream `IHP-GmbH/IHP-Open-PDK` tag
 `v0.3.0`, commit `5cccb161f7492697cfa52eb14dc03beb00bdca9e`. The worker's
@@ -135,10 +134,10 @@ verification".
 
 Both pins are today's reproducibility targets. Neither proves what an
 individual record ran against: several records ran on an arm64 macOS host
-whose trees are unknown. Note also that `ihp-sg13cmos5l` tracks most of its
-ngspice model cards and the `psp103`/`psp103_nqs`/`mosvar`/`r3_cmc` OSDI
-paths as symlinks into the sibling `ihp-sg13g2` tree, so CMOS5L
-transistor-level runs read both trees (see `provenance-migration.md`).
+whose trees are unknown. At `f7bca326`, CMOS5L links most ngspice model
+cards and the Verilog-A sources for `psp103`, `psp103_nqs`, `mosvar` and
+`r3_cmc` into the sibling SG13G2 tree. The CMOS5L compile script writes
+its OSDI outputs to `ihp-sg13cmos5l/libs.tech/ngspice/osdi/`.
 
 All 37 existing records (append-only, so not editable) stay grandfathered in
 `KNOWN_DEFECTS`, tracked by issue #182. Their per-record inventory and
@@ -151,7 +150,7 @@ Committed records are never edited, renamed or deleted. A grandfathered
 record (`KNOWN_DEFECTS` in `manifests/check_testbench_coverage.py`) is
 resolved only by a **new** file `sim/<slug>/records/ADDENDUM-NNN-<topic>.md`
 in the same bench, one addendum per original, made of `KEY: value` lines
-(other prose is ignored). Three kinds:
+(other prose is ignored). Four kinds:
 
 ```
 ADDENDUM-FOR: <slug>/records/RECORD-001-....md   # the original, same bench
@@ -177,6 +176,14 @@ ADDENDUM-SHA256: <sha256 of the original>
 ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not evidence>
 ```
 
+```
+ADDENDUM-FOR: <slug>/records/RECORD-001-....md     # a record citing a former pin
+ADDENDUM-KIND: old-revision
+ADDENDUM-SHA256: <sha256 of the original>
+ADDENDUM-PDK: ihp-sg13cmos5l <40-hex former pin>   # the cited pin; repeat per tree
+ADDENDUM-EVIDENCE: <where the record cites that former pin>
+```
+
 * `recovered` establishes the *historical* PDK revision(s) and tool of the old
   run from evidence. Revisions are never inferred from today's installed PDK
   or from the slug; a bench that used both trees lists both `ADDENDUM-PDK`
@@ -186,7 +193,8 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
 * `superseded` replaces the *evidence claim* with a new measurement. It must
   not carry `ADDENDUM-PDK`/`ADDENDUM-TOOL`: a new run does not prove the old
   run's environment. The rerun is an ordinary `RECORD-*.md` and must itself
-  cite a PDK revision and tool version (and match the pin).
+  cite a PDK revision and tool version (and match the pin, or carry an
+  `old-revision` addendum of its own).
 * `note` is a non-provenance annotation (issue #398): it discloses something
   the record tree should carry -- e.g. that a committed directory is a
   superseded scratch cache and **not evidence** -- without asserting anything
@@ -196,25 +204,54 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
   a provenance defect, and must not carry `ADDENDUM-PDK`, `ADDENDUM-TOOL` or
   `ADDENDUM-RERUN`. `ADDENDUM-FOR`/`ADDENDUM-SHA256`/`ADDENDUM-EVIDENCE`
   are validated exactly as for the other kinds.
+* `old-revision` (issue #731) marks a record that cites a former pin: a PDK
+  revision that was a tree's `PDK-PIN` and no longer is. It asserts that
+  citation only. Here `ADDENDUM-PDK` names the **cited former pin**, not the
+  revision of the run (unlike `recovered`): a record may cite the pin and also
+  say it ran on another tree, or could not tell, and its own text is the only
+  authority on that. It names, per tree, a full revision that is listed in the
+  gate's `FORMER_PINS`, that the record itself cites and that is off that
+  tree's pin today, so a mark cannot excuse an arbitrary revision. Moving a
+  pin means adding the outgoing revision to `FORMER_PINS`. For each such citation the gate prints an `old-revision` line
+  instead of a DISCREPANCY; nothing else about the record changes. It must
+  not carry `ADDENDUM-TOOL` or `ADDENDUM-RERUN`, it resolves no other defect
+  (a marked record that cites no revision or no tool version still fails,
+  and still blocks item 9), and like a `note` it never
+  collides with a `recovered`/`superseded` addendum for the same record. It
+  reruns nothing: the evidence stays as recorded until a rerun on the pin
+  supersedes it (#250).
 * A `RECORD-*.md` (including a rerun) may cite revisions for more than one
-  known tree, written `PDK <tree> revision <hex>` or `<tree> <hex>`. Each
+  known tree, written `PDK <tree> revision <hex>`, `<tree> <hex>` or
+  `<tree path> at git <hex>`. Qualified and unqualified citations may wrap
+  within a paragraph. Each
   tree-qualified revision is compared with **that tree's** pin; a mismatch is
-  a DISCREPANCY. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
+  a DISCREPANCY unless an `old-revision` addendum marks that tree and
+  revision for the record. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
   content through the upstream symlinks (cite both trees; never drop one).
-  An unqualified revision is compared with the bench tree's pin, as before.
+  A `PDK inputs:` field can name the trees a record used on the same line
+  or in indented list items. The gate also
+  recognizes explicit sources such as “symlinked from the sibling
+  `ihp-sg13g2` tree”. Each named input needs its own revision, including
+  when another input has a former-pin mark.
+  An unqualified citation uses the bench tree's pin, even when the same
+  SHA is also cited separately for another tree. The mark must name the
+  former pin of the tree whose citation it covers.
 * The gate fails closed on: missing fields, bad hash, dangling or cross-bench
   references, a rerun that does not cite the original (unrelated), cyclic or
   self supersession, duplicate addenda for one record, unknown PDK tree or
   contradictory revisions, an addendum for a record with no defect (a
   provenance kind; a `note` may target one), forbidden `PDK`/`TOOL`/`RERUN`
-  fields on a `note`, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
+  fields on a `note`, forbidden `TOOL`/`RERUN` on an `old-revision` mark, an
+  `old-revision` mark that names a tree's pin, a revision that is not a
+  former pin, or a revision its record does not cite, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
   resolved) until a human removes them; unresolved ones stay open.
   Item 9 stays unmet and uncited while any record is unresolved or any pin is
   `UNKNOWN`.
 
 **Install steps** (no host-wide tools; everything is user-space):
 
-1. Fetch the PDK trees and expose them as siblings under `PDK_ROOT`.
+1. Export `PDK_ROOT` as the parent directory where you will install the two
+   sibling PDK trees.
    `ihp-sg13cmos5l` is the `ihp-sg13cmos5l/` subtree of
    `https://github.com/IHP-GmbH/IHP-Open-PDK` (the split
    `IHP-GmbH/ihp-sg13cmos5l` repository is archived). Install pin, fetched as
@@ -222,10 +259,10 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
    into `$PDK_ROOT/ihp-sg13cmos5l`; do not symlink it, so its relative model
    symlinks resolve to the sibling `ihp-sg13g2`):
    `curl -fsSL -o pdk.tgz https://codeload.github.com/IHP-GmbH/IHP-Open-PDK/tar.gz/f7bca32694fe3d58be0cc7d9df4b9f5db7161a14 && echo "5eb6f8a9b0b2ecc4fa08cc30627668406f85b1a97834f278036c43f0c0dbc70b  pdk.tgz" | sha256sum -c - && tar -xzf pdk.tgz --strip-components=1 -C "$PDK_UNIFIED" IHP-Open-PDK-f7bca32694fe3d58be0cc7d9df4b9f5db7161a14/ihp-sg13cmos5l && cp -a "$PDK_UNIFIED/ihp-sg13cmos5l" "$PDK_ROOT/ihp-sg13cmos5l"`
-   Note: the `PDK-PIN ihp-sg13cmos5l` line above and the recorded evidence
-   still name the legacy split-repository commit; evidence reruns on the new
-   pin and the pin switch are owned by #213-#218, so records made before that
-   cite the legacy revision, not this install pin.
+   This is the `PDK-PIN ihp-sg13cmos5l` revision since #731. Records citing
+   the full legacy split-repository commit
+   `607e18d4bd9214a52575c194b4181ef449f9252f` each carry an `old-revision`
+   addendum ("Records that cite `607e18d4...`" below).
    The `ihp-sg13g2` tree is the `ihp-sg13g2/` subdirectory of
    `https://github.com/IHP-GmbH/IHP-Open-PDK` at its pin:
    `git clone https://github.com/IHP-GmbH/IHP-Open-PDK "$PDK_SRC" && git -C "$PDK_SRC" checkout 5cccb161f7492697cfa52eb14dc03beb00bdca9e`,
@@ -234,12 +271,19 @@ ADDENDUM-EVIDENCE: <what the note discloses, e.g. a committed scratch dir is not
    it.
 2. ngspice 46 with OSDI support (records were produced with `ngspice-46`;
    a few with `ngspice-47`, noted in those records).
-3. Build the OSDI models the tree needs (`psp103`, `psp103_nqs`, `mosvar`,
-   `r3_cmc`) per the PDK's `libs.tech/verilog-a/openvaf-compile-va.sh`; on a
-   non-x86-64 host also rebuild `cap_cmomi`/`cap_cmomf` (see the host
-   requirement above). `sim/tools/check-osdi-arch.sh` preflights this.
-4. `export PDK_ROOT=<parent dir>`; `export PDK=ihp-sg13cmos5l` (or
-   `ihp-sg13g2`), then run the entry point from the repo root.
+3. Put `openvaf-r` or `openvaf` on `PATH`. For CMOS5L on every host,
+   including x86-64 Linux, run the following commands from the project root.
+
+   ```bash
+   (cd "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/verilog-a" && ./openvaf-compile-va.sh)
+   sim/tools/check-osdi-arch.sh "$PDK_ROOT"/ihp-sg13cmos5l/libs.tech/ngspice/osdi/{psp103,psp103_nqs,mosvar,r3_cmc,cap_cmomi,cap_cmomf}.osdi
+   ```
+
+   For decks that load OSDI objects from `ihp-sg13g2`, run
+   `(cd "$PDK_ROOT/ihp-sg13g2/libs.tech/verilog-a" && ./openvaf-compile-va.sh)`
+   to populate that tree's own `libs.tech/ngspice/osdi/` directory.
+4. Set `export PDK=ihp-sg13cmos5l` (or `ihp-sg13g2`) and run the bench's
+   entry point from the project root.
 
 On a shared worker, multi-corner grids go through `klt sim` to the batch
 fleet rather than hand-launched ngspice loops.
@@ -283,27 +327,93 @@ fleet rather than hand-launched ngspice loops.
 does `sg13cmos5l-closed-loop-lock`'s `gen_mismatch_gain_requests.py`, for a
 different reason: it ships the pinned model bytes with each batch job via
 `options.stage_model_inputs` rather than resolving them on the fleet image.)
-`sg13cmos5l-cp-icp-trim-mc` is the bench whose *result* depends on which of
-the two `ihp-sg13cmos5l` revisions above it reads: the newer install defaults the HV MOS mismatch
-subcircuits to `mm_ok=0`, and this repo's netlists carry no `mm_ok=` on their
-instance lines, so the Monte Carlo campaign would return sigma exactly 0 on
-every measurement and still report `pass`. `$PINNED_PDK` must be an
-`ihp-sg13cmos5l` checkout at the `PDK-PIN` revision above; the bench's
-generator refuses to emit a request against a tree it cannot prove will draw.
-See `sg13cmos5l-cp-icp-trim-mc/README.md` and its `records/RECORD-002`.
+
+To reproduce the recorded Monte Carlo campaign, set `$PINNED_PDK` to the
+historical `ihp-sg13cmos5l` checkout at
+`607e18d4bd9214a52575c194b4181ef449f9252f` beside `ihp-sg13g2` at
+`5cccb161...`. The generator reads the HV MOS mismatch defaults through
+the CMOS5L model symlinks. With the cold-start pair (`ihp-sg13cmos5l`
+`f7bca326...`, `ihp-sg13g2` `5cccb161...`), all eight model libraries
+match the campaign's SHA-256 digests and both devices default to `mm_ok=1`.
+The generator writes all three requests. With **both** trees at
+`f7bca326...`, both defaults are `mm_ok=0` and the generator refuses to
+write requests. The netlist has no instance-level `mm_ok=` overrides, so
+those defaults would suppress mismatch. See
+`sg13cmos5l-cp-icp-trim-mc/README.md` and its `records/RECORD-002`.
 
 **`sg13cmos5l-cp-icp-trim`'s `gen_otabuf_pvt_pinned.py` also takes
 `$PINNED_PDK`, and there `$PINNED_PDK` is the `ihp-sg13g2` tree, not the
-`ihp-sg13cmos5l` one.** At the `ihp-sg13cmos5l` pin every file of that bench's
-HV-MOS closure is a symlink into the sibling `ihp-sg13g2` tree, so the
-generator points the `.pinned` requests at that tree and verifies the eleven
-files it will stage by sha256 against the committed pinned-closure manifests,
-refusing any tree whose bytes differ (the newer `ihp-sg13cmos5l` install
-differs in four of the eight HV-MOS model libraries). See
+`ihp-sg13cmos5l` one.** The generator points the `.pinned` requests at
+the sibling tree and checks the SHA-256 digests of all eleven staged files
+against the committed pinned-closure manifests. The eight HV MOS libraries
+match with the cold-start pair above. With both trees at `f7bca326...`,
+four of those eight libraries differ because the symlinks now resolve
+into `ihp-sg13g2` at `f7bca326...`. The generator refuses any digest
+mismatch, including in the three locally built OSDI objects. See
 `sg13cmos5l-cp-icp-trim/records/RECORD-008`. `gen_otabuf_r2_pinned.py` (the
 DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
+
+**Records that cite `607e18d4...`.** The gate reports 68 `sg13cmos5l-*`
+records across 16 benches. Each has an `old-revision` addendum. Of these,
+67 cite the full former pin and
+[`sg13cmos5l-closed-loop-lock/RECORD-006`](sg13cmos5l-closed-loop-lock/records/RECORD-006-cp-dynamic-charge-term-diagnostic.md)
+cites the checkout as `at git 607e18d4bd92…`. The sibling SG13G2 revision
+is unestablished in that record. Its `superseded` addendum covers the
+partial rerun of two variants.
+
+The marks identify citations. Some records name a `f7bca326...` install
+as the tree that ran (measured or inferred), some staged the old model bytes
+for one step only, and some say the run's revision was never observed. Read the
+record's own PDK section (its addendum flags the cases where it differs from
+the citation) before choosing a tree. Where it says the simulations read a
+`607e18d4...` tree, reproducing them means using that tree:
+a clone of the archived split repository
+`IHP-GmbH/ihp-sg13cmos5l` at that commit, placed beside the same
+`ihp-sg13g2` tree as above (its model cards symlink into it). Where a
+generator's own docstring or a record's command line names `607e18d4...` as
+"the pin", follow that record's reproduction instructions.
+
+**Loop-bandwidth staged renders.** To reproduce RECORD-006 through
+RECORD-008, use the generator from this repo before #731 with the
+historical `607e18d4...` CMOS5L and `5cccb161...` SG13G2 checkouts.
+For a new render, `gen_rerun319.py render` requires both current pins in
+Git checkouts. Set up separate sparse checkouts in a new absolute directory
+(`$PDK_WORK`):
+
+```bash
+PDK_WORK=$(mktemp -d)
+pdk_url=https://github.com/IHP-GmbH/IHP-Open-PDK.git
+git init "$PDK_WORK/cmos5l"
+git -C "$PDK_WORK/cmos5l" remote add origin "$pdk_url"
+git -C "$PDK_WORK/cmos5l" sparse-checkout set ihp-sg13cmos5l/libs.tech/ngspice ihp-sg13cmos5l/libs.tech/verilog-a
+git -C "$PDK_WORK/cmos5l" fetch --depth=1 --filter=blob:none origin f7bca32694fe3d58be0cc7d9df4b9f5db7161a14
+git -C "$PDK_WORK/cmos5l" checkout --detach FETCH_HEAD
+
+git init "$PDK_WORK/sg13g2"
+git -C "$PDK_WORK/sg13g2" remote add origin "$pdk_url"
+git -C "$PDK_WORK/sg13g2" sparse-checkout set ihp-sg13g2/libs.tech/ngspice ihp-sg13g2/libs.tech/verilog-a
+git -C "$PDK_WORK/sg13g2" fetch --depth=1 --filter=blob:none origin 5cccb161f7492697cfa52eb14dc03beb00bdca9e
+git -C "$PDK_WORK/sg13g2" checkout --detach FETCH_HEAD
+
+ln -s "$PDK_WORK/sg13g2/ihp-sg13g2" "$PDK_WORK/cmos5l/ihp-sg13g2"
+export PINNED_PDK="$PDK_WORK/cmos5l/ihp-sg13cmos5l"
+```
+
+With the compiler from install step 3 on `PATH`, build the objects in this
+checkout and render the decks from the project root.
+
+```bash
+(cd "$PINNED_PDK/libs.tech/verilog-a" && ./openvaf-compile-va.sh)
+python3 -I sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun319.py render --pinned-pdk "$PINNED_PDK"
+```
+
+The CMOS5L model symlinks resolve to the pinned sibling. The generator
+checks both Git revisions and verifies the staged library bytes against
+their pinned Git blobs. Locally built OSDI objects are identified by their
+hashes in the staged manifest. A render using this pair belongs to a new
+record.
 
 **The `±3.5 %` that bench grades against is retired** (issue #385).
 `spec/decision-records/DR-013-cp-mismatch-limit.md` retires it and proposes

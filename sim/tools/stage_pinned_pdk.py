@@ -17,10 +17,13 @@ row-order rules.  Every caller keeps its local deck templates, corner
 matrices, DUT derivations and request writers; only the transport staging
 lives here.
 
-Why staging exists (the #318 transport contract): the fleet image's
-`/opt/pdk/ihp-sg13cmos5l` is a newer install than `sim/README.md`'s
-`PDK-PIN ihp-sg13cmos5l <sha>` revision, and a deck writing
-`$PDK_ROOT/...` is resolved on the worker, i.e. on the wrong revision.  A
+Why staging exists (the #318 transport contract): a deck writing
+`$PDK_ROOT/...` is resolved on the worker, i.e. on whatever
+`/opt/pdk/ihp-sg13cmos5l` the fleet image carries, not on
+`sim/README.md`'s `PDK-PIN ihp-sg13cmos5l <sha>` revision (the image was a
+newer install than the `607e18d4` pin the #318 records were made on; #731
+moved the pin to `f7bca326` without rerunning them, so those records still
+need a `607e18d4` tree to reproduce).  A
 deck-list unit's `.include` / `.lib <file> <section>` / `pre_osdi` targets
 written as paths relative to the deck are staged from the submitting host at
 that same relative path, so copying the pinned tree's corner-library closure

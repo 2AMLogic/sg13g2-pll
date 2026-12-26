@@ -1,11 +1,10 @@
 # Porting note — OSDI host architecture, and the `cap_cmomi` / `cap_cmomf` gap
 
-**Issue #59.** Applies to every `sim/sg13cmos5l-*` campaign whose deck
-`osdi`-loads `cap_cmomi.osdi` (and to any future one that does). This note is
-not a record: it makes no claim about the circuit, and it is not append-only.
-It exists so that an agent who hits the failure below reads a named diagnosis
-instead of re-deriving it, and so that a *fix* is not mistaken for a licence
-to publish numbers from an unverified model.
+**Historical scope.** Issue #59 investigated the split CMOS5L checkout at
+`607e18d4`. The failure, binary layout and reproduction results below refer
+to that checkout. Since #731 the CMOS5L pin is `f7bca326`. At this revision
+the CMOS5L build script compiles all six OSDI objects into its own tree on
+every host. For a fresh install, follow the [cold-start steps](README.md#cold-start).
 
 ## The failure
 

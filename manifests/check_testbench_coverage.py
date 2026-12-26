@@ -18,10 +18,12 @@ For every sim/<slug>/ that has a records/ directory the gate requires:
   * the slug is in the index, and every indexed slug exists (both ways);
   * the indexed entry point exists inside the bench and is executable;
   * the invocation documents that entry point (contains its basename);
-  * every records/RECORD-*.md cites a PDK revision (a line naming the PDK
-    ``revision``/``commit`` with a >=12-hex SHA) and a tool version
-    (ngspice-NN or klt X.Y). A cited revision that disagrees with the pin for
-    the bench's PDK tree is a DISCREPANCY and always fails.
+  * every records/RECORD-*.md cites a PDK revision (a paragraph naming the PDK
+    ``revision``/``commit`` or a tree checkout with a >=12-hex SHA) and a
+    tool version (ngspice-NN or klt X.Y). A cited revision that disagrees with the pin for
+    the cited PDK tree (the bench's for an unqualified citation) is a
+    DISCREPANCY and always fails, unless an ``old-revision`` addendum marks
+    that tree and revision for that record (below).
   * the pin for the bench's PDK tree is a 40-hex commit (not UNKNOWN).
 
 Records are append-only, so records written before this gate cannot be
@@ -53,6 +55,16 @@ the same bench through ``KEY: value`` lines (format: sim/README.md,
     "a committed scratch dir is superseded and not evidence"); it may target
     a defect-free record, never resolves a defect, and must not carry
     ``ADDENDUM-PDK``/``ADDENDUM-TOOL``/``ADDENDUM-RERUN``.
+  * ``old-revision`` (issue #731): the record cites a former pin, a PDK
+    revision that was the pin and no longer is. Records are never edited, so
+    the record stays as written and this mark names the cited former pin. It
+    asserts a citation only, never which tree the run read (a record may cite
+    the pin and say it ran elsewhere, or could not tell). It carries one or
+    more ``ADDENDUM-PDK: <tree> <40-hex>`` lines and must not carry
+    ``ADDENDUM-TOOL`` or ``ADDENDUM-RERUN``. A mark is sound only when every
+    revision it names is listed for that tree in ``FORMER_PINS``, is off that
+    tree's pin, and is one the record itself cites (prefix rule, read by
+    ``cited_revisions``); an unsound mark fails and marks nothing.
 The ``ADDENDUM-<KEY>: <value>`` line grammar, the four keys every kind
 carries, the supported kinds and the same-bench record target of ``FOR`` and
 ``RERUN`` are read once for this gate and the records gate
@@ -68,6 +80,15 @@ tree-qualified citation names (both read by ``cited_revisions``, the one
 citation grammar, as in ``check_record``). Historical revisions that differ
 from today's pin are kept as-is and reported, never rewritten. Item 9 stays
 unmet/uncited while any defect is unresolved or any pin is UNKNOWN.
+
+An old-revision mark resolves exactly one thing: the pin mismatch of the
+revisions it names. ``check_record`` reports each such cited revision as
+old-revision instead of as a DISCREPANCY, and still fails every other cited
+revision against the pin. It does not touch the record's other defects: a
+marked record that cites no revision or no tool version still fails, and a
+mark never takes the place of a ``recovered``/``superseded`` addendum. Like
+a note, it does not take over the record's provenance association, so all
+three can name one record.
 
 Stdlib only. Exit 0 = pass, 1 = fail.
 
@@ -88,7 +109,7 @@ import cold_start  # noqa: E402
 
 FOLLOWUP = 182  # backfill of PDK revision for pre-gate records
 
-# Pre-gate records (append-only, no PDK revision). path relative to sim/.
+# Pre-gate records with missing or incomplete PDK provenance. Paths relative to sim/.
 _GRANDFATHERED = (
     "sg13cmos5l-closed-loop-lock/records/RECORD-001-closed-loop-lock-spur-power.md",
     "sg13cmos5l-closed-loop-lock/records/RECORD-002-pfd-reset-parity-root-cause.md",
@@ -136,10 +157,33 @@ ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", r
 
 
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
-# Tree-qualified citation: "<tree> [revision] <hex>" (e.g. "PDK ihp-sg13g2 revision <hex>").
+TREE_NAMES = "|".join(TREES)
+TREE_NAME_RE = re.compile(rf"\b({TREE_NAMES})\b", re.I)
+LIST_MARKER = r"(?:[-+*]|\d+[.)])[ \t]+"
+LIST_ITEM_RE = re.compile(LIST_MARKER)
+BLOCK_LINE_RE = re.compile(r"^(?:#{1,6}(?:[ \t]|$)|[>|]|`{3,}|~{3,}|(?:[-*_][ \t]*){3,}$)")
+# Explicit fields include more deeply indented continuation lines and list
+# items, including a child list item separated by blank lines.
+# A general `PDK:` paragraph can also discuss trees installed on other hosts.
+INPUT_FIELD_RE = re.compile(
+    rf"^(?P<indent>[ \t]*)(?:{LIST_MARKER})?(?:\*\*)?(?:PDK inputs?|model inputs?|OSDI objects?)"
+    r"(?:\*\*)?:[^\n]*(?:\n(?P=indent)[ \t]+\S[^\n]*"
+    rf"|(?:\n[ \t]*)+\n(?P=indent)[ \t]+{LIST_MARKER}\S[^\n]*)*", re.I | re.M)
+# Records also identify the source of a model or object in running prose.
+INPUT_SOURCE_RE = re.compile(
+    r"\b(?:models?|objects?|inputs?|symlinks?|symlinked|read|loaded|staged|resolved)"
+    r"\s+(?:from|into|to)\s+(?:the\s+)?(?:sibling\s+)?"
+    rf"`?(?:[^\s`]*/)?({TREE_NAMES})(?![\w-])", re.I)
+# Every revision that has been a tree's `PDK-PIN` in sim/README.md and no longer
+# is: the only revisions an old-revision mark may name. Moving a pin means
+# adding the outgoing revision here.
+FORMER_PINS = {
+    "ihp-sg13cmos5l": {"607e18d4bd9214a52575c194b4181ef449f9252f"},
+}
+TREE_SEP = r"[ \t:=@`]*"
 TREE_REV_RE = re.compile(
-    r"\b(ihp-sg13g2|ihp-sg13cmos5l)\b[\s:=@`]{0,4}(?:(?:revision|commit|rev)\b[\s:=@`]{0,4})?([0-9a-f]{12,40})\b",
-    re.I)
+    rf"\b({TREE_NAMES})\b{TREE_SEP}"
+    rf"(?:(?:revision|commit|rev|at[ \t]+git)\b{TREE_SEP})?([0-9a-f]{{12,40}})\b", re.I)
 SINGLE = ("FOR", "KIND", "SHA256", "EVIDENCE", "TOOL", "RERUN")
 
 
@@ -167,21 +211,22 @@ def parse_addendum(path, sim):
         if code == addendum.MISSING:
             errs.append(f"{rel}: missing ADDENDUM-{detail}")
         elif code == addendum.BAD_KIND:
-            errs.append(f"{rel}: ADDENDUM-KIND must be recovered|superseded|note, got {detail!r}")
+            errs.append(f"{rel}: ADDENDUM-KIND must be {'|'.join(addendum.KINDS)}, got {detail!r}")
         elif code == addendum.CROSS_BENCH:
             errs.append(f"{rel}: ADDENDUM-FOR {detail} is not a record in the same bench")
         else:
             errs.append(f"{rel}: dangling ADDENDUM-FOR {detail}")
     kind = fields.get("KIND")
-    if kind == "recovered":
+    if kind in ("recovered", "old-revision"):
         if not pdk:
-            errs.append(f"{rel}: recovered addendum has no ADDENDUM-PDK line")
+            errs.append(f"{rel}: {kind} addendum has no ADDENDUM-PDK line")
         seen = {}
         for tree, rev in pdk:
             if tree not in TREES:
                 errs.append(f"{rel}: unknown PDK tree {tree!r}")
             if seen.setdefault(tree, rev) != rev:
                 errs.append(f"{rel}: contradictory revisions for tree {tree}")
+    if kind == "recovered":
         if not TOOL_RE.search(fields.get("TOOL", "")):
             errs.append(f"{rel}: recovered addendum has no tool version (ADDENDUM-TOOL)")
         if "RERUN" in fields:
@@ -192,6 +237,12 @@ def parse_addendum(path, sim):
         if pdk or "TOOL" in fields:
             errs.append(f"{rel}: superseded addendum must not assert the old PDK/tool "
                         "(a new run does not prove the old environment)")
+    elif kind == "old-revision":
+        if "TOOL" in fields:
+            errs.append(f"{rel}: old-revision addendum must not assert a tool version "
+                        "(ADDENDUM-TOOL)")
+        if "RERUN" in fields:
+            errs.append(f"{rel}: old-revision addendum must not name a rerun (ADDENDUM-RERUN)")
     elif kind == "note":
         if pdk:
             errs.append(f"{rel}: note addendum must not assert PDK provenance (ADDENDUM-PDK)")
@@ -205,8 +256,9 @@ def parse_addendum(path, sim):
 
 
 def load_associations(sim, on_disk):
-    """Map original rel path -> association; plus errors."""
-    assocs, errs = {}, []
+    """`(assocs, marks, errors)`: original rel path -> provenance association
+    (recovered/superseded), original rel path -> old-revision mark, and errors."""
+    assocs, marks, errs = {}, {}, []
     for s in on_disk:
         for add in sorted((sim / s / "records").glob("ADDENDUM-*.md")):
             a, e = parse_addendum(add, sim)
@@ -222,13 +274,21 @@ def load_associations(sim, on_disk):
                 # resolves a defect, and does not take over assocs[tgt] (so
                 # it coexists with a recovered/superseded addendum).
                 continue
+            if a["KIND"] == "old-revision":
+                if tgt in marks:
+                    errs.append(f"{tgt}: more than one old-revision addendum "
+                                f"({marks[tgt]['addendum']}, {a['addendum']})")
+                else:
+                    a["bench"] = s
+                    marks[tgt] = a
+                continue
             if tgt in assocs:
                 errs.append(f"{tgt}: more than one addendum ({assocs[tgt]['addendum']}, "
                             f"{a['addendum']})")
                 continue
             a["bench"] = s
             assocs[tgt] = a
-    return assocs, errs
+    return assocs, marks, errs
 
 
 def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
@@ -246,13 +306,19 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
     if a is None:
         pass
     elif a["KIND"] == "recovered":
-        unqualified, qualified = cited_revisions((sim / rel).read_text(errors="replace"))
+        text = (sim / rel).read_text(errors="replace")
+        citations = cited_revisions(text)
         rec = a["pdk"]
-        bad = [r for r in unqualified if not any(x.startswith(r) for x in rec.values())]
-        bad += [f"{r} ({t})" for r, trees in qualified.items() for t in trees
-                if t not in rec or not rec[t].startswith(r)]
+        missing = input_trees(text) - rec.keys()
+        bad = []
+        for tree, rev in citations:
+            recovered = (rec.get(tree, ""),) if tree else rec.values()
+            if not any(r.startswith(rev) for r in recovered):
+                bad.append(f"{rev} ({tree})" if tree else rev)
         if bad:
             errs.append(f"{a['addendum']}: contradicts revision(s) {sorted(bad)} cited by {rel}")
+        elif missing:
+            errs.append(f"{a['addendum']}: missing recovered revision for {', '.join(sorted(missing))}")
         else:
             ok = True
             for tree, rev in sorted(a["pdk"].items()):
@@ -306,45 +372,98 @@ def parse_readme(sim):
             {m[0]: m[1:] for m in ROW_RE.findall(sect)}, [])
 
 
-def cited_revisions(text):
-    """`(unqualified, qualified)`: the PDK revisions a record cites, lowercased.
+def join_citation_lines(text):
+    """Treat soft wraps as spaces and keep Markdown block boundaries."""
+    parts = []
+    previous_prose = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        prose = bool(line) and not BLOCK_LINE_RE.match(line)
+        soft_wrap = previous_prose and prose and not LIST_ITEM_RE.match(line)
+        parts.extend((" " if soft_wrap else "\n", line))
+        previous_prose = prose
+    return "".join(parts)
 
-    `qualified` maps a revision written in the tree-qualified form ("<tree>
-    [revision] <hex>") to the trees it names; `unqualified` holds every other
-    cited revision.
+
+def cited_revisions(text, bench_tree=None):
+    """Return distinct (tree, revision) pairs, lowercased.
+
+    A qualified citation names its tree explicitly. The same occurrence can
+    match both regexes, so exclude it from unqualified citations by its hash
+    span. A separate unqualified occurrence of the same hash still belongs
+    to the bench tree (None when checking recovered provenance).
     """
-    qualified = {}  # hex -> {trees}
-    for t, h in TREE_REV_RE.findall(text):
-        qualified.setdefault(h.lower(), set()).add(t.lower())
-    return {m.lower() for m in REV_RE.findall(text)} - set(qualified), qualified
+    text = join_citation_lines(text)
+    qualified = {m.span(2): (m.group(1).lower(), m.group(2).lower())
+                 for m in TREE_REV_RE.finditer(text)}
+    unqualified = {(bench_tree, m.group(1).lower())
+                   for m in REV_RE.finditer(text) if m.span(1) not in qualified}
+    return set(qualified.values()) | unqualified
 
 
-def check_record(path, pin, tree_pins=None):
-    """Return (errors, discrepancies) for one record.
+def input_trees(text):
+    """Trees explicitly identified as inputs, independently of any revision or mark."""
+    trees = INPUT_SOURCE_RE.findall(text)
+    for field in INPUT_FIELD_RE.finditer(text):
+        trees.extend(TREE_NAME_RE.findall(field.group()))
+    return {tree.lower() for tree in trees}
 
-    `pin` is the pin of the bench's own tree. A revision cited in the
-    tree-qualified form ("<tree> [revision] <hex>") for a known tree is
-    compared with that tree's pin from `tree_pins`; all other revisions are
-    compared with `pin` exactly as before. A mismatch is a discrepancy.
+
+def check_record(path, bench_tree, pins, old=None):
+    """Return (errors, discrepancies, old-revision citations) for one record.
+
+    Every citation is compared with the pin for its tree. `old` maps trees
+    to full former-pin revisions from a sound old-revision mark. Only a
+    mismatch against that tree's pin whose cited SHA is a prefix of its
+    marked former pin is reported as old-revision. All other mismatches and
+    missing provenance fields still fail, including a missing citation for
+    an explicit input tree.
     """
     text = path.read_text(errors="replace")
-    errs, disc = [], []
-    tree_pins = tree_pins or {}
-    unqualified, qualified = cited_revisions(text)
-    revs = unqualified | set(qualified)
-    if not revs:
+    errs, disc, olds = [], [], []
+    citations = cited_revisions(text, bench_tree)
+    old = old or {}
+    if not citations:
         errs.append("no PDK revision (commit hash) cited")
-    else:
-        for r in sorted(revs):
-            targets = [(t, tree_pins.get(t)) for t in sorted(qualified.get(r, ()))]
-            if not targets:
-                targets = [(None, pin)]
-            for t, tp in targets:
-                if tp and re.fullmatch(r"[0-9a-f]{40}", tp) and not tp.startswith(r):
-                    disc.append(f"cites PDK revision {r}, pin is {tp}" + (f" ({t})" if t else ""))
+    missing = input_trees(text) - {tree for tree, _ in citations}
+    if missing:
+        errs.append(f"no PDK revision cited for {', '.join(sorted(missing))}")
+    for tree, rev in sorted(citations):
+        pin = pins.get(tree)
+        if pin and re.fullmatch(r"[0-9a-f]{40}", pin) and not pin.startswith(rev):
+            cites = f"cites PDK revision {rev}, pin is {pin} ({tree})"
+            if old.get(tree, "").startswith(rev):
+                olds.append(cites)
+            else:
+                disc.append(cites)
     if not TOOL_RE.search(text):
         errs.append("no tool version cited (ngspice-NN / klt X.Y)")
-    return errs, disc
+    return errs, disc, olds
+
+
+def mark_problems(rel, a, sim, pins):
+    """Why the old-revision mark `a` for record `rel` marks nothing; [] when
+    it is sound.
+
+    Sound means each revision it names was once that tree's pin
+    (``FORMER_PINS``) and is not today, and is a revision the record itself
+    cites under that tree (an unqualified citation is the bench tree's). So a
+    record cannot excuse an arbitrary off-pin revision by shipping its own
+    mark, nor vouch for one it does not name or one that matches the pin.
+    """
+    bench_tree = tree_of(rel.split("/")[0])
+    citations = cited_revisions((sim / rel).read_text(errors="replace"), bench_tree)
+    errs = []
+    for tree, rev in sorted(a["pdk"].items()):
+        if rev not in FORMER_PINS.get(tree, ()):
+            errs.append(f"{a['addendum']}: marks {tree} {rev} in {rel}, "
+                        "which is not a former pin of that tree (FORMER_PINS)")
+        if pins.get(tree) == rev:
+            errs.append(f"{a['addendum']}: marks {tree} {rev} in {rel}, "
+                        "which is that tree's pin (nothing off the pin to mark)")
+        if not any(t == tree and rev.startswith(r) for t, r in citations):
+            errs.append(f"{a['addendum']}: marks {tree} revision {rev}, which {rel} does not cite")
+    return errs
 
 
 def main(argv=None):
@@ -366,7 +485,15 @@ def main(argv=None):
     for s in index:
         if s not in on_disk:
             errs.append(f"{s}: listed in the sim/README.md bench index but no sim/{s}/records/")
-    defects = {}
+    assocs, marks, ae = load_associations(sim, on_disk)
+    sound = {}
+    for rel, mark in sorted(marks.items()):
+        problems = mark_problems(rel, mark, sim, pins)
+        if problems:
+            errs += problems
+        else:
+            sound[rel] = mark
+    defects, old_records = {}, 0
     for s in on_disk:
         if s in index:
             entry, inv = index[s]
@@ -379,13 +506,16 @@ def main(argv=None):
                 errs.append(f"{s}: invocation {inv!r} does not document entry point {entry}")
         for rec in sorted((sim / s / "records").glob("RECORD-*.md")):
             rel = rec.relative_to(sim).as_posix()
-            re_, disc = check_record(rec, pins.get(tree_of(s)), pins)
+            mark = sound.get(rel)
+            re_, disc, olds = check_record(rec, tree_of(s), pins, mark["pdk"] if mark else None)
             for d in disc:
                 errs.append(f"DISCREPANCY {rel}: {d}")
+            for o in olds:
+                notes.append(f"old-revision {rel}: {o}; marked by {mark['addendum']}")
+            old_records += bool(olds)
             if re_:
                 defects[rel] = re_
 
-    assocs, ae = load_associations(sim, on_disk)
     errs += ae
     for rel in assocs:
         if rel not in defects:
@@ -426,7 +556,7 @@ def main(argv=None):
     if errs:
         return fail(errs, notes)
     print(f"OK: {len(on_disk)} benches indexed; {len(KNOWN_DEFECTS)} grandfathered records, "
-          f"{len(unresolved)} unresolved")
+          f"{len(unresolved)} unresolved; {old_records} on a marked old revision")
     for n in notes:
         print("  " + n)
     return 0
