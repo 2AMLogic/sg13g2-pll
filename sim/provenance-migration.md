@@ -25,9 +25,12 @@ unresolved and item 9 stays `unmet`. Execution belongs to the batch issues
 
 Moved since: #731 (2026-12-25) re-pinned `ihp-sg13cmos5l` to
 `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` without rerunning anything. The
-66 `sg13cmos5l-*` records that cite `607e18d4...` each carry an
-`old-revision` addendum (`sim/README.md`, "Provenance addenda"). This
-file's inventory, and its "today", are as of the base commit above.
+67 `sg13cmos5l-*` records that cite the full former pin each carry an
+`old-revision` addendum (`sim/README.md`, "Provenance addenda").
+The grandfathered `sg13cmos5l-closed-loop-lock` RECORD-006 separately
+identifies a checkout as `at git 607e18d4bd92…`. The gate handles that
+record through its existing `superseded` addendum for the partial rerun.
+This file's inventory, and its "today", are as of the base commit above.
 
 The worker's `ihp-sg13g2` tree is a release-tarball install. Its
 `.fetched-version` marker reads `0.3.0` (mtime 2026-08-24 23:18 UTC). It

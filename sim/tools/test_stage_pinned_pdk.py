@@ -669,26 +669,30 @@ class GeneratorsEndToEnd(unittest.TestCase):
             self.assertTrue(list((out / "dc").glob("*/request.json")))
             self.assertTrue(list((out / "loop").glob("*/request.json")))
 
-    def test_gen_requests_check_mismatch_enabled(self):
+    def test_gen_requests_checks_sibling_mismatch_defaults(self):
         sys.path.insert(0, str(CPMC))
         try:
             import gen_requests  # guarded by __main__: no writes on import
         finally:
             sys.path.remove(str(CPMC))
-        for mm_ok, ok in ((1, True), (0, False)):
-            with TemporaryDirectory() as td:
-                pdk = make_synthetic_pdk(Path(td))
-                models = pdk / "libs.tech" / "ngspice" / "models"
-                (models / "sg13_hv.lib").write_text(
-                    f".subckt sg13_hv_nmos d g s b\n+ mm_ok={mm_ok}\n.ends\n"
-                    f".subckt sg13_hv_pmos d g s b\n+ mm_ok={mm_ok}\n.ends\n")
-                if ok:
-                    self.assertEqual(gen_requests.check_mismatch_enabled(models),
-                                     ["sg13_hv.lib"])
-                else:
-                    with self.assertRaises(SystemExit) as cm:
-                        gen_requests.check_mismatch_enabled(models)
-                    self.assertIn("mm_ok guard", str(cm.exception))
+        with TemporaryDirectory() as td:
+            pdk = make_synthetic_pdk(Path(td))
+            models = pdk / "libs.tech" / "ngspice" / "models"
+            sibling = pdk.parent / "ihp-sg13g2" / "libs.tech" / "ngspice" / "models"
+            library = sibling / "sg13g2_moshv_mod_mismatch.lib"
+            (models / "sg13_hv.lib").write_text(f".include {library.name}\n")
+            (models / library.name).symlink_to(library)
+
+            # Keep the CMOS5L tree fixed and change only the sibling's defaults.
+            enabled = (".subckt sg13_hv_nmos d g s b\n+ mm_ok=1\n.ends\n"
+                       ".subckt sg13_hv_pmos d g s b\n+ mm_ok=1\n.ends\n")
+            library.write_text(enabled)
+            self.assertEqual(gen_requests.check_mismatch_enabled(models), [library.name])
+            library.write_text(enabled.replace("mm_ok=1", "mm_ok=0"))
+            with self.assertRaises(SystemExit) as cm:
+                gen_requests.check_mismatch_enabled(models)
+            self.assertIn("mm_ok guard", str(cm.exception))
+            self.assertIn(str(library.resolve()), str(cm.exception))
 
     def test_gen_rerun319_stage_pinned_imported(self):
         sys.path.insert(0, str(BWM))

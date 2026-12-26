@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "characterization"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sim" / "tools"))
+import addendum  # noqa: E402
 import check_records as cr  # noqa: E402
 import check_testbench_coverage as chk  # noqa: E402
 import cold_start as cs  # noqa: E402
@@ -49,7 +50,7 @@ class CovBase(unittest.TestCase):
             dst = self.sim / rec.relative_to("sim")
             shutil.copy(rec, dst)
         for add in Path("sim").glob("*/records/ADDENDUM-*.md"):
-            if "ADDENDUM-KIND: old-revision" in add.read_text():
+            if ("KIND", "old-revision") in addendum.parse(add.read_text()):
                 shutil.copy(add, self.sim / add.relative_to("sim"))
         self.man = self.tmp / "m.json"
         self.man.write_text(json.dumps({"evidence": {}}))
@@ -585,18 +586,51 @@ class OldRevision(AddendaBase):
         self.assertEqual(errs, [])
         self.assertEqual(pins, {"ihp-sg13cmos5l": PIN, "ihp-sg13g2": PIN_G2})
 
-    def test_committed_marks_are_reported_not_silently_accepted(self):
-        marks = list(Path("sim").glob("*/records/ADDENDUM-*-old-revision.md"))
+    def assert_mark_inventory(self, sim, text):
+        _, marks, errors = chk.load_associations(sim, chk.benches(sim))
+        self.assertEqual(errors, [])
         self.assertTrue(marks)
+        expected = {(rel, mark["addendum"]) for rel, mark in marks.items()}
+        # One record can report several citations, including a full SHA and a prefix.
+        reported = set(re.findall(r"^  old-revision (.*?): .*; marked by (.*)$", text, re.M))
+        self.assertEqual(reported, expected)
+        self.assertIn(f"; {len(marks)} on a marked old revision", text.splitlines()[0])
+
+    def test_committed_marks_are_reported_not_silently_accepted(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(chk.main([]), 0)
-        text = out.getvalue()
-        self.assertIn(f"; {len(marks)} on a marked old revision", text.splitlines()[0])
-        self.assertEqual(sum(l.startswith("  old-revision ") for l in text.splitlines()),
-                         len(marks))
-        for add in marks:
-            self.assertIn(f"marked by {add.relative_to('sim').as_posix()}", text)
+        self.assert_mark_inventory(Path("sim"), out.getvalue())
+
+    def test_inventory_counts_one_mark_for_full_and_short_citations(self):
+        rec = self.new_record(f"ngspice-47, PDK revision {OLD}\nPDK revision {OLD[:12]}\n")
+        rel = rec.relative_to(self.sim).as_posix()
+        self.addendum(rel, "old-revision", name="ADDENDUM-099-former-pin.md",
+                      PDK=f"ihp-sg13cmos5l {OLD}")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(out.count(f"old-revision {rel}:"), 2)
+        self.assert_mark_inventory(self.sim, out)
+
+    def test_wrapped_former_pin_in_real_divider_record(self):
+        # The Pins paragraph in sg13cmos5l-closed-loop-real-divider RECORD-003.
+        body = ("ngspice-47\n- **Pins** (gate-parsed form, `sim/README.md`): "
+                f"PDK-PIN `ihp-sg13cmos5l`\n  `{OLD}`; PDK `ihp-sg13g2` revision\n"
+                f"  `{PIN_G2}`.\n")
+        for rev in (OLD, REV2):
+            with self.subTest(unmarked=rev):
+                self.new_record(body.replace(OLD, rev))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"cites PDK revision {rev}, pin is {PIN} (ihp-sg13cmos5l)", err)
+                self.assertEqual(err.count("DISCREPANCY"), 1)
+        rel = self.old_record(body, name="RECORD-099-new.md")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"old-revision {rel}: cites PDK revision {OLD}", out)
+
+    def test_tree_and_hash_in_separate_paragraphs_are_not_a_citation(self):
+        self.assertEqual(chk.cited_revisions(f"`ihp-sg13cmos5l`\n\n  `{OLD}`"), set())
 
     def test_marked_record_passes_and_is_reported_as_old_revision(self):
         forms = {"qualified": f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n",

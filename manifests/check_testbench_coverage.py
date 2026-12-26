@@ -163,10 +163,12 @@ TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
 FORMER_PINS = {
     "ihp-sg13cmos5l": {"607e18d4bd9214a52575c194b4181ef449f9252f"},
 }
-# Tree-qualified citation: "<tree> [revision] <hex>" (e.g. "PDK ihp-sg13g2 revision <hex>").
+# A tree-qualified citation may wrap onto the next Markdown line. Allow
+# indentation and backticks around the wrap, but stop at a paragraph break.
+TREE_SEP = r"[ \t:=@`]*(?:\r?\n[ \t:=@`]*)?"
 TREE_REV_RE = re.compile(
-    r"\b(ihp-sg13g2|ihp-sg13cmos5l)\b[\s:=@`]{0,4}(?:(?:revision|commit|rev)\b[\s:=@`]{0,4})?([0-9a-f]{12,40})\b",
-    re.I)
+    rf"\b(ihp-sg13g2|ihp-sg13cmos5l)\b{TREE_SEP}"
+    rf"(?:(?:revision|commit|rev)\b{TREE_SEP})?([0-9a-f]{{12,40}})\b", re.I)
 SINGLE = ("FOR", "KIND", "SHA256", "EVIDENCE", "TOOL", "RERUN")
 
 

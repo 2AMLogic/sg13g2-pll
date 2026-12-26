@@ -3,9 +3,10 @@
 
     python3 -I gen_requests.py --pinned-pdk DIR     (or PINNED_PDK=DIR)
 
-`DIR` is an `ihp-sg13cmos5l` tree at the historical revision
-`607e18d4bd9214a52575c194b4181ef449f9252f` for reproducing this campaign.
-There is no `$PDK_ROOT` fallback; see the mm_ok guard below.
+`DIR` is the `ihp-sg13cmos5l` tree.  To reproduce the campaign, use
+`607e18d4bd9214a52575c194b4181ef449f9252f` beside `ihp-sg13g2` at
+`5cccb161f7492697cfa52eb14dc03beb00bdca9e`.  There is no `$PDK_ROOT`
+fallback.
 
 mc.request.json                the campaign: 5 mismatch-enabled process
                                corners x 3 temperatures x N=100, seed 178,
@@ -19,21 +20,19 @@ positive_probe.request.json    mos_tt_mismatch x 27 C x 3 samples, local: the
 All three share one measurement block and one options block, so a control
 exercises the same deck path as the campaign.
 
-Why the pinned tree, and the mm_ok guard
-----------------------------------------
-IHP moved the per-instance mismatch enable between the two `ihp-sg13cmos5l`
-revisions `sim/README.md` names.  In the former pin (`607e18d4...`) the HV MOS
-mismatch subcircuits default to `mm_ok=1`, so every instance draws.  In the
-current pin (`f7bca326...`) that default is `mm_ok=0` and the enable moved
-to the xschem symbol, which now emits `mm_ok=@mm_ok` per instance.  This
-repo's `design/sg13cmos5l/netlist/cp.spice` was netlisted with the older
-symbols, so its MOS instance lines carry no `mm_ok` at all: run against the
-newer tree, every `agauss(...)` collapses to its nominal and the campaign
-returns sigma **exactly 0** on every measurement, with no error, no warning
-and a `pass` status.  That is an invisible-null-result trap, so this
-generator refuses to emit a request it cannot prove will draw:
-`check_mismatch_enabled()` below reads the resolved mismatch library and
-aborts unless the HV MOS subcircuits default to `mm_ok=1`.
+The mm_ok guard
+---------------
+The CMOS5L model symlinks resolve into the sibling `ihp-sg13g2` tree.
+With the repository's cold-start pair (`ihp-sg13cmos5l` at `f7bca326...`
+and `ihp-sg13g2` at `5cccb161...`), all eight libraries match the recorded
+campaign digests and both HV MOS subcircuits default to `mm_ok=1`.  With
+both trees at `f7bca326...`, four libraries differ and both defaults are
+`mm_ok=0`.
+
+The frozen netlist has no instance-level `mm_ok` overrides.  With both
+defaults off, every `agauss(...)` collapses to its nominal and the campaign
+would report zero sigma.  `check_mismatch_enabled()` reads the resolved
+libraries and aborts unless both devices default to `mm_ok=1`.
 See ../records/RECORD-002 and ../README.md "Mismatch is PDK-revision
 sensitive".
 
@@ -46,8 +45,7 @@ stages `models.lib`'s whole `.include` closure plus the OSDI objects from the
 *submitting* host and reports a sha256 per staged file in the response's
 `environment.staged_model_inputs[]` -- so the record can state the bytes that
 ran instead of trusting the fleet image.  `models.pdk` is deliberately
-omitted: with nothing to resolve on the worker, the image's own PDK tree
-(the newer, mismatch-off one) is never read.
+omitted so the worker uses the staged files.
 """
 import argparse
 import json
@@ -66,23 +64,16 @@ MM_OK = re.compile(r"\bmm_ok\s*=\s*([0-9.]+)")
 
 
 def check_mismatch_enabled(models: pathlib.Path) -> list[str]:
-    """Abort unless this tree's HV MOS mismatch subcircuits default to
-    ``mm_ok=1``.  Returns the files that carried the proof.
-
-    A tree whose default is ``mm_ok=0`` (the post-2026-10-15 install) silently
-    produces a zero-sigma campaign against this repo's `mm_ok`-less netlists,
-    which is worse than a failure: it looks like a passing result.
-    """
-    proof, found = [], {}
-    for name, src in walk_model_closure(models, ["cornerMOShv.lib"]):
+    """Require ``mm_ok=1`` for both HV MOS devices in the resolved libraries.
+    Return the names of the files declaring those defaults."""
+    found = {}
+    for _, src in walk_model_closure(models, ["cornerMOShv.lib"]):
         text = src.read_text(errors="replace")
         for block in SUBCKT_MM_OK.finditer(text):
             dev = block.group(1).lower()
             m = MM_OK.search(block.group(0))
             if m:
-                found.setdefault(dev, (float(m.group(1)), name))
-        if found and name not in proof:
-            proof.append(name)
+                found.setdefault(dev, (float(m.group(1)), src))
     missing = {"sg13_hv_nmos", "sg13_hv_pmos"} - set(found)
     if missing:
         raise SystemExit(
@@ -90,27 +81,27 @@ def check_mismatch_enabled(models: pathlib.Path) -> list[str]:
             f"mm_ok parameter under {models}. This generator cannot prove the "
             "campaign would draw per-instance mismatch; refusing to emit a "
             "request. See the module docstring.")
-    off = {d: v for d, (v, _) in found.items() if v != 1.0}
+    off = [f"{dev} mm_ok={value:g} in {src}" for dev, (value, src) in sorted(found.items())
+           if value != 1.0]
     if off:
         raise SystemExit(
-            "mm_ok guard: per-instance mismatch is OFF by default in "
-            f"{models} ({', '.join(f'{d} mm_ok={v:g}' for d, v in sorted(off.items()))}). "
-            "This repo's netlists carry no `mm_ok=` on their MOS instance "
-            "lines, so a campaign against this tree would return sigma "
-            "exactly 0 on every measurement and still report `pass`. Point "
-            "--pinned-pdk at the historical tree required by this campaign "
-            "(607e18d4..., where the default is mm_ok=1). See the module "
-            "docstring and ../records/RECORD-002.")
-    return proof
+            f"mm_ok guard: expected mm_ok=1 for both HV MOS devices. Found {', '.join(off)}. "
+            "Check the resolved ihp-sg13g2 model libraries. The campaign used "
+            "ihp-sg13cmos5l 607e18d4 beside ihp-sg13g2 5cccb161. "
+            "The cold-start pair (ihp-sg13cmos5l f7bca326, ihp-sg13g2 5cccb161) "
+            "also enables mismatch. With both trees at f7bca326 the defaults are off.")
+    return sorted({src.name for _, src in found.values()})
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument(
         "--pinned-pdk", default=None,
-        help="an ihp-sg13cmos5l tree at the historical campaign revision "
-             "607e18d4... (env: PINNED_PDK). Required: there is no $PDK_ROOT "
-             "fallback, see the module docstring.")
+        help="ihp-sg13cmos5l tree (or PINNED_PDK). For reproduction use "
+             "607e18d4 beside ihp-sg13g2 5cccb161. The cold-start pair "
+             "(ihp-sg13cmos5l f7bca326, ihp-sg13g2 5cccb161) also passes "
+             "the mm_ok guard. Both trees at f7bca326 disable mismatch. "
+             "No $PDK_ROOT fallback.")
     a = ap.parse_args()
     pdk = resolve_pinned_pdk(a.pinned_pdk, prog="gen_requests.py")
     tech = pdk / "libs.tech" / "ngspice"
