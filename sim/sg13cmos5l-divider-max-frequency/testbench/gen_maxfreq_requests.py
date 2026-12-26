@@ -28,7 +28,7 @@ PHASE is one of:
   detail    issue #514 endpoint screens (640 and 1562 MHz, both endpoint
             codes, nine corners). Save stage counts and mean divider supply
             current; at band top also dump both polarities through XFRT.
-  firstfail  per-stage counts at each measured first failure (--brackets).
+  firstfail  per-stage counts at each failure with all lower requested points measured (--brackets).
   alln      every programming word at 1562 MHz across the nine corners.
   mech      issue #514's swallow-timing evidence: N=127 at 1562 MHz at the
             nine corners plus both codes at mos_tt/125 C/640 MHz, per-stage
@@ -106,7 +106,7 @@ RECORD = HERE.parent
 REPO = HERE.parents[2]
 
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
-from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, TOP_MHZ  # noqa: E402
+from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, TOP_MHZ, refine_frequencies  # noqa: E402
 
 sys.path.insert(0, str(REPO / "sim" / "tools"))  # python3 -I: no script dir
 from stage_pinned_pdk import (  # noqa: E402
@@ -133,7 +133,6 @@ PVT = [
     ("mos_tt", 27, 2.97), ("mos_tt", 27, 3.63),
 ]
 WORDS = {64: "000000", 127: "111111"}   # written P5..P0, corners/func.csv convention
-REFINE_STEP_MHZ = 16.0
 N_LIST = sorted(WORDS)
 
 # TSTOP = START_PERIODS*N/f + SETTLE_GUARD_S, scored window (collector):
@@ -683,17 +682,13 @@ def main():
         brackets = json.loads(pathlib.Path(args.brackets).read_text())
         metas = []
         for b in brackets["cells"]:
-            lo, hi = b["last_exact_mhz"], b["first_fail_mhz"]
-            if lo is None or hi is None:
-                continue  # one-sided bound: nothing to interpolate
-            f = lo + REFINE_STEP_MHZ
-            while f < hi - 1e-9:
+            hi = b.get("observed_fail_mhz", b["first_fail_mhz"])
+            for f in refine_frequencies(b["last_exact_mhz"], hi):
                 metas.append({"unit": unit_id(b["n_nominal"], b["mos"], b["temp"],
                                               b["vdd"], int(round(f)), "_r"),
                               "n_nominal": b["n_nominal"], "p_word": WORDS[b["n_nominal"]],
                               "mos": b["mos"], "temp": b["temp"], "vdd": b["vdd"],
-                              "fin_mhz": round(f, 3), "tstep_ps": 20.0})
-                f += REFINE_STEP_MHZ
+                              "fin_mhz": f, "tstep_ps": 20.0})
         emit_phase(out, decks_dir, "refine", filt(metas), "batch", args.timeout_s, max_upj, 4,
                    job_timeout_s=args.job_timeout_s,
                    max_workers=args.max_workers if args.job_timeout_s else 1)

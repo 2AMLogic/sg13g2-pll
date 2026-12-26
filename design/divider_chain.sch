@@ -15,9 +15,9 @@ Issue #515: the first stage is div23_cell_first, whose MODOUT flop's AND takes
 P instead of MODIN (one-shot MODOUT' = P.Q), so XD1's modulus launch no
 longer has to be captured inside one CKIN period (it missed by 0.09 ns at
 mos_tt/125 C/640 MHz and N=127 divided by 126;
-sim/sg13cmos5l-divider-max-frequency RECORD-002, RECORD-003). XD1..XD5 keep
-div23_cell: their MODOUT feeds the previous stage and gets two or more CKIN
-periods for that capture.
+sim/sg13cmos5l-divider-max-frequency RECORD-002, RECORD-003). Under DR-019,
+XD1 and XD2 use div23_cell_fast. XD3 through XD5 use div23_cell. For XD1
+through XD5, MODOUT feeds the previous stage with two or more CKIN periods for capture.
 }
 G {}
 K {}

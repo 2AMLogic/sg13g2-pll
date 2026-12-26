@@ -58,7 +58,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
-from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, COARSE_STEP_MHZ, TOP_MHZ  # noqa: E402
+from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, COARSE_STEP_MHZ, TOP_MHZ, refine_frequencies  # noqa: E402
 
 RECORD = HERE.parent
 SCORE_PERIODS = 4
@@ -282,15 +282,14 @@ def do_merge(res, corners):
                                           "vdd": float(r["vdd_v"]),
                                           "n_nominal": int(r["n_nominal"]),
                                           "p_word": r["p_word"],
-                                          "last_exact_mhz": None, "first_fail_mhz": None,
                                           "verdicts": {}})
             cell["verdicts"][float(r["fin_mhz"])] = r["verdict"]
     hdr = ("mos_corner,temp_c,vdd_v,n_nominal,p_word,last_exact_fin_mhz,"
            "first_fail_fin_mhz,resolution_mhz,bound")
     lines = [hdr]
     brackets = {"cells": []}
-    for key in sorted(cells, key=lambda k: (k[0], float(k[1]), float(k[2]), int(k[3]))):
-        c = cells[key]
+    refining = (corners / "maxfreq-refine.csv").is_file()
+    for key, c in sorted(cells.items()):
         exact = {f for f, v in c["verdicts"].items() if v in ("exact", "exact-partial")}
         fail = {f for f, v in c["verdicts"].items() if v in ("miscount", "fb-stopped")}
         le = max(exact) if exact else None
@@ -298,29 +297,41 @@ def do_merge(res, corners):
         if le is not None and ff is not None and le > ff:
             raise SystemExit(f"{key}: exact at {le} MHz above a fail at {ff} MHz "
                              "-- inconsistent bounds; investigate before merging")
-        res_mhz = (ff - le) if (le is not None and ff is not None) else COARSE_STEP_MHZ
         measured = exact | fail
-        complete = measured.issuperset(COARSE_MHZ) and measured == c["verdicts"].keys()
+        requested = set(COARSE_MHZ).union(c["verdicts"])
+        if refining:
+            # A refined failure can arrive before its upper coarse row.
+            # Only points below that failure can change the diagnostic.
+            coarse_lo = max(exact.intersection(COARSE_MHZ), default=None)
+            requested.update(refine_frequencies(coarse_lo, ff))
+        missing = requested - measured
+        res_mhz = COARSE_STEP_MHZ if not missing else None
         if le is None and ff is None:
             bound = "unmeasured"
-            res_mhz = None
-        elif le is None and not complete:
-            bound = f"no measured exact point (first failure at {g(ff)} MHz)"
+        elif le is None and missing:
+            bound = f"no measured exact point (failure observed at {g(ff)} MHz)"
         elif le is None:
             bound = (f"miscounts at every swept frequency (no exact point in "
                      f"{g(BOTTOM_MHZ)}-{g(TOP_MHZ)} MHz)")
         elif ff is None:
-            coverage = "swept" if complete else "measured"
+            coverage = "measured" if missing else "swept"
             bound = f"exact at every {coverage} frequency (up to {g(le)} MHz)"
         else:
+            res_mhz = ff - le
             bound = f"exact at {g(le)} MHz, miscounts at {g(ff)} MHz"
         lines.append(",".join([
             c["mos"], g(c["temp"]), g(c["vdd"]), str(c["n_nominal"]), c["p_word"],
             g(le) if le is not None else "NA", g(ff) if ff is not None else "NA",
             g(res_mhz) if res_mhz is not None else "NA", bound]))
-        brackets["cells"].append({"mos": c["mos"], "temp": c["temp"], "vdd": c["vdd"],
-                                  "n_nominal": c["n_nominal"], "p_word": c["p_word"],
-                                  "last_exact_mhz": le, "first_fail_mhz": ff})
+        bracket = {"mos": c["mos"], "temp": c["temp"], "vdd": c["vdd"],
+                   "n_nominal": c["n_nominal"], "p_word": c["p_word"],
+                   "last_exact_mhz": le, "first_fail_mhz": ff}
+        if ff is not None:
+            missing_lower = sorted(f for f in missing if f < ff)
+            if missing_lower:
+                bracket.update(first_fail_mhz=None, observed_fail_mhz=ff,
+                               missing_lower_mhz=missing_lower)
+        brackets["cells"].append(bracket)
     (corners / "maxfreq.csv").write_text("\n".join(allrows and
                                                    [",".join(allrows[0].keys())] +
                                                    [",".join(r.values()) for r in allrows]) + "\n")

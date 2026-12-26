@@ -138,7 +138,16 @@ Collect each with `collect_maxfreq.py`, then run `collect_maxfreq.py --merge
 "$out" --manifestdir "$out" --outdircorners "$out/corners"` to produce
 `$out/brackets.json`. Pass that file with `--brackets` to the `refine` phase,
 collect and merge again, then use the refined brackets with `firstfail` for
-per-stage counts. Generate and score `alln` for the candidate carried
+per-stage counts. The CSV records the lowest observed failure even when a
+shard is missing. With a refinement CSV present, the merge also checks the
+16 MHz points inside the coarse bracket. If any lower requested frequency lacks a measurement,
+`brackets.json` lists it in `missing_lower_mhz`, keeps the observation in
+`observed_fail_mhz`, and leaves `first_fail_mhz` null. The diagnostic can
+run for that cell once the lower points are collected and merged. A
+one-sided partial sweep reports `NA` for resolution. Regenerate brackets
+from the phase CSVs before using an older partial sweep for diagnostics.
+
+Generate and score `alln` for the candidate carried
 forward. That request covers N=64 through 127 at 1562 MHz across all nine
 corners (576 units).
 
