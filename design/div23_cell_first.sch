@@ -13,15 +13,15 @@ The cell is five instances instead of seven:
   XDFFQ  dff_tspc        the toggle flop: positive-edge TSPC, no
                          complementary clock and no keepers
   XPB    inv_hv          P inverted for the launch gate
-  XLAND  and_tg          the launch AND of Q and PB through one
-                         transmission gate
+  XLAND  and_tg          the launch AND of Q and P through a transmission
+                         gate controlled by P and its complement PB
   XDFFM  dff_dynamic_tg  the modulus flop: keeper-less transmission-gate
                          master/slave
 Why (RECORD-001, RECORD-004, DR-012): the committed toggle flop
-dff_tg_hv_first missed CKIN edges at the band top, and DR-017/DR-018's
-width sizing of that path reaches 1301 to 1332 MHz. RECORD-005 showed an
-XD0-only change is bounded by XD1's modulus loop, so XD1 and XD2 are
-div23_cell_fast (divider_chain.sch).
+dff_tg_hv_first missed CKIN edges at the band top. DR-012 calculated
+bounds of 1301 to 1332 MHz for opposite-edge XFRT retiming. RECORD-005
+showed that XD1's modulus loop limits an XD0-only change, so XD1 and XD2
+are div23_cell_fast (divider_chain.sch).
 Carried margin (RECORD-006): the modulus flop's master node has no keeper
 and charges only within the CKIN-low phase; at the band top it reaches 73
 to 80 % of VDD at mos_ss, 125 C, mos_fs and 2.97 V. It is exact there, and

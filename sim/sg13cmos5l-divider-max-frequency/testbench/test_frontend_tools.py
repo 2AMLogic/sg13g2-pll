@@ -246,7 +246,8 @@ class SubmitUntilLaunched(unittest.TestCase):
             env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"], STUB_CALLS=str(calls))
             run = subprocess.run(["bash", str(self.SCRIPT), *args, "req.json", f"{tmp}/run"],
                                  env=env, capture_output=True, text=True)
-            return run, calls.read_text().splitlines(), (Path(tmp) / "run/submit.log").read_text()
+            log = Path(tmp) / "run/submit.log"
+            return run, calls.read_text().splitlines(), log.read_text() if log.exists() else ""
 
     def test_retries_a_capacity_refusal_and_stops_at_the_launch(self):
         run, calls, _ = self.run_script(
@@ -279,6 +280,16 @@ class SubmitUntilLaunched(unittest.TestCase):
             outcomes='  *) echo \'{"error": {"code": "batch_no_capacity"}}\'; exit 1 ;;')
         self.assertEqual((run.returncode, len(calls)), (1, 2))
         self.assertIn("every launch refused for capacity", run.stderr)
+
+    def test_invalid_limits_are_rejected_before_submitting(self):
+        for args in (("--max-attempts",), ("--max-attempts", "1x"),
+                     ("--max-attempts", "0"), ("--max-attempts", "-1"),
+                     ("--max-attempts", "9223372036854775808")):
+            with self.subTest(args=args):
+                run, calls, log = self.run_script(
+                    *args, outcomes="  *) echo resume_fingerprint_mismatch >&2; exit 4 ;;")
+                self.assertEqual((run.returncode, calls, log), (2, [], ""))
+                self.assertIn("--max-attempts requires a positive integer", run.stderr)
 
 
 SUBCKT_RE = re.compile(r"(?ms)^\.subckt (\S+)[^\n]*\n(.*?)^\.ends")

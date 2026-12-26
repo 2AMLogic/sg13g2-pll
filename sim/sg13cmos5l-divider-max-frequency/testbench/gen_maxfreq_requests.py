@@ -105,6 +105,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 RECORD = HERE.parent
 REPO = HERE.parents[2]
 
+sys.path.insert(0, str(HERE))  # python3 -I: no script dir
+from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, TOP_MHZ  # noqa: E402
+
 sys.path.insert(0, str(REPO / "sim" / "tools"))  # python3 -I: no script dir
 from stage_pinned_pdk import (  # noqa: E402
     resolve_pinned_pdk, sha256, stage_pinned_pdk, write_staged_manifest,
@@ -130,9 +133,7 @@ PVT = [
     ("mos_tt", 27, 2.97), ("mos_tt", 27, 3.63),
 ]
 WORDS = {64: "000000", 127: "111111"}   # written P5..P0, corners/func.csv convention
-COARSE_MHZ = list(range(640, 1537, 64)) + [1562]     # 16 points, 1536 = 640+14*64
 REFINE_STEP_MHZ = 16.0
-BOTTOM_MHZ, TOP_MHZ = COARSE_MHZ[0], COARSE_MHZ[-1]
 N_LIST = sorted(WORDS)
 
 # TSTOP = START_PERIODS*N/f + SETTLE_GUARD_S, scored window (collector):

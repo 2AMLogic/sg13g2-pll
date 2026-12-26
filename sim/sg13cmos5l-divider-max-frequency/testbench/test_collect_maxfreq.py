@@ -28,7 +28,7 @@ SWEEPS = {
 
 
 def run(collector, *args):
-    return subprocess.run([sys.executable, "-I", str(collector), *args],
+    return subprocess.run([sys.executable, "-IB", str(collector), *args],
                           capture_output=True, text=True, check=False)
 
 
@@ -111,6 +111,29 @@ class MergeWithoutManifest(unittest.TestCase):
                              ("NA", "704"))
             self.assertEqual(failed["bound"], "no measured exact point (first failure at 704 MHz)")
 
+    def test_missing_coarse_rows_limit_the_bound_to_measured_points(self):
+        archive, _ = SWEEPS["RECORD-001"]
+        with (archive / "maxfreq-coarse.csv").open() as f:
+            reader = csv.DictReader(f)
+            columns = reader.fieldnames
+            nominal = [r for r in reader if (r["mos_corner"], r["temp_c"], r["vdd_v"])
+                       == ("mos_tt", "27", "3.3") and r["n_nominal"] == "64"]
+        by_freq = {float(row["fin_mhz"]): row for row in nominal}
+        for freq, bound in (
+            (640, "exact at every measured frequency (up to 640 MHz)"),
+            (1562, "no measured exact point (first failure at 1562 MHz)"),
+        ):
+            with self.subTest(freq=freq), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                with (out / "maxfreq-coarse.csv").open("w", newline="") as f:
+                    writer = csv.DictWriter(f, fieldnames=columns)
+                    writer.writeheader()
+                    writer.writerow(by_freq[freq])
+                result = run(COLLECTOR, "--merge", str(out), "--outdircorners", str(out))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                with (out / "max-freq-by-corner.csv").open() as f:
+                    self.assertEqual(next(csv.DictReader(f))["bound"], bound)
+
     def test_bare_merge_uses_the_bench_directories(self):
         """`--merge` alone writes beside the collector: brackets.json into
         testbench/maxfreq/, the tables into ../corners/ (RECORD-001's layout)."""
@@ -120,6 +143,7 @@ class MergeWithoutManifest(unittest.TestCase):
             (testbench / "maxfreq").mkdir(parents=True)
             corners.mkdir()
             collector = shutil.copy(COLLECTOR, testbench)
+            shutil.copy(HERE / "maxfreq_grid.py", testbench)
             for phase in ("coarse", "refine"):
                 shutil.copy(archive_corners / f"maxfreq-{phase}.csv", corners)
             result = run(collector, "--merge")
@@ -129,6 +153,12 @@ class MergeWithoutManifest(unittest.TestCase):
 
 
 class AllCodeArchive(unittest.TestCase):
+    def test_offline_replay_matches_the_committed_table(self):
+        archived = HERE / "frontends/tspc_mstg_xd2/corners-record-007/maxfreq-alln.csv"
+        result = run(HERE / "replay_record_007.py")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.encode(), archived.read_bytes())
+
     def test_completed_table_contains_each_requested_unit_with_its_source_evidence(self):
         dut = HERE / "frontends/tspc_mstg_xd2"
         expected = {}

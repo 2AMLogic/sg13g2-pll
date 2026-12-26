@@ -48,8 +48,8 @@ design the fleet scored as `tspc_mstg_xd2`, at unit device widths:
   instances instead of seven: `XSW` is `swallow_aoi31` (the NAND3, inverter and NOR2 of the
   swallow path as one static AOI31), `XDFFQ` is `dff_tspc` (the toggle flop: positive-edge
   TSPC, no complementary clock, no keepers), `XPB` is `inv_hv`, `XLAND` is `and_tg` (the launch
-  AND of Q and PB through one transmission gate) and `XDFFM` is `dff_dynamic_tg` (the modulus
-  flop: a keeper-less transmission-gate master/slave).
+  AND of Q and P through a transmission gate controlled by P and its complement PB) and
+  `XDFFM` is `dff_dynamic_tg` (the keeper-less transmission-gate master/slave modulus flop).
 - `XD1` and `XD2` of `divider_chain.sch` are `div23_cell_fast`: the same AOI31 and TSPC
   toggle flop with the committed NAND2 and inverter launch.
 - `XD3` to `XD5`, `XFRT` and the registered modulus are unchanged, and all six programming
@@ -113,7 +113,7 @@ Two questions this record does not settle:
 - Row 11's divider figure stays open: RECORD-006 and RECORD-007 give the schematic-level
   `VDD_DIV` current (45 to 49 % below the committed chain at 640 MHz at every corner); the
   extracted figure waits for #735.
-- The closed loop at the top of band (#672, row 7) can now be re-run on a divider that counts
-  64 at 1.28 GHz; that campaign is not part of this record.
+- Issue #672 tracks the separate row 7 closed-loop campaign at 600 MHz with N=64 and a
+  9.375 MHz reference. Its committed requests use the DR-018 divider snapshot.
 - DR-017 and DR-018 remain the measured 640 MHz floor of the sized cell and history for this
   one; RECORD-007 shows the landed chain keeps that floor.

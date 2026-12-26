@@ -9164,7 +9164,7 @@
     "On the unchanged XFRT the retimed FB captures both polarities at k+1 at mos_tt/27 C, mos_sf, mos_fs and -40 C, at k+2 at mos_ss/27 C and 125 C, and rising at k+1 with falling at k+2 at mos_ff, 2.97 V and 3.63 V: the duty distortion DR-012's RECORD-003 update describes, still a ratification question.",
     "Issue #514 tracks the four missing coarse corners of the landed design (mos_tt, mos_ss and mos_fs at 27 C/3.3 V, plus mos_tt at 27 C/2.97 V), the brackets of the four candidates screened at the endpoints in RECORD-004 and RECORD-005, and applicable first-failure runs. The 32 rows from the interrupted nominal coarse job have no measured bound."
    ],
-   "record_sha256": "f30d0f626131300e25d08689261fa1349053b17b3a8152e1f4825ff7b168d676"
+   "record_sha256": "c868689cc32394ac6d00754d71212dd7eaa3c341e309ab84e557ea3c75732cbf"
   },
   {
    "id": "cp-dumpbuf-charge-per-cycle",

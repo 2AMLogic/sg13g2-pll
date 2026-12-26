@@ -75,6 +75,8 @@ not run; `firstfail` names the first failing frequency of each cell and had none
 
 Scoring is RECORD-001's throughout: per-FB-period rising-edge counts of CKIN from `.meas` VDD/2 crossings, five
 scored FB periods per unit inside [2.0*N/f, 7.5*N/f], `exact` when every one counts N.
+The [offline replay](../testbench/frontends/README.md#replay-record-007-offline) rebuilds the
+all-code table from archived edge crossings and the coarse bounds from the archived rows.
 
 ## Results
 
@@ -169,7 +171,7 @@ corners); the fleet admitted 1 to 2 per release: -40 C at 05:11Z, `mos_ff` and `
   N=127 miscounts at 1562 MHz at 8 of 9 corners for the XD0-only pair and at 125 C (both) and at `mos_ss`/27 C
   and 2.97 V (`tspc_xd2`) for the XD2 pair.
 - Any extracted, layout, LVS or ERC evidence of the landed chain: #735.
-- A closed-loop result at the top of band: the row 7 campaign (#672) is out of scope here.
+- Closed-loop lock and static phase at 600 MHz (N=64, 9.375 MHz reference), tracked by #672 for row 7.
 - A ruling on the retimed `FB` capture edge: DR-012's RECORD-003 question is unchanged.
 
 ## Provenance

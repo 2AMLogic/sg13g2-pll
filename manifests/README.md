@@ -8,13 +8,13 @@
 
 ## Verdict, read off the committed report
 
-`tier: null` — **14 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
+`tier: null` — **11 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
 `kind: "mixed-signal"`). Item 10 moved to `met` on both partitions (#266);
 item 1 went `unmet` on both at that pin bump and is `met` again from a
-`klt signoff --attest 1` envelope (#267; see "Items 1 and 2"). Items 4, 7 and
-11 went `met` on the digital partition with #519's promotion (RECORD-011:
-the sized divider's layout record, its six nominal PEX envelopes and its
-same-input ERC/LVS pair). Grade run:
+`klt signoff --attest 1` envelope (#267, see "Items 1 and 2"). The digital
+rows for LVS (4), post-layout simulation (7) and power delivery (11) grade
+`unmet/no_evidence` pending #735's refresh for the TSPC divider. The
+grading command is
 
 ```
 klt signoff --manifest manifests/sg13g2-pll.json --format json

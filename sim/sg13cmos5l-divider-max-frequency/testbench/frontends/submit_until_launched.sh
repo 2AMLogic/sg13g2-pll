@@ -19,7 +19,11 @@ set -uo pipefail
 attempts=0
 max_attempts=0
 while [ "${1:-}" = "--max-attempts" ]; do
-  max_attempts="$2"
+  max_attempts="${2:-}"
+  if ! [[ "$max_attempts" =~ ^[0-9]+$ ]] || ! [ "$max_attempts" -gt 0 ] 2>/dev/null; then
+    echo "submit_until_launched.sh: --max-attempts requires a positive integer" >&2
+    exit 2
+  fi
   shift 2
 done
 [ $# -eq 2 ] || { echo "usage: $0 [--max-attempts N] REQUEST OUTDIR" >&2; exit 2; }

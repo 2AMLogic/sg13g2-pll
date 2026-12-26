@@ -57,9 +57,11 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # python3 -I: no script dir
+from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, COARSE_STEP_MHZ, TOP_MHZ  # noqa: E402
+
 RECORD = HERE.parent
 SCORE_PERIODS = 4
-BOTTOM_MHZ, TOP_MHZ = 640.0, 1562.0
 STAGE_NODES = ["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb", "divout"]
 MEAS_NAME = {"tck": "ck", "tck1": "ck1", "tck2": "ck2", "tck3": "ck3",
              "tck4": "ck4", "tck5": "ck5", "tfb": "fb", "tdvo": "divout"}
@@ -289,25 +291,26 @@ def do_merge(res, corners):
     brackets = {"cells": []}
     for key in sorted(cells, key=lambda k: (k[0], float(k[1]), float(k[2]), int(k[3]))):
         c = cells[key]
-        exact = [f for f, v in c["verdicts"].items() if v in ("exact", "exact-partial")]
-        fail = [f for f, v in c["verdicts"].items() if v in ("miscount", "fb-stopped")]
+        exact = {f for f, v in c["verdicts"].items() if v in ("exact", "exact-partial")}
+        fail = {f for f, v in c["verdicts"].items() if v in ("miscount", "fb-stopped")}
         le = max(exact) if exact else None
         ff = min(fail) if fail else None
         if le is not None and ff is not None and le > ff:
             raise SystemExit(f"{key}: exact at {le} MHz above a fail at {ff} MHz "
                              "-- inconsistent bounds; investigate before merging")
-        res_mhz = (ff - le) if (le is not None and ff is not None) else 64.0
-        incomplete = len(exact) + len(fail) < len(c["verdicts"])
+        res_mhz = (ff - le) if (le is not None and ff is not None) else COARSE_STEP_MHZ
+        measured = exact | fail
+        complete = measured.issuperset(COARSE_MHZ) and measured == c["verdicts"].keys()
         if le is None and ff is None:
             bound = "unmeasured"
             res_mhz = None
-        elif le is None and incomplete:
+        elif le is None and not complete:
             bound = f"no measured exact point (first failure at {g(ff)} MHz)"
         elif le is None:
             bound = (f"miscounts at every swept frequency (no exact point in "
                      f"{g(BOTTOM_MHZ)}-{g(TOP_MHZ)} MHz)")
         elif ff is None:
-            coverage = "measured" if incomplete else "swept"
+            coverage = "swept" if complete else "measured"
             bound = f"exact at every {coverage} frequency (up to {g(le)} MHz)"
         else:
             bound = f"exact at {g(le)} MHz, miscounts at {g(ff)} MHz"

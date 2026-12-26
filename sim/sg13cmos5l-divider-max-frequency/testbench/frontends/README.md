@@ -47,16 +47,20 @@ with its ihp-sg13g2 sibling (the eleven staged files must match
 set -e
 bench=sim/sg13cmos5l-divider-max-frequency
 tb=$bench/testbench
+campaign=$(mktemp -d)
 for t in dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2 \
          tspc_mstg_xd2 tspc_tgl_xd2 tg_static_xd2; do
-    python3 -I "$tb/gen_frontend_dut.py" $t "$bench/netlist-snapshots/divider_chain_$t.spice"
+    python3 -I "$tb/gen_frontend_dut.py" "$t" "$campaign/divider_chain_$t.spice"
 done
 for dut in committed dynamic_tg tspc dynamic_tg_sized dynamic_tg_xd2 tspc_xd2 \
           tspc_mstg_xd2; do
-    case $dut in committed) snap=swallow_sized;; *) snap=$dut;; esac
-    out=$tb/frontends/$dut
+    case $dut in
+        committed) snapshot=$bench/netlist-snapshots/divider_chain_swallow_sized.spice ;;
+        *) snapshot=$campaign/divider_chain_$dut.spice ;;
+    esac
+    out=$campaign/$dut
     python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
-        --dut-snapshot "$bench/netlist-snapshots/divider_chain_$snap.spice" \
+        --dut-snapshot "$snapshot" \
         --outdir "$out" \
         --max-units-per-job 36 --max-workers 8 --job-timeout-s 3000 detail
     diff <(cut -d, -f1,3 "$tb/maxfreq/staged_pdk.sha256.csv") \
@@ -79,9 +83,9 @@ plus both codes at `mos_tt`/125 C/640 MHz) dumps the XD0 to XD2 modulus path
 for two FB periods:
 
 ```bash
-out=$tb/frontends/$dut
+out=$campaign/$dut
 python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
-    --dut-snapshot "$bench/netlist-snapshots/divider_chain_$dut.spice" \
+    --dut-snapshot "$campaign/divider_chain_$dut.spice" \
     --outdir "$out" --max-units-per-job 11 --max-workers 8 --job-timeout-s 3000 mech
 ```
 
@@ -146,51 +150,86 @@ The shared fleet budget is often held by stale launch reservations (160 to
 whose 600 s capacity wait runs out. Run it as a blocking sharded request
 with a concurrency cap below the shard count, so each shard's wait starts
 when its own launch does, and repeat with `--resume`, which harvests the
-finished shards and launches only the rest:
+finished shards and launches only the rest. Stage the decks and pinned
+models in scratch before submitting.
 
 ```bash
-out=$tb/frontends/tspc_mstg_xd2
-klt sim "$out/alln.request.json" --backend batch --resume --wait-for-capacity 600 \
-    --max-units-per-job 72 --max-concurrent-jobs 4 --max-workers 8 \
-    -o "$out/run-alln" --report-out "$out/alln.report.json"
+set -e
+bench=sim/sg13cmos5l-divider-max-frequency
+tb=$bench/testbench
+archive=$tb/frontends/tspc_mstg_xd2
+alln_inputs=$(mktemp -d)
+python3 -IB "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" \
+    --dut-snapshot "$bench/netlist-snapshots/divider_chain_tspc_mstg_xd2.spice" \
+    --outdir "$alln_inputs" --max-units-per-job 72 --max-workers 8 --job-timeout-s 3000 alln
+cmp "$archive/alln.decks.sha256.csv" "$alln_inputs/alln.decks.sha256.csv"
+diff <(cut -d, -f1,3 "$archive/staged_pdk.sha256.csv") \
+     <(cut -d, -f1,3 "$alln_inputs/staged_pdk.sha256.csv")
 ```
+
+```bash
+run=$(mktemp -d)
+klt sim "$alln_inputs/alln.request.json" --backend batch --resume --wait-for-capacity 600 \
+    --max-units-per-job 72 --max-concurrent-jobs 4 --max-workers 8 \
+    -o "$run/units" --report-out "$run/alln.report.json"
+```
+
+Use the same scratch directory when resuming this run.
 
 `alln` is rendered in the order of the corner star, so its last shards hold
 125 C and 2.97 V. `alln_hot.request.json` is the same 192 decks (ids, bytes
 and hashes) as three 64-unit shards, 125 C first, then `mos_ss`, then
-2.97 V: the corners where `tspc_xd2` counts 128. Run it first, with
+2.97 V, the corners where `tspc_xd2` counts 128. Copy the request to
+`$alln_inputs` and run it first in its own scratch directory, with
 `--max-units-per-job 64 --max-concurrent-jobs 3`, and collect it with
-`--phase alln --manifestdir "$out" --outdircorners "$out/corners-hot"`; a
-hole there ends the candidate before the other 384 units are spent. The
-merged sweep is the union of the two collections by unit id.
+`--phase alln --manifestdir "$alln_inputs"` into that run's scratch directory.
+A hole there ends the candidate before the other 384 units are spent.
+The merged sweep is the union of the two collections by unit id.
 
-When the fleet refuses every launch (RECORD-006's pass: 160 to 512 vCPU reserved
-against a 224 budget; the next pass: 58 to 65 launching instances against a cap
-of 50), a shard's own 600 s wait is the only launch attempt that costs nothing,
-so name each corner as its own request. To replay RECORD-007, seed a fresh output
-directory with the 320 distinct measured rows in RECORD-006 (first table wins on overlaps).
-Then collect each of the four remainder reports there. The example shows the first shard.
+### Replay RECORD-007 offline
+
+From the repository root, rebuild the all-code table by recounting the archived
+CKIN crossings over each scored FB period. The replay takes the first measured
+row for each RECORD-006 unit and adds the units from the four remainder
+reports in collection order. Rebuild the coarse bounds from their archived
+phase CSV. Both commands read the archive and write their results to scratch.
 
 ```bash
+set -e
+tb=sim/sg13cmos5l-divider-max-frequency/testbench
 out=$tb/frontends/tspc_mstg_xd2
 replay=$(mktemp -d)
-awk -F, 'NR == 1 || (FNR > 1 && $14 != "engine-error" && !seen[$2]++)' \
-    "$out/corners/maxfreq-alln.csv" "$out/corners-hot/maxfreq-alln.csv" > "$replay/maxfreq-alln.csv"
-python3 -I "$tb/frontends/subset_request.py" "$out/alln.request.json" \
-    "$out/alln_rest_ff.request.json" --select "_mos_ff_" \
-    --exclude-csv "$out/corners/maxfreq-alln.csv" \
-    --exclude-csv "$out/corners-hot/maxfreq-alln.csv" --max-units-per-job 64
-"$tb/frontends/submit_until_launched.sh" "$out/alln_rest_ff.request.json" "$out/run-alln_rest_ff"
-klt sim "$out/alln_rest_ff.request.json" --backend batch --attach <job id> \
-    -o "$out/run-alln_rest_ff" --report-out "$out/alln_rest_ff.report.json"
-python3 -I "$tb/collect_maxfreq.py" "$out/run-alln_rest_ff" \
-    "$out/alln_rest_ff.report.json" --phase alln --manifestdir "$out" \
-    --outdircorners "$replay"
+python3 -IB "$tb/replay_record_007.py" > "$replay/maxfreq-alln.csv"
+cmp "$replay/maxfreq-alln.csv" "$out/corners-record-007/maxfreq-alln.csv"
+mkdir "$replay/coarse"
+cp "$out/corners/maxfreq-coarse.csv" "$replay/coarse/"
+python3 -IB "$tb/collect_maxfreq.py" --merge "$replay" --outdircorners "$replay/coarse"
+cmp "$replay/coarse/max-freq-by-corner.csv" "$out/corners/max-freq-by-corner.csv"
+cmp "$replay/brackets.json" "$out/brackets.json"
 ```
 
-After collecting `ff`, `sf`, `fs` and `m40` in that order, the complete table is
-`$replay/maxfreq-alln.csv`. RECORD-007 archives it and the 256 new edge files in
-`$out/corners-record-007/`. The other 320 units retain their RECORD-006 edge files.
+### Submit a fresh shard
+
+When fleet capacity is limited, submit each corner's committed request
+separately. Use the staged `alln_inputs` directory above for the request and
+decks. Give each new launch and its report a fresh scratch directory.
+For example, submit the `mos_ff` remainder and set `job` to the job ID from
+its submit receipt before attaching.
+
+```bash
+run=$(mktemp -d)
+request=$alln_inputs/alln_rest_ff.request.json
+cp "$archive/alln_rest_ff.request.json" "$request"
+"$tb/frontends/submit_until_launched.sh" "$request" "$run/units"
+```
+
+```bash
+klt sim "$request" --backend batch --attach "$job" \
+    -o "$run/units" --report-out "$run/alln_rest_ff.report.json"
+mkdir "$run/corners"
+python3 -IB "$tb/collect_maxfreq.py" "$run/units" "$run/alln_rest_ff.report.json" \
+    --phase alln --manifestdir "$alln_inputs" --outdircorners "$run/corners"
+```
 
 `submit_until_launched.sh` repeats the `--submit-only --wait-for-capacity 600`
 submit while the refusal is `batch_no_capacity` or `batch_concurrency_cap`
