@@ -23,8 +23,8 @@ PHASE is one of:
             frequencies (640 -> 1562 MHz in 64 MHz steps plus 1562 MHz).
             Batch fleet.
   refine    interpolation points (--brackets FILE, the JSON the collector
-            writes) at REFINE_STEP_MHZ inside each cell's exact/fail
-            transition. Batch fleet.
+            writes) at REFINE_STEP_MHZ inside each established coarse bracket.
+            Missing lower coarse points defer refinement. Batch fleet.
   detail    issue #514 endpoint screens (640 and 1562 MHz, both endpoint
             codes, nine corners). Save stage counts and mean divider supply
             current; at band top also dump both polarities through XFRT.
@@ -682,8 +682,11 @@ def main():
         brackets = json.loads(pathlib.Path(args.brackets).read_text())
         metas = []
         for b in brackets["cells"]:
-            hi = b.get("observed_fail_mhz", b["first_fail_mhz"])
-            for f in refine_frequencies(b["last_exact_mhz"], hi):
+            missing = b.get("missing_lower_mhz", [])
+            if any(f in COARSE_MHZ for f in missing):
+                continue  # a late coarse measurement could move this bracket
+            frequencies = missing or refine_frequencies(b["last_exact_mhz"], b["first_fail_mhz"])
+            for f in frequencies:
                 metas.append({"unit": unit_id(b["n_nominal"], b["mos"], b["temp"],
                                               b["vdd"], int(round(f)), "_r"),
                               "n_nominal": b["n_nominal"], "p_word": WORDS[b["n_nominal"]],

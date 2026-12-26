@@ -138,14 +138,25 @@ Collect each with `collect_maxfreq.py`, then run `collect_maxfreq.py --merge
 "$out" --manifestdir "$out" --outdircorners "$out/corners"` to produce
 `$out/brackets.json`. Pass that file with `--brackets` to the `refine` phase,
 collect and merge again, then use the refined brackets with `firstfail` for
-per-stage counts. The CSV records the lowest observed failure even when a
-shard is missing. With a refinement CSV present, the merge also checks the
-16 MHz points inside the coarse bracket. If any lower requested frequency lacks a measurement,
+per-stage counts. A cell starts refinement once it has an exact point, a failure,
+and measurements at every coarse frequency below that failure.
+
+The merge reads the generated refinement units from `manifest.json` in
+`--manifestdir` (by default the merge output directory). The manifest
+retains earlier requests if a later coarse result narrows the bracket.
+A completed measurement from either phase counts at its frequency, including
+when a duplicate attempt ends in an engine error. The CSV records the lowest
+observed failure. If any lower requested frequency lacks a measurement,
 `brackets.json` lists it in `missing_lower_mhz`, keeps the observation in
-`observed_fail_mhz`, and leaves `first_fail_mhz` null. The diagnostic can
-run for that cell once the lower points are collected and merged. A
-one-sided partial sweep reports `NA` for resolution. Regenerate brackets
-from the phase CSVs before using an older partial sweep for diagnostics.
+`observed_fail_mhz`, and leaves `first_fail_mhz` null. Once the lower coarse
+points are measured, regenerating `refine` requests the outstanding lower
+refinement points. Merge their results before generating the diagnostic. A
+one-sided partial sweep reports `NA` for resolution.
+
+The phase CSVs alone reproduce RECORD-001 and RECORD-003, which refined
+established coarse brackets. For a partial replay of an older run that
+requested refinement across coarse gaps, supply its original generator
+directory with `--manifestdir` so the merge can recover the full request.
 
 Generate and score `alln` for the candidate carried
 forward. That request covers N=64 through 127 at 1562 MHz across all nine

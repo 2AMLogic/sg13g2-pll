@@ -40,15 +40,18 @@ bounds (their frequencies duplicate grid points).
 the units (default: this bench's maxfreq/). A run against another DUT
 (--dut-snapshot, a separate generator --outdir) is collected with that
 outdir and its own --outdircorners, so two chains' evidence never share a
-directory: a unit id names an operating point, not a DUT. Only unit
-collection reads the manifest; --merge accepts the option and needs just
-the phase CSVs.
+directory: a unit id names an operating point, not a DUT. The merge uses
+the refinement units in OUTDIR/manifest.json (or --manifestdir) to track
+which requested frequencies still lack a measurement. The phase CSVs alone
+can replay the archived sweeps refined from established coarse brackets.
 
 The per-period LIST is always reported, never a single ratio: an adjacent
 N-1, N+1 pair summing to 2N is the signature of a sampling-boundary artifact,
 a real failure shows a sustained wrong count (as 1.28 GHz's flat 96,96,96,96,96
 does).
 """
+import argparse
+from collections import defaultdict
 import csv
 import gzip
 import json
@@ -234,21 +237,26 @@ def do_collect(res, report, phase, corners, manifestdir):
     units = [u for u in report["units"] if man[u["id"]]["phase"] == phase]
     out = corners / f"maxfreq-{phase}.csv"
     rows = {}
+    completed = set()
     if out.exists():
         with out.open() as fp:
-            rows = {r["unit"]: ",".join(r[c] for c in CSV_COLS.split(","))
-                    for r in csv.DictReader(fp)}
+            for r in csv.DictReader(fp):
+                rows[r["unit"]] = ",".join(r[c] for c in CSV_COLS.split(","))
+                if r["unit_status"] == "pass":
+                    completed.add(r["unit"])
     collected = 0
     for u in units:
         uid = u["id"]
         m = man[uid]
         art_path = corners / f"edges_{uid}.json"
-        # A capacity refusal cannot supersede a completed simulation.
-        if (u["status"] != "pass" and art_path.is_file()
-                and any(d["code"] == "batch_no_capacity" for d in u.get("diagnostics", []))):
-            previous = json.loads(art_path.read_text())
-            if previous["unit_status"] == "pass":
-                rows[uid] = csv_row(previous)
+        # A failed attempt supplies no evidence about division at this point.
+        if u["status"] != "pass":
+            if art_path.is_file():
+                previous = json.loads(art_path.read_text())
+                if previous["unit_status"] == "pass":
+                    rows[uid] = csv_row(previous)
+                    continue
+            if uid in completed:
                 continue
         art = collect_unit(res, u, m)
         if m.get("waves"):
@@ -262,46 +270,65 @@ def do_collect(res, report, phase, corners, manifestdir):
                 print(f"WARNING: {uid}: waves.txt not collected", file=sys.stderr)
         art_path.write_text(json.dumps(art, indent=1) + "\n")
         rows[uid] = csv_row(art)
+        if art["unit_status"] == "pass":
+            completed.add(uid)
         collected += 1
     out.write_text("\n".join([CSV_COLS, *rows.values()]) + "\n")
     print(f"collected {collected} units -> {out}", file=sys.stderr)
 
 
-def do_merge(res, corners):
-    cells = {}
+def requested_refinements(manifestdir):
+    """All refinement units emitted for this DUT, including earlier requests."""
+    path = manifestdir / "manifest.json"
+    if not path.is_file():
+        return None
+    requested = defaultdict(set)
+    for unit in json.loads(path.read_text()).values():
+        if unit["phase"] == "refine":
+            key = (unit["mos"], unit["temp"], unit["vdd"], unit["n_nominal"], unit["p_word"])
+            requested[key].add(unit["fin_mhz"])
+    return requested
+
+
+def do_merge(res, corners, manifestdir=None):
+    cells = defaultdict(list)
+    refined_cells = set()
     allrows = []
     for phase in ("coarse", "refine"):
-        f = corners / f"maxfreq-{phase}.csv"
-        if not f.exists():
+        path = corners / f"maxfreq-{phase}.csv"
+        if not path.is_file():
             continue
-        for r in csv.DictReader(f.open()):
-            allrows.append(r)
-            key = (r["mos_corner"], float(r["temp_c"]), float(r["vdd_v"]),
-                   int(r["n_nominal"]))
-            cell = cells.setdefault(key, {"mos": r["mos_corner"], "temp": float(r["temp_c"]),
-                                          "vdd": float(r["vdd_v"]),
-                                          "n_nominal": int(r["n_nominal"]),
-                                          "p_word": r["p_word"],
-                                          "verdicts": {}})
-            cell["verdicts"][float(r["fin_mhz"])] = r["verdict"]
+        with path.open() as fp:
+            for row in csv.DictReader(fp):
+                key = (row["mos_corner"], float(row["temp_c"]), float(row["vdd_v"]),
+                       int(row["n_nominal"]), row["p_word"])
+                cells[key].append((float(row["fin_mhz"]), row["verdict"]))
+                allrows.append(row)
+                if phase == "refine":
+                    refined_cells.add(key)
+
     hdr = ("mos_corner,temp_c,vdd_v,n_nominal,p_word,last_exact_fin_mhz,"
            "first_fail_fin_mhz,resolution_mhz,bound")
     lines = [hdr]
     brackets = {"cells": []}
-    refining = (corners / "maxfreq-refine.csv").is_file()
-    for key, c in sorted(cells.items()):
-        exact = {f for f, v in c["verdicts"].items() if v in ("exact", "exact-partial")}
-        fail = {f for f, v in c["verdicts"].items() if v in ("miscount", "fb-stopped")}
-        le = max(exact) if exact else None
-        ff = min(fail) if fail else None
-        if le is not None and ff is not None and le > ff:
-            raise SystemExit(f"{key}: exact at {le} MHz above a fail at {ff} MHz "
+    refinements = requested_refinements(manifestdir or res)
+    csv_only_refinement = refinements is None and (corners / "maxfreq-refine.csv").is_file()
+    for key, attempts in sorted(cells.items()):
+        mos, temp, vdd, n, p_word = key
+        exact = {f for f, verdict in attempts if verdict in ("exact", "exact-partial")}
+        fail = {f for f, verdict in attempts if verdict in ("miscount", "fb-stopped")}
+        le = max(exact, default=None)
+        ff = min(fail, default=None)
+        if le is not None and ff is not None and le >= ff:
+            raise SystemExit(f"{key}: exact at {le} MHz and failure at {ff} MHz "
                              "-- inconsistent bounds; investigate before merging")
         measured = exact | fail
-        requested = set(COARSE_MHZ).union(c["verdicts"])
-        if refining:
-            # A refined failure can arrive before its upper coarse row.
-            # Only points below that failure can change the diagnostic.
+        requested = set(COARSE_MHZ).union(f for f, _ in attempts)
+        if refinements is not None and key in refinements:
+            requested.update(refinements[key])
+        elif csv_only_refinement or key in refined_cells:
+            # CSV-only archive replay: the standard request interpolated the
+            # established coarse bracket. Only its lower points affect firstfail.
             coarse_lo = max(exact.intersection(COARSE_MHZ), default=None)
             requested.update(refine_frequencies(coarse_lo, ff))
         missing = requested - measured
@@ -320,11 +347,10 @@ def do_merge(res, corners):
             res_mhz = ff - le
             bound = f"exact at {g(le)} MHz, miscounts at {g(ff)} MHz"
         lines.append(",".join([
-            c["mos"], g(c["temp"]), g(c["vdd"]), str(c["n_nominal"]), c["p_word"],
+            mos, g(temp), g(vdd), str(n), p_word,
             g(le) if le is not None else "NA", g(ff) if ff is not None else "NA",
             g(res_mhz) if res_mhz is not None else "NA", bound]))
-        bracket = {"mos": c["mos"], "temp": c["temp"], "vdd": c["vdd"],
-                   "n_nominal": c["n_nominal"], "p_word": c["p_word"],
+        bracket = {"mos": mos, "temp": temp, "vdd": vdd, "n_nominal": n, "p_word": p_word,
                    "last_exact_mhz": le, "first_fail_mhz": ff}
         if ff is not None:
             missing_lower = sorted(f for f in missing if f < ff)
@@ -344,15 +370,16 @@ def do_merge(res, corners):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     manifestdir = HERE / "maxfreq"
+    if argv[:1] == ["--merge"]:
+        parser = argparse.ArgumentParser(description="Merge coarse and refinement measurements.")
+        parser.add_argument("outdir", nargs="?", type=pathlib.Path)
+        parser.add_argument("--manifestdir", type=pathlib.Path)
+        parser.add_argument("--outdircorners", type=pathlib.Path, default=RECORD / "corners")
+        args = parser.parse_args(argv[1:])
+        out = args.outdir or args.manifestdir or manifestdir
+        return do_merge(out, args.outdircorners, args.manifestdir)
     if "--manifestdir" in argv:
         manifestdir = pathlib.Path(argv[argv.index("--manifestdir") + 1]).resolve()
-    if argv and argv[0] == "--merge":
-        rest = argv[1:]
-        res = pathlib.Path(rest[0]) if rest else manifestdir
-        corners = RECORD / "corners"
-        if "--outdircorners" in rest:
-            corners = pathlib.Path(rest[rest.index("--outdircorners") + 1])
-        return do_merge(res.resolve(), corners.resolve())
     res = pathlib.Path(argv[0]).resolve()
     report = json.loads(pathlib.Path(argv[1]).read_text())
     phase = argv[argv.index("--phase") + 1]

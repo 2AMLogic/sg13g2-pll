@@ -1,11 +1,10 @@
-"""Replay both archived frequency merges where no generator manifest exists.
+"""Exercise partial campaigns and replay the archived divider frequency sweeps.
 
     python3 -B sim/sg13cmos5l-divider-max-frequency/testbench/test_collect_maxfreq.py
 
-`collect_maxfreq.py --merge` derives the per-corner bounds and the refinement
-brackets from the phase CSVs alone, so the phase tables and the collector are
-all a replay needs. Unit collection reads each unit's phase and operating point
-from the generator manifest and must keep refusing without one.
+The full historical sweeps can replay from the phase CSVs alone. For an
+overlapping refinement request, the generator manifest identifies outstanding
+frequencies even if late coarse results move the observed bounds.
 """
 import csv
 import importlib.util
@@ -41,7 +40,23 @@ def firstfail_points(brackets):
             for u in frontend_units("firstfail", brackets)}
 
 
-class MergeWithoutManifest(unittest.TestCase):
+def nominal_127_rows(phase):
+    archive, _ = SWEEPS["RECORD-001"]
+    with (archive / f"maxfreq-{phase}.csv").open() as f:
+        return {float(r["fin_mhz"]): r for r in csv.DictReader(f)
+                if (r["mos_corner"], float(r["temp_c"]), float(r["vdd_v"]), r["n_nominal"])
+                == ("mos_tt", 27, 3.3, "127")}
+
+
+def write_rows(path, rows):
+    rows = list(rows)
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+class FrequencyMerge(unittest.TestCase):
     def assert_matches_archive(self, corners, out, archive_corners, archive_gen):
         for name in ("maxfreq.csv", "max-freq-by-corner.csv"):
             self.assertEqual((corners / name).read_bytes(),
@@ -199,6 +214,91 @@ class MergeWithoutManifest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(firstfail_points(brackets), {("mos_tt", 27, 3.3, 64): 672})
 
+    def test_late_coarse_measurements_and_overlapping_refinement(self):
+        coarse = nominal_127_rows("coarse")
+        refine = nominal_127_rows("refine")
+        self.assertEqual(coarse[768]["counts"].split(), ["126"] * 5)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            # Write brackets separately from the generated requests.
+            inputs = out / "inputs"
+            brackets = out / "brackets.json"
+            pdk = make_synthetic_pdk(out)
+
+            def merge():
+                result = run(COLLECTOR, "--merge", out, "--manifestdir", inputs,
+                             "--outdircorners", out)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(brackets.read_text())["cells"][0]
+
+            def generate(phase):
+                result = run(HERE / "gen_maxfreq_requests.py", phase, "--brackets", brackets,
+                             "--pinned-pdk", pdk, "--outdir", inputs,
+                             "--dut-snapshot", BENCH / "netlist-snapshots/divider_chain.spice")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                request = json.loads((inputs / f"{phase}.request.json").read_text())
+                manifest = json.loads((inputs / "manifest.json").read_text())
+                return [manifest[d["id"]]["fin_mhz"] for d in request["decks"]]
+
+            write_rows(out / "maxfreq-coarse.csv", [coarse[640], coarse[832]])
+            cell = merge()
+            self.assertEqual(cell["missing_lower_mhz"], [704, 768])
+            self.assertEqual(generate("refine"), [])
+
+            write_rows(out / "maxfreq-coarse.csv", [coarse[640], coarse[704], coarse[768]])
+            self.assertEqual(merge()["first_fail_mhz"], 768)
+            self.assertEqual(generate("refine"), [720, 736, 752])
+
+            # An older campaign could already have issued a wide request from
+            # these two observations. Recreate it with the original bracket format.
+            legacy_cell = {k: v for k, v in cell.items()
+                           if k not in ("observed_fail_mhz", "missing_lower_mhz")}
+            legacy_cell["first_fail_mhz"] = 832
+            brackets.write_text(json.dumps({"cells": [legacy_cell]}))
+            self.assertEqual(generate("refine"), list(range(656, 832, 16)))
+
+            write_rows(out / "maxfreq-coarse.csv", coarse.values())
+            cell = merge()
+            self.assertEqual(cell["observed_fail_mhz"], 768)
+            self.assertEqual(cell["missing_lower_mhz"], [656, 672, 688, 720, 736, 752])
+            self.assertEqual(generate("firstfail"), [])
+
+            # The archived 720, 736 and 752 MHz passes cover the narrower
+            # bracket. An interrupted 768 MHz retry adds no measurement.
+            point = {k: coarse[768][k] for k in
+                     ("mos_corner", "temp_c", "vdd_v", "p_word", "n_nominal")}
+            interrupted = dict(point, phase="refine", unit="n127_mos_tt_27v0c_3v3_f0768_r",
+                               fin_mhz=768, verdict="engine-error", unit_status="timeout")
+            rows = [*refine.values(), interrupted]
+            write_rows(out / "maxfreq-refine.csv", rows)
+            cell = merge()
+            self.assertEqual(cell["last_exact_mhz"], 752)
+            self.assertEqual(cell["observed_fail_mhz"], 768)
+            self.assertEqual(cell["missing_lower_mhz"], [656, 672, 688])
+            self.assertEqual(generate("firstfail"), [])
+            with (out / "max-freq-by-corner.csv").open() as f:
+                bound, = csv.DictReader(f)
+            self.assertEqual(bound["first_fail_fin_mhz"], "768")
+
+            self.assertEqual(generate("refine"), [656, 672, 688])
+            # Model the three outstanding lower points returning exact.
+            rows.extend(dict(point, phase="refine", unit=f"n127_mos_tt_27v0c_3v3_f{f:04d}_r",
+                             fin_mhz=f, verdict="exact", unit_status="pass") for f in (656, 672, 688))
+            write_rows(out / "maxfreq-refine.csv", rows)
+            self.assertEqual(merge()["first_fail_mhz"], 768)
+            self.assertEqual(generate("firstfail"), [768])
+
+    def test_conflicting_measurements_at_the_same_frequency_are_reported(self):
+        row = nominal_127_rows("coarse")[768]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_rows(out / "maxfreq-coarse.csv", [row])
+            write_rows(out / "maxfreq-refine.csv", [dict(row, verdict="exact")])
+            result = run(COLLECTOR, "--merge", out, "--outdircorners", out)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("768", result.stderr)
+            self.assertIn("inconsistent bounds", result.stderr)
+
     def test_bare_merge_uses_the_bench_directories(self):
         """`--merge` alone writes beside the collector: brackets.json into
         testbench/maxfreq/, the tables into ../corners/ (RECORD-001's layout)."""
@@ -258,6 +358,31 @@ class AllCodeArchive(unittest.TestCase):
 
 
 class UnitCollectionNeedsManifest(unittest.TestCase):
+    def test_interrupted_retry_preserves_completed_phase_evidence(self):
+        row = nominal_127_rows("coarse")[768]
+        archive, manifestdir = SWEEPS["RECORD-001"]
+        uid = row["unit"]
+        for have_edges in (True, False):
+            with self.subTest(have_edges=have_edges), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                phase_csv = out / "maxfreq-coarse.csv"
+                write_rows(phase_csv, [row])
+                edges = out / f"edges_{uid}.json"
+                if have_edges:
+                    shutil.copy(archive / edges.name, edges)
+                report = out / "retry.report.json"
+                report.write_text(json.dumps({"mode": "decks", "units": [
+                    {"id": uid, "status": "timeout"}]}))
+                result = run(COLLECTOR, out, report, "--phase", "coarse",
+                             "--manifestdir", manifestdir, "--outdircorners", out)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                with phase_csv.open() as f:
+                    self.assertEqual(list(csv.DictReader(f)), [row])
+                if have_edges:
+                    self.assertEqual(edges.read_bytes(), (archive / edges.name).read_bytes())
+                else:
+                    self.assertFalse(edges.exists())
+
     def test_missing_manifest_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
