@@ -227,6 +227,13 @@ cmp "$replay/coarse/max-freq-by-corner.csv" "$out/corners/max-freq-by-corner.csv
 cmp "$replay/brackets.json" "$out/brackets.json"
 ```
 
+The coarse half of that replay now merges all 288 rows: RECORD-008 collected the
+four corners RECORD-007 could not launch (`coarse_tt27c`, `coarse_ss27c`, `coarse_fs27c`,
+`coarse_tt2v97`) into the same `corners/` archive, so `max-freq-by-corner.csv` and
+`brackets.json` carry 18 one-sided cells, exact up to 1562 MHz. The `dynamic_tg_sized`
+`detail` screen of RECORD-008 is replayed the same way from
+`frontends/dynamic_tg_sized/corners/maxfreq-detail.csv`.
+
 ### Submit a fresh shard
 
 When fleet capacity is limited, submit each corner's committed request

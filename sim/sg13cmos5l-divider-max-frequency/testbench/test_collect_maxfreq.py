@@ -99,7 +99,11 @@ class FrequencyMerge(unittest.TestCase):
                 self.assertEqual(firstfail["mos_tt", 27, 3.3, 64], 1136)
                 self.assertFalse((out / "manifest.json").exists())
 
-    def test_interrupted_coarse_run_has_no_measured_bound(self):
+    def test_complete_coarse_grid_is_one_sided_at_every_corner(self):
+        """RECORD-008: the tspc_mstg_xd2 coarse archive holds all 288 units (9 corners x
+        2 codes x 16 frequencies), so every cell is exact up to the band top and none
+        is unmeasured; the interrupted-nominal case it used to assert is covered by
+        test_interruption_does_not_turn_a_partial_sweep_into_a_full_sweep below."""
         archive = HERE / "frontends/tspc_mstg_xd2/corners"
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -107,21 +111,25 @@ class FrequencyMerge(unittest.TestCase):
             result = run(COLLECTOR, "--merge", str(out), "--outdircorners", str(out))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assert_matches_archive(out, out, archive, archive.parent)
+            with (out / "maxfreq-coarse.csv").open() as f:
+                self.assertEqual(sum(1 for _ in csv.DictReader(f)), 288)
             with (out / "max-freq-by-corner.csv").open() as f:
                 rows = list(csv.DictReader(f))
-            nominal = [r for r in rows if (r["mos_corner"], r["temp_c"], r["vdd_v"])
-                       == ("mos_tt", "27", "3.3")]
-            self.assertEqual({r["n_nominal"] for r in nominal}, {"64", "127"})
-            for row in nominal:
-                self.assertEqual(row["bound"], "unmeasured")
-                for field in ("last_exact_fin_mhz", "first_fail_fin_mhz", "resolution_mhz"):
-                    self.assertEqual(row[field], "NA")
-            self.assertEqual(sum(r["last_exact_fin_mhz"] == "1562" for r in rows), 10)
+            self.assertEqual(len(rows), 18)
+            for row in rows:
+                self.assertEqual(row["bound"], "exact at every swept frequency (up to 1562 MHz)")
+                self.assertEqual(row["last_exact_fin_mhz"], "1562")
+                self.assertEqual(row["first_fail_fin_mhz"], "NA")
+                self.assertEqual(row["resolution_mhz"], "64")
+            self.assertEqual({(r["mos_corner"], r["temp_c"], r["vdd_v"]) for r in rows},
+                             {("mos_tt", "27", "3.3"), ("mos_ss", "27", "3.3"), ("mos_ff", "27", "3.3"),
+                              ("mos_sf", "27", "3.3"), ("mos_fs", "27", "3.3"), ("mos_tt", "-40", "3.3"),
+                              ("mos_tt", "125", "3.3"), ("mos_tt", "27", "2.97"), ("mos_tt", "27", "3.63")})
             self.assertEqual(frontend_units("firstfail", out / "brackets.json"), [])
             brackets = json.loads((out / "brackets.json").read_text())["cells"]
             unmeasured = [(c["mos"], c["temp"], c["vdd"], c["n_nominal"]) for c in brackets
                           if c["last_exact_mhz"] is None and c["first_fail_mhz"] is None]
-            self.assertEqual(unmeasured, [("mos_tt", 27, 3.3, 64), ("mos_tt", 27, 3.3, 127)])
+            self.assertEqual(unmeasured, [])
 
     def test_interruption_does_not_turn_a_partial_sweep_into_a_full_sweep(self):
         with tempfile.TemporaryDirectory() as tmp:

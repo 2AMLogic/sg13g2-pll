@@ -1,12 +1,18 @@
 mos_corner,temp_c,vdd_v,n_nominal,p_word,last_exact_fin_mhz,first_fail_fin_mhz,resolution_mhz,bound
 mos_ff,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_ff,27,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_fs,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_fs,27,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_sf,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_sf,27,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_ss,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_ss,27,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,-40,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,-40,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
-mos_tt,27,3.3,64,000000,NA,NA,NA,unmeasured
-mos_tt,27,3.3,127,111111,NA,NA,NA,unmeasured
+mos_tt,27,2.97,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,27,2.97,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,27,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,27,3.63,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,27,3.63,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
 mos_tt,125,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)

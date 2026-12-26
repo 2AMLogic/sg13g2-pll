@@ -361,9 +361,9 @@ DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
 
-**Records that cite `607e18d4...`.** The gate reports 69 `sg13cmos5l-*`
+**Records that cite `607e18d4...`.** The gate reports 70 `sg13cmos5l-*`
 records across 16 benches. Each has an `old-revision` addendum. Of these,
-68 cite the full former pin and
+69 cite the full former pin and
 [`sg13cmos5l-closed-loop-lock/RECORD-006`](sg13cmos5l-closed-loop-lock/records/RECORD-006-cp-dynamic-charge-term-diagnostic.md)
 cites the checkout as `at git 607e18d4bd92…`. The sibling SG13G2 revision
 is unestablished in that record. Its `superseded` addendum covers the
