@@ -29,41 +29,18 @@ DRY=0
 if [ "${1:-}" = "--dry-run" ]; then DRY=1; fi
 echo "[batch] WORKDIR=$WORKDIR" >&2
 
-gen() { python3 -I "$HERE/batch_grid_rerun328.py" gen "$WORKDIR" "$1" "${NOM[@]}"; }
+DRIVER="$HERE/batch_grid_rerun328.py"
+gen() { python3 -I "$DRIVER" gen "$WORKDIR" "$1" "${NOM[@]}"; }
 
 # shellcheck source=SCRIPTDIR/batch_submit.sh
-source "$HERE/batch_submit.sh"  # submit <request dir> -> runs one klt sim, never falls back to local
+source "$HERE/batch_submit.sh"  # submit <request dir>, passed <report>, phase <name> <fatal|retry2>
 
-passed() {  # passed <report.json>: status == pass
-  python3 -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1]))['status']=='pass' else 1)" "$1"
-}
-
-phase() {  # phase <name>: generate, submit, and retry errored units up to twice
-  gen "$1"
-  submit "$WORKDIR/$1"
-  if [ "$DRY" = 1 ]; then return 0; fi
-  python3 -I "$HERE/batch_grid_rerun328.py" retry "$WORKDIR" "$1"
-  if [ -s "$WORKDIR/$1_retry/request.json" ]; then
-    submit "$WORKDIR/$1_retry"
-    if ! passed "$WORKDIR/$1_retry/report.json"; then
-      # A unit failed the first retry, so retry2 has at least one deck to submit.
-      python3 -I "$HERE/batch_grid_rerun328.py" retry2 "$WORKDIR" "$1"
-      submit "$WORKDIR/$1_retry2"
-      if ! passed "$WORKDIR/$1_retry2/report.json"; then
-        # Not fatal: a unit failing every tier becomes an NA row in `reduce`
-        # (batch_grid_rerun328.py _ladder_params).  A failed submit still exits above.
-        echo "WARN: unit(s) failed every solver tier in $1 -- see $WORKDIR/$1_retry2/report.json; reduce emits NA row(s)" >&2
-      fi
-    fi
-  fi
-}
-
-phase phase0
+phase phase0 retry2
 if [ "$DRY" = 1 ]; then
   echo "[batch] --dry-run: later phases depend on phase0/1 results and are generated only after them." >&2
   exit 0
 fi
-phase phase1
-phase phase2
-python3 -I "$HERE/batch_grid_rerun328.py" reduce "$WORKDIR" "$CORNERS" "${NOM[@]}"
+phase phase1 retry2
+phase phase2 retry2
+python3 -I "$DRIVER" reduce "$WORKDIR" "$CORNERS" "${NOM[@]}"
 echo "[batch] done; evidence in $WORKDIR, CSVs in $CORNERS" >&2
