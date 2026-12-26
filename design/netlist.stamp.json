@@ -7,7 +7,7 @@
     },
     "design/sg13cmos5l": {
       "source_files": 70,
-      "sources_sha256": "a9747541e3753d074825713a90a361b0105a66685b97c70e52fb84e88ad1825d"
+      "sources_sha256": "37cfe6b9a255d085b17498bbdc4476e9b5b054656ffb7505edba432d1c60f815"
     }
   },
   "netlists": {
@@ -57,7 +57,7 @@
     },
     "design/sg13cmos5l/netlist/vco.spice": {
       "tree": "design/sg13cmos5l",
-      "sha256": "479eacab10a71e3b991f18c7f64b52737dd7152992d27d3151c0bb0115f79d64"
+      "sha256": "cbca345d40c5be4b8c8686451c53304600b29fbde6b0349c8d306e11092435c8"
     }
   }
 }

@@ -33,10 +33,11 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: current
-- **DUT revision**: routed GDS layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293 (pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 Amendment 1 redraw of the #195 two-OTA dump buffer, #683, GDS sha256 80a59b14...577f; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; the five non-cp GDS are byte-identical to 20261221-034901-49a4c45a); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/
+- **DUT revision**: routed GDS layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2 (pll_vco redrawn for the XBUF1 split, #356, RECORD-014; the other five GDS are byte-identical to 20261222-020503-1db2f293; pll_pfd, pll_cp, pll_loop_filter, pll_vco, pll_divider_chain; cp is the DR-010 Amendment 1 redraw of the #195 two-OTA dump buffer, #683, GDS sha256 80a59b14...577f; pll_divider_chain is the swallow-path sized first stage of DR-017/DR-018, GDS sha256 7a6e5b3e...0d28; at 20261222-020503-1db2f293 the five non-cp GDS were byte-identical to 20261221-034901-49a4c45a); schematic legs design/sg13cmos5l/netlist/<block>.spice flattened to sim/sg13cmos5l-klt-pex-signoff/dut/
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
-- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP
+- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. For #356 (RECORD-014) only the vco envelope was re-run. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP
 - **Method**: klt pex envelopes (schema_version 2); one corner per block, nominal only. cp's two benches measure the output current and, beside it (#683), the dump node VDUMP, the held VOUT and the tracking offset VDUMP - VOUT on both legs: VDUMP is an internal node of the nine-pin DUT, read hierarchically as v(xdut.vdump), a post-analysis vector read that adds no element
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-014-vco-xbuf1-redraw-pex-refresh.md` (sha256 `25edfe202660880c242d096bd8705cdfe845db13f307ad3384a3b8457f56ef6a`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md` (sha256 `26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md` (sha256 `691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-001-klt-pex-nominal-envelopes.md` (sha256 `6d27e42d100ebda96fb297222d1ab6a3b8debbada9d5cd65f002bdb403108eee`)
@@ -46,7 +47,7 @@ the min/max.
 - **Table `pex_pfd`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.pfd.json` (sha256 `c9087b9c9c7532b9c60aa88423636bded8dfc2ad2d9d5be1ae877741be28fc11`)
 - **Table `pex_cp`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json` (sha256 `929009cfe6200a88127ab6a8702dbe44f7da95a244197fef9f35e148f63a4b15`)
 - **Table `pex_loop_filter`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.loop_filter.json` (sha256 `6bfde3403b244851f358b9fdd777bcf31ad812a3d790b2f0f134e78e98137c34`)
-- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `e5296a9624af951d87005c0da2a83302d2ee17d144bbaf0784155a6a55256397`)
+- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `69abacf4c1ee1af1e795d47246a0b74a917d8a2594941f6eb02c4814861394a0`)
 - **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `f7e1c44c15c29aa08415e08c8714066ff38bc9368fcd3536e5430e87ebf1e039`)
 - **Note**: Nominal PEX, one corner per block: this is NOT a PVT result.
 - **Note**: No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.
@@ -65,10 +66,10 @@ the min/max.
 | cp DR-010 tracking offset VDUMP - VOUT, dn bench, schematic leg (nominal 10 uA point; the PVT campaign is #672) (`schematic_value`) | V | `pex_cp` | spec_row=cp_dn.request.vtrack_dn_v | 1 | 0 | 0.071858 | 0.071858 | `spec_row`: cp_dn.request.vtrack_dn_v; `corner_id`: mos_tt/novdd/27C |
 | cp DR-010 tracking offset VDUMP - VOUT, dn bench, extracted leg (nominal 10 uA point; the PVT campaign is #672) (`extracted_value`) | V | `pex_cp` | spec_row=cp_dn.request.vtrack_dn_v | 1 | 0 | 0.0721897 | 0.0721897 | `spec_row`: cp_dn.request.vtrack_dn_v; `corner_id`: mos_tt/novdd/27C |
 | loop_filter extracted-vs-schematic delta (t63_nz_s row) (`delta_pct`) | % | `pex_loop_filter` | - | 1 | 0 | 29.682 | 29.682 | `spec_row`: t63_nz_s; `corner_id`: typ/novdd/27C |
-| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 150.968 | 150.968 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 154.267 | 154.267 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 | divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | -0.001 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
-| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 3.66469e-09 | 3.66469e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
-| vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.46022e-09 | 1.46022e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 3.60963e-09 | 3.60963e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.41962e-09 | 1.41962e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 
 ### klt-pex-nominal-rerun-pinned
 
@@ -1097,6 +1098,27 @@ the min/max.
 | window width (rising) (`twin_r_s`) | s | `ladder` | - | 21 | 0 | 5.00714e-09 | 9.42309e-09 | `corner_tag`: 21 distinct (mos_ff_res_typ_27c_3.3v_3p5MHz_real .. mos_tt_res_wcs_27c_3.3v_3p5MHz_real) |
 | hysteresis as % of window (`hysteresis_pct_of_window`) | % of window | `ladder` | - | 21 | 0 | 50 | 800 | `corner_tag`: 21 distinct (mos_ff_res_typ_27c_3.3v_3p5MHz_real .. mos_tt_res_wcs_27c_3.3v_3p5MHz_real) |
 | schmitt_hv hysteresis (`hysteresis_v`) | V | `schmitt` | - | 45 | 0 | 0.83314 | 1.03465 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vsup_v`: 2.97, 3.3, 3.63 |
+
+### vco-duty-cycle-xbuf1-resize-issue188
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: netlist-snapshots/vco_issue188.spice (sha256 5345ab5e...b22cf8): RECORD-001's frozen vco.spice with XBUF1 replaced by MBP1 (sg13_hv_pmos w=8.5u) + MBN1 (sg13_hv_nmos w=4u); NOT today's design/sg13cmos5l/netlist/vco.spice (which has moved on elsewhere)
+- **Context**: schematic, not extracted; open loop, no external load
+- **Conditions**: 5 MOS corners x 3 temperatures x 4 band codes x 5 VCTRL points = 300 transient runs, plus a 4-point x 2-timestep convergence check; ngspice-46 on the klt batch fleet (job klt-sim-b48072a41655), runner klt 0.9.0, same image as RECORD-002
+- **Method**: RECORD-002's grid rerun on the XBUF1-resized DUT as a 308-deck klt sim request (testbench/gen_issue188_requests.py); duty = thigh/period from the transient
+- **Record**: `sim/sg13cmos5l-vco-duty-cycle/records/RECORD-003-xbuf1-pmos-resize-duty-closure.md` (sha256 `5e72a2d22c7300d9142b00cfa8ff3d81ff44ad6bd2ea7e799d4fd3a26fe4daed`)
+- **Table `results`**: `sim/sg13cmos5l-vco-duty-cycle/corners/results_issue188.csv` (sha256 `9068c806f57bd8e2b9e5e4fc035fec5db4201bee52e18e68bfd928ccf9a68b19`)
+- **Table `tstep`**: `sim/sg13cmos5l-vco-duty-cycle/corners/tstep_convergence_issue188.csv` (sha256 `cf23ad3c5156ef47b1625809dafa1deb09f1382775307c17808c45478503f36d`)
+- **Note**: Issue #188: duty 46.02-53.87 % over the 300-point grid, 0 below 45 % and 0 above 55 % (RECORD-002 baseline: 31 below the floor). Pre-layout, open loop, no load, no mismatch; not post-layout and not a PVT sign-off.
+- **Note**: Row 1 (period-derived frequency) shifts +2.3-2.9 % with this buffer and the Kvco band table is not re-baselined; the layout and PEX evidence for vco predate this netlist change.
+- **Gaps**: No ratified spec table (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| VCO output duty cycle, XBUF1 PMOS 8.5u (`duty_pct`) | % | `results` | - | 300 | 0 | 46.0241 | 53.866 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `band_code`: 00, 01, 10, 11; `vctrl_v`: 0.3, 0.9, 1.5, 2.1, 2.7 |
+| VCO average supply current, XBUF1 PMOS 8.5u (`idd_avg_a`) | A | `results` | - | 300 | 0 | 0.000914338 | 0.00269779 | `mos_corner`: mos_ff, mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_bcs, res_typ, res_wcs; `temp_c`: -40, 27, 125; `band_code`: 00, 01, 10, 11; `vctrl_v`: 0.3, 0.9, 1.5, 2.1, 2.7 |
+| VCO output duty cycle at 20p/5p timestep, XBUF1 PMOS 8.5u (`duty_pct`) | % | `tstep` | - | 8 | 0 | 48.8546 | 51.8693 | `mos_corner`: mos_fs, mos_sf, mos_ss, mos_tt; `res_corner`: res_typ, res_wcs; `temp_c`: 27, 125; `band_code`: 00, 11; `vctrl_v`: 0.9, 1.5, 2.7; `tstep`: 20p, 5p |
 
 ### divider-retiming-sizing-sweep
 

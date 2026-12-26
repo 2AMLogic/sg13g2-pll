@@ -23,7 +23,6 @@ Run from the repo root:
 import json
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tempfile

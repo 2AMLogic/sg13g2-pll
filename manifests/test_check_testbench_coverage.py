@@ -7,7 +7,6 @@ import contextlib
 import hashlib
 import io
 import json
-import os
 import re
 import shutil
 import sys
@@ -139,7 +138,17 @@ class Cov(CovBase):
     def test_missing_cold_start_fails(self):
         p = self.sim / "README.md"
         p.write_text(p.read_text().replace("## Cold start", "## Warm start"))
-        self.assertEqual(self.run_main()[0], 1)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn('has no "## Cold start" section', err)
+
+    def test_duplicate_cold_start_heading_fails(self):
+        p = self.sim / "README.md"
+        p.write_text("<!--\n## Cold start\n-->\n\n" + p.read_text())
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn('has 2 "## Cold start" headings, expected exactly one', err)
+        self.assertNotIn("has no", err)
 
     def test_inline_cold_start_mention_preserves_pins_and_bench_index(self):
         p = self.sim / "README.md"

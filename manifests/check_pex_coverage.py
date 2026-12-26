@@ -37,6 +37,9 @@ requires, per block:
     reports and the digital row requires the divider report. Each row uses
     its partition-specific citation first, then falls back to item 7.
 
+The only top-level JSON files allowed in reports/ are those six
+pex.<block>.json names; subdirectories (archives) are not scanned.
+
 lock_detector joined the gated blocks (#157): its envelope was produced against
 the same authoritative record as the other five (issue #152 withheld it because
 its committed PEX snapshot predated the #136 substrate-split re-route).
@@ -84,10 +87,6 @@ from _common import (  # noqa: E402
 
 SIGNOFF = "sim/sg13cmos5l-klt-pex-signoff"
 BLOCKS = ("pfd", "cp", "loop_filter", "vco", "divider_chain", "lock_detector")
-# Nothing is withheld any more: lock_detector's envelope landed (#157). The
-# mechanism stays: a report for a block the gate does not gate is an error
-# (the stray-report scan below), so future withholdings list themselves here.
-WITHHELD = {}
 REQUESTS = {"pfd": ["pfd"], "cp": ["cp_up", "cp_dn"], "loop_filter": ["loop_filter"],
             "vco": ["vco"], "divider_chain": ["divider_chain"],
             "lock_detector": ["lock_detector"]}
@@ -364,14 +363,9 @@ def main(argv=None):
     seen = [h for h in hashes.values() if h]
     if len(set(seen)) != len(seen):
         errs.append("two PEX reports share one input hash (duplicate block identity)")
-    for b, issue in WITHHELD.items():
-        stray = root / f"{SIGNOFF}/reports/pex.{b}.json"
-        if stray.exists():
-            errs.append(f"{b}: report present but evidence is withheld pending {issue}; "
-                        "promote it into BLOCKS in this gate deliberately")
     known = {f"pex.{b}.json" for b in BLOCKS}
     for p in sorted((root / SIGNOFF / "reports").glob("*.json")):
-        if p.name not in known and p.name.removeprefix("pex.").removesuffix(".json") not in WITHHELD:
+        if p.name not in known:
             errs.append(f"unexpected report {p.name} not covered by the gate")
     digital_pending = STALE_PENDING.get("divider_chain")
     # The grader uses the unqualified item as a fallback for either partition.
@@ -403,8 +397,7 @@ def main(argv=None):
             print("  " + e, file=sys.stderr)
         return 1
     stale = ", ".join(f"{b} ({i})" for b, i in STALE_PENDING.items()) or "none"
-    print(f"OK: {len(BLOCKS)} nominal PEX envelopes; flattened legs fresh except stale-pending: {stale}; "
-          f"withheld: {', '.join(f'{b} ({i})' for b, i in WITHHELD.items())}. "
+    print(f"OK: {len(BLOCKS)} nominal PEX envelopes; flattened legs fresh except stale-pending: {stale}. "
           "Nominal evidence integrity only -- not a PVT/spec pass.")
     return 0
 

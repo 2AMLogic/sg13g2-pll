@@ -228,7 +228,6 @@ def write_loop_nominal_request(pdk: pathlib.Path, out: pathlib.Path) -> None:
     (d / "corner_mm.lib").write_text(g.corner_wrapper(tech))
     (d / "pll.cir").write_text(body)
 
-    fref = g.FREF
     tstop = g.TSTOP_S
     meas = [{"name": n, "unit": u,
              "spice": f".meas tran {n} avg {e} from=2000n to={tstop * 1e9:.0f}n"}

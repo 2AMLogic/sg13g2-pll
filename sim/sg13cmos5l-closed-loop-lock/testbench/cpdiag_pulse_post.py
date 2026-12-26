@@ -41,7 +41,7 @@ def main():
             continue
         for i in range(8):
             cols[i].append(v[i])
-    t, up, dn, ic, vd = cols[0], cols[1], cols[3], cols[5], cols[7]
+    t, up, dn, ic = cols[0], cols[1], cols[3], cols[5]
     ur, uf = m.rising_edges(t, up, 1.65), m.falling_edges(t, up, 1.65)
     dr, df = m.rising_edges(t, dn, 1.65), m.falling_edges(t, dn, 1.65)
     evs = [l.strip().split(",") for l in open(f"{work}/events.csv")][1:]

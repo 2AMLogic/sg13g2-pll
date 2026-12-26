@@ -46,8 +46,6 @@ pinned-closure value.  Submit with (host policy: no local ngspice grids):
     klt sim otabuf_control.pinned.request.json --backend batch --wait-for-capacity 600 ...
 """
 import argparse
-import copy
-import csv
 import json
 import pathlib
 import re

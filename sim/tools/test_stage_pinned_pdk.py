@@ -77,6 +77,18 @@ def fenced(text, fence="```", info=""):
     return f"{fence}{info}\n{text}{fence}\n"
 
 
+def quoted_headings(pin):
+    """Markdown that quotes the `## Cold start` heading, with a lookalike pin
+    at `pin`, in each construct a reader might be expected to skip."""
+    example = (f"## Cold start\nPDK-PIN ihp-sg13cmos5l {pin}\n"
+               "## End of example\n")
+    return {"plain": example,
+            "fence": fenced(example),
+            "list item": f"- Tasks\n\n  ```markdown\n{example}  ```\n",
+            "HTML comment": f"<!--\n{example}-->\n",
+            "pre block": f"<pre>\n{example}</pre>\n"}
+
+
 def make_synthetic_pdk(root):
     """A minimal ihp-sg13cmos5l-shaped tree: corner libraries whose
     `.include` closure mixes `.include`, `.INCLUDE`, `.inc` and indented
@@ -362,30 +374,36 @@ class ResolvePinnedPdk(unittest.TestCase):
     def test_verify_pin_ignores_a_lookalike_line_outside_the_cold_start(self):
         # The helper used to take the first concrete pin line anywhere in the
         # file, so a lookalike ahead of the heading passed this checkout
-        # while the item-9 gate held the Cold start pin (#686).  Wherever the
-        # lookalike sits -- also as a `## Cold start` example fenced ahead of
-        # the real section, which the shared reader used to take for the
-        # heading itself (#694) -- only the section's own pin is compared
-        # against.
+        # while the item-9 gate held the Cold start pin (#686).  Only the
+        # section's own pin is compared against.
         with TemporaryDirectory() as td:
             tree, readme, head = self._git_fixture(td)
             lookalike = f"PDK-PIN ihp-sg13cmos5l {head}\n"
             for planted in (cold_start_readme("0" * 40, before=lookalike),
                             cold_start_readme("0" * 40,
                                               before="## Cold start example\n" + lookalike),
-                            cold_start_readme("0" * 40,
-                                              before=fenced(f"## Cold start\n{lookalike}")),
-                            cold_start_readme("0" * 40,
-                                              before=("-\n\n  ```markdown\n"
-                                                      f"## Cold start\n{lookalike}"
-                                                      "## Next example section\n"
-                                                      "  ```\n\n")),
                             cold_start_readme("0" * 40, after=lookalike)):
                 readme.write_text(planted)
                 with self.assertRaises(SystemExit) as ctx:
                     spp.resolve_pinned_pdk(str(tree), prog="gen.py",
                                            verify_pin_readme=readme)
                 self.assertIn(f"pins {'0' * 40}", str(ctx.exception))
+
+    def test_verify_pin_refuses_a_second_cold_start_heading(self):
+        # #721: a quoted copy of the heading is refused wherever it sits, so
+        # its pin never admits a checkout.
+        committed = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            for name, earlier in quoted_headings(head).items():
+                for base in (committed, cold_start_readme(head)):
+                    with self.subTest(name=name):
+                        readme.write_text(earlier + "\n" + base)
+                        with self.assertRaises(SystemExit) as ctx:
+                            spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                                   verify_pin_readme=readme)
+                        self.assertIn("no 'PDK-PIN ihp-sg13cmos5l <sha>' line",
+                                      str(ctx.exception))
 
     def test_verify_pin_against_the_real_readme_reads_its_cold_start_pin(self):
         # #686's reproduction: the checkout's own HEAD planted as a pin line
@@ -402,28 +420,6 @@ class ResolvePinnedPdk(unittest.TestCase):
                                        verify_pin_readme=readme)
             self.assertIn(f"--pinned-pdk is at {head}", str(ctx.exception))
             self.assertNotEqual(head, cs.read_pins(readme)["ihp-sg13cmos5l"])
-
-    def test_document_fence_after_a_nested_list_heading(self):
-        committed = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
-        section = cs.section(committed)  # Includes the bench index.
-        pins = cs.pins(committed)
-        with TemporaryDirectory() as td:
-            tree, readme, head = self._git_fixture(td)
-            for item in ("- ### Setup", "1. ### Setup", "- 1. ### Setup"):
-                for fence in ("```", "~~~"):
-                    with self.subTest(item=item, fence=fence):
-                        prefix = (f"- Tasks\n  {item}\nExample follows.\n\n"
-                                  f"  {fence}markdown\n## Cold start\n"
-                                  f"PDK-PIN ihp-sg13cmos5l {head}\n"
-                                  f"## End of example\n  {fence}\n\n")
-                        text = prefix + committed
-                        self.assertEqual(cs.section(text), section)
-                        self.assertEqual(cs.pins(text), pins)
-                        readme.write_text(text)
-                        with self.assertRaises(SystemExit) as ctx:
-                            spp.resolve_pinned_pdk(str(tree), prog="gen.py",
-                                                   verify_pin_readme=readme)
-                        self.assertIn(f"pins {pins['ihp-sg13cmos5l']}", str(ctx.exception))
 
     def test_verify_pin_requires_a_concrete_cold_start_pin(self):
         # No section, no line for the tree and an UNKNOWN pin are all "no
@@ -462,72 +458,30 @@ class ColdStartReader(unittest.TestCase):
         self.assertEqual(cs.pins(text),
                          {"ihp-sg13cmos5l": "a" * 40, "ihp-sg13g2": SG13G2_PIN})
 
-    def test_a_heading_inside_an_earlier_fenced_example_is_not_the_section(self):
-        # #694: the reader took the first `## Cold start` line in the file,
-        # so a documentation example fenced ahead of the real section --
-        # heading and lookalike pin -- supplied the pins.
+    def test_a_second_heading_line_means_no_section_and_no_pins(self):
+        # #721: exactly one `## Cold start` line, or nothing is read.
         a, b = "a" * 40, "b" * 40
-        example = f"## Cold start\nPDK-PIN ihp-sg13cmos5l {a}\n"
-        for earlier in (fenced(example),
-                        fenced(fenced(example, info="markdown"), fence="~~~~"),
-                        fenced(example, fence="~~~")):
-            with self.subTest(earlier=earlier):
-                text = earlier + "\n" + cold_start_readme(b)
-                for variant in (text, text.replace("\n", "\r\n")):
-                    self.assertEqual(cs.pins(variant),
-                                     {"ihp-sg13cmos5l": b, "ihp-sg13g2": SG13G2_PIN})
-                    self.assertTrue(cs.section(variant).lstrip("\r\n").startswith(
-                        "How a third party reproduces"))
-
-    def test_a_heading_inside_a_fence_does_not_end_the_section(self):
-        # The reader also ended the section at the next `## ` line in the
-        # file, so a heading quoted in an example inside the real section cut
-        # it short of the pins and bench-index rows that follow.
-        b = "b" * 40
-        row = ("| `sg13cmos5l-closed-loop-lock` | `testbench/run.sh` | "
-               "`PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-closed-loop-lock/testbench/run.sh` |\n")
-        text = cold_start_readme(b).replace(
+        real = cold_start_readme(b)
+        cases = {name: earlier + "\n" + real
+                 for name, earlier in quoted_headings(a).items()}
+        cases["after the section"] = real + "\n## Cold start\n"
+        cases["inside the section"] = real.replace(
             "**Pinned PDK revisions.**",
             fenced("## Cold start\n") + "\n**Pinned PDK revisions.**", 1)
-        text = text.replace("\n### Provenance addenda",
-                            "\n" + row + "\n### Provenance addenda", 1)
-        self.assertEqual(cs.pins(text), {"ihp-sg13cmos5l": b,
-                                         "ihp-sg13g2": SG13G2_PIN})
-        self.assertIn(row, cs.section(text))
-        self.assertNotIn("## Next section", cs.section(text))
+        for name, text in cases.items():
+            for variant in (text, text.replace("\n", "\r\n")):
+                with self.subTest(name=name, crlf=variant != text):
+                    self.assertIsNone(cs.section(variant))
+                    self.assertEqual(cs.pins(variant), {})
 
-    def test_fence_lines_are_markdowns(self):
-        # CommonMark §4.5: three or more backticks or tildes indented at most
-        # three spaces (a backtick fence's info string holds no backtick),
-        # closed only by the same character, at least as long, alone on its
-        # line -- and left open, it runs to the end of the text.
-        a, b = "a" * 40, "b" * 40
-        example = f"## Cold start\nPDK-PIN ihp-sg13cmos5l {a}\n"
-        real = f"## Cold start\nPDK-PIN ihp-sg13cmos5l {b}\n"
-        for earlier in (fenced("```\n" + example, fence="````"),
-                        fenced("```markdown\n" + example, fence="````"),
-                        fenced("~~~\n" + example),
-                        fenced("```\n" + example, fence="~~~")):
-            with self.subTest(earlier=earlier):
-                self.assertEqual(cs.pins(earlier + "\n" + real),
-                                 {"ihp-sg13cmos5l": b})
-        self.assertIsNone(cs.section("```\n" + example))
-        self.assertEqual(cs.pins("```\n" + example), {})
-        for not_a_fence in ("    ```\n", "``` a `b`\n"):
-            with self.subTest(not_a_fence=not_a_fence):
-                self.assertEqual(cs.pins(not_a_fence + real),
-                                 {"ihp-sg13cmos5l": b})
-
-    def test_only_ascii_space_and_tab_can_follow_a_closing_fence(self):
-        readme = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
-        for fence in ("```", "~~~"):
-            with self.subTest(fence=fence):
-                prefix = (f"{fence}markdown\n{fence}\u00a0\n## Cold start\n"
-                          f"PDK-PIN ihp-sg13cmos5l {'a' * 40}\n"
-                          f"## More example text\n{fence} \t\n\n")
-                self.assertEqual(cs.pins(prefix + readme), cs.pins(readme))
-                # Include the entire bench index in the comparison.
-                self.assertEqual(cs.section(prefix + readme), cs.section(readme))
+    def test_the_rule_reads_heading_lines_not_markdown(self):
+        # The two other consequences of #721: a lone heading is the section
+        # even inside a fence, and any later `## ` line ends it.
+        pin = "PDK-PIN ihp-sg13cmos5l " + "a" * 40 + "\n"
+        self.assertEqual(cs.pins(fenced("## Cold start\n" + pin)),
+                         {"ihp-sg13cmos5l": "a" * 40})
+        self.assertEqual(cs.pins("## Cold start\n" + fenced("## Quoted\n") + pin),
+                         {})
 
     def test_list_fences_leave_the_following_section_visible(self):
         readme = cold_start_readme("b" * 40)
@@ -542,35 +496,10 @@ class ColdStartReader(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 self.assertEqual(cs.section(prefix + readme), cs.section(readme))
 
-    def test_document_fences_after_lists_and_marker_like_prose(self):
-        for prefix in ("- ```sh\n  ```\n ```\n", "- - -\n   ```\n",
-                       "prose\n2. more prose\n   ```\n", "prose\n+\n  ```\n"):
-            with self.subTest(prefix=prefix):
-                self.assertIsNone(cs.section(prefix + "## Cold start\n"))
-
     def test_unindented_prose_continues_a_nested_list_paragraph(self):
-        # The shell fence still belongs to the outer item after the lazy
-        # paragraph continuation, so the real heading ends that fence.
         readme = cold_start_readme("b" * 40)
         prefix = "- Tasks\n  1. Setup\ncontinued here\n\n  ```sh\n"
         self.assertEqual(cs.section(prefix + readme), cs.section(readme))
-
-    def test_blank_line_ends_an_empty_list_item_before_a_document_fence(self):
-        readme = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
-        for marker, indent, blank in (("-", "  ", ""),
-                                      ("+ ", "  ", " "),
-                                      ("*\t", "  ", "\t"),
-                                      ("1.", "   ", ""),
-                                      ("9) ", "   ", "  "),
-                                      (" -", "   ", "")):
-            for fence in ("```", "~~~"):
-                with self.subTest(marker=marker, fence=fence):
-                    prefix = (f"{marker}\n{blank}\n{indent}{fence}markdown\n"
-                              f"## Cold start\nPDK-PIN ihp-sg13cmos5l {'a' * 40}\n"
-                              f"## Next example section\n{indent}{fence}\n\n")
-                    self.assertEqual(cs.pins(prefix + readme), cs.pins(readme))
-                    # The entire section, including the bench index, survives.
-                    self.assertEqual(cs.section(prefix + readme), cs.section(readme))
 
     def test_unknown_pin_is_read_and_a_repeated_tree_keeps_its_last_line(self):
         text = cold_start_readme("UNKNOWN")

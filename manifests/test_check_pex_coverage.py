@@ -87,6 +87,14 @@ class Pex(unittest.TestCase):
                 self.fails(f"{b}: missing PEX report")
                 shutil.copy(REPO / S / "reports" / f"pex.{b}.json", self.rep(b))
 
+    def test_unexpected_top_level_report_fails(self):
+        for name in ("pex.example.json", "example.json"):
+            with self.subTest(name):
+                stray = self.root / S / "reports" / name
+                stray.write_text("{}")
+                self.fails(f"unexpected report {name} not covered by the gate")
+                stray.unlink()
+
     def test_failed_status(self):
         self.edit(self.rep("pfd"), lambda d: d.update(status="fail", failed=1))
         self.fails("pfd: status 'fail'")

@@ -9,6 +9,12 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #725**: feat(design): add the #514 candidate's divider cells and per-corner resume requests
+- **PR #724**: feat(sim): score the mixed XD0 divider front end on the fleet
+- **PR #723**: feat(sim): screen XD0 divider candidates on the DR-018 chain
+
 ### 2026-12-23
 
 - **PR #703**: Bump Repo Skills 0.29.20 -> 0.29.29

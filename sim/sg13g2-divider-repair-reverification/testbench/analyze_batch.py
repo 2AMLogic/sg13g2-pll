@@ -3,7 +3,7 @@
 original RECORD-001 CSV column layout in NEW files (*_r002.csv); the original
 CSVs are never touched.  A measurement with no value is written NA (the same
 convention as the original harness)."""
-import csv, glob, json, os, re
+import csv, json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = os.path.join(HERE, "..", "corners")
 def load(n): return json.load(open(os.path.join(C, "reports", n + ".klt-report.json")))
