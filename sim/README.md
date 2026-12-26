@@ -222,13 +222,14 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   supersedes it (#250).
 * A `RECORD-*.md` (including a rerun) may cite revisions for more than one
   known tree, written `PDK <tree> revision <hex>`, `<tree> <hex>` or
-  `<tree path> at git <hex>`. The tree name, revision qualifier and hash
-  may wrap within a paragraph. Each
+  `<tree path> at git <hex>`. Qualified and unqualified citations may wrap
+  within a paragraph. Each
   tree-qualified revision is compared with **that tree's** pin; a mismatch is
   a DISCREPANCY unless an `old-revision` addendum marks that tree and
   revision for the record. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
   content through the upstream symlinks (cite both trees; never drop one).
-  A `PDK inputs:` field can name the trees a record used. The gate also
+  A `PDK inputs:` field can name the trees a record used on the same line
+  or in indented list items. The gate also
   recognizes explicit sources such as “symlinked from the sibling
   `ihp-sg13g2` tree”. Each named input needs its own revision, including
   when another input has a former-pin mark.

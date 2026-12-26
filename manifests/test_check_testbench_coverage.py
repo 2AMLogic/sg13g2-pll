@@ -649,6 +649,27 @@ class OldRevision(AddendaBase):
         self.assertEqual(rc, 0, err)
         self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
 
+    def test_wrapped_citations_check_the_primary_revision_with_a_valid_sibling(self):
+        forms = (
+            "- **PDK revision:**\n  `{rev}`\n",
+            "- PDK\n  revision\n  `{rev}`\n",
+            "- PDK `ihp-sg13cmos5l`\n  revision\n  `{rev}`\n",
+            "- `~/share/pdk/ihp-sg13cmos5l` at\n  git\n  `{rev}`\n",
+        )
+        for form in forms:
+            for rev in (OLD, REV2, PIN):
+                with self.subTest(form=form, revision=rev):
+                    body = ("- **Simulator:** ngspice-47\n" + form.format(rev=rev)
+                            + f"- PDK `ihp-sg13g2` revision `{PIN_G2}`\n")
+                    self.new_record(body)
+                    rc, err = self.run_main()
+                    if rev == PIN:
+                        self.assertEqual((rc, err), (0, ""))
+                    else:
+                        self.assertEqual(rc, 1, err)
+                        self.assertEqual(err.count("DISCREPANCY"), 1, err)
+                        self.assertIn(f"cites PDK revision {rev}, pin is {PIN} (ihp-sg13cmos5l)", err)
+
     def test_marked_checkout_preserves_partial_supersession(self):
         rel = ("sg13cmos5l-closed-loop-lock/records/"
                "RECORD-006-cp-dynamic-charge-term-diagnostic.md")
@@ -690,8 +711,27 @@ class OldRevision(AddendaBase):
         self.assertEqual(rc, 0, err)
         self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
 
-    def test_tree_and_hash_in_separate_paragraphs_are_not_a_citation(self):
-        self.assertEqual(chk.cited_revisions(f"`ihp-sg13cmos5l`\n\n  `{OLD}`"), set())
+    def test_citations_do_not_cross_markdown_block_boundaries(self):
+        for prefix in ("`ihp-sg13cmos5l` at git", "PDK revision"):
+            for following in (f"\n  \n  `{OLD}`", f"\n- `{OLD}`", f"\n## Result\n`{OLD}`"):
+                with self.subTest(prefix=prefix, following=following):
+                    self.assertEqual(chk.cited_revisions(prefix + following), set())
+
+    def test_mark_cannot_supply_a_revision_for_a_bulleted_input(self):
+        for field in ("PDK inputs:\n  - `ihp-sg13cmos5l`\n  - `ihp-sg13g2`\n",
+                      "- **PDK inputs:**\n\n  1. `ihp-sg13cmos5l`\n\n  2. `ihp-sg13g2`\n"):
+            with self.subTest(field=field):
+                body = f"- **Simulator:** ngspice-47\n- PDK revision `{OLD}`\n" + field
+                rel = self.old_record(body)
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1, err)
+                self.assertIn(f"{rel}: no PDK revision cited for ihp-sg13g2", err)
+                self.assertNotIn("DISCREPANCY", err)
+
+                self.old_record(body + f"- PDK `ihp-sg13g2` revision `{PIN_G2}`\n")
+                rc, out, err = self.run_capture()
+                self.assertEqual(rc, 0, err)
+                self.assertIn(f"old-revision {rel}: cites PDK revision {OLD}", out)
 
     def test_marked_record_passes_and_is_reported_as_old_revision(self):
         forms = {"qualified": f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n",

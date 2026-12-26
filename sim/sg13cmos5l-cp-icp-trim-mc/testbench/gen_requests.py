@@ -95,8 +95,8 @@ def hv_defaults(text):
         yield name.lower(), value
 
 
-def check_mismatch_enabled(models: pathlib.Path) -> list[pathlib.Path]:
-    """Verify the declarations selected in every requested mismatch corner."""
+def check_mismatch_enabled(models: pathlib.Path) -> list[str]:
+    """Verify every requested mismatch corner and return the proof paths as strings."""
     corner_lib = (models / CORNER_LIB).resolve()
     if not corner_lib.is_file():
         raise SystemExit(f"mm_ok guard: {corner_lib} is not a readable file")
@@ -130,7 +130,7 @@ def check_mismatch_enabled(models: pathlib.Path) -> list[pathlib.Path]:
                 default = f"mm_ok={value:g}" if value is not None else "no numeric mm_ok default"
                 problems.append(f"{corner}: {dev} has {default} in {src}")
             else:
-                proof.add(src)
+                proof.add(str(src))
     if problems:
         raise SystemExit(
             "mm_ok guard: expected mm_ok=1 for both HV MOS devices in each mismatch section.\n"
@@ -217,7 +217,7 @@ def main() -> None:
          corners={"process": [POSITIVE_CORNER], "temperature_c": [27]},
          monte_carlo={"n": 3, "seed": 178, "vary": "mismatch"})
     print(f"mm_ok guard: per-instance mismatch enabled by default in {pdk}"
-          f" (proof read from {', '.join(map(str, proof))})")
+          f" (proof read from {', '.join(proof)})")
 
 
 if __name__ == "__main__":

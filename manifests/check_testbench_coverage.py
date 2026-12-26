@@ -18,7 +18,7 @@ For every sim/<slug>/ that has a records/ directory the gate requires:
   * the slug is in the index, and every indexed slug exists (both ways);
   * the indexed entry point exists inside the bench and is executable;
   * the invocation documents that entry point (contains its basename);
-  * every records/RECORD-*.md cites a PDK revision (a line naming the PDK
+  * every records/RECORD-*.md cites a PDK revision (a paragraph naming the PDK
     ``revision``/``commit`` or a tree checkout with a >=12-hex SHA) and a
     tool version (ngspice-NN or klt X.Y). A cited revision that disagrees with the pin for
     the cited PDK tree (the bench's for an unqualified citation) is a
@@ -159,11 +159,16 @@ ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", r
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
 TREE_NAMES = "|".join(TREES)
 TREE_NAME_RE = re.compile(rf"\b({TREE_NAMES})\b", re.I)
-# Explicit input lists include their indented Markdown continuation lines.
+LIST_MARKER = r"(?:[-+*]|\d+[.)])[ \t]+"
+LIST_ITEM_RE = re.compile(LIST_MARKER)
+BLOCK_LINE_RE = re.compile(r"^(?:#{1,6}(?:[ \t]|$)|[>|]|`{3,}|~{3,}|(?:[-*_][ \t]*){3,}$)")
+# Explicit fields include more deeply indented continuation lines and list
+# items, including a child list item separated by blank lines.
 # A general `PDK:` paragraph can also discuss trees installed on other hosts.
 INPUT_FIELD_RE = re.compile(
-    r"^[ \t]*(?:[-*][ \t]+)?(?:\*\*)?(?:PDK inputs?|model inputs?|OSDI objects?)"
-    r"(?:\*\*)?:[^\n]*(?:\n[ \t]+(?![-*][ \t])\S[^\n]*)*", re.I | re.M)
+    rf"^(?P<indent>[ \t]*)(?:{LIST_MARKER})?(?:\*\*)?(?:PDK inputs?|model inputs?|OSDI objects?)"
+    r"(?:\*\*)?:[^\n]*(?:\n(?P=indent)[ \t]+\S[^\n]*"
+    rf"|(?:\n[ \t]*)+\n(?P=indent)[ \t]+{LIST_MARKER}\S[^\n]*)*", re.I | re.M)
 # Records also identify the source of a model or object in running prose.
 INPUT_SOURCE_RE = re.compile(
     r"\b(?:models?|objects?|inputs?|symlinks?|symlinked|read|loaded|staged|resolved)"
@@ -175,9 +180,7 @@ INPUT_SOURCE_RE = re.compile(
 FORMER_PINS = {
     "ihp-sg13cmos5l": {"607e18d4bd9214a52575c194b4181ef449f9252f"},
 }
-# A tree-qualified citation may wrap onto the next Markdown line. Allow
-# indentation and backticks around the wrap, but stop at a paragraph break.
-TREE_SEP = r"[ \t:=@`]*(?:\r?\n[ \t:=@`]*)?"
+TREE_SEP = r"[ \t:=@`]*"
 TREE_REV_RE = re.compile(
     rf"\b({TREE_NAMES})\b{TREE_SEP}"
     rf"(?:(?:revision|commit|rev|at[ \t]+git)\b{TREE_SEP})?([0-9a-f]{{12,40}})\b", re.I)
@@ -369,6 +372,19 @@ def parse_readme(sim):
             {m[0]: m[1:] for m in ROW_RE.findall(sect)}, [])
 
 
+def join_citation_lines(text):
+    """Treat soft wraps as spaces and keep Markdown block boundaries."""
+    parts = []
+    previous_prose = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        prose = bool(line) and not BLOCK_LINE_RE.match(line)
+        soft_wrap = previous_prose and prose and not LIST_ITEM_RE.match(line)
+        parts.extend((" " if soft_wrap else "\n", line))
+        previous_prose = prose
+    return "".join(parts)
+
+
 def cited_revisions(text, bench_tree=None):
     """Return distinct (tree, revision) pairs, lowercased.
 
@@ -377,6 +393,7 @@ def cited_revisions(text, bench_tree=None):
     span. A separate unqualified occurrence of the same hash still belongs
     to the bench tree (None when checking recovered provenance).
     """
+    text = join_citation_lines(text)
     qualified = {m.span(2): (m.group(1).lower(), m.group(2).lower())
                  for m in TREE_REV_RE.finditer(text)}
     unqualified = {(bench_tree, m.group(1).lower())

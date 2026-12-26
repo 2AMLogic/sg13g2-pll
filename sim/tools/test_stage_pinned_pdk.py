@@ -26,6 +26,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -714,7 +715,7 @@ class GeneratorsEndToEnd(unittest.TestCase):
 
             nominal.write_text(disabled)
             mismatch.write_text(enabled.replace("d g s b\n", "d g s b ; previous mm_ok=0\n"))
-            self.assertEqual(gen_requests.check_mismatch_enabled(models), [mismatch])
+            self.assertEqual(gen_requests.check_mismatch_enabled(models), [str(mismatch)])
 
             # All requested corners must pass, even if one uses different inputs.
             corner_lib = models / "cornerMOShv.lib"
@@ -724,6 +725,41 @@ class GeneratorsEndToEnd(unittest.TestCase):
             with self.assertRaises(SystemExit) as cm:
                 gen_requests.check_mismatch_enabled(models)
             self.assertIn(f"mos_ff_mismatch: sg13_hv_pmos has mm_ok=0 in {nominal}", str(cm.exception))
+
+    def test_gen_otabuf_mc_reports_the_proof_after_writing_requests(self):
+        sys.path.insert(0, str(CPMC))
+        try:
+            import gen_otabuf_mc
+            import gen_otabuf_pvt_pinned
+            from gen_requests import MISMATCH_CORNERS
+        finally:
+            sys.path.remove(str(CPMC))
+        with TemporaryDirectory() as td:
+            work = Path(td)
+            pdk = make_synthetic_pdk(work)
+            tech = pdk / "libs.tech" / "ngspice"
+            corner_lib = tech / "models" / gen_otabuf_mc.SEED
+            mismatch = tech / "models" / "sg13g2_moshv_mod_mismatch.lib"
+            corner_lib.write_text("".join(
+                f".lib {corner}\n.include {mismatch.name}\n.endl {corner}\n"
+                for corner in MISMATCH_CORNERS))
+            mismatch.write_text(".subckt sg13_hv_nmos d g s b\n+ mm_ok=1\n.ends\n"
+                                ".subckt sg13_hv_pmos d g s b\n+ mm_ok=1\n.ends\n")
+            fixture_inputs = [corner_lib, mismatch]
+            fixture_inputs.extend(tech / "osdi" / f"{name}.osdi" for name in gen_otabuf_mc.OSDI)
+            digests = {file.relative_to(tech).as_posix(): spp.sha256(file) for file in fixture_inputs}
+            out = io.StringIO()
+            with (mock.patch.object(gen_otabuf_pvt_pinned, "PINNED", digests),
+                  mock.patch.object(gen_otabuf_mc, "HERE", work),
+                  mock.patch.object(sys, "argv", [gen_otabuf_mc.PROG, "--pinned-pdk", str(pdk)]),
+                  contextlib.redirect_stdout(out)):
+                gen_otabuf_mc.main()
+
+            self.assertEqual({p.name for p in work.glob("*.request.json")}, {
+                "otabuf_mc.request.json", "otabuf_mc_negative_control.request.json",
+                "otabuf_mc_positive_probe.request.json",
+            })
+            self.assertIn(f"(proof read from {mismatch})", out.getvalue().splitlines()[-1])
 
 
     def test_gen_rerun319_stage_pinned_imported(self):
