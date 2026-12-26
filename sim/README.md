@@ -239,7 +239,9 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   a DISCREPANCY unless an `old-revision` addendum marks that tree and
   revision for the record. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
   content through the upstream symlinks (cite both trees; never drop one).
-  An unqualified revision is compared with the bench tree's pin, as before.
+  An unqualified citation uses the bench tree's pin, even when the same
+  SHA is also cited separately for another tree. The mark must name the
+  former pin of the tree whose citation it covers.
 * The gate fails closed on: missing fields, bad hash, dangling or cross-bench
   references, a rerun that does not cite the original (unrelated), cyclic or
   self supersession, duplicate addenda for one record, unknown PDK tree or
@@ -354,7 +356,7 @@ DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
 
-**Records that cite `607e18d4...`.** Sixty-four `sg13cmos5l-*` records across
+**Records that cite `607e18d4...`.** Sixty-six `sg13cmos5l-*` records across
 16 benches cite the former pin; each carries an `old-revision` addendum, and
 the gate lists them on every run. #731 did not rerun them. They did **not**
 all run on a `607e18d4...` tree: some name a `f7bca326...` install as the

@@ -25,7 +25,7 @@ unresolved and item 9 stays `unmet`. Execution belongs to the batch issues
 
 Moved since: #731 (2026-12-25) re-pinned `ihp-sg13cmos5l` to
 `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` without rerunning anything. The
-64 `sg13cmos5l-*` records that cite `607e18d4...` each carry an
+66 `sg13cmos5l-*` records that cite `607e18d4...` each carry an
 `old-revision` addendum (`sim/README.md`, "Provenance addenda"). This
 file's inventory, and its "today", are as of the base commit above.
 

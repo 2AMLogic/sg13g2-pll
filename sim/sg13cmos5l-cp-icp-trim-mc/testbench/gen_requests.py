@@ -3,9 +3,9 @@
 
     python3 -I gen_requests.py --pinned-pdk DIR     (or PINNED_PDK=DIR)
 
-`DIR` is an `ihp-sg13cmos5l` tree at `sim/README.md`'s
-`PDK-PIN ihp-sg13cmos5l 607e18d4...`.  There is no `$PDK_ROOT` fallback, and
-that is load-bearing -- see "Why the pinned tree, and the mm_ok guard" below.
+`DIR` is an `ihp-sg13cmos5l` tree at the historical revision
+`607e18d4bd9214a52575c194b4181ef449f9252f` for reproducing this campaign.
+There is no `$PDK_ROOT` fallback; see the mm_ok guard below.
 
 mc.request.json                the campaign: 5 mismatch-enabled process
                                corners x 3 temperatures x N=100, seed 178,
@@ -22,9 +22,9 @@ exercises the same deck path as the campaign.
 Why the pinned tree, and the mm_ok guard
 ----------------------------------------
 IHP moved the per-instance mismatch enable between the two `ihp-sg13cmos5l`
-revisions `sim/README.md` names.  In the pin (`607e18d4...`) the HV MOS
+revisions `sim/README.md` names.  In the former pin (`607e18d4...`) the HV MOS
 mismatch subcircuits default to `mm_ok=1`, so every instance draws.  In the
-newer install (`f7bca326...`) that default is `mm_ok=0` and the enable moved
+current pin (`f7bca326...`) that default is `mm_ok=0` and the enable moved
 to the xschem symbol, which now emits `mm_ok=@mm_ok` per instance.  This
 repo's `design/sg13cmos5l/netlist/cp.spice` was netlisted with the older
 symbols, so its MOS instance lines carry no `mm_ok` at all: run against the
@@ -37,12 +37,11 @@ aborts unless the HV MOS subcircuits default to `mm_ok=1`.
 See ../records/RECORD-002 and ../README.md "Mismatch is PDK-revision
 sensitive".
 
-Running on the pin is also what `sim/README.md`'s provenance contract
-requires of a record (`manifests/check_testbench_coverage.py` fails a record
-citing any revision that is not the pin), and it is the same mechanism
+The committed campaign records cite the former pin and carry
+`old-revision` addenda according to `sim/README.md`'s provenance contract.
+The staging mechanism is the same one
 `../../sg13cmos5l-vco-kvco-table/testbench/gen_rerun318.py` uses for issue
-#318: the pinned bytes are shipped with the job rather than resolved on the
-worker.  Here the shipping mechanism is `options.stage_model_inputs`, which
+#318: `options.stage_model_inputs`, which
 stages `models.lib`'s whole `.include` closure plus the OSDI objects from the
 *submitting* host and reports a sha256 per staged file in the response's
 `environment.staged_model_inputs[]` -- so the record can state the bytes that
@@ -99,7 +98,7 @@ def check_mismatch_enabled(models: pathlib.Path) -> list[str]:
             "This repo's netlists carry no `mm_ok=` on their MOS instance "
             "lines, so a campaign against this tree would return sigma "
             "exactly 0 on every measurement and still report `pass`. Point "
-            "--pinned-pdk at sim/README.md's PDK-PIN tree "
+            "--pinned-pdk at the historical tree required by this campaign "
             "(607e18d4..., where the default is mm_ok=1). See the module "
             "docstring and ../records/RECORD-002.")
     return proof
@@ -109,7 +108,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument(
         "--pinned-pdk", default=None,
-        help="an ihp-sg13cmos5l tree at sim/README.md's PDK-PIN revision "
+        help="an ihp-sg13cmos5l tree at the historical campaign revision "
              "607e18d4... (env: PINNED_PDK). Required: there is no $PDK_ROOT "
              "fallback, see the module docstring.")
     a = ap.parse_args()

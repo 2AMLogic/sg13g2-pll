@@ -38,8 +38,8 @@ the two `ihp-sg13cmos5l` revisions `../README.md` names:
 
 | Tree | `.subckt sg13_hv_[np]mos … mm_ok=` | Enable lives in |
 |---|---|---|
-| `PDK-PIN` `607e18d4…` (the repo's reproducibility target) | `1` | the model file's own default |
-| install pin `f7bca326…` (what the fleet image and `$PDK_ROOT` carry today) | `0` | the xschem symbol, which now netlists `mm_ok=@mm_ok` per instance |
+| Historical revision `607e18d4…` (required by this campaign) | `1` | the model file's own default |
+| Current repository pin `f7bca326…` (what the fleet image and `$PDK_ROOT` carry) | `0` | the xschem symbol, which now netlists `mm_ok=@mm_ok` per instance |
 
 `design/sg13cmos5l/netlist/cp.spice` was netlisted with the **older**
 symbols, so its MOS instance lines carry no `mm_ok=` at all. Run this bench
@@ -192,12 +192,15 @@ re-grade — see `records/RECORD-003`, "The `negative_control` warning".
 
 ## Cold start
 
-The pinned tree is an `ihp-sg13cmos5l` git checkout at `../README.md`'s
-`PDK-PIN ihp-sg13cmos5l 607e18d4…`. On the fleet workers it is the
+To reproduce this campaign, use an `ihp-sg13cmos5l` git checkout at the
+historical revision `607e18d4bd9214a52575c194b4181ef449f9252f`, the former
+repository pin. On the fleet workers it is the
 `~/share/pdk/ihp-sg13cmos5l.bak-<timestamp>` directory the 2026-10-15 PDK
-sync renamed aside (`git rev-parse HEAD` must print the pin); elsewhere,
-clone that commit. `$PDK_ROOT` is deliberately **not** used — see "Mismatch
-is PDK-revision sensitive" above.
+sync renamed aside. Verify its revision with `git rev-parse HEAD`; elsewhere,
+clone that commit. The current repository pin, `f7bca326…`, defaults to
+`mm_ok=0` and the generator rejects it. Supply the historical checkout
+explicitly through `--pinned-pdk` (see "Mismatch is PDK-revision sensitive"
+above).
 
     export PINNED_PDK=<ihp-sg13cmos5l checkout at 607e18d4...>
     cd sim/sg13cmos5l-cp-icp-trim-mc

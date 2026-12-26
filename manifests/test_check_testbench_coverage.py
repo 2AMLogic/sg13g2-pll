@@ -572,9 +572,9 @@ class OldRevision(AddendaBase):
     mark names that cited revision per tree; the gate reports the citation as old-revision instead
     of failing it, and changes nothing else about the record."""
 
-    def old_record(self, body, name="RECORD-099-old.md", **kw):
+    def old_record(self, body, name="RECORD-099-old.md", slug=SLUG, **kw):
         """A new record and an old-revision mark naming the old cmos5l revision."""
-        rel = self.new_record(body, name=name).relative_to(self.sim).as_posix()
+        rel = self.new_record(body, slug=slug, name=name).relative_to(self.sim).as_posix()
         kw.setdefault("name", f"ADDENDUM-099-mark-{Path(name).stem}.md")
         kw.setdefault("PDK", f"ihp-sg13cmos5l {OLD}")
         self.addendum(rel, "old-revision", **kw)
@@ -599,16 +599,15 @@ class OldRevision(AddendaBase):
             self.assertIn(f"marked by {add.relative_to('sim').as_posix()}", text)
 
     def test_marked_record_passes_and_is_reported_as_old_revision(self):
-        forms = {"qualified": (f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n",
-                               " (ihp-sg13cmos5l)"),
-                 "unqualified": (f"ngspice-46, PDK revision {OLD}\n", "")}
-        for form, (body, where) in forms.items():
+        forms = {"qualified": f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n",
+                 "unqualified": f"ngspice-46, PDK revision {OLD}\n"}
+        for form, body in forms.items():
             with self.subTest(citation=form):
                 rel = self.old_record(body, name=f"RECORD-098-{form}.md")
                 rc, out, err = self.run_capture()
                 self.assertEqual(rc, 0, err)
                 self.assertIn(f"  old-revision {rel}: cites PDK revision {OLD}, "
-                              f"pin is {PIN}{where}", out)
+                              f"pin is {PIN} (ihp-sg13cmos5l)", out)
 
     def test_unmarked_record_citing_old_revision_fails(self):
         for cite in (f"PDK ihp-sg13cmos5l revision {OLD}", f"PDK revision {OLD}"):
@@ -680,6 +679,36 @@ class OldRevision(AddendaBase):
         self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {OLD}, pin is {PIN_G2} (ihp-sg13g2)",
                       err)
         self.assertIn(f"which {rel} does not cite", err)
+
+    def test_mark_only_covers_its_tree_when_both_trees_cite_the_same_revision(self):
+        for citation in (f"PDK ihp-sg13cmos5l revision {OLD}", f"PDK revision {OLD}"):
+            with self.subTest(citation=citation):
+                rel = self.old_record(f"ngspice-46, {citation}\n"
+                                      f"PDK ihp-sg13g2 revision {OLD}\n")
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertEqual(err.count("DISCREPANCY"), 1, err)
+                self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {OLD}, "
+                              f"pin is {PIN_G2} (ihp-sg13g2)", err)
+
+    def test_mark_preserves_unqualified_occurrence_of_the_same_revision(self):
+        unqualified = f"PDK revision {OLD}"
+        qualified = f"PDK ihp-sg13cmos5l revision {OLD}"
+        for first, second in ((unqualified, qualified), (qualified, unqualified)):
+            with self.subTest(first=first):
+                rel = self.old_record(f"ngspice-46, {first}\n{second}\n", slug=SG)
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertEqual(err.count("DISCREPANCY"), 1, err)
+                self.assertIn(f"DISCREPANCY {rel}: cites PDK revision {OLD}, "
+                              f"pin is {PIN_G2} (ihp-sg13g2)", err)
+
+    def test_repeated_citations_of_the_same_revision_on_one_tree_are_reported_once(self):
+        rel = self.old_record(f"ngspice-46, PDK revision {OLD}\n"
+                              f"PDK ihp-sg13cmos5l revision {OLD}\n")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(out.count(f"old-revision {rel}:"), 1)
 
     def test_mark_without_pdk_line_fails(self):
         rel = self.old_record(f"ngspice-46, PDK ihp-sg13cmos5l revision {OLD}\n", PDK=None)
@@ -852,7 +881,7 @@ class MultiTreeCitation(CovBase):
 
     def check(self, body):
         p = self.new_record(body)
-        return chk.check_record(p, PIN, TREE_PINS)
+        return chk.check_record(p, chk.tree_of(SLUG), TREE_PINS)
 
     def test_two_trees_both_match(self):
         errs, disc, olds = self.check(
