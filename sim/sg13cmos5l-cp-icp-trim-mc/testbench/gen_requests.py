@@ -70,10 +70,29 @@ LIB_SECTION = re.compile(
     r"^[ \t]*\.endl(?:[ \t]+\1)?[ \t]*$", re.I | re.M)
 
 #: `.subckt <name> ... mm_ok=<v> ...` -- the per-instance mismatch enable.
-SUBCKT_MM_OK = re.compile(
-    r"^[ \t]*\.subckt[ \t]+(sg13_hv_[np]mos)\b[^\n]*(?:\n[ \t]*\+[^\n]*)*", re.I | re.M)
-MM_OK = re.compile(
-    r"\bmm_ok[ \t]*=[ \t]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?=\s|$)", re.I)
+HV_SUBCKT = re.compile(r"^\.subckt[ \t]+(sg13_hv_[np]mos)([ \t].*)?$", re.I | re.M)
+QUOTED = re.compile(r"'(?:\\.|[^'\\])*'|" r'"(?:\\.|[^"\\])*"')
+END_COMMENT = re.compile(r"(?:;|//|(?<![^\s,])\$).*")
+MM_OK = re.compile(r"(?<!\S)mm_ok[ \t]*=[ \t]*(\S+)", re.I)
+NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?", re.I)
+
+
+def hv_defaults(text):
+    """Read literal HV defaults from logical SPICE cards."""
+    lines = []
+    for line in text.splitlines():
+        if line.lstrip().startswith(("*", "#")):
+            continue
+        # A quoted expression is opaque to this literal-default check. Mask
+        # it before removing end-of-line comments, then join continuations.
+        code = END_COMMENT.sub("", QUOTED.sub("?", line)).strip()
+        if code:
+            lines.append(code)
+    cards = "\n".join(lines).replace("\n+", " ")
+    for name, parameters in HV_SUBCKT.findall(cards):
+        values = MM_OK.findall(parameters)
+        value = float(values[0]) if len(values) == 1 and NUMBER.fullmatch(values[0]) else None
+        yield name.lower(), value
 
 
 def check_mismatch_enabled(models: pathlib.Path) -> list[pathlib.Path]:
@@ -98,10 +117,8 @@ def check_mismatch_enabled(models: pathlib.Path) -> list[pathlib.Path]:
         sources.extend((src, src.read_text(errors="replace")) for _, src in inputs)
         declarations = {dev: [] for dev in HV_DEVICES}
         for src, text in sources:
-            for block in SUBCKT_MM_OK.finditer(text):
-                default = MM_OK.search(block.group(0))
-                value = float(default.group(1)) if default else None
-                declarations[block.group(1).lower()].append((value, src))
+            for dev, value in hv_defaults(text):
+                declarations[dev].append((value, src))
         for dev, found in declarations.items():
             if len(found) != 1:
                 files = ", ".join(str(src) for _, src in found)

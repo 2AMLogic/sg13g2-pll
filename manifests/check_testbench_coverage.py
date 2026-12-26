@@ -151,20 +151,24 @@ _GRANDFATHERED = (
 )
 KNOWN_DEFECTS = {p: FOLLOWUP for p in _GRANDFATHERED}
 
-# This record identifies the CMOS5L checkout and explicitly uses sibling
-# SG13G2 objects, but only gives object hashes for that tree. Recognizing the
-# checkout citation leaves the separate SG13G2 provenance defect in place.
-MISSING_PDK_TREES = {
-    "sg13cmos5l-closed-loop-lock/records/RECORD-006-cp-dynamic-charge-term-diagnostic.md":
-        {"ihp-sg13g2"},
-}
-
 REV_RE = re.compile(r"PDK[^\n]{0,60}?(?:revision|commit|rev)[^\n]{0,40}?\b([0-9a-f]{12,40})\b", re.I)
 TOOL_RE = re.compile(r"ngspice[- ]?\d+|\bklt \d+\.\d+", re.I)
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
 
 
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
+TREE_NAMES = "|".join(TREES)
+TREE_NAME_RE = re.compile(rf"\b({TREE_NAMES})\b", re.I)
+# Explicit input lists include their indented Markdown continuation lines.
+# A general `PDK:` paragraph can also discuss trees installed on other hosts.
+INPUT_FIELD_RE = re.compile(
+    r"^[ \t]*(?:[-*][ \t]+)?(?:\*\*)?(?:PDK inputs?|model inputs?|OSDI objects?)"
+    r"(?:\*\*)?:[^\n]*(?:\n[ \t]+(?![-*][ \t])\S[^\n]*)*", re.I | re.M)
+# Records also identify the source of a model or object in running prose.
+INPUT_SOURCE_RE = re.compile(
+    r"\b(?:models?|objects?|inputs?|symlinks?|symlinked|read|loaded|staged|resolved)"
+    r"\s+(?:from|into|to)\s+(?:the\s+)?(?:sibling\s+)?"
+    rf"`?(?:[^\s`]*/)?({TREE_NAMES})(?![\w-])", re.I)
 # Every revision that has been a tree's `PDK-PIN` in sim/README.md and no longer
 # is: the only revisions an old-revision mark may name. Moving a pin means
 # adding the outgoing revision here.
@@ -175,7 +179,7 @@ FORMER_PINS = {
 # indentation and backticks around the wrap, but stop at a paragraph break.
 TREE_SEP = r"[ \t:=@`]*(?:\r?\n[ \t:=@`]*)?"
 TREE_REV_RE = re.compile(
-    rf"\b(ihp-sg13g2|ihp-sg13cmos5l)\b{TREE_SEP}"
+    rf"\b({TREE_NAMES})\b{TREE_SEP}"
     rf"(?:(?:revision|commit|rev|at[ \t]+git)\b{TREE_SEP})?([0-9a-f]{{12,40}})\b", re.I)
 SINGLE = ("FOR", "KIND", "SHA256", "EVIDENCE", "TOOL", "RERUN")
 
@@ -299,9 +303,10 @@ def resolve(rel, defects, assocs, sim, pins, state, errs, notes):
     if a is None:
         pass
     elif a["KIND"] == "recovered":
-        citations = cited_revisions((sim / rel).read_text(errors="replace"))
+        text = (sim / rel).read_text(errors="replace")
+        citations = cited_revisions(text)
         rec = a["pdk"]
-        missing = MISSING_PDK_TREES.get(rel, set()) - rec.keys()
+        missing = input_trees(text) - rec.keys()
         bad = []
         for tree, rev in citations:
             recovered = (rec.get(tree, ""),) if tree else rec.values()
@@ -379,7 +384,15 @@ def cited_revisions(text, bench_tree=None):
     return set(qualified.values()) | unqualified
 
 
-def check_record(path, bench_tree, pins, old=None, *, required_trees=()):
+def input_trees(text):
+    """Trees explicitly identified as inputs, independently of any revision or mark."""
+    trees = INPUT_SOURCE_RE.findall(text)
+    for field in INPUT_FIELD_RE.finditer(text):
+        trees.extend(TREE_NAME_RE.findall(field.group()))
+    return {tree.lower() for tree in trees}
+
+
+def check_record(path, bench_tree, pins, old=None):
     """Return (errors, discrepancies, old-revision citations) for one record.
 
     Every citation is compared with the pin for its tree. `old` maps trees
@@ -387,7 +400,7 @@ def check_record(path, bench_tree, pins, old=None, *, required_trees=()):
     mismatch against that tree's pin whose cited SHA is a prefix of its
     marked former pin is reported as old-revision. All other mismatches and
     missing provenance fields still fail, including a missing citation for
-    a tree in `required_trees`.
+    an explicit input tree.
     """
     text = path.read_text(errors="replace")
     errs, disc, olds = [], [], []
@@ -395,7 +408,7 @@ def check_record(path, bench_tree, pins, old=None, *, required_trees=()):
     old = old or {}
     if not citations:
         errs.append("no PDK revision (commit hash) cited")
-    missing = set(required_trees) - {tree for tree, _ in citations}
+    missing = input_trees(text) - {tree for tree, _ in citations}
     if missing:
         errs.append(f"no PDK revision cited for {', '.join(sorted(missing))}")
     for tree, rev in sorted(citations):
@@ -477,9 +490,7 @@ def main(argv=None):
         for rec in sorted((sim / s / "records").glob("RECORD-*.md")):
             rel = rec.relative_to(sim).as_posix()
             mark = sound.get(rel)
-            re_, disc, olds = check_record(
-                rec, tree_of(s), pins, mark["pdk"] if mark else None,
-                required_trees=MISSING_PDK_TREES.get(rel, ()))
+            re_, disc, olds = check_record(rec, tree_of(s), pins, mark["pdk"] if mark else None)
             for d in disc:
                 errs.append(f"DISCREPANCY {rel}: {d}")
             for o in olds:

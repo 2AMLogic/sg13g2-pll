@@ -665,6 +665,31 @@ class OldRevision(AddendaBase):
         self.assertIn(f"superseded {rel} by rerun ", out)
         self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
 
+    def test_mark_cannot_supply_a_sibling_input_revision(self):
+        original = Path("sim/sg13cmos5l-closed-loop-lock/records/"
+                        "RECORD-006-cp-dynamic-charge-term-diagnostic.md").read_text()
+        # Copy the actual multi-line PDK field, including the OSDI source.
+        field = original[original.index("- **PDK:**"):original.index("- **Other:**")]
+        body = field + "- **Simulator:** ngspice-47\n"
+        rel = self.old_record(body)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{rel}: no PDK revision cited for ihp-sg13g2", err)
+        self.assertNotIn("DISCREPANCY", err)
+
+        self.recovered(rel, ("ihp-sg13cmos5l", OLD))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("missing recovered revision for ihp-sg13g2", err)
+        self.recovered(rel, ("ihp-sg13cmos5l", OLD), ("ihp-sg13g2", PIN_G2))
+        self.assertEqual(self.run_main(), (0, ""))
+
+        (self.sim / rel).with_name("ADDENDUM-001-x.md").unlink()
+        self.old_record(body + f"PDK ihp-sg13g2 revision {PIN_G2}\n")
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
+
     def test_tree_and_hash_in_separate_paragraphs_are_not_a_citation(self):
         self.assertEqual(chk.cited_revisions(f"`ihp-sg13cmos5l`\n\n  `{OLD}`"), set())
 
@@ -958,6 +983,18 @@ class MultiTreeCitation(CovBase):
             f"`ngspice-46`, PDK ihp-sg13cmos5l revision {PIN}\n"
             f"PDK ihp-sg13g2 revision {PIN_G2} (symlinked models)\n")
         self.assertEqual((errs, disc, olds), ([], [], []))
+
+    def test_explicit_inputs_require_citations_even_at_the_current_pin(self):
+        for source in ("- **PDK inputs**: `ihp-sg13cmos5l`,\n  `ihp-sg13g2`",
+                       "OSDI models loaded from `~/pdk/ihp-sg13g2/libs.tech/ngspice/osdi`."):
+            with self.subTest(source=source):
+                self.assertEqual(self.check(GOOD + source),
+                                 (["no PDK revision cited for ihp-sg13g2"], [], []))
+                self.assertEqual(self.check(GOOD + source + f"\nihp-sg13g2 {PIN_G2}"),
+                                 ([], [], []))
+        # A tree mentioned for comparison is not an input declaration.
+        self.assertEqual(self.check(GOOD + "Compare the earlier `ihp-sg13g2` result."),
+                         ([], [], []))
 
     def test_two_trees_short_form_both_match(self):
         errs, disc, olds = self.check(

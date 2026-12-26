@@ -701,8 +701,19 @@ class GeneratorsEndToEnd(unittest.TestCase):
             self.assertIn(f"mos_fs_mismatch: sg13_hv_pmos has mm_ok=0 in {mismatch}", str(cm.exception))
             self.assertNotIn(str(nominal), str(cm.exception))
 
+            for marker in (";", "$", "//"):
+                with self.subTest(comment=marker):
+                    # ngspice ends the comment on the physical line. The
+                    # active default is on the following continuation.
+                    mismatch.write_text(disabled.replace(
+                        "d g s b\n", f"d g s b {marker} previous default mm_ok=1\n"))
+                    with self.assertRaises(SystemExit) as cm:
+                        gen_requests.check_mismatch_enabled(models)
+                    for device in gen_requests.HV_DEVICES:
+                        self.assertIn(f"{device} has mm_ok=0 in {mismatch}", str(cm.exception))
+
             nominal.write_text(disabled)
-            mismatch.write_text(enabled)
+            mismatch.write_text(enabled.replace("d g s b\n", "d g s b ; previous mm_ok=0\n"))
             self.assertEqual(gen_requests.check_mismatch_enabled(models), [mismatch])
 
             # All requested corners must pass, even if one uses different inputs.

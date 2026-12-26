@@ -7,8 +7,10 @@
 #
 # WHY THIS EXISTS
 # ---------------
-# The installed `ihp-sg13cmos5l` tree does not build all of its OSDI objects
-# the same way:
+# The pinned CMOS5L tree (f7bca326) builds all six objects in its own
+# libs.tech/ngspice/osdi directory. An object copied from another host can
+# still have the wrong architecture. The legacy 607e18d4 layout that
+# prompted issue #59 provisioned the objects in two ways:
 #
 #   psp103 / psp103_nqs / mosvar / r3_cmc  -- gitignored BUILD PRODUCTS of the
 #       sibling `ihp-sg13g2` tree, symlinked in.  A host that installed the PDK
@@ -227,21 +229,18 @@ is_loadable() { # classification host_format host_arch
 }
 
 # ---------------------------------------------------------------------------
-# Remedy.  Which openvaf-compile-va.sh rebuilds a given object depends on
-# which tree owns its Verilog-A source, NOT on which tree the object sits in:
-# cap_cmomi/cap_cmomf are sourced in ihp-sg13cmos5l, the other four in
-# ihp-sg13g2 (ihp-sg13cmos5l only symlinks those in).
+# Each PDK's compile script writes to its own libs.tech/ngspice/osdi.
+# Follow object symlinks so the command also works with the split PDK.
 # ---------------------------------------------------------------------------
 
 remedy_for() {
-  # SC2016 is intentional below: $PDK_ROOT must stay LITERAL in the printed
-  # command, so a reader can paste it with their own PDK_ROOT exported.
-  # shellcheck disable=SC2016
-  case "$(basename "$1")" in
-    cap_cmomi.osdi|cap_cmomf.osdi)
-      echo 'cd "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/verilog-a" && ./openvaf-compile-va.sh' ;;
+  local dir
+  dir="$(python3 -I -c 'import os, sys; print(os.path.dirname(os.path.realpath(sys.argv[1])))' "$1")"
+  case "$dir" in
+    */libs.tech/ngspice/osdi)
+      printf 'cd %q && ./openvaf-compile-va.sh\n' "${dir%/ngspice/osdi}/verilog-a" ;;
     *)
-      echo 'cd "$PDK_ROOT/ihp-sg13g2/libs.tech/verilog-a" && ./openvaf-compile-va.sh' ;;
+      echo 'Run ./openvaf-compile-va.sh in libs.tech/verilog-a of the source PDK and restage the object.' ;;
   esac
 }
 
@@ -332,16 +331,20 @@ self_test() {
     echo "NOT OK   loadable 'elf aarch64' on elf/aarch64 -> no (want yes)"; rc=1
   fi
 
-  # Remedy routing: the MOM caps come from the cmos5l tree, everything else
-  # from the sg13g2 tree.
-  case "$(remedy_for /x/y/cap_cmomi.osdi)" in
-    *ihp-sg13cmos5l*) echo "ok       remedy cap_cmomi.osdi -> ihp-sg13cmos5l" ;;
-    *) echo "NOT OK   remedy cap_cmomi.osdi did not name ihp-sg13cmos5l"; rc=1 ;;
-  esac
-  case "$(remedy_for /x/y/psp103.osdi)" in
-    *ihp-sg13g2*) echo "ok       remedy psp103.osdi -> ihp-sg13g2" ;;
-    *) echo "NOT OK   remedy psp103.osdi did not name ihp-sg13g2"; rc=1 ;;
-  esac
+  # The same r3_cmc basename is built locally at the current pin, but
+  # symlinked from SG13G2 in the legacy layout.
+  local cmos="$dir/ihp-sg13cmos5l/libs.tech" g2="$dir/ihp-sg13g2/libs.tech"
+  mkdir -p "$cmos/ngspice/osdi" "$g2/ngspice/osdi"
+  touch "$cmos/ngspice/osdi/r3_cmc.osdi" "$g2/ngspice/osdi/psp103.osdi"
+  ln -s ../../../../ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi "$cmos/ngspice/osdi/psp103.osdi"
+  for row in "r3_cmc|ihp-sg13cmos5l" "cap_cmomi|ihp-sg13cmos5l" "psp103|ihp-sg13g2"; do
+    IFS='|' read -r name want <<< "$row"
+    got="$(remedy_for "$cmos/ngspice/osdi/$name.osdi")"
+    case "$got" in
+      *"$want/libs.tech/verilog-a"*) echo "ok       remedy $name -> $want" ;;
+      *) echo "NOT OK   remedy $name -> '$got' (want $want)"; rc=1 ;;
+    esac
+  done
 
   # --------------------------------------------------------------------
   # End-to-end exit-status / stdout contract, including --soft (issue #52).
@@ -454,7 +457,7 @@ report_block() { # severity entry...
       echo "  will fail these with 'Error opening osdi lib ... couldn't be loaded'"
       echo "  and then 'Unable to find definition of model ...'."
     fi
-    echo "  Full finding, remedy and the mandatory numeric cross-check before a"
+    echo "  Historical split-PDK finding and the numeric cross-check before a"
     echo "  rebuilt model is trusted for a new record:"
     echo "      sim/PORTING-osdi-host-arch.md   (issue #59)"
     echo
@@ -500,6 +503,7 @@ main() {
         continue
       fi
       echo "$PROG: no such OSDI object: $f" >&2
+      echo "        rebuild:   $(remedy_for "$f")" >&2
       exit 2
     fi
     cls="$(classify_osdi "$f")"

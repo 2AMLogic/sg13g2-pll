@@ -45,33 +45,22 @@ so "supply corner" does not apply) must state the reason explicitly in the
 record, not silently drop an axis. The corner *count* is PDK-specific — see
 each record for the axes it actually swept and why.
 
-**Host requirement — `cap_cmomi`-bearing decks need an x86-64 host, unless
-the two MOM-capacitor OSDI models are rebuilt locally first.** The installed
-`ihp-sg13cmos5l` tree ships `cap_cmomi.osdi` and `cap_cmomf.osdi` as
-**prebuilt x86-64 ELF binaries tracked in upstream git** — unlike
-`psp103`/`psp103_nqs`/`mosvar`/`r3_cmc`, which are host-local build products
-of the sibling `ihp-sg13g2` tree. On an arm64 macOS host the two therefore
-fail `dlopen` ("slice is not valid mach-o file") and every deck that
-*instantiates* a `cap_cmomi` device aborts with `Unable to find definition of
-model xcap:cap_cmomi_mod`. **That failure is a host/PDK-provisioning gap, not
-a broken testbench.** The PDK ships its own fix —
-`ihp-sg13cmos5l/libs.tech/verilog-a/openvaf-compile-va.sh` recompiles exactly
-those two models from the Verilog-A sources in the same tree — and issue #59
-verified on x86-64 that a locally rebuilt model reproduces two whole committed
-campaigns byte-identically. What is *not* verified is the arm64 build itself
-(OpenVAF-Reloaded publishes no macOS binary, so `openvaf-r` has to be built
-from source there first). Read
-[`PORTING-osdi-host-arch.md`](PORTING-osdi-host-arch.md) before running any
-`sim/` campaign on a non-x86-64 host: it carries the rebuild command, what
-stays unverified, and the numeric cross-check a rebuilt model must pass before
-it is trusted for a **new** record. `sim/tools/check-osdi-arch.sh` is the
-preflight the `cap_cmomi`-loading campaigns call, so they abort with that
-diagnosis instead of with ngspice's message. One campaign
-(`sg13cmos5l-lock-detector-window`) opts that single object out of the abort
-with the preflight's `--soft` flag, because it has a validated closed-form
-substitute for it and records which source produced every affected number in
-the CSV's own `source` column — see `PORTING-osdi-host-arch.md` § "`--soft`".
-Every other object stays a hard abort in every campaign, including that one.
+**Build the OSDI objects for the host that runs ngspice.** At the CMOS5L pin
+`f7bca326`, a fresh checkout contains zero CMOS5L OSDI binaries. On every
+host, including x86-64 Linux, run
+`(cd "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/verilog-a" && ./openvaf-compile-va.sh)`
+after installing the sibling trees. It builds all six objects, including
+`cap_cmomi` and `cap_cmomf`, in the CMOS5L tree. Install step 3 below lists
+the compiler and output paths.
+
+On the legacy split checkout at `607e18d4`, the two MOM capacitors were
+tracked x86-64 ELF binaries and the other four objects linked to SG13G2.
+Issue #59 verified the rebuilt capacitors against two campaigns on x86-64.
+The arm64 macOS build still needs the numeric cross-check for a new
+record. See the [historical porting note](PORTING-osdi-host-arch.md).
+`sim/tools/check-osdi-arch.sh` checks object headers before a campaign loads
+them. For `cap_cmomi`, `sg13cmos5l-lock-detector-window` can use a validated
+closed-form substitute and records that choice in the CSV's `source` column.
 
 **Closed-loop internal-timestep bound** and **charge-domain PFD/CP
 characterization** (the other two `spec/porting-plan.md` §1.3 methodology
@@ -145,10 +134,10 @@ verification".
 
 Both pins are today's reproducibility targets. Neither proves what an
 individual record ran against: several records ran on an arm64 macOS host
-whose trees are unknown. Note also that `ihp-sg13cmos5l` tracks most of its
-ngspice model cards and the `psp103`/`psp103_nqs`/`mosvar`/`r3_cmc` OSDI
-paths as symlinks into the sibling `ihp-sg13g2` tree, so CMOS5L
-transistor-level runs read both trees (see `provenance-migration.md`).
+whose trees are unknown. At `f7bca326`, CMOS5L links most ngspice model
+cards and the Verilog-A sources for `psp103`, `psp103_nqs`, `mosvar` and
+`r3_cmc` into the sibling SG13G2 tree. The CMOS5L compile script writes
+its OSDI outputs to `ihp-sg13cmos5l/libs.tech/ngspice/osdi/`.
 
 All 37 existing records (append-only, so not editable) stay grandfathered in
 `KNOWN_DEFECTS`, tracked by issue #182. Their per-record inventory and
@@ -239,6 +228,10 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   a DISCREPANCY unless an `old-revision` addendum marks that tree and
   revision for the record. Use this when a `sg13cmos5l-*` bench reads `ihp-sg13g2`
   content through the upstream symlinks (cite both trees; never drop one).
+  A `PDK inputs:` field can name the trees a record used. The gate also
+  recognizes explicit sources such as “symlinked from the sibling
+  `ihp-sg13g2` tree”. Each named input needs its own revision, including
+  when another input has a former-pin mark.
   An unqualified citation uses the bench tree's pin, even when the same
   SHA is also cited separately for another tree. The mark must name the
   former pin of the tree whose citation it covers.
@@ -256,7 +249,8 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
 
 **Install steps** (no host-wide tools; everything is user-space):
 
-1. Fetch the PDK trees and expose them as siblings under `PDK_ROOT`.
+1. Export `PDK_ROOT` as the parent directory where you will install the two
+   sibling PDK trees.
    `ihp-sg13cmos5l` is the `ihp-sg13cmos5l/` subtree of
    `https://github.com/IHP-GmbH/IHP-Open-PDK` (the split
    `IHP-GmbH/ihp-sg13cmos5l` repository is archived). Install pin, fetched as
@@ -276,12 +270,19 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
    it.
 2. ngspice 46 with OSDI support (records were produced with `ngspice-46`;
    a few with `ngspice-47`, noted in those records).
-3. Build the OSDI models the tree needs (`psp103`, `psp103_nqs`, `mosvar`,
-   `r3_cmc`) per the PDK's `libs.tech/verilog-a/openvaf-compile-va.sh`; on a
-   non-x86-64 host also rebuild `cap_cmomi`/`cap_cmomf` (see the host
-   requirement above). `sim/tools/check-osdi-arch.sh` preflights this.
-4. `export PDK_ROOT=<parent dir>`; `export PDK=ihp-sg13cmos5l` (or
-   `ihp-sg13g2`), then run the entry point from the repo root.
+3. Put `openvaf-r` or `openvaf` on `PATH`. For CMOS5L on every host,
+   including x86-64 Linux, run the following commands from the project root.
+
+   ```bash
+   (cd "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/verilog-a" && ./openvaf-compile-va.sh)
+   sim/tools/check-osdi-arch.sh "$PDK_ROOT"/ihp-sg13cmos5l/libs.tech/ngspice/osdi/{psp103,psp103_nqs,mosvar,r3_cmc,cap_cmomi,cap_cmomf}.osdi
+   ```
+
+   For decks that load OSDI objects from `ihp-sg13g2`, run
+   `(cd "$PDK_ROOT/ihp-sg13g2/libs.tech/verilog-a" && ./openvaf-compile-va.sh)`
+   to populate that tree's own `libs.tech/ngspice/osdi/` directory.
+4. Set `export PDK=ihp-sg13cmos5l` (or `ihp-sg13g2`) and run the bench's
+   entry point from the project root.
 
 On a shared worker, multi-corner grids go through `klt sim` to the batch
 fleet rather than hand-launched ngspice loops.
@@ -399,10 +400,11 @@ ln -s "$PDK_WORK/sg13g2/ihp-sg13g2" "$PDK_WORK/cmos5l/ihp-sg13g2"
 export PINNED_PDK="$PDK_WORK/cmos5l/ihp-sg13cmos5l"
 ```
 
-Build the OSDI objects in `$PINNED_PDK` as in install step 3, then from the
-project root run:
+With the compiler from install step 3 on `PATH`, build the objects in this
+checkout and render the decks from the project root.
 
 ```bash
+(cd "$PINNED_PDK/libs.tech/verilog-a" && ./openvaf-compile-va.sh)
 python3 -I sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun319.py render --pinned-pdk "$PINNED_PDK"
 ```
 
