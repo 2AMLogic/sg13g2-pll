@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pins pvt_metrics.grade_unit's failing-block attribution (issue #516 review).
+"""Regression tests for the real-divider scorer and RECORD-005 measurements.
 
     python3 -I test_pvt_metrics.py
 """
@@ -77,6 +77,58 @@ class ArchiveReplay(unittest.TestCase):
             finally:
                 os.chdir(cwd)
             self.assertEqual(reports, [(None, {"attempt": "retry"})])
+
+
+class Row7Completion(unittest.TestCase):
+    corners = HERE.parent / "corners"
+
+    def test_3v6_misses_frequency_on_both_runs(self):
+        for report in ("row7/reports/3v6.report.json",
+                       "row7-completion/reports/3v6-repeat.report.json"):
+            with self.subTest(report=report):
+                corner, = json.loads((self.corners / report).read_text())["corners"]
+                mv = pm.meas_map(corner)
+                trace = pm.mg.lock_trace_from_edges(
+                    mv["t_ref"]["times"], mv["t_fb"]["times"], pm.FREF)
+                final = trace[-pm.HOLD_N:]
+                self.assertEqual(len(final), 20)
+                freq_errors = [abs(df) for _, df, _ in final]
+                phase_errors = [abs(phase) for _, _, phase in final]
+                self.assertEqual(sum(value >= pm.DF_LIMIT for value in freq_errors), 7)
+                self.assertEqual(sum(value >= pm.PH_LIMIT for value in phase_errors), 0)
+                self.assertAlmostEqual(100 * max(freq_errors), 1.712, places=3)
+                self.assertAlmostEqual(100 * max(phase_errors), 3.695, places=3)
+                grade = pm.grade_unit(mv, 3.6)
+                self.assertEqual(grade["longest_dual_lock_cycles"], 12)
+                self.assertEqual(grade["lock_verdict"], "not_locked")
+                self.assertIn("divider_chain", grade["failing_block"])
+
+    def test_cold_ranges_include_mos_sf(self):
+        with (self.corners / "row7-completion/pvt_units.csv").open() as f:
+            cold = [r for r in csv.DictReader(f) if r["temp_c"] == "-40"]
+        plain = [r for r in cold if r["mos_corner"] != "mos_ss"]  # only ss uses uic
+        for units, expected_count in ((cold, 5), (plain, 4)):
+            with self.subTest(count=expected_count):
+                self.assertEqual(len(units), expected_count)
+                phase = [100 * float(r["final20_phase_mean"]) for r in units]
+                self.assertAlmostEqual(min(phase), 1.870, places=3)
+                self.assertAlmostEqual(max(phase), 2.264, places=3)
+
+    def test_locked_means_against_10ua_prediction_at_loop_reference(self):
+        pulse_grid = HERE.parents[1] / "sg13cmos5l-cp-icp-trim/corners/pulse-r2/per-cycle.csv"
+        with pulse_grid.open() as f:
+            predictions = [float(r["phase_err_pct"]) for r in csv.DictReader(f)
+                           if r["grid"] == "actual" and float(r["code_ua"]) == 10
+                           and float(r["fref_mhz"]) == pm.FREF / 1e6]
+        self.assertEqual(len(predictions), 51)
+        bound = max(predictions)
+        self.assertAlmostEqual(bound, 1.41, places=2)
+        with (self.corners / "row7-completion/pvt_units.csv").open() as f:
+            locked = [100 * float(r["final20_phase_mean"]) for r in csv.DictReader(f)
+                      if r["lock_verdict"] == "locked"]
+        self.assertEqual(len(locked), 16)
+        self.assertEqual(sum(mean > bound for mean in locked), 13)
+        self.assertAlmostEqual(max(locked), 2.264, places=3)
 
 
 class RetryAccounting(unittest.TestCase):

@@ -76,10 +76,14 @@ methodology item is still not exercised, and that record says so in its own
 (`sg13cmos5l-cp-icp-trim` `records/RECORD-010-issue672-charge-per-pulse-amendment1-pvt.md`)
 the charge-domain part is exercised on the `cp` alone: the signed charge per
 switching pulse (UP-only, DN-only, simultaneous) across trim code, held VOUT
-and PVT on the DR-010 Amendment 1 buffer, normalized per reference cycle. It
-is open-loop and isolated-pulse (no `pfd`, no loop, VOUT held by an ideal
-source), so the per-cycle consequence for the locked loop is predicted there,
-not measured; its closed-loop counterpart at the 10 uA code is `sg13cmos5l-closed-loop-real-divider` `records/RECORD-005` (issue #672: all 17 conditions measured, every final-20-cycle static-phase mean inside that 3.67 %, 16 of 17 locked — `mos_tt`/27 °C/3.6 V fails in the divider on both of its runs).
+and PVT on the DR-010 Amendment 1 buffer, normalized per reference cycle.
+An ideal source holds VOUT while the charge pump receives isolated pulses
+without a `pfd`. At 10 uA and 9.375 MHz, RECORD-010's largest open-loop
+prediction is 1.41 % of the reference period. In the closed-loop measurement
+(`sg13cmos5l-closed-loop-real-divider` RECORD-005, #672), 13 of the 16 locked
+conditions exceed that prediction in their final-20-cycle phase means, reaching
+2.264 %. The seventeenth condition, `mos_tt`/27 °C/3.6 V, fails the frequency
+criterion on both runs because the divider miscounts.
 
 ## Cold start
 

@@ -62,8 +62,9 @@
   inputs are RECORD-003's byte closure, not whatever either tree installs
   today. On this host `gen_row7_requests.py --pinned-pdk
   /home/ubuntu/share/pdk/ihp-sg13g2` (the SG13G2 model provider `row7.md`
-  allows) matched all 16 files and regenerated every `row7/` file byte for
-  byte, and its `pinned-closure.csv` equals `pvt/pinned-closure.csv`.
+  allows) matched all 16 staged names and SHA-256 digests in
+  `pvt/pinned-closure.csv` and regenerated every `row7/` file byte for byte.
+  The generated manifest also records the resolved paths on the replay host.
 - **Frozen DUTs** (sha256 including the snapshot header, re-hashed for this
   record and equal to RECORD-004's table): `cp-dr010-amendment1.spice`
   `fc167723df79b2736582983d82c7945d5653675046f08e4d0b6706b00db2630f`,
@@ -193,9 +194,10 @@ Readings:
   in-loop divider miscounts — of the 19 full FB periods from 7.8 us, 15 carry
   exactly 64 clk edges, two carry 63 and two carry 65 — and the longest
   dual-lock run is 12 cycles, under the 20 the criterion needs. Static phase
-  over the final 20 cycles scatters 0.365-3.695 % around a 2.057 % mean
-  (every cycle is inside 5 %, but the frequency criterion is what the
-  miscount breaks); `vctrl` sits mid-range (1.291-1.543 V over 8-10 us,
+  over the final 20 cycles spans 0.365-3.695 % of `T_ref` around a 2.057 %
+  mean. All 20 cycles meet the 5 % phase limit. Seven exceed the 1 %
+  frequency limit, with a peak absolute frequency error of 1.712 %.
+  `vctrl` sits mid-range (1.291-1.543 V over 8-10 us,
   mean 1.348 V, where RECORD-003 locked on the earlier chain), ruling out
   VCO reach or `cp` drive. The failure is retained with its traces
   (`corners/row7/reports/3v6.report.json` and
@@ -233,10 +235,10 @@ Readings:
   Thirteen of the sixteen locked means are above 1.41 % (up to 2.264 % at
   `fs`/-40 C) and three below (`ss`/125 C 1.103 %, `sf`/125 C 1.135 %,
   `tt`/125 C 1.362 %), so the closed-loop results are not bounded by that
-  prediction. All sixteen are inside the 5 % lock criterion. The five 125 C
-  units sit at the lower end of the static-phase range (1.103-1.565 %) and
-  the four plain-start -40 C units at the upper end (2.076-2.264 %); the
-  five 27 C units span 1.580-2.234 %.
+  prediction. All sixteen are inside the 5 % phase limit. At 3.3 V the
+  means span 1.103-1.565 % at 125 C and 1.580-2.234 % at 27 C. At -40 C the four
+  plain-start units span 1.870-2.264 % (`sf` to `fs`). Including the
+  `ss`/`uic` unit at 1.878 % gives the same range across all five.
 
 ## Verdict and what row 7 can and cannot say
 
@@ -301,9 +303,9 @@ Every refusal named `batch_no_capacity` / `shared_vcpu_budget`.
     cd sim/sg13cmos5l-closed-loop-real-divider/testbench
     run=$(mktemp -d)
     # PINNED_PDK = the pinned CMOS5L tree or its SG13G2 model provider
-    python3 -I gen_row7_requests.py --pinned-pdk "$PINNED_PDK" "$run"
+    # The generator checks the staged names and digests against pvt/pinned-closure.csv.
+    python3 -I gen_row7_requests.py --pinned-pdk "$PINNED_PDK" "$run" || exit 1
     for file in row7/*; do cmp "$file" "$run/${file##*/}" || exit 1; done
-    cmp "$run/pinned-closure.csv" pvt/pinned-closure.csv
     # the frozen single-unit requests this record submitted (corners/row7-completion/requests/)
     for f in 3v3-tt-27c 3v3-ff-40c 3v3-ff-125c 3v3-sf-40c 3v3-sf-27c 3v6-repeat; do
         cp ../corners/row7-completion/requests/$f.request.json "$run/"; done
@@ -345,6 +347,10 @@ and `$C` is `../corners/row7`; the probe report is archived as
         "$C5/reports/3v6-repeat.report.json"
     for f in pvt_units.csv pvt_summary.json batch-jobs.csv staged-pdk-check.json; do
         cmp "$run/3v6-repeat/$f" "$C5/3v6-repeat/$f"; done
+
+From `testbench/`, `python3 -I test_pvt_metrics.py` checks both 3.6 V
+traces against the two lock limits, the cold ranges against the scored units
+and the locked phase means against RECORD-010's 10 uA, 9.375 MHz predictions.
 
 RECORD-004's own replay (its "Reproduce" block, unchanged) still reproduces
 `corners/row7/`, `corners/row7/grid-score/` and `corners/row7/probe/` byte
