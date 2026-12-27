@@ -55,7 +55,7 @@ for a in "$@"; do
   esac
 done
 
-WORK="$WORK" # scratch under the preamble's mktemp trap
+WORK="$(cd "$WORK" && pwd -P)" # batch submission runs from $WORK/pvt
 
 fleet_fail() {
   {

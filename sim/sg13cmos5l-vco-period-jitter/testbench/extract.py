@@ -481,9 +481,7 @@ def _iter_reports(doc, path):
                 ref = member.get("report")
                 if not ref:
                     continue
-                p = pathlib.Path(ref)
-                if not p.is_absolute() and not p.is_file():
-                    p = base / ref
+                p = base / ref
                 yield f"{path}#requests[{i}]", json.loads(p.read_text())
                 continue
             yield f"{path}#requests[{i}]", member
@@ -624,17 +622,24 @@ def _load_units(units_csv):
 
 
 def _netlist_hashes(units_csv, units):
-    """sha256(<uid>/<uid>.cir beside units.csv) -> uid.  klt reports carry
-    no `environment.netlist.name`: a report names its netlist by content
-    hash (`environment.netlist_sha256` = the request's `<uid>.cir` bytes),
-    so that hash is the unit identity; a unit without a readable .cir is
-    simply not reachable by hash."""
+    """Index the dispatched netlist hashes without rebuilding the decks.
+
+    Older manifests can still use their original sibling decks. New manifests
+    store the hashes because regenerated decks can embed different paths.
+    """
     base = pathlib.Path(units_csv).resolve().parent
     out = {}
-    for uid in units:
-        cir = base / uid / f"{uid}.cir"
-        if cir.is_file():
-            out[hashlib.sha256(cir.read_bytes()).hexdigest()] = uid
+    for uid, row in units.items():
+        digest = row.get("netlist_sha256")
+        if not digest:
+            cir = base / uid / f"{uid}.cir"
+            if not cir.is_file():
+                continue
+            digest = hashlib.sha256(cir.read_bytes()).hexdigest()
+        if digest in out:
+            sys.exit(f"extract.py: {units_csv}: netlist hash {digest} matches "
+                     f"both {out[digest]} and {uid}")
+        out[digest] = uid
     return out
 
 
@@ -667,14 +672,11 @@ def _periods_from_series(times, uid, skip=XING_SKIP, need=XING_MIN):
     return ts_
 
 
-def _iter_seeded_units(units, report_paths, kind, label, by_hash=None):
+def _iter_seeded_units(units, report_paths, kind, label, by_hash):
     """Yield (uid, unit row, t_clk crossings) for every report member
-    (single or --batch-set envelope) whose `environment.netlist.name`
-    -- or, absent that, whose `environment.netlist_sha256` looked up in
-    `by_hash` (`_netlist_hashes`) -- names a not-yet-seen unit of
-    `units`, of kind `kind` when one is given, after verifying the
-    report's `environment.transient_noise.seed` echo against the unit's
-    declared seed.  `label` names the phase in every refusal."""
+    after matching the dispatched netlist hash and verifying the seed echo.
+    Older manifests and reports also support identification by netlist name.
+    """
     seen = set()
     for path in report_paths:
         doc = json.loads(pathlib.Path(path).read_text())
@@ -682,14 +684,17 @@ def _iter_seeded_units(units, report_paths, kind, label, by_hash=None):
             env = member.get("environment", {})
             nl = env.get("netlist") or {}
             name = nl.get("name") if isinstance(nl, dict) else None
-            uid = name[:-4] if name and name.endswith(".cir") else None
-            if uid is None:
-                uid = (by_hash or {}).get(env.get("netlist_sha256"))
-            if (uid not in units or uid in seen
-                    or (kind is not None and units[uid]["kind"] != kind)):
+            named_uid = name[:-4] if isinstance(name, str) and name.endswith(".cir") else None
+            digest = env.get("netlist_sha256")
+            uid = by_hash.get(digest, named_uid)
+            u = units.get(uid)
+            if (not u or uid in seen
+                    or (named_uid is not None and uid != named_uid)
+                    or (u.get("netlist_sha256") and u["netlist_sha256"] != digest)
+                    or (kind is not None and u["kind"] != kind)):
                 sys.exit(f"extract.py: {label}: member netlist {name!r} "
-                         f"({where}) matches no unique {label} unit")
-            u = units[uid]
+                         f"({where}) matches no unique {label} unit "
+                         f"(netlist_sha256={digest!r})")
             tn = env.get("transient_noise") or {}
             if tn.get("seed") is None:
                 sys.exit(f"extract.py: {label}: {uid}: report carries no "

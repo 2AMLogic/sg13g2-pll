@@ -80,11 +80,11 @@
    "text": "The DR-007/DR-008 row 6/6a tuples are re-checked with the real idle cp on VCTRL only at the typ bundle (mos_tt + res_typ, 27 C, 3.3 V), schematic-level. The fast/slow bundle grid has not been produced: the attempt behind this row exited 87 on the batch fleet (job klt-sim-3a086f48e27a) while klayout-tools#2851/#2727 were open, and both capability gaps have since closed as completed without the grid being re-attempted. DR-008 fast is projected to fall below 45 deg PM (about 44.77-44.93 deg) once the cp is included; that projection applies a typ-model sensitivity to the fast baseline, is an estimate and not a verdict, and the measured answer is tracked in #203. Layout parasitics of the cp (#195) are not included."
   },
   {
-   "id": "vco-period-jitter-postlayout-impedance",
-   "title": "Rows 8 and 12 have a seeded fleet floor but no bound: R-7's post-layout supply source impedance is unmeasured and the ratifiers' ruling is pending",
-   "issue": "#518 (R-7 ruling: none filed)",
-   "record": "sim/sg13cmos5l-vco-period-jitter/records/RECORD-003-period-jitter-pvt-and-ripple.md",
-   "text": "R-7's first gate, the transient-noise method, is closed at fleet level (RECORD-001 method and four controls; RECORD-003 seeded 12-point PVT grid: 159.4 to 607.8 fs rms, 0.0216 to 0.0346 % of period, every unit's seed echoed; row-12 supply-ripple units at 1 MHz and 100 MHz behind the illustrative 3000 ohm source impedance, deterministic modulation separated from random jitter). What stays open: R-7's second gate, a post-layout supply source impedance, which nobody has measured, and the ratifiers' ruling on whether rows 8 and 12 may stay open for T1. No bound is proposed; both rows stay O. The model is a white-thermal floor (flicker, bias network, buffer, resistor, substrate and supply noise excluded) on the pre-#354 vco snapshot."
+   "id": "vco-period-jitter-pinned-campaign",
+   "title": "Pinned period-jitter and supply-ripple campaign pending",
+   "issue": "#518",
+   "record": "sim/sg13cmos5l-vco-period-jitter/records/RECORD-001-period-jitter-method.md",
+   "text": "The transient-noise method and reference controls are recorded. The 2026-12-27 seeded fleet grid and supply-ripple units ran on broker model bytes that differ from the cold-start pin pair. Recalibration and rerun on the verified closure remain open. R-7 also awaits a post-layout supply source impedance and the ratifiers\u2019 ruling. Rows 8 and 12 stay O."
   },
   {
    "id": "divider-hot-corner-odd-n-off-by-one",
@@ -8442,12 +8442,11 @@
    "status": "current",
    "dut_revision": "design/sg13cmos5l/netlist/vco.spice frozen at commit c62d98c9 (netlist-snapshots/vco.spice)",
    "context": "schematic, open loop, free-running ring with injected calibrated trrandom noise sources",
-   "conditions": "method bench at ONE corner (mos_tt/res_typ, 27C, 3.3V, band 00, VCTRL=1.5V; RECORD-001, local ngspice-47) plus the committed per-op PVT calibration (3 bundles x bands 00/11 x VCTRL 1.5/2.1, fleet jobs klt-sim-39e7c6d71222 + klt-sim-e86689a78f3b) and, since RECORD-003 (2026-12-27), the seeded fleet campaign on the pinned closure: 12 PVT units (typ/slow/fast at 27/125/-40C x band 00/11 x VCTRL 1.5/2.1V, seeds 42..53, n=1000 periods each) and 6 supply-ripple units at the reference point (10 mV at 1 MHz and 100 MHz behind R_src=3000 ohm with XCDECAP, seeds 42), batch runner klt 0.10.0, ngspice-47, PDK ihp-sg13cmos5l f7bca326 (artifact-broker install; staged bytes reproduce RECORD-001's calibration byte-identically)",
+   "conditions": "Method bench at one corner (mos_tt/res_typ, 27 C, 3.3 V, band 00, VCTRL=1.5 V), plus the earlier per-point calibration (3 bundles x bands 00/11 x VCTRL 1.5/2.1, fleet jobs klt-sim-39e7c6d71222 and klt-sim-e86689a78f3b, ngspice-47). The seeded campaign on the verified cold-start closure is pending.",
    "method": "transient-noise injection: one aggregate white current source per ring stage (trrandom gaussian, ts=10ps), calibrated against .noise on a linear-biased single vco_stage; crossings of the buffered output",
    "record": "sim/sg13cmos5l-vco-period-jitter/records/RECORD-001-period-jitter-method.md",
    "extra_records": [
-    "sim/sg13cmos5l-vco-period-jitter/records/RECORD-002-calibration-devices-split.md",
-    "sim/sg13cmos5l-vco-period-jitter/records/RECORD-003-period-jitter-pvt-and-ripple.md"
+    "sim/sg13cmos5l-vco-period-jitter/records/RECORD-002-calibration-devices-split.md"
    ],
    "tables": [
     {
@@ -8464,16 +8463,6 @@
      "id": "cal_pvt",
      "path": "sim/sg13cmos5l-vco-period-jitter/corners/calibration_pvt.csv",
      "sha256": "37b85720f41407b80ba206f2639b839c273eb10f10019b8704082559f0eb1a6a"
-    },
-    {
-     "id": "pvt",
-     "path": "sim/sg13cmos5l-vco-period-jitter/corners/pvt_jitter.csv",
-     "sha256": "ce946ed54bc5badb32a89e759501e11f221d4a9e3703c1b0cccecf256df64033"
-    },
-    {
-     "id": "ripple",
-     "path": "sim/sg13cmos5l-vco-period-jitter/corners/ripple.csv",
-     "sha256": "9afc44574ac585fd4cff0b8c0d5d040f872e42978a6b11b6b837becf4ce1e7d4"
     }
    ],
    "metrics": [
@@ -8524,7 +8513,44 @@
       "band_code",
       "vctrl_v"
      ]
+    }
+   ],
+   "notes": [
+    "White-thermal floor only: flicker, bias-network, buffer, resistor, substrate and supply noise excluded; calibrated at a linear-region bias and applied to the switching ring (RECORD-001 'What this does not bound').",
+    "Not a spec figure: no row 8/12 bound is proposed; rows stay O (gate R-7)."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "vco-period-jitter-pinned-campaign"
+   ],
+   "record_sha256": "e2c495a002841dce7ae51f4e99794518efec82960674a1f4668147511c04f18c",
+   "extra_records_sha256": [
+    "ad0e80abba16d1fe4ae4c3a4d0123cb114feec96ea452effceb5533c22a0e90a"
+   ]
+  },
+  {
+   "id": "sg13cmos5l-vco-period-jitter-broker-fleet",
+   "section": "superseded",
+   "pdk": "SG13CMOS5L artifact-broker installation, closure identified by source hashes in broker-closure.csv",
+   "status": "historical",
+   "dut_revision": "design/sg13cmos5l/netlist/vco.spice frozen at commit c62d98c9 (netlist-snapshots/vco.spice)",
+   "context": "Schematic, open-loop free-running ring, pre-#354 buffer",
+   "conditions": "12 PVT units (typ/slow/fast at 27/125/-40 C, bands 00/11, VCTRL 1.5/2.1 V, seeds 42\u201353), and six reference-point supply units (0, 1 MHz and 100 MHz, noise-on and noise-off, seed 42). Batch runner klt 0.10.0, ngspice-47.",
+   "method": "transient-noise injection: one aggregate white current source per ring stage (trrandom gaussian, ts=10ps), calibrated against .noise on a linear-biased single vco_stage; crossings of the buffered output",
+   "record": "sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md",
+   "tables": [
+    {
+     "id": "pvt",
+     "path": "sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/pvt_jitter.csv",
+     "sha256": "ce946ed54bc5badb32a89e759501e11f221d4a9e3703c1b0cccecf256df64033"
     },
+    {
+     "id": "ripple",
+     "path": "sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/ripple.csv",
+     "sha256": "9afc44574ac585fd4cff0b8c0d5d040f872e42978a6b11b6b837becf4ce1e7d4"
+    }
+   ],
+   "metrics": [
     {
      "table": "pvt",
      "column": "rms_jitter_s",
@@ -8563,9 +8589,9 @@
      "table": "ripple",
      "column": "det_mod_pp_s",
      "units": "s",
-     "quantity": "deterministic period modulation peak-to-peak from a 10 mV supply ripple behind the illustrative 3000 ohm source impedance (seed-matched difference vs the zero-ripple baseline), noise-on ripple units",
+     "quantity": "Deterministic period modulation peak-to-peak, noise-off ripple units compared with the zero-ripple noise-off baseline",
      "where": {
-      "sigma_a": "7.68923e-07"
+      "sigma_a": "0.00000e+00"
      },
      "coverage_columns": [
       "unit",
@@ -8576,27 +8602,25 @@
      "table": "ripple",
      "column": "resid_rms_s",
      "units": "s",
-     "quantity": "random period jitter rms of the noise-on ripple units with the deterministic modulation removed",
+     "quantity": "Residual period jitter rms in the noise-on ripple units after subtracting the noise-off estimate",
      "coverage_columns": [
       "unit",
       "ripple_hz"
-     ]
+     ],
+     "where": {
+      "sigma_a": "7.68923e-07"
+     }
     }
    ],
    "notes": [
-    "White-thermal floor only: flicker, bias-network, buffer, resistor, substrate and supply noise excluded; calibrated at a linear-region bias and applied to the switching ring (RECORD-001 'What this does not bound').",
-    "Not a spec figure: no row 8/12 bound is proposed; rows stay O (gate R-7). The ripple units use the decap record's illustrative schematic-level source impedance; R-7's post-layout source impedance is unmeasured.",
-    "Ran on the pre-#354 vco snapshot (commit c62d98c9); the live design's first buffer changed in PR #354."
+    "The broker source hash for sg13g2_moshv_mod.lib differs from the cold-start pin pair. The nominal probe matches RECORD-001 at the reference point. The pinned #518 campaign still needs calibration and a fleet run on the verified closure.",
+    "White-thermal floor on the frozen DUT. The ripple measurements use an illustrative 3000 ohm schematic-level source impedance. Their deterministic estimate uses the noise-off twins because seed-matched subtraction at 1 MHz leaks 2.35 ps peak-to-peak."
    ],
    "gap_ids": [
     "no-ratified-spec",
-    "vco-period-jitter-postlayout-impedance"
+    "vco-period-jitter-pinned-campaign"
    ],
-   "record_sha256": "e2c495a002841dce7ae51f4e99794518efec82960674a1f4668147511c04f18c",
-   "extra_records_sha256": [
-    "ad0e80abba16d1fe4ae4c3a4d0123cb114feec96ea452effceb5533c22a0e90a",
-    "2373cf6dc1bc41a09470630365b1a76bb2e04ea1e82534495792b3ec7204b443"
-   ]
+   "record_sha256": "46025262587952372f5be3ee10f4d447209e52f0fff897f03e4f37489965844b"
   },
   {
    "id": "vco-decap-momcap-rerun316",

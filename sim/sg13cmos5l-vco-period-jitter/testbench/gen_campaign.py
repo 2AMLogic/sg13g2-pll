@@ -60,7 +60,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sim" / "tools"))  # python3 -I: no script dir
-from stage_pinned_pdk import (pinned_closure, resolve_pinned_pdk,  # noqa: E402
+from stage_pinned_pdk import (pinned_closure, resolve_pinned_pdk, sha256,  # noqa: E402
                               stage_pinned_pdk, write_staged_manifest)
 
 SNAP = HERE.parent / "netlist-snapshots" / "vco.spice"
@@ -369,7 +369,8 @@ def gen_pvt(a):
         write_structured(d, uid, body, mos, res, temp, tech, seed, ts_, xm,
                          "" if is_ripple else "vdd", cap_osdi=is_ripple,
                          rail_meas=is_ripple, timeout_s=timeout_s)
-        units.append({"unit_id": uid, "bundle": bundle, "band_code": band,
+        units.append({"unit_id": uid, "netlist_sha256": sha256(d / f"{uid}.cir"),
+                      "bundle": bundle, "band_code": band,
                       "vctrl_v": vc, "mos": mos, "res": res, "temp_c": temp,
                       "seed": seed, "sigma_a": sig,
                       "vbp_v": vbpv[(bundle, band, vc)][0],

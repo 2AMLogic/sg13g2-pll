@@ -97,12 +97,11 @@ In progress or approved by label on the tracker:
 - **Finish item 9** (#231, #320, then #218 under #199 and #182): done when the coverage gate
   prints zero unresolved records and item 9 is cited. #231 and #320 wait on the pin question
   below.
-- **Rows 8 and 12: post-layout supply source impedance, then the R-7 ruling** (#518). The
-  method, the per-point calibration, the seeded 12-point PVT grid and the row-12 supply-ripple
-  units are committed (`sim/sg13cmos5l-vco-period-jitter` RECORD-003; the batch runner now
-  honours the transient-noise seed). What stays open is R-7's second gate, a post-layout
-  supply source impedance, which nobody has measured; no bound is proposed and rows 8 and 12
-  stay `O` for the ratifiers' ruling (`characterization/SUMMARY.md` gap table).
+- **Seeded period-jitter and supply-ripple grids for rows 8 and 12** (#518). The
+  method and per-point calibration are committed. The [broker fleet run](../sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md)
+  confirmed seed echo and exercised both grids on broker model bytes. Verify the
+  cold-start model closure, then repeat the calibration and fleet grids on it.
+  R-7 also awaits post-layout supply source impedance and the ratifiers' ruling.
 
 ## Later
 
@@ -128,9 +127,7 @@ In progress or approved by label on the tracker:
   decision on which side moves first.
 - **Operator holds:** PR #332 (#203) and PR #354 (#188), both with CI failing. PR #335 (#330)
   is in review and carries a blocked label.
-- **Batch-fleet access:** #514's candidate runs and #518's seeded grid wait on fleet-side
-  fixes (recorded on #514 and in the `characterization/SUMMARY.md` gap table), not on work
-  in this repo.
+- **Batch-fleet access:** #514's candidate runs wait on fleet-side fixes recorded on #514.
 - **Spec envelope hash** (#550): the committed `content_hash` for `spec/target-spec.md`
   conflicts every open spec PR against `main`; blocked.
 
