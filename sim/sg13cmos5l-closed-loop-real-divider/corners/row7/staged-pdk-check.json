@@ -1,0 +1,42 @@
+[
+ {
+  "staged_entries": 17,
+  "closure_files": 16,
+  "matched": 16,
+  "missing": [],
+  "sha_mismatch": [],
+  "ok": true,
+  "report": "3v3-partial.report.json",
+  "arm": "real"
+ },
+ {
+  "staged_entries": 17,
+  "closure_files": 16,
+  "matched": 16,
+  "missing": [],
+  "sha_mismatch": [],
+  "ok": true,
+  "report": "3v0.report.json",
+  "arm": "real"
+ },
+ {
+  "staged_entries": 17,
+  "closure_files": 16,
+  "matched": 16,
+  "missing": [],
+  "sha_mismatch": [],
+  "ok": true,
+  "report": "3v6.report.json",
+  "arm": "real"
+ },
+ {
+  "staged_entries": 17,
+  "closure_files": 16,
+  "matched": 16,
+  "missing": [],
+  "sha_mismatch": [],
+  "ok": true,
+  "report": "probe.report.json",
+  "arm": "real"
+ }
+]
