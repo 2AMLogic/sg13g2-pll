@@ -1,0 +1,184 @@
+{
+ "schema_version": 1,
+ "status": "error",
+ "request_count": 6,
+ "max_in_flight": 4,
+ "submitted": 6,
+ "refused": 2,
+ "refused_codes": [
+  "not_launched"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "request": "ripbase_s42/request.json",
+   "status": "pass",
+   "exit_code": 0,
+   "job_id": "klt-sim-edaac938c35b",
+   "job_ids": [
+    "klt-sim-edaac938c35b"
+   ],
+   "report": "ripbase_s42/report.json",
+   "error": null,
+   "shards": [
+    {
+     "job_id": "klt-sim-edaac938c35b",
+     "last_state": "done",
+     "interrupted_observations": 0
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "request": "ripbase_off_s42/request.json",
+   "status": "pass",
+   "exit_code": 0,
+   "job_id": "klt-sim-9748c45820cf",
+   "job_ids": [
+    "klt-sim-9748c45820cf"
+   ],
+   "report": "ripbase_off_s42/report.json",
+   "error": null,
+   "shards": [
+    {
+     "job_id": "klt-sim-9748c45820cf",
+     "last_state": "done",
+     "interrupted_observations": 0
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "request": "rip_f1M_s42/request.json",
+   "status": "error",
+   "exit_code": 4,
+   "job_id": null,
+   "job_ids": [
+    "klt-sim-dea1e36c26ab",
+    "klt-sim-50f7863e4fab",
+    "klt-sim-19eedcd55055",
+    "klt-sim-d31e021d7f31"
+   ],
+   "report": null,
+   "error": {
+    "message": "batch job klt-sim-d31e021d7f31 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-d31e021d7f31; cancel it with klt sim --cancel klt-sim-d31e021d7f31, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+    "code": "not_launched"
+   },
+   "shards": [
+    {
+     "job_id": "klt-sim-dea1e36c26ab",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-50f7863e4fab",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-19eedcd55055",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-d31e021d7f31",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    }
+   ],
+   "expected_report": "WORK/rip_f1M_s42/.klt/sim/request/report.json",
+   "capacity_retries": 3
+  },
+  {
+   "index": 3,
+   "request": "rip_f1M_off_s42/request.json",
+   "status": "error",
+   "exit_code": 4,
+   "job_id": null,
+   "job_ids": [
+    "klt-sim-d1fcf3fab5b5",
+    "klt-sim-6b860533c642",
+    "klt-sim-3b33107523ec",
+    "klt-sim-d24d4cd87bd0"
+   ],
+   "report": null,
+   "error": {
+    "message": "batch job klt-sim-d24d4cd87bd0 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-d24d4cd87bd0; cancel it with klt sim --cancel klt-sim-d24d4cd87bd0, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+    "code": "not_launched"
+   },
+   "shards": [
+    {
+     "job_id": "klt-sim-d1fcf3fab5b5",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-6b860533c642",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-3b33107523ec",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-d24d4cd87bd0",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    }
+   ],
+   "expected_report": "WORK/rip_f1M_off_s42/.klt/sim/request/report.json",
+   "capacity_retries": 3
+  },
+  {
+   "index": 4,
+   "request": "rip_f100M_s42/request.json",
+   "status": "pass",
+   "exit_code": 0,
+   "job_id": "klt-sim-1ce7a23433d7",
+   "job_ids": [
+    "klt-sim-1ce7a23433d7"
+   ],
+   "report": "rip_f100M_s42/report.json",
+   "error": null,
+   "shards": [
+    {
+     "job_id": "klt-sim-1ce7a23433d7",
+     "last_state": "done",
+     "interrupted_observations": 0
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "request": "rip_f100M_off_s42/request.json",
+   "status": "pass",
+   "exit_code": 0,
+   "job_id": "klt-sim-3713b4c16a60",
+   "job_ids": [
+    "klt-sim-3713b4c16a60"
+   ],
+   "report": "rip_f100M_off_s42/report.json",
+   "error": null,
+   "shards": [
+    {
+     "job_id": "klt-sim-9f7ffaf7d5f0",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-94ca5f58c490",
+     "last_state": "pending",
+     "interrupted_observations": 0
+    },
+    {
+     "job_id": "klt-sim-3713b4c16a60",
+     "last_state": "done",
+     "interrupted_observations": 0
+    }
+   ],
+   "capacity_retries": 2
+  }
+ ]
+}

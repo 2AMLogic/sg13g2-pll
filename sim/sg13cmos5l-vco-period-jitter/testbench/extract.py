@@ -470,9 +470,22 @@ def cmd_main(outdir, corners):
 def _iter_reports(doc, path):
     """Yield (label, report) from a single report or a --batch-set
     {"requests": [...]} envelope (the closed-loop campaign's collector
-    shape)."""
+    shape).  A klt 0.10.x envelope carries no report inline: each member's
+    `report` key names that member's own report.json (relative to the
+    envelope's directory), and a refused member (`status: error`) names
+    none -- it is skipped here so the phase's missing-unit check names it."""
     if isinstance(doc, dict) and "requests" in doc and "corners" not in doc:
+        base = pathlib.Path(path).resolve().parent
         for i, member in enumerate(doc["requests"]):
+            if "environment" not in member and "corners" not in member:
+                ref = member.get("report")
+                if not ref:
+                    continue
+                p = pathlib.Path(ref)
+                if not p.is_absolute() and not p.is_file():
+                    p = base / ref
+                yield f"{path}#requests[{i}]", json.loads(p.read_text())
+                continue
             yield f"{path}#requests[{i}]", member
     else:
         yield path, doc
@@ -610,6 +623,21 @@ def _load_units(units_csv):
         return {r["unit_id"]: r for r in csv.DictReader(f)}
 
 
+def _netlist_hashes(units_csv, units):
+    """sha256(<uid>/<uid>.cir beside units.csv) -> uid.  klt reports carry
+    no `environment.netlist.name`: a report names its netlist by content
+    hash (`environment.netlist_sha256` = the request's `<uid>.cir` bytes),
+    so that hash is the unit identity; a unit without a readable .cir is
+    simply not reachable by hash."""
+    base = pathlib.Path(units_csv).resolve().parent
+    out = {}
+    for uid in units:
+        cir = base / uid / f"{uid}.cir"
+        if cir.is_file():
+            out[hashlib.sha256(cir.read_bytes()).hexdigest()] = uid
+    return out
+
+
 def _series_of(report_member):
     """corners[0].measurements[] -> the t_clk crossings times list."""
     cs = report_member.get("corners") or []
@@ -639,13 +667,14 @@ def _periods_from_series(times, uid, skip=XING_SKIP, need=XING_MIN):
     return ts_
 
 
-def _iter_seeded_units(units, report_paths, kind, label):
+def _iter_seeded_units(units, report_paths, kind, label, by_hash=None):
     """Yield (uid, unit row, t_clk crossings) for every report member
     (single or --batch-set envelope) whose `environment.netlist.name`
-    names a not-yet-seen unit of `units` -- of kind `kind` when one is
-    given -- after verifying the report's `environment.transient_noise.
-    seed` echo against the unit's declared seed.  `label` names the
-    phase in every refusal."""
+    -- or, absent that, whose `environment.netlist_sha256` looked up in
+    `by_hash` (`_netlist_hashes`) -- names a not-yet-seen unit of
+    `units`, of kind `kind` when one is given, after verifying the
+    report's `environment.transient_noise.seed` echo against the unit's
+    declared seed.  `label` names the phase in every refusal."""
     seen = set()
     for path in report_paths:
         doc = json.loads(pathlib.Path(path).read_text())
@@ -654,6 +683,8 @@ def _iter_seeded_units(units, report_paths, kind, label):
             nl = env.get("netlist") or {}
             name = nl.get("name") if isinstance(nl, dict) else None
             uid = name[:-4] if name and name.endswith(".cir") else None
+            if uid is None:
+                uid = (by_hash or {}).get(env.get("netlist_sha256"))
             if (uid not in units or uid in seen
                     or (kind is not None and units[uid]["kind"] != kind)):
                 sys.exit(f"extract.py: {label}: member netlist {name!r} "
@@ -674,7 +705,9 @@ def _iter_seeded_units(units, report_paths, kind, label):
 def cmd_campaign(units_csv, report_paths, corners, allow_partial=False):
     units = _load_units(units_csv)
     rows, seen = [], set()
-    for uid, u, t in _iter_seeded_units(units, report_paths, None, "campaign"):
+    by_hash = _netlist_hashes(units_csv, units)
+    for uid, u, t in _iter_seeded_units(units, report_paths, None, "campaign",
+                                        by_hash):
         ts_ = _periods_from_series(t, uid)
         st = period_stats(ts_)
         seen.add(uid)
@@ -705,7 +738,9 @@ def cmd_campaign(units_csv, report_paths, corners, allow_partial=False):
 def cmd_ripple(units_csv, report_paths, corners):
     units = _load_units(units_csv)
     per = {}
-    for uid, _, t in _iter_seeded_units(units, report_paths, "ripple", "ripple"):
+    by_hash = _netlist_hashes(units_csv, units)
+    for uid, _, t in _iter_seeded_units(units, report_paths, "ripple", "ripple",
+                                        by_hash):
         if len(t) - 1 - XING_SKIP < RIPPLE_MIN:
             sys.exit(f"extract.py: ripple: {uid}: {len(t)} crossings < "
                      f"{XING_SKIP}+{RIPPLE_MIN} -- run failed or stopped "

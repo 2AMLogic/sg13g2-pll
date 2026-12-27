@@ -7,6 +7,7 @@ and gen_campaign.py (#586).
 import argparse
 import contextlib
 import csv
+import hashlib
 import importlib.util
 import io
 import json
@@ -678,6 +679,38 @@ class ExtractCampaignTests(unittest.TestCase):
             self.assertAlmostEqual(float(rows[0]["mean_period_s"]),
                                    sum(periods[50:1050]) / 1000, delta=1e-18)
 
+    def test_campaign_identifies_a_member_by_netlist_content_hash(self):
+        # klt reports carry no environment.netlist.name; the unit is the
+        # <uid>.cir beside units.csv whose bytes hash to the report's
+        # environment.netlist_sha256.  An unknown hash is still refused.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "pvt_typ_b00_v1p5").mkdir()
+            cir = root / "pvt_typ_b00_v1p5" / "pvt_typ_b00_v1p5.cir"
+            cir.write_text("* the unit's netlist\n")
+            units = root / "units.csv"
+            _units_csv(units, [{"unit_id": "pvt_typ_b00_v1p5", "kind": "pvt",
+                                "seed": "42", "sigma_a": "1", "bundle": "typ",
+                                "band_code": "00", "vctrl_v": "1.5",
+                                "mos": "mos_tt", "res": "res_typ",
+                                "temp_c": "27", "ripple_hz": ""}])
+            m = _member("pvt_typ_b00_v1p5", self._times([1.5e-9] * 1100), 42)
+            m["environment"]["netlist"] = None
+            m["environment"]["netlist_sha256"] = hashlib.sha256(
+                cir.read_bytes()).hexdigest()
+            report = root / "r.json"
+            report.write_text(json.dumps(m))
+            proc = _run_extract("campaign", units, report, root / "corners")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(root / "corners" / "pvt_jitter.csv") as f:
+                self.assertEqual([r["unit"] for r in csv.DictReader(f)],
+                                 ["pvt_typ_b00_v1p5"])
+            m["environment"]["netlist_sha256"] = "0" * 64
+            report.write_text(json.dumps(m))
+            proc = _run_extract("campaign", units, report, root / "corners2")
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("matches no unique campaign unit", proc.stderr)
+
     def test_campaign_missing_seed_echo_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -928,6 +961,58 @@ class ExtractRippleTests(unittest.TestCase):
                 self.assertEqual([r["unit"] for r in csv.DictReader(f)],
                                  ["pvt_typ_b00_v1p5"])
             proc = _run_extract("ripple", units, root / "ripple.json", corners)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(corners / "ripple.csv") as f:
+                self.assertEqual({r["unit"] for r in csv.DictReader(f)},
+                                 set(RIPPLE_UNITS))
+
+    def test_batch_set_envelope_members_naming_their_own_report_are_followed(self):
+        # klt 0.10.x --batch-set envelopes carry no inline report: each
+        # member names its own report.json (relative to the envelope's
+        # directory) and a refused member (status error) names none
+        pvt, ripple, rows = _grid_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            reports = root / "members"
+            reports.mkdir()
+            (reports / "pvt_typ_b00_v1p5.json").write_text(json.dumps(pvt))
+            pvt_members = [{"index": 0, "request": "pvt_typ_b00_v1p5/request.json",
+                            "status": "pass", "exit_code": 0,
+                            "job_id": "klt-sim-000000000001",
+                            "report": "members/pvt_typ_b00_v1p5.json"}]
+            refused = [{"index": 0, "request": "ripbase_s42/request.json",
+                        "status": "error", "exit_code": None, "job_id": None,
+                        "report": None, "error": {"code": "not_launched"}}]
+            (root / "set_pvt.json").write_text(json.dumps({"requests": pvt_members}))
+            (root / "set_rip.json").write_text(json.dumps(
+                {"status": "error", "request_count": 1, "refused": 1,
+                 "requests": refused}))
+            units = root / "units.csv"
+            _units_csv(units, rows)
+            corners = root / "corners"
+            # the pvt member is reduced through its named report; the
+            # refused ripple member is skipped, not mis-parsed
+            proc = _run_extract("campaign", units, root / "set_pvt.json", corners)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            with open(corners / "pvt_jitter.csv") as f:
+                self.assertEqual([r["unit"] for r in csv.DictReader(f)],
+                                 ["pvt_typ_b00_v1p5"])
+            proc = _run_extract("ripple", units, root / "set_rip.json", corners)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("missing units", proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+            # once the refused member's report exists and is named, it is
+            # followed the same way (absolute path), the rest relative
+            (reports / "ripbase_s42.json").write_text(json.dumps(ripple[0]))
+            rip_members = [dict(refused[0], status="pass", exit_code=0,
+                                report=str(reports / "ripbase_s42.json"),
+                                error=None)]
+            for i, m in enumerate(ripple[1:]):
+                (reports / f"r{i}.json").write_text(json.dumps(m))
+                rip_members.append({"index": 1 + i, "status": "pass",
+                                    "report": f"members/r{i}.json"})
+            (root / "set_rip.json").write_text(json.dumps({"requests": rip_members}))
+            proc = _run_extract("ripple", units, root / "set_rip.json", corners)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             with open(corners / "ripple.csv") as f:
                 self.assertEqual({r["unit"] for r in csv.DictReader(f)},

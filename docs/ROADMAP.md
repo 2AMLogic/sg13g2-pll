@@ -97,9 +97,12 @@ In progress or approved by label on the tracker:
 - **Finish item 9** (#231, #320, then #218 under #199 and #182): done when the coverage gate
   prints zero unresolved records and item 9 is cited. #231 and #320 wait on the pin question
   below.
-- **Seeded period-jitter and supply-ripple grids for rows 8 and 12** (#518). The method and
-  the per-point calibration are committed (`sim/sg13cmos5l-vco-period-jitter`); the fleet grid
-  is parked on the batch runner image (`characterization/SUMMARY.md` gap table).
+- **Rows 8 and 12: post-layout supply source impedance, then the R-7 ruling** (#518). The
+  method, the per-point calibration, the seeded 12-point PVT grid and the row-12 supply-ripple
+  units are committed (`sim/sg13cmos5l-vco-period-jitter` RECORD-003; the batch runner now
+  honours the transient-noise seed). What stays open is R-7's second gate, a post-layout
+  supply source impedance, which nobody has measured; no bound is proposed and rows 8 and 12
+  stay `O` for the ratifiers' ruling (`characterization/SUMMARY.md` gap table).
 
 ## Later
 

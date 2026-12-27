@@ -161,9 +161,13 @@ PY
 submit_set() {
   local members=()
   mapfile -t members < "$1"
+  # klt 0.10.x resolves --batch-set member paths against the CWD after
+  # stripping their common parent (0.9.3 accepted absolute paths from any
+  # CWD), so the call runs from the requests' own directory
   # shellcheck disable=SC2086
-  if ! $KLT sim --batch-set "${members[@]}" --wait-for-capacity 600 \
-        --capacity-retries 3 --format json --report-out "$2" >"$3" 2>&1; then
+  if ! ( cd "$WORK/pvt" && $KLT sim --batch-set "${members[@]}" \
+        --wait-for-capacity 600 --capacity-retries 3 --format json \
+        --report-out "$2" >"$3" 2>&1 ); then
     fleet_fail "$3"
   fi
 }
