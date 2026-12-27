@@ -321,6 +321,7 @@ fleet rather than hand-launched ngspice loops.
 | `sg13cmos5l-vco-duty-cycle` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-duty-cycle/testbench/run.sh` |
 | `sg13cmos5l-vco-output-levels` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-vco-output-levels/testbench/run.sh WORKDIR` |
 | `sg13cmos5l-vco-period-jitter` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-period-jitter/testbench/run.sh` |
+| `sg13cmos5l-vco-period-jitter` (seeded PVT and supply ripple) | `testbench/run_pvt.sh` | In a fresh checkout, verify the staged model inputs against both cold-start trees. Run `PINNED_PDK="$PDK_ROOT/ihp-sg13cmos5l" PDK_ROOT="$PDK_ROOT" PDK=ihp-sg13cmos5l WORK=/path/to/scratch sim/sg13cmos5l-vco-period-jitter/testbench/run_pvt.sh` to recalibrate and submit. The [broker results](sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md) come from a different model closure. |
 | `sg13cmos5l-vco-kvco-table` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-kvco-table/testbench/run.sh` |
 | `sg13g2-pfd-reset-parity` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-pfd-reset-parity/testbench/run.sh` |
 | `sg13g2-divider-repair-reverification` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-divider-repair-reverification/testbench/run.sh` |
