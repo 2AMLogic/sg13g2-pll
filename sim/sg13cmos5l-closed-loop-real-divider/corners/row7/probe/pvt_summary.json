@@ -1,0 +1,41 @@
+{
+ "n_units": 1,
+ "n_locked": 1,
+ "n_not_locked": 0,
+ "n_no_verdict": 0,
+ "by_arm": {
+  "real": {
+   "units": 1,
+   "locked": 1
+  },
+  "control": {
+   "units": 0,
+   "locked": 0
+  }
+ },
+ "units_with_no_verdict": [],
+ "staged_pdk_closure_all_ok": true,
+ "staged_pdk_checks": [
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "probe.report.json",
+   "arm": "real"
+  }
+ ],
+ "batch_jobs": [
+  {
+   "report": "probe.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-a2c47fb8fc95",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  }
+ ]
+}
