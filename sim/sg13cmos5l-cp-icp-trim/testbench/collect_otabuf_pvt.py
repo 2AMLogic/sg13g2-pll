@@ -175,6 +175,45 @@ def reconcile(gid, req_rel, req, r):
     return entry, problems
 
 
+def staged_pdk_check(rel, r, pinned):
+    """One report's entry of staged-pdk-check.json.
+
+    Every staged model/OSDI file's source sha256 against `pinned` ({file name:
+    sha256} of the closure manifest), then the runner's complete model-input
+    list against what was staged: names both ways, repeats, then sha256.  Every
+    list names a fault; `ok` says the report staged exactly the pinned closure
+    and the runner ran exactly that.
+    """
+    staged_rows = r["environment"]["staged_model_inputs"]
+    runner_rows = r["environment"]["remote"].get("runner_model_inputs") or []
+    staged = {e["name"]: e for e in staged_rows}
+    runner = {e["name"]: e["sha256"] for e in runner_rows}
+    missing = sorted(n for n in pinned if n not in staged)
+    extra = sorted(n for n in staged if n not in pinned)
+    mismatch = sorted(n for n in staged if n in pinned and staged[n]["source_sha256"] != pinned[n])
+    # the runner's list is compared whole: names both ways, repeats, then sha256
+    runner_only = sorted(n for n in runner if n not in staged)
+    staged_only = sorted(n for n in staged if n not in runner)
+    runner_diff = sorted(n for n in staged if n in runner and runner[n] != staged[n]["sha256"])
+    staged_twice = repeated(e["name"] for e in staged_rows)
+    runner_twice = repeated(e["name"] for e in runner_rows)
+    return {
+        "report": rel, "job_id": r["environment"]["remote"]["job_id"],
+        "pinned_files": len(pinned), "staged_files": len(staged_rows),
+        "source_sha256_missing": missing, "staged_not_pinned": extra,
+        "source_sha256_mismatch": mismatch, "staged_name_repeated": staged_twice,
+        "rewritten_by_staging": sorted(n for n in staged if staged[n].get("rewritten")),
+        "runner_inputs": len(runner_rows),
+        "runner_not_staged": runner_only, "staged_not_on_runner": staged_only,
+        "runner_name_repeated": runner_twice,
+        "runner_input_sha256_differs_from_staged": runner_diff,
+        "models_lib_sha256": r["environment"]["models_lib_sha256"],
+        "runner_models_lib_sha256": r["environment"]["remote"].get("runner_models_lib_sha256"),
+        "ok": not (missing or extra or mismatch or staged_twice or runner_only or staged_only
+                   or runner_twice or runner_diff),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-closure", default="testbench/pinned-closure.csv")
@@ -318,34 +357,7 @@ def main():
     # --- staged-pdk-check.json ----------------------------------------------------
     checks = {}
     for gid, rel, r in grids:
-        staged_rows = r["environment"]["staged_model_inputs"]
-        runner_rows = r["environment"]["remote"].get("runner_model_inputs") or []
-        staged = {e["name"]: e for e in staged_rows}
-        runner = {e["name"]: e["sha256"] for e in runner_rows}
-        missing = sorted(n for n in pinned if n not in staged)
-        extra = sorted(n for n in staged if n not in pinned)
-        mismatch = sorted(n for n in staged if n in pinned and staged[n]["source_sha256"] != pinned[n])
-        # the runner's list is compared whole: names both ways, repeats, then sha256
-        runner_only = sorted(n for n in runner if n not in staged)
-        staged_only = sorted(n for n in staged if n not in runner)
-        runner_diff = sorted(n for n in staged if n in runner and runner[n] != staged[n]["sha256"])
-        staged_twice = repeated(e["name"] for e in staged_rows)
-        runner_twice = repeated(e["name"] for e in runner_rows)
-        checks[gid] = {
-            "report": rel, "job_id": r["environment"]["remote"]["job_id"],
-            "pinned_files": len(pinned), "staged_files": len(staged_rows),
-            "source_sha256_missing": missing, "staged_not_pinned": extra,
-            "source_sha256_mismatch": mismatch, "staged_name_repeated": staged_twice,
-            "rewritten_by_staging": sorted(n for n in staged if staged[n].get("rewritten")),
-            "runner_inputs": len(runner_rows),
-            "runner_not_staged": runner_only, "staged_not_on_runner": staged_only,
-            "runner_name_repeated": runner_twice,
-            "runner_input_sha256_differs_from_staged": runner_diff,
-            "models_lib_sha256": r["environment"]["models_lib_sha256"],
-            "runner_models_lib_sha256": r["environment"]["remote"].get("runner_models_lib_sha256"),
-            "ok": not (missing or extra or mismatch or staged_twice or runner_only or staged_only
-                       or runner_twice or runner_diff),
-        }
+        checks[gid] = staged_pdk_check(rel, r, pinned)
         if not checks[gid]["ok"]:
             problems.append(f"{gid}: staged/runner model inputs do not match the pinned closure: "
                             f"{json.dumps({k: v for k, v in checks[gid].items() if k not in ('ok', 'report', 'job_id')})}")
