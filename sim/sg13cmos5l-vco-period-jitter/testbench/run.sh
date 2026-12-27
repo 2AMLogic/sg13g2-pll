@@ -39,31 +39,13 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../design/lib" && pwd)/testbe
 CORNERS="$RECORD_DIR/corners"
 GEN="$HERE/gen_decks.py"
 EXTRACT="$HERE/extract.py"
+REDACT="$HERE/redact_report.py"
 
 phase() {
   local name="$1"; shift
   python3 -I "$GEN" --phase "$name" "$WORK/$name" "$@"
   klt sim "$WORK/$name/request.json" --backend local \
       -o "$WORK/$name/out" --format json --report-out "$WORK/$name/report.json"
-}
-
-redact() {
-  # replace scratch absolute paths with the literal OUTDIR (duty-cycle
-  # bench RECORD-002 convention) so the committed report carries no
-  # host-private path
-  python3 - "$1" "$2" <<'PY'
-import sys, pathlib, re, json
-src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-def walk(o):
-    if isinstance(o, dict):
-        return {k: walk(v) for k, v in o.items()}
-    if isinstance(o, list):
-        return [walk(x) for x in o]
-    if isinstance(o, str) and o.startswith("/tmp/"):
-        return "OUTDIR"
-    return o
-dst.write_text(json.dumps(walk(json.loads(src.read_text())), indent=1) + "\n")
-PY
 }
 
 # Phase 1: vco_bias operating point -> VBP/VBN
@@ -78,9 +60,10 @@ echo "calibrated sigma=$SIGMA A (ts=10ps aggregate source)" >&2
 
 # Phase 3: PSD validation + the ring units + the controls
 phase main --vbp "$VBP" --vbn "$VBN" --sigma "$SIGMA"
-# redact BEFORE extract: an extract failure must not take the report with
-# it (the WORK trap deletes the scratch tree on exit either way)
-redact "$WORK/main/report.json" "$CORNERS/local_report.json"
+# redact BEFORE extract (redact_report.py): an extract failure must not
+# take the report with it (the WORK trap deletes the scratch tree on exit
+# either way)
+python3 -I "$REDACT" "$WORK/main/report.json" "$CORNERS/local_report.json"
 python3 -I "$EXTRACT" main "$WORK/main" "$CORNERS"
 
 # One-unit batch probe: the primary seed-42 deck in fleet form, submitted
@@ -94,7 +77,7 @@ if [ -z "${SKIP_SEEDGAP_PROBE:-}" ]; then
   if klt sim "$WORK/seedgap/request.json" --backend batch --wait-for-capacity 600 \
       -o "$WORK/seedgap/out" --format json \
       --report-out "$WORK/seedgap/report.json" >"$WORK/seedgap/submit.log" 2>&1; then
-    redact "$WORK/seedgap/report.json" "$CORNERS/seedgap_report.json"
+    python3 -I "$REDACT" "$WORK/seedgap/report.json" "$CORNERS/seedgap_report.json"
     echo "seed-gap probe report: $CORNERS/seedgap_report.json" >&2
   else
     {
