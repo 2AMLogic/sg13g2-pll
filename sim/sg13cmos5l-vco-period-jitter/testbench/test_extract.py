@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Offline unit tests for sim/sg13cmos5l-vco-period-jitter/testbench/extract.py (#553)
-and gen_campaign.py (#586).
+"""Offline unit tests for sim/sg13cmos5l-vco-period-jitter/testbench/extract.py (#553),
+gen_campaign.py (#586), redact_report.py (#749) and the two replay drivers
+run.sh / run_pvt.sh through a stub klt.
 
     python3 -I sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py
 """
@@ -24,6 +25,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 EXTRACT = HERE / "extract.py"
 GEN = HERE / "gen_campaign.py"
+REDACT = HERE / "redact_report.py"
 CORNERS = HERE.parent / "corners"
 
 _spec = importlib.util.spec_from_file_location("extract", EXTRACT)
@@ -156,12 +158,210 @@ def _make_stub_pdk(root):
     return pdk
 
 
+def _deck_stdout():
+    """What the stub klt prints for the bias/cal decks: the fixture tables
+    the real extract.py's bias/cal/calset phases accept, keyed by deck role
+    (bias_op or <point>__bias, cal_noise or __noise, cal_ac or __ac,
+    cal_dcsweep)."""
+    nz, ac, sw = _make_cal_logs()
+    return {"bias": "v(vbp) = 1.771691809e+00\nv(vbn) = 1.341320542e+00\n",
+            "noise": nz, "ac": ac, "dcsweep": sw}
+
+
+#: A klt that never simulates.  Structured (corner) units get the seeded
+#: 1100-crossing report; a deck-list request gets one stdout.bin per unit
+#: from the `stdout` config (keyed by role) unless the unit id ends in
+#: `fail_suffix`, which fails -- except that a <point>__noise deck other
+#: than `reference_pid`'s has its `density` scaled, so every campaign deck
+#: is its own netlist.  `fail_batch` refuses every --backend batch call.
+#: Each single-request report's `outdir` is the absolute scratch path the
+#: committed copies redact to OUTDIR; a `<stub>.json` sidecar beside the
+#: script carries the config.
+_STUB_KLT = r'''import hashlib
+import json
+import sys
+from pathlib import Path
+
+CFG = json.loads(Path(__file__).with_name(Path(__file__).name + ".json").read_text())
+if sys.argv[1] == "--version":
+    print("klt stub (test_extract.py)")
+    sys.exit(0)
+args = sys.argv[2:]
+output = Path(args[args.index("--report-out") + 1])
+if ("--backend" in args and args[args.index("--backend") + 1] == "batch"
+        and CFG["fail_batch"]):
+    sys.exit("stub klt: batch backend refused (fail_batch)")
+
+
+def member(request_path):
+    request = json.loads(request_path.read_text())
+    netlist = request_path.with_name(request["netlist"])
+    return {
+        "environment": {
+            "netlist_sha256": hashlib.sha256(netlist.read_bytes()).hexdigest(),
+            "transient_noise": {"seed": request["options"]["transient_noise_seed"]},
+        },
+        "corners": [{"status": "pass", "measurements": [{"name": "t_clk",
+            "crossings": {"times": [i * 1.5e-9 for i in range(1100)]}}]}],
+    }
+
+
+ROLES = {"bias_op": "bias", "cal_noise": "noise", "cal_ac": "ac",
+         "cal_dcsweep": "dcsweep", "bias": "bias", "noise": "noise", "ac": "ac"}
+SCALE = {"typ": 1.03, "slow": 1.01, "fast": 1.02}
+
+
+def deck_report(request_path, outdir):
+    """A deck-list report in the committed cal_report_pvt.json's shape: each
+    unit's stdout names a file under the -o tree (relative) and `outdir` is
+    the absolute scratch path."""
+    request = json.loads(request_path.read_text())
+    units = []
+    for d in request["decks"]:
+        uid = d["id"]
+        failed = bool(CFG["fail_suffix"]) and uid.endswith(CFG["fail_suffix"])
+        role = ROLES.get(uid.rsplit("__", 1)[-1])
+        text = CFG["stdout"].get(role)
+        pid = uid.rsplit("__", 1)[0] if "__" in uid else None
+        if (text is not None and not failed and role == "noise" and pid is not None
+                and CFG["reference_pid"] and pid != CFG["reference_pid"]):
+            # a campaign deck carries its corner in the request, so sigma is
+            # the one per-point quantity in its netlist: every operating
+            # point but the reference gets its flat noise density (and so
+            # sigma) scaled by its bundle, and each deck is its own
+            text = text.replace(
+                CFG["density"], f"{float(CFG['density']) * SCALE[pid.split('_', 1)[0]]:.15e}")
+        unit = {"id": uid, "status": "fail" if failed else "pass", "deck": d["deck"]}
+        if text is not None and not failed:
+            (outdir / uid).mkdir(parents=True, exist_ok=True)
+            (outdir / uid / "stdout.bin").write_text(text)
+            unit["stdout"] = f"{uid}/stdout.bin"
+        units.append(unit)
+    passed = sum(u["status"] == "pass" for u in units)
+    return {"schema_version": 3, "mode": "decks",
+            "backend": request.get("backend", "local"), "engine": "ngspice",
+            "status": "pass" if passed == len(units) else "fail",
+            "unit_count": len(units), "passed": passed,
+            "errored": len(units) - passed, "units": units,
+            "outdir": str(outdir.resolve())}
+
+
+if args[0] == "--batch-set":
+    assert Path.cwd() == output.parent
+    entries = []
+    for name in args[1:args.index("--wait-for-capacity")]:
+        path = Path(name)
+        report = path.with_name("report.json")
+        report.write_text(json.dumps(member(path)))
+        entries.append({"report": str(report.relative_to(Path.cwd()))})
+    result = {"requests": entries}
+else:
+    request_path = Path(args[0])
+    if "decks" in json.loads(request_path.read_text()):
+        result = deck_report(request_path, Path(args[args.index("-o") + 1]))
+    else:
+        result = member(request_path)
+output.write_text(json.dumps(result))
+'''
+
+
+def _write_stub_klt(path, stdout=None, fail_suffix=None, fail_batch=False,
+                    reference_pid=None, density=None):
+    """`reference_pid` is the one operating point whose noise deck prints the
+    configured `density` unscaled (the others are scaled, see _STUB_KLT)."""
+    path.write_text(f"#!{sys.executable}\n" + _STUB_KLT)
+    path.with_name(path.name + ".json").write_text(json.dumps(
+        {"stdout": stdout or {}, "fail_suffix": fail_suffix, "fail_batch": fail_batch,
+         "reference_pid": reference_pid, "density": density}))
+    path.chmod(0o755)
+    return path
+
+
+def _checkout(root):
+    """A fresh checkout of this bench -- testbench/ plus the preamble, the
+    sim/tools the generator imports, the netlist snapshot and the committed
+    campaign_sigma.csv -- and its testbench/ directory."""
+    repo = HERE.parents[2]
+    checkout = root / "test checkout"
+    bench = checkout / HERE.relative_to(repo)
+    shutil.copytree(HERE, bench)
+    for src in (repo / "design/lib/testbench-preamble.sh",
+                repo / "sim/tools/stage_pinned_pdk.py", repo / "sim/tools/cold_start.py",
+                gc.SNAP, gc.KVCO, CORNERS / "campaign_sigma.csv"):
+        dest = checkout / src.relative_to(repo)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+    return bench
+
+
+def _write_reference_calibration(corners, sigma):
+    """RECORD-001's calibration as run_pvt.sh's calset cross-check reads it,
+    at the flat fixture's operating point (the bias text _deck_stdout()
+    emits, to the 6 digits the cross-check compares)."""
+    (corners / "calibration_fit.csv").write_text(
+        "fit_band_lo_hz,fit_band_hi_hz,n_band_pts,si_a2_per_hz,si_min_a2_per_hz,"
+        "si_max_a2_per_hz,ts_s,sigma_a,trip_v,ss_gain_v_per_v,onoise_total_v,"
+        "onoise_subcomponent_quadrature_v,stage_flicker_rms_v,"
+        "stage_channel_thermal_rms_v\n"
+        f"1e8,1e10,40,1e-23,1e-23,1e-23,1e-11,{sigma:.5e},1.361047e+00,15.6075,"
+        "2.885483e-03,2.885320e-03,3.282752e-04,2.726355e-03\n")
+    (corners / "calibration_bias.csv").write_text(
+        "unit,corner_mos,corner_res,temp_c,vctrl_v,band_code,vbp_v,vbn_v\n"
+        "bias_op,mos_tt,res_typ,27,1.5,00,1.771692e+00,1.341321e+00\n")
+
+
+def _run_driver(root, bench, script, klt, pdk, *args, env=None):
+    """run.sh / run_pvt.sh from beside the checkout with a relative WORK (the
+    form run_pvt.sh's batch sets need) and the stub klt -- on PATH for
+    run.sh's bare `klt`, as KLT for run_pvt.sh's `$KLT`."""
+    return subprocess.run(
+        ["bash", str(bench / script), *args], cwd=root,
+        env=dict(os.environ, WORK="scratch", KLT=str(klt),
+                 PATH=f"{klt.parent}{os.pathsep}{os.environ['PATH']}",
+                 PINNED_PDK=str(pdk), PDK_ROOT=str(pdk.parent), PDK=pdk.name,
+                 **(env or {})),
+        capture_output=True, text=True,
+    )
+
+
+#: run.sh's extractor stand-in: the real extract.py cannot pass a stubbed
+#: main phase (its PSD control needs simulated waveforms), so this accepts
+#: bias/cal and validates main only once local_report.json is on disk.
+_STUB_EXTRACT = '''\
+import pathlib, sys
+phase, corners = sys.argv[1], pathlib.Path(sys.argv[3])
+if phase == "bias":
+    print("1.771691809e+00 1.341320542e+00")
+elif phase == "cal":
+    print("7.68923e-07")
+elif phase == "main":
+    if not (corners / "local_report.json").is_file():
+        sys.exit("stub extract.py: local_report.json was not written before main validation")
+else:
+    sys.exit(f"stub extract.py: unexpected phase {phase}")
+'''
+
+
 def _run_gen(*args):
     return subprocess.run(
         [sys.executable, "-I", str(GEN), *map(str, args)],
         capture_output=True,
         text=True,
     )
+
+
+def _run_redact(src, dst):
+    return subprocess.run(
+        [sys.executable, "-I", str(REDACT), str(src), str(dst)],
+        capture_output=True,
+        text=True,
+    )
+
+
+def _committed_bytes(doc):
+    """The committed reports' byte format -- indent=1 plus a final newline
+    -- spelled out here, so the expectations never run redact_report.py."""
+    return (json.dumps(doc, indent=1) + "\n").encode()
 
 
 #: units.csv order: the 12 seeded campaign units in (bundle, band, vctrl)
@@ -1321,68 +1521,232 @@ class FleetReplayTests(unittest.TestCase):
                         self.assertIn("matches no unique campaign unit", proc.stderr)
 
 
+class RedactReportTests(unittest.TestCase):
+    """redact_report.py -- the one OUTDIR redaction behind local_report.json,
+    seedgap_report.json and cal_report_pvt.json (#749)."""
+    TRACKED = ("local_report.json", "cal_report_pvt.json", "bridge_local_report.json")
+
+    def test_nested_scratch_values_become_outdir_and_references_are_kept(self):
+        scratch = "/tmp/abc.Scratch/run_pvt"
+        doc = {
+            "outdir": f"{scratch}/cal2/out",
+            "units": [
+                {"id": "typ_b00_v1p5__bias", "deck": "decks/typ_b00_v1p5__bias.sp",
+                 "stdout": "typ_b00_v1p5__bias/stdout.bin",
+                 "outputs": [f"{scratch}/cal2/out/typ_b00_v1p5__bias/stdout.bin",
+                             "decks/vco_open.spice"],
+                 "host_resolved": [{"source": f"{scratch}/cal2/decks/cornerRES.lib",
+                                    "target": "$PDK_ROOT/ihp-sg13cmos5l/x"}]},
+                {"id": "probe", "report": "probe/report.json", "outputs": []},
+            ],
+            "requests": [{"report": "rip_f1M_s42/report.json"},
+                         {"report": f"{scratch}/pvt/pvt_typ_b11_v1p5/report.json"}],
+            "environment": {"pdk": "/home/ubuntu/share/pdk/ihp-sg13cmos5l",
+                            "scratch": f"{scratch}", "tmp_no_slash": "/tmp",
+                            "relative_tmp": "x/tmp/y", "seed": 42, "ratio": 0.5,
+                            "intrinsic_device_noise": False, "notes": None},
+            "/tmp/is_a_key_not_a_value": f"{scratch}/decks",
+        }
+        # the whole value goes, at every depth; keys, relative references,
+        # paths outside /tmp/, "/tmp" without the slash and non-strings stay
+        expected = {
+            "outdir": "OUTDIR",
+            "units": [
+                {"id": "typ_b00_v1p5__bias", "deck": "decks/typ_b00_v1p5__bias.sp",
+                 "stdout": "typ_b00_v1p5__bias/stdout.bin",
+                 "outputs": ["OUTDIR", "decks/vco_open.spice"],
+                 "host_resolved": [{"source": "OUTDIR",
+                                    "target": "$PDK_ROOT/ihp-sg13cmos5l/x"}]},
+                {"id": "probe", "report": "probe/report.json", "outputs": []},
+            ],
+            "requests": [{"report": "rip_f1M_s42/report.json"}, {"report": "OUTDIR"}],
+            "environment": {"pdk": "/home/ubuntu/share/pdk/ihp-sg13cmos5l",
+                            "scratch": "OUTDIR", "tmp_no_slash": "/tmp",
+                            "relative_tmp": "x/tmp/y", "seed": 42, "ratio": 0.5,
+                            "intrinsic_device_noise": False, "notes": None},
+            "/tmp/is_a_key_not_a_value": "OUTDIR",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            src, dst = root / "report.json", root / "corners" / "cal_report_pvt.json"
+            src.write_text(json.dumps(doc))       # klt's compact --report-out form
+            dst.parent.mkdir()
+            proc = _run_redact(src, dst)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(dst.read_bytes(), _committed_bytes(expected))
+            self.assertEqual(json.loads(dst.read_text()), expected)
+            self.assertNotIn(b"/tmp/abc", dst.read_bytes())
+
+    def test_malformed_or_missing_source_leaves_the_destination_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            good, bad, dst = root / "good.json", root / "bad.json", root / "dst.json"
+            good.write_text('{"outdir": "/tmp/x"}\n')
+            bad.write_text('{"outdir": "/tmp/x", "units": [1, 2,}\n')
+            self.assertEqual(_run_redact(good, dst).returncode, 0)
+            before = dst.read_bytes()
+            for label, src in (("malformed", bad), ("missing", root / "absent.json")):
+                with self.subTest(label):
+                    proc = _run_redact(src, dst)
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertEqual(dst.read_bytes(), before)    # not clobbered
+                    fresh = root / f"fresh-{label}.json"
+                    self.assertNotEqual(_run_redact(src, fresh).returncode, 0)
+                    self.assertFalse(fresh.exists())               # not created
+
+    def test_tracked_reports_are_relocatable_fixed_points(self):
+        # the committed evidence was produced by the two heredoc walkers this
+        # script replaces: re-running it on each report must change no byte
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in self.TRACKED:
+                with self.subTest(name):
+                    raw = (CORNERS / name).read_bytes()
+                    self.assertNotIn(b"/tmp/", raw)
+                    out = pathlib.Path(tmp) / name
+                    proc = _run_redact(CORNERS / name, out)
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertEqual(out.read_bytes(), raw)
+
+
 class RunPvtTests(unittest.TestCase):
     def test_relative_work_directory_supports_both_batch_sets(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            repo = HERE.parents[2]
-            checkout = root / "test checkout"
-            bench = checkout / HERE.relative_to(repo)
-            shutil.copytree(HERE, bench)
-            for src in (repo / "design/lib/testbench-preamble.sh",
-                        repo / "sim/tools/stage_pinned_pdk.py", repo / "sim/tools/cold_start.py",
-                        gc.SNAP, gc.KVCO, CORNERS / "campaign_sigma.csv"):
-                dest = checkout / src.relative_to(repo)
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src, dest)
+            bench = _checkout(root)
             pdk = _make_stub_pdk(root / "pdk")
-            klt = root / "klt"
-            klt.write_text(f"#!{sys.executable}\n" + '''\
-import hashlib
-import json
-import sys
-from pathlib import Path
-
-def member(request_path):
-    request = json.loads(request_path.read_text())
-    netlist = request_path.with_name(request["netlist"])
-    return {
-        "environment": {
-            "netlist_sha256": hashlib.sha256(netlist.read_bytes()).hexdigest(),
-            "transient_noise": {"seed": request["options"]["transient_noise_seed"]},
-        },
-        "corners": [{"status": "pass", "measurements": [{"name": "t_clk",
-            "crossings": {"times": [i * 1.5e-9 for i in range(1100)]}}]}],
-    }
-
-args = sys.argv[2:]
-output = Path(args[args.index("--report-out") + 1])
-if args[0] == "--batch-set":
-    assert Path.cwd() == output.parent
-    entries = []
-    for name in args[1:args.index("--wait-for-capacity")]:
-        path = Path(name)
-        report = path.with_name("report.json")
-        report.write_text(json.dumps(member(path)))
-        entries.append({"report": str(report.relative_to(Path.cwd()))})
-    result = {"requests": entries}
-else:
-    result = member(Path(args[0]))
-output.write_text(json.dumps(result))
-''')
-            klt.chmod(0o755)
-            proc = subprocess.run(
-                ["bash", str(bench / "run_pvt.sh"), "--skip-cal", "--skip-probe-local"],
-                cwd=root, env=dict(os.environ, WORK="scratch", KLT=str(klt),
-                                   PINNED_PDK=str(pdk), PDK_ROOT=str(pdk.parent), PDK=pdk.name),
-                capture_output=True, text=True,
-            )
+            klt = _write_stub_klt(root / "klt")
+            proc = _run_driver(root, bench, "run_pvt.sh", klt, pdk,
+                               "--skip-cal", "--skip-probe-local")
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             for kind in ("pvt", "ripple"):
                 self.assertTrue((root / "scratch" / "pvt" / f"{kind}.submit.log").is_file())
             for filename, count in (("pvt_jitter.csv", 12), ("ripple.csv", 6)):
                 with (bench.parent / "corners" / filename).open() as handle:
                     self.assertEqual(len(list(csv.DictReader(handle))), count)
+
+    def test_full_calibration_writes_the_redacted_cal_report_after_calset(self):
+        # the redaction keys on the /tmp/ prefix: the scratch tree lives there
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            root = pathlib.Path(tmp)
+            bench = _checkout(root)
+            corners = bench.parent / "corners"
+            _write_reference_calibration(corners, ExtractCalsetTests.SIGMA)
+            pdk = _make_stub_pdk(root / "pdk")
+            # the reference point keeps RECORD-001's sigma (the _make_cal_logs
+            # table's flat density), which calset's cross-check reads there
+            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout(),
+                                  reference_pid="typ_b00_v1p5",
+                                  density="3.400000000000000e-09")
+            proc = _run_driver(root, bench, "run_pvt.sh", klt, pdk, "--skip-probe-local")
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("reference sigma delta", proc.stdout)
+            with (corners / "campaign_sigma.csv").open() as handle:
+                sigma = {r["bundle"] + "_b" + r["band_code"] + "_v"
+                         + r["vctrl_v"].replace(".", "p"): r["sigma_a"]
+                         for r in csv.DictReader(handle)}
+            self.assertEqual(sigma["typ_b00_v1p5"], f"{ExtractCalsetTests.SIGMA:.5e}")
+            self.assertEqual(len(sigma), 12)
+            # the committed report is the cal2 fleet report with its one
+            # absolute scratch path -- outdir -- replaced, byte for byte
+            raw = json.loads((root / "scratch" / "cal2" / "report.json").read_text())
+            self.assertEqual(raw["status"], "pass")
+            self.assertTrue(raw["outdir"].startswith("/tmp/"))
+            report = corners / "cal_report_pvt.json"
+            self.assertEqual(report.read_bytes(),
+                             _committed_bytes(dict(raw, outdir="OUTDIR")))
+            self.assertNotIn(raw["outdir"].encode(), report.read_bytes())
+            for filename, count in (("pvt_jitter.csv", 12), ("ripple.csv", 6)):
+                with (corners / filename).open() as handle:
+                    self.assertEqual(len(list(csv.DictReader(handle))), count)
+
+    def test_failed_calibration_extraction_writes_no_cal_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            bench = _checkout(root)
+            corners = bench.parent / "corners"
+            _write_reference_calibration(corners, ExtractCalsetTests.SIGMA)
+            pdk = _make_stub_pdk(root / "pdk")
+            # the bias-only pass has no noise deck; the full pass fails on one
+            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout(),
+                                  fail_suffix="__noise")
+            proc = _run_driver(root, bench, "run_pvt.sh", klt, pdk, "--skip-probe-local")
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("refusing to calibrate", proc.stderr)
+            self.assertTrue((corners / "calibration_bias_pvt.csv").is_file())
+            for name in ("cal_report_pvt.json", "calibration_pvt.csv", "pvt_jitter.csv"):
+                self.assertFalse((corners / name).exists(), name)
+
+
+class RunTests(unittest.TestCase):
+    """run.sh, the local method replay, through the stub klt: where the two
+    redacted reports are written relative to the steps that can fail."""
+
+    def test_local_report_survives_a_failed_main_extraction(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            root = pathlib.Path(tmp)
+            bench = _checkout(root)
+            corners = bench.parent / "corners"
+            pdk = _make_stub_pdk(root / "pdk")
+            # bias and cal extract for real; no ring unit produced a stdout
+            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout())
+            proc = _run_driver(root, bench, "run.sh", klt, pdk)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("ring_s42_t10p did not run", proc.stderr)
+            raw = json.loads((root / "scratch" / "main" / "report.json").read_text())
+            self.assertTrue(raw["outdir"].startswith("/tmp/"))
+            # written BEFORE the validation that failed; the seed-gap probe
+            # was never reached
+            report = corners / "local_report.json"
+            self.assertEqual(report.read_bytes(),
+                             _committed_bytes(dict(raw, outdir="OUTDIR")))
+            self.assertNotIn(raw["outdir"].encode(), report.read_bytes())
+            for name in ("period_jitter.csv", "seedgap_report.json"):
+                self.assertFalse((corners / name).exists(), name)
+
+    def test_passing_run_writes_local_then_seedgap_reports(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            root = pathlib.Path(tmp)
+            bench = _checkout(root)
+            corners = bench.parent / "corners"
+            (bench / "extract.py").write_text(_STUB_EXTRACT)
+            pdk = _make_stub_pdk(root / "pdk")
+            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout())
+            proc = _run_driver(root, bench, "run.sh", klt, pdk)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            for phase, name in (("main", "local_report.json"),
+                                ("seedgap", "seedgap_report.json")):
+                with self.subTest(name):
+                    raw = json.loads((root / "scratch" / phase / "report.json").read_text())
+                    self.assertTrue(raw["outdir"].startswith("/tmp/"))
+                    report = corners / name
+                    self.assertEqual(report.read_bytes(),
+                                     _committed_bytes(dict(raw, outdir="OUTDIR")))
+                    self.assertNotIn(raw["outdir"].encode(), report.read_bytes())
+
+    def test_no_seedgap_report_without_a_successful_probe(self):
+        for label, fail_batch, skip in (("skipped", False, True),
+                                        ("refused by the fleet", True, False)):
+            with self.subTest(label), tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+                root = pathlib.Path(tmp)
+                bench = _checkout(root)
+                corners = bench.parent / "corners"
+                (bench / "extract.py").write_text(_STUB_EXTRACT)
+                pdk = _make_stub_pdk(root / "pdk")
+                klt = _write_stub_klt(root / "klt", stdout=_deck_stdout(),
+                                      fail_batch=fail_batch)
+                env = {"SKIP_SEEDGAP_PROBE": "1"} if skip else None
+                proc = _run_driver(root, bench, "run.sh", klt, pdk, env=env)
+                # a skipped or refused probe is not a run failure
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                self.assertTrue((corners / "local_report.json").is_file())
+                self.assertFalse((corners / "seedgap_report.json").exists())
+                probe = corners / "seedgap_probe.txt"
+                if skip:
+                    self.assertFalse((root / "scratch" / "seedgap").exists())
+                    self.assertFalse(probe.exists())
+                else:
+                    self.assertIn("seed-gap batch probe submit failed", probe.read_text())
+                    self.assertIn("batch backend refused", probe.read_text())
 
 
 if __name__ == "__main__":
