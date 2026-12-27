@@ -1,0 +1,170 @@
+klt: batch job klt-sim-6aced2f75012 submitting to s3://<bucket>/jobs/klt-sim-6aced2f75012
+klt: batch job klt-sim-be5387bc421c submitting to s3://<bucket>/jobs/klt-sim-be5387bc421c
+klt: batch job klt-sim-cc18b886a06e submitting to s3://<bucket>/jobs/klt-sim-cc18b886a06e
+klt sim: notice: splitting 14 units into 14 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-1d6107143087 submitting to s3://<bucket>/jobs/klt-sim-1d6107143087
+klt: batch job klt-sim-d0fba3bd4112 submitting to s3://<bucket>/jobs/klt-sim-d0fba3bd4112
+klt: batch job klt-sim-09024e42b103 submitting to s3://<bucket>/jobs/klt-sim-09024e42b103
+klt: batch job klt-sim-9b1d64d80c80 submitting to s3://<bucket>/jobs/klt-sim-9b1d64d80c80
+klt: batch job klt-sim-a1c09e110c05 submitting to s3://<bucket>/jobs/klt-sim-a1c09e110c05
+klt: batch job klt-sim-64a2bfd57bbf submitting to s3://<bucket>/jobs/klt-sim-64a2bfd57bbf
+klt: batch job klt-sim-ecf9cd261f52 submitting to s3://<bucket>/jobs/klt-sim-ecf9cd261f52
+klt: batch job klt-sim-7fc064326e01 submitting to s3://<bucket>/jobs/klt-sim-7fc064326e01
+klt sim: batch job klt-sim-cc18b886a06e (cold-uic.request.json): submitted
+klt sim: batch job klt-sim-d0fba3bd4112 (3v3.request.json): submitted
+klt sim: shards 0/14 launched, 1 launching, 13 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-1d6107143087 (3v3.request.json): submitted
+klt sim: batch job klt-sim-9b1d64d80c80 (3v3.request.json): submitted
+klt sim: batch job klt-sim-be5387bc421c (3v0.request.json): submitted
+klt sim: batch job klt-sim-6aced2f75012 (3v6.request.json): submitted
+klt sim: batch job klt-sim-09024e42b103 (3v3.request.json): submitted
+klt sim: batch job klt-sim-ecf9cd261f52 (3v3.request.json): submitted
+klt sim: batch job klt-sim-a1c09e110c05 (3v3.request.json): submitted
+klt sim: batch job klt-sim-64a2bfd57bbf (3v3.request.json): submitted
+klt sim: batch job klt-sim-7fc064326e01 (3v3.request.json): submitted
+klt sim: waiting for capacity: 14 of 14 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: job klt-sim-cc18b886a06e: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 384 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 320 vCPU held by 10 other launch(es) with unconfirmed admission, counted here (2am#10327) + 384 vCPU held by 12 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -256 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 479s of 600s capacity wait left
+klt sim: waiting for capacity: 14 of 14 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: 14 of 14 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: 14 of 14 shards pending, 4 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: job klt-sim-6aced2f75012: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 384 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 352 vCPU held by 11 other launch(es) with unconfirmed admission, counted here (2am#10327) + 544 vCPU held by 17 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -288 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 452s of 600s capacity wait left
+klt sim: waiting for capacity: 14 of 14 shards pending, 5 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: job klt-sim-be5387bc421c: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 384 vCPU already running + 320 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 96 vCPU held by 3 other launch(es) with unconfirmed admission, counted here (2am#10327) + 576 vCPU held by 18 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -160 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 415s of 600s capacity wait left
+klt sim: waiting for capacity: 14 of 14 shards pending, 6 waiting on a launch (last refusal: batch_concurrency_cap, limit instance_cap)
+klt sim: waiting for capacity: 14 of 14 shards pending, 7 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: 14 of 14 shards pending, 8 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shards 0/14 launched, 0 launching, 14 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-6aced2f75012 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-6aced2f75012`
+klt sim: shard 4 (klt-sim-ecf9cd261f52): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt: batch job klt-sim-6c2d355c681a submitting to s3://<bucket>/jobs/klt-sim-6c2d355c681a
+klt sim: shard 1 (klt-sim-1d6107143087): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt: batch job klt-sim-6f0996d15999 submitting to s3://<bucket>/jobs/klt-sim-6f0996d15999
+klt sim: shards 0/14 launched, 5 launching, 9 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: shard 3 (klt-sim-9b1d64d80c80): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 2 (klt-sim-09024e42b103): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 7 (klt-sim-64a2bfd57bbf): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt: batch job klt-sim-cac9b293d86c submitting to s3://<bucket>/jobs/klt-sim-cac9b293d86c
+klt: batch job klt-sim-5c22d52ef9d2 submitting to s3://<bucket>/jobs/klt-sim-5c22d52ef9d2
+klt sim: batch job klt-sim-6f0996d15999 (3v3.request.json): submitted
+klt sim: batch job klt-sim-6aced2f75012 state=no status.json yet elapsed=213s
+klt: batch job klt-sim-aec21ed1aeba submitting to s3://<bucket>/jobs/klt-sim-aec21ed1aeba
+klt sim: batch job klt-sim-6c2d355c681a (3v3.request.json): submitted
+klt sim: shard 5 (klt-sim-a1c09e110c05): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: batch job klt-sim-5c22d52ef9d2 (3v3.request.json): submitted
+klt: batch job klt-sim-03a041c55e59 submitting to s3://<bucket>/jobs/klt-sim-03a041c55e59
+klt sim: batch job klt-sim-cac9b293d86c (3v3.request.json): submitted
+klt sim: batch job klt-sim-aec21ed1aeba (3v3.request.json): submitted
+klt sim: shard 0 (klt-sim-d0fba3bd4112): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: notice: cold-uic.request.json: the fleet's provisioner does not support cancel-queued (2AMLogic/klayout-tools#10053); re-submitting without withdrawing klt-sim-cc18b886a06e; cancel a job that stays queued with klt sim --cancel <job id>
+klt sim: cold-uic.request.json: launch refused (batch_no_capacity); re-submitting the member (retry 1 of 3) in 5s
+klt sim: batch job klt-sim-03a041c55e59 (3v3.request.json): submitted
+klt sim: notice: 3v0.request.json: the fleet's provisioner does not support cancel-queued (2AMLogic/klayout-tools#10053); re-submitting without withdrawing klt-sim-be5387bc421c; cancel a job that stays queued with klt sim --cancel <job id>
+klt sim: 3v0.request.json: launch refused (batch_no_capacity); re-submitting the member (retry 1 of 3) in 5s
+klt: batch job klt-sim-bd32b34dc5a2 submitting to s3://<bucket>/jobs/klt-sim-bd32b34dc5a2
+klt sim: batch job klt-sim-bd32b34dc5a2 (cold-uic.request.json): submitted
+klt: batch job klt-sim-5de28e3f15d0 submitting to s3://<bucket>/jobs/klt-sim-5de28e3f15d0
+klt sim: batch job klt-sim-5de28e3f15d0 (3v0.request.json): submitted
+klt sim: batch job klt-sim-6aced2f75012 (3v6.request.json): running
+klt sim: batch job klt-sim-6aced2f75012 state=running elapsed=244s
+klt sim: batch job klt-sim-7fc064326e01 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-7fc064326e01`
+klt sim: waiting for capacity: 7 of 14 shards pending, 1 waiting on a launch (last refusal: batch_concurrency_cap, limit instance_cap)
+klt sim: batch job klt-sim-7fc064326e01 (3v3.request.json): running
+klt sim: batch job klt-sim-7fc064326e01 state=running elapsed=66s
+klt sim: waiting for capacity: 7 of 14 shards pending, 2 waiting on a launch (last refusal: batch_concurrency_cap, limit instance_cap)
+klt sim: waiting for capacity: 7 of 14 shards pending, 3 waiting on a launch (last refusal: batch_concurrency_cap, limit instance_cap)
+klt sim: waiting for capacity: job klt-sim-5de28e3f15d0: launch refused [batch_concurrency_cap] -- batch-fleet-provision.sh launch failed (exit 75): error: 20 instance(s) already running + 7 instance(s) in flight from 7 reservation(s) (admitted, not yet in the inventory, 2am#9936) + 45 instance(s) held by 45 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 requested exceeds BATCH_MAX_CONCURRENT_INSTANCES=50 (image profile sim: fleet instance cap reached); attempt 1, 459s of 600s capacity wait left
+klt sim: waiting for capacity: job klt-sim-bd32b34dc5a2: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 304 vCPU already running + 256 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 608 vCPU held by 19 other launch(es) with unconfirmed admission, counted here (2am#10327) + 608 vCPU held by 19 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -528 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 390s of 600s capacity wait left
+klt sim: waiting for capacity: 7 of 14 shards pending, 4 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: 7 of 14 shards pending, 5 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shards 1/14 launched, 2 launching, 11 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: waiting for capacity: 7 of 14 shards pending, 6 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: batch job klt-sim-6aced2f75012 state=running elapsed=576s
+klt sim: waiting for capacity: job klt-sim-5de28e3f15d0: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 272 vCPU already running + 320 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 544 vCPU held by 17 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1344 vCPU held by 42 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -496 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 2, 252s of 600s capacity wait left
+klt sim: batch job klt-sim-7fc064326e01 state=running elapsed=369s
+klt sim: shards 1/14 launched, 1 launching, 12 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-5de28e3f15d0 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-5de28e3f15d0`
+klt sim: batch job klt-sim-5de28e3f15d0 (3v0.request.json): running
+klt sim: batch job klt-sim-5de28e3f15d0 state=running elapsed=4s
+klt sim: batch job klt-sim-6aced2f75012 state=running elapsed=899s
+klt sim: shard 11 (klt-sim-5c22d52ef9d2): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 10 (klt-sim-cac9b293d86c): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 13 (klt-sim-03a041c55e59): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 9 (klt-sim-6f0996d15999): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 8 (klt-sim-6c2d355c681a): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 12 (klt-sim-aec21ed1aeba): launch refused [batch_concurrency_cap] (limit instance_cap) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: batch job klt-sim-7fc064326e01 state=running elapsed=694s
+klt sim: notice: cold-uic.request.json: the fleet's provisioner does not support cancel-queued (2AMLogic/klayout-tools#10053); re-submitting without withdrawing klt-sim-bd32b34dc5a2; cancel a job that stays queued with klt sim --cancel <job id>
+klt sim: cold-uic.request.json: launch refused (batch_no_capacity); re-submitting the member (retry 2 of 3) in 10s
+klt: batch job klt-sim-d09b6d0acf0b submitting to s3://<bucket>/jobs/klt-sim-d09b6d0acf0b
+klt sim: batch job klt-sim-d09b6d0acf0b (cold-uic.request.json): submitted
+klt sim: waiting for capacity: job klt-sim-d09b6d0acf0b: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 368 vCPU already running + 288 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 512 vCPU held by 16 other launch(es) with unconfirmed admission, counted here (2am#10327) + 544 vCPU held by 17 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -528 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 558s of 600s capacity wait left
+klt sim: waiting for capacity: job klt-sim-d09b6d0acf0b: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 400 vCPU already running + 256 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 448 vCPU held by 14 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -464 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 2, 519s of 600s capacity wait left
+klt sim: batch job klt-sim-5de28e3f15d0 state=running elapsed=319s
+klt sim: batch job klt-sim-6aced2f75012 state=running elapsed=1213s
+klt sim: waiting for capacity: job klt-sim-d09b6d0acf0b: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 400 vCPU already running + 256 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 64 vCPU held by 2 other launch(es) with unconfirmed admission, counted here (2am#10327) + 576 vCPU held by 18 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -80 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 3, 358s of 600s capacity wait left
+klt sim: batch job klt-sim-7fc064326e01 state=running elapsed=1006s
+klt sim: batch job klt-sim-6aced2f75012 (3v6.request.json): done
+klt sim: waiting for capacity: job klt-sim-d09b6d0acf0b: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 448 vCPU already running + 128 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 320 vCPU held by 10 other launch(es) with unconfirmed admission, counted here (2am#10327) + 320 vCPU held by 10 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -256 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 4, 137s of 600s capacity wait left
+klt sim: batch job klt-sim-5de28e3f15d0 state=running elapsed=631s
+klt sim: batch job klt-sim-7fc064326e01 state=running elapsed=1319s
+klt sim: notice: cold-uic.request.json: the fleet's provisioner does not support cancel-queued (2AMLogic/klayout-tools#10053); re-submitting without withdrawing klt-sim-d09b6d0acf0b; cancel a job that stays queued with klt sim --cancel <job id>
+klt sim: cold-uic.request.json: launch refused (batch_no_capacity); re-submitting the member (retry 3 of 3) in 20s
+klt: batch job klt-sim-b089ca83bc63 submitting to s3://<bucket>/jobs/klt-sim-b089ca83bc63
+klt sim: batch job klt-sim-7fc064326e01 (3v3.request.json): done
+klt sim: batch job klt-sim-b089ca83bc63 (cold-uic.request.json): submitted
+klt sim: shards 1/14 launched, 0 launching, 13 pending, 1 collected; launch rate unknown, ETA unknown
+klt sim: capacity retry pass 1 of 3 for 13 shard(s)
+klt sim: batch job klt-sim-5de28e3f15d0 state=running elapsed=945s
+klt sim: waiting for capacity: job klt-sim-b089ca83bc63: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 368 vCPU already running + 128 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 448 vCPU held by 14 other launch(es) with unconfirmed admission, counted here (2am#10327) + 320 vCPU held by 10 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -304 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 495s of 600s capacity wait left
+klt sim: waiting for capacity: 13 of 14 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: job klt-sim-b089ca83bc63: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 336 vCPU already running + 288 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 320 vCPU held by 10 other launch(es) with unconfirmed admission, counted here (2am#10327) + 192 vCPU held by 6 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -304 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 2, 363s of 600s capacity wait left
+klt sim: batch job klt-sim-5de28e3f15d0 state=running elapsed=1257s
+klt sim: batch job klt-sim-5de28e3f15d0 (3v0.request.json): done
+klt sim: waiting for capacity: job klt-sim-b089ca83bc63: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 304 vCPU already running + 160 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 256 vCPU held by 8 other launch(es) with unconfirmed admission, counted here (2am#10327) + 192 vCPU held by 6 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=640, and only 0 type(s) fit the -80 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 3, 126s of 600s capacity wait left
+klt sim: shards 1/14 launched, 1 launching, 12 pending, 1 collected; launch rate unknown, ETA unknown
+klt sim: waiting for capacity: 13 of 14 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shard 0 (klt-sim-d0fba3bd4112): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shards 2/14 launched, 0 launching, 12 pending, 1 collected; launch rate 0.0/min, ETA 8h 14m
+klt sim: batch job klt-sim-09024e42b103 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-09024e42b103 state=no status.json yet elapsed=10s
+klt sim: batch job klt-sim-09024e42b103 (3v3.request.json): running
+klt sim: batch job klt-sim-09024e42b103 state=running elapsed=47s
+klt sim: shard 3 (klt-sim-9b1d64d80c80): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 4 (klt-sim-ecf9cd261f52): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 1 (klt-sim-1d6107143087): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 8 (klt-sim-6c2d355c681a): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: waiting for capacity: 11 of 14 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shard 7 (klt-sim-64a2bfd57bbf): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shard 5 (klt-sim-a1c09e110c05): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: batch job klt-sim-cac9b293d86c had been submitted but never launched; launched it
+klt sim: batch job klt-sim-cac9b293d86c state=no status.json yet elapsed=8s
+klt sim: batch job klt-sim-cac9b293d86c (3v3.request.json): running
+klt sim: batch job klt-sim-cac9b293d86c state=running elapsed=42s
+klt sim: batch job klt-sim-09024e42b103 state=running elapsed=375s
+klt sim: shards 3/14 launched, 3 launching, 8 pending, 1 collected; launch rate 0.0/min, ETA 4h 25m
+klt sim: waiting for capacity: 6 of 14 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: 6 of 14 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shard 9 (klt-sim-6f0996d15999): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: batch job klt-sim-03a041c55e59 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-03a041c55e59 state=no status.json yet elapsed=6s
+klt sim: batch job klt-sim-03a041c55e59 (3v3.request.json): running
+klt sim: batch job klt-sim-03a041c55e59 state=running elapsed=38s
+klt sim: batch job klt-sim-cac9b293d86c state=running elapsed=342s
+klt sim: waiting for capacity: 5 of 14 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: batch job klt-sim-09024e42b103 state=running elapsed=707s
+klt sim: shard 12 (klt-sim-aec21ed1aeba): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: shards 4/14 launched, 0 launching, 10 pending, 1 collected; launch rate 0.1/min, ETA 2h 59m
+klt sim: shard 11 (klt-sim-5c22d52ef9d2): launch refused [batch_no_capacity] (limit shared_vcpu_budget) -- capacity wait budget of 600s exhausted; shard left submitted, not launched, will retry after the other shards finish unless interrupted or the runner version is refused
+klt sim: batch job klt-sim-03a041c55e59 state=running elapsed=373s
+klt sim: batch job klt-sim-cac9b293d86c state=running elapsed=663s
+klt sim: batch job klt-sim-09024e42b103 state=running elapsed=1028s
+klt sim: batch job klt-sim-cac9b293d86c state=running elapsed=980s
+klt sim: batch job klt-sim-03a041c55e59 state=running elapsed=694s
+klt sim: batch job klt-sim-09024e42b103 (3v3.request.json): done
+klt sim: shards 4/14 launched, 0 launching, 10 pending, 2 collected; launch rate 0.0/min, ETA 3h 28m
+klt sim: batch job klt-sim-03a041c55e59 state=running elapsed=1009s
+klt sim: batch job klt-sim-cac9b293d86c (3v3.request.json): done
+klt sim: batch job klt-sim-03a041c55e59 (3v3.request.json): done
+klt sim: shards 4/14 launched, 0 launching, 10 pending, 4 collected; launch rate 0.0/min, ETA 3h 55m
+klt sim: capacity retry pass 2 of 3 for 10 shard(s)
+klt sim: waiting for capacity: 10 of 14 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
