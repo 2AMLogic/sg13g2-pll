@@ -68,9 +68,9 @@
   },
   {
    "id": "cp-dumpbuf-nominal-only",
-   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT at the 10 unmeasured conditions, Monte Carlo on the extracted leg, which no open issue tracks); Monte Carlo offset, post-layout idle tracking, low Icp*Tref and row 7 at 7 of 17 conditions are now measured",
-   "issue": "#672",
-   "text": "The DR-010 dump buffer's evidence on the Amendment 1 sizing: RECORD-009 (#671) is the systematic PVT grid on the schematic (condition 1 passes at every trim code at all 15 corners and both supply endpoints, 80 uA binding 76.95 mV against the 100 mV bound). #672 has now delivered all four campaigns it tracked, the fourth partially. Monte Carlo on the buffer offset (sg13cmos5l-cp-icp-trim-mc RECORD-005): 1500 samples over 5 mismatch sections x 3 temperatures x N=100, seed 178, VDUMP observed at idle; no sample reaches the bound, the worst of 9000 idle-offset samples being 90.03 mV at mos_ss/125 C, 80 uA code (9.97 mV inside), sample sigma 2.6-5.8 mV against systematic 7.4-77.0 mV, with a live positive probe and a dead negative control that reproduces RECORD-009's nominal unit; no yield target is ratified. Post-layout idle tracking across PVT (sg13cmos5l-klt-pex-signoff RECORD-013): RECORD-009's grid reproduced on the flattened schematic leg and on the matched #683 extraction, 17 units each, 102/102 verdicts per leg, extracted 80 uA binding 80.28 mV at mos_ss/125 C (19.72 mV inside), the extraction adding +0.02 to +5.73 mV in proportion to the systematic offset. Low Icp*Tref (sg13cmos5l-cp-icp-trim RECORD-010): the open-loop pulse-charge method on the amended cp over 6 trim codes x 3 held-VOUT values x 17 corners (918 units); the predicted static phase error is 0.96-2.14 % at 2.5 uA / 3.506 MHz and 6.69-14.91 % at the smallest charge per cycle, above the 5 % criterion there, while 10 uA and above stay within 3.67 % across the corner union. Row 7 across PVT (sg13cmos5l-closed-loop-real-divider RECORD-004): the 17 RECORD-003 conditions re-run at 600 MHz on a frozen circuit (amended cp, DR-018 divider and pre-#356 VCO; not the committed divider_chain or vco) with RECORD-003's scorer, PARTIAL: 7 of 17 units measured on the batch fleet (five 3.3 V units and both supply endpoints), 6 lock counting the pre-grid mos_ss/125 C probe (the grid alone: 5 lock, 1 fails, 11 missing) (warm-started 320-1813 ns, static phase 1.103-2.193 % of T_ref with every cycle inside 2.287 %, exactly 64 clk edges in every full FB period), mos_ss/125 C (probe) locks where RECORD-003's divider miscounted, and mos_tt/27 C/3.6 V does not lock, failing in the divider (63/65 edges in 4 of 19 FB periods). Ten conditions (all five -40 C units and tt/27 C, ss/27 C, ff/125 C, sf/27 C and fs/27 C at 3.3 V) have no measurement: the fleet refused their launches for capacity and the cold-uic member never launched. Row 7 remains open. Still owed, tracked in #672: the 10 unmeasured row-7 conditions and a repeat at 3.6 V. Also owed and untracked (outside #672's scope; no open issue): Monte Carlo on the extracted leg. No spec row is edited."
+   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 fails at mos_tt/27 C/3.6 V on the frozen circuit and has no measurement on the current divider or VCO; Monte Carlo on the extracted leg, which no open issue tracks); Monte Carlo offset, post-layout idle tracking, low Icp*Tref and the row-7 grid at all 17 conditions are now measured",
+   "issue": "#672 for the campaigns (closes with the 17-unit grid); a closed-loop run on the current divider/VCO and Monte Carlo on the extracted leg: none filed",
+   "text": "The DR-010 dump buffer's evidence on the Amendment 1 sizing: RECORD-009 (#671) is the systematic PVT grid on the schematic (condition 1 passes at every trim code at all 15 corners and both supply endpoints, 80 uA binding 76.95 mV against the 100 mV bound). #672 delivered all four campaigns it tracked. Monte Carlo on the buffer offset (sg13cmos5l-cp-icp-trim-mc RECORD-005): 1500 samples over 5 mismatch sections x 3 temperatures x N=100, seed 178, VDUMP observed at idle; no sample reaches the bound, the worst of 9000 idle-offset samples being 90.03 mV at mos_ss/125 C, 80 uA code (9.97 mV inside), sample sigma 2.6-5.8 mV against systematic 7.4-77.0 mV, with a live positive probe and a dead negative control that reproduces RECORD-009's nominal unit; no yield target is ratified. Post-layout idle tracking across PVT (sg13cmos5l-klt-pex-signoff RECORD-013): RECORD-009's grid reproduced on the flattened schematic leg and on the matched #683 extraction, 17 units each, 102/102 verdicts per leg, extracted 80 uA binding 80.28 mV at mos_ss/125 C (19.72 mV inside), the extraction adding +0.02 to +5.73 mV in proportion to the systematic offset. Low Icp*Tref (sg13cmos5l-cp-icp-trim RECORD-010): the open-loop pulse-charge method on the amended cp over 6 trim codes x 3 held-VOUT values x 17 corners (918 units); the predicted static phase error is 0.96-2.14 % at 2.5 uA / 3.506 MHz and 6.69-14.91 % at the smallest charge per cycle, above the 5 % criterion there, while 10 uA and above stay within 3.67 % across the corner union. Row 7 across PVT (sg13cmos5l-closed-loop-real-divider RECORD-004 and RECORD-005): the 17 RECORD-003 conditions re-run at 600 MHz on a frozen circuit (amended cp, DR-018 divider and pre-#356 VCO; not the committed divider_chain or vco) with RECORD-003's scorer, now COMPLETE: all 17 units measured on the batch fleet (RECORD-005 closes RECORD-004's 7-of-17 grid), 16 lock and mos_tt/27 C/3.6 V does not (warm-started 213-2240 ns, final-20-cycle static phase 1.103-2.264 % of T_ref with each of those 20 cycles inside 2.334 % (earlier cycles of a lock run reach higher, still under the 5 % limit), exactly 64 clk edges in every full FB period; all five -40 C units lock), mos_ss/125 C locks (1.103 %) where RECORD-003's divider miscounted, and the 3.6 V failure reproduces bit-identically on the repeat issue #672 asked for (63/65 edges in 4 of 19 FB periods on both runs, in-loop divider miscount, vctrl settled mid-range). Row 7 remains open: one of the seventeen conditions fails, on a circuit that is not the current divider or VCO, and nothing is post-layout; stage attribution belongs with #514/#735 and no open issue tracks a closed-loop re-run on the current design. Also owed and untracked (outside #672's scope; no open issue): Monte Carlo on the extracted leg. No spec row is edited."
   },
   {
    "id": "cp-vout-cap-pm-nominal-only",
@@ -5005,7 +5005,7 @@
    "id": "closed-loop-real-divider-row7-amendment1-dr018",
    "section": "sg13cmos5l-schematic-pvt",
    "pdk": "SG13CMOS5L",
-   "status": "current",
+   "status": "superseded",
    "dut_revision": "DR-010 Amendment 1 cp (netlist-snapshots/cp-dr010-amendment1.spice, sha256 fc167723... with its header, #671) and the DR-018 divider_chain (netlist-snapshots/divider_chain-dr018.spice, fefbe8bb..., first stage div23_cell_first) on the committed pfd, loop_filter and the vco frozen from design/sg13cmos5l/netlist @3da79b6 (XCDECAP stripped, ideal caps at campaign values; predates the #356 XBUF1 redraw); the row7/ request tree PR #715 landed, not rebuilt (RECORD-004 sha256 table)",
    "context": "schematic, pre-layout, closed loop, PVT campaign; the 17 real-divider conditions of sg13cmos5l-closed-loop-real-divider RECORD-003 re-run on the amended cp and the DR-018 divider; frozen circuit, not the committed divider_chain or vco (see notes)",
    "conditions": "band 00, f_ref 9.375 MHz, N = 64, 600 MHz, 10 uA bias: 5 MOS corners x {-40, 27, 125} C at 3.3 V plus mos_tt/27 C at 3.0 and 3.6 V, real arm only; res_typ everywhere; one 10 us warm-started (.ic vctrl = 1.23 V) transient per unit, mos_ss/-40 C with uic; PARTIAL: 7 of 17 units measured (the others were refused fleet capacity; see notes); ngspice-47, klt client 0.10.14.dev890+g7f510ae0cc2a, runner 0.10.0, staged pinned closure verified per report against RECORD-003's pinned-closure.csv (16 files; PDK-PIN ihp-sg13cmos5l f7bca326, PDK ihp-sg13g2 5cccb161)",
@@ -5182,6 +5182,7 @@
     }
    ],
    "notes": [
+    "Superseded as the coverage claim by RECORD-005 (issue #672: the same frozen circuit, requests and scorer; the ten unmeasured units run, all 17 measured, 16 lock, mos_tt/27 C/3.6 V fails again on a bit-identical repeat). Retained as history: its 7-of-17 scores, probe and shard map are committed unchanged under corners/row7/ and still replay byte for byte; this dataset's figures are unreplaced and no table of it is selected by RECORD-005's dataset.",
     "PARTIAL COVERAGE: 7 of 17 units carry a measured verdict (combined grid plus pre-grid probe: 6 locked, 1 not_locked, 10 without a verdict; the grid alone, corners/row7/grid-score/: 5 locked, 1 not_locked, 11 without). 9 units are klt_status error / lost_shard (submitted to the fleet, never launched: batch_no_capacity shared_vcpu_budget and batch_concurrency_cap instance_cap) and 1 (mos_ss/-40 C, uic) is not_reported (its member not_launched after 4 submissions). Column bounds cover the measured units only; nothing is inferred for the rest.",
     "FAILURE RETAINED: mos_tt/27 C/3.6 V does NOT lock (15/19 full FB periods at exactly 64 clk edges, 2 at 63, 2 at 65; longest dual-lock run 12 cycles against the 20 the criterion needs). Failing block named divider_chain: vctrl settled mid-range at 1.348 V, the value RECORD-003 locked at on the earlier chain, ruling out vco reach / cp drive, and the in-loop VCO period is clean (1320 periods spanning 1604-1709 ps, no double crossing). Stage attribution is not isolated; it belongs with the divider trackers (#514, #735).",
     "6 locked units: warm-started lock 320-1813 ns, final-20-cycle static phase 1.103-2.193 % of T_ref (every cycle within 2.287 %, under the 5 % criterion), f_vco 599.998-600.017 MHz, exactly 64 clk edges in every full FB period. mos_ss/125 C/3.3 V locks (1.103 %) where RECORD-003's divider miscounted; that unit is the pre-grid probe job only (the grid's independent repeat had no result at harvest).",
@@ -5197,6 +5198,204 @@
     "cp-dumpbuf-nominal-only"
    ],
    "record_sha256": "ad222808c07f691e4961b73963740e00e167afece3ede76609834d32f38908a5"
+  },
+  {
+   "id": "closed-loop-real-divider-row7-amendment1-dr018-complete",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "DR-010 Amendment 1 cp (netlist-snapshots/cp-dr010-amendment1.spice, sha256 fc167723... with its header, #671) and the DR-018 divider_chain (netlist-snapshots/divider_chain-dr018.spice, fefbe8bb..., first stage div23_cell_first) on the committed pfd, loop_filter and the vco frozen from design/sg13cmos5l/netlist @3da79b6 (XCDECAP stripped, ideal caps at campaign values; predates the #356 XBUF1 redraw); the row7/ request tree PR #715 landed, not rebuilt (RECORD-005 re-hashes both snapshots equal to RECORD-004's table)",
+   "context": "schematic, pre-layout, closed loop, PVT campaign; the 17 real-divider conditions of sg13cmos5l-closed-loop-real-divider RECORD-003 re-run on the amended cp and the DR-018 divider; frozen circuit, not the committed divider_chain or vco (see notes); RECORD-005 completes RECORD-004's 7-of-17 grid with the same frozen requests",
+   "conditions": "band 00, f_ref 9.375 MHz, N = 64, 600 MHz, 10 uA bias: 5 MOS corners x {-40, 27, 125} C at 3.3 V plus mos_tt/27 C at 3.0 and 3.6 V, real arm only; res_typ everywhere; one 10 us warm-started (.ic vctrl = 1.23 V) transient per unit, mos_ss/-40 C with uic; COMPLETE COVERAGE: 17 of 17 units measured (16 locked, 1 not_locked), plus one bit-identical repeat each of mos_ss/125 C (grid vs pre-grid probe) and mos_tt/27 C/3.6 V; ngspice-47, klt client 0.10.14.dev1239+ga53d10ccab03 (harvest and new jobs; RECORD-004's seven ran under dev890), runner 0.10.0, staged pinned closure verified per report against RECORD-003's pinned-closure.csv (16 files; PDK-PIN ihp-sg13cmos5l f7bca326, PDK ihp-sg13g2 5cccb161)",
+   "method": "frozen requests (testbench/row7/*.request.json from gen_row7_requests.py, reproduced byte for byte) on the batch fleet with klt sim --backend batch --wait-for-capacity 600, one unit per fleet job; five shards RECORD-004's client finished after its harvest were collected per shard by job id, the six never-launched units were re-submitted as single-unit slices of the frozen requests and the 3.6 V unit repeated once; graded by pvt_metrics.py unchanged: dual-lock verdict and warm lock time from the t_ref/t_fb crossing series via mismatch_gain_metrics.lock_trace_from_edges, per-domain 8-10 us supply-current averages; the pred_divider column describes the historical RECORD-001 ideal-clock sweep and bounds nothing on the DR-018 divider",
+   "record": "sim/sg13cmos5l-closed-loop-real-divider/records/RECORD-005-row7-completed-amendment1-dr018-pvt-600mhz.md",
+   "extra_records": [],
+   "tables": [
+    {
+     "id": "units",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7-completion/pvt_units.csv",
+     "sha256": "5f6a75d21fee56e3de8ded049abf3b01e4a4685a1988cfdcba637702aa63a471"
+    },
+    {
+     "id": "batch-jobs",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7-completion/batch-jobs.csv",
+     "sha256": "bac1e07901719fed5b508471d7d183b629e40fdc8ebcfb8dd71da150dc8e202a"
+    },
+    {
+     "id": "repeat-units",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7-completion/3v6-repeat/pvt_units.csv",
+     "sha256": "d2df5d246d6a2bc37dc2c9fd06af8c7eaf7e48cae533f3fe767042f5e8b22a4a"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "units",
+     "column": "lock_time_s",
+     "units": "s (WARM-STARTED: .ic vctrl = 1.23 V; not a cold-start acquisition)",
+     "quantity": "dual-lock acquisition time (longest dual-lock run start), locked units only (RECORD-005; a not_locked unit's value is a non-locked trajectory's longest partial run)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_mean",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error mean, locked units only (dual-lock criterion bound: 5 %; RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_mean",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error mean over every measured unit, locked or not (RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_max",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error, largest single-cycle magnitude in the final window, locked units only (RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "f_vco_hz_8_10us",
+     "units": "Hz",
+     "quantity": "VCO frequency from v(clk) crossings over 8-10 us, locked units only (RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "vc_avg_v",
+     "units": "V",
+     "quantity": "settled control voltage (8-10 us average), locked units only (RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_pfd_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "pfd supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_cp_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "charge pump supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_vco_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "vco supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_div_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "divider_chain supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    }
+   ],
+   "notes": [
+    "COMPLETE COVERAGE: 17 of 17 units carry a measured verdict (16 locked, 1 not_locked, 0 without); every 3.3 V condition (5 MOS corners x 3 temperatures) and the 3.0 V endpoint locks, the 3.6 V endpoint does not. One grid run per unit, plus two bit-identical repeats (mos_ss/125 C: the grid's own shard vs RECORD-004's pre-grid probe; mos_tt/27 C/3.6 V: the repeat issue #672 asked for). Nineteen fleet jobs across RECORD-004 and RECORD-005, all in the job history.",
+    "FAILURE RETAINED, TWICE: mos_tt/27 C/3.6 V does NOT lock on either of its two runs (RECORD-004's klt-sim-6aced2f75012 and RECORD-005's klt-sim-c7f25e190dff on a different spot instance 2 h 42 min later): the two reports' 94 t_ref, 94 t_fb and 1320 t_clk crossings and all seven .meas scalars are equal crossing for crossing, so the verdict is a deterministic property of the frozen deck, not a one-instance numerical fluke. 15/19 full FB periods at exactly 64 clk edges, 2 at 63, 2 at 65; longest dual-lock run 12 cycles against the 20 the criterion needs. Failing block named divider_chain: vctrl settled mid-range at 1.348 V (1.291-1.543 V over 8-10 us), the value RECORD-003 locked at on the earlier chain, ruling out vco reach / cp drive, and the in-loop VCO period is clean. Stage attribution is not isolated; it belongs with the divider trackers (#514, #735). The repeat is scored separately under 3v6-repeat/ and the original supplies the units row (the scorer takes the first passing attempt).",
+    "16 locked units: warm-started lock 213-2240 ns, 73-92 cycles held to the end of the window, final-20-cycle static phase 1.103-2.264 % of T_ref (each of those 20 cycles within 2.334 %, under the 5 % criterion with about 2.2x margin at the worst corner mos_fs/-40 C), f_vco 599.979-600.048 MHz, settled vctrl 1.046-1.401 V, exactly 64 clk edges in every full FB period. All five -40 C units lock. The four plain-start units span 1.870-2.264 % (mos_sf to mos_fs). The mos_ss uic unit falls inside that range at 1.878 %. The five 125 C units span 1.103-1.565 %.",
+    "Same operating point, solver line, warm start and window as RECORD-003; both the cp sizing (Amendment 1) and the divider first stage (DR-018) differ, so changes are not attributed to either. Sixteen lock in both records but not the same sixteen: mos_ss/125 C locks only here (1.103 %, the smallest static phase of the seventeen) and mos_tt/27 C/3.6 V locked only in RECORD-003 (960 ns, 1.945 %). Of the fifteen locked in both, the warm lock time is unchanged on ten and moved on five (320 -> 213, 2027 -> 2133, 853 -> 960, 640 -> 2240, 1707 -> 1813 ns); static phase moved -0.20 to +0.37 pp; settled vctrl differs by at most 4.76 mV; i_div is 2.1-2.7 % and i_vco 0.9-1.4 % higher over all seventeen units. RECORD-010's largest open-loop prediction at 10 uA and 9.375 MHz is 1.41 % of T_ref (3.67 % belongs to 24.4058 MHz); thirteen of the sixteen locked means exceed it (up to 2.264 %), all inside the 5 % lock criterion.",
+    "REPRODUCIBILITY OBSERVED: two units run twice on separate m6i.4xlarge spot instances agree to the last printed digit (12-digit numdgt), one locked and one not locked; the fleet's simulator-determinism premise RECORD-003 and RECORD-004 relied on is here observed rather than assumed. DC operating point: on the four plain-start -40 C units dynamic gmin stepping failed and source stepping recovered (klt warning nonconvergence), a DC homotopy path, not a transient failure; no timestep_too_small abort at any unit.",
+    "NOT THE CURRENT CIRCUIT: the frozen divider uses div23_cell at XD1/XD2 and earlier XD0 logic (the committed divider_chain.spice uses div23_cell_fast and changed XD0 logic), and the VCO buffer has also changed. vco frozen from design/sg13cmos5l/netlist @3da79b6 (the export RECORD-003 used; predates the #356 XBUF1 redraw), ideal MOM-cap substitution at the campaign values, VCO decap omitted, res_typ, no behavioural-divider control arm, no random draws or seeds.",
+    "Scheduling disclosure: RECORD-004's grid ran as one --batch-set with --max-concurrent-jobs 8 over the requests' 2; five of its shards were launched by that client after RECORD-004's 17:52Z harvest and are collected here per shard by job id (a --collect-partial on the older shard map is refused by the installed client for a missing options.ngspice_init fingerprint). The six never-launched units and the 3.6 V repeat were submitted as a seven-member --batch-set with --wait-for-capacity 600 --capacity-retries 3 --max-in-flight 7: five single-unit slices of the frozen 3v3.request.json (identical except the one corners.units entry, which is what the fleet receives per shard anyway), the frozen cold-uic.request.json unmodified, and a byte-identical copy of 3v6.request.json under a new stem (corners/row7-completion/requests/). Same units, decks and closure; nothing rebuilt. The pred_divider column describes RECORD-001's ideal-clock sweep and bounds nothing on the DR-018 divider.",
+    "All 17 conditions meet R-2's 5 % phase limit in every one of the final 20 cycles. On both 3.6 V runs the divider miscount breaks the 1 % frequency limit in 7 of those cycles (peak absolute frequency error 1.712 %, peak absolute phase error 3.695 % of T_ref). Row 7 stays open. These measurements cover the frozen schematic only and propose no value for rows 7, 10 or 11."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial",
+    "divider-speed",
+    "cp-dumpbuf-nominal-only"
+   ],
+   "record_sha256": "c7c90167aee23ab0098648ded6bf2eb14d7f3c051f29dccc2f3be8991bb0ccd8"
   },
   {
    "id": "closed-loop-pfd-parity-rerun",
