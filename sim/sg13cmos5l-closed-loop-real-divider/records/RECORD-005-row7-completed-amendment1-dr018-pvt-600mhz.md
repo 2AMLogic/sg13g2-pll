@@ -174,7 +174,8 @@ Readings:
   3.3 V condition and at the 3.0 V endpoint.** Every locked unit holds it
   from its lock time to the end of the 10 us window (73-92 cycles), with
   static phase 1.103-2.264 % of `T_ref` per-unit mean (single-cycle envelope
-  1.013-2.334 %) — under the 5 % bound with about 2.2x margin at the worst
+  over the final 20 cycles 1.013-2.334 %; earlier cycles of a lock run reach
+  higher, e.g. 4.93 % at the first one of `mos_sf`/-40 C) — under the 5 % bound with about 2.2x margin at the worst
   corner (`fs`/-40 C, 2.264 %) — and `f_vco` 599.979-600.048 MHz. Every
   locked unit reads exactly 64 clk edges in all 19 full FB periods of its
   8-10 us window; the one 57- or 58-edge bucket is the `t_clk` window's
@@ -247,8 +248,9 @@ Readings:
   run. Every 3.3 V condition across all five MOS corners and all three
   temperatures locks, as does the 3.0 V endpoint.
 - **Static phase**: on the sixteen locked units the final-20-cycle mean is
-  1.103-2.264 % of `T_ref` with every single cycle inside 2.334 %, under the
-  5 % criterion at every locked condition, with the Amendment 1 buffer's
+  1.103-2.264 % of `T_ref` with each of those 20 cycles inside 2.334 %. Earlier
+  cycles of a lock run reach higher (4.93 % at the first one of `mos_sf`/-40 C)
+  and still meet the 5 % criterion. This holds at every locked condition, with the Amendment 1 buffer's
   offset. The sixteen locked conditions are R-2 evidence on the frozen
   circuit only, neither on the current divider and VCO nor post-layout.
 - **Row 7 stays open.** One of the seventeen conditions fails, on a circuit
@@ -300,12 +302,16 @@ Every refusal named `batch_no_capacity` / `shared_vcpu_budget`.
 
 ## Reproduce
 
+Each block starts with `set -e`, so the first failed copy, scorer or comparison
+stops it (before any batch submission). Run each in its own shell (`bash`).
+
+    set -e
     cd sim/sg13cmos5l-closed-loop-real-divider/testbench
     run=$(mktemp -d)
     # PINNED_PDK = the pinned CMOS5L tree or its SG13G2 model provider
     # The generator checks the staged names and digests against pvt/pinned-closure.csv.
-    python3 -I gen_row7_requests.py --pinned-pdk "$PINNED_PDK" "$run" || exit 1
-    for file in row7/*; do cmp "$file" "$run/${file##*/}" || exit 1; done
+    python3 -I gen_row7_requests.py --pinned-pdk "$PINNED_PDK" "$run"
+    for file in row7/*; do cmp "$file" "$run/${file##*/}"; done
     # the frozen single-unit requests this record submitted (corners/row7-completion/requests/)
     for f in 3v3-tt-27c 3v3-ff-40c 3v3-ff-125c 3v3-sf-40c 3v3-sf-27c 3v6-repeat; do
         cp ../corners/row7-completion/requests/$f.request.json "$run/"; done
@@ -321,6 +327,7 @@ simulation; same `testbench/` directory). `$C5` is `../corners/row7-completion`
 and `$C` is `../corners/row7`; the probe report is archived as
 `probe/report.json` and was scored under the name `probe.report.json`:
 
+    set -e
     C5=../corners/row7-completion; C=../corners/row7; run=$(mktemp -d)
     cp "$C/probe/report.json" "$run/probe.report.json"
     score() {  # $1 = out dir, rest = reports

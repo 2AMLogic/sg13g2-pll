@@ -12,6 +12,8 @@ import io
 import json
 import os
 import pathlib
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -103,6 +105,30 @@ class Row7Completion(unittest.TestCase):
                 self.assertEqual(grade["lock_verdict"], "not_locked")
                 self.assertIn("divider_chain", grade["failing_block"])
 
+    def test_2334_envelope_is_final_20_cycles_only(self):
+        reports = [*self.corners.glob("row7-completion/*/*.report.json"),
+                   *self.corners.glob("row7/reports/*.report.json"),
+                   self.corners / "row7/probe/report.json"]
+        finals, sf_cold = [], []
+        for path in reports:
+            for _, report in pm.iter_reports(json.loads(path.read_text()), path):
+                for corner in report["corners"]:
+                    mv = pm.meas_map(corner)
+                    if corner["status"] != "pass" or "t_ref" not in mv:
+                        continue
+                    if pm.grade_unit(mv)["lock_verdict"] != "locked":
+                        continue
+                    trace = pm.mg.lock_trace_from_edges(
+                        mv["t_ref"]["times"], mv["t_fb"]["times"], pm.FREF)
+                    finals += [100 * abs(ph) for _, _, ph in trace[-pm.HOLD_N:]]
+                    if path.name == "3v3-sf-40c.report.json":
+                        run = pm.longest_run(trace)[0]
+                        sf_cold.append(trace[-run])
+        self.assertAlmostEqual(max(finals), 2.334, places=3)
+        (_, df, phase), = sf_cold
+        self.assertAlmostEqual(100 * abs(phase), 4.9297, places=3)
+        self.assertAlmostEqual(100 * abs(df), 0.6256, places=3)
+
     def test_cold_ranges_include_mos_sf(self):
         with (self.corners / "row7-completion/pvt_units.csv").open() as f:
             cold = [r for r in csv.DictReader(f) if r["temp_c"] == "-40"]
@@ -129,6 +155,40 @@ class Row7Completion(unittest.TestCase):
         self.assertEqual(len(locked), 16)
         self.assertEqual(sum(mean > bound for mean in locked), 13)
         self.assertAlmostEqual(max(locked), 2.264, places=3)
+
+
+class ReproduceRecipe(unittest.TestCase):
+    """RECORD-005's shell blocks must stop at the first failed step."""
+
+    def test_blocks_stop_on_failure_before_submission(self):
+        record, = (HERE.parent / "records").glob("RECORD-005-*.md")
+        section = record.read_text().split("\n## Reproduce\n")[1].split("\n## ")[0]
+        blocks = [re.sub(r"(?m)^    ", "", block) for block in
+                  re.findall(r"(?m)(?:^    .*\n)+", section)]
+        self.assertEqual(len(blocks), 2)
+        for failing in ("cp", "cmp", "python3"):
+            for block in blocks:
+                if failing == "cp" and "\ncp " not in block and " cp " not in block:
+                    continue
+                with self.subTest(failing=failing, block=block[:60]), \
+                        tempfile.TemporaryDirectory() as tmp:
+                    tmp = pathlib.Path(tmp)
+                    for name in ("cp", "cmp", "python3", "klt"):
+                        stub = tmp / name
+                        stub.write_text(f"#!/bin/sh\necho {name} >> '{tmp}/calls'\n"
+                                        f"exit {int(name == failing)}\n")
+                        stub.chmod(0o755)
+                    env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}",
+                           "PINNED_PDK": str(tmp), "TMPDIR": str(tmp)}
+                    # the blocks' own cd is relative to the repository root
+                    script = block.replace(
+                        "cd sim/sg13cmos5l-closed-loop-real-divider/testbench", ":")
+                    done = subprocess.run(["bash", "-c", script], cwd=HERE, env=env,
+                                          capture_output=True)
+                    calls = (tmp / "calls").read_text().split()
+                    self.assertNotEqual(done.returncode, 0)
+                    self.assertEqual(calls.count(failing), 1)
+                    self.assertEqual(calls[-1], failing)
 
 
 class RetryAccounting(unittest.TestCase):
