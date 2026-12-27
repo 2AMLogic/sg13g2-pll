@@ -3,7 +3,7 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-26T07:28:21Z (snapshot; compare against live labels)_
+_Generated: 2026-12-27T22:08:22Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -32,16 +32,13 @@ _None._
 - **#320**: Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids) *(held)*
 - **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(held)*
 - **#334**: sim: joint R1/C1/C2 retune scan to close DR-008 fast on the current PDK tree *(held)*
-- **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772)
-- **#672**: DR-010 row 7: measure closed-loop lock and static phase across 17 PVT conditions at 600 MHz
 - **#735**: divider_chain: redraw pll_divider_chain for the landed #514 front end and refresh its LVS, ERC and PEX (retire STALE_PENDING) *(held)*
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772)
-- **#672**: DR-010 row 7: measure closed-loop lock and static phase across 17 PVT conditions at 600 MHz
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -55,17 +52,19 @@ Issues currently being built (`loom:building`).
 
 - **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up)
-- **#731**: sim: move the ihp-sg13cmos5l PDK pin to f7bca326 and mark older records as old-revision
+- **#746**: Share staged-PDK report validation across DR-010 dump-buffer collectors
+- **#749**: Deduplicate OUTDIR redaction in period-jitter run scripts
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
 - **#335**: sim: attribute fast/slow anchor offset to PDK cornerRES drift (RECORD-007) *(held)*
+- **#741**: sim: complete the tspc_mstg_xd2 coarse grid at all 9 corners and screen dynamic_tg_sized (#514) *(held)*
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
+PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
 _None._
 
@@ -82,14 +81,13 @@ Issues carrying `loom:curated`.
 - **#320**: Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids) *(curated)* *(held)*
 - **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(curated)* *(held)*
 - **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(curated)*
-- **#518**: sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772) *(curated)*
 - **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
-- **#672**: DR-010 row 7: measure closed-loop lock and static phase across 17 PVT conditions at 600 MHz *(curated)*
-- **#731**: sim: move the ihp-sg13cmos5l PDK pin to f7bca326 and mark older records as old-revision *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#734**: Share the VCO duty-cycle replay generator and extractor *(hermit)* *(held)*
+- **#743**: Share waveform parsing and edge timing in the divider diagnostics *(hermit)* *(held)*
+- **#744**: Remove unused span bookkeeping between divider annealing rounds *(hermit)* *(held)*
 
 ## Epics
 
@@ -105,13 +103,13 @@ Issues carrying `loom:curated`.
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 15 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
-| In Progress (`loom:building`) | 3 |
+| Important | 13 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 2 |
-| PRs awaiting review | 1 |
+| PRs awaiting review | 2 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 13 |
-| Architect / Hermit proposals | 1 |
+| Curated | 10 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->
