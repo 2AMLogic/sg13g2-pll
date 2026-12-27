@@ -236,29 +236,7 @@ def main():
     for gid, rel, r in grids:
         if gid not in REQUESTS:
             continue
-        staged_rows = r["environment"]["staged_model_inputs"]
-        runner_rows = r["environment"]["remote"].get("runner_model_inputs") or []
-        staged = {e["name"]: e for e in staged_rows}
-        runner = {e["name"]: e["sha256"] for e in runner_rows}
-        missing = sorted(n for n in pinned if n not in staged)
-        extra = sorted(n for n in staged if n not in pinned)
-        mismatch = sorted(n for n in staged if n in pinned and staged[n]["source_sha256"] != pinned[n])
-        runner_only = sorted(n for n in runner if n not in staged)
-        staged_only = sorted(n for n in staged if n not in runner)
-        runner_diff = sorted(n for n in staged if n in runner and runner[n] != staged[n]["sha256"])
-        staged_twice = base.repeated(e["name"] for e in staged_rows)
-        runner_twice = base.repeated(e["name"] for e in runner_rows)
-        checks[gid] = {
-            "report": rel, "job_id": r["environment"]["remote"]["job_id"], "pinned_files": len(pinned),
-            "staged_files": len(staged_rows), "source_sha256_missing": missing, "staged_not_pinned": extra,
-            "source_sha256_mismatch": mismatch, "staged_name_repeated": staged_twice,
-            "rewritten_by_staging": sorted(n for n in staged if staged[n].get("rewritten")),
-            "runner_inputs": len(runner_rows), "runner_not_staged": runner_only, "staged_not_on_runner": staged_only,
-            "runner_name_repeated": runner_twice, "runner_input_sha256_differs_from_staged": runner_diff,
-            "models_lib_sha256": r["environment"]["models_lib_sha256"],
-            "runner_models_lib_sha256": r["environment"]["remote"].get("runner_models_lib_sha256"),
-            "ok": not (missing or extra or mismatch or staged_twice or runner_only or staged_only or runner_twice or runner_diff),
-        }
+        checks[gid] = base.staged_pdk_check(rel, r, pinned)
         if not checks[gid]["ok"]:
             problems.append(f"{gid}: staged/runner model inputs do not match the pinned closure")
     (out / "staged-pdk-check.json").write_text(json.dumps(checks, indent=1) + "\n")
