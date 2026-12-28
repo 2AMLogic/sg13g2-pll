@@ -78,6 +78,17 @@ unconfirmed by simulation. Read `records/RECORD-003-50mhz-trip-band.md` for
 the model, current-balance results and final two-period flag observations.
 The ladder runs leave settled trip bounds unresolved.
 
+## Phase 4 — issue #303: full-PVT two-sign trip ladder, `records/RECORD-004`
+
+Issue #303 (Part of #296, child 3 of 3) re-runs the committed #302 cell at
+3.5, 24.4 and 50 MHz on the consumer's 45 corners at 3.0, 3.3 and 3.6 V (135
+PVT/supply combinations per frequency), both signs of phase error, with the
+row-16 delay floors measured once per combination (the delay deck has no
+`f_ref`). `testbench/run_tb303.py` builds and reduces the batch requests;
+`corners/fullpvt_*.csv` is the evidence. Read
+`records/RECORD-004-fullpvt-two-sign-trip-ladder.md` for the per-frequency
+pass/miss/unresolved counts, the range-end regressions and the coverage gaps.
+
 ## Directory layout
 
 - `testbench/` — ngspice deck templates + `sim/tools/gen_lock_ladder.py` (shared with the SG13CMOS5L campaigns) + four drivers:
@@ -103,9 +114,16 @@ The ladder runs leave settled trip bounds unresolved.
 - `testbench/tb50_decks.py`, `testbench/run_tb50.py` — the #302 decks
   (characterization, current balance, two-start ladder at `f_ref`), their
   parsers, and the batch request build/reduce commands.
-- `records/` — `RECORD-001`, `RECORD-002` (#236 rerun), `RECORD-003` (#302).
+- `testbench/run_tb303.py` — the #303 requests built on `tb50_decks.py`: the
+  row-16 delay deck and the two-sign ladder (`signladder_deck`), their
+  parsers, the DR-015 bracket grades and the `trtol=1` retry.
+- `records/` — `RECORD-001`, `RECORD-002` (#236 rerun), `RECORD-003` (#302),
+  `RECORD-004` (#303).
 - `corners/trip_model_50mhz*.csv`, `trip50_*.csv`, `balance_50mhz.csv`,
   `ladder_*mhz.csv` — #302 evidence (RECORD-003 names each).
+- `corners/fullpvt_delay.csv`, `fullpvt_ladder_raw_*mhz.csv`,
+  `fullpvt_trips_*mhz.csv`, `fullpvt_jobs.tsv` — #303 evidence (RECORD-004
+  names each).
 
 ## Running it
 

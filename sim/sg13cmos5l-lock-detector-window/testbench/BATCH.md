@@ -68,3 +68,42 @@ RECORD-005/006, and the ladder rows are not reproducible against the current
 PDK until #139 re-baselines; the batch route itself reproduced every
 R-independent number exactly. `XRPU`'s R drives `R·C`, so #139's full-grid
 record must state which PDK revision it ran on.
+
+## Pinned-model route (issue #303, `run_pinned303.sh`)
+
+`batch_grid_pinned303.py` is a profile over `batch_grid.py` that reruns the
+RECORD-011 grid with nothing resolved on the runner's PDK image: every
+`$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/{models,osdi}/...` reference in a
+rendered deck becomes the relative `models/...` / `osdi/...`, and
+`sim/tools/stage_pinned_pdk.py` copies the pinned closure (seeded from
+`cornerMOShv.lib`, `cornerRES.lib`, `cap_cmomi.lib` plus the five OSDI
+objects) into `<phase>/decks/`.  `klt sim` stages a deck's relative targets
+from the submitting host, so the bytes that run are the bytes hashed in
+`<phase>/staged_pdk.sha256.csv`.  Output suffix `pinned303`.
+
+For RECORD-012 use the historical split `ihp-sg13cmos5l` tree at
+`607e18d4bd9214a52575c194b4181ef449f9252f` beside `ihp-sg13g2` at
+`5cccb161f7492697cfa52eb14dc03beb00bdca9e`. The driver compares the staged
+names and SHA-256 digests of all 18 files with the committed
+`corners/staged_pdk_pinned303.sha256.csv` before installing any phase.
+The historical-only settling run uses the manifest bundled with its unit output
+to identify its four locally rebuilt SG13G2 OSDI objects.
+
+```bash
+export PINNED_PDK=/path/to/607e18d4/ihp-sg13cmos5l
+sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh --dry-run
+sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh
+```
+
+Reuse a `WORKDIR` to resume the same campaign. The driver compares the request,
+unit list, decks, DUTs and staged PDK files with their saved digests. A
+completed primary phase with unit errors resumes at its retry tier. For a
+changed input, use a fresh directory and retain the previous evidence.
+
+`settle303.py` renders the two 3.5 MHz row-16 settling samples
+(`mos_tt`/`res_bcs`/3.3 V at 7x and 10x the comparator delay) from
+`tb_hyst_diag.sp.tmpl` to 60 us with a two-period window every 2 us, through
+the same staging (`build` / `reduce`). The 27 °C sample uses bodyfix. The
+125 °C sample uses historical hystfix with an additional continuous 20–60 µs
+rail check. The 125 °C bodyfix point is retained as a control. Use
+`build WORK --historical-only` to select the single historical point.  See `records/RECORD-012`.
