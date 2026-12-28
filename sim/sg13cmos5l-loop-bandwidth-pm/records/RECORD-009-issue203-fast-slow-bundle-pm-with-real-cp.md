@@ -28,23 +28,34 @@ request (klayout-tools#2727), and it completed.
   full reports `../reports/issue203/sim.pm_ccp_bundles.batch.json` and
   `sim.cout_bundles.batch.json` (re-fetched with `--attach <job id>`;
   receipts under `../reports/issue203/*/batch-receipt.json`).
-- PDK: the `ihp-sg13cmos5l` checkout the requests point at
-  (`/home/ubuntu/share/pdk/ihp-sg13cmos5l`; it is not a git checkout on this
-  host, so no revision hash could be read from git. The `models_lib_sha256` in each
-  report's `environment` block is the identity of record).
-- PDK revision, as far as it can be established: PDK ihp-sg13cmos5l revision
-  f7bca32694fe3d58be0cc7d9df4b9f5db7161a14. Basis: both reports carry the
-  same client-scope `models_lib_sha256`
-  (`5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a`), and
-  that equals the sha256 of `libs.tech/ngspice/models/cornerMOShv.lib` in
-  `/home/ubuntu/share/pdk/ihp-sg13cmos5l`, whose `.pdk-store.json` names
-  version `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` (the exact-commit install
-  pin in `sim/README.md` Cold start, step 1). Limits: that is one library file
-  of the client-side tree, not a tree hash, and the fleet runner's own PDK
-  copy is `scope: external` and was not hashed, so the fleet tree is assumed
-  to be the same bundle, not shown. This is the
-  revision `sim/README.md` carries as `PDK-PIN ihp-sg13cmos5l` since #731
-  (the pin still named the legacy `607e18d4...` commit when the run was made).
+- Model inputs, identified by hash: both reports list 18
+  `staged_model_inputs` (name, staged `sha256`, `source_sha256`), and each
+  staged hash equals the worker-side hash of the same name under
+  `environment.remote.worker_environment.model_inputs`
+  (`pdk_stamp_comparison: match`). Those hashes are the identity of record
+  for the models and OSDI objects. `models_lib_sha256`
+  (`5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a`,
+  `cornerMOShv.lib`) is one of them, not a tree hash.
+- PDK install label: PDK ihp-sg13cmos5l revision
+  f7bca32694fe3d58be0cc7d9df4b9f5db7161a14. This is the `version` in
+  `.pdk-store.json` of the client's artifact-broker install
+  (`/home/ubuntu/share/pdk/ihp-sg13cmos5l`, not a git checkout), and the
+  string `sim/README.md` carries as `PDK-PIN ihp-sg13cmos5l` since #731
+  (the pin still named the legacy `607e18d4...` commit when the run was
+  made). **It is a label, not a statement that the model bytes are those of
+  that upstream tree.** The broker install holds regular copies of the model
+  cards. At that upstream commit CMOS5L links shared cards into the SG13G2
+  sibling, and in the `sim/README.md` cold-start install (sibling at the
+  `ihp-sg13g2` pin) two of them differ from what ran:
+
+  | Card | Ran (`source_sha256`) | Cold-start sibling |
+  |---|---|---|
+  | `resistors_mod.lib` | `7c77da0c...` | `c2329110...` |
+  | `sg13g2_moshv_mod.lib` | `58ce3084...` | `d4b348b4...` |
+
+  The resistor card is an input of the no-cp anchor too. A rerun from the
+  cold-start trees is therefore not the same model closure; identify these
+  results by the staged and worker hashes in the reports.
 - The first `klt sim` run printed its report to stdout only (`-o` holds just
   the receipt), so the reports were recovered by re-attaching to the finished
   jobs; nothing was re-simulated.
@@ -55,6 +66,13 @@ request (klayout-tools#2727), and it completed.
   nominal reports and reproduce its numbers.
 
 ## Result: measured PM per tuple (spec row 6/6a: PM >= 45 deg, f_c < f_ref/10 = 450 kHz)
+
+**Historical charge pump.** Every number and verdict below is for the frozen
+`../netlist-snapshots/cp_otabuf.spice`, which is the DR-010 pump **before
+Amendment 1** (#671). Amendment 1 resized the dump-buffer mirror loads and
+PMOS input pair, including the VOUT-connected `XMP1` (W 6 um there, 9 um in
+`design/sg13cmos5l/netlist/cp.spice`), whose input capacitance this campaign
+measures. These jobs do not measure the present schematic's PM.
 
 | Tuple | Bundle | PM before (deg) | Anchor, no cp (deg) | PM after, own interval | PM after, full range | max f_c (Hz) | Verdict (own / full) |
 |---|---|---|---|---|---|---|---|
@@ -101,7 +119,8 @@ reproduce" the committed `RECORD-003`/`004` PM. At `typ` it does (49.043 =
 
 The issue asks for a new decision record when a tuple fails. None is added,
 because any retune verified on this bench would be verified against a
-baseline that is 1.25 deg away from the one DR-008 was ratified on. DR-007,
+baseline that is 1.25 deg away from the one DR-008 (status: proposed) was
+derived on. DR-007,
 DR-008 and spec row 6a are unchanged. The open items are tracked in the
 follow-up issue linked from the PR.
 
