@@ -80,11 +80,11 @@
    "text": "The DR-007/DR-008 row 6/6a tuples are re-checked with the real idle cp on VCTRL only at the typ bundle (mos_tt + res_typ, 27 C, 3.3 V), schematic-level. The fast/slow grid was not produced in that record (job klt-sim-3a086f48e27a exited 87 on the batch fleet, while klayout-tools#2851/#2727 were open); RECORD-009 has since measured it, see the next row. The projection made here that DR-008 fast falls below 45 deg PM (about 44.77-44.93 deg) applied a typ-model sensitivity to the fast baseline and was an estimate, not a verdict. Layout parasitics of the cp (#195) are not included."
   },
   {
-   "id": "cp-vout-cap-pm-fast-fail-anchor-unreproduced",
-   "title": "Real-cp PM on fast/slow bundles: DR-008 fast measured below 45 deg, C_cp=0 anchor does not reproduce",
-   "issue": "#330",
-   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-009-issue203-fast-slow-bundle-pm-with-real-cp.md",
-   "text": "RECORD-009 measured, on the DR-010 cp before Amendment 1 (#671; not the present schematic), the DR-007/DR-008 row 6/6a tuples with the real idle cp on VCTRL on the fast/slow bundles (batch fleet, schematic level): DR-008 fast gives 43.79 deg (own interval) / 43.65 deg (full range) against the 45 deg floor, a measured fail; DR-008 slow (min 53.92 deg, max f_c 449.43 kHz, within 0.6 % of the 450 kHz ceiling), DR-007 slow and DR-008 typ pass. The C_cp = 0 anchor, which RECORD-005 defines as a regression gate that must reproduce RECORD-003/004, does not reproduce at fast (44.345 vs 45.592 deg) or slow (54.953 vs 53.454 deg; DR-007 slow 51.751 vs 49.973 deg), so about 1.25 deg of the fast shortfall is not caused by the cp and its cause is not established; the absolute verdicts sit on an unexplained baseline. No closure decision record was written and DR-007, DR-008 and spec row 6a are unchanged. Layout parasitics of the cp (#195) are not included. The batch reports record no PDK revision but do record staged and worker-side sha256 for all 18 model inputs; f7bca326... is the client's broker-install label, and resistors_mod.lib and sg13g2_moshv_mod.lib as run differ from those of the cold-start SG13G2 sibling at 5cccb161."
+   "id": "pm-anchor-pdk-drift",
+   "title": "DR-008 fast phase margin on the replacement PDK",
+   "issue": "#334",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-010-issue330-fast-slow-anchor-offset-cause.md",
+   "text": "RECORD-010 reproduces the RECORD-003/004 no-cp anchors on the previous CMOS5L checkout (607e18d4) to 0.000 deg at all three fast/slow tuples. On the replacement broker model inputs the DR-008 fast anchor is 44.345 deg, below the 45 deg floor. RECORD-009 measured 43.788 / 43.648 deg over the own / full VCTRL range with the pre-Amendment-1 charge pump at fast (-40 C). Both measured slow tuples pass with that pump at 125 C. DR-008 slow reaches 449.43 kHz with the pump against a 450 kHz ceiling. The cold-start PDK pair uses a different resistor card. Phase margin with the amended pump remains unmeasured here. The joint R1/C1/C2 retune and its decision record are open."
   },
   {
    "id": "vco-period-jitter-pinned-campaign",
@@ -4907,15 +4907,21 @@
     }
    ],
    "notes": [
-    "SCHEMATIC ONLY, HISTORICAL PUMP: measured on the DR-010 cp before Amendment 1 (#671), not the committed design/sg13cmos5l cp (e.g. VOUT-connected XMP1 W 6 um vs 9 um now); the present schematic's PM is not measured here. DR-008 fast is a measured fail of the 45 deg floor (43.79 / 43.65 deg) on this bench, but the C_cp = 0 anchor differs from the committed RECORD-003/004 PM by -1.247 deg (fast), +1.499 deg (slow) and +1.778 deg (DR-007 slow), cause not established, so the absolute verdicts are measured on an unexplained baseline. No claim is made that DR-008 fast truly fails.",
+    "SCHEMATIC ONLY, HISTORICAL PUMP: measured on the DR-010 cp before Amendment 1 (#671), not the committed design/sg13cmos5l cp (e.g. VOUT-connected XMP1 W 6 um vs 9 um now); the present schematic's PM is not measured here. DR-008 fast is a measured fail of the 45 deg floor (43.79 / 43.65 deg) on this bench, but the C_cp = 0 anchor differs from the committed RECORD-003/004 PM by -1.247 deg (fast), +1.499 deg (slow) and +1.778 deg (DR-007 slow). RECORD-010 reproduces the earlier anchors on the legacy checkout and the batch PM on the replacement broker inputs. The fast failure applies to those broker inputs and the frozen pump.",
     "The csv verdict_* columns are the record's own comparisons against its 45 deg / f_ref/10 thresholds; they are not reproduced here (no pass/fail column). No closure decision record is written; DR-007, DR-008 and spec row 6a are unchanged."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "pvt-axes-partial",
-    "cp-vout-cap-pm-fast-fail-anchor-unreproduced"
+    "pm-anchor-pdk-drift"
    ],
-   "record_sha256": "6e299ca2cf11b4ec4bc77f615c2ca6d4e74b13fc0dbfac7caf437f961e986fcb"
+   "record_sha256": "6e299ca2cf11b4ec4bc77f615c2ca6d4e74b13fc0dbfac7caf437f961e986fcb",
+   "extra_records": [
+    "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-010-issue330-fast-slow-anchor-offset-cause.md"
+   ],
+   "extra_records_sha256": [
+    "ab0d82fdbad89e1022a579387efcd6521dfcd7cbe351e84f022eede4939f8e06"
+   ]
   },
   {
    "id": "closed-loop-real-divider",
