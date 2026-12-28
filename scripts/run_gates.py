@@ -190,15 +190,18 @@ def resolve_commands(checks, tests_only=False, tail=True):
     entries = [to_entry(check, i) for i, check in enumerate(checks)]
     if tail:
         entries.extend((t["name"], list(t["argv"])) for t in TAIL)
-    selected = [(name, argv) for name, argv in entries
-                if is_test_entry(argv) or not tests_only]
+    tests = []
+    checks_only = []
+    for name, argv in entries:
+        if is_test_entry(argv):
+            tests.append((name, argv))
+        elif not tests_only:
+            checks_only.append((name, argv))
+    selected = tests + checks_only
     if not selected:
         mode = "--tests" if tests_only else "the inventory"
         fail(f"{mode} resolved zero gates; refusing to run nothing")
-    tests = [(name, argv) for name, argv in selected if is_test_entry(argv)]
-    checks_only = [(name, argv) for name, argv in selected
-                   if not is_test_entry(argv)]
-    return tests + checks_only
+    return selected
 
 
 def run_commands(commands, cwd=REPO_ROOT):

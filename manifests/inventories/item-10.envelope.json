@@ -59,7 +59,7 @@
         "role": "hygiene",
         "path": "scripts/run_gates.py",
         "passed": true,
-        "content_hash": "sha256:2cd9e231fcb3d900322c19c892246c894799f84632524929219833b4e7471955"
+        "content_hash": "sha256:099ed057e3e9f43c2e6292624c5c542319e3bfefc6b9cfac7b0241940bc1eab5"
       },
       {
         "check": "present",
