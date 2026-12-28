@@ -1,0 +1,6 @@
+klt: batch job klt-sim-cd7f8bbf7a18 submitting to s3://<bucket>/jobs/klt-sim-cd7f8bbf7a18
+klt sim: batch job klt-sim-cd7f8bbf7a18: submitted
+klt sim: waiting for capacity: job klt-sim-cd7f8bbf7a18: launch refused [batch_concurrency_cap] -- batch-fleet-provision.sh launch failed (exit 75): error: 28 instance(s) already running + 16 instance(s) in flight from 16 reservation(s) (admitted, not yet in the inventory, 2am#9936) + 27 instance(s) held by 27 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 requested exceeds BATCH_MAX_CONCURRENT_INSTANCES=64 (image profile sim: fleet instance cap reached); attempt 1, 533s of 600s capacity wait left
+klt sim: batch job klt-sim-cd7f8bbf7a18 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-cd7f8bbf7a18`
+klt sim: batch job klt-sim-cd7f8bbf7a18 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-cd7f8bbf7a18: done
