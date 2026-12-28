@@ -149,7 +149,7 @@ def rd(name: str) -> str:
     return (SNAP / name).read_text()
 
 
-def build_blocks(arm: str) -> str:
+def build_blocks(arm: str, cp_snap: str = CP_SNAP, divider_snap: str = "divider_chain.spice") -> str:
     """`run.sh`'s pll_blocks_realdiv.spice derivation, byte for byte."""
     vco = re.sub(r"(?m)^XCDECAP", "*XCDECAP", rd("vco.spice"))
     assert "*XCDECAP" in vco
@@ -162,13 +162,14 @@ def build_blocks(arm: str) -> str:
 
     lf = sub_cap(sub_cap(rd("loop_filter.spice"), "C1", "NZ", "VSS", C1_F),
                  "C2", "VCTRL", "VSS", C2_F)
-    blocks = [rd("pfd.spice"), rd(CP_SNAP), lf, vco]
+    blocks = [rd("pfd.spice"), rd(cp_snap), lf, vco]
     if arm == "real":
-        blocks.append(rd("divider_chain.spice"))
+        blocks.append(rd(divider_snap))
     return "\n".join(blocks)
 
 
-def body_for(arm: str, vdd: float) -> str:
+def body_for(arm: str, vdd: float, *, cp_snap=CP_SNAP,
+             divider_snap="divider_chain.spice") -> str:
     """tb_pll_realdiv.sp.tmpl as a klt-sim circuit body (one self-contained
     netlist: the block bundle and the arm .inc are inlined).
 
@@ -208,7 +209,7 @@ def body_for(arm: str, vdd: float) -> str:
                         "trtol=7")
             continue
         if ln.startswith(".include pll_blocks_realdiv.spice"):
-            keep.append(build_blocks(arm).rstrip("\n"))
+            keep.append(build_blocks(arm, cp_snap, divider_snap).rstrip("\n"))
             continue
         keep.append(ln)
     body = "\n".join(keep) + "\n"

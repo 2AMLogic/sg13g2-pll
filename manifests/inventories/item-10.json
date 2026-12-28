@@ -222,6 +222,14 @@
         "-B",
         "sim/sg13cmos5l-vco-period-jitter/testbench/test_extract.py"
       ]
+    },
+    {
+      "name": "netlist-export-klt-unit-tests",
+      "argv": [
+        "python3",
+        "-B",
+        "design/test_netlist_export_klt.py"
+      ]
     }
   ]
 }

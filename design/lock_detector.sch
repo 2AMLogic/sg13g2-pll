@@ -50,7 +50,7 @@ C {lab_pin.sym} 960 -150 0 0 {name=l15 lab=nwide}
 C {lab_pin.sym} 1040 -150 0 0 {name=l16 lab=WIDE}
 C {lab_pin.sym} 980 -190 0 0 {name=l17 lab=VDD}
 C {lab_pin.sym} 1020 -110 0 0 {name=l18 lab=VSS}
-C {sg13g2_pr/rhigh.sym} 1300 -400 0 0 {name=RPU model=rhigh body=sub! spiceprefix=X w=0.5u l=700u b=0 m=1}
+C {sg13g2_pr/rhigh.sym} 1300 -400 0 0 {name=RPU model=rhigh body=VSS spiceprefix=X w=0.5u l=700u b=0 m=1}
 C {lab_pin.sym} 1300 -430 0 0 {name=l19 lab=VDD}
 C {lab_pin.sym} 1300 -370 0 0 {name=l20 lab=VWIN}
 C {sg13g2_pr/sg13_hv_nmos.sym} 1300 -100 0 0 {name=MPD model=sg13_hv_nmos w=0.25u l=8u ng=1 m=1 spiceprefix=X}

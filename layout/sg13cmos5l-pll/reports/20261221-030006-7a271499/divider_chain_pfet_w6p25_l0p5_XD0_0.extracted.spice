@@ -1,0 +1,30 @@
+* extracted by klt extract --deck sg13cmos5l
+
+* cell divider_chain_pfet_w6p25_l0p5_XD0_0
+* pin VDD_DIV
+.SUBCKT divider_chain_pfet_w6p25_l0p5_XD0_0 VDD_DIV
+* device instance $1 r0 *1 4.425,3.11 pfet
+X$1 \$18 \$2 \$3 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+* device instance $2 r0 *1 12.635,3.11 pfet
+X$2 \$19 \$4 \$5 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+* device instance $3 r0 *1 20.845,3.11 pfet
+X$3 \$20 \$6 \$7 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+* device instance $4 r0 *1 29.055,3.11 pfet
+X$4 \$21 \$8 \$9 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+* device instance $5 r0 *1 37.265,3.11 pfet
+X$5 \$22 \$10 \$11 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+* device instance $6 r0 *1 45.475,3.11 pfet
+X$6 \$23 \$12 \$13 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+* device instance $7 r0 *1 53.685,3.11 pfet
+X$7 \$24 \$14 \$15 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+* device instance $8 r0 *1 61.895,3.11 pfet
+X$8 \$25 \$16 \$17 VDD_DIV sg13_hv_pmos L=0.5U W=6.25U AS=2.5P AD=2.5P PS=13.3U
++ PD=13.3U
+.ENDS divider_chain_pfet_w6p25_l0p5_XD0_0

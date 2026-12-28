@@ -26,7 +26,6 @@ They select the geometry; the claim RECORD-001 makes is the measurement of the
 frozen, already-sized snapshot, which is what this reruns.
 """
 import argparse
-import csv
 import importlib.util
 import json
 import math

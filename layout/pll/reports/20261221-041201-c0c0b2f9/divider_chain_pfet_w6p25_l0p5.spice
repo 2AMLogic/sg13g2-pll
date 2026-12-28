@@ -1,0 +1,40 @@
+* extracted by klt extract --deck sg13g2
+
+* cell divider_chain_pfet_w6p25_l0p5
+.SUBCKT divider_chain_pfet_w6p25_l0p5
+* device instance $1 r0 *1 0.67,3.125 pfet
+M$1 \$7 \$1 \$5 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U PD=13.34U
+* device instance $2 r0 *1 2.41,3.125 pfet
+M$2 \$10 \$2 \$8 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $3 r0 *1 4.15,3.125 pfet
+M$3 \$13 \$3 \$11 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $4 r0 *1 5.89,3.125 pfet
+M$4 \$16 \$4 \$14 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $5 r0 *1 0.67,10.695 pfet
+M$5 \$19 \$6 \$17 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $6 r0 *1 2.41,10.695 pfet
+M$6 \$22 \$9 \$20 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $7 r0 *1 4.15,10.695 pfet
+M$7 \$25 \$12 \$23 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $8 r0 *1 5.89,10.695 pfet
+M$8 \$28 \$15 \$26 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $9 r0 *1 0.67,18.265 pfet
+M$9 \$30 \$18 \$29 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $10 r0 *1 2.41,18.265 pfet
+M$10 \$32 \$21 \$31 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $11 r0 *1 4.15,18.265 pfet
+M$11 \$34 \$24 \$33 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+* device instance $12 r0 *1 5.89,18.265 pfet
+M$12 \$36 \$27 \$35 \$37 pfet L=0.5U W=6.25U AS=2.625P AD=2.625P PS=13.34U
++ PD=13.34U
+.ENDS divider_chain_pfet_w6p25_l0p5

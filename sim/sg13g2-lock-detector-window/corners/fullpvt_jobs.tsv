@@ -15,11 +15,11 @@ sl50_4	50 MHz anchors	klt-sim-384e78c49e1c	174	2	176	m6i.4xlarge	1807	units erro
 sl50_5	50 MHz anchors	klt-sim-777d0c07e899	175	1	176	c7i.4xlarge	1368	units errored
 rf3p5	3.5 MHz refinement	klt-sim-9e288ea68423	534	6	540	m6i.4xlarge	808	units errored
 rf24_0	24.4 MHz refinement	klt-sim-26f6bb82d41b	269	3	272	m6i.4xlarge	1872	units errored; 1 earlier launches refused or failed (batch_no_capacity)
-rf24_1	24.4 MHz refinement (67 planned corners)							Four refused or failed launches reported. No job ID or terminal receipt retained. No output used.
+rf24_1	24.4 MHz refinement	klt-sim-0e903a9f75be	264	4	268	m6i.4xlarge	1893	units errored; finished after the reduction, not reduced; 4 earlier launches refused or failed
 rf50_0	50 MHz refinement	klt-sim-bed4eb7c46f9	135	1	136	m6i.4xlarge	1427	units errored; 1 earlier launches refused or failed (batch_no_capacity)
 rf50_1	50 MHz refinement	klt-sim-7d79518bc037	135	1	136	m6i.4xlarge	1451	units errored
 rf50_2	50 MHz refinement	klt-sim-9f4c6ff374ad	135	1	136	m6i.4xlarge	1452	units errored; 1 earlier launches refused or failed (batch_no_capacity)
 rf50_3	50 MHz refinement	klt-sim-5ba7479a9d7a	132	0	132	m6i.4xlarge	1397	pass
 retry	trtol=1 retry of 22 of 26 errored anchor units	klt-sim-86969e4deebf	21	1	22	m6i.4xlarge	248	units errored
-retry2	post-reduction retry mentioned in run notes							submission and outcome unverified; no receipt or output used
+retry2	post-reduction retry mentioned in run notes							no launch record in the builder sweep's 02:00-06:00 UTC window; no output used
 delay_pinned	135-unit pinned delay replacement	klt-sim-d4b62a0b1727			0			upload refused: batch-runner-submit profile unavailable; no unit ran

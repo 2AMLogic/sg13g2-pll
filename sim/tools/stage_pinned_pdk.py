@@ -17,10 +17,13 @@ row-order rules.  Every caller keeps its local deck templates, corner
 matrices, DUT derivations and request writers; only the transport staging
 lives here.
 
-Why staging exists (the #318 transport contract): the fleet image's
-`/opt/pdk/ihp-sg13cmos5l` is a newer install than `sim/README.md`'s
-`PDK-PIN ihp-sg13cmos5l <sha>` revision, and a deck writing
-`$PDK_ROOT/...` is resolved on the worker, i.e. on the wrong revision.  A
+Why staging exists (the #318 transport contract): a deck writing
+`$PDK_ROOT/...` is resolved on the worker, i.e. on whatever
+`/opt/pdk/ihp-sg13cmos5l` the fleet image carries, not on
+`sim/README.md`'s `PDK-PIN ihp-sg13cmos5l <sha>` revision (the image was a
+newer install than the `607e18d4` pin the #318 records were made on; #731
+moved the pin to `f7bca326` without rerunning them, so those records still
+need a `607e18d4` tree to reproduce).  A
 deck-list unit's `.include` / `.lib <file> <section>` / `pre_osdi` targets
 written as paths relative to the deck are staged from the submitting host at
 that same relative path, so copying the pinned tree's corner-library closure
@@ -31,7 +34,9 @@ tree to resolve.
 
 Stdlib only, offline, no klt.  The generators run under `python3 -I`, which
 omits the script directory from `sys.path`, so each caller prepends this
-directory (`<repo>/sim/tools`) before importing this module.
+directory (`<repo>/sim/tools`) before importing this module; `resolve_pinned_pdk`'s
+opt-in pin check reads `sim/README.md` through the sibling `cold_start` module,
+the one reader of its "Cold start" section (#686), which the item-9 gate shares.
 
 Output contracts pinned by the committed `staged_pdk*.sha256.csv` manifests
 (the reason `sort_rows` and `verify_pin_readme` are options, not defaults):
@@ -46,7 +51,11 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import cold_start
 
 #: The canonical include-closure pattern: case-insensitive `.include`/`.inc`,
 #: optional leading whitespace, one same-directory token.  This is the union
@@ -125,22 +134,17 @@ def pinned_closure(pdk_root: Path, seeds, osdi_names, *,
     return rows
 
 
-def stage_pinned_pdk(pdk_root: Path, decks_dir: Path, seeds, osdi_names, *,
-                     models_rel: str = "models", osdi_rel: str = "osdi",
-                     label: str | None = None) -> list[tuple[str, str, str]]:
-    """Stage the pinned tree's model closure and OSDI objects beside the
-    decks.  Returns manifest rows `(staged_name, resolved_source_path,
-    sha256)`: BFS-staged models first, then the caller's OSDI names in the
-    caller's order."""
+def _stage_files(pdk_root: Path, decks_dir: Path, seeds, osdi_names,
+                 models_rel: str, osdi_rel: str, label: str | None):
     ng = Path(pdk_root) / "libs.tech" / "ngspice"
     pfx = f"{label}: " if label else ""
     rows = []
-    for name in copy_model_closure(ng / "models", Path(decks_dir) / models_rel,
+    for name in copy_model_closure(ng / "models", decks_dir / models_rel,
                                    seeds, label=label):
         rows.append((f"{models_rel}/{name}",
                      str((ng / "models" / name).resolve()),
-                     sha256(Path(decks_dir) / models_rel / name)))
-    osdi_dir = Path(decks_dir) / osdi_rel
+                     sha256(decks_dir / models_rel / name)))
+    osdi_dir = decks_dir / osdi_rel
     osdi_dir.mkdir(exist_ok=True)
     for name in osdi_names:
         src = ng / "osdi" / f"{name}.osdi"
@@ -150,6 +154,66 @@ def stage_pinned_pdk(pdk_root: Path, decks_dir: Path, seeds, osdi_names, *,
         if not (dst.is_file() and sha256(dst) == sha256(src)):
             shutil.copyfile(src, dst)  # follows symlinks
         rows.append((f"{osdi_rel}/{name}.osdi", str(src.resolve()), sha256(dst)))
+    return rows
+
+
+def verify_staged_manifest(csv_path: Path, rows) -> None:
+    """Compare staged names and digests. Source paths are local provenance."""
+    expected = {}
+    try:
+        manifest = open(csv_path, newline="")
+    except OSError as exc:
+        raise SystemExit(f"cannot read reference PDK manifest: {exc}") from exc
+    with manifest as fh:
+        reader = csv.DictReader(fh)
+        if not {"staged_name", "sha256"}.issubset(reader.fieldnames or []):
+            raise SystemExit(f"{csv_path}: expected staged_name and sha256 columns")
+        for row in reader:
+            name, digest = row["staged_name"], row["sha256"]
+            if not name or not re.fullmatch(r"[0-9a-fA-F]{64}", digest or ""):
+                raise SystemExit(f"{csv_path}:{reader.line_num}: "
+                                 f"invalid staged name or sha256 for {name!r}")
+            if name in expected:
+                raise SystemExit(f"{csv_path}:{reader.line_num}: duplicate staged name {name}")
+            expected[name] = digest.lower()
+    actual = {name: digest for name, _, digest in rows}
+    errors = [f"missing {name}" for name in sorted(expected.keys() - actual.keys())]
+    errors.extend(f"unexpected {name}" for name in sorted(actual.keys() - expected.keys()))
+    for name in sorted(actual.keys() & expected.keys()):
+        if actual[name] != expected[name]:
+            errors.append(f"sha256 differs for {name}: "
+                          f"expected {expected[name]}, got {actual[name]}")
+    if errors:
+        raise SystemExit(f"PDK closure differs from {csv_path}:\n" + "\n".join(errors))
+
+
+def stage_pinned_pdk(pdk_root: Path, decks_dir: Path, seeds, osdi_names, *,
+                     models_rel: str = "models", osdi_rel: str = "osdi",
+                     label: str | None = None,
+                     expected_manifests: Sequence[Path] = ()) -> list[tuple[str, str, str]]:
+    """Return (staged name, resolved source, sha256) in BFS-models-then-OSDI order.
+
+    When reproducing a record or extending a campaign, verify the complete
+    copy against each reference before installing any file beside the decks.
+    """
+    decks_dir = Path(decks_dir)
+    if not expected_manifests:
+        return _stage_files(pdk_root, decks_dir, seeds, osdi_names, models_rel, osdi_rel, label)
+
+    # Keep the copy on the destination filesystem for rename, even on the
+    # first render when the campaign directory does not exist yet.
+    parent = next(p for p in (decks_dir, *decks_dir.parents) if p.is_dir())
+    with TemporaryDirectory(dir=parent) as directory:
+        stage = Path(directory)
+        rows = _stage_files(pdk_root, stage, seeds, osdi_names, models_rel, osdi_rel, label)
+        for reference in expected_manifests:
+            verify_staged_manifest(reference, rows)
+        for name, _, digest in rows:
+            dst = decks_dir / name
+            if dst.is_file() and sha256(dst) == digest:
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (stage / name).replace(dst)
     return rows
 
 
@@ -177,9 +241,11 @@ def resolve_pinned_pdk(cli_arg: str | None, *, prog: str,
     (the fallback gen_125c_acquisition_requests.py's help text always
     advertised and, before #544, never implemented).  `verify_pin_readme`
     (this repo's `sim/README.md`) additionally requires the tree's
-    `git rev-parse HEAD` to equal the `PDK-PIN <pdk_name> <sha>` line
-    recorded there -- the check `gen_rerun319.py` renders behind; leave it
-    None for non-git tarball or test-fixture trees.
+    `git rev-parse HEAD` to equal the revision the README's "Cold start"
+    section pins for `pdk_name` -- read through `cold_start`, the reader the
+    item-9 gate shares, never a pin line elsewhere in the file -- and that
+    pin must be a concrete commit, not UNKNOWN; the check `gen_rerun319.py`
+    renders behind.  Leave it None for non-git tarball or test-fixture trees.
     """
     value = cli_arg
     if not value and allow_env:
@@ -191,13 +257,12 @@ def resolve_pinned_pdk(cli_arg: str | None, *, prog: str,
     if verify_pin_readme is not None:
         head = subprocess.check_output(
             ["git", "-C", str(pdk), "rev-parse", "HEAD"], text=True).strip()
-        m = re.search(rf"^PDK-PIN {pdk_name} ([0-9a-f]{{40}})$",
-                      Path(verify_pin_readme).read_text(), re.M)
-        if not m:
+        pin = cold_start.read_pins(verify_pin_readme).get(pdk_name)
+        if pin is None or pin == cold_start.UNKNOWN:
             raise SystemExit(f"{prog}: no 'PDK-PIN {pdk_name} <sha>' line in "
-                             f"{verify_pin_readme}")
-        if head != m.group(1):
+                             f"the Cold start section of {verify_pin_readme}")
+        if head != pin:
             raise SystemExit(f"{prog}: --pinned-pdk is at {head}, "
-                             f"{verify_pin_readme} pins {m.group(1)}")
+                             f"{verify_pin_readme} pins {pin}")
         print(f"pinned PDK: {pdk} @ {head} (== PDK-PIN)")
     return pdk

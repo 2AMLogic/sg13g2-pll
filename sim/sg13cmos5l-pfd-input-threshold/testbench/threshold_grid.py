@@ -284,8 +284,6 @@ def reduce_all(work, corners):
                      "" if resolved else "nounit",
                      val(txt, "vth_d1") or "NA", val(txt, "vth_xd5") or "NA",
                      val(txt, "vth_ntmp") or "NA", val(txt, "ntmp_min") or "NA"])
-        v = float(vdd)
-        vmid = v / 2.0
         for freqtag, fref in FREQS:
             tper = 1.0 / fref
             for duty in DUTIES:

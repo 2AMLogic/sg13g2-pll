@@ -20,17 +20,18 @@ from _common import record_from_manifest  # noqa: E402
 
 MANIFEST = Path("manifests/sg13g2-pll.json")
 REC = record_from_manifest(MANIFEST)
+DIGITAL = chk.DIGITAL_BLOCK
+ORIG_STALE = dict(chk.STALE_PENDING)
 
 
 class Cov(unittest.TestCase):
     def setUp(self):
+        self.doCleanups()
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
         for b in chk.BLOCKS:
             shutil.copy(REC / f"drc.pll_{b}.json", self.tmp)
             shutil.copy(REC / f"pll_{b}.gds", self.tmp)
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp)
 
     def edit(self, b, fn):
         p = self.tmp / f"drc.pll_{b}.json"
@@ -151,6 +152,48 @@ class Cov(unittest.TestCase):
         bad["evidence"]["3"]["command"][2] = str(other)
         bad["evidence"]["3"]["content_hash"] = chk.sha256_file(other)
         self.assertTrue(good(bad))
+
+    def test_record_citations_must_resolve_into_the_record(self):
+        # 4.digital rejoins 2.analog/2.digital/4.analog since #519: a digital
+        # LVS sample left in another record directory fails the DRC gate too.
+        # The committed manifest withholds it while the divider is
+        # STALE_PENDING, so the citation is restored from the record here.
+        m = json.loads(MANIFEST.read_text())
+        m["evidence"].setdefault("4.digital", {
+            "file": f"{REC}/lvs.divider_chain.json", "pointer": "/response",
+            "content_hash": chk.sha256_file(Path(REC) / "pll_divider_chain.gds")})
+        orig = dict(chk.STALE_PENDING)
+        chk.STALE_PENDING.clear()
+        try:
+            for key in ("2.analog", "2.digital", "4.analog", "4.digital"):
+                with self.subTest(key):
+                    bad = json.loads(json.dumps(m))
+                    bad["evidence"][key]["file"] = f"layout/sg13cmos5l-pll/reports/other/{Path(bad['evidence'][key]['file']).name}"
+                    errs = chk.check_manifest(self._write(bad), REC)
+                    self.assertTrue(any(f"{key} does not cite the record" in e for e in errs), errs)
+            bad = json.loads(json.dumps(m))
+            bad["evidence"].pop("4.digital")
+            self.assertTrue(chk.check_manifest(self._write(bad), REC))
+        finally:
+            chk.STALE_PENDING.clear()
+            chk.STALE_PENDING.update(orig)
+
+    def test_stale_pending_divider_excuses_4_digital(self):
+        # With the divider STALE_PENDING the manifest withholds 4.digital and
+        # the gate must not demand it; a stale entry cannot be an excuse for
+        # a 4.digital that is present but resolves into another record.
+        m = json.loads(MANIFEST.read_text())
+        m["evidence"].pop("4.digital", None)
+        chk.STALE_PENDING[DIGITAL] = "#test"
+        try:
+            self.assertEqual(chk.check_manifest(self._write(m), REC), [])
+            bad = json.loads(json.dumps(m))
+            bad["evidence"]["4.digital"] = {"file": "layout/sg13cmos5l-pll/reports/other/lvs.divider_chain.json"}
+            errs = chk.check_manifest(self._write(bad), REC)
+            self.assertTrue(any("4.digital does not cite the record" in e for e in errs), errs)
+        finally:
+            chk.STALE_PENDING.clear()
+            chk.STALE_PENDING.update(ORIG_STALE)
 
     def _write(self, m):
         p = self.tmp / "m.json"

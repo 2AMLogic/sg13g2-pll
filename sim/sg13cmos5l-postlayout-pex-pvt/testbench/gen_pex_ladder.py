@@ -45,7 +45,6 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import os
-import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CAMPAIGN_GEN = os.path.normpath(os.path.join(

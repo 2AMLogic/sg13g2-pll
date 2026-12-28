@@ -35,7 +35,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tb50_decks as d  # noqa: E402
 
-FREFS = [("3.5MHz", 3.5e6), ("24.4MHz", 24.4e6), ("50MHz", 50e6)]
+FREFS = [("3p5MHz", 3.5e6), ("24p4MHz", 24.4e6), ("50MHz", 50e6)]
 BAND = (0.11, 0.25, 0.18, 0.37)          # DR-015 Decision 3, proposed
 T_FLOOR = 2.5e-9
 
@@ -126,8 +126,10 @@ def cmd_char_build(args):
 MODEL_INPUTS = ["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "t_bare_s", "t_loaded_s",
                 "vth_rising_v", "vth_falling_v", "i_rpu_at_vthp_a", "i_mpd_at_vthp_a",
                 "i_rpu_at_vthm_a", "i_mpd_at_vthm_a"]
-MODEL_COLUMNS = MODEL_INPUTS + ["g_assert", "g_deassert"] + ["%s_%s" % (f, q) for f in ("3p5MHz", "24p4MHz", "50MHz")
-               for q in ("a_s", "d_s", "a_frac", "d_frac", "floor", "reach", "band", "hys_over_t", "hys_ok")]
+MODEL_COLUMNS = MODEL_INPUTS + ["g_assert", "g_deassert"] + [
+    f"{tag}_{field}" for tag, _ in FREFS
+    for field in ("a_s", "d_s", "a_frac", "d_frac", "floor", "reach", "band", "hys_over_t", "hys_ok")
+]
 
 
 def model_row(inputs):
@@ -200,7 +202,7 @@ def summarize(rows, cols, missing, out):
         print("  %s (%d corners): t_loaded %.3f..%.3f ns" % (
             name, len(sub), min(float(r[ix["t_loaded_s"]]) for r in sub) * 1e9,
             max(float(r[ix["t_loaded_s"]]) for r in sub) * 1e9))
-        for f in ("3p5MHz", "24p4MHz", "50MHz"):
+        for f, _ in FREFS:
             a = [float(r[ix[f + "_a_s"]]) for r in sub]
             dd = [float(r[ix[f + "_d_s"]]) for r in sub]
             print("    %-8s a %.2f..%.2f ns  d %.2f..%.2f ns  floor %d reach %d band %d hys_ok %d combined %d (of %d)" % (

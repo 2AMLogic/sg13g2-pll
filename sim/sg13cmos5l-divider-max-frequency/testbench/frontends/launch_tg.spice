@@ -1,0 +1,9 @@
+* Y = Q & P for a static P, as the first cell's modulus launch (dmodout).
+* One transmission gate passes Q while P is high; while P is low the gate
+* is off and an NMOS held on by the inverted P ties Y low. Q reaches Y one
+* gate delay after the toggle flop's output, where the NAND2/inverter
+* launch needs two and its PMOS pull-up is the slow edge at 125 C.
+.subckt and_tg Q P PB Y VDD VSS
+XTG Q P PB Y VDD VSS tgate_hv
+XMN Y PB VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+.ends

@@ -1,0 +1,116 @@
+{
+ "probe": {
+  "report": "reports/sim.otabuf_probe.r2.pinned-batch.json",
+  "expected_snapshot": "netlist-snapshots/cp_otabuf_r2.spice",
+  "expected_sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39",
+  "requested_deck": "testbench/tb_cp_otabuf_dc_r2.sp",
+  "requested_deck_sha256": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+  "staged_deck_sha256": "b5717923779b8a30eeafdb11a999cebb55056e92fbcae9cd75f1683e845852b8",
+  "report_netlist_sha256": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+  "client_netlist_closure": {
+   "tb_cp_otabuf_dc_r2.sp": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+   "cp_otabuf_r2.spice": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  },
+  "runner_netlist_closure": [
+   "b5717923779b8a30eeafdb11a999cebb55056e92fbcae9cd75f1683e845852b8",
+   "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  ],
+  "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+  "ok": true
+ },
+ "dc_pvt": {
+  "report": "reports/sim.otabuf_pvt.r2.pinned-batch.json",
+  "expected_snapshot": "netlist-snapshots/cp_otabuf_r2.spice",
+  "expected_sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39",
+  "requested_deck": "testbench/tb_cp_otabuf_dc_r2.sp",
+  "requested_deck_sha256": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+  "staged_deck_sha256": "b5717923779b8a30eeafdb11a999cebb55056e92fbcae9cd75f1683e845852b8",
+  "report_netlist_sha256": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+  "client_netlist_closure": {
+   "tb_cp_otabuf_dc_r2.sp": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+   "cp_otabuf_r2.spice": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  },
+  "runner_netlist_closure": [
+   "b5717923779b8a30eeafdb11a999cebb55056e92fbcae9cd75f1683e845852b8",
+   "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  ],
+  "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+  "ok": true
+ },
+ "supply": {
+  "report": "reports/sim.otabuf_supply.r2.pinned-batch.json",
+  "expected_snapshot": "netlist-snapshots/cp_otabuf_r2.spice",
+  "expected_sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39",
+  "requested_deck": "testbench/tb_cp_otabuf_dc_r2.sp",
+  "requested_deck_sha256": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+  "staged_deck_sha256": "b5717923779b8a30eeafdb11a999cebb55056e92fbcae9cd75f1683e845852b8",
+  "report_netlist_sha256": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+  "client_netlist_closure": {
+   "tb_cp_otabuf_dc_r2.sp": "b913d0dd7ac1190309d10bf39486d091bbd88a9f4bbefd00e7eb00e0a3ae960d",
+   "cp_otabuf_r2.spice": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  },
+  "runner_netlist_closure": [
+   "b5717923779b8a30eeafdb11a999cebb55056e92fbcae9cd75f1683e845852b8",
+   "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  ],
+  "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+  "ok": true
+ },
+ "cin_pvt": {
+  "report": "reports/sim.otabuf_cin_pvt.r2.pinned-batch.json",
+  "expected_snapshot": "netlist-snapshots/cp_otabuf_r2.spice",
+  "expected_sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39",
+  "requested_deck": "testbench/tb_cp_otabuf_cin_r2.sp",
+  "requested_deck_sha256": "6773e5fae01abba5b6ec6f2df1bbddcd50d35f2185fdcfee906b3f1ddf3b3f29",
+  "staged_deck_sha256": "97d4e059d2b4206345130da4b1e8f1748bcc2bcecd531ef99bd5a87e22eaae6a",
+  "report_netlist_sha256": "6773e5fae01abba5b6ec6f2df1bbddcd50d35f2185fdcfee906b3f1ddf3b3f29",
+  "client_netlist_closure": {
+   "tb_cp_otabuf_cin_r2.sp": "6773e5fae01abba5b6ec6f2df1bbddcd50d35f2185fdcfee906b3f1ddf3b3f29",
+   "cp_otabuf_r2.spice": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  },
+  "runner_netlist_closure": [
+   "97d4e059d2b4206345130da4b1e8f1748bcc2bcecd531ef99bd5a87e22eaae6a",
+   "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  ],
+  "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+  "ok": true
+ },
+ "lg_pvt": {
+  "report": "reports/sim.otabuf_lg_pvt.r2.pinned-batch.json",
+  "expected_snapshot": "netlist-snapshots/cp_otabuf_r2.spice",
+  "expected_sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39",
+  "requested_deck": "testbench/tb_cp_otabuf_loopgain_r2.sp",
+  "requested_deck_sha256": "7ec4ea379f0345a263095f0e893311f47b16da7f07c1572d761e892c5a2407bd",
+  "staged_deck_sha256": "33bb42fb13a7716588de41aaa1b0f5bfa8260a1b3dba0af3271ff8698624dee2",
+  "report_netlist_sha256": "7ec4ea379f0345a263095f0e893311f47b16da7f07c1572d761e892c5a2407bd",
+  "client_netlist_closure": {
+   "tb_cp_otabuf_loopgain_r2.sp": "7ec4ea379f0345a263095f0e893311f47b16da7f07c1572d761e892c5a2407bd",
+   "cp_otabuf_r2.spice": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  },
+  "runner_netlist_closure": [
+   "33bb42fb13a7716588de41aaa1b0f5bfa8260a1b3dba0af3271ff8698624dee2",
+   "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+  ],
+  "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+  "ok": true
+ },
+ "control": {
+  "report": "reports/sim.otabuf_control.r2.pinned-batch.json",
+  "expected_snapshot": "netlist-snapshots/cp.spice",
+  "expected_sha256": "ebdb53ca67cc412f767ea55dcfc40050c137455dc40ef1941dd9531638901f4f",
+  "requested_deck": "testbench/tb_cp_otabuf_dc_control.sp",
+  "requested_deck_sha256": "cd286ca69e3c203dd2c27da37511c015695b94823e4329d1b51c634677263031",
+  "staged_deck_sha256": "28e148cc4de5f0c1b6c8cfb4e3006f81dde3cbcaead072ac6a042dd77260b16b",
+  "report_netlist_sha256": "cd286ca69e3c203dd2c27da37511c015695b94823e4329d1b51c634677263031",
+  "client_netlist_closure": {
+   "tb_cp_otabuf_dc_control.sp": "cd286ca69e3c203dd2c27da37511c015695b94823e4329d1b51c634677263031",
+   "cp.spice": "ebdb53ca67cc412f767ea55dcfc40050c137455dc40ef1941dd9531638901f4f"
+  },
+  "runner_netlist_closure": [
+   "28e148cc4de5f0c1b6c8cfb4e3006f81dde3cbcaead072ac6a042dd77260b16b",
+   "ebdb53ca67cc412f767ea55dcfc40050c137455dc40ef1941dd9531638901f4f"
+  ],
+  "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+  "ok": true
+ }
+}

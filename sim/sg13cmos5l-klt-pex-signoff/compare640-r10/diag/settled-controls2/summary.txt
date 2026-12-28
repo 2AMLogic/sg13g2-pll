@@ -1,0 +1,2 @@
+q15-xnor                 verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+q15-logic                verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]

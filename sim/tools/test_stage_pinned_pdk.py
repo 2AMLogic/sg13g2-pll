@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Tests for sim/tools/stage_pinned_pdk.py (issue #544).
+"""Tests for sim/tools/stage_pinned_pdk.py (issue #544) and the Cold start
+pin reader it shares with the item-9 gate, sim/tools/cold_start.py (#686).
 
 Stdlib `unittest`, offline, <1 s: no ngspice, no klt, no host PDK checkout --
 every test runs against a synthetic `ihp-sg13cmos5l` fixture built in a
 `tempfile.TemporaryDirectory()` (symlinked model seeds, a multi-hop
 case-insensitive `.include` closure, fake OSDI objects, and -- for the
-git-pin check -- a temporary `git init` fixture).  The end-to-end tests
+git-pin check -- a temporary `git init` fixture whose README carries the
+documented `## Cold start` section).  The end-to-end tests
 drive three of the four repointed generators exactly as their benches do
 (`python3 -I`, one with `PINNED_PDK` instead of `--pinned-pdk`, which the
 pre-#544 copy advertised and never implemented) and import the fourth's
@@ -24,10 +26,12 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+import cold_start as cs  # noqa: E402
 import stage_pinned_pdk as spp  # noqa: E402
 
 KVCO = REPO / "sim" / "sg13cmos5l-vco-kvco-table" / "testbench"
@@ -44,6 +48,46 @@ MOS_CLOSURE = ["cornerMOShv.lib", "cornerRES.lib", "sg13_hv.lib",
                "resistors_mod.lib", "psp_cards.inc", "svaricap.lib",
                "indented_card.lib"]
 OSDI_FOUR = ["psp103", "psp103_nqs", "mosvar", "r3_cmc"]
+
+#: The revision the fixture README pins `ihp-sg13g2` at.  No test stages
+#: that tree, so it only has to be a well-formed commit distinct from the
+#: `ihp-sg13cmos5l` pin.
+SG13G2_PIN = "c" * 40
+
+
+def cold_start_readme(cmos_pin, *, before="", after=""):
+    """A `sim/README.md`-shaped text whose documented `## Cold start` section
+    pins `ihp-sg13cmos5l` at `cmos_pin` (a 40-hex commit or `UNKNOWN`; None
+    leaves the line out) and `ihp-sg13g2` at `SG13G2_PIN`, laid out as the
+    real README writes them.  `before` precedes the heading and `after`
+    follows the section's closing `## ` heading: the two places a `PDK-PIN`
+    lookalike line must not be read from."""
+    line = f"PDK-PIN ihp-sg13cmos5l {cmos_pin}\n" if cmos_pin else ""
+    return (f"{before}## Cold start\n\n"
+            "How a third party reproduces any recorded result.\n\n"
+            "**Pinned PDK revisions.** One line per PDK tree:\n\n"
+            f"```\n{line}PDK-PIN ihp-sg13g2 {SG13G2_PIN}\n```\n"
+            "\n### Provenance addenda\n\nprose inside the section\n"
+            f"\n## Next section\n\n{after}")
+
+
+def fenced(text, fence="```", info=""):
+    """`text` inside a fenced code block -- the `fence` run of backticks or
+    tildes with the info string `info`, closed by the same run -- as a
+    Markdown example quotes it."""
+    return f"{fence}{info}\n{text}{fence}\n"
+
+
+def quoted_headings(pin):
+    """Markdown that quotes the `## Cold start` heading, with a lookalike pin
+    at `pin`, in each construct a reader might be expected to skip."""
+    example = (f"## Cold start\nPDK-PIN ihp-sg13cmos5l {pin}\n"
+               "## End of example\n")
+    return {"plain": example,
+            "fence": fenced(example),
+            "list item": f"- Tasks\n\n  ```markdown\n{example}  ```\n",
+            "HTML comment": f"<!--\n{example}-->\n",
+            "pre block": f"<pre>\n{example}</pre>\n"}
 
 
 def make_synthetic_pdk(root):
@@ -82,6 +126,10 @@ def make_synthetic_pdk(root):
 def read_rows(path):
     with open(path, newline="") as fh:
         return list(csv.reader(fh))
+
+
+def file_contents(directory):
+    return {p: p.read_bytes() for p in directory.rglob("*") if p.is_file()}
 
 
 class CopyModelClosure(unittest.TestCase):
@@ -184,6 +232,27 @@ class WalkAndPinnedClosure(unittest.TestCase):
 
 
 class StagePinnedPdk(unittest.TestCase):
+    def test_manifest_guard_reports_missing_extra_and_changed_symlink_target(self):
+        with TemporaryDirectory() as td:
+            pdk = make_synthetic_pdk(Path(td))
+            decks = Path(td) / "decks"
+            seeds = ["cornerRES.lib"]
+            reference = Path(td) / "record.csv"
+            rows = spp.stage_pinned_pdk(pdk, decks, seeds, ["psp103"])
+            spp.write_staged_manifest(reference, rows)
+            card = pdk / "libs.tech/ngspice/models/resistors_mod.lib"
+            original = card.read_bytes()
+            card.resolve().write_bytes(b"* different model\n")
+
+            with self.assertRaises(SystemExit) as cm:
+                spp.stage_pinned_pdk(pdk, decks, seeds, ["mosvar"],
+                                     expected_manifests=[reference])
+            for diagnostic in ("missing osdi/psp103.osdi", "unexpected osdi/mosvar.osdi",
+                               "sha256 differs for models/resistors_mod.lib"):
+                self.assertIn(diagnostic, str(cm.exception))
+            self.assertEqual((decks / "models/resistors_mod.lib").read_bytes(), original)
+            self.assertFalse((decks / "osdi/mosvar.osdi").exists())
+
     def test_rows_are_bfs_models_then_caller_osdi(self):
         with TemporaryDirectory() as td:
             pdk = make_synthetic_pdk(Path(td))
@@ -293,11 +362,11 @@ class ResolvePinnedPdk(unittest.TestCase):
 
     @staticmethod
     def _git_fixture(td):
+        """A one-commit `ihp-sg13cmos5l`-shaped checkout, a README whose Cold
+        start section pins it at its own HEAD, and that HEAD."""
         tree = Path(td) / "pinned"
         (tree / "libs.tech").mkdir(parents=True)
         (tree / "libs.tech" / "pin.txt").write_text("pinned\n")
-        readme = Path(td) / "README.md"
-        readme.write_text("placeholder\n")
         for cmd in (["git", "init", "-q"],
                     ["git", "config", "user.email", "t@example.org"],
                     ["git", "config", "user.name", "t"],
@@ -306,26 +375,178 @@ class ResolvePinnedPdk(unittest.TestCase):
             subprocess.run(cmd, cwd=tree, check=True)
         head = subprocess.check_output(
             ["git", "-C", str(tree), "rev-parse", "HEAD"], text=True).strip()
+        readme = Path(td) / "README.md"
+        readme.write_text(cold_start_readme(head))
         return tree, readme, head
 
     def test_verify_pin_readme_match_mismatch_and_missing_line(self):
         with TemporaryDirectory() as td:
             tree, readme, head = self._git_fixture(td)
-            readme.write_text(f"preamble\nPDK-PIN ihp-sg13cmos5l {head}\n")
             with contextlib.redirect_stdout(io.StringIO()):
                 got = spp.resolve_pinned_pdk(str(tree), prog="gen.py",
                                              verify_pin_readme=readme)
             self.assertEqual(got, tree)
-            readme.write_text("PDK-PIN ihp-sg13cmos5l " + "0" * 40 + "\n")
+            readme.write_text(cold_start_readme("0" * 40))
             with self.assertRaises(SystemExit) as ctx:
                 spp.resolve_pinned_pdk(str(tree), prog="gen.py",
                                        verify_pin_readme=readme)
             self.assertIn("pins", str(ctx.exception))
-            readme.write_text("no pin line at all\n")
+            readme.write_text(cold_start_readme(None))
             with self.assertRaises(SystemExit) as ctx:
                 spp.resolve_pinned_pdk(str(tree), prog="gen.py",
                                        verify_pin_readme=readme)
             self.assertIn("PDK-PIN", str(ctx.exception))
+
+    def test_verify_pin_ignores_a_lookalike_line_outside_the_cold_start(self):
+        # The helper used to take the first concrete pin line anywhere in the
+        # file, so a lookalike ahead of the heading passed this checkout
+        # while the item-9 gate held the Cold start pin (#686).  Only the
+        # section's own pin is compared against.
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            lookalike = f"PDK-PIN ihp-sg13cmos5l {head}\n"
+            for planted in (cold_start_readme("0" * 40, before=lookalike),
+                            cold_start_readme("0" * 40,
+                                              before="## Cold start example\n" + lookalike),
+                            cold_start_readme("0" * 40, after=lookalike)):
+                readme.write_text(planted)
+                with self.assertRaises(SystemExit) as ctx:
+                    spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                           verify_pin_readme=readme)
+                self.assertIn(f"pins {'0' * 40}", str(ctx.exception))
+
+    def test_verify_pin_refuses_a_second_cold_start_heading(self):
+        # #721: a quoted copy of the heading is refused wherever it sits, so
+        # its pin never admits a checkout.
+        committed = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            for name, earlier in quoted_headings(head).items():
+                for base in (committed, cold_start_readme(head)):
+                    with self.subTest(name=name):
+                        readme.write_text(earlier + "\n" + base)
+                        with self.assertRaises(SystemExit) as ctx:
+                            spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                                   verify_pin_readme=readme)
+                        self.assertIn("no 'PDK-PIN ihp-sg13cmos5l <sha>' line",
+                                      str(ctx.exception))
+
+    def test_verify_pin_against_the_real_readme_reads_its_cold_start_pin(self):
+        # #686's reproduction: the checkout's own HEAD planted as a pin line
+        # ahead of the heading in a copy of the committed README.  The helper
+        # used to accept that checkout; it reads the Cold start pin instead.
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            text = (REPO / "sim" / "README.md").read_text(encoding="utf-8")
+            readme.write_text(text.replace(
+                "## Cold start",
+                f"PDK-PIN ihp-sg13cmos5l {head}\n\n## Cold start", 1))
+            with self.assertRaises(SystemExit) as ctx:
+                spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                       verify_pin_readme=readme)
+            self.assertIn(f"--pinned-pdk is at {head}", str(ctx.exception))
+            self.assertNotEqual(head, cs.read_pins(readme)["ihp-sg13cmos5l"])
+
+    def test_verify_pin_requires_a_concrete_cold_start_pin(self):
+        # No section, no line for the tree and an UNKNOWN pin are all "no
+        # pin": the opt-in check needs a commit to compare HEAD against.
+        with TemporaryDirectory() as td:
+            tree, readme, head = self._git_fixture(td)
+            for planted in (f"PDK-PIN ihp-sg13cmos5l {head}\n",
+                            f"### Cold start\nPDK-PIN ihp-sg13cmos5l {head}\n",
+                            cold_start_readme(None),
+                            cold_start_readme("UNKNOWN")):
+                readme.write_text(planted)
+                with self.assertRaises(SystemExit) as ctx:
+                    spp.resolve_pinned_pdk(str(tree), prog="gen.py",
+                                           verify_pin_readme=readme)
+                self.assertIn("no 'PDK-PIN ihp-sg13cmos5l <sha>' line",
+                              str(ctx.exception))
+
+
+class ColdStartReader(unittest.TestCase):
+    """sim/tools/cold_start.py (#686): the one reader of the Cold start PDK
+    pins, shared with the item-9 gate (manifests/check_testbench_coverage.py)."""
+
+    def test_section_runs_from_the_heading_to_the_next_level_two_heading(self):
+        text = ("intro\n## Cold start\npins\n### Subsection\nstill inside\n"
+                "## Next\noutside\n")
+        self.assertEqual(cs.section(text), "\npins\n### Subsection\nstill inside")
+
+    def test_no_section_means_no_pins(self):
+        lookalike = "PDK-PIN ihp-sg13cmos5l " + "a" * 40 + "\n"
+        self.assertIsNone(cs.section(lookalike))
+        self.assertEqual(cs.pins(lookalike), {})
+
+    def test_pins_come_from_the_cold_start_section_only(self):
+        lookalike = "PDK-PIN ihp-sg13cmos5l " + "b" * 40 + "\n"
+        text = cold_start_readme("a" * 40, before=lookalike, after=lookalike)
+        self.assertEqual(cs.pins(text),
+                         {"ihp-sg13cmos5l": "a" * 40, "ihp-sg13g2": SG13G2_PIN})
+
+    def test_a_second_heading_line_means_no_section_and_no_pins(self):
+        # #721: exactly one `## Cold start` line, or nothing is read.
+        a, b = "a" * 40, "b" * 40
+        real = cold_start_readme(b)
+        cases = {name: earlier + "\n" + real
+                 for name, earlier in quoted_headings(a).items()}
+        cases["after the section"] = real + "\n## Cold start\n"
+        cases["inside the section"] = real.replace(
+            "**Pinned PDK revisions.**",
+            fenced("## Cold start\n") + "\n**Pinned PDK revisions.**", 1)
+        for name, text in cases.items():
+            for variant in (text, text.replace("\n", "\r\n")):
+                with self.subTest(name=name, crlf=variant != text):
+                    self.assertIsNone(cs.section(variant))
+                    self.assertEqual(cs.pins(variant), {})
+
+    def test_the_rule_reads_heading_lines_not_markdown(self):
+        # The two other consequences of #721: a lone heading is the section
+        # even inside a fence, and any later `## ` line ends it.
+        pin = "PDK-PIN ihp-sg13cmos5l " + "a" * 40 + "\n"
+        self.assertEqual(cs.pins(fenced("## Cold start\n" + pin)),
+                         {"ihp-sg13cmos5l": "a" * 40})
+        self.assertEqual(cs.pins("## Cold start\n" + fenced("## Quoted\n") + pin),
+                         {})
+
+    def test_list_fences_leave_the_following_section_visible(self):
+        readme = cold_start_readme("b" * 40)
+        for prefix in ("- ```sh\n  echo ready\n  ```\n\n",
+                       "1) ~~~sh\n   echo ready\n   ~~~~\n\n",
+                       "10. First item\n2. ```sh\n   echo ready\n   ```\n",
+                       "- Run this command\n\n    ```sh\n    echo ready\n  ```\n\n",
+                       "- Run this command\nas follows\n\n    ~~~sh\n  ~~~\n",
+                       "-\n  ```sh\n  echo ready\n  ```\n\n",
+                       "1.\n   ~~~sh\n   echo ready\n   ~~~\n\n",
+                       "- ```sh\n  echo ready\n"):
+            with self.subTest(prefix=prefix):
+                self.assertEqual(cs.section(prefix + readme), cs.section(readme))
+
+    def test_unindented_prose_continues_a_nested_list_paragraph(self):
+        readme = cold_start_readme("b" * 40)
+        prefix = "- Tasks\n  1. Setup\ncontinued here\n\n  ```sh\n"
+        self.assertEqual(cs.section(prefix + readme), cs.section(readme))
+
+    def test_unknown_pin_is_read_and_a_repeated_tree_keeps_its_last_line(self):
+        text = cold_start_readme("UNKNOWN")
+        self.assertEqual(cs.pins(text)["ihp-sg13cmos5l"], cs.UNKNOWN)
+        twice = text.replace("PDK-PIN ihp-sg13cmos5l UNKNOWN\n",
+                             f"PDK-PIN ihp-sg13cmos5l UNKNOWN\n"
+                             f"PDK-PIN ihp-sg13cmos5l {'a' * 40}\n")
+        self.assertEqual(cs.pins(twice)["ihp-sg13cmos5l"], "a" * 40)
+
+    def test_read_pins_reads_the_file(self):
+        with TemporaryDirectory() as td:
+            readme = Path(td) / "README.md"
+            readme.write_text(cold_start_readme("a" * 40))
+            self.assertEqual(cs.read_pins(readme),
+                             {"ihp-sg13cmos5l": "a" * 40, "ihp-sg13g2": SG13G2_PIN})
+
+    def test_committed_readme_pins_both_trees_at_concrete_commits(self):
+        pins = cs.read_pins(REPO / "sim" / "README.md")
+        self.assertEqual(sorted(pins), ["ihp-sg13cmos5l", "ihp-sg13g2"])
+        for tree, rev in pins.items():
+            self.assertRegex(rev, r"^[0-9a-f]{40}$", tree)
 
 
 class GeneratorsEndToEnd(unittest.TestCase):
@@ -404,6 +625,95 @@ class GeneratorsEndToEnd(unittest.TestCase):
             self.assertTrue((out / "decks" / "divider_chain.spice").exists())
             self.assertTrue((out / "anchors.request.json").exists())
 
+    def test_gen_maxfreq_keeps_an_existing_campaign_on_one_pdk(self):
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            pdk = make_synthetic_pdk(root / "worker")
+            out = root / "campaign"
+            cmd = [sys.executable, "-I", str(DIVIDER / "gen_maxfreq_requests.py"),
+                   "anchors", "--pinned-pdk", str(pdk)]
+            subprocess.run(cmd + ["--outdir", str(out)], check=True)
+            before = file_contents(out)
+            obj = pdk / "libs.tech/ngspice/osdi/mosvar.osdi"
+            obj.write_bytes(b"different build")
+
+            other = root / "other"
+            subprocess.run(cmd + ["--outdir", str(other)], check=True)
+            for args in ([], ["--expected-manifest", str(other / "staged_pdk.sha256.csv")]):
+                with self.subTest(args=args):
+                    result = subprocess.run(cmd + ["--outdir", str(out)] + args,
+                                            capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("osdi/mosvar.osdi", result.stderr)
+                    self.assertEqual(file_contents(out), before)
+
+    def test_gen_maxfreq_replays_a_relocated_manifest_and_rejects_drift(self):
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            recorded = make_synthetic_pdk(root / "archive")
+            worker = make_synthetic_pdk(root / "worker")
+            rows = spp.pinned_closure(recorded, ["cornerMOShv.lib"],
+                                      ["psp103", "psp103_nqs", "mosvar"])
+            reference = root / "record.csv"
+            spp.write_staged_manifest(reference, reversed(rows))
+            cmd = [sys.executable, "-I", str(DIVIDER / "gen_maxfreq_requests.py"), "anchors",
+                   "--pinned-pdk", str(worker), "--expected-manifest", str(reference)]
+            out = root / "replay"
+            subprocess.run(cmd + ["--outdir", str(out)], check=True)
+            self.assertTrue((out / "anchors.request.json").exists())
+            staged = read_rows(out / "staged_pdk.sha256.csv")[1:]
+            self.assertEqual([(n, h) for n, _, h in staged], sorted((n, h) for n, _, h in rows))
+            self.assertTrue(all(Path(src).is_relative_to(worker) for _, src, _ in staged))
+            before = file_contents(out)
+
+            (worker / "libs.tech/ngspice/osdi/mosvar.osdi").write_bytes(b"different build")
+            fresh = root / "fresh"
+            for dest in (fresh, out):
+                result = subprocess.run(cmd + ["--outdir", str(dest)], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("osdi/mosvar.osdi", result.stderr)
+            self.assertFalse(fresh.exists())
+            self.assertEqual(file_contents(out), before)
+
+    def test_gen_maxfreq_rejects_switching_dut_in_existing_campaign(self):
+        with TemporaryDirectory() as td:
+            pdk = make_synthetic_pdk(Path(td))
+            out = Path(td) / "out"
+            cmd = [sys.executable, "-I", str(DIVIDER / "gen_maxfreq_requests.py"),
+                   "--pinned-pdk", str(pdk), "--outdir", str(out)]
+            snapshot = (DIVIDER.parent / "netlist-snapshots"
+                        / "divider_chain_repaired.spice").relative_to(REPO)
+            repaired = ["--dut-snapshot", str(snapshot)]
+            subprocess.run(cmd + repaired + ["repair"], check=True)
+            coarse = ["coarse", "--units", "n64_mos_tt_27c_3v3_f0640"]
+            subprocess.run(cmd + repaired + coarse, check=True)
+            before = file_contents(out)
+
+            result = subprocess.run(cmd + coarse, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("different DUT", result.stderr)
+            self.assertEqual(file_contents(out), before)
+
+            # Older campaigns have staged DUT bytes but no hash record.
+            stamp = out / "staged_dut.sha256"
+            dut = out / "decks" / "divider_chain.spice"
+            stamp.unlink()
+            result = subprocess.run(cmd + coarse, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("different DUT", result.stderr)
+            self.assertFalse(stamp.exists())
+            self.assertEqual(dut.read_bytes(), before[dut])
+            subprocess.run(cmd + repaired + coarse, check=True)
+
+            # The recorded hash still pins a campaign if its DUT needs restaging.
+            dut.unlink()
+            result = subprocess.run(cmd + coarse, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("different DUT", result.stderr)
+            self.assertFalse(dut.exists())
+            subprocess.run(cmd + repaired + coarse, check=True)
+            self.assertEqual(dut.read_bytes(), before[dut])
+
     def test_gen_pvt_probe_only_cli_and_env(self):
         with TemporaryDirectory() as td:
             pdk = make_synthetic_pdk(Path(td))
@@ -435,26 +745,97 @@ class GeneratorsEndToEnd(unittest.TestCase):
             self.assertTrue(list((out / "dc").glob("*/request.json")))
             self.assertTrue(list((out / "loop").glob("*/request.json")))
 
-    def test_gen_requests_check_mismatch_enabled(self):
+    def test_gen_requests_checks_sibling_mismatch_defaults(self):
         sys.path.insert(0, str(CPMC))
         try:
             import gen_requests  # guarded by __main__: no writes on import
         finally:
             sys.path.remove(str(CPMC))
-        for mm_ok, ok in ((1, True), (0, False)):
-            with TemporaryDirectory() as td:
-                pdk = make_synthetic_pdk(Path(td))
-                models = pdk / "libs.tech" / "ngspice" / "models"
-                (models / "sg13_hv.lib").write_text(
-                    f".subckt sg13_hv_nmos d g s b\n+ mm_ok={mm_ok}\n.ends\n"
-                    f".subckt sg13_hv_pmos d g s b\n+ mm_ok={mm_ok}\n.ends\n")
-                if ok:
-                    self.assertEqual(gen_requests.check_mismatch_enabled(models),
-                                     ["sg13_hv.lib"])
-                else:
+        with TemporaryDirectory() as td:
+            pdk = make_synthetic_pdk(Path(td))
+            models = pdk / "libs.tech" / "ngspice" / "models"
+            sibling = pdk.parent / "ihp-sg13g2" / "libs.tech" / "ngspice" / "models"
+            nominal = sibling / "sg13g2_moshv_mod.lib"
+            mismatch = sibling / "sg13g2_moshv_mod_mismatch.lib"
+            for library in (nominal, mismatch):
+                (models / library.name).symlink_to(library)
+            (models / "cornerMOShv.lib").write_text(
+                f".lib mos_tt\n.include {nominal.name}\n.endl mos_tt\n"
+                + "".join(f".lib {corner}\n.include {mismatch.name}\n.endl {corner}\n"
+                          for corner in gen_requests.MISMATCH_CORNERS))
+
+            enabled = (".subckt sg13_hv_nmos d g s b\n+ mm_ok=1\n.ends\n"
+                       ".subckt sg13_hv_pmos d g s b\n+ mm_ok=1\n.ends\n")
+            disabled = enabled.replace("mm_ok=1", "mm_ok=0")
+
+            nominal.write_text(enabled)
+            mismatch.write_text(disabled)
+            with self.assertRaises(SystemExit) as cm:
+                gen_requests.check_mismatch_enabled(models)
+            self.assertIn("mm_ok guard", str(cm.exception))
+            self.assertIn(f"mos_tt_mismatch: sg13_hv_nmos has mm_ok=0 in {mismatch}", str(cm.exception))
+            self.assertIn(f"mos_fs_mismatch: sg13_hv_pmos has mm_ok=0 in {mismatch}", str(cm.exception))
+            self.assertNotIn(str(nominal), str(cm.exception))
+
+            for marker in (";", "$", "//"):
+                with self.subTest(comment=marker):
+                    # ngspice ends the comment on the physical line. The
+                    # active default is on the following continuation.
+                    mismatch.write_text(disabled.replace(
+                        "d g s b\n", f"d g s b {marker} previous default mm_ok=1\n"))
                     with self.assertRaises(SystemExit) as cm:
                         gen_requests.check_mismatch_enabled(models)
-                    self.assertIn("mm_ok guard", str(cm.exception))
+                    for device in gen_requests.HV_DEVICES:
+                        self.assertIn(f"{device} has mm_ok=0 in {mismatch}", str(cm.exception))
+
+            nominal.write_text(disabled)
+            mismatch.write_text(enabled.replace("d g s b\n", "d g s b ; previous mm_ok=0\n"))
+            self.assertEqual(gen_requests.check_mismatch_enabled(models), [str(mismatch)])
+
+            # All requested corners must pass, even if one uses different inputs.
+            corner_lib = models / "cornerMOShv.lib"
+            corner_lib.write_text(corner_lib.read_text().replace(
+                f".lib mos_ff_mismatch\n.include {mismatch.name}",
+                f".lib mos_ff_mismatch\n.include {nominal.name}"))
+            with self.assertRaises(SystemExit) as cm:
+                gen_requests.check_mismatch_enabled(models)
+            self.assertIn(f"mos_ff_mismatch: sg13_hv_pmos has mm_ok=0 in {nominal}", str(cm.exception))
+
+    def test_gen_otabuf_mc_reports_the_proof_after_writing_requests(self):
+        sys.path.insert(0, str(CPMC))
+        try:
+            import gen_otabuf_mc
+            import gen_otabuf_pvt_pinned
+            from gen_requests import MISMATCH_CORNERS
+        finally:
+            sys.path.remove(str(CPMC))
+        with TemporaryDirectory() as td:
+            work = Path(td)
+            pdk = make_synthetic_pdk(work)
+            tech = pdk / "libs.tech" / "ngspice"
+            corner_lib = tech / "models" / gen_otabuf_mc.SEED
+            mismatch = tech / "models" / "sg13g2_moshv_mod_mismatch.lib"
+            corner_lib.write_text("".join(
+                f".lib {corner}\n.include {mismatch.name}\n.endl {corner}\n"
+                for corner in MISMATCH_CORNERS))
+            mismatch.write_text(".subckt sg13_hv_nmos d g s b\n+ mm_ok=1\n.ends\n"
+                                ".subckt sg13_hv_pmos d g s b\n+ mm_ok=1\n.ends\n")
+            fixture_inputs = [corner_lib, mismatch]
+            fixture_inputs.extend(tech / "osdi" / f"{name}.osdi" for name in gen_otabuf_mc.OSDI)
+            digests = {file.relative_to(tech).as_posix(): spp.sha256(file) for file in fixture_inputs}
+            out = io.StringIO()
+            with (mock.patch.object(gen_otabuf_pvt_pinned, "PINNED", digests),
+                  mock.patch.object(gen_otabuf_mc, "HERE", work),
+                  mock.patch.object(sys, "argv", [gen_otabuf_mc.PROG, "--pinned-pdk", str(pdk)]),
+                  contextlib.redirect_stdout(out)):
+                gen_otabuf_mc.main()
+
+            self.assertEqual({p.name for p in work.glob("*.request.json")}, {
+                "otabuf_mc.request.json", "otabuf_mc_negative_control.request.json",
+                "otabuf_mc_positive_probe.request.json",
+            })
+            self.assertIn(f"(proof read from {mismatch})", out.getvalue().splitlines()[-1])
+
 
     def test_gen_rerun319_stage_pinned_imported(self):
         sys.path.insert(0, str(BWM))
@@ -476,6 +857,46 @@ class GeneratorsEndToEnd(unittest.TestCase):
                                 for n in gen_rerun319.OSDI_NAMES])
             with self.assertRaises(SystemExit):
                 gen_rerun319.stage_pinned(pdk, decks / "empty", "empty-arm")
+
+    def test_gen_rerun319_verifies_both_pins_and_resolved_model_bytes(self):
+        sys.path.insert(0, str(BWM))
+        try:
+            import gen_rerun319
+        finally:
+            sys.path.remove(str(BWM))
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            pdk = make_synthetic_pdk(root)
+            sibling = root / "ihp-sg13g2"
+            revisions = []
+            for tree in (pdk, sibling):
+                for args in (("init", "-q"), ("add", "."),
+                             ("-c", "user.name=Test", "-c", "user.email=t@example.org",
+                              "commit", "-qm", "Pin fixture")):
+                    subprocess.run(["git", "-C", str(tree), *args], check=True)
+                revisions.append(subprocess.check_output(
+                    ["git", "-C", str(tree), "rev-parse", "HEAD"], text=True).strip())
+            cmos5l_pin, sg13g2_pin = revisions
+            readme = root / "README.md"
+            readme.write_text(cold_start_readme(cmos5l_pin))
+            with self.assertRaisesRegex(SystemExit, f"at {sg13g2_pin}.*pins {SG13G2_PIN}"):
+                gen_rerun319.resolve_render_pdk(str(pdk), readme)
+
+            readme.write_text(cold_start_readme(cmos5l_pin).replace(SG13G2_PIN, sg13g2_pin))
+            resolved, pins = gen_rerun319.resolve_render_pdk(str(pdk), readme)
+            self.assertEqual(resolved, pdk)
+            self.assertEqual(pins, {pdk: cmos5l_pin, sibling: sg13g2_pin})
+            decks = root / "decks"
+            decks.mkdir()
+            (decks / "arm.sp").write_text(".lib models/cornerRES.lib res_typ\n")
+            rows = gen_rerun319.stage_pinned(pdk, decks, "fixture-arm")
+            gen_rerun319.verify_staged_models(rows, pins)
+
+            card = sibling / "libs.tech/ngspice/models/resistors_mod.lib"
+            card.write_text("* wrong resistor data at the pinned HEAD\n")
+            rows = gen_rerun319.stage_pinned(pdk, decks, "fixture-arm")
+            with self.assertRaisesRegex(SystemExit, "resistors_mod.lib: staged bytes.*differ"):
+                gen_rerun319.verify_staged_models(rows, pins)
 
 
 if __name__ == "__main__":

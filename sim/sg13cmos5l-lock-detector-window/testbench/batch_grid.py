@@ -382,7 +382,7 @@ def ladder_params(work, nominal, pt, rval, cnom):
 
 def phase2(work, nominal):
     st = load(work / "state.json")
-    have, primary = st["have_cmomi"], st["primary"]
+    primary = st["primary"]
     _, cnom, _, rval = c_values(work, nominal)
     g = gen_mod()
     nfr = len(g.LADDER_FRACS_SETS[LADDER_SET])

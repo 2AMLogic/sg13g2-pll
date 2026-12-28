@@ -1,0 +1,3509 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/sg13cmos5l-klt-pex-signoff/track672/schematic/tb_cp_track_dc.sp",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 15,
+  "passed": 15,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 15
+    },
+    "by_severity": {
+      "info": 15
+    },
+    "corners_with_diagnostics": 15
+  },
+  "metrics": {
+    "sim__corner__count": 15,
+    "sim__corner__passed_count": 15,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "0e0d41af0876f2371b5245a05915f5abc64e562f739b9b1b884f0fbf57c836ac",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/sg13cmos5l-klt-pex-signoff/track672/schematic/tb_cp_track_dc.sp",
+        "scope": "repo",
+        "sha256": "0e0d41af0876f2371b5245a05915f5abc64e562f739b9b1b884f0fbf57c836ac"
+      },
+      {
+        "path": "sim/sg13cmos5l-klt-pex-signoff/dut/pll_cp.schematic.sp",
+        "scope": "repo",
+        "sha256": "c4d695cb1795c7e1629681ec9f2329caae23e316bacbbf061ef4882b0bfccb6c"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:ae667717f0777296f50b50b8a757ba6308b14343b3d000524214cfe4f5207bd4",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerMOShv.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "rewritten": true,
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "psp103.osdi",
+        "field": "options.osdi_preload[0]",
+        "kind": "osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "rewritten": false,
+        "source_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "field": "options.osdi_preload[1]",
+        "kind": "osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "rewritten": false,
+        "source_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "mosvar.osdi",
+        "field": "options.osdi_preload[2]",
+        "kind": "osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "rewritten": false,
+        "source_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      },
+      {
+        "name": "sg13g2_moshv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9",
+        "rewritten": true,
+        "source_sha256": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "rewritten": false,
+        "source_sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+      },
+      {
+        "name": "sg13g2_moshv_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "rewritten": false,
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e",
+        "rewritten": true,
+        "source_sha256": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "rewritten": false,
+        "source_sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+      },
+      {
+        "name": "sg13g2_moshv_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "rewritten": false,
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "name": "sg13g2_moshv_parm.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "rewritten": false,
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-1b2e1b81d732",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "c7i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 31,
+      "client_submitted_at": "2026-12-22T04:31:24.540665Z",
+      "client_launched_at": "2026-12-22T04:32:03.911857Z",
+      "client_status_terminal_at": "2026-12-22T04:33:08.766194Z",
+      "client_collected_at": "2026-12-22T04:33:09.958641Z",
+      "capacity_wait": {
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0,
+        "attempts": 0
+      },
+      "runner_netlist_closure": [
+        {
+          "sha256": "3e3c034bb70e5c9f088d5d371175f13fd10c022dd4c08173815447dfa8cec0a7"
+        },
+        {
+          "sha256": "c4d695cb1795c7e1629681ec9f2329caae23e316bacbbf061ef4882b0bfccb6c"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.11.dev144+g8143b8dd646c",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "measurements[].expr",
+          "options.ngspice_init",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+        },
+        "pdk": {
+          "variant": null,
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": null,
+          "store_layout": null
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 11,
+          "sha256": "f3e1344ba273ea57724d00cb8929afa720e4d59cdb350a0c69efe541be2369c2"
+        },
+        "diagnostics": [],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "request",
+          "lines": [
+            "set num_threads=1",
+            "set numdgt=12",
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:116ff58052b15cb9b406550f227a2e3e877c76c9bafe99f5eb77d069635de55a"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+      "runner_corner_section_libs": null,
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 15,
+        "job_unit_count": 15,
+        "per_unit_timeout_s": 900,
+        "overhead_s": 120.0,
+        "job_bound_s": 13620.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": true,
+        "check": "warn",
+        "max_units_per_job": 3,
+        "recommended_hosts": 5,
+        "warning": "batch job bound 13620s (options.timeout_s 900s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 5 to run one job per shard of at most 3 units, each within the ceiling",
+        "image_profile": "sim"
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 15,
+    "measurements_declared": 15,
+    "measurements_with_limits": 6,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_10\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_20\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_2p5\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_40\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_5\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_80\",\"max\"]",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/observation",
+      "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_tt/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_tt/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_sf/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_sf/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_tt/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ss/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ss/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff/novdd/27C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff/novdd/125C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"idd_off_at2p40_ua_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_at1p65_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_at2p40_mv_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_20\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_40\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_sf/novdd/-40C\",\"ofs_off_max_mv_to2p9_80\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.11.dev144+g8143b8dd646c",
+    "klt_git_commit": "8143b8dd646cd989e8de559521264c92108b763e",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@8143b8dd646cd989e8de559521264c92108b763e",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "cornerMOShv.lib",
+      "content_hash": "sha256:5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:0e0d41af0876f2371b5245a05915f5abc64e562f739b9b1b884f0fbf57c836ac",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "ofs_off_max_mv_2p5",
+      "unit": "mV",
+      "limits": {
+        "max": 100.0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 8.708913742094,
+        "margin": 91.291086257906
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 7.429126014014
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 8.708913742094
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_5",
+      "unit": "mV",
+      "limits": {
+        "max": 100.0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 9.756710036139,
+        "margin": 90.243289963861
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 8.084625738815
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 9.756710036139
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_10",
+      "unit": "mV",
+      "limits": {
+        "max": 100.0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 10.59712085485,
+        "margin": 89.40287914515
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 8.569169209496
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 10.59712085485
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_20",
+      "unit": "mV",
+      "limits": {
+        "max": 100.0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 18.98173148558,
+        "margin": 81.01826851442
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 11.11074734881
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 18.98173148558
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_40",
+      "unit": "mV",
+      "limits": {
+        "max": 100.0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 38.54060005114,
+        "margin": 61.45939994886
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 19.81593245609
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 38.54060005114
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_80",
+      "unit": "mV",
+      "limits": {
+        "max": 100.0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 76.95102213155,
+        "margin": 23.048977868449995
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 37.12876490786
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 76.95102213155
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_2p5",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 7.825805484374,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 7.429126014014
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 8.934094985411
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_5",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 8.596850557023,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 8.084625738815
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 9.756710036139
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_10",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 9.15116559519,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 8.569169209496
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 10.59712085485
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_20",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 12.20363300248,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 11.11074734881
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 18.98173148558
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_40",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 21.42922957764,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 19.81593245609
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 38.54060005114
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_80",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 39.84186572933,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 37.12876490786
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 76.95102213155
+      }
+    },
+    {
+      "name": "ofs_off_at2p40_mv_10",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": -9.15116559519,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": -9.31677448661
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": -8.40582605562
+      }
+    },
+    {
+      "name": "ofs_off_at1p65_mv_10",
+      "unit": "mV",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": -2.06447192801,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_fs/novdd/-40C",
+        "value": -2.26110708884
+      },
+      "max": {
+        "corner_id": "mos_sf/novdd/27C",
+        "value": -1.84767398924
+      }
+    },
+    {
+      "name": "idd_off_at2p40_ua_10",
+      "unit": "uA",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_tt/novdd/-40C",
+        "value": 61.54369915304,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 58.4162957272
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 62.5713804891
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "mos_tt/novdd/-40C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.921,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 7.825805484374,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 92.174194515626
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.596850557023,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.403149442977
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.15116559519,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.84883440481
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 12.20363300248,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 87.79636699752
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 21.42922957764,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 78.57077042236
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 39.84186572933,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 60.15813427067
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 7.825805484374,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.596850557023,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.15116559519,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 12.20363300248,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 21.42922957764,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 39.84186572933,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.15116559519,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.06447192801,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.54369915304,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_tt/novdd/27C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.72,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 7.899492099884,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 92.100507900116
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.645043479096,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.354956520904
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.322485512795,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.677514487205
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 13.62396094574,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 86.37603905426
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 26.09328366784,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 73.90671633216
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 51.33903602492,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 48.66096397508
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 7.899492099884,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.645043479096,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.322485512795,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 13.62396094574,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 26.09328366784,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 51.33903602492,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.05269364504,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.00943798007,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.80101585305,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_tt/novdd/125C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.77,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.466450423488,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.533549576512
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 9.19725982196,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.80274017804
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.985599371572,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.014400628428
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 17.58231860147,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 82.41768139853
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 36.15545741097,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 63.84454258903
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 72.77857428318,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 27.221425716819994
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.466450423488,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 9.19725982196,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.985599371572,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 17.58231860147,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 36.15545741097,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 72.77857428318,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.01378889242,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.06959722573,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.74434893649,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/-40C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.968,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 7.429126014014,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 92.570873985986
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.084625738815,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.91537426118501
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 8.569169209496,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.430830790504
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 13.25074467053,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 86.74925532947
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 22.99619640744,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 77.00380359256
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 42.51796297165,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 57.48203702835
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 7.429126014014,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.084625738815,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 8.569169209496,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 13.25074467053,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 22.99619640744,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 42.51796297165,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -8.40582605562,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.06878813488,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 58.4162957272,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/27C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.818,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 7.434781725748,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 92.565218274252
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.148242467101,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.851757532899
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 8.747243678374,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.252756321626
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 14.76870441119,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 85.23129558881
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 27.92447779513,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 72.07552220487
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 54.57743642501,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 45.42256357499
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 7.434781725748,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.148242467101,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 8.747243678374,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 14.76870441119,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 27.92447779513,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 54.57743642501,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -8.74724367837,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.02179678289,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 60.28790675915,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/125C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.717,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.002679929463,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.997320070537
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.705293573831,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.294706426169
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.388478157114,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.611521842886
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 18.98173148558,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 81.01826851442
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 38.54060005114,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 61.45939994886
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 76.95102213155,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 23.048977868449995
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.002679929463,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.705293573831,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.388478157114,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 18.98173148558,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 38.54060005114,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 76.95102213155,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -8.97441962524,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.06949881201,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.3133674478,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/-40C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.817,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.366202950976,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.633797049024
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 9.19478775086,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.80521224914
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.797507395819,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.202492604181
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 11.11074734881,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 88.88925265119
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 19.81593245609,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 80.18406754391
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 37.12876490786,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 62.87123509214
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.366202950976,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 9.19478775086,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.797507395819,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 11.11074734881,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 19.81593245609,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 37.12876490786,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.31677448661,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.06680567657,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 62.5713804891,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/27C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.767,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.375651352457,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.624348647543
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 9.202424260201,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.797575739799
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.892134494896,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.107865505104
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 12.42571189085,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 87.57428810915
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 24.19924100058,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 75.80075899942
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 48.03331828324,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 51.96668171676
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.375651352457,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 9.202424260201,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.892134494896,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 12.42571189085,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 24.19924100058,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 48.03331828324,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.09346603073,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.00358236199,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 62.32325914579,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/125C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.567,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.708913742094,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.291086257906
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 9.756710036139,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.243289963861
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 10.59712085485,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 89.40287914515
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 16.09875180548,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 83.90124819452001
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 33.63725443928,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 66.36274556072
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 68.41094775177,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 31.589052248230004
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.934094985411,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 9.756710036139,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 10.59712085485,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 16.09875180548,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 33.63725443928,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 68.41094775177,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.01663121438,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.08512858439,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 62.00491307177,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/-40C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.867,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 7.996951865046,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 92.003048134954
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.717363582711,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.282636417289
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.261426506975,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.738573493025
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 12.80397014851,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 87.19602985149
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 22.31080969831,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 77.68919030169
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 41.23173374913,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 58.76826625087
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 7.996951865046,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.717363582711,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.261426506975,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 12.80397014851,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 22.31080969831,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 41.23173374913,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.02063736287,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -1.87862416834,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 62.03654828009,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/27C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.818,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.008308496219,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.991691503781
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.775055403879,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.224944596121
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.427657782847,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.572342217153
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 14.33486888586,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 85.66513111414
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 27.16070440299,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 72.83929559701
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 53.03867389444,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 46.96132610556
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.008308496219,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.775055403879,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.427657782847,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 14.33486888586,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 27.16070440299,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 53.03867389444,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -8.86870180982,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -1.84767398924,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.96034437881,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/125C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.617,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.553666768342,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.446333231658
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 9.364911102431,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.635088897569
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 10.08753427119,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 89.91246572881
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 18.5267516377,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 81.4732483623
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 37.65002199725,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 62.34997800275
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 75.02151464095,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 24.978485359049998
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.553666768342,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 9.364911102431,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 10.08753427119,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 18.5267516377,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 37.65002199725,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 75.02151464095,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -8.83395078467,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -1.9449414904,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.75726726882,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/-40C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.818,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 7.838422043128,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 92.161577956872
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.586805432678,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.413194567322
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.12135782278,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.87864217722
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 11.65861924387,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 88.34138075613001
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 20.66091201062,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 79.33908798938
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 38.64183024858,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 61.35816975142
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 7.838422043128,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.586805432678,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.12135782278,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 11.65861924387,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 20.66091201062,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 38.64183024858,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.12135782278,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.26110708884,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 60.47463717415,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/27C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.767,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 7.832735516198,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 92.167264483802
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 8.600255063373,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.399744936627
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.227738967455,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.772261032545
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 12.99100298357,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 87.00899701643
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 25.16480572831,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 74.83519427169
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 49.84408385834,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 50.15591614166
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 7.832735516198,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 8.600255063373,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.227738967455,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 12.99100298357,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 25.16480572831,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 49.84408385834,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.17868290879,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.1809554521,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.40825810126,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/125C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.618,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "ofs_off_max_mv_2p5",
+          "value": 8.324419462951,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 91.675580537049
+        },
+        {
+          "name": "ofs_off_max_mv_5",
+          "value": 9.11533184465,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.88466815535
+        },
+        {
+          "name": "ofs_off_max_mv_10",
+          "value": 9.851484308951,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 90.148515691049
+        },
+        {
+          "name": "ofs_off_max_mv_20",
+          "value": 16.75988963419,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 83.24011036581
+        },
+        {
+          "name": "ofs_off_max_mv_40",
+          "value": 34.84166813167,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 65.15833186833001
+        },
+        {
+          "name": "ofs_off_max_mv_80",
+          "value": 70.76024896948,
+          "unit": "mV",
+          "status": "pass",
+          "margin": 29.239751030519997
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_2p5",
+          "value": 8.324419462951,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_5",
+          "value": 9.11533184465,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_10",
+          "value": 9.851484308951,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_20",
+          "value": 16.75988963419,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_40",
+          "value": 34.84166813167,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_max_mv_to2p9_80",
+          "value": 70.76024896948,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at2p40_mv_10",
+          "value": -9.19521468446,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "ofs_off_at1p65_mv_10",
+          "value": -2.20544122176,
+          "unit": "mV",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "idd_off_at2p40_ua_10",
+          "value": 61.69524517879,
+          "unit": "uA",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "batch_ngspice_init_unverified",
+      "severity": "warning",
+      "feature": "options.ngspice_init",
+      "simulator_application": "unverified",
+      "jobs": [
+        {
+          "job_id": "klt-sim-1b2e1b81d732",
+          "fleet_index": null,
+          "request_identity": "digest_reported"
+        }
+      ],
+      "message": "Worker reports do not confirm that ngspice applied options.ngspice_init. Jobs marked digest_reported reported the requested init contents. For jobs marked unverified, the request identity is also unknown."
+    }
+  ]
+}

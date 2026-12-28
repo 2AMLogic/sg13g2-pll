@@ -341,8 +341,7 @@ def test_block_probe_reproduces_the_upstream_gap():
     assert "**2 of 22 nets routed**" in text
     assert "exit 2 — `no such layer role`" in text
     assert "- 7 × `crosses already-routed net`" in text
-    # The heading names the still-open issue, not the closed one (issue
-    # #397): the golden test cuts it as a prefix, so this is the pin.
+    # Issue #397 updated the heading to name the still-open routing gap.
     assert (
         "#### Re-measured against a real block (klayout-tools#1962)" in text
     )

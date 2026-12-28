@@ -54,3 +54,27 @@ ihp-sg13cmos5l
    8.23e-07 (fast/b11/2.1) -- a +/-5 % spread, which is why the campaign
    calibrates per (bundle, band, VCTRL) operating point instead of
    sharing RECORD-001's nominal sigma.
+
+=== RESOLVED 2026-12-27 (RECORD-003): the runner honours the seed ===
+client klt 0.10.14.dev890+g7f510ae0cc2a, batch runner klt 0.10.0 (runner_compatibility
+match; runner_request_features supported for options.ngspice_init, corners.units,
+options.osdi_preload, options.stage_model_inputs), ngspice-47 both sides, dispatch
+worker, PINNED_PDK ~/share/pdk/ihp-sg13cmos5l (artifact-broker install of the
+f7bca326 pin). The 1-unit fleet probe, job klt-sim-ae6c5505ab31, echoes
+environment.transient_noise.seed = 42 and reproduces RECORD-001's committed
+ring_s42_t10p row to ~1e-9 relative (mean 1.533008707e-09 s, rms 4.643142001e-13 s).
+The seeded grid then ran: 12 PVT units + 6 ripple units, every seed echo verified by
+extract.py. Per-unit job ids, versions and the staged-closure hashes are in
+records/RECORD-003-period-jitter-pvt-and-ripple.md and corners/fleet_r3/.
+
+What the grid cost instead of a seed gap (fleet behaviour, for whoever plans the
+next campaign):
+ - the fleet sat at its shared vCPU budget for the whole run (batch_no_capacity /
+   batch_concurrency_cap on nearly every launch); members launched as other sweeps
+   drained, 16:28Z-18:15Z for 17 units, each refused launch being a wait.
+ - a --batch-set member whose 600 s capacity wait expires is re-submitted without
+   the provisioner withdrawing the queued job (klayout-tools#10053); the grid left
+   21 duplicate pending jobs behind, all cancelled by hand once their unit had a
+   launched job, so they would not run the same unit again later.
+ - two members ended the set as `not_launched` (job "still pending") although the
+   fleet later ran one of them; both were re-submitted singly and collected.

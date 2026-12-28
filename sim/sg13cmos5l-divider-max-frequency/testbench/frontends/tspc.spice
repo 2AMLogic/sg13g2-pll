@@ -1,0 +1,15 @@
+* Positive-edge true single-phase clock flop. M tracks ~D during CK low
+* while S precharges high. At CK rise, M decides whether S discharges.
+* The third stage holds QB during precharge. Q has the polarity of D.
+.subckt dff_tspc D CK Q VDD VSS
+XMP1 MP D VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMP2 M CK MP VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMN1 M D VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMP3 S CK VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMN2 S M SN VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMN3 SN CK VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMP4 QB S VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMN4 QB CK QN VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMN5 QN S VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XIQ QB Q VDD VSS inv_hv
+.ends

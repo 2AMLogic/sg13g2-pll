@@ -14,7 +14,6 @@ the committed `cpdiag_metrics.lock_trace` over it, and asserts
 `lock_trace_from_edges` fed that trace's own rising edges returns an
 identical list.
 """
-import math
 import os
 import sys
 

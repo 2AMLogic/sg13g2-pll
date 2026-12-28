@@ -208,7 +208,6 @@ def out_of(work, block, uid):
 
 def reduce_all(work, corners):
     corners.mkdir(parents=True, exist_ok=True)
-    rows = {}
     # vco
     lines = ["bundle,mos_corner,res_corner,temp_c,vdd_v,band_code,vctrl_v,period_s,freq_hz"]
     for (bn, mos, res, temp), vdd in points(False):

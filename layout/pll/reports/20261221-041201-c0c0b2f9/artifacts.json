@@ -1,0 +1,1224 @@
+{
+  "schema": 1,
+  "record_id": "20261221-041201-c0c0b2f9",
+  "artifacts": [
+    {
+      "path": "compose.cp.request.json",
+      "sha256": "703352151ffa00a3457a5f33bfd7503163ec7727e6b63e983c0a922e23a5b4e1",
+      "size": 25471,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.cp.response.json",
+      "sha256": "7303dfd13418a63516df28b94104aad3fb9392b4e98b0e10da01c61bc8ed1197",
+      "size": 5955,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.divider_chain.request.json",
+      "sha256": "48f1615d87b0109b49b0b3bc48ff5b065177199220d200789e95e5927b60c4e1",
+      "size": 399653,
+      "storage": "object"
+    },
+    {
+      "path": "compose.divider_chain.response.json",
+      "sha256": "a9e9a6de0cf80ea1bf8c2825ea0914be92ee0a0ed8dd775d5ef4c33650428b2d",
+      "size": 3864,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.lock_detector.request.json",
+      "sha256": "03ee8e2c08f5c3ea0f8af1d9222d4d337c2317982cb6e6812fda3cf45f08f1de",
+      "size": 50212,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.lock_detector.response.json",
+      "sha256": "80905a9d80284180d1361c829902ce4e7cd2b6463d375de2c7ade9c65feeb835",
+      "size": 7357,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.loop_filter.request.json",
+      "sha256": "3c4bb97fa3902c6a513664e7e329392686060a0473035088139bd47ab2188f81",
+      "size": 5934,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.loop_filter.response.json",
+      "sha256": "8987412d84aadceb9f8228ce499350ad17fb72bb2209f4e5fbca3f7a6593fcf2",
+      "size": 3104,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.pfd.request.json",
+      "sha256": "45bfca47ef1f80ee88b2151db811d23ba9673694e38ed11bd6a8c8a1e0991093",
+      "size": 71555,
+      "storage": "object"
+    },
+    {
+      "path": "compose.pfd.response.json",
+      "sha256": "fcddcc8f288eeefbd265986ff800cb9dc2c83e790451de6122ef82634c3ded7c",
+      "size": 3627,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.vco.request.json",
+      "sha256": "ef23b17309ebd6926eca3abc45ec8a41872ddde7fe8269a0ea70a815adbef526",
+      "size": 62623,
+      "storage": "inline"
+    },
+    {
+      "path": "compose.vco.response.json",
+      "sha256": "f0ef7cfe43aba2e6e0ddded148f97d0b7da12e9be2b8c4fe985195dce68d88b9",
+      "size": 11113,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w2_l0p5.gds",
+      "sha256": "db0e822e9bc68f4f1a8c141f08f87ab33c14419926841de274e82d3e59823950",
+      "size": 3738,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w2_l0p5.spice",
+      "sha256": "af7ae11e7ad5c90cba5332f5fa4c618f6d8627891c388d54351f1471b88ab662",
+      "size": 357,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w4_l1.gds",
+      "sha256": "91c88dc9da8acb79c8af85eec8a06acc2327adb02f327b47af33f49634c9991b",
+      "size": 3084,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w4_l1.spice",
+      "sha256": "3784bf6c021b527aebb686287d4d5eb2fc2b05ab021f127bb5db3a21715c58d6",
+      "size": 235,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w6_l0p3.gds",
+      "sha256": "53c10757b88be4769b931920322a134ecdc73b0a255f74198457969d4e90d097",
+      "size": 3738,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w6_l0p3.spice",
+      "sha256": "02f746480a24748643d85891a2c179128267e1c48180d0bfa9b883908d050a76",
+      "size": 361,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w6_l0p5.gds",
+      "sha256": "f2e22c1e8a41f006a5a6688ac032d6036193efad68a1327c74ef12ae488c30ae",
+      "size": 3088,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w6_l0p5.spice",
+      "sha256": "7c4c5f918243089e0b599150b1b5c016688d7c29769414ca57338d3fef4ba062",
+      "size": 245,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w8_l1.gds",
+      "sha256": "505fdf5bdf8b54e4162b93a16d7e99b4b193ecd561d05de33aa27c7c03e22773",
+      "size": 3734,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_nfet_w8_l1.spice",
+      "sha256": "6aa467f390e95349d3259c25cd76ec2101c4cb534f5a5d22c1ee6e913f0262aa",
+      "size": 351,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_pfet_w24_l1.gds",
+      "sha256": "bad5007ad81889982502d9e6b85e7753c286f5f52ea0b1e746bdc6c0c786a2ca",
+      "size": 3798,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_pfet_w24_l1.spice",
+      "sha256": "4e06b1192e77f76b46ea1fbdea719b3537ef0aebbca8281905ecd45f8c344e95",
+      "size": 340,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_pfet_w5_l0p5.gds",
+      "sha256": "f6e5c3ab13edd991fd28fd1123dec56d836d297f3124b7daf4bb61a42e40c832",
+      "size": 3802,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_pfet_w5_l0p5.spice",
+      "sha256": "9769665b06fe709b26ba6da9213f301798c0a06ddf88c0a7c998414a50f66181",
+      "size": 339,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_pfet_w6_l0p3.gds",
+      "sha256": "60cc57c4bcd8ce171d5e3e32d9b4ebc175dd8369b204f115a6c188d48ef54374",
+      "size": 3802,
+      "storage": "inline"
+    },
+    {
+      "path": "cp_pfet_w6_l0p3.spice",
+      "sha256": "0743e44093a6904f2497e73898a2b4a1f301ea80a4e91c249f4fc0f3758c0333",
+      "size": 339,
+      "storage": "inline"
+    },
+    {
+      "path": "divider_chain_nfet_w2_l0p5.gds",
+      "sha256": "2977e871001e3df2837287f2eafa13640d637bf129371748f3deeae28b0c3d01",
+      "size": 120860,
+      "storage": "object"
+    },
+    {
+      "path": "divider_chain_nfet_w2_l0p5.spice",
+      "sha256": "fd8ba6d7b83407f9e0a1e21a93d564870f971438e909a48d96317199cfcd718f",
+      "size": 23747,
+      "storage": "inline"
+    },
+    {
+      "path": "divider_chain_nfet_w2p5_l0p5.gds",
+      "sha256": "40aa9adae2006583d352a571b2be7bd99c71b53bdefce122a5056b02908f77cd",
+      "size": 10152,
+      "storage": "inline"
+    },
+    {
+      "path": "divider_chain_nfet_w2p5_l0p5.spice",
+      "sha256": "6b5226fc4ffe392a63e1579e4ef08d9cb51ce944ffe2e2fa975a36f95ce1ee14",
+      "size": 1629,
+      "storage": "inline"
+    },
+    {
+      "path": "divider_chain_pfet_w5_l0p5.gds",
+      "sha256": "c7797f8cc707fef09157b891fafa2323aeea57ced15660903563e48e8c5350da",
+      "size": 120924,
+      "storage": "object"
+    },
+    {
+      "path": "divider_chain_pfet_w5_l0p5.spice",
+      "sha256": "81da4932f13e03529d114c7cdf01c77bcea4407076787ab35ecbdf7cb12a10a5",
+      "size": 23798,
+      "storage": "inline"
+    },
+    {
+      "path": "divider_chain_pfet_w6p25_l0p5.gds",
+      "sha256": "acd025affda5940639a4d3e45e1f0b6e57bfd1c9ffb4a1ce3bf227b2a28acf31",
+      "size": 10218,
+      "storage": "inline"
+    },
+    {
+      "path": "divider_chain_pfet_w6p25_l0p5.spice",
+      "sha256": "8b30ebaf8118daf28b49c0a30461264a8d2bb3e3b05847c308f24ffd25b44264",
+      "size": 1704,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_nfet_w2_l0p5.json",
+      "sha256": "7bcb55f4b07af9e7e788824d725663f8b0f80e6f26341f271cac95fb5a31ea1d",
+      "size": 6754,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_nfet_w4_l1.json",
+      "sha256": "78fc422717de5ed7355f6273e2b4b71ee1f9571e5fda0177536415a567995c10",
+      "size": 5373,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_nfet_w6_l0p3.json",
+      "sha256": "7891814193ebb2ba08718f72a6c9e0c7709d07843c1a1603d2589b47867e0db3",
+      "size": 6755,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_nfet_w6_l0p5.json",
+      "sha256": "f94721213611b5b6ae25861609343f294498297f171a8fc5c11fc76d2e70639c",
+      "size": 5381,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_nfet_w8_l1.json",
+      "sha256": "4389ca03f37e98405918186679c5dcd6096d4f49073f85e0d1b83aa7d6f975b4",
+      "size": 6746,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_pfet_w24_l1.json",
+      "sha256": "05ebcd1b7838681bb774b57636913dac0cd273b8e558c46b5b11c79b772c11d8",
+      "size": 7812,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_pfet_w5_l0p5.json",
+      "sha256": "9ff69de3d5af4e23185573c42ce537dbeb1ea252a5e8bd2bcca9bf55252e7e6e",
+      "size": 7809,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.cp_pfet_w6_l0p3.json",
+      "sha256": "77a39e42ad581882480030821b45484516348795c3d12a9323c18ab6770ff15f",
+      "size": 7815,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.divider_chain_nfet_w2_l0p5.json",
+      "sha256": "a5adb5019bbf1ad9b27ed6ca9158c39e1c42816f756449a79628e90944a7b3bd",
+      "size": 262229,
+      "storage": "object"
+    },
+    {
+      "path": "extract.divider_chain_nfet_w2p5_l0p5.json",
+      "sha256": "2db6414fd6caeacbc9cd031c0a1602ff8b834930ca16b6900979907d6b7ff88f",
+      "size": 20630,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.divider_chain_pfet_w5_l0p5.json",
+      "sha256": "b12845de98f131f72b376fbbfefee715cf6717107d975da8b3dfae8257aa0888",
+      "size": 275649,
+      "storage": "object"
+    },
+    {
+      "path": "extract.divider_chain_pfet_w6p25_l0p5.json",
+      "sha256": "9602191ea6c8aa0fbd07bf10a969d08500741a7dc50d854a46d80c1ea28029a0",
+      "size": 22410,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_XCW.json",
+      "sha256": "3696eff4bb3ff72f45290e8aab313743f2c0acc786286588c35201e1cbcb0b3c",
+      "size": 5493,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_XDW.XC1.json",
+      "sha256": "51e9136f8468844ac48e7853dd16700629bf2d0daf9124f4526fa201bdc257cb",
+      "size": 5517,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_nfet_w2_l0p5.json",
+      "sha256": "84fa29107485b00bfda8f4951f889374d7b1b36b32839fbb7cbe4d31a43c379e",
+      "size": 24766,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_nfet_w2_l2.json",
+      "sha256": "5f007bc9cfc74d7313c7f394df202ef1e3cbfafdc13373f39fcb870366b595c2",
+      "size": 6796,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_nfet_w4_l2.json",
+      "sha256": "aba725d03f7dcab898531eee085cfbbb8e668551019f44ca16f04dfae096bb4a",
+      "size": 5426,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_pfet_w10_l2.json",
+      "sha256": "a64669d9fc4d85065dfa56b1a41ee6eab443f10b377595cc22ce621cc2061c58",
+      "size": 6559,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_pfet_w5_l0p5.json",
+      "sha256": "081b16003da3298d0c911cc9a6eee3f2f8a7f4011aaae7a7f7906fed4bdce115",
+      "size": 26678,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_pfet_w5_l2.json",
+      "sha256": "574e6c90755dc1c1322d271c36ef6922bb7cac849ffc5466b2aeed05fb0d59eb",
+      "size": 7863,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.lock_detector_resrhigh_w0p5_l700.json",
+      "sha256": "04f01f9f4bee7b2306531af7eddfb7b504f56b0ed08945dbe50a78516fa3a285",
+      "size": 5019,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.loop_filter_XC1.json",
+      "sha256": "e8eda026e2148b95f350c29e10192673ad8992952657de1185bbd3eae3c3dde4",
+      "size": 5482,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.loop_filter_XC2.json",
+      "sha256": "2ff2b31e323615203a0e349f570919a816af75e69530343f940ccc621a763f51",
+      "size": 5476,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.loop_filter_resrppd_w4_l120.json",
+      "sha256": "c1bcec3a347df7b0ee93cdcf39529f8688d9b62d5eec3678d701795a79da3c73",
+      "size": 4988,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pfd_nfet_w2_l0p5.json",
+      "sha256": "52bdcca1614483f6eac50b7ba1268da338f5105153a83ec536f408da49c17c65",
+      "size": 48250,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pfd_nfet_w4_l0p5.json",
+      "sha256": "59fa04ae91809d06f25f520c53bb983c07dcd41f2378e85b48c02f6d11c8b497",
+      "size": 5385,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pfd_pfet_w10_l0p5.json",
+      "sha256": "22129ed6c49867242b178b45732da0b7892a19715fa3943037912d3fdf8bd0e6",
+      "size": 6513,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pfd_pfet_w5_l0p5.json",
+      "sha256": "18e92b08ee90409526e1ce7cb77b2982ca63458780e650ef333c854fe580234c",
+      "size": 51257,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pll_cp.json",
+      "sha256": "d8c0de2a7516582e19691727b4c2b3765ab86be1c4e7b597d39c8770d6408c28",
+      "size": 26269,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pll_divider_chain.json",
+      "sha256": "10b7feee0fc8740af65379fceeaa1fe8b194b6db07ca596f87c17b7eb93d3e11",
+      "size": 623922,
+      "storage": "object"
+    },
+    {
+      "path": "extract.pll_lock_detector.json",
+      "sha256": "6bd9fa90203e2eaa0172f8955c8446f9c9c387e6fff296f582d65e96057214f3",
+      "size": 65300,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pll_loop_filter.json",
+      "sha256": "11d61d8bd7996108120109657bf664eb01e9ac86f9613f0388cfd74564531581",
+      "size": 7797,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.pll_pfd.json",
+      "sha256": "3bfb0a4f5bdcc4e4db3eadc9c163646f320c981aacd53a2cf6c42e6aa128e15a",
+      "size": 106476,
+      "storage": "object"
+    },
+    {
+      "path": "extract.pll_vco.json",
+      "sha256": "b941f94d03ffe4cd015f082acc10de9f40b892290b4f3dedb49eefd1c553c5ab",
+      "size": 72635,
+      "storage": "object"
+    },
+    {
+      "path": "extract.vco_XCDECAP.json",
+      "sha256": "08ebe7a5c9c9b299524fe6eed7c6c2589e9b208624e10e606809c0f162e94572",
+      "size": 5458,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_nfet_w2_l0p28.json",
+      "sha256": "7765ad6cb1bd9ab6a0b10fe9e4cb52440f2f955eafaeae172e16c44976e4d500",
+      "size": 10899,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_nfet_w2_l1.json",
+      "sha256": "90079f73fcbaf1db3db4a6fe45689f7464cbef00aad7643043da956539ec4fb6",
+      "size": 8116,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_nfet_w4_l0p3.json",
+      "sha256": "3e3cbd3e510fd8addedf0b22823bef604aef4c51b37ef6a26e94f6537e8a3392",
+      "size": 6759,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_nfet_w4_l0p5.json",
+      "sha256": "d076676c14d957f50d594e543a3010d8f216f0fc39783f02f890c323676f6fc9",
+      "size": 13649,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_nfet_w4_l1.json",
+      "sha256": "3e83ad272485a4eae76dd699d86829ff22b29eae67fe20911758648ea151f8cb",
+      "size": 8116,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_nfet_w8_l1.json",
+      "sha256": "0710da41204d67ebf3a63fe26175e50ef9caf37700aee0211d5f009ff27a69c4",
+      "size": 5378,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_pfet_w10_l0p5.json",
+      "sha256": "21122745f52dcc49ee9050cf4b2721a3d6917ccfa680a3fd7d1b16fb453be8d1",
+      "size": 15046,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_pfet_w10_l1.json",
+      "sha256": "5b0a07b4e68ecd85c3ef0ba7a07d53b2c71fb8267581998f2655a3dd82a9d3d8",
+      "size": 7809,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_pfet_w3_l1.json",
+      "sha256": "bcd56ebce13502553b6184e821fd4a09d2e1979dd994cc65a96f573521189622",
+      "size": 6490,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_pfet_w5_l0p28.json",
+      "sha256": "e958525d75a10f6cf828a65feba9d2ec56e01bb0381d5b79f7bd6239adced14f",
+      "size": 12155,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_pfet_w6_l1.json",
+      "sha256": "5ef21fab52020dbdecac2bf958dcb4934bf42866e152ce44d19db73b75a0a6b1",
+      "size": 7805,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_resrhigh_w0p5_l8.json",
+      "sha256": "e237577cf50177360de927c2bb27dce1d6ad94c2ef2d07c47b8ae93add0dc453",
+      "size": 4951,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_resrppd_w1_l30.json",
+      "sha256": "6884322399266bc8e9bf6d02e6b14ee08319e925143ba6a8a5c2f77aa31b6d84",
+      "size": 5973,
+      "storage": "inline"
+    },
+    {
+      "path": "extract.vco_resrppd_w1_l60.json",
+      "sha256": "5ecabc65e6928bf841e9fe35b6fd183c32976578e5a760844ab88214c379fc09",
+      "size": 7013,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_nfet_w2_l0p5.json",
+      "sha256": "5e1885804dd408aeb321980e1d6dbe7b8560c23ede0be066185d829941275a78",
+      "size": 5702,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_nfet_w4_l1.json",
+      "sha256": "3fd035251e0905b3f09c501204d5d1de293bc792f991b43fc041a6102a82a0bf",
+      "size": 4035,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_nfet_w6_l0p3.json",
+      "sha256": "b32aadb685041993edfc46271ace4ed35414521fc76e9fe682e7c34eaf842286",
+      "size": 5702,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_nfet_w6_l0p5.json",
+      "sha256": "524bf68ccafe227ab6191628ddc9e4cadf429037fed7a2c47c39804a15cea5f9",
+      "size": 4045,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_nfet_w8_l1.json",
+      "sha256": "9ee1411b871138be116d3809a5acf9128b46d8dafdd1dac685aa983b3fccd9d2",
+      "size": 5748,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_pfet_w24_l1.json",
+      "sha256": "4d2ed808c9a1de270d99e694941bd0a3c077b104b8e234297a2bbcd5740d9ffb",
+      "size": 5783,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_pfet_w5_l0p5.json",
+      "sha256": "d278aafe434624611c6f78bd94dfe4fb632ba72a9400739f42f69c070ff42eb9",
+      "size": 5710,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.cp_pfet_w6_l0p3.json",
+      "sha256": "8d634219032c92f6182479ecf9e38559fcff25a12fcfd59e2cedb62ededa8d87",
+      "size": 5710,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.divider_chain_nfet_w2_l0p5.json",
+      "sha256": "6df9834f89a62ae5568a863ddedfe4686f8496c9649eefac4719d098732fd53a",
+      "size": 320778,
+      "storage": "object"
+    },
+    {
+      "path": "gen.divider_chain_nfet_w2p5_l0p5.json",
+      "sha256": "f9a4d533a1fa88e036edcf2ea15907e259fecdd6b97db26789957bc7a8e24783",
+      "size": 22557,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.divider_chain_pfet_w5_l0p5.json",
+      "sha256": "5b38d3cd3960a79ebb33a24db3bc4fc44405a0308ad5a78a6becb13c49b3d6d6",
+      "size": 318172,
+      "storage": "object"
+    },
+    {
+      "path": "gen.divider_chain_pfet_w6p25_l0p5.json",
+      "sha256": "193ce4b5023115a3873e9465b97719c4ed49cccfdd6e593e1537e473b74dbe52",
+      "size": 22670,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_XCW.json",
+      "sha256": "ed7f8415fdfc9ec82f3941b2069b58fcebb59bf0da8a954a30408358491f38d1",
+      "size": 3060,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_XDW.XC1.json",
+      "sha256": "ef05a01101ee1850baf278d38482656fa35fdd4ea84ecb65d899ab48feba0ebe",
+      "size": 3080,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_nfet_w0p25_l8.json",
+      "sha256": "ac41e1b0b0641abd22138461c47284a248e18d986f1734fef8f8560363c7673a",
+      "size": 741,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_nfet_w2_l0p5.json",
+      "sha256": "072398d06fa21ea7d3598d7115ecb4f6e6d49c3d90561e139d5f0d651b758597",
+      "size": 27584,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_nfet_w2_l2.json",
+      "sha256": "d6da0f88bf0a57afc21dc1ec861777f5c3d0c432644f126f69289dbc0e2d0296",
+      "size": 5745,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_nfet_w4_l2.json",
+      "sha256": "56520b36e2148cc685225ce72f3d5e55b16799d229c1f83d002897a6fab32178",
+      "size": 4062,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_pfet_w10_l2.json",
+      "sha256": "76cdc1891dd606cebcd94361536f7d69f41d581fa89ecae35daa3befb9b35341",
+      "size": 4083,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_pfet_w5_l0p5.json",
+      "sha256": "7f611205124179eeb481730925c3204fb3565c03804c76e51f1d279c928db761",
+      "size": 27636,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_pfet_w5_l2.json",
+      "sha256": "1c09ab89b7122404a43ef01831bbae09d50e79d2128529b1653516e9367240e9",
+      "size": 5753,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.lock_detector_resrhigh_w0p5_l700.json",
+      "sha256": "2c94d8cf978aea2c067df77f30237a4a7d5d2d8d336e6957d7ddad4c7711969d",
+      "size": 3171,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.loop_filter_XC1.json",
+      "sha256": "3378698bec5b648f1f491b2d1499c247eeec663dce48b2586d8e7ce45a964648",
+      "size": 3050,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.loop_filter_XC2.json",
+      "sha256": "85dc8c078854fbf4a1093f66eae817b0d998f5eeef8b3589149094bb8834621b",
+      "size": 3070,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.loop_filter_resrppd_w4_l120.json",
+      "sha256": "354d653804aa8aab38300bd9ddeb1fdeb936763612b53eb4fc2fb77a911a5b84",
+      "size": 3120,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.pfd_nfet_w2_l0p5.json",
+      "sha256": "24248736eda06b867dc8ec4fcd801a03ca8f8e3e079431457d4fcd0d01ee4646",
+      "size": 57077,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.pfd_nfet_w4_l0p5.json",
+      "sha256": "1b29a7e023d71d5b08fdaeb7d5423204b8558db013ca2c2ace0693c62a2bf7e1",
+      "size": 4050,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.pfd_pfet_w10_l0p5.json",
+      "sha256": "47b691bd3ed426d0b100cf234d2e65fc7fbeb4847da9e2b4da3f9b0bcf71336f",
+      "size": 4071,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.pfd_pfet_w5_l0p5.json",
+      "sha256": "0816cdc45c808ed8291a8195c9799e5356abcd36b04827e11732580b944385f1",
+      "size": 56525,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_XCDECAP.json",
+      "sha256": "b1d66891e9dd7fb718fa4fb85d8174e0f45f2ada6d3d27f0ab2da1be320f8220",
+      "size": 3030,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_nfet_w2_l0p28.json",
+      "sha256": "b5613e7a41098b8dcf459da3efc968ecce66e0109a1e2b99beb9c5eba965cdc7",
+      "size": 10593,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_nfet_w2_l1.json",
+      "sha256": "1785a8142c57870d109e00041b6236c82f9a559e0fa929862ad4e8853d96a22b",
+      "size": 7424,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_nfet_w4_l0p3.json",
+      "sha256": "f66bb8af69eff8f66582d7b4d967cf24e23e50057a5a81b846385f5827651c94",
+      "size": 5707,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_nfet_w4_l0p5.json",
+      "sha256": "475780d01b2148c5614da99fd261ab73d0a5e4c3e2ba13a86688c41742308da2",
+      "size": 14082,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_nfet_w4_l1.json",
+      "sha256": "42ab984faef97b6bc727cb39a1546d56f86564030433f370b7226727deff0aac",
+      "size": 7424,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_nfet_w8_l1.json",
+      "sha256": "e87e57a6552e37b824b6159f3945ca9554478fa5ba44a615e7607ea71a43b679",
+      "size": 4040,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_pfet_w10_l0p5.json",
+      "sha256": "4186046912e0105e7f9149273c7813e81c232205122cc1b19e2031959ffc3e6c",
+      "size": 14139,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_pfet_w10_l1.json",
+      "sha256": "13594045f88374759f9791748a9648c3ff0c8654e605ceab43f173c5d9036996",
+      "size": 5780,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_pfet_w3_l1.json",
+      "sha256": "696305ecbaa7e06322cbec1b15386ed7ea5cc4bdb8a041c97f79cc002400d40f",
+      "size": 4048,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_pfet_w5_l0p28.json",
+      "sha256": "b4a02b0c1d59dd10fb53d6402159f70c2c683eb1142a0ba10bc4b0cebd231c79",
+      "size": 10631,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_pfet_w6_l1.json",
+      "sha256": "7006468014881e37ba96513e37fec86990d873639f5bd2627479394e1b468d97",
+      "size": 5761,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_resrhigh_w0p5_l8.json",
+      "sha256": "50b93c9f4ddcf4dab03772d7da014d8e054a39dc61a726b7a052c5c694797b3e",
+      "size": 3107,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_resrppd_w1_l30.json",
+      "sha256": "d969e537cd2fc8eae06ecced797da52dc957e78e39a30012e2441cd01692e3a3",
+      "size": 4125,
+      "storage": "inline"
+    },
+    {
+      "path": "gen.vco_resrppd_w1_l60.json",
+      "sha256": "200fcdd1a142708f5a3a8164320ee2e69c51675325ac4b2184ba966e832cd8c4",
+      "size": 5213,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_XCW.gds",
+      "sha256": "d52c5315fe3404737d85ed25cc63852104eac47e732025a9ea6c02a77e17cb85",
+      "size": 1510,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_XCW.spice",
+      "sha256": "f466fbc8ec8ac339e8c73b68d352d67061b00454fad8f773e54eba860c15ec29",
+      "size": 186,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_XDW.XC1.gds",
+      "sha256": "fb63bbc8d7b2f2c5df2aa8bf7ee67542291a0f69e64d0c8eab8df13273b68298",
+      "size": 1514,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_XDW.XC1.spice",
+      "sha256": "ac3e627b4b113a2e5dc5195251a6137688a316f9f96954cab20fb84abb6d58a4",
+      "size": 199,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_nfet_w2_l0p5.gds",
+      "sha256": "495dde5a32a1ffb243e71c26279fba0b07a28eacb5d2283937752fd3b4f5407f",
+      "size": 12058,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_nfet_w2_l0p5.spice",
+      "sha256": "9052ef79668817e872ad0727ad183823b7cb8067ebfd4a0a369faae7609dc558",
+      "size": 1950,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_nfet_w2_l2.gds",
+      "sha256": "d743327ec39415f0ac4d04ded49af8089ea7957ad991750ae2a54fb35d388a74",
+      "size": 3744,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_nfet_w2_l2.spice",
+      "sha256": "cfa79a91a0b28d0f5a9a16c3dccd3004c2b74ed54c94f480479cddab79593c81",
+      "size": 380,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_nfet_w4_l2.gds",
+      "sha256": "1dce66fd537facec62abd2f0b7c3fc974f61b3d787c143af6ec717e7caa465b3",
+      "size": 3094,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_nfet_w4_l2.spice",
+      "sha256": "ada5365dc65f5022e306be1cbfd694effb5146b960d78c791bd98af65ab5ea4a",
+      "size": 268,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_pfet_w10_l2.gds",
+      "sha256": "bface7f6020cb4b604e6c63528cd9ab2f970339d19f545fb5aa5cd257345919e",
+      "size": 3160,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_pfet_w10_l2.spice",
+      "sha256": "7b905d62c81ef9dcdae45d866244afe14bf669a826ed43374dd9bd5d43f4552c",
+      "size": 252,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_pfet_w5_l0p5.gds",
+      "sha256": "8791eccb66ed1575aabd6ef2b85ddbe3837559965b7c6e44f3bd2574f447e979",
+      "size": 12122,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_pfet_w5_l0p5.spice",
+      "sha256": "3ce218d4aa280746765b0fe44299f0e6788aa72d27adf0ca07fdc8ce10691990",
+      "size": 1932,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_pfet_w5_l2.gds",
+      "sha256": "4e59bd2089f18558ac6b87062982db1a5cf75a0f30893c7f15c10cc8bb262694",
+      "size": 3808,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_pfet_w5_l2.spice",
+      "sha256": "0b068aecf7fa6b328ad34cde85962085bc41f59abe4dec58fc38cf09b4e492b2",
+      "size": 362,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_resrhigh_w0p5_l700.gds",
+      "sha256": "122bd00bf5d26a5a34e991036d37e33471e04fc0ac36f187252bccd92d3f18fd",
+      "size": 2610,
+      "storage": "inline"
+    },
+    {
+      "path": "lock_detector_resrhigh_w0p5_l700.spice",
+      "sha256": "0ba0f62f45c593f9eecc7ac3ed1c2c23149088e04224088bcd968ba1aaa9767b",
+      "size": 279,
+      "storage": "inline"
+    },
+    {
+      "path": "loop_filter_XC1.gds",
+      "sha256": "f17f723a651e05f8aa0e1bf1be54b535db0862c430cda94f27e74b362446c95a",
+      "size": 1508,
+      "storage": "inline"
+    },
+    {
+      "path": "loop_filter_XC1.spice",
+      "sha256": "4bf0281cc5d0a25aa712618f76cf06819af65e076af19b960cc3716c37cb8f78",
+      "size": 180,
+      "storage": "inline"
+    },
+    {
+      "path": "loop_filter_XC2.gds",
+      "sha256": "62fe846f37371a442bee898742d50da88ab0ba3b9f92c66c8ec8552c27e92345",
+      "size": 1508,
+      "storage": "inline"
+    },
+    {
+      "path": "loop_filter_XC2.spice",
+      "sha256": "4b566895362fc23346cf8d647eeac0a6756d502a0410c0f73fe8fa763c7a1085",
+      "size": 177,
+      "storage": "inline"
+    },
+    {
+      "path": "loop_filter_resrppd_w4_l120.gds",
+      "sha256": "7fe1a2c216b2afbcd10cbbe92597f583e06d554134b2d2480cea5f0010aeb775",
+      "size": 2540,
+      "storage": "inline"
+    },
+    {
+      "path": "loop_filter_resrppd_w4_l120.spice",
+      "sha256": "53933dee857ea0719ed3a09d95f02d69efaaba044a6417c7b5df6875387dc495",
+      "size": 256,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_nfet_w2_l0p5.gds",
+      "sha256": "1dc639d7e141b482f2611744693f11bbb8f47101650d68a83a606c1f24113376",
+      "size": 22938,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_nfet_w2_l0p5.spice",
+      "sha256": "f030e0908385fb1e53902b97e70e69387bdefd24557895f17747b90667d87d81",
+      "size": 4001,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_nfet_w4_l0p5.gds",
+      "sha256": "a4674ccb45664609b7ef19cdae091097aa4d978dd9760d228ba9000e81ab9a91",
+      "size": 3088,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_nfet_w4_l0p5.spice",
+      "sha256": "8f7933aa9ce4d8ec95b7bd40d23bca8433f06ac3cf4f9e4f1c3e5c152ecdf91f",
+      "size": 246,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_pfet_w10_l0p5.gds",
+      "sha256": "e9efd9d3c54bcb56e0f99d79816ebf7898aad95d2278c19a5e0afdc8faff86cc",
+      "size": 3154,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_pfet_w10_l0p5.spice",
+      "sha256": "e89a2898310732e4c18bbcebca62f7e16a508df15d2102e481b7f0c83791c731",
+      "size": 230,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_pfet_w5_l0p5.gds",
+      "sha256": "4bd910884e1be3b78ccf13403e6c00f524033e4f78ed4fa1cc0f1394a7ff7827",
+      "size": 23002,
+      "storage": "inline"
+    },
+    {
+      "path": "pfd_pfet_w5_l0p5.spice",
+      "sha256": "4409e5803c616d71a6c74789b959c666c9440435ba4a07b09649716a5ae9103c",
+      "size": 3975,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_cp.gds",
+      "sha256": "1e7650589692654be2ccb5dba500b77bbaec1bb3f901440b5fa8c2188c22c9d8",
+      "size": 10900,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_cp.spice",
+      "sha256": "0bf9c8ce6689cf9ad684f0b4a9f34677cc33af03de3930066f0420b3cd2d4b9b",
+      "size": 1761,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_divider_chain.gds",
+      "sha256": "ddb465b36b837ee6df7237b045ae6d1a72aa3020cd827573d94e218ae8bb5fa8",
+      "size": 253432,
+      "storage": "object"
+    },
+    {
+      "path": "pll_divider_chain.spice",
+      "sha256": "bf1f1c6c1a8f05ba0c7ff609621eff78323fd61d4b3751368e96748d46e8ea2d",
+      "size": 51597,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_lock_detector.gds",
+      "sha256": "8cc44fadf4b2d158f85675bdc20d7e91f1d294a473fb02b48c7dc967210ba3cd",
+      "size": 27020,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_lock_detector.spice",
+      "sha256": "4d365f61bc00f2910a3945ccebe8280ccb1d731fddcfa5c2c73e663ecfe8c8b5",
+      "size": 4751,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_loop_filter.gds",
+      "sha256": "b4129609507d7a5bc4c55ed5100e73244703d00630d6f8edb43e8aa18b2258a4",
+      "size": 2190,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_loop_filter.spice",
+      "sha256": "62d5bdbe814275a4b1277d8fd561384aacba2d7eb43cba9abd60ff4c1efd37a7",
+      "size": 360,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_pfd.gds",
+      "sha256": "cca126c3889e253d961880ffcc5cb48c4977686cc1dda8042fb8ca8782d69711",
+      "size": 43326,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_pfd.spice",
+      "sha256": "ef28462a34c88112fe89a5b631f11edb9147dbca3b0e0d412c7dc2b080b1d2f2",
+      "size": 8312,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_vco.gds",
+      "sha256": "e756e5d2ad23531604332fe381e25d5c7e19ff3f00ba7864e879f06248d346fc",
+      "size": 32186,
+      "storage": "inline"
+    },
+    {
+      "path": "pll_vco.spice",
+      "sha256": "b967b471e307f57f4dd1a9668925d29ff45ddcf22abb983e2338aaf2867b1907",
+      "size": 5347,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_XCDECAP.gds",
+      "sha256": "4db8c4879344a707ad3f72033b6b77159212fc39db5e7cfd9fc5a1728ee50a5b",
+      "size": 1504,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_XCDECAP.spice",
+      "sha256": "b30fdb8d2d55814de4a62cd235bea95165dc766af0b31ea2f1269cdc5beff69b",
+      "size": 168,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w2_l0p28.gds",
+      "sha256": "fd5f553d9ad8b871832b64605209af7afeea4ab2ebb0e47c5fa726d28a37fd91",
+      "size": 5650,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w2_l0p28.spice",
+      "sha256": "62521dfcd684787dcace043a0c6a35b0cb11393d1753e021dc850972e0b3ff08",
+      "size": 715,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w2_l1.gds",
+      "sha256": "6d45e85265e1ecc337b5f2ccbdfb1a2b3311b94795c98072d75d9d1f30dfb70b",
+      "size": 4364,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w2_l1.spice",
+      "sha256": "e9e9557496ddc594170af7fde1bda2fbbaa03ef024c4def4f8193c24f0e2634c",
+      "size": 461,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w4_l0p3.gds",
+      "sha256": "f48d43df9773eed787722b61c787dbf2f97218435a63ac64662cda579fdbe64a",
+      "size": 3738,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w4_l0p3.spice",
+      "sha256": "e9c03cfbf3ea570cd5177d4f8639312e70e61dd4cd32e98fa278533eca662871",
+      "size": 360,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w4_l0p5.gds",
+      "sha256": "c7b96d26c30d86f0f2a2de96c04ae2bed7e860bbd3c02660cbdb14b7d3a9f7bc",
+      "size": 6928,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w4_l0p5.spice",
+      "sha256": "7e6c296fcf03dbc4a13a637213ef7b9ccc572d98ce0cc5faa79a8fa9f883b997",
+      "size": 943,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w4_l1.gds",
+      "sha256": "f2070730e8e8e05d1316ae0433f7efd7e4e9506e1e1d2fab2679a25195e300d6",
+      "size": 4364,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w4_l1.spice",
+      "sha256": "77a1381dfed298d22696cab272acff5937cc78660dfb6f034911795dc27e9716",
+      "size": 461,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w8_l1.gds",
+      "sha256": "9c40be4e2127ccedeca539cc546a767d5919148c6f2a728b26b056b167eee0bb",
+      "size": 3084,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_nfet_w8_l1.spice",
+      "sha256": "55d2894a1fdf9f83893c359d7ad19764da79d97bec17f9839155c7878a0bb0eb",
+      "size": 240,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w10_l0p5.gds",
+      "sha256": "330d4d1ca4974b3da05dd1134e51d8989dadaf672b47815b60aca1cead94ffea",
+      "size": 6994,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w10_l0p5.spice",
+      "sha256": "d5396846c7accb5de7b4a54162152ae1e054eaffe3f8385731f46afb2229403e",
+      "size": 928,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w10_l1.gds",
+      "sha256": "89ca4bbc60156ececf1d3e713be1d332a577b28aa2d19beb97536c7acdb7dd7b",
+      "size": 3800,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w10_l1.spice",
+      "sha256": "fa76e946f857631be92b03dd347f2337469d66c51326bfb8d3545eb390a88f8b",
+      "size": 333,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w3_l1.gds",
+      "sha256": "2d27714f93306c41f3788bf42f9ecfb992fdb29ca24d1436ac9743714c1f2605",
+      "size": 3148,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w3_l1.spice",
+      "sha256": "5124bd6dbb1a07ee7185875c49fea20cc13c3aaed8c589907cbc15505ad425bb",
+      "size": 220,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w5_l0p28.gds",
+      "sha256": "47cb454d7a21314210d6e8cc17128fef68e294647dadc4f6814a3a91a57e052e",
+      "size": 5714,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w5_l0p28.spice",
+      "sha256": "9f03fa3df3d7be929cd0f4eb64e7f239e5ed7b42cf8bb56937c91adacc5df33a",
+      "size": 702,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w6_l1.gds",
+      "sha256": "a186527f1bec87ff828901e44cb82848e7184bf41a8aaad09df2e04229dfc4e7",
+      "size": 3798,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_pfet_w6_l1.spice",
+      "sha256": "72ca74d35c39dd5ec3f51bf8265946bce787c4671e1c6a59491260b23d597f29",
+      "size": 332,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_resrhigh_w0p5_l8.gds",
+      "sha256": "800ae7ccd971e3c74a04b74d6003c1022175770fa85f1556b72c5a23bc4793de",
+      "size": 2596,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_resrhigh_w0p5_l8.spice",
+      "sha256": "a2cfda6bb7ce2a969d257ed8d487402d4aae532f30a11cfaf28aceb6a4c47cb1",
+      "size": 238,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_resrppd_w1_l30.gds",
+      "sha256": "c7d2092e55b28b851c8aeead1b9e6a41b5ce6c38e08529f4978b48685420dc96",
+      "size": 3170,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_resrppd_w1_l30.spice",
+      "sha256": "bab32d0e04e44f59185a94b27fb537f6399f6a3ac48898e5211ed8ce4dff90c4",
+      "size": 322,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_resrppd_w1_l60.gds",
+      "sha256": "a69537379c9579a205e491ac57211d1a64a52d6832a1ce523da8f8beada4bbba",
+      "size": 3810,
+      "storage": "inline"
+    },
+    {
+      "path": "vco_resrppd_w1_l60.spice",
+      "sha256": "d2c0dae50990e5cbd00703fcb2e85b762b83ccd4c71b3918fbab19cc76b51711",
+      "size": 414,
+      "storage": "inline"
+    }
+  ]
+}

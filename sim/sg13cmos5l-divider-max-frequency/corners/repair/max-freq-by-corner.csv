@@ -1,0 +1,19 @@
+mos_corner,temp_c,vdd_v,n_nominal,p_word,last_exact_fin_mhz,first_fail_fin_mhz,resolution_mhz,bound
+mos_ff,27,3.3,64,000000,1232,1248,16,exact at 1232 MHz, miscounts at 1248 MHz
+mos_ff,27,3.3,127,111111,1200,1216,16,exact at 1200 MHz, miscounts at 1216 MHz
+mos_fs,27,3.3,64,000000,1104,1120,16,exact at 1104 MHz, miscounts at 1120 MHz
+mos_fs,27,3.3,127,111111,1072,1088,16,exact at 1072 MHz, miscounts at 1088 MHz
+mos_sf,27,3.3,64,000000,1120,1136,16,exact at 1120 MHz, miscounts at 1136 MHz
+mos_sf,27,3.3,127,111111,1104,1120,16,exact at 1104 MHz, miscounts at 1120 MHz
+mos_ss,27,3.3,64,000000,992,1008,16,exact at 992 MHz, miscounts at 1008 MHz
+mos_ss,27,3.3,127,111111,976,992,16,exact at 976 MHz, miscounts at 992 MHz
+mos_tt,-40,3.3,64,000000,1312,1328,16,exact at 1312 MHz, miscounts at 1328 MHz
+mos_tt,-40,3.3,127,111111,1296,1312,16,exact at 1296 MHz, miscounts at 1312 MHz
+mos_tt,27,2.97,64,000000,1008,1024,16,exact at 1008 MHz, miscounts at 1024 MHz
+mos_tt,27,2.97,127,111111,992,1008,16,exact at 992 MHz, miscounts at 1008 MHz
+mos_tt,27,3.3,64,000000,1120,1136,16,exact at 1120 MHz, miscounts at 1136 MHz
+mos_tt,27,3.3,127,111111,1088,1104,16,exact at 1088 MHz, miscounts at 1104 MHz
+mos_tt,27,3.63,64,000000,1216,1232,16,exact at 1216 MHz, miscounts at 1232 MHz
+mos_tt,27,3.63,127,111111,1184,1200,16,exact at 1184 MHz, miscounts at 1200 MHz
+mos_tt,125,3.3,64,000000,880,896,16,exact at 880 MHz, miscounts at 896 MHz
+mos_tt,125,3.3,127,111111,864,880,16,exact at 864 MHz, miscounts at 880 MHz

@@ -2,9 +2,14 @@
 """Render the issue-#402 divider max-frequency campaign as `klt sim` decks
 requests that run against the **pinned** `ihp-sg13cmos5l` tree.
 
-    python3 -I gen_maxfreq_requests.py --pinned-pdk DIR [--outdir DIR] PHASE
+    python3 -I gen_maxfreq_requests.py --pinned-pdk DIR [--expected-manifest CSV] [--outdir DIR] PHASE
         [--units UID[,UID...]] [--brackets FILE] [--first-fail-mhz F --neighbor-mhz F]
-        [--timeout-s S]
+        [--timeout-s S] [--dut-snapshot FILE] [--ic-map FILE]
+
+A DUT snapshot that is not the schematic hierarchy (a flattened or PEX
+netlist renamed to `divider_chain`) names its latch states differently from
+the `.ic` lines the template carries: `--ic-map FILE` (JSON {template node:
+DUT node}) renames exactly those 26 nodes, and nothing else in the deck.
 
 PHASE is one of:
 
@@ -18,8 +23,18 @@ PHASE is one of:
             frequencies (640 -> 1562 MHz in 64 MHz steps plus 1562 MHz).
             Batch fleet.
   refine    interpolation points (--brackets FILE, the JSON the collector
-            writes) at REFINE_STEP_MHZ inside each cell's exact/fail
-            transition. Batch fleet.
+            writes) at REFINE_STEP_MHZ inside each established coarse bracket.
+            Missing lower coarse points defer refinement. Batch fleet.
+  detail    issue #514 endpoint screens (640 and 1562 MHz, both endpoint
+            codes, nine corners). Save stage counts and mean divider supply
+            current; at band top also dump both polarities through XFRT.
+  firstfail  per-stage counts at each failure with all lower requested points measured (--brackets).
+  alln      every programming word at 1562 MHz across the nine corners.
+  mech      issue #514's swallow-timing evidence: N=127 at 1562 MHz at the
+            nine corners plus both codes at mos_tt/125 C/640 MHz, per-stage
+            counts and a two-period dump of the XD0..XD2 modulus path
+            (mod0..mod2, the one-shot net1, the three cells' dq/dmodout and
+            the XD0 flops' state nodes) with the stage nodes. Batch fleet.
   controls  one 10 ps resolution-control unit at the nominal first-failing
             frequency plus two wave-dump units (first-fail + neighbour,
             N=64 nominal) for the failing-stage isolation. Batch fleet.
@@ -31,31 +46,44 @@ PHASE is one of:
             and its 27 C passing control, the frequency / MOS-corner /
             temperature / code bracket around it, and the 100 MHz controls
             (one with the functional deck's drive shape). Batch fleet.
+  repair    issue #515's fix evidence: the same 19-vector XD0 modulus-path
+            wave dump of the diag step-1 units (N=127, 640 MHz) at the hot
+            point, its 27 C control and the slow/hot point RECORD-002's
+            probes still missed (mos_ss/125 C), rendered against the
+            REPAIRED chain (`--dut-snapshot`, mandatory for this phase).
+            Batch fleet. The repaired chain's coarse/refine sweep is the
+            ordinary coarse/refine phase rendered with `--dut-snapshot`
+            into a separate --outdir, so RECORD-001's decks stay untouched.
 
-Why the pinned tree, and how: the fleet image's
-`/opt/pdk/ihp-sg13cmos5l` is the post-2026-10-15 `f7bca326...` install, not
-`sim/README.md`'s `PDK-PIN ihp-sg13cmos5l 607e18d4...`, and a record citing
-any other revision fails the item-9 gate. This generator uses the shared
+The historical divider campaign used the split CMOS5L tree at `607e18d4`
+beside SG13G2 at `5cccb161`. To replay it in a fresh directory, pass
+`--expected-manifest testbench/maxfreq/staged_pdk.sha256.csv` (bench-relative
+path). sim/README.md documents the current pin and the historical layout.
+This generator uses the shared
 `sim/tools/stage_pinned_pdk.py` staging (issue #544; the #318 mechanism
 introduced by `../../sg13cmos5l-vco-kvco-table/testbench/gen_rerun318.py`):
 the pinned tree's corner-library closure and OSDI objects are
 copied BESIDE the decks (`decks/models/`, `decks/osdi/`) and the decks name
 them by relative path, which `klt sim`'s deck-list preservation contract
 stages from the submitting host -- so the pinned bytes ship with the job
-and `$PDK_ROOT` is never read. The DUT itself is the frozen snapshot
-(../netlist-snapshots/divider_chain.spice) staged beside the decks the same
-way.
+and `$PDK_ROOT` is never read. The DUT itself is a frozen snapshot
+(../netlist-snapshots/, `divider_chain.spice` unless --dut-snapshot names
+another) staged beside the decks the same way, as `decks/divider_chain.spice`
+with its sha256 in `staged_dut.sha256`; the deck text does not depend on
+which DUT is staged (the deck only `.include`s that name), so a unit's deck
+sha256 is comparable across DUTs.
 
 The deck, per-unit timing and the drive shape (80 ps edges, ~50 % duty)
 are documented in tb_div_maxfreq.sp.tmpl's header. Outputs per phase:
 
   OUTDIR/decks/<uid>.sp          one rendered deck per unit (shipped byte for byte)
-  OUTDIR/decks/divider_chain.spice  the DUT, beside the decks (`​.include` resolves there)
+  OUTDIR/decks/divider_chain.spice  the DUT, beside the decks (`.include` resolves there)
   OUTDIR/decks/models/, osdi/    the staged pinned-PDK files
   OUTDIR/<phase>.request.json    one `decks[]` request per phase
   OUTDIR/manifest.json           uid -> unit metadata (read by collect_maxfreq.py)
-  OUTDIR/decks.sha256.csv        per-unit deck sha256 (attested independently by klt)
+  OUTDIR/<phase>.decks.sha256.csv  per-unit deck sha256 (attested independently by klt)
   OUTDIR/staged_pdk.sha256.csv   per-file sha256 of every staged pinned-PDK file
+  OUTDIR/staged_dut.sha256       sha256 and source of the staged DUT snapshot
 
 Submit with (host policy: grids go to the batch fleet, never local loops):
 
@@ -77,6 +105,9 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 RECORD = HERE.parent
 REPO = HERE.parents[2]
+
+sys.path.insert(0, str(HERE))  # python3 -I: no script dir
+from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, TOP_MHZ, refine_frequencies  # noqa: E402
 
 sys.path.insert(0, str(REPO / "sim" / "tools"))  # python3 -I: no script dir
 from stage_pinned_pdk import (  # noqa: E402
@@ -103,9 +134,6 @@ PVT = [
     ("mos_tt", 27, 2.97), ("mos_tt", 27, 3.63),
 ]
 WORDS = {64: "000000", 127: "111111"}   # written P5..P0, corners/func.csv convention
-COARSE_MHZ = list(range(640, 1537, 64)) + [1562]     # 16 points, 1536 = 640+14*64
-REFINE_STEP_MHZ = 16.0
-BOTTOM_MHZ, TOP_MHZ = COARSE_MHZ[0], COARSE_MHZ[-1]
 N_LIST = sorted(WORDS)
 
 # TSTOP = START_PERIODS*N/f + SETTLE_GUARD_S, scored window (collector):
@@ -123,6 +151,9 @@ SCORE_PERIODS = 4
 EDGE_P = 80e-12          # clock edge rate: the tb_div_speed.sp.tmpl convention
 FUNC_EDGE_P = 60e-12     # tb_div_func.sp.tmpl's drive: 60 ps edges and a
 FUNC_PW = 0.44           # pulse width of 0.44*T (RECORD-003's functional bench)
+# The template's `.ic <v(node)=value> ...` lines (the latch symmetry break).
+IC_LINE_RE = re.compile(r"(?m)^(\.ic\s+)(.*)$")
+IC_NODE_RE = re.compile(r"v\(([^)]+)\)")
 
 TIMEOUT_S = 900
 # diag: per-unit timeout by transient length. RECORD-001's 1.6 us N=127 units
@@ -210,7 +241,38 @@ def meas_lines(t, stage_counts, tstep_s):
     return lines
 
 
-def render_deck(meta, t):
+def ic_remap(text, ic_map):
+    """Rewrite the `.ic` lines' node names through `ic_map`.
+
+    `ic_map` is {template node: DUT node}, e.g. `xdiv.xd0.xdffq.m` ->
+    `xdiv.XD0_XDFFQ_M` for a DUT snapshot whose latch states sit under
+    another hierarchy than the one the template addresses (a PEX netlist,
+    flat inside one subcircuit, renamed to `divider_chain`). Only the `.ic` lines change: the drive, the
+    programming sources, the save list and the `.meas` nodes are top-level and
+    stay byte-identical, so both DUTs get the same stimulus and window. Every
+    `.ic` node must be mapped -- an unmapped one would address a node the DUT
+    does not have -- so a partial map is an error, not a smaller `.ic`.
+    """
+    if not ic_map:
+        return text
+    unmapped = []
+
+    def line(m):
+        def node(v):
+            name = v.group(1).lower()
+            if name not in ic_map:
+                unmapped.append(v.group(1))
+                return v.group(0)
+            return f"v({ic_map[name]})"
+        return m.group(1) + IC_NODE_RE.sub(node, m.group(2))
+
+    out = IC_LINE_RE.sub(line, text)
+    if unmapped:
+        raise SystemExit(f"ic map has no entry for .ic node(s) {sorted(set(unmapped))}")
+    return out
+
+
+def render_deck(meta, t, ic_map=None):
     mos, temp, vdd = meta["mos"], meta["temp"], meta["vdd"]
     word = meta["p_word"]
     pv = {i: (vdd if word[5 - i] == "1" else 0) for i in range(6)}
@@ -230,7 +292,12 @@ def render_deck(meta, t):
         post = (f"tran {g(tstep)} {g(t['tstop'])} 0 {g(tstep)}\n"
                 "linearize " + " ".join(nodes) + "\n"
                 "wrdata waves.txt " + " ".join(nodes))
-    text = (HERE / TMPL).read_text()
+    measurements = meas_lines(t, meta.get("stage_counts"), tstep)
+    if meta.get("supply_current"):
+        savelist += " i(vdd)"
+        measurements.append(f".meas tran i_vdd_avg avg i(vdd) from={g(t['t_settle'])} "
+                            f"to={g(t['t_score_end'])}")
+    text = ic_remap((HERE / TMPL).read_text(), ic_map)
     # render_deck substitutes with a global replace, so a token that injects
     # MULTI-LINE deck syntax (@POST@, @MEAS@) must occur exactly once in the
     # template: a second occurrence -- e.g. mentioned in this header comment
@@ -248,7 +315,7 @@ def render_deck(meta, t):
             ("@P0@", pv[0]), ("@P1@", pv[1]), ("@P2@", pv[2]),
             ("@P3@", pv[3]), ("@P4@", pv[4]), ("@P5@", pv[5]),
             ("@SAVELIST@", savelist), ("@TRAN@", tran), ("@POST@", post),
-            ("@MEAS@", "\n".join(meas_lines(t, meta.get("stage_counts"), tstep)))):
+            ("@MEAS@", "\n".join(measurements))):
         text = text.replace(token, str(value))
     if "@" in re.sub(r"(?m)^\*.*$", "", text):
         raise SystemExit(f"{meta['unit']}: unsubstituted @TOKEN@ left in deck")
@@ -263,7 +330,7 @@ def render_deck(meta, t):
 
 
 def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_conc=None,
-         job_timeout_s=None):
+         job_timeout_s=None, ic_map=None, ic_map_sha=None, max_workers=1):
     decks, rows, manifest = [], [], {}
     mpath = pathlib.Path(out) / "manifest.json"
     if mpath.exists():
@@ -274,7 +341,7 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
                    edge_p, high)
         t["vdd50"] = 0.5 * meta["vdd"]
         t["edge"] = f"{round(edge_p * 1e12)}p"
-        text = render_deck(meta, t)
+        text = render_deck(meta, t, ic_map)
         uid = meta["unit"]
         (decks_dir / f"{uid}.sp").write_text(text)
         u_to = meta.get("timeout_s", timeout_s)
@@ -285,7 +352,7 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
         m = dict(meta, tper_s=t["tper"], ch_s=t["ch"], tstop_s=t["tstop"],
                  t_settle_s=t["t_settle"], t_score_end_s=t["t_score_end"],
                  k_ck=t["k_ck"], k_fb=t["k_fb"],
-                 reltol=RELTOL, timeout_s=u_to, phase=phase)
+                 reltol=RELTOL, timeout_s=u_to, phase=phase, ic_map_sha256=ic_map_sha)
         manifest[uid] = m
         rows.append((uid, meta["n_nominal"], meta["mos"], meta["temp"], meta["vdd"],
                      meta["p_word"], meta["fin_mhz"], meta["tstep_ps"],
@@ -296,7 +363,7 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
         "decks": decks,
         "options": {"timeout_s": max((u["timeout_s"] for u in decks),
                                      default=timeout_s),
-                    "max_workers": 1},
+                    "max_workers": max_workers},
     }
     if backend == "batch":
         # models.pdk selects the fleet IMAGE only; the model bytes are the
@@ -321,17 +388,69 @@ def emit(out, decks_dir, phase, metas, backend, timeout_s, max_upj=None, max_con
     print(f"wrote {len(decks)} decks -> {name} (backend {backend})", flush=True)
 
 
-def stage_pinned(pdk, decks_dir):
+def stage_pinned(pdk, decks_dir, dut=None, *, expected_manifests=()):
     """Stage the pinned tree's model closure and OSDI objects beside the
-    decks (sim/tools/stage_pinned_pdk.py, issue #544) plus the DUT snapshot.
-    Returns the manifest rows.  Idempotent: skips files already staged with
-    the right bytes (the phases share one decks/ directory)."""
-    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI)
+    decks (sim/tools/stage_pinned_pdk.py, issue #544) plus the DUT snapshot
+    (`dut`, a repo-relative path; the RECORD-001 chain by default), and
+    record the staged DUT's sha256 beside the PDK manifest.  Returns the
+    PDK manifest rows. All phases sharing a decks/ directory must use
+    the same DUT bytes; the recorded hash also pins a missing staged DUT."""
     dst = decks_dir / DUT
-    snap = RECORD / "netlist-snapshots" / DUT
-    if not dst.exists() or sha256(dst) != sha256(snap):
+    snap = REPO / (dut or (RECORD / "netlist-snapshots" / DUT))
+    snap_hash = sha256(snap)
+    stamp = decks_dir.parent / "staged_dut.sha256"
+    recorded_mismatch = stamp.exists() and stamp.read_text().split(maxsplit=1)[:1] != [snap_hash]
+    if recorded_mismatch or (dst.exists() and sha256(dst) != snap_hash):
+        raise SystemExit(f"{decks_dir.parent}: different DUT already staged or recorded; "
+                         "use a separate --outdir for this snapshot")
+    staged = stage_pinned_pdk(pdk, decks_dir, ["cornerMOShv.lib"], OSDI,
+                              expected_manifests=expected_manifests)
+    if not dst.exists():
         shutil.copyfile(snap, dst)
+    source = snap.relative_to(REPO) if snap.is_relative_to(REPO) else snap
+    stamp.write_text(f"{sha256(dst)}  {source.as_posix()}\n")
     return staged
+
+
+def load_ic_map(path):
+    """(ic_map, sha256 | None) of the --ic-map JSON: keys lowered (SPICE node
+    names are case-insensitive), so a map may spell the template's nodes in
+    any case."""
+    if not path:
+        return None, None
+    raw = pathlib.Path(path).read_bytes()
+    doc = json.loads(raw)
+    if not isinstance(doc, dict) or not doc or not all(
+            isinstance(k, str) and isinstance(v, str) and v for k, v in doc.items()):
+        raise SystemExit(f"--ic-map {path}: expected a non-empty {{node: node}} JSON object")
+    return {k.lower(): v for k, v in doc.items()}, sha256(pathlib.Path(path))
+
+
+def diag_meta(n, mos, temp, fmhz, suffix, **extra):
+    """A 3.3 V per-stage-count unit at an arbitrary programming word
+    (six bits of N - 64), with the diag phase's per-unit timeout tier."""
+    f = fmhz * 1e6
+    tstop = max(START_PERIODS * n / f + SETTLE_GUARD_S, MIN_TSTOP_S)
+    meta = {"unit": unit_id(n, mos, temp, 3.3, fmhz, suffix),
+            "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
+            "temp": temp, "vdd": 3.3, "fin_mhz": float(fmhz),
+            "tstep_ps": 20.0, "stage_counts": True,
+            "timeout_s": next(to for lim, to in DIAG_TIMEOUT_TIERS
+                              if tstop <= lim)}
+    meta.update(extra)
+    return meta
+
+
+def diag_wave(meta):
+    """Add the 19-vector XD0/XD1 modulus-path dump to a diag_meta unit."""
+    f = meta["fin_mhz"] * 1e6
+    return dict(meta, waves=True,
+                wave_nodes=STAGE_NODES + [v for v, _ in DIAG_PROBES],
+                wave_names=["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb",
+                            "divout"] + [c for _, c in DIAG_PROBES],
+                wave_window_s=[SETTLE_PERIODS * meta["n_nominal"] / f
+                               - 1.0 / f,
+                               4.0 * meta["n_nominal"] / f + 1.0 / f])
 
 
 def diag_units():
@@ -342,53 +461,107 @@ def diag_units():
     RECORD-003's exact `mos_ss`/125 C point, the latter once more with the
     functional deck's drive shape (`_dv`)."""
     units = []
-
-    def add(n, mos, temp, fmhz, suffix, **extra):
-        f = fmhz * 1e6
-        tstop = max(START_PERIODS * n / f + SETTLE_GUARD_S, MIN_TSTOP_S)
-        meta = {"unit": unit_id(n, mos, temp, 3.3, fmhz, suffix),
-                "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
-                "temp": temp, "vdd": 3.3, "fin_mhz": float(fmhz),
-                "tstep_ps": 20.0, "stage_counts": True,
-                "timeout_s": next(to for lim, to in DIAG_TIMEOUT_TIERS
-                                  if tstop <= lim)}
-        meta.update(extra)
-        return meta
-
-    def wave(meta):
-        f = meta["fin_mhz"] * 1e6
-        return dict(meta, waves=True,
-                    wave_nodes=STAGE_NODES + [v for v, _ in DIAG_PROBES],
-                    wave_names=["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb",
-                                "divout"] + [c for _, c in DIAG_PROBES],
-                    wave_window_s=[SETTLE_PERIODS * meta["n_nominal"] / f
-                                   - 1.0 / f,
-                                   4.0 * meta["n_nominal"] / f + 1.0 / f])
-
     hot = dict(mos="mos_tt", temp=125, fmhz=640)
     for temp in (125, 27):
-        units.append(wave(add(127, "mos_tt", temp, 640, "_dw")))
+        units.append(diag_wave(diag_meta(127, "mos_tt", temp, 640, "_dw")))
     for fmhz in (200, 320, 480):
-        units.append(add(127, suffix="_d", **dict(hot, fmhz=fmhz)))
+        units.append(diag_meta(127, suffix="_d", **dict(hot, fmhz=fmhz)))
     for mos in ("mos_ss", "mos_ff", "mos_sf", "mos_fs"):
-        units.append(add(127, mos, 125, 640, "_d"))
+        units.append(diag_meta(127, mos, 125, 640, "_d"))
     for temp in (60, 85, 105):
-        units.append(add(127, "mos_tt", temp, 640, "_d"))
+        units.append(diag_meta(127, "mos_tt", temp, 640, "_d"))
     for n in (65, 66, 68, 72, 80, 96, 95, 126):
-        units.append(add(n, suffix="_d", **hot))
-    units.append(add(127, "mos_tt", 125, 100, "_d"))
-    units.append(add(127, "mos_ss", 125, 100, "_d"))
-    units.append(add(127, "mos_ss", 125, 100, "_dv", drive="func"))
+        units.append(diag_meta(n, suffix="_d", **hot))
+    units.append(diag_meta(127, "mos_tt", 125, 100, "_d"))
+    units.append(diag_meta(127, "mos_ss", 125, 100, "_d"))
+    units.append(diag_meta(127, "mos_ss", 125, 100, "_dv", drive="func"))
+    return units
+
+
+def repair_units():
+    """Issue #515's fix evidence on the repaired chain (`--dut-snapshot`):
+    the diag wave dump (same 19 vectors, so testbench/diag_events.py reads
+    both chains alike) of N=127 at 640 MHz at RECORD-002's failing point
+    (`mos_tt`/125 C), its 27 C passing control and the slow/hot point
+    (`mos_ss`/125 C) where the same 1.65 ns launch path is longest."""
+    return [diag_wave(diag_meta(127, mos, temp, 640, "_rw"))
+            for mos, temp in (("mos_tt", 125), ("mos_ss", 125), ("mos_tt", 27))]
+
+
+# mech wave units: the stage nodes, then the XD0..XD2 modulus path and the two
+# XD0 flops' state nodes (the template's .ic nodes). Every node exists in the
+# committed chain and in each structural candidate, so the same vectors read
+# the swallow timing of both.
+MECH_PROBES = [
+    ("xdiv.mod0", "mod0"), ("xdiv.mod1", "mod1"), ("xdiv.mod2", "mod2"),
+    ("xdiv.net1", "net1"),
+    ("xdiv.xd0.dq", "xd0_dq"), ("xdiv.xd0.dmodout", "xd0_dmodout"),
+    ("xdiv.xd0.xdffq.m", "xd0_dffq_m"), ("xdiv.xd0.xdffq.s", "xd0_dffq_s"),
+    ("xdiv.xd0.xdffm.m", "xd0_dffm_m"), ("xdiv.xd0.xdffm.s", "xd0_dffm_s"),
+    ("xdiv.xd1.dq", "xd1_dq"), ("xdiv.xd1.dmodout", "xd1_dmodout"),
+    ("xdiv.xd2.dq", "xd2_dq"), ("xdiv.xd2.dmodout", "xd2_dmodout"),
+]
+# The hot corner at the band floor: the 125 C point is where the candidates'
+# XD0 flops change regime, at both ends of the band.
+MECH_FLOOR = ("mos_tt", 125, 3.3)
+
+
+def frontend_units(phase, brackets):
+    """Operating points for the structural candidates and the matched comparator."""
+    if phase == "firstfail":
+        cells = json.loads(pathlib.Path(brackets).read_text())["cells"]
+        points = [(c["mos"], c["temp"], c["vdd"], c["n_nominal"], int(c["first_fail_mhz"]))
+                  for c in cells if c["first_fail_mhz"] is not None]
+    elif phase == "mech":
+        points = [(mos, temp, vdd, 127, TOP_MHZ) for mos, temp, vdd in PVT]
+        points.append((*MECH_FLOOR, 127, BOTTOM_MHZ))
+        points.append((*MECH_FLOOR, 64, BOTTOM_MHZ))
+    else:
+        codes = range(64, 128) if phase == "alln" else N_LIST
+        freqs = (TOP_MHZ,) if phase == "alln" else (BOTTOM_MHZ, TOP_MHZ)
+        points = [(mos, temp, vdd, n, freq) for mos, temp, vdd in PVT
+                  for n in codes for freq in freqs]
+
+    # First seven wrdata vectors match retiming-sizing RECORD-003's analyze_waves.py.
+    names = ["ck", "divout", "fb", "xdiv.xfrt.clkb", "xdiv.xfrt.m", "xdiv.xfrt.s",
+             "xdiv.xfrt.sb"] + [f"xdiv.ck{i}" for i in range(1, 6)]
+    units = []
+    for mos, temp, vdd, n, freq in points:
+        meta = {"unit": unit_id(n, mos, temp, vdd, freq, "_" + phase),
+                "n_nominal": n, "p_word": format(n - 64, "06b"), "mos": mos,
+                "temp": temp, "vdd": vdd, "fin_mhz": freq, "tstep_ps": 20.0}
+        if phase == "mech":
+            f = freq * 1e6
+            meta.update(stage_counts=True, supply_current=True, waves=True,
+                        wave_nodes=STAGE_NODES + [f"v({node})" for node, _ in MECH_PROBES],
+                        wave_names=[node[2:-1].split(".")[-1] for node in STAGE_NODES]
+                        + [name for _, name in MECH_PROBES],
+                        wave_window_s=[SETTLE_PERIODS * n / f, 4.0 * n / f])
+        elif phase != "alln":
+            meta.update(stage_counts=True, supply_current=True)
+            if freq == TOP_MHZ:
+                meta.update(waves=True, wave_nodes=[f"v({node})" for node in names],
+                            wave_names=[node.split(".")[-1] for node in names])
+        units.append(meta)
     return units
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-pdk", default=None,
-                    help="the ihp-sg13cmos5l tree at sim/README.md's PDK-PIN "
-                         "revision 607e18d4... (required)")
+                    help="ihp-sg13cmos5l tree supplying the models and OSDI objects")
+    ap.add_argument("--expected-manifest", type=pathlib.Path,
+                    help="require the staged names and hashes from this CSV. Any existing "
+                         "staged_pdk.sha256.csv in the output directory must also match.")
     ap.add_argument("--outdir", default=str(pathlib.Path(HERE) / "maxfreq"))
-    ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag"])
+    ap.add_argument("phase", choices=["anchors", "coarse", "refine", "controls", "diag",
+                                      "repair", "detail", "alln", "firstfail", "mech"])
+    ap.add_argument("--dut-snapshot", default=None,
+                    help="repo-relative DUT netlist staged beside the decks as "
+                         "divider_chain.spice; default netlist-snapshots/"
+                         "divider_chain.spice (RECORD-001's chain). Required by the "
+                         "repair phase; use a separate --outdir with it so the "
+                         "default chain's decks are not restaged.")
     ap.add_argument("--units", default=None,
                     help="emit a request with only these unit ids (comma-separated); "
                          "manifest gains the phase's other units only when they are "
@@ -404,19 +577,41 @@ def main():
                     help="controls: extra resolution-control points at half the "
                          "sweep timestep (comma-separated MHz), e.g. the nominal "
                          "cell's exact/fail boundary pair")
+    ap.add_argument("--ic-map", default=None,
+                    help="JSON {template .ic node: DUT node} renaming the latch "
+                         "initial-condition nodes for a --dut-snapshot whose states "
+                         "sit under another hierarchy (e.g. a PEX netlist renamed "
+                         "to divider_chain: xdiv.xd0.xdffq.m -> xdiv.XD0_XDFFQ_M). "
+                         "Only the .ic lines change; every .ic node must be mapped.")
     ap.add_argument("--timeout-s", type=int, default=TIMEOUT_S)
     ap.add_argument("--max-units-per-job", type=int, default=None,
                     help="batch shard size; default floor((3600-120)/timeout-s)")
+    ap.add_argument("--job-timeout-s", type=int, default=None,
+                    help="any sweep phase: request.batch.job_timeout_s, the "
+                         "caller-stated wall bound of one shard (<= 3600); with it "
+                         "the serial ceiling no longer limits the shard size")
+    ap.add_argument("--max-workers", type=int, default=1,
+                    help="any sweep phase: options.max_workers, how many "
+                         "units one shard's worker pool runs at once")
     args = ap.parse_args()
+    if args.phase in ("detail", "alln", "firstfail", "mech") and not args.dut_snapshot:
+        ap.error("pass --dut-snapshot for the candidate or sized comparator")
+    if args.phase == "firstfail" and not args.brackets:
+        ap.error("firstfail needs --brackets FILE from the candidate sweep")
 
     pdk = resolve_pinned_pdk(args.pinned_pdk, prog="gen_maxfreq_requests.py",
                              allow_env=False)
     out = pathlib.Path(args.outdir).resolve()
     decks_dir = out / "decks"
-    decks_dir.mkdir(parents=True, exist_ok=True)
-    staged = stage_pinned(pdk, decks_dir)
-    write_staged_manifest(out / "staged_pdk.sha256.csv", staged,
-                          sort_rows=True)
+    if args.phase == "repair" and not args.dut_snapshot:
+        raise SystemExit("the repair phase measures the repaired chain: pass "
+                         "--dut-snapshot netlist-snapshots/<repaired>.spice")
+    manifest_path = out / "staged_pdk.sha256.csv"
+    references = [args.expected_manifest] if args.expected_manifest is not None else []
+    if manifest_path.exists():
+        references.append(manifest_path)
+    staged = stage_pinned(pdk, decks_dir, args.dut_snapshot, expected_manifests=references)
+    write_staged_manifest(manifest_path, staged, sort_rows=True)
 
     max_upj = args.max_units_per_job or max(1, (3600 - 120) // args.timeout_s)
     keep = set(args.units.split(",")) if args.units else None
@@ -429,6 +624,19 @@ def main():
             raise SystemExit(f"--units: none of {sorted(keep)} is a {args.phase} unit")
         return sel
 
+    ic_map, ic_sha = load_ic_map(args.ic_map)
+
+    def emit_phase(*a, **k):
+        k.setdefault("ic_map", ic_map)
+        k.setdefault("ic_map_sha", ic_sha)
+        return emit(*a, **k)
+
+    if args.phase in ("detail", "alln", "firstfail", "mech"):
+        metas = frontend_units(args.phase, args.brackets)
+        emit_phase(out, decks_dir, args.phase, filt(metas), "batch", args.timeout_s, max_upj, 6,
+                   job_timeout_s=args.job_timeout_s, max_workers=args.max_workers)
+        return
+
     if args.phase == "anchors":
         metas = []
         for fmhz in (640, 1280):
@@ -437,7 +645,7 @@ def main():
                           "n_nominal": 64, "p_word": WORDS[64], "mos": mos,
                           "temp": temp, "vdd": vdd, "fin_mhz": float(fmhz),
                           "tstep_ps": 20.0, "stage_counts": True})
-        emit(out, decks_dir, "anchors", filt(metas), "local", args.timeout_s)
+        emit_phase(out, decks_dir, "anchors", filt(metas), "local", args.timeout_s)
         return
 
     if args.phase == "diag":
@@ -445,7 +653,15 @@ def main():
         # per-unit timeout: a deck-list request's default bound is the serial
         # sum of every deck's timeout, which this bracket's span overflows.
         metas = filt(diag_units())
-        emit(out, decks_dir, "diag", metas, "batch", args.timeout_s, 1, 8,
+        emit_phase(out, decks_dir, "diag", metas, "batch", args.timeout_s, 1, 8,
+             max(m["timeout_s"] for m in metas))
+        return
+
+    if args.phase == "repair":
+        # one unit per job, as diag: the whole-job bound is the largest
+        # per-unit timeout, not the serial sum of the decks'.
+        metas = filt(repair_units())
+        emit_phase(out, decks_dir, "repair", metas, "batch", args.timeout_s, 1, 3,
              max(m["timeout_s"] for m in metas))
         return
 
@@ -458,7 +674,12 @@ def main():
                                   "n_nominal": n, "p_word": WORDS[n], "mos": mos,
                                   "temp": temp, "vdd": vdd, "fin_mhz": float(fmhz),
                                   "tstep_ps": 20.0})
-        emit(out, decks_dir, "coarse", filt(metas), "batch", args.timeout_s, max_upj, 6)
+        # A caller-stated job bound packs a whole bracket's units into few
+        # wide shards (one fleet launch each); without it the serial ceiling
+        # keeps the default three-unit shards.
+        emit_phase(out, decks_dir, "coarse", filt(metas), "batch", args.timeout_s, max_upj, 6,
+                   job_timeout_s=args.job_timeout_s,
+                   max_workers=args.max_workers if args.job_timeout_s else 1)
         return
 
     if args.phase == "refine":
@@ -467,18 +688,19 @@ def main():
         brackets = json.loads(pathlib.Path(args.brackets).read_text())
         metas = []
         for b in brackets["cells"]:
-            lo, hi = b["last_exact_mhz"], b["first_fail_mhz"]
-            if lo is None or hi is None:
-                continue  # one-sided bound: nothing to interpolate
-            f = lo + REFINE_STEP_MHZ
-            while f < hi - 1e-9:
+            missing = b.get("missing_lower_mhz", [])
+            if any(f in COARSE_MHZ for f in missing):
+                continue  # a late coarse measurement could move this bracket
+            frequencies = missing or refine_frequencies(b["last_exact_mhz"], b["first_fail_mhz"])
+            for f in frequencies:
                 metas.append({"unit": unit_id(b["n_nominal"], b["mos"], b["temp"],
                                               b["vdd"], int(round(f)), "_r"),
                               "n_nominal": b["n_nominal"], "p_word": WORDS[b["n_nominal"]],
                               "mos": b["mos"], "temp": b["temp"], "vdd": b["vdd"],
-                              "fin_mhz": round(f, 3), "tstep_ps": 20.0})
-                f += REFINE_STEP_MHZ
-        emit(out, decks_dir, "refine", filt(metas), "batch", args.timeout_s, max_upj, 4)
+                              "fin_mhz": f, "tstep_ps": 20.0})
+        emit_phase(out, decks_dir, "refine", filt(metas), "batch", args.timeout_s, max_upj, 4,
+                   job_timeout_s=args.job_timeout_s,
+                   max_workers=args.max_workers if args.job_timeout_s else 1)
         return
 
     # controls
@@ -508,7 +730,7 @@ def main():
                           "n_nominal": 64, "p_word": WORDS[64], "mos": mos,
                           "temp": temp, "vdd": vdd, "fin_mhz": fmhz,
                           "tstep_ps": 10.0})
-    emit(out, decks_dir, "controls", filt(metas), "batch", args.timeout_s, max_upj, 4)
+    emit_phase(out, decks_dir, "controls", filt(metas), "batch", args.timeout_s, max_upj, 4)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "pex",
+    "message": "--extract-only cannot be combined with a testbench request: it extracts and reports only, so there is no measurement leg for that to apply to"
+  }
+}

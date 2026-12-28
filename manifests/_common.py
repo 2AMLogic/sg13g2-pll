@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Helpers shared by the manifests/ coverage gates and their self-tests.
 
-Six facts live here instead of once per gate:
+Shared evidence conventions:
 
   * `record_from_evidence` / `record_from_manifest` -- the authoritative
     layout record is the directory of the manifest's `4.analog` file
@@ -28,6 +28,8 @@ Six facts live here instead of once per gate:
   * `check_hash_bound` -- the adjacent-GDS binding pair (GDS present,
     recorded hash equal) with the caller's mismatch wording, the one check
     behind "hash-bound evidence" in all four gates.
+  * `gds_citations` -- the repo-relative GDS paths accepted by the PEX and
+    ERC gates for reports that use scoped paths.
 
 Stdlib only (`manifests/README.md`) and side-effect-free on import. Callers
 reach it with the idiom the gates already use:
@@ -41,6 +43,19 @@ import sys
 from pathlib import Path
 
 
+# Physical evidence whose layout predates the current schematic. The tracking
+# issue refreshes the layout, LVS and PEX before the block can be cited again.
+# divider_chain: #514 landed the tspc_mstg_xd2 front end (div23_cell_first as
+# swallow_aoi31 + dff_tspc + inv_hv + and_tg + dff_dynamic_tg, XD1/XD2 as
+# div23_cell_fast), so pll_divider_chain.gds (record 20261225-163316-cc8284e2,
+# the DR-017/DR-018 sized chain) no longer matches its export; #735 redraws
+# the cell and re-runs LVS, ERC and PEX. Earlier entries: cp's, retired by #683
+# (the DR-010 Amendment 1 redraw) as #195 retired cp's first, and
+# divider_chain's, retired by #519. Every other block is held to the full
+# freshness checks.
+STALE_PENDING = {"divider_chain": "#735"}
+
+
 def sha256_file(path):
     """`"sha256:" + sha256` of the file at `path`, read in chunks."""
     h = hashlib.sha256()
@@ -48,6 +63,22 @@ def sha256_file(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return "sha256:" + h.hexdigest()
+
+
+def gds_citations(root, gds):
+    """Return the record's GDS path and its verified store path, if present.
+
+    klt can record the resolved path of a deduplicated GDS (#646). That
+    target must be in the sibling reports/objects directory and named by
+    the SHA-256 of the layout bytes.
+    """
+    paths = {gds.relative_to(root).as_posix()}
+    if gds.is_symlink() and gds.is_file():
+        target = gds.resolve()
+        if target.parent == gds.parent.parent / "objects" \
+                and target.name == sha256_file(gds).removeprefix("sha256:"):
+            paths.add(target.relative_to(root).as_posix())
+    return paths
 
 
 def load(path):

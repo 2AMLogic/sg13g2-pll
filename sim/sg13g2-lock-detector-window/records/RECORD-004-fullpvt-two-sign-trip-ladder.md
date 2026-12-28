@@ -37,16 +37,22 @@ flag never left its rail inside an observation window at any of 9,149 settled co
   options (`reltol=1e-3 abstol=1e-10 vntol=1e-5 chgtol=1e-13 itl4=5000
   gmin=1e-11`), `tstep = T_ref/25`, `.ic` starts and the four-RC settling
   budget; only the copies per deck and the reported windows differ.
-- **Model provenance (open)**. The original jobs resolved `cornerMOShv.lib`,
-  `cornerRES.lib`, `cornerCAP.lib` and the `psp103`, `psp103_nqs`, `mosvar`
-  and `r3_cmc` OSDI objects on each runner through `$PDK_ROOT/ihp-sg13g2`.
-  The dispatch host and staged replacement request used PDK ihp-sg13g2 revision
-  `5cccb161f7492697cfa52eb14dc03beb00bdca9e` (IHP-Open-PDK v0.3.0). The retained job ledger
-  identifies the jobs and instance types but supplies no image ID or manifest
-  associating those model bytes with the jobs. The runner revision remains
-  unverified. A replacement 135-unit delay request staged the closure from
-  the pin, passed the batch dry run, and stopped on upload (`klt-sim-d4b62a0b1727`,
-  missing `batch-runner-submit` profile). It produced no measurements.
+- **Model provenance (recovered 2026-12-28)**. The original jobs resolved the
+  model cards and OSDI objects on each runner through `$PDK_ROOT/ihp-sg13g2`.
+  All 20 contributing jobs have a launch record naming AMI
+  `ami-001472b34c8e75632` (image pin digest `e100670f...`), and a
+  `worker_environment.json` naming PDK 0.3.0 install sha256 `8427eaeb...`
+  (`corners/fullpvt_runner_models.tsv`). That hash is the image's pinned PDK
+  artifact (`ngspice47p1-ihp-sg13g2-0.3.0-pycell1-osdi-noble-x86_64.tar.gz`).
+  The artifact was downloaded and hashed. Its model cards and OSDI objects
+  (`corners/fullpvt_runner_model_files.sha256.csv`) are byte-identical to the
+  16 SG13G2 files staged from PDK ihp-sg13g2 revision
+  `5cccb161f7492697cfa52eb14dc03beb00bdca9e` (IHP-Open-PDK v0.3.0) in the SG13CMOS5L lane's
+  `staged_pdk_pinned303.sha256.csv`; `cornerCAP.lib`, not in that manifest,
+  matches the dispatch host's 0.3.0 install. The per-file link rests on the
+  runner's install marker: the jobs did not hash individual files at run time.
+  A replacement delay request (`klt-sim-d4b62a0b1727`) failed on upload and
+  produced no measurements; it is not needed for this link.
 - **Tools**: ngspice-47 on the fleet (`engine_version` 47), runner klt
   0.10.0, client `klt` 0.10.8.dev231+g8dc62a87db67. Two single-unit debug
   probes on the dispatch host (ngspice-47p1) reproduced the deck's measures
@@ -171,9 +177,9 @@ flag never left its rail inside an observation window at any of 9,149 settled co
   reduce 50 W/sl50_{0,1,2,3,4,5} W/rf50_{0,1,2,3}
   ```
 
-  `rf24_1` (67 corners) was absent at reduction. A fresh run may change
-  convergence or extend coverage. Keep its outputs and model manifest
-  identifiable by job ID.
+  `rf24_1` (67 corners, `klt-sim-0e903a9f75be`) was absent at reduction and is
+  not part of these results. Reducing it, or a fresh run, may change
+  convergence or extend coverage. Keep outputs identifiable by job ID.
 - **Host / job ids** (`corners/fullpvt_jobs.tsv`; submitted from the dispatch
   worker, instances varied, Spot): | work | content | job id | passed | errored | units | instance | elapsed s | result |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -192,7 +198,7 @@ flag never left its rail inside an observation window at any of 9,149 settled co
 | `sl50_5` | 50 MHz anchors | klt-sim-777d0c07e899 | 175 | 1 | 176 | c7i.4xlarge | 1368 | units errored |
 | `rf3p5` | 3.5 MHz refinement | klt-sim-9e288ea68423 | 534 | 6 | 540 | m6i.4xlarge | 808 | units errored |
 | `rf24_0` | 24.4 MHz refinement | klt-sim-26f6bb82d41b | 269 | 3 | 272 | m6i.4xlarge | 1872 | units errored; 1 earlier launches refused or failed (batch_no_capacity) |
-| `rf24_1` | 24.4 MHz refinement (67 planned corners) | | | | | | Four refused or failed launches reported. Job ID and terminal status unverified. No output used. |
+| `rf24_1` | 24.4 MHz refinement (67 corners) | klt-sim-0e903a9f75be | 264 | 4 | 268 | m6i.4xlarge | 1893 (instance wall clock) | units errored; launched 04:04 UTC after four refused or failed launches; finished after this record's reduction. Not reduced. |
 | `rf50_0` | 50 MHz refinement | klt-sim-bed4eb7c46f9 | 135 | 1 | 136 | m6i.4xlarge | 1427 | units errored; 1 earlier launches refused or failed (batch_no_capacity) |
 | `rf50_1` | 50 MHz refinement | klt-sim-7d79518bc037 | 135 | 1 | 136 | m6i.4xlarge | 1451 | units errored |
 | `rf50_2` | 50 MHz refinement | klt-sim-9f4c6ff374ad | 135 | 1 | 136 | m6i.4xlarge | 1452 | units errored; 1 earlier launches refused or failed (batch_no_capacity) |
@@ -214,10 +220,12 @@ flag never left its rail inside an observation window at any of 9,149 settled co
 
   Twelve primary refinement units also aborted (6 / 3 / 3 by increasing
   frequency). Thus the raw tables contain 17 failed units × 2 signs = 34
-  aborted copies. Filtering `unit_status=aborted` lists every unit. The
-  earlier run note mentions a later `retry2` submission. No job ID or
-  completion report was retained here, so launch and outcome are unverified.
-  No rows from it are used. Among 9,150 completed copies, one 50 MHz
+  aborted copies. Filtering `unit_status=aborted` lists every unit. An earlier
+  run note mentions a later `retry2` submission. The fleet's launch records
+  for this builder sweep (2026-12-20, 02:00-06:00 UTC) hold no `retry2` job:
+  their only SG13G2 job outside the earlier ledger is `rf24_1`, and the other
+  five unlisted jobs are in the SG13CMOS5L ledger. So no `retry2` instance was
+  launched in that window. Among 9,150 completed copies, one 50 MHz
   discharged copy at `mos_ff/res_typ/cap_typ/−40 °C/3.3 V` was drifting.
   Regrading all windows with the corrected exponential limit gives maximum
   absolute corrections of 50.3, 186.8 and 88.2 mV at 3.5, 24.4 and 50 MHz.
@@ -279,8 +287,8 @@ edge and one has the inconsistent assertion ladder described above.
 ### 3. 24.4 MHz (`corners/fullpvt_trips_24p4mhz.csv`)
 
 Anchors: 1080 decks, all four shards complete; refinement: 540 decks scheduled, one of two
-shards complete (68 of 135 corners) when this record was reduced — the other shard's job was
-still queued on the fleet's vCPU budget; `tstop` 18.6–55.3 µs. Units: 2692 copies completed, 12
+shards complete (68 of 135 corners) when this record was reduced — the other shard's job
+(`rf24_1`) launched at 04:04 UTC and finished later; `tstop` 18.6–55.3 µs. Units: 2692 copies completed, 12
 aborted; no TOG, none drifting.
 
 | Rows (corner × sign) | verdict pass / miss / unresolved | assertion | release | hysteresis ok / fail / unresolved | reach inside `T_ref/2` | steady |
@@ -389,8 +397,9 @@ Of the 9,150 completed copies, 9,149 also met the VWIN settling criterion.
 - Hysteresis remains undecided on 149 rows at 24.4 MHz, 186 at 50 MHz
   (including the inconsistent ladder), and 92 at 3.5 MHz.
 - Reach remains undecided on 47 rows at 50 MHz and 12 at 24.4 MHz.
-- The 34 aborted copies, the unmeasured second 24.4 MHz refinement shard,
-  the ultimate disposition of `retry2` and the original runner model bytes.
+- The 34 aborted copies, and the second 24.4 MHz refinement shard
+  (`klt-sim-0e903a9f75be`, finished but not reduced; its report is
+  `corners/rf24_1_report_unreduced.json.gz`).
 - Anything in "Coverage and gaps".
 
 ## Consumers

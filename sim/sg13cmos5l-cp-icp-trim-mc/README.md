@@ -33,17 +33,25 @@ ngspice: the `mos_{tt,ss,ff,sf,fs}_mismatch` sections of `cornerMOShv.lib`
 pull in `sg13g2_moshv_mismatch.lib` (one-sigma Pelgrom-style parameters) and
 `sg13g2_moshv_mod_mismatch.lib`, whose instance parameters are `agauss(...)`
 draws of the form `agauss(w, sigma, (mm_ok != 1 ? 0 : 1))`. The gate is the
-**subcircuit instance parameter `mm_ok`**, and IHP moved its default between
-the two `ihp-sg13cmos5l` revisions `../README.md` names:
+**subcircuit instance parameter `mm_ok`**. The eight model libraries in
+this closure are symlinks from `ihp-sg13cmos5l` into the sibling
+`ihp-sg13g2` tree. The sibling supplies the defaults.
 
-| Tree | `.subckt sg13_hv_[np]mos … mm_ok=` | Enable lives in |
-|---|---|---|
-| `PDK-PIN` `607e18d4…` (the repo's reproducibility target) | `1` | the model file's own default |
-| install pin `f7bca326…` (what the fleet image and `$PDK_ROOT` carry today) | `0` | the xschem symbol, which now netlists `mm_ok=@mm_ok` per instance |
+| Layout | `ihp-sg13cmos5l` | `ihp-sg13g2` | HV MOS default | Request generation |
+|---|---|---|---|---|
+| Recorded campaign | `607e18d4…` | `5cccb161…` | `mm_ok=1` | Accepted |
+| Repository cold start | `f7bca326…` | `5cccb161…` | `mm_ok=1` | Accepted |
+| Both trees from the same newer commit | `f7bca326…` | `f7bca326…` | `mm_ok=0` | Rejected |
+
+With the cold-start pair, the eight resolved libraries match the SHA-256
+digests in [RECORD-002](records/RECORD-002-cp-mismatch-mc-yield.md). With
+both trees at `f7bca326…`, four libraries differ. The three OSDI objects
+are local builds with separate digests. The comparison covers model libraries
+and request generation.
 
 `design/sg13cmos5l/netlist/cp.spice` was netlisted with the **older**
-symbols, so its MOS instance lines carry no `mm_ok=` at all. Run this bench
-against the newer tree and every `agauss` collapses to its nominal: the
+symbols, so its MOS instance lines carry no `mm_ok=` at all. With
+`mm_ok=0` every `agauss` collapses to its nominal and the
 campaign returns **sigma exactly 0 on every measurement**, with no error, no
 warning and `status: pass`. A zero-spread run is indistinguishable from a
 perfectly matched circuit unless you already know to look.
@@ -192,12 +200,18 @@ re-grade — see `records/RECORD-003`, "The `negative_control` warning".
 
 ## Cold start
 
-The pinned tree is an `ihp-sg13cmos5l` git checkout at `../README.md`'s
-`PDK-PIN ihp-sg13cmos5l 607e18d4…`. On the fleet workers it is the
+To reproduce this campaign, place an `ihp-sg13cmos5l` git checkout at
+`607e18d4bd9214a52575c194b4181ef449f9252f` beside `ihp-sg13g2` at
+`5cccb161f7492697cfa52eb14dc03beb00bdca9e`. On the fleet workers the
+historical CMOS5L checkout is the
 `~/share/pdk/ihp-sg13cmos5l.bak-<timestamp>` directory the 2026-10-15 PDK
-sync renamed aside (`git rev-parse HEAD` must print the pin); elsewhere,
-clone that commit. `$PDK_ROOT` is deliberately **not** used — see "Mismatch
-is PDK-revision sensitive" above.
+sync renamed aside. Verify its revision with `git rev-parse HEAD`; elsewhere,
+clone that commit. Check the resolved files against RECORD-002's staged
+input digests, including the three OSDI objects. Supply the historical
+CMOS5L checkout through `--pinned-pdk`. The repository cold-start pair
+also passes the generator's `mm_ok` check (see "Mismatch is PDK-revision
+sensitive" above). The check follows each `mos_*_mismatch` section's
+includes and reports the resolved file declaring each HV device's default.
 
     export PINNED_PDK=<ihp-sg13cmos5l checkout at 607e18d4...>
     cd sim/sg13cmos5l-cp-icp-trim-mc

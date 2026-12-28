@@ -1,0 +1,14 @@
+dump | ck first 1.65 V rise ns | ck1 first 10% rise ns | ck1 rises | ck1 median 10-90 ns | ck1 max 10-90 ns
+waves-extracted-125c-f0480-r8.txt | 0.040 | 2.834 | 15 | 0.547 | 0.548
+waves-extracted-125c-f0512-r8.txt | 0.040 | 2.709 | 16 | 0.546 | 0.547
+waves-extracted-125c-f0544-r8.txt | 0.040 | 2.600 | 17 | 0.545 | 0.546
+waves-extracted-125c-f0576-r8.txt | 0.040 | 2.505 | 18 | 0.545 | 0.546
+waves-extracted-125c-f0608-r8.txt | 0.040 | 2.421 | 19 | 0.546 | 0.547
+waves-extracted-125c-r8.txt | 0.040 | 2.347 | 14 | 0.547 | 0.554
+waves-extracted-27c-r8.txt | 0.040 | 2.189 | 20 | 0.447 | 0.447
+waves-schematic-125c-f0480-r8.txt | 0.040 | 2.646 | 15 | 0.389 | 0.390
+waves-schematic-125c-f0512-r8.txt | 0.040 | 2.517 | 16 | 0.389 | 0.390
+waves-schematic-125c-f0544-r8.txt | 0.040 | 2.404 | 17 | 0.389 | 0.391
+waves-schematic-125c-f0576-r8.txt | 0.040 | 2.303 | 18 | 0.389 | 0.390
+waves-schematic-125c-f0608-r8.txt | 0.040 | 2.214 | 19 | 0.388 | 0.390
+waves-schematic-125c-r8.txt | 0.040 | 2.134 | 20 | 0.388 | 0.389

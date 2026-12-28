@@ -1,0 +1,487 @@
+{
+  "cell_name": "pll_cp",
+  "gds": "pll_cp.gds",
+  "strategy": "single_row",
+  "spacing_um": 6.0,
+  "placements": {
+    "cp_nfet_w2_l0p5": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "cp_nfet_w2_l1": {
+      "x": 14.56,
+      "y": 0.0
+    },
+    "cp_nfet_w2_l3": {
+      "x": 29.12,
+      "y": 0.0
+    },
+    "cp_nfet_w6_l0p3": {
+      "x": 39.72,
+      "y": 0.0
+    },
+    "cp_nfet_w8_l1": {
+      "x": 62.28,
+      "y": 0.0
+    },
+    "cp_nfet_w12_l1": {
+      "x": 108.76,
+      "y": 0.0
+    },
+    "cp_nfet_w64_l2": {
+      "x": 129.36,
+      "y": 0.0
+    },
+    "cp_pfet_w5_l0p5": {
+      "x": 267.92,
+      "y": 0.0
+    },
+    "cp_pfet_w6_l0p3": {
+      "x": 288.48,
+      "y": 0.0
+    },
+    "cp_pfet_w6_l3": {
+      "x": 311.04,
+      "y": 0.0
+    },
+    "cp_pfet_w9_l0p5": {
+      "x": 325.64,
+      "y": 0.0
+    },
+    "cp_pfet_w24_l1": {
+      "x": 354.2,
+      "y": 0.0
+    },
+    "cp_pfet_w36_l1": {
+      "x": 464.68,
+      "y": 0.0
+    },
+    "cp_pfet_w96_l2": {
+      "x": 509.28,
+      "y": 0.0
+    }
+  },
+  "terminal_count": 98,
+  "unrouted_ports": [],
+  "routing": {
+    "style": "per-net Metal3 track over per-terminal Metal2 risers",
+    "riser_layer": "Metal2.drawing (10/0)",
+    "trunk_layer": "Metal3.drawing (30/0)",
+    "label_layer": "Metal3.pin (30/2)",
+    "wire_width_um": 0.3,
+    "track_pitch_um": 0.6,
+    "channel_y0_um": 9.22,
+    "net_count": 22,
+    "routed_net_count": 22,
+    "wire_length_um": 5293.66,
+    "nets": [
+      {
+        "net": "DN",
+        "track": 0,
+        "trunk_y_um": 9.22,
+        "trunk_x_um": [
+          4.83,
+          275.75
+        ],
+        "pin_count": 3,
+        "pins": [
+          "cp_nfet_w2_l0p5.U1_G",
+          "cp_nfet_w6_l0p3.U0_G",
+          "cp_pfet_w5_l0p5.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 289.35
+      },
+      {
+        "net": "DNB",
+        "track": 1,
+        "trunk_y_um": 9.82,
+        "trunk_x_um": [
+          6.31,
+          277.23
+        ],
+        "pin_count": 3,
+        "pins": [
+          "cp_nfet_w2_l0p5.U1_D",
+          "cp_nfet_w6_l0p3.U1_G",
+          "cp_pfet_w5_l0p5.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 290.11
+      },
+      {
+        "net": "IBN",
+        "track": 2,
+        "trunk_y_um": 10.42,
+        "trunk_x_um": [
+          63.15,
+          109.63
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_nfet_w8_l1.U0_G",
+          "cp_nfet_w8_l1.U2_G",
+          "cp_nfet_w8_l1.U3_D",
+          "cp_nfet_w12_l1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 73.95
+      },
+      {
+        "net": "IBP",
+        "track": 3,
+        "trunk_y_um": 11.02,
+        "trunk_x_um": [
+          355.07,
+          465.55
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_pfet_w24_l1.U0_G",
+          "cp_pfet_w24_l1.U2_G",
+          "cp_pfet_w24_l1.U3_D",
+          "cp_pfet_w36_l1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 140.35
+      },
+      {
+        "net": "ICN",
+        "track": 4,
+        "trunk_y_um": 11.62,
+        "trunk_x_um": [
+          29.99,
+          93.03
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_nfet_w2_l3.U0_G",
+          "cp_nfet_w2_l3.U0_D",
+          "cp_nfet_w8_l1.U1_G",
+          "cp_nfet_w8_l1.U3_G"
+        ],
+        "routed": true,
+        "route_length_um": 92.31
+      },
+      {
+        "net": "ICP",
+        "track": 5,
+        "trunk_y_um": 12.22,
+        "trunk_x_um": [
+          311.91,
+          432.95
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_pfet_w6_l3.U0_G",
+          "cp_pfet_w6_l3.U0_D",
+          "cp_pfet_w24_l1.U1_G",
+          "cp_pfet_w24_l1.U3_G"
+        ],
+        "routed": true,
+        "route_length_um": 152.71
+      },
+      {
+        "net": "UP",
+        "track": 6,
+        "trunk_y_um": 12.82,
+        "trunk_x_um": [
+          0.87,
+          297.31
+        ],
+        "pin_count": 3,
+        "pins": [
+          "cp_nfet_w2_l0p5.U0_G",
+          "cp_pfet_w5_l0p5.U0_G",
+          "cp_pfet_w6_l0p3.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 325.67
+      },
+      {
+        "net": "UPB",
+        "track": 7,
+        "trunk_y_um": 13.42,
+        "trunk_x_um": [
+          2.35,
+          289.35
+        ],
+        "pin_count": 3,
+        "pins": [
+          "cp_nfet_w2_l0p5.U0_D",
+          "cp_pfet_w5_l0p5.U0_D",
+          "cp_pfet_w6_l0p3.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 316.99
+      },
+      {
+        "net": "VDD",
+        "track": 8,
+        "trunk_y_um": 14.02,
+        "trunk_x_um": [
+          268.17,
+          608.99
+        ],
+        "pin_count": 14,
+        "pins": [
+          "cp_pfet_w5_l0p5.nwell_tap",
+          "cp_pfet_w5_l0p5.U0_S",
+          "cp_pfet_w5_l0p5.U1_S",
+          "cp_pfet_w6_l0p3.nwell_tap",
+          "cp_pfet_w6_l3.nwell_tap",
+          "cp_pfet_w6_l3.U0_S",
+          "cp_pfet_w24_l1.nwell_tap",
+          "cp_pfet_w24_l1.U0_S",
+          "cp_pfet_w24_l1.U2_S",
+          "cp_pfet_w36_l1.nwell_tap",
+          "cp_pfet_w36_l1.U0_S",
+          "cp_pfet_w96_l2.nwell_tap",
+          "cp_pfet_w96_l2.U0_S",
+          "cp_pfet_w96_l2.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 509.12
+      },
+      {
+        "net": "VDUMP",
+        "track": 9,
+        "trunk_y_um": 14.62,
+        "trunk_x_um": [
+          19.39,
+          609.59
+        ],
+        "pin_count": 8,
+        "pins": [
+          "cp_nfet_w2_l1.U1_G",
+          "cp_nfet_w2_l1.U1_D",
+          "cp_nfet_w6_l0p3.U1_D",
+          "cp_nfet_w64_l2.U1_D",
+          "cp_pfet_w6_l0p3.U1_D",
+          "cp_pfet_w9_l0p5.U1_G",
+          "cp_pfet_w9_l0p5.U1_D",
+          "cp_pfet_w96_l2.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 675.81
+      },
+      {
+        "net": "VOUT",
+        "track": 10,
+        "trunk_y_um": 15.22,
+        "trunk_x_um": [
+          15.43,
+          326.51
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_nfet_w2_l1.U0_G",
+          "cp_nfet_w6_l0p3.U0_D",
+          "cp_pfet_w6_l0p3.U0_D",
+          "cp_pfet_w9_l0p5.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 358.63
+      },
+      {
+        "net": "VSS",
+        "track": 11,
+        "trunk_y_um": 15.82,
+        "trunk_x_um": [
+          0.25,
+          197.07
+        ],
+        "pin_count": 15,
+        "pins": [
+          "cp_nfet_w2_l0p5.substrate_tap",
+          "cp_nfet_w2_l0p5.U0_S",
+          "cp_nfet_w2_l0p5.U1_S",
+          "cp_nfet_w2_l1.substrate_tap",
+          "cp_nfet_w2_l3.substrate_tap",
+          "cp_nfet_w2_l3.U0_S",
+          "cp_nfet_w6_l0p3.substrate_tap",
+          "cp_nfet_w8_l1.substrate_tap",
+          "cp_nfet_w8_l1.U0_S",
+          "cp_nfet_w8_l1.U2_S",
+          "cp_nfet_w12_l1.substrate_tap",
+          "cp_nfet_w12_l1.U0_S",
+          "cp_nfet_w64_l2.substrate_tap",
+          "cp_nfet_w64_l2.U0_S",
+          "cp_nfet_w64_l2.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 404.93
+      },
+      {
+        "net": "XBUF.NDA",
+        "track": 12,
+        "trunk_y_um": 16.42,
+        "trunk_x_um": [
+          16.91,
+          608.11
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_nfet_w2_l1.U0_D",
+          "cp_pfet_w96_l2.U0_G",
+          "cp_pfet_w96_l2.U0_D",
+          "cp_pfet_w96_l2.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 639.9
+      },
+      {
+        "net": "XBUF.NSRC",
+        "track": 13,
+        "trunk_y_um": 17.02,
+        "trunk_x_um": [
+          16.31,
+          111.11
+        ],
+        "pin_count": 3,
+        "pins": [
+          "cp_nfet_w2_l1.U0_S",
+          "cp_nfet_w2_l1.U1_S",
+          "cp_nfet_w12_l1.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 136.55
+      },
+      {
+        "net": "XBUF.PDA",
+        "track": 14,
+        "trunk_y_um": 17.62,
+        "trunk_x_um": [
+          130.23,
+          327.99
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_nfet_w64_l2.U0_G",
+          "cp_nfet_w64_l2.U0_D",
+          "cp_nfet_w64_l2.U1_G",
+          "cp_pfet_w9_l0p5.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 251.76
+      },
+      {
+        "net": "XBUF.PSRC",
+        "track": 15,
+        "trunk_y_um": 18.22,
+        "trunk_x_um": [
+          325.89,
+          467.03
+        ],
+        "pin_count": 4,
+        "pins": [
+          "cp_pfet_w9_l0p5.nwell_tap",
+          "cp_pfet_w9_l0p5.U0_S",
+          "cp_pfet_w9_l0p5.U1_S",
+          "cp_pfet_w36_l1.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 203.5
+      },
+      {
+        "net": "XLEGN.sw",
+        "track": 16,
+        "trunk_y_um": 18.82,
+        "trunk_x_um": [
+          41.47,
+          74.59
+        ],
+        "pin_count": 3,
+        "pins": [
+          "cp_nfet_w6_l0p3.U0_S",
+          "cp_nfet_w6_l0p3.U1_S",
+          "cp_nfet_w8_l1.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 80.27
+      },
+      {
+        "net": "XLEGN.tail",
+        "track": 17,
+        "trunk_y_um": 19.42,
+        "trunk_x_um": [
+          64.63,
+          73.99
+        ],
+        "pin_count": 2,
+        "pins": [
+          "cp_nfet_w8_l1.U0_D",
+          "cp_nfet_w8_l1.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 41.48
+      },
+      {
+        "net": "XLEGP.sw",
+        "track": 18,
+        "trunk_y_um": 20.02,
+        "trunk_x_um": [
+          290.23,
+          382.51
+        ],
+        "pin_count": 3,
+        "pins": [
+          "cp_pfet_w6_l0p3.U0_S",
+          "cp_pfet_w6_l0p3.U1_S",
+          "cp_pfet_w24_l1.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 143.03
+      },
+      {
+        "net": "XLEGP.tail",
+        "track": 19,
+        "trunk_y_um": 20.62,
+        "trunk_x_um": [
+          356.55,
+          381.91
+        ],
+        "pin_count": 2,
+        "pins": [
+          "cp_pfet_w24_l1.U0_D",
+          "cp_pfet_w24_l1.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 59.88
+      },
+      {
+        "net": "nxn",
+        "track": 20,
+        "trunk_y_um": 21.22,
+        "trunk_x_um": [
+          84.55,
+          93.91
+        ],
+        "pin_count": 2,
+        "pins": [
+          "cp_nfet_w8_l1.U2_D",
+          "cp_nfet_w8_l1.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 45.08
+      },
+      {
+        "net": "nxp",
+        "track": 21,
+        "trunk_y_um": 21.82,
+        "trunk_x_um": [
+          408.47,
+          433.83
+        ],
+        "pin_count": 2,
+        "pins": [
+          "cp_pfet_w24_l1.U2_D",
+          "cp_pfet_w24_l1.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 62.28
+      }
+    ],
+    "incomplete_nets": []
+  }
+}
