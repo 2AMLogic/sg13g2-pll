@@ -7,11 +7,11 @@
 - **Question**: what does the committed SG13CMOS5L bench (RECORD-011's full
   grid: R/C extraction, window, Schmitt, timestep convergence, the 21-corner
   trip ladder at 3.5 and 24.4 MHz) measure when every model card and OSDI
-  object is the `sim/README.md` pin rather than the fleet image's newer
+  object comes from the pins in effect at the run rather than the fleet image's newer
   resistor card, and do the two 3.5 MHz discharged-start samples row 16 cites
   settle or chatter?
-- **Result**. The pinned rerun confirms RECORD-011 on every R-independent row and shows
-the resistor card it ran on: the pinned `rhigh` is 4.7–9.5 % larger, which
+- **Result**. The rising window delays reproduce on all 102 rows. One falling delay and one
+falling Schmitt trip differ in the last printed digit (§2). The pinned `rhigh` is 4.7–9.5 % larger, which
 moves the ladder's timing and trips but not its verdicts in substance (7 / 5 / 7 on
 the real-DUT ladders against RECORD-011's 7 / 6 / 6, pass / miss / unresolved).
 Row 16's delay floor holds (4.565 ns minimum at the `real` variant), the flag is
@@ -29,7 +29,7 @@ Row 16's delay floor holds (4.565 ns minimum at the `real` variant), the flag is
   drives `testbench/batch_grid_pinned303.py`, a profile over RECORD-011's
   `batch_grid.py`):
   ```
-  PINNED_PDK=<ihp-sg13cmos5l at the pin, sibling ihp-sg13g2 at its pin> \
+  PINNED_PDK=/path/to/607e18d4/ihp-sg13cmos5l \
     sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh
   PINNED_PDK=... python3 -I sim/sg13cmos5l-lock-detector-window/testbench/settle303.py build WORK
   klt sim WORK/settle/request.json --backend batch --wait-for-capacity 600 -o WORK/settle/out --format json
@@ -38,7 +38,7 @@ Row 16's delay floor holds (4.565 ns minimum at the `real` variant), the flag is
 - **PDK revisions — staged with every job, not resolved on the runner**:
   PDK ihp-sg13cmos5l revision `607e18d4bd9214a52575c194b4181ef449f9252f`
   and PDK ihp-sg13g2 revision `5cccb161f7492697cfa52eb14dc03beb00bdca9e`, the
-  two `sim/README.md` pins. The `ihp-sg13cmos5l` tree is the legacy
+  two `sim/README.md` pins at the time of the run (see ADDENDUM-012). The `ihp-sg13cmos5l` tree is the legacy
   split-repository commit, whose `cornerMOShv.lib`, `cornerRES.lib`,
   `resistors*.lib`, `sg13g2_moshv*` and OSDI symlinks resolve into a sibling
   `ihp-sg13g2` tree at its pin (a release-tarball install of v0.3.0 whose
@@ -61,7 +61,7 @@ Row 16's delay floor holds (4.565 ns minimum at the `real` variant), the flag is
 | trtol=1 retry of the 6 errored phase2 units | `klt-sim-6df7b6c760ea` | pass | m6i.4xlarge | 6 pass, 0 errored of 6 | 71 s |
 | bodyfix 27 °C and bodyfix 125 °C control to 60 µs, 2 decks | `klt-sim-d10937ba8059` | pass | c7i.4xlarge | 2 pass, 0 errored of 2 | 32 s |
 
-The driver was entered nine times across two loops: every earlier entry was refused by the fleet's vCPU budget (`batch_no_capacity`, 600 s wait each) while this record's own SG13G2 jobs held it, or by the transient S3/AWS read failures of the launch path that RECORD-004 lists. Phases 0–2 completed once each; the only units that ran twice are the six phase2 units of the `trtol=1` retry. A third re-entry re-rendered phase2 (its report reads `error`, not `pass`, so the driver's resume check does not skip it) and was cancelled while still queued for capacity, before any unit ran — the resume check is a driver defect worth fixing before the next rerun.
+The driver was entered nine times across two loops: every earlier entry was refused by the fleet's vCPU budget (`batch_no_capacity`, 600 s wait each) while this record's own SG13G2 jobs held it, or by the transient S3/AWS read failures of the launch path that RECORD-004 lists. Phases 0–2 completed once each; the only units that ran twice are the six phase2 units of the `trtol=1` retry. A third re-entry re-rendered phase2 (its report reads `error`, not `pass`, so the driver's resume check does not skip it) and was cancelled while still queued for capacity, before any unit ran under the original resume check. The current driver verifies the saved inputs before reusing a completed unit report, including a phase with unit errors.
 - **Deviations from RECORD-011's run, disclosed**: (1) the pinned model bytes
   are staged (above) — that is the point of the rerun; (2) `options.max_workers`
   2 → 16 and a 1,800 s unit timeout (RECORD-011's phase2 was bound by the
@@ -101,9 +101,13 @@ same file on both trees).
 
 ### 2. Delay floors, Schmitt trips and R/C on the pinned models
 
-- **Window** (`window_pinned303.csv`, 102 rows): `twin_r` 3.688–11.241 ns, 102 of 102 rows at or above 2.5 ns. Every row that RECORD-011 also has (102) reproduces its `twin_r` to the printed digit: the comparator chain does not read the
-resistor card, and ngspice-47 against -46 does not move it.
-- **Schmitt** (`schmitt_pinned303.csv`, 45 rows): trip points identical to RECORD-011's to the printed digit.
+- **Window** (`window_pinned303.csv`, 102 rows): the rising delay spans 3.688–11.241 ns.
+  All 102 rising values match RECORD-011 at printed precision and clear the 2.5 ns floor.
+  The falling delay at `mos_ff/res_bcs`, −40 °C, 3.3 V, ideal +20 %, moves from
+  5.39165 to 5.39166 ns. The other 101 falling values match.
+- **Schmitt** (`schmitt_pinned303.csv`, 45 rows): all rising trips and 44 falling trips
+  match at printed precision. At `mos_fs`, 27 °C, 2.97 V the falling trip moves from
+  0.995551 to 0.995550 V and the derived hysteresis from 0.875509 to 0.875510 V.
 - **R/C**: see §1.
 - **Timestep convergence** (`tstep_convergence_pinned303.csv`, 12 rows): unchanged.
 
@@ -190,31 +194,28 @@ bodyfix samples and the hystfix sample, each with its own snapshot.
 
 ### 5. Coverage of the committed SG13CMOS5L bench against DR-015
 
-The committed bench covers: two reference frequencies (3.5 and 24.4 MHz), 21 ladder
-corners built from `mos_tt`×{`res_typ`,`res_bcs`,`res_wcs`}×{−40, 27, 125 °C}
-at 3.3 V plus five 24.4 MHz spread corners (`mos_ff/res_wcs/−40 °C`,
-`mos_ss/res_bcs/125 °C`, `mos_tt/res_typ/27 °C/3.63 V`, and two more), 3.3 V on 20 corners
-and 3.63 V on one (2.97 V appears only in the window table), the reference-leading sign only, one
-start per trip, 19 ladder points per corner spaced 0.5×–20× the comparator
-delay, and the two ±20 % ideal-capacitor controls (no capacitor process
-axis exists on this PDK).
+The 21 ladders in `corners/ladder_grades_pinned303.csv` each contain 21 widths
+from 0.5× to 20× the comparator delay, with both charged and discharged starts.
+There are 19 real-DUT ladders and two ideal-capacitor controls (±20 % at the
+nominal 3.5 MHz point). SG13CMOS5L has no capacitor process axis.
 
-Against DR-015 Decision 3 this leaves open: 50 MHz (the SG13CMOS5L cell was
-never run there and has the #52/#66 sizing); the negative sign and sweep
-direction through phase wrap; the 3.0/3.6 V supplies on the ladder; the
-`mos_sf`/`mos_fs` corners and every non-`mos_tt` corner at 3.5 MHz; interior
-reference frequencies; real PFD output stages; and the ≤ 1 % of `T_ref`
-bracket resolution (the ladder's coarse spacing is what DR-015's "7 pass /
-6 miss / 6 unresolved" and this run's grades are limited by). The
-SG13CMOS5L flavor therefore has **no** 50 MHz evidence and no both-sign
-evidence; its 3.5–24.4 MHz evidence is now on pinned models.
+| Reference | Ladders | Supply and MOS coverage |
+|---|---:|---|
+| 3.5 MHz | 15 | At 3.3 V: the nine `mos_tt` R/temperature combinations, the two ideal controls, and `mos_ff` and `mos_ss` at `res_typ`/27 °C. Two more real `mos_tt/res_typ`/27 °C ladders use 2.97 and 3.63 V. |
+| 24.4 MHz | 6 | At 3.3 V: `mos_tt/res_typ`/27 °C, `mos_tt/res_bcs`/125 °C, `mos_tt/res_wcs`/−40 °C, `mos_ff/res_wcs`/−40 °C and `mos_ss/res_bcs`/125 °C. The sixth is `mos_tt/res_typ`/27 °C at 3.63 V. |
+
+Across both frequencies, 18 ladders use 3.3 V, two use 3.63 V and one uses
+2.97 V. DR-015 coverage gaps include 50 MHz, interior frequencies, the
+negative sign and phase wrap, the exact 3.0/3.6 V supplies, `mos_sf` and
+`mos_fs`, and real PFD output stages. The sampled widths also leave brackets
+wider than 1 % of the period. The measured ladder covers the reference-leading
+sign on the #52/#66-sized cell.
 
 ## What this record does not bound
 
-- 50 MHz, the negative sign, 3.0/3.6 V on the ladder, the skewed MOS corners
-  at 3.5 MHz, interior frequencies: not in the committed bench, not added.
-- Trip brackets finer than the ladder's spacing (0.5× to 4× the comparator
-  delay in 0.25×–1× steps above 4×): the pass/miss/unresolved split is
+- 50 MHz, the negative sign, 3.0/3.6 V on the ladder, the `mos_sf` and `mos_fs` corners, interior frequencies: not in the committed bench, not added.
+- Trip brackets finer than the ladder's spacing (0.25× to 2× the comparator
+  delay between adjacent widths): the pass/miss/unresolved split is
   limited by it, in RECORD-011 as here.
 - The paired static-offset margin (R-2), Monte Carlo, post-layout.
 - Every job used staged model inputs. Section 4 identifies the OSDI build and

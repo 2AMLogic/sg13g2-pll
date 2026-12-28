@@ -31,10 +31,10 @@ def grade(lo, hi, low, high):
     if hi is None:
         return "miss" if lo is not None and lo >= high else "unresolved"
     if lo is None:
-        return "miss" if hi <= low else "unresolved"
+        return "miss" if hi < low else "unresolved"
     if lo >= low and hi <= high:
         return "pass"
-    if lo >= high or hi <= low:
+    if lo >= high or hi < low:
         return "miss"
     return "unresolved"
 

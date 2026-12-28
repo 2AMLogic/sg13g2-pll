@@ -13,6 +13,6 @@ re-grade or re-stamp anything on `f7bca326...`.
 
 ADDENDUM-FOR: sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md
 ADDENDUM-KIND: old-revision
-ADDENDUM-SHA256: 3d1d924230786b9c602552d3fa646290b1264f40b0a7b9014de2dabeab2f3951
+ADDENDUM-SHA256: fd5c3318967b5fb33a1c88716b921ab48937107c3a99b607d19f6c4f30eda5a8
 ADDENDUM-PDK: ihp-sg13cmos5l 607e18d4bd9214a52575c194b4181ef449f9252f
 ADDENDUM-EVIDENCE: the record's own text names `ihp-sg13cmos5l` at `607e18d4bd9214a52575c194b4181ef449f9252f` with staged models; `corners/staged_pdk_pinned303.sha256.csv` lists the staged files; the sha256 above binds this mark to the record's unmodified bytes.

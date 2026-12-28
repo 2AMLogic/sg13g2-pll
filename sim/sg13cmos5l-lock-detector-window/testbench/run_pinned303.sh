@@ -12,7 +12,7 @@
 # through `klt sim --backend batch --wait-for-capacity 600`.
 #
 # Usage:
-#   PINNED_PDK=<ihp-sg13cmos5l tree at sim/README.md's PDK-PIN> ./run_pinned303.sh --dry-run
+#   PINNED_PDK=/path/to/607e18d4/ihp-sg13cmos5l ./run_pinned303.sh --dry-run
 #   PINNED_PDK=... ./run_pinned303.sh        # FULL GRID -> corners/*_pinned303.*
 #
 # Writes only the `pinned303` suffix; run.sh's outputs, RECORD-001..011's files
@@ -20,8 +20,8 @@
 #
 # WORKDIR (default: a fresh mktemp -d, kept) holds the generated requests,
 # decks, staged model manifests, reports and raw stdout.  Phases are
-# resumable: set WORKDIR to a prior directory and a phase whose report.json
-# exists with status pass is skipped.
+# resumable: set WORKDIR to a prior directory. Each completed submission's
+# saved request, decks, DUT and model bytes must match the fresh render.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -32,22 +32,31 @@ DRY=0
 if [ "${1:-}" = "--dry-run" ]; then DRY=1; fi
 echo "[pinned303] WORKDIR=$WORKDIR" >&2
 
-gen() { python3 -I "$HERE/batch_grid_pinned303.py" gen "$WORKDIR" "$1"; }
+DRIVER="$HERE/batch_grid_pinned303.py"
+gen() { python3 -I "$DRIVER" gen "$WORKDIR" "$1"; }
 
 # shellcheck source=SCRIPTDIR/batch_submit.sh
 source "$HERE/batch_submit.sh"  # submit <request dir> -> runs one klt sim, never falls back to local
 
-passed() {  # passed <report.json>: status == pass
-  python3 -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1]))['status']=='pass' else 1)" "$1"
+submit_if_needed() {
+  local state
+  if [ "$DRY" != 1 ]; then
+    state=$(python3 -I "$DRIVER" submission-state "$1")
+    if [ "$state" = complete ]; then
+      echo "[pinned303] verified inputs and unit report, reusing $1" >&2
+      return
+    fi
+  fi
+  submit "$1"
 }
 
 phase() {  # phase <name>: gen, submit, one trtol=1 retry for errored units
   gen "$1"
-  submit "$WORKDIR/$1"
+  submit_if_needed "$WORKDIR/$1"
   if [ "$DRY" = 1 ]; then return 0; fi
-  python3 -I "$HERE/batch_grid_pinned303.py" retry "$WORKDIR" "$1"
+  python3 -I "$DRIVER" retry "$WORKDIR" "$1"
   if [ -s "$WORKDIR/$1_retry/request.json" ]; then
-    submit "$WORKDIR/$1_retry"
+    submit_if_needed "$WORKDIR/$1_retry"
     if ! passed "$WORKDIR/$1_retry/report.json"; then
       echo "WARN: unit(s) failed even with trtol=1 in $1 -- see $WORKDIR/$1_retry/report.json; reduce emits NA row(s)" >&2
     fi
@@ -61,5 +70,5 @@ if [ "$DRY" = 1 ]; then
 fi
 phase phase1
 phase phase2
-python3 -I "$HERE/batch_grid_pinned303.py" reduce "$WORKDIR" "$CORNERS"
+python3 -I "$DRIVER" reduce "$WORKDIR" "$CORNERS"
 echo "[pinned303] done; evidence in $WORKDIR, CSVs in $CORNERS" >&2

@@ -9,6 +9,9 @@ import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from grade_pinned303 import BAND, grade
+
 HISTORICAL = HERE.parent / "corners" / "ladder_raw_hystfix.csv"
 
 
@@ -23,6 +26,15 @@ class LadderGrades(unittest.TestCase):
         )
         with output.open(newline="") as stream:
             return {row["corner_tag"]: row for row in csv.DictReader(stream)}
+
+    def test_inclusive_band_floors(self):
+        for low, high in (BAND[:2], BAND[2:]):
+            for lo in (None, low - 0.01):
+                with self.subTest(low=low, lo=lo):
+                    self.assertEqual(grade(lo, low, low, high), "unresolved")
+                    self.assertEqual(grade(lo, low - 0.001, low, high), "miss")
+            self.assertEqual(grade(low, high, low, high), "pass")
+            self.assertEqual(grade(high, high + 0.01, low, high), "miss")
 
     def test_historical_assertion_uses_out_after_last_in(self):
         with tempfile.TemporaryDirectory() as directory:

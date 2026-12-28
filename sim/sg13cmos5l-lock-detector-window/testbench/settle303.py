@@ -28,6 +28,8 @@ import math
 import pathlib
 import re
 import sys
+import tarfile
+from tempfile import TemporaryDirectory
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))                      # runs under `python3 -I`
@@ -91,9 +93,87 @@ def build(work, historical_only=False):
         units.append((uid, deck, [dut]))
         meta[uid] = dict(temp_c=temp, tau_ns=tau * 1e9, tau_over_tref=tau * FREF, twin_s=twin, multiple=mult,
                          windows=windows(variant), tstop=TSTOP, dut=dut.name)
-    bg.write_request(decks, units, 1800)
+    if historical_only:
+        # This run rebuilt four OSDI objects locally. Its own archived manifest
+        # identifies those binaries; the fleet grid has a different manifest.
+        archive = HERE.parent / "corners" / "hystfix_settling_pinned303.tgz"
+        with tarfile.open(archive) as tar, TemporaryDirectory() as tmp:
+            manifest = pathlib.Path(tmp) / "staged_pdk.sha256.csv"
+            manifest.write_bytes(tar.extractfile("settle/staged_pdk.sha256.csv").read())
+            pinned.write_request(decks, units, 1800, manifest=manifest)
+    else:
+        pinned.write_request(decks, units, 1800)
     (decks / "meta.json").write_text(json.dumps(meta) + "\n")
     print("wrote %s (%d decks)" % (decks / "request.json", len(units)))
+
+
+ABORTED = re.compile(r"timestep too small|simulation\s+(?:interrupted|aborted)|fatal error|^\s*error:", re.I | re.M)
+NUMBER = r"([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)"
+AVG = re.compile(rf"{NUMBER}\s+from=\s*{NUMBER}\s+to=\s*{NUMBER}")
+EXTREME = re.compile(rf"{NUMBER}\s+at=\s*{NUMBER}")
+
+
+def unit_output(out, uid):
+    """Read one attempt. A failed unit can still have plausible measurements."""
+    unit = out / uid
+    if not (unit / "stdout.bin").is_file():
+        return None, "missing"
+    stdout = (unit / "stdout.bin").read_text(errors="replace")
+    stderr = unit / "stderr.bin"
+    if ABORTED.search(stdout) or (stderr.exists() and ABORTED.search(stderr.read_text(errors="replace"))):
+        return None, "aborted"
+
+    results = []
+    for report in (out / "report.json", out.parent / "report.json"):
+        if report.is_file():
+            matches = [u for u in json.loads(report.read_text()).get("units", []) if u["id"] == uid]
+            if len(matches) != 1:
+                return None, "incomplete"
+            results.extend(matches)
+    if (unit / "unit.json").is_file():
+        results.append(json.loads((unit / "unit.json").read_text())["result"])
+    for result in results:
+        if (result.get("id") != uid or result.get("status") != "pass" or result.get("timed_out")
+                or result.get("exit_code", 0) != 0 or result.get("missing_outputs")
+                or any(d.get("severity") in ("error", "fatal") for d in result.get("diagnostics", []))):
+            return None, "aborted"
+    return stdout, "incomplete"
+
+
+def printed_time(seconds):
+    """ngspice reports measurement times to six significant digits."""
+    return float(format(seconds, ".6g"))
+
+
+def window_values(stdout, k, copy, start, end):
+    """Validate the average's observed interval and the times of both extrema."""
+    avg = f"v{copy}{k}"
+    lo, hi = f"l{copy}{k}_min", f"l{copy}{k}_max"
+    # AVG may report the first integration sample just past TO.
+    latest_sample = printed_time(end + 1 / (FREF * bg.TSTEP_DIV))
+    start, end = printed_time(start), printed_time(end)
+    values = {}
+    for line in stdout.splitlines():
+        name, sep, rest = line.partition("=")
+        name = name.strip()
+        if not sep or name not in (avg, lo, hi):
+            continue
+        match = (AVG if name == avg else EXTREME).fullmatch(rest.strip())
+        if not match or name in values:
+            return None
+        value, *times = map(float, match.groups())
+        if not all(map(math.isfinite, (value, *times))):
+            return None
+        if name == avg:
+            first, last = map(printed_time, times)
+            if first != start or not end <= last <= latest_sample:
+                return None
+        elif not start <= printed_time(times[0]) <= end:
+            return None
+        values[name] = value
+    if len(values) == 3 and values[lo] <= values[hi]:
+        return values[avg], values[lo], values[hi]
+    return None
 
 
 def reduce(work, out):
@@ -102,29 +182,19 @@ def reduce(work, out):
     rows = []
     for uid, m in sorted(meta.items(), key=lambda kv: kv[1]["temp_c"]):
         status = "missing"
-        g = None
-        for d in (decks / "retry/out", decks / "out"):
-            p = d / uid / "stdout.bin"
-            if not p.exists():
-                continue
-            txt = p.read_text(errors="replace")
-            if re.search(r"timestep too small|simulation\s+aborted", txt, re.I):
-                status = "aborted"
-                continue
-            g = txt
-            break
+        for outdir in (decks / "retry/out", decks / "out"):
+            stdout, attempt_status = unit_output(outdir, uid)
+            if attempt_status != "missing":
+                status = attempt_status
+            if stdout is not None:
+                break
         for k, (t1, t2) in enumerate(m["windows"]):
-            for copy, start, v, l in (("a", "discharged", "va", "la"), ("b", "charged", "vb", "lb")):
+            for copy, start in (("a", "discharged"), ("b", "charged")):
                 row = [uid, m["temp_c"], "%.4f" % m["tau_ns"], "%.4f" % m["tau_over_tref"], k, "%.6g" % t1, "%.6g" % t2,
                        copy, start]
-                vals = {}
-                if g is not None:
-                    for name in (f"{v}{k}", f"{l}{k}_min", f"{l}{k}_max"):
-                        mm = re.search(r"^%s\s*=\s*([-+0-9.eE]+)" % name, g, re.M)
-                        if mm and math.isfinite(float(mm[1])):
-                            vals[name] = float(mm[1])
-                if len(vals) == 3:
-                    va, lo, hi = vals[f"{v}{k}"], vals[f"{l}{k}_min"], vals[f"{l}{k}_max"]
+                values = window_values(stdout, k, copy, t1, t2) if stdout is not None else None
+                if values is not None:
+                    va, lo, hi = values
                     state = "OUT" if lo > 0.7 * 3.3 else ("IN" if hi < 0.3 * 3.3 else "TOG")
                     rows.append(row + ["%.6g" % va, "%.6g" % lo, "%.6g" % hi, state])
                 else:

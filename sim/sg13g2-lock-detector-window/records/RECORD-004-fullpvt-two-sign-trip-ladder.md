@@ -49,8 +49,31 @@ flag never left its rail inside an observation window at any of 9,149 settled co
   16 SG13G2 files staged from PDK ihp-sg13g2 revision
   `5cccb161f7492697cfa52eb14dc03beb00bdca9e` (IHP-Open-PDK v0.3.0) in the SG13CMOS5L lane's
   `staged_pdk_pinned303.sha256.csv`; `cornerCAP.lib`, not in that manifest,
-  matches the dispatch host's 0.3.0 install. The per-file link rests on the
-  runner's install marker: the jobs did not hash individual files at run time.
+  matches the card in the v0.3.0 build input. The per-file link to the
+  20 jobs rests on the runners' install markers.
+
+  The active `cap_typ`, `cap_bcs` and `cap_wcs` sections of `cornerCAP.lib`
+  all include `capacitors_mod.lib`, which defines `cap_cmim`. The
+  [artifact publication receipt](https://github.com/2AMLogic/2am/issues/8122#issuecomment-7480832853)
+  binds the installed archive to builder commit `ae9cacaa7`. Its
+  [build recipe](https://github.com/2AMLogic/2am/blob/ae9cacaa7888925322c2147cdac28e439f6e3c7d/infra/aws/build-ihp-pdk-artifact.py#L213-L236)
+  verifies the v0.3.0 source archive (`f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc`)
+  and packages its ngspice model directory unchanged. The file extracted from
+  that verified **build input** is byte-identical to the
+  [file at `5cccb161`](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161f7492697cfa52eb14dc03beb00bdca9e/ihp-sg13g2/libs.tech/ngspice/models/capacitors_mod.lib).
+  Its SHA-256 is `94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e`.
+  The ledger labels this row `runner_build_input`. Direct extraction of this
+  last file from the **published runner archive** remains unverified. To check
+  it with a local copy, set `RUNNER_ARCHIVE` to the tarball and run:
+
+  ```bash
+  set -o pipefail
+  echo "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708  $RUNNER_ARCHIVE" | sha256sum -c - || exit 1
+  cap_file=$(mktemp)
+  tar -xOzf "$RUNNER_ARCHIVE" ihp-sg13g2/libs.tech/ngspice/models/capacitors_mod.lib > "$cap_file" || exit 1
+  echo "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e  $cap_file" | sha256sum -c -
+  ```
+
   A replacement delay request (`klt-sim-d4b62a0b1727`) failed on upload and
   produced no measurements; it is not needed for this link.
 - **Tools**: ngspice-47 on the fleet (`engine_version` 47), runner klt
@@ -125,10 +148,16 @@ flag never left its rail inside an observation window at any of 9,149 settled co
   `corners/fullpvt_jobs.tsv`. Each directory holds `meta.json` and
   `request/request.json`. The original refinement used RECORD-003's per-corner
   model, offset by ±1 % of the period, with the same RC budget as the anchors.
+  The measured netlist connects the XRPU body to `sub!`. Commit `494ed186`
+  subsequently connected it to `VSS`. The historical netlist reproduces all
+  268 deck hashes in `corners/rf24_1_report_unreduced.json.gz`.
 
   ```bash
   B=testbench/run_tb303.py
-  N=../../design/netlist/lock_detector.spice
+  mkdir -p W
+  N=W/lock_detector.spice
+  git show 4221ad5417f55656220d8f40e8f87f3244c67efe:design/netlist/lock_detector.spice > "$N" || exit 1
+  echo "7f531a74d7bcaa6cc9b636f70208f15fefe5083dd5fc6fa963291a92531f1403  $N" | sha256sum -c - || exit 1
   M=corners/trip_model_50mhz.csv
   python3 "$B" delay-build W/delay "$N" consumer135
   for args in 3p5:3.5e6:6:2:1 24:24.4e6:5:4:2 50:50e6:4:6:4; do
@@ -277,7 +306,7 @@ The 21 passing rows are `mos_ff/res_typ/cap_typ/27 °C` at 3.0, 3.3 and 3.6 V;
 `mos_sf/res_bcs/cap_bcs/27 °C/3.6 V`; `mos_tt/res_typ/cap_typ/−40 °C` at 3.3 and 3.6 V;
 `mos_tt/res_bcs/cap_bcs/27 °C/3.6 V`; `mos_tt/res_wcs/cap_wcs/27 °C/3.6 V` — eleven corner/supply
 combinations, seven of them at 3.6 V, none at 125 °C or `mos_ss`. The smallest separation lower bound among
-them is 0.788 ns (`mos_ff/res_bcs/cap_bcs/−40 °C/3.6 V`, floor 0.55 ns). The 12 hysteresis misses occur on
+them is 0.788 ns (`mos_ff/res_bcs/cap_bcs/−40 °C/3.6 V`, floor 0.659 ns from 0.25 × 2.63582 ns loaded delay, above the 0.55 ns period term). The 12 hysteresis misses occur on
 both signs at six −40 °C `res_wcs/cap_wcs` corners: `mos_ff` at 3.3 and 3.6 V,
 `mos_sf` at 3.0 V and `mos_ss` at all three supplies. At each, even the
 upper bound `d_hi − a_lo` is below the separation floor. Of the 47 unknown

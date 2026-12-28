@@ -6138,7 +6138,7 @@
    "status": "current",
    "dut_revision": "design/netlist/lock_detector.spice at 4221ad54, with the issue #302 sizing",
    "context": "schematic, pre-layout",
-   "conditions": "135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used image-resolved SG13G2 models; every contributing job ran the same pinned PDK artifact, whose model cards and OSDI objects match the 5cccb161 staged files byte for byte.",
+   "conditions": "135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used the same SG13G2 PDK artifact on all 20 contributing jobs. The 16 shared files match the staged manifest. RECORD-004 traces the capacitor subcircuit to the verified artifact build input.",
    "method": "One bare and loaded rising-delay measurement per combination. PFD-style pulses bracket assertion from a discharged start and release from a charged start using the settled flag.",
    "record": "sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md",
    "tables": [
@@ -6264,7 +6264,7 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "abfa403bea77813ce7be0e2556dc946c204c2b02b0d377265f12cae3c3229cc4"
+   "record_sha256": "66f49d913b008ea389a60a4b078ffb8c1c3c62b6e03188c0fc5ab02153e32c73"
   },
   {
    "id": "g2-divider-repair",
@@ -7359,7 +7359,7 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "3d1d924230786b9c602552d3fa646290b1264f40b0a7b9014de2dabeab2f3951"
+   "record_sha256": "fd5c3318967b5fb33a1c88716b921ab48937107c3a99b607d19f6c4f30eda5a8"
   },
   {
    "id": "vco-duty-cycle-xbuf1-resize-issue188",

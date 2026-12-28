@@ -128,7 +128,7 @@ def with_init(text, osdi_cmomi):
     return "\n".join(lines[:1] + head + lines[1:]) + "\n"
 
 
-def write_request(phase_dir, units, timeout_s=3600):
+def write_request(phase_dir, units, timeout_s=3600, *, max_workers=2):
     """units: list of (id, deck_text, inputs[list of Path], outputs)."""
     decks = []
     for uid, text, inputs in units:
@@ -148,7 +148,7 @@ def write_request(phase_dir, units, timeout_s=3600):
         "backend": "batch",
         "models": {"pdk": PDK},
         "decks": decks,
-        "options": {"timeout_s": timeout_s, "max_workers": 2},
+        "options": {"timeout_s": timeout_s, "max_workers": max_workers},
     }
     (phase_dir / "request.json").write_text(json.dumps(req, indent=2) + "\n")
     (phase_dir / "units.json").write_text(json.dumps([u[0] for u in units], indent=2) + "\n")
@@ -431,7 +431,7 @@ def prepare_retry_unit(decks, uid, extra_options, edited_note):
     return (uid, new, inputs), f"{uid} {note}"
 
 
-def retry(work, phase):
+def retry(work, phase, *, reuse_inputs=False):
     rep_path = work / phase / "report.json"
     if not rep_path.exists():
         raise SystemExit("batch_grid: %s missing" % rep_path)
@@ -442,15 +442,21 @@ def retry(work, phase):
     # report, output or deck left from an earlier run in a reused WORKDIR would
     # satisfy `submit`'s "already complete" skip or supply a stale measurement
     # via stdout_of, so drop them all before deciding what to resubmit.
-    for tier in ("_retry", "_retry2"):
-        try:
-            shutil.rmtree(work / (phase + tier))
-        except FileNotFoundError:
-            continue  # tier absent: nothing stale to drop
-        except OSError as e:
-            # A tier that cannot be cleared could still satisfy submit's skip
-            # or feed stdout_of, so never carry on past it.
-            raise SystemExit("batch_grid: cannot clear stale %s%s: %s" % (phase, tier, e))
+    # The pinned driver verifies immutable inputs on every generation. An
+    # existing retry can be reused only when it still belongs to this report.
+    if reuse_inputs:
+        if not bad and rdir.exists():
+            raise SystemExit(f"{rdir}: unexpected retry for a passing phase; use a fresh WORKDIR")
+    else:
+        for tier in ("_retry", "_retry2"):
+            try:
+                shutil.rmtree(work / (phase + tier))
+            except FileNotFoundError:
+                continue  # tier absent: nothing stale to drop
+            except OSError as e:
+                # A tier that cannot be cleared could still satisfy submit's skip
+                # or feed stdout_of, so never carry on past it.
+                raise SystemExit("batch_grid: cannot clear stale %s%s: %s" % (phase, tier, e))
     if not bad:
         print("no errored units in %s" % phase)
         return
@@ -556,7 +562,7 @@ def reduce_all(work, corners, nominal):
     print("primary DUT variant: %s, cap_cmomi loadable on fleet: %s" % (primary, have), file=sys.stderr)
 
 
-def main():
+def main(*, reuse_inputs=False):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("gen")
@@ -572,7 +578,7 @@ def main():
     if a.cmd == "gen":
         {"phase0": phase0, "phase1": phase1, "phase2": phase2}[a.phase](work, a.nominal)
     elif a.cmd == "retry":
-        retry(work, a.phase)
+        retry(work, a.phase, reuse_inputs=reuse_inputs)
     else:
         reduce_all(work, pathlib.Path(a.corners).resolve(), a.nominal)
 
