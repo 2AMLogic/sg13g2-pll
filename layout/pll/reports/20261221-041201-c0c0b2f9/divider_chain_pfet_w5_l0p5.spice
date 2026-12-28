@@ -1,0 +1,502 @@
+* extracted by klt extract --deck sg13g2
+
+* cell divider_chain_pfet_w5_l0p5
+.SUBCKT divider_chain_pfet_w5_l0p5
+* device instance $1 r0 *1 0.67,2.5 pfet
+M$1 \$40 \$1 \$38 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $2 r0 *1 2.41,2.5 pfet
+M$2 \$43 \$2 \$41 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $3 r0 *1 4.15,2.5 pfet
+M$3 \$46 \$3 \$44 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $4 r0 *1 5.89,2.5 pfet
+M$4 \$49 \$4 \$47 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $5 r0 *1 7.63,2.5 pfet
+M$5 \$52 \$5 \$50 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $6 r0 *1 9.37,2.5 pfet
+M$6 \$55 \$6 \$53 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $7 r0 *1 11.11,2.5 pfet
+M$7 \$58 \$7 \$56 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $8 r0 *1 12.85,2.5 pfet
+M$8 \$61 \$8 \$59 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $9 r0 *1 14.59,2.5 pfet
+M$9 \$64 \$9 \$62 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $10 r0 *1 16.33,2.5 pfet
+M$10 \$67 \$10 \$65 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $11 r0 *1 18.07,2.5 pfet
+M$11 \$70 \$11 \$68 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $12 r0 *1 19.81,2.5 pfet
+M$12 \$73 \$12 \$71 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $13 r0 *1 21.55,2.5 pfet
+M$13 \$76 \$13 \$74 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $14 r0 *1 23.29,2.5 pfet
+M$14 \$79 \$14 \$77 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $15 r0 *1 25.03,2.5 pfet
+M$15 \$82 \$15 \$80 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $16 r0 *1 26.77,2.5 pfet
+M$16 \$85 \$16 \$83 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $17 r0 *1 28.51,2.5 pfet
+M$17 \$88 \$17 \$86 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $18 r0 *1 30.25,2.5 pfet
+M$18 \$91 \$18 \$89 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $19 r0 *1 31.99,2.5 pfet
+M$19 \$94 \$19 \$92 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $20 r0 *1 33.73,2.5 pfet
+M$20 \$97 \$20 \$95 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $21 r0 *1 35.47,2.5 pfet
+M$21 \$100 \$21 \$98 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $22 r0 *1 37.21,2.5 pfet
+M$22 \$103 \$22 \$101 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $23 r0 *1 38.95,2.5 pfet
+M$23 \$106 \$23 \$104 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $24 r0 *1 40.69,2.5 pfet
+M$24 \$109 \$24 \$107 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $25 r0 *1 42.43,2.5 pfet
+M$25 \$112 \$25 \$110 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $26 r0 *1 44.17,2.5 pfet
+M$26 \$115 \$26 \$113 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $27 r0 *1 45.91,2.5 pfet
+M$27 \$118 \$27 \$116 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $28 r0 *1 47.65,2.5 pfet
+M$28 \$121 \$28 \$119 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $29 r0 *1 49.39,2.5 pfet
+M$29 \$124 \$29 \$122 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $30 r0 *1 51.13,2.5 pfet
+M$30 \$127 \$30 \$125 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $31 r0 *1 52.87,2.5 pfet
+M$31 \$130 \$31 \$128 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $32 r0 *1 54.61,2.5 pfet
+M$32 \$133 \$32 \$131 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $33 r0 *1 56.35,2.5 pfet
+M$33 \$136 \$33 \$134 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $34 r0 *1 58.09,2.5 pfet
+M$34 \$139 \$34 \$137 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $35 r0 *1 59.83,2.5 pfet
+M$35 \$142 \$35 \$140 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $36 r0 *1 61.57,2.5 pfet
+M$36 \$145 \$36 \$143 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $37 r0 *1 63.31,2.5 pfet
+M$37 \$148 \$37 \$146 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $38 r0 *1 0.67,8.82 pfet
+M$38 \$151 \$39 \$149 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $39 r0 *1 2.41,8.82 pfet
+M$39 \$154 \$42 \$152 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $40 r0 *1 4.15,8.82 pfet
+M$40 \$157 \$45 \$155 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $41 r0 *1 5.89,8.82 pfet
+M$41 \$160 \$48 \$158 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $42 r0 *1 7.63,8.82 pfet
+M$42 \$163 \$51 \$161 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $43 r0 *1 9.37,8.82 pfet
+M$43 \$166 \$54 \$164 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $44 r0 *1 11.11,8.82 pfet
+M$44 \$169 \$57 \$167 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $45 r0 *1 12.85,8.82 pfet
+M$45 \$172 \$60 \$170 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $46 r0 *1 14.59,8.82 pfet
+M$46 \$175 \$63 \$173 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $47 r0 *1 16.33,8.82 pfet
+M$47 \$178 \$66 \$176 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $48 r0 *1 18.07,8.82 pfet
+M$48 \$181 \$69 \$179 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $49 r0 *1 19.81,8.82 pfet
+M$49 \$184 \$72 \$182 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $50 r0 *1 21.55,8.82 pfet
+M$50 \$187 \$75 \$185 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $51 r0 *1 23.29,8.82 pfet
+M$51 \$190 \$78 \$188 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $52 r0 *1 25.03,8.82 pfet
+M$52 \$193 \$81 \$191 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $53 r0 *1 26.77,8.82 pfet
+M$53 \$196 \$84 \$194 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $54 r0 *1 28.51,8.82 pfet
+M$54 \$199 \$87 \$197 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $55 r0 *1 30.25,8.82 pfet
+M$55 \$202 \$90 \$200 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $56 r0 *1 31.99,8.82 pfet
+M$56 \$205 \$93 \$203 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $57 r0 *1 33.73,8.82 pfet
+M$57 \$208 \$96 \$206 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $58 r0 *1 35.47,8.82 pfet
+M$58 \$211 \$99 \$209 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U PD=10.84U
+* device instance $59 r0 *1 37.21,8.82 pfet
+M$59 \$214 \$102 \$212 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $60 r0 *1 38.95,8.82 pfet
+M$60 \$217 \$105 \$215 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $61 r0 *1 40.69,8.82 pfet
+M$61 \$220 \$108 \$218 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $62 r0 *1 42.43,8.82 pfet
+M$62 \$223 \$111 \$221 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $63 r0 *1 44.17,8.82 pfet
+M$63 \$226 \$114 \$224 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $64 r0 *1 45.91,8.82 pfet
+M$64 \$229 \$117 \$227 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $65 r0 *1 47.65,8.82 pfet
+M$65 \$232 \$120 \$230 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $66 r0 *1 49.39,8.82 pfet
+M$66 \$235 \$123 \$233 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $67 r0 *1 51.13,8.82 pfet
+M$67 \$238 \$126 \$236 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $68 r0 *1 52.87,8.82 pfet
+M$68 \$241 \$129 \$239 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $69 r0 *1 54.61,8.82 pfet
+M$69 \$244 \$132 \$242 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $70 r0 *1 56.35,8.82 pfet
+M$70 \$247 \$135 \$245 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $71 r0 *1 58.09,8.82 pfet
+M$71 \$250 \$138 \$248 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $72 r0 *1 59.83,8.82 pfet
+M$72 \$253 \$141 \$251 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $73 r0 *1 61.57,8.82 pfet
+M$73 \$256 \$144 \$254 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $74 r0 *1 63.31,8.82 pfet
+M$74 \$259 \$147 \$257 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $75 r0 *1 0.67,15.14 pfet
+M$75 \$262 \$150 \$260 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $76 r0 *1 2.41,15.14 pfet
+M$76 \$265 \$153 \$263 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $77 r0 *1 4.15,15.14 pfet
+M$77 \$268 \$156 \$266 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $78 r0 *1 5.89,15.14 pfet
+M$78 \$271 \$159 \$269 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $79 r0 *1 7.63,15.14 pfet
+M$79 \$274 \$162 \$272 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $80 r0 *1 9.37,15.14 pfet
+M$80 \$277 \$165 \$275 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $81 r0 *1 11.11,15.14 pfet
+M$81 \$280 \$168 \$278 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $82 r0 *1 12.85,15.14 pfet
+M$82 \$283 \$171 \$281 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $83 r0 *1 14.59,15.14 pfet
+M$83 \$286 \$174 \$284 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $84 r0 *1 16.33,15.14 pfet
+M$84 \$289 \$177 \$287 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $85 r0 *1 18.07,15.14 pfet
+M$85 \$292 \$180 \$290 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $86 r0 *1 19.81,15.14 pfet
+M$86 \$295 \$183 \$293 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $87 r0 *1 21.55,15.14 pfet
+M$87 \$298 \$186 \$296 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $88 r0 *1 23.29,15.14 pfet
+M$88 \$301 \$189 \$299 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $89 r0 *1 25.03,15.14 pfet
+M$89 \$304 \$192 \$302 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $90 r0 *1 26.77,15.14 pfet
+M$90 \$307 \$195 \$305 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $91 r0 *1 28.51,15.14 pfet
+M$91 \$310 \$198 \$308 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $92 r0 *1 30.25,15.14 pfet
+M$92 \$313 \$201 \$311 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $93 r0 *1 31.99,15.14 pfet
+M$93 \$316 \$204 \$314 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $94 r0 *1 33.73,15.14 pfet
+M$94 \$319 \$207 \$317 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $95 r0 *1 35.47,15.14 pfet
+M$95 \$322 \$210 \$320 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $96 r0 *1 37.21,15.14 pfet
+M$96 \$325 \$213 \$323 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $97 r0 *1 38.95,15.14 pfet
+M$97 \$328 \$216 \$326 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $98 r0 *1 40.69,15.14 pfet
+M$98 \$331 \$219 \$329 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $99 r0 *1 42.43,15.14 pfet
+M$99 \$334 \$222 \$332 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $100 r0 *1 44.17,15.14 pfet
+M$100 \$337 \$225 \$335 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $101 r0 *1 45.91,15.14 pfet
+M$101 \$340 \$228 \$338 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $102 r0 *1 47.65,15.14 pfet
+M$102 \$343 \$231 \$341 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $103 r0 *1 49.39,15.14 pfet
+M$103 \$346 \$234 \$344 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $104 r0 *1 51.13,15.14 pfet
+M$104 \$349 \$237 \$347 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $105 r0 *1 52.87,15.14 pfet
+M$105 \$352 \$240 \$350 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $106 r0 *1 54.61,15.14 pfet
+M$106 \$355 \$243 \$353 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $107 r0 *1 56.35,15.14 pfet
+M$107 \$358 \$246 \$356 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $108 r0 *1 58.09,15.14 pfet
+M$108 \$361 \$249 \$359 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $109 r0 *1 59.83,15.14 pfet
+M$109 \$364 \$252 \$362 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $110 r0 *1 61.57,15.14 pfet
+M$110 \$367 \$255 \$365 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $111 r0 *1 63.31,15.14 pfet
+M$111 \$370 \$258 \$368 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $112 r0 *1 0.67,21.46 pfet
+M$112 \$373 \$261 \$371 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $113 r0 *1 2.41,21.46 pfet
+M$113 \$376 \$264 \$374 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $114 r0 *1 4.15,21.46 pfet
+M$114 \$379 \$267 \$377 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $115 r0 *1 5.89,21.46 pfet
+M$115 \$382 \$270 \$380 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $116 r0 *1 7.63,21.46 pfet
+M$116 \$385 \$273 \$383 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $117 r0 *1 9.37,21.46 pfet
+M$117 \$388 \$276 \$386 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $118 r0 *1 11.11,21.46 pfet
+M$118 \$391 \$279 \$389 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $119 r0 *1 12.85,21.46 pfet
+M$119 \$394 \$282 \$392 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $120 r0 *1 14.59,21.46 pfet
+M$120 \$397 \$285 \$395 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $121 r0 *1 16.33,21.46 pfet
+M$121 \$400 \$288 \$398 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $122 r0 *1 18.07,21.46 pfet
+M$122 \$403 \$291 \$401 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $123 r0 *1 19.81,21.46 pfet
+M$123 \$406 \$294 \$404 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $124 r0 *1 21.55,21.46 pfet
+M$124 \$409 \$297 \$407 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $125 r0 *1 23.29,21.46 pfet
+M$125 \$412 \$300 \$410 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $126 r0 *1 25.03,21.46 pfet
+M$126 \$415 \$303 \$413 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $127 r0 *1 26.77,21.46 pfet
+M$127 \$418 \$306 \$416 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $128 r0 *1 28.51,21.46 pfet
+M$128 \$421 \$309 \$419 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $129 r0 *1 30.25,21.46 pfet
+M$129 \$424 \$312 \$422 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $130 r0 *1 31.99,21.46 pfet
+M$130 \$427 \$315 \$425 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $131 r0 *1 33.73,21.46 pfet
+M$131 \$430 \$318 \$428 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $132 r0 *1 35.47,21.46 pfet
+M$132 \$433 \$321 \$431 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $133 r0 *1 37.21,21.46 pfet
+M$133 \$436 \$324 \$434 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $134 r0 *1 38.95,21.46 pfet
+M$134 \$439 \$327 \$437 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $135 r0 *1 40.69,21.46 pfet
+M$135 \$442 \$330 \$440 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $136 r0 *1 42.43,21.46 pfet
+M$136 \$445 \$333 \$443 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $137 r0 *1 44.17,21.46 pfet
+M$137 \$448 \$336 \$446 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $138 r0 *1 45.91,21.46 pfet
+M$138 \$451 \$339 \$449 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $139 r0 *1 47.65,21.46 pfet
+M$139 \$454 \$342 \$452 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $140 r0 *1 49.39,21.46 pfet
+M$140 \$457 \$345 \$455 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $141 r0 *1 51.13,21.46 pfet
+M$141 \$460 \$348 \$458 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $142 r0 *1 52.87,21.46 pfet
+M$142 \$463 \$351 \$461 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $143 r0 *1 54.61,21.46 pfet
+M$143 \$466 \$354 \$464 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $144 r0 *1 56.35,21.46 pfet
+M$144 \$469 \$357 \$467 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $145 r0 *1 58.09,21.46 pfet
+M$145 \$472 \$360 \$470 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $146 r0 *1 59.83,21.46 pfet
+M$146 \$475 \$363 \$473 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $147 r0 *1 61.57,21.46 pfet
+M$147 \$478 \$366 \$476 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $148 r0 *1 63.31,21.46 pfet
+M$148 \$481 \$369 \$479 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $149 r0 *1 0.67,27.78 pfet
+M$149 \$483 \$372 \$482 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $150 r0 *1 2.41,27.78 pfet
+M$150 \$485 \$375 \$484 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $151 r0 *1 4.15,27.78 pfet
+M$151 \$487 \$378 \$486 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $152 r0 *1 5.89,27.78 pfet
+M$152 \$489 \$381 \$488 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $153 r0 *1 7.63,27.78 pfet
+M$153 \$491 \$384 \$490 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $154 r0 *1 9.37,27.78 pfet
+M$154 \$493 \$387 \$492 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $155 r0 *1 11.11,27.78 pfet
+M$155 \$495 \$390 \$494 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $156 r0 *1 12.85,27.78 pfet
+M$156 \$497 \$393 \$496 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $157 r0 *1 14.59,27.78 pfet
+M$157 \$499 \$396 \$498 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $158 r0 *1 16.33,27.78 pfet
+M$158 \$501 \$399 \$500 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $159 r0 *1 18.07,27.78 pfet
+M$159 \$503 \$402 \$502 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $160 r0 *1 19.81,27.78 pfet
+M$160 \$505 \$405 \$504 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $161 r0 *1 21.55,27.78 pfet
+M$161 \$507 \$408 \$506 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $162 r0 *1 23.29,27.78 pfet
+M$162 \$509 \$411 \$508 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $163 r0 *1 25.03,27.78 pfet
+M$163 \$511 \$414 \$510 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $164 r0 *1 26.77,27.78 pfet
+M$164 \$513 \$417 \$512 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $165 r0 *1 28.51,27.78 pfet
+M$165 \$515 \$420 \$514 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $166 r0 *1 30.25,27.78 pfet
+M$166 \$517 \$423 \$516 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $167 r0 *1 31.99,27.78 pfet
+M$167 \$519 \$426 \$518 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $168 r0 *1 33.73,27.78 pfet
+M$168 \$521 \$429 \$520 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $169 r0 *1 35.47,27.78 pfet
+M$169 \$523 \$432 \$522 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $170 r0 *1 37.21,27.78 pfet
+M$170 \$525 \$435 \$524 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $171 r0 *1 38.95,27.78 pfet
+M$171 \$527 \$438 \$526 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $172 r0 *1 40.69,27.78 pfet
+M$172 \$529 \$441 \$528 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $173 r0 *1 42.43,27.78 pfet
+M$173 \$531 \$444 \$530 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $174 r0 *1 44.17,27.78 pfet
+M$174 \$533 \$447 \$532 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $175 r0 *1 45.91,27.78 pfet
+M$175 \$535 \$450 \$534 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $176 r0 *1 47.65,27.78 pfet
+M$176 \$537 \$453 \$536 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $177 r0 *1 49.39,27.78 pfet
+M$177 \$539 \$456 \$538 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $178 r0 *1 51.13,27.78 pfet
+M$178 \$541 \$459 \$540 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $179 r0 *1 52.87,27.78 pfet
+M$179 \$543 \$462 \$542 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $180 r0 *1 54.61,27.78 pfet
+M$180 \$545 \$465 \$544 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $181 r0 *1 56.35,27.78 pfet
+M$181 \$547 \$468 \$546 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $182 r0 *1 58.09,27.78 pfet
+M$182 \$549 \$471 \$548 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $183 r0 *1 59.83,27.78 pfet
+M$183 \$551 \$474 \$550 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $184 r0 *1 61.57,27.78 pfet
+M$184 \$553 \$477 \$552 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+* device instance $185 r0 *1 63.31,27.78 pfet
+M$185 \$555 \$480 \$554 \$556 pfet L=0.5U W=5U AS=2.1P AD=2.1P PS=10.84U
++ PD=10.84U
+.ENDS divider_chain_pfet_w5_l0p5

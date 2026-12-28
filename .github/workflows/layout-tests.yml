@@ -8,9 +8,10 @@ name: layout generator unit tests
 # them. pytest is installed into the throwaway CI venv only; the klt pin comes
 # from layout/requirements.txt, the same file layout/bin/setup-venv.sh uses.
 #
-# No test here needs a `klt` subprocess or a PDK root (verified: 84 pass, 0
-# skipped with the pinned install). Any test that did would carry its own
-# in-file skip with a stated reason, and `-rs` prints those reasons.
+# No test here needs a `klt` subprocess or a PDK root (verified: the full suite
+# passes with nothing skipped under the pinned install). Any test that did
+# would carry its own in-file skip with a stated reason, and `-rs` prints those
+# reasons.
 
 on:
   push:

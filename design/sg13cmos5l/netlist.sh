@@ -8,6 +8,9 @@
 #   ./design/sg13cmos5l/netlist.sh                  # regenerate netlist/*.spice
 #   ./design/sg13cmos5l/netlist.sh --check          # regenerate into a temp dir and diff
 #   ./design/sg13cmos5l/netlist.sh --top <block>    # regenerate one committed block
+#   ./design/sg13cmos5l/netlist.sh --klt            # add to any of the above: netlist
+#                                                   # through `klt netlist`, same bytes,
+#                                                   # no raw xschem (host rule)
 #
 # One exporter for every block named in spec/porting-plan.md Sec1.4: pfd, cp,
 # loop_filter, vco, divider_chain, lock_detector. Each top is netlisted with
@@ -23,7 +26,8 @@
 #
 # Requires: xschem on PATH, and the SG13CMOS5L PDK resolvable via PDK_ROOT/PDK
 # (the same variables design/sg13cmos5l/xschemrc reads, matching `klt pdk
-# find --pdk ihp-sg13cmos5l`).
+# find --pdk ihp-sg13cmos5l`); with --klt, klt on PATH too (it runs that
+# same xschem).
 #
 # This is a thin, PDK-specific wrapper: the export pipeline itself (arg
 # parsing, the BLOCKS list, expected_subckts()/check_export()/normalize()/

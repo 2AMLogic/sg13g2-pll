@@ -1,0 +1,1004 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 23,
+  "passed": 10,
+  "errored": 13,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n127_mos_tt_125c_3v3_f0640_dw",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_125c_3v3_f0640_dw.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_tt_125c_3v3_f0640_dw/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0640_dw/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0640_dw",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0640_dw.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0640_dw/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0640_dw/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0200_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_125c_3v3_f0200_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_tt_125c_3v3_f0200_d/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0200_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0320_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_125c_3v3_f0320_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_tt_125c_3v3_f0320_d/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0320_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0480_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_125c_3v3_f0480_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_tt_125c_3v3_f0480_d/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0480_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ss_125c_3v3_f0640_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ss_125c_3v3_f0640_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_ss_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_ss_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ff_125c_3v3_f0640_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ff_125c_3v3_f0640_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_ff_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_ff_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_sf_125c_3v3_f0640_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_sf_125c_3v3_f0640_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_sf_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_sf_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_fs_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 307.796,
+      "engine_version": "47",
+      "deck": "n127_mos_fs_125c_3v3_f0640_d.sp",
+      "deck_sha256": "0c0d1b9a2fec40870fadcc80888365a65b65294d403b2df22a592273df6e6c31",
+      "stdout": "n127_mos_fs_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_fs_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_60c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 392.139,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_60c_3v3_f0640_d.sp",
+      "deck_sha256": "5dcc7db64a2557204baa4eb9ae3f412cc74d11716bbba647e00bd633142a0c62",
+      "stdout": "n127_mos_tt_60c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_tt_60c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_85c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 309.186,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_85c_3v3_f0640_d.sp",
+      "deck_sha256": "e076726572f4dd73f6a64776ee2cc69f97a31beff2f1f69a9bf5f8c4bfac1b3e",
+      "stdout": "n127_mos_tt_85c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_tt_85c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_105c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 314.181,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_105c_3v3_f0640_d.sp",
+      "deck_sha256": "b1b3f6907bc233b28ed438330d6db7ab6bd96d6ddcd12d847d724d45b8ffd974",
+      "stdout": "n127_mos_tt_105c_3v3_f0640_d/stdout.bin",
+      "stderr": "n127_mos_tt_105c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n65_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 161.737,
+      "engine_version": "47",
+      "deck": "n65_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "488cbddc1301af77cfa1e8c0f9977a6cde762428dd3db6c85286afd537aa4a85",
+      "stdout": "n65_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n65_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n66_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 166.35,
+      "engine_version": "47",
+      "deck": "n66_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "3617edf2584cae15784b541dc35d311b004f1090429246ed628a3e93eac5587a",
+      "stdout": "n66_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n66_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n68_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 172.028,
+      "engine_version": "47",
+      "deck": "n68_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "c9146d1ba93f019cef9b9472e881295794841fb996ae9a3f6a51ecc17d230b4f",
+      "stdout": "n68_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n68_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n72_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 183.09,
+      "engine_version": "47",
+      "deck": "n72_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "a89475a22c8d6496c6a2ef5b615526f1157553cdf113d37d2e7e1b7a376a1574",
+      "stdout": "n72_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n72_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n80_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 206.14,
+      "engine_version": "47",
+      "deck": "n80_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "b1b3d5b8406e1d1f950e29f9534eed08001ffb3212b187a3526fb73bacb9f3ab",
+      "stdout": "n80_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n80_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n96_mos_tt_125c_3v3_f0640_d",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 238.771,
+      "engine_version": "47",
+      "deck": "n96_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": "01f3fe90de6746b8a66fc17818f93b613c841eea8ea0502f4cfa7fc631d59867",
+      "stdout": "n96_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n96_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n95_mos_tt_125c_3v3_f0640_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n95_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": null,
+      "stdout": "n95_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n95_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 240 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -16 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n126_mos_tt_125c_3v3_f0640_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n126_mos_tt_125c_3v3_f0640_d.sp",
+      "deck_sha256": null,
+      "stdout": "n126_mos_tt_125c_3v3_f0640_d/stdout.bin",
+      "stderr": "n126_mos_tt_125c_3v3_f0640_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0100_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_125c_3v3_f0100_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_tt_125c_3v3_f0100_d/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0100_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ss_125c_3v3_f0100_d",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ss_125c_3v3_f0100_d.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_ss_125c_3v3_f0100_d/stdout.bin",
+      "stderr": "n127_mos_ss_125c_3v3_f0100_d/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 224 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the 0 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ss_125c_3v3_f0100_dv",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ss_125c_3v3_f0100_dv.sp",
+      "deck_sha256": null,
+      "stdout": "n127_mos_ss_125c_3v3_f0100_dv/stdout.bin",
+      "stderr": "n127_mos_ss_125c_3v3_f0100_dv/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_no_capacity",
+          "message": "batch-fleet-provision.sh launch failed (exit 75): error: 240 vCPU already running + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -16 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))"
+        }
+      ]
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "klt_version": "0.10.8.dev181+g8f1595df284f",
+    "max_workers": null,
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "split": true,
+      "shard_count": 23,
+      "shard_map": "/tmp/loom-pdk515/run-diag/batch-shards.json",
+      "shards": [
+        {
+          "index": 0,
+          "job_id": "klt-sim-f632b654460f",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0640_dw"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 1,
+          "job_id": "klt-sim-8d1afc46033a",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_tt_27c_3v3_f0640_dw"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 2,
+          "job_id": "klt-sim-9abc682013ea",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0200_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 3,
+          "job_id": "klt-sim-cf4cd6d99c7f",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0320_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 4,
+          "job_id": "klt-sim-085f2a67dda1",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0480_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 5,
+          "job_id": "klt-sim-34ac3c769647",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_ss_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 6,
+          "job_id": "klt-sim-65777bfba018",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_ff_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 7,
+          "job_id": "klt-sim-c04dd651da56",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_sf_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 8,
+          "job_id": "klt-sim-c4b752306c88",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_fs_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 23.959,
+            "attempts": 1
+          }
+        },
+        {
+          "index": 9,
+          "job_id": "klt-sim-059f3fbcd953",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_tt_60c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 558.212,
+            "attempts": 5
+          }
+        },
+        {
+          "index": 10,
+          "job_id": "klt-sim-21c4357d68dd",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_tt_85c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 558.433,
+            "attempts": 5
+          }
+        },
+        {
+          "index": 11,
+          "job_id": "klt-sim-184dbd705edc",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_tt_105c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 562.529,
+            "attempts": 5
+          }
+        },
+        {
+          "index": 12,
+          "job_id": "klt-sim-9e905659e9c4",
+          "state": "collected",
+          "unit_ids": [
+            "n65_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 560.086,
+            "attempts": 5
+          }
+        },
+        {
+          "index": 13,
+          "job_id": "klt-sim-a1167350cb2b",
+          "state": "collected",
+          "unit_ids": [
+            "n66_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 24.011,
+            "attempts": 1
+          }
+        },
+        {
+          "index": 14,
+          "job_id": "klt-sim-8752abc6b6a9",
+          "state": "collected",
+          "unit_ids": [
+            "n68_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 29.881,
+            "attempts": 1
+          }
+        },
+        {
+          "index": 15,
+          "job_id": "klt-sim-494d9fa0758f",
+          "state": "collected",
+          "unit_ids": [
+            "n72_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 27.723,
+            "attempts": 1
+          }
+        },
+        {
+          "index": 16,
+          "job_id": "klt-sim-62de5d1c08a9",
+          "state": "collected",
+          "unit_ids": [
+            "n80_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 18.702,
+            "attempts": 1
+          }
+        },
+        {
+          "index": 17,
+          "job_id": "klt-sim-d359bfc79bae",
+          "state": "collected",
+          "unit_ids": [
+            "n96_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 19.417,
+            "attempts": 1
+          }
+        },
+        {
+          "index": 18,
+          "job_id": "klt-sim-4c08e37f8a87",
+          "state": "failed",
+          "unit_ids": [
+            "n95_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 19,
+          "job_id": "klt-sim-7ec32fa3edb7",
+          "state": "failed",
+          "unit_ids": [
+            "n126_mos_tt_125c_3v3_f0640_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 20,
+          "job_id": "klt-sim-314588df4171",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0100_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 21,
+          "job_id": "klt-sim-f686288d84bf",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_ss_125c_3v3_f0100_d"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 22,
+          "job_id": "klt-sim-7e8a6b596c5f",
+          "state": "failed",
+          "unit_ids": [
+            "n127_mos_ss_125c_3v3_f0100_dv"
+          ],
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null
+        }
+      ],
+      "image_profile": "sim",
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      }
+    },
+    "engine_host": "worker",
+    "ngspice_binary": null
+  }
+}

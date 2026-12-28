@@ -1,0 +1,26 @@
+{
+ "dut/pll_cp.schematic.sp": {
+  "envelope_key": "/reference_netlist_sha256",
+  "recorded": "c4d695cb1795c7e1629681ec9f2329caae23e316bacbbf061ef4882b0bfccb6c",
+  "tree": "c4d695cb1795c7e1629681ec9f2329caae23e316bacbbf061ef4882b0bfccb6c",
+  "ok": true
+ },
+ "reports/refresh683/pll_cp.pex.spice": {
+  "envelope_key": "/extraction/netlist_sha256",
+  "recorded": "cae95b24a584e665d504e6608e3c528f86b992fadeba6bec6e92376502441b50",
+  "tree": "cae95b24a584e665d504e6608e3c528f86b992fadeba6bec6e92376502441b50",
+  "ok": true
+ },
+ "dut/tb_cp_up.sp": {
+  "envelope_key": "/testbenches/0/netlist_sha256",
+  "recorded": "016fba7e5ec0a3e7d0f3021382ec6be85812bb53d95cef4d2a8f63343299f61d",
+  "tree": "016fba7e5ec0a3e7d0f3021382ec6be85812bb53d95cef4d2a8f63343299f61d",
+  "ok": true
+ },
+ "dut/tb_cp_dn.sp": {
+  "envelope_key": "/testbenches/1/netlist_sha256",
+  "recorded": "ef59bb34bece0900996295c9c414c79faafa8196d5ca59218993ea994932db6c",
+  "tree": "ef59bb34bece0900996295c9c414c79faafa8196d5ca59218993ea994932db6c",
+  "ok": true
+ }
+}

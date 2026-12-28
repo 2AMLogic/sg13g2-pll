@@ -1,0 +1,9 @@
+dump | ck first 1.65 V rise ns | ck1 first 10% rise ns | ck1 rises | ck1 median 10-90 ns | ck1 max 10-90 ns
+waves-extracted-125c-f0672-r11.txt | 0.040 | 2.254 | 14 | 0.526 | 0.526
+waves-extracted-125c-f0704-r11.txt | 0.040 | 2.195 | 15 | 0.526 | 0.527
+waves-extracted-125c-n127-f0672-r11.txt | 0.040 | 2.254 | 14 | 0.535 | 0.536
+waves-extracted-125c-n127-f0704-r11.txt | 0.040 | 2.194 | 15 | 0.536 | 0.537
+waves-extracted-125c-n127-r11.txt | 0.040 | 2.321 | 20 | 0.539 | 0.540
+waves-extracted-125c-r11.txt | 0.040 | 2.321 | 20 | 0.529 | 0.530
+waves-schematic-125c-n127-r11.txt | 0.040 | 2.120 | 20 | 0.368 | 0.369
+waves-schematic-125c-r11.txt | 0.040 | 2.121 | 20 | 0.360 | 0.361

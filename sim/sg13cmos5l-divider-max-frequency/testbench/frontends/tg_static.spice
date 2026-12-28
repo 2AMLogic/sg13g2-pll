@@ -1,0 +1,18 @@
+* Rising-edge master/slave. The master tracks D while CK is low, the slave
+* tracks MB while CK is high. Each half is held by a feedback inverter behind
+* a transmission gate that opens only while its main gate is closed, so a
+* held state does not depend on charge (dff_dynamic_tg at 125 C) and the
+* keeper never fights the driver. This is the committed dff_tg_hv without
+* its second clock inverter and without the output buffer. M and S are the
+* state nodes the template's .ic lines address.
+.subckt dff_tg_static D CK Q VDD VSS
+XICK CK CKB VDD VSS inv_hv
+XTG D CKB CK M VDD VSS tgate_hv
+XIM M MB VDD VSS inv_hv
+XIMF MB MFB VDD VSS inv_hv
+XTGFBM MFB CK CKB M VDD VSS tgate_hv
+XTG2 MB CK CKB S VDD VSS tgate_hv
+XIS S Q VDD VSS inv_hv
+XISF Q SFB VDD VSS inv_hv
+XTGFBS SFB CKB CK S VDD VSS tgate_hv
+.ends

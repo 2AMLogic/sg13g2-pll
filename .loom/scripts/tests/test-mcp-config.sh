@@ -32,6 +32,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/assert.sh"
 YELLOW='\033[1;33m'
 
 
+# Local assert_contains kept: takes (needle, haystack, msg); shared helper is (haystack, needle, msg).
 assert_contains() {
     local needle="$1" haystack="$2" msg="$3"
     TESTS_RUN=$((TESTS_RUN + 1))
@@ -46,6 +47,7 @@ assert_contains() {
     fi
 }
 
+# Local assert_not_contains kept: takes (needle, haystack, msg); shared helper is (haystack, needle, msg).
 assert_not_contains() {
     local needle="$1" haystack="$2" msg="$3"
     TESTS_RUN=$((TESTS_RUN + 1))
@@ -798,6 +800,33 @@ else
 fi
 
 # ============================================================
+# 8h. --strict-mcp-config skips the project .mcp.json pre-flight
+# ============================================================
+# Claude ignores .mcp.json under that flag, so a broken server there must not
+# stop the launch. Runs main() up to the pre-flight, with the real argument scan.
+echo ""
+echo "Testing MCP pre-flight under --strict-mcp-config..."
+
+_s8h="$(mktemp -d)"
+echo '{ "mcpServers": { "squad": { "command": "node", "args": ["-e", "x", "stable"] } } }' >"$_s8h/.mcp.json"
+_run_8h() {
+    LOOM_WORKSPACE="$_s8h" CLAUDE_WRAPPER_SOURCE_ONLY=1 bash -c '
+        source "$1"; shift
+        _try_mcp_rebuild() { echo "REBUILD"; return 1; }
+        run_preflight_checks() { local rc=0; check_mcp_server || rc=$?; echo "RC=$rc"; exit 0; }
+        main "$@"
+    ' _ "$WRAPPER" "$@" 2>&1 || true
+}
+_out8h="$(_run_8h -p "do work" --strict-mcp-config)"
+assert_contains "RC=0" "$_out8h" "8h: a broken .mcp.json does not fail a --strict-mcp-config session"
+assert_not_contains "REBUILD" "$_out8h" "8h: no rebuild is attempted under --strict-mcp-config"
+_out8h="$(_run_8h -p "do work")"
+assert_contains "RC=1" "$_out8h" "8h: the same .mcp.json still fails a session that loads it"
+_out8h="$(_run_8h -p "explain --strict-mcp-config")"
+assert_contains "RC=1" "$_out8h" "8h: a prompt that mentions the flag does not skip the check"
+rm -rf "$_s8h"
+
+# ============================================================
 # Section 9: node/npm resolution without a login PATH (#5032)
 #
 # claude-wrapper runs from launchd / `ssh host 'cmd'` non-login shells that
@@ -1066,10 +1095,10 @@ if [[ -f "$_spawn_claude_src" ]]; then
     _warn_line="$(grep -A0 'SAFEHOUSE DRIFT' "$_spawn_claude_src" || true)"
     assert_contains "SAFEHOUSE DRIFT" "$_warn_line" \
         "spawn-claude.sh's unresolved-socket warning is visually loud (#5523)"
-    assert_contains "no safehouse narration" "$_warn_line" \
-        "spawn-claude.sh's warning names the narration consequence, not just the mechanism (#5523)"
-    assert_contains "public fleet pulse" "$_warn_line" \
-        "spawn-claude.sh's warning names the downstream public-pulse consequence (#5523)"
+    assert_contains "no safehouse MCP tools" "$_warn_line" \
+        "spawn-claude.sh's warning names the consequence, not just the mechanism (#5523)"
+    assert_contains "merged-PR report will not reach the fleet room" "$_warn_line" \
+        "spawn-claude.sh's warning names the downstream fleet-room consequence (#5523, #13946)"
     assert_contains "check-safehouse-socket.sh" "$_warn_line" \
         "spawn-claude.sh's warning points at the standalone drift check (#5523)"
 else

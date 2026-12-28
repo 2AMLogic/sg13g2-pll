@@ -1,0 +1,14 @@
+{
+ "schematic": {
+  "probe_corner": "mos_tt/novdd/27C",
+  "grid_corner": "mos_tt/novdd/27C",
+  "measurements": 15,
+  "identical": 15
+ },
+ "extracted": {
+  "probe_corner": "mos_tt/novdd/27C",
+  "grid_corner": "mos_tt/novdd/27C",
+  "measurements": 15,
+  "identical": 15
+ }
+}

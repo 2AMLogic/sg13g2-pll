@@ -1,0 +1,222 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 4,
+  "passed": 4,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n64_mos_tt_27c_3v3_f0640",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 211.0,
+      "engine_version": "47",
+      "deck": "n64_mos_tt_27c_3v3_f0640.sp",
+      "deck_sha256": "f15fc2b9c9a768b39a052f379943bfaebc0e0d0234e7eebef1e0de501675ed5d",
+      "stdout": "n64_mos_tt_27c_3v3_f0640/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0640/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0640",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 431.732,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_27c_3v3_f0640.sp",
+      "deck_sha256": "e2439c44cae7092a90509cef537ff8c2352c444d3e0d0a3b3c2158d139551fb7",
+      "stdout": "n127_mos_tt_27c_3v3_f0640/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0640/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n64_mos_tt_125c_3v3_f0640",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 196.518,
+      "engine_version": "47",
+      "deck": "n64_mos_tt_125c_3v3_f0640.sp",
+      "deck_sha256": "66292a1fa23adc7623392d60df1492c1b33bdafaaf108603d05650c5176fdf5a",
+      "stdout": "n64_mos_tt_125c_3v3_f0640/stdout.bin",
+      "stderr": "n64_mos_tt_125c_3v3_f0640/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0640",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 385.258,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_125c_3v3_f0640.sp",
+      "deck_sha256": "7b4f7f5fbd62095992e512991bf1f953c4ce5abf22ea719f8fdfaa666fa831e8",
+      "stdout": "n127_mos_tt_125c_3v3_f0640/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0640/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    }
+  ],
+  "outdir": {
+    "path": "sim/sg13cmos5l-klt-pex-signoff/compare640-r8/extracted/run-coarse",
+    "scope": "repo"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": null,
+    "klt_version": "0.10.0",
+    "max_workers": 1,
+    "engine_host": "worker",
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "split": true,
+      "shard_count": 4,
+      "shard_map": "sim/sg13cmos5l-klt-pex-signoff/compare640-r8/extracted/run-coarse/batch-shards.json",
+      "shards": [
+        {
+          "index": 0,
+          "job_id": "klt-sim-15b481a8f0ee",
+          "state": "collected",
+          "unit_ids": [
+            "n64_mos_tt_27c_3v3_f0640"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 1,
+          "job_id": "klt-sim-9541b292593d",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_tt_27c_3v3_f0640"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 2,
+          "job_id": "klt-sim-a1b6ac05e5ed",
+          "state": "collected",
+          "unit_ids": [
+            "n64_mos_tt_125c_3v3_f0640"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null
+        },
+        {
+          "index": 3,
+          "job_id": "klt-sim-89c03a256bdc",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0640"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null
+        }
+      ],
+      "image_profile": "sim",
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      }
+    }
+  }
+}

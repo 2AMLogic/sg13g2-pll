@@ -1,0 +1,12 @@
+* DQ = !(Q | (MODIN & P & MODOUT)). A single static AOI31
+* replaces the NAND3/inverter/NOR2 path of the first cell.
+.subckt swallow_aoi31 MODIN P MODOUT Q DQ VDD VSS
+XMPQ DQ Q PU VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMPM PU MODIN VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMPP PU P VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMPO PU MODOUT VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMNQ DQ Q VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMN1 DQ MODIN N1 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMN2 N1 P N2 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMN3 N2 MODOUT VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+.ends

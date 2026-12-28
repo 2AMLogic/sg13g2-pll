@@ -1,0 +1,218 @@
+{
+ "probe_actual": {
+  "report": "reports/sim.pulse_r2_probe_actual.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "source_sha256_missing": [],
+  "staged_not_pinned": [],
+  "source_sha256_mismatch": [],
+  "staged_name_repeated": [],
+  "rewritten_by_staging": [
+   "cornerMOShv.lib",
+   "sg13g2_moshv_mod.lib",
+   "sg13g2_moshv_mod_mismatch.lib"
+  ],
+  "jobs": [
+   {
+    "job_id": "klt-sim-616ac580f937",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   }
+  ],
+  "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+  "ok": true
+ },
+ "probe_ideal0": {
+  "report": "reports/sim.pulse_r2_probe_ideal0.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "source_sha256_missing": [],
+  "staged_not_pinned": [],
+  "source_sha256_mismatch": [],
+  "staged_name_repeated": [],
+  "rewritten_by_staging": [
+   "cornerMOShv.lib",
+   "sg13g2_moshv_mod.lib",
+   "sg13g2_moshv_mod_mismatch.lib"
+  ],
+  "jobs": [
+   {
+    "job_id": "klt-sim-8b52fe9decb9",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   }
+  ],
+  "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+  "ok": true
+ },
+ "actual": {
+  "report": "reports/sim.pulse_r2_actual.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "source_sha256_missing": [],
+  "staged_not_pinned": [],
+  "source_sha256_mismatch": [],
+  "staged_name_repeated": [],
+  "rewritten_by_staging": [
+   "cornerMOShv.lib",
+   "sg13g2_moshv_mod.lib",
+   "sg13g2_moshv_mod_mismatch.lib"
+  ],
+  "jobs": [
+   {
+    "job_id": "klt-sim-96b945007788",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-78dd98e1723d",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-56db570d63e8",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-68d69c157cf5",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   }
+  ],
+  "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+  "ok": true
+ },
+ "ideal0": {
+  "report": "reports/sim.pulse_r2_ideal0.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "source_sha256_missing": [],
+  "staged_not_pinned": [],
+  "source_sha256_mismatch": [],
+  "staged_name_repeated": [],
+  "rewritten_by_staging": [
+   "cornerMOShv.lib",
+   "sg13g2_moshv_mod.lib",
+   "sg13g2_moshv_mod_mismatch.lib"
+  ],
+  "jobs": [
+   {
+    "job_id": "klt-sim-09380550d5c6",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-9ffe35b8cc24",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-3c8043e23704",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-2fc5bfc48af8",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   }
+  ],
+  "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+  "ok": true
+ },
+ "matched": {
+  "report": "reports/sim.pulse_r2_matched.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "source_sha256_missing": [],
+  "staged_not_pinned": [],
+  "source_sha256_mismatch": [],
+  "staged_name_repeated": [],
+  "rewritten_by_staging": [
+   "cornerMOShv.lib",
+   "sg13g2_moshv_mod.lib",
+   "sg13g2_moshv_mod_mismatch.lib"
+  ],
+  "jobs": [
+   {
+    "job_id": "klt-sim-dfc9eb61d4eb",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-144457852178",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-a6afe3fbe0dc",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   },
+   {
+    "job_id": "klt-sim-fc879cf3efd7",
+    "runner_not_staged": [],
+    "staged_not_on_runner": [],
+    "runner_name_repeated": [],
+    "runner_sha256_differs": [],
+    "models_staged": true,
+    "ok": true
+   }
+  ],
+  "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+  "ok": true
+ }
+}

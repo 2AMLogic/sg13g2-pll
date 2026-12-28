@@ -1,0 +1,2845 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/sg13cmos5l-cp-icp-trim/testbench/tb_cp_otabuf_cin_r2.sp",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 15,
+  "passed": 15,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 15
+    },
+    "by_severity": {
+      "info": 15
+    },
+    "corners_with_diagnostics": 15
+  },
+  "metrics": {
+    "sim__corner__count": 15,
+    "sim__corner__passed_count": 15,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "6773e5fae01abba5b6ec6f2df1bbddcd50d35f2185fdcfee906b3f1ddf3b3f29",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/sg13cmos5l-cp-icp-trim/testbench/tb_cp_otabuf_cin_r2.sp",
+        "scope": "repo",
+        "sha256": "6773e5fae01abba5b6ec6f2df1bbddcd50d35f2185fdcfee906b3f1ddf3b3f29"
+      },
+      {
+        "path": "sim/sg13cmos5l-cp-icp-trim/netlist-snapshots/cp_otabuf_r2.spice",
+        "scope": "repo",
+        "sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:abb82359571ab0cfb6bcb283c52eaeca53f26ab0cd194e2888f8ce89af866e23",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerMOShv.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "rewritten": true,
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "psp103.osdi",
+        "field": "options.osdi_preload[0]",
+        "kind": "osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "rewritten": false,
+        "source_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "field": "options.osdi_preload[1]",
+        "kind": "osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "rewritten": false,
+        "source_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "mosvar.osdi",
+        "field": "options.osdi_preload[2]",
+        "kind": "osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "rewritten": false,
+        "source_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      },
+      {
+        "name": "sg13g2_moshv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9",
+        "rewritten": true,
+        "source_sha256": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "rewritten": false,
+        "source_sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+      },
+      {
+        "name": "sg13g2_moshv_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "rewritten": false,
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e",
+        "rewritten": true,
+        "source_sha256": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "rewritten": false,
+        "source_sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+      },
+      {
+        "name": "sg13g2_moshv_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "rewritten": false,
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "name": "sg13g2_moshv_parm.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "rewritten": false,
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-ee3dd5772b25",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "c7i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 30,
+      "client_submitted_at": "2026-12-21T21:13:48.216642Z",
+      "client_launched_at": "2026-12-21T21:14:28.524817Z",
+      "client_status_terminal_at": "2026-12-21T21:15:34.482360Z",
+      "client_collected_at": "2026-12-21T21:15:35.646827Z",
+      "capacity_wait": {
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0,
+        "attempts": 0
+      },
+      "runner_netlist_closure": [
+        {
+          "sha256": "97d4e059d2b4206345130da4b1e8f1748bcc2bcecd531ef99bd5a87e22eaae6a"
+        },
+        {
+          "sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "measurements[].expr",
+          "options.ngspice_init",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+        },
+        "pdk": {
+          "variant": null,
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": null,
+          "store_layout": null
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 11,
+          "sha256": "f3e1344ba273ea57724d00cb8929afa720e4d59cdb350a0c69efe541be2369c2"
+        },
+        "diagnostics": [],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "request",
+          "lines": [
+            "set num_threads=1",
+            "set numdgt=12",
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:116ff58052b15cb9b406550f227a2e3e877c76c9bafe99f5eb77d069635de55a"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+      "runner_corner_section_libs": null,
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 15,
+        "job_unit_count": 15,
+        "per_unit_timeout_s": 900,
+        "overhead_s": 120.0,
+        "job_bound_s": 13620.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": true,
+        "check": "warn",
+        "max_units_per_job": 3,
+        "recommended_hosts": 5,
+        "warning": "batch job bound 13620s (options.timeout_s 900s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 5 to run one job per shard of at most 3 units, each within the ceiling",
+        "image_profile": "sim"
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 15,
+    "measurements_declared": 14,
+    "measurements_with_limits": 14,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[0,\"mos_tt/novdd/-40C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[1,\"mos_tt/novdd/27C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[10,\"mos_sf/novdd/27C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[11,\"mos_sf/novdd/125C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[12,\"mos_fs/novdd/-40C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[13,\"mos_fs/novdd/27C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[14,\"mos_fs/novdd/125C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[2,\"mos_tt/novdd/125C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[3,\"mos_ss/novdd/-40C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[4,\"mos_ss/novdd/27C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[5,\"mos_ss/novdd/125C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[6,\"mos_ff/novdd/-40C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[7,\"mos_ff/novdd/27C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[8,\"mos_ff/novdd/125C\",\"cin_ff_2p9\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_0p3\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_0p5\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_0p7\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_0p9\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_1p1\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_1p3\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_1p5\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_1p7\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_1p9\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_2p1\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_2p3\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_2p5\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_2p7\",\"max\"]",
+      "limit:[9,\"mos_sf/novdd/-40C\",\"cin_ff_2p9\",\"max\"]"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+    "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "cornerMOShv.lib",
+      "content_hash": "sha256:5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:6773e5fae01abba5b6ec6f2df1bbddcd50d35f2185fdcfee906b3f1ddf3b3f29",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "cin_ff_0p3",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 6.197193887834,
+        "margin": 10.702806112165998
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 5.473889363052
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 6.197193887834
+      }
+    },
+    {
+      "name": "cin_ff_0p5",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 7.481775493956,
+        "margin": 9.418224506043998
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 5.148783642877
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 7.481775493956
+      }
+    },
+    {
+      "name": "cin_ff_0p7",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 7.632121582806,
+        "margin": 9.267878417193998
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 7.042779798932
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 7.632121582806
+      }
+    },
+    {
+      "name": "cin_ff_0p9",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 6.714798161466,
+        "margin": 10.185201838533999
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 5.836535252858
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 6.714798161466
+      }
+    },
+    {
+      "name": "cin_ff_1p1",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 4.943459287179,
+        "margin": 11.956540712820999
+      },
+      "min": {
+        "corner_id": "mos_fs/novdd/-40C",
+        "value": 4.54589371948
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/125C",
+        "value": 4.943459287179
+      }
+    },
+    {
+      "name": "cin_ff_1p3",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.541464681272,
+        "margin": 12.358535318727998
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 4.340432235244
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.541464681272
+      }
+    },
+    {
+      "name": "cin_ff_1p5",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.449109964316,
+        "margin": 12.450890035683997
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 4.252357097376
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.449109964316
+      }
+    },
+    {
+      "name": "cin_ff_1p7",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.386219819156,
+        "margin": 12.513780180843998
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 4.19752047918
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.386219819156
+      }
+    },
+    {
+      "name": "cin_ff_1p9",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.339472095172,
+        "margin": 12.560527904828
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 4.159122235949
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.339472095172
+      }
+    },
+    {
+      "name": "cin_ff_2p1",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.306736328433,
+        "margin": 12.593263671566998
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 4.145098118309
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.306736328433
+      }
+    },
+    {
+      "name": "cin_ff_2p3",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 4.930031355447,
+        "margin": 11.969968644553
+      },
+      "min": {
+        "corner_id": "mos_tt/novdd/125C",
+        "value": 4.252544789938
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 4.930031355447
+      }
+    },
+    {
+      "name": "cin_ff_2p5",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 13.36892305197,
+        "margin": 3.531076948029998
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 4.711993557336
+      },
+      "max": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 13.36892305197
+      }
+    },
+    {
+      "name": "cin_ff_2p7",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 14.68824202441,
+        "margin": 2.2117579755899985
+      },
+      "min": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 11.13370639002
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/-40C",
+        "value": 14.68824202441
+      }
+    },
+    {
+      "name": "cin_ff_2p9",
+      "unit": "fF",
+      "limits": {
+        "max": 16.9
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 14.23402287161,
+        "margin": 2.665977128389999
+      },
+      "min": {
+        "corner_id": "mos_ss/novdd/-40C",
+        "value": 11.50225906623
+      },
+      "max": {
+        "corner_id": "mos_ff/novdd/125C",
+        "value": 14.23402287161
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "mos_tt/novdd/-40C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 2.874,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.572359634244,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.327640365755999
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.268651948612,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.631348051387999
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.474603779854,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.425396220145998
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.373182586212,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.526817413787999
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.617169206443,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.282830793556998
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.398709059591,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.501290940409
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.321139652428,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.578860347571998
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.268612717446,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.631387282553998
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.230570966748,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.669429033251998
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.209017807518,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.690982192481998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.335016251633,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.564983748366998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 11.75673430743,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.143265692569999
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 13.27331809601,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 3.626681903989999
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.67237734898,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.227622651019999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_tt/novdd/27C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 2.325,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.691374219533,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.208625780466999
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.580348499475,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.319651500524998
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.41668825102,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.483311748979999
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.303898860927,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.596101139073
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.689148689289,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.210851310710998
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.427414240075,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.472585759925
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.340899371229,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.559100628770999
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.283888556729,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.616111443270999
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.242445290757,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.657554709242998
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.21747121235,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.682528787649998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.28785811342,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.612141886579998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 9.339261415565,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 7.560738584434999
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 14.04874125711,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 2.851258742889998
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.83869334709,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.061306652909998
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_tt/novdd/125C",
+      "process": "mos_tt",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 2.073,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.993210253523,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.906789746477
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 6.962916353445,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.937083646555
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.293878724103,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.606121275897
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.191223283142,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.708776716857997
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.804189981293,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.095810018706999
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.483755708605,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.416244291395
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.37907647629,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.52092352371
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.313243808652,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.586756191347998
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.265498848896,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.634501151103999
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.234086239879,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.665913760120999
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.252544789938,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.647455210061999
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 5.75179547444,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.148204525559999
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 12.47885784175,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 4.4211421582499995
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 13.65227935704,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 3.247720642959999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/-40C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 2.722,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.473889363052,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.426110636948
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.148783642877,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.751216357122999
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.042779798932,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.857220201068
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.714798161466,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.185201838533999
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.73464949121,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.165350508789999
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.340432235244,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.559567764755998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.252357097376,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.647642902624
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.19752047918,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.702479520819999
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.159122235949,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.740877764051
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.145098118309,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.754901881690998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.930031355447,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.969968644553
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 13.36892305197,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 3.531076948029998
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 11.51651877811,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.3834812218899994
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.50225906623,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.397740933769999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/27C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 2.47,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.588963322944,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.311036677055998
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.270944308834,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.629055691165998
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.207428593948,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.692571406051998
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.598477913345,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.301522086654998
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.825061696592,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.074938303407999
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.374470356867,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.525529643132998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.273908402327,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.626091597673
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.214124666828,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.685875333172
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.172216638732,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.727783361268
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.153288258106,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.746711741893998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.483724098446,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.416275901553998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 11.59141558642,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.308584413579998
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 13.28991189116,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 3.6100881088399994
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.62333441691,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.276665583089999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ss/novdd/125C",
+      "process": "mos_ss",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 2.069,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.852129745184,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.047870254815997
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 6.269095557676,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.630904442323999
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.209670405188,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.690329594811999
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.435207348536,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.464792651463998
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.943459287179,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.956540712820999
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.440067310253,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.459932689747
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.314993657168,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.585006342832
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.245272145475,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.654727854525
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.196670926235,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.703329073764998
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.16876523034,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.731234769659999
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.25655086839,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.643449131609998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 8.006731323994,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 8.893268676005999
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 13.15390028849,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 3.7460997115099985
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 12.68195732973,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 4.218042670269998
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/-40C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 2.42,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.677778709447,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.222221290552998
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.512727822251,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.387272177748999
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.632121582806,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.267878417193998
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 5.836535252858,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.063464747142
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.609590621597,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.290409378402998
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.466774358409,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.433225641590997
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.395642691966,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.504357308033999
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.345075688327,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.554924311672998
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.307802390118,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.592197609882
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.28371823083,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.616281769169998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.306216297555,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.593783702444998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 8.561372588474,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 8.338627411525998
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 14.68824202441,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 2.2117579755899985
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.86133015104,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.038669848959998
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/27C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 2.119,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.809279166948,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.090720833051998
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 6.338914819121,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.561085180878997
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.490555344034,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.409444655965999
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 5.853728836162,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.046271163837998
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.660919474907,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.239080525092998
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.491710249977,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.408289750022998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.413611142928,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.486388857071999
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.358832711375,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.541167288624997
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.318182603742,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.581817396258
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.291013154173,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.608986845826998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.302391703531,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.597608296468998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 6.2305083819,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.669491618099999
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 13.91791131623,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 2.982088683769998
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 12.37970135626,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 4.520298643739999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_ff/novdd/125C",
+      "process": "mos_ff",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 2.019,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 6.197193887834,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.702806112165998
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 7.481775493956,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.418224506043998
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.3018568788,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.5981431212
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 5.842785047107,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.057214952892998
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.754784880112,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.145215119887999
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.541464681272,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.358535318727998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.449109964316,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.450890035683997
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.386219819156,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.513780180843998
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.339472095172,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.560527904828
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.306736328433,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.593263671566998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.301516032534,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.598483967465999
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 4.711993557336,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.188006442663998
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 11.13370639002,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.766293609979998
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 14.23402287161,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 2.665977128389999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/-40C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 2.619,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.627546923092,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.272453076907999
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.272791248265,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.627208751734997
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.356570357761,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.543429642238998
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.615753992071,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.284246007929
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.713316603997,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.186683396002998
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.426108637673,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.473891362326999
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.3433988242,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.556601175799997
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.28898477463,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.611015225369998
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.249317033477,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.650682966522998
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.22441036461,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.675589635389999
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.277672427222,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.622327572777998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 10.39626129849,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 6.503738701509999
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 14.09955001173,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 2.800449988269998
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.73407840221,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.165921597789998
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/27C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 2.22,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.756124367767,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.143875632232998
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.466314542287,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.433685457712999
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.381945140021,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.518054859979
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.519999433561,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.380000566438998
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.796107211553,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.103892788446998
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.457183981286,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.442816018713998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.364063536154,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.535936463846
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.304982583602,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.595017416397997
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.261921143164,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.638078856836
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.233883555065,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.666116444935
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.264075720926,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.635924279073999
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 7.754872350401,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.145127649598997
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 14.10487827438,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 2.795121725619998
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.99422866307,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 4.905771336929998
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_sf/novdd/125C",
+      "process": "mos_sf",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 1.969,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 6.063259785796,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.836740214204
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 6.703388568298,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.196611431702
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.313735882697,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.586264117303
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.378611191726,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.521388808273999
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.917278683219,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.982721316781
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.517776895954,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.382223104045998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.403737526552,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.496262473447999
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.335352577972,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.564647422028
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.285940639142,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.614059360857999
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.252009627731,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.647990372269
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.254289275113,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.645710724887
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 5.053169855289,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.846830144711
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 11.89512165264,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.004878347359998
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 13.97825085745,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 2.9217491425499986
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/-40C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 2.57,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.533720891747,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.366279108252998
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.293026466963,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.606973533037
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.532960815017,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.367039184983
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.070654869485,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.829345130514998
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.54589371948,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.354106280519998
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.37387149965,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.526128500349998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.30059764239,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.59940235761
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.249910270255,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.650089729744998
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.213614732954,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.686385267046
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.196549350975,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.703450649024997
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.499601951931,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.400398048068999
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 12.71508669745,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 4.184913302549999
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 12.25347499207,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 4.6465250079299985
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.61567702527,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.284322974729999
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/27C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 2.119,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.650089561993,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.249910438007
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 5.814045545265,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 11.085954454734999
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.420091471961,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.479908528038997
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 6.039695882427,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.860304117572998
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.606662631242,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.293337368758
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.400469869268,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.499530130731998
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.319372160248,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.580627839751997
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.264336453813,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.635663546186999
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.224608917141,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.675391082858997
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.203591518566,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.696408481433998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.35470237446,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.545297625539998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 10.62322906954,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 6.276770930459998
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 13.76900118589,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 3.130998814109999
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 11.74767775225,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 5.152322247749998
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "mos_fs/novdd/125C",
+      "process": "mos_fs",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 2.02,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cin_ff_0p3",
+          "value": 5.966670748993,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.933329251006999
+        },
+        {
+          "name": "cin_ff_0p5",
+          "value": 7.185901120022,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.714098879978
+        },
+        {
+          "name": "cin_ff_0p7",
+          "value": 7.255171790345,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 9.644828209655
+        },
+        {
+          "name": "cin_ff_0p9",
+          "value": 5.970512793302,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.929487206698
+        },
+        {
+          "name": "cin_ff_1p1",
+          "value": 4.711235167038,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.188764832961999
+        },
+        {
+          "name": "cin_ff_1p3",
+          "value": 4.453032973544,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.446967026455997
+        },
+        {
+          "name": "cin_ff_1p5",
+          "value": 4.355998738301,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.544001261698998
+        },
+        {
+          "name": "cin_ff_1p7",
+          "value": 4.292532249601,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.607467750399
+        },
+        {
+          "name": "cin_ff_1p9",
+          "value": 4.246507615737,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.653492384262998
+        },
+        {
+          "name": "cin_ff_2p1",
+          "value": 4.218139834266,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.681860165733998
+        },
+        {
+          "name": "cin_ff_2p3",
+          "value": 4.262789490148,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 12.637210509851998
+        },
+        {
+          "name": "cin_ff_2p5",
+          "value": 6.797055704449,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 10.102944295550998
+        },
+        {
+          "name": "cin_ff_2p7",
+          "value": 12.89692224155,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 4.003077758449999
+        },
+        {
+          "name": "cin_ff_2p9",
+          "value": 13.22425100331,
+          "unit": "fF",
+          "status": "pass",
+          "margin": 3.6757489966899985
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "batch_ngspice_init_unverified",
+      "severity": "warning",
+      "feature": "options.ngspice_init",
+      "simulator_application": "unverified",
+      "jobs": [
+        {
+          "job_id": "klt-sim-ee3dd5772b25",
+          "fleet_index": null,
+          "request_identity": "digest_reported"
+        }
+      ],
+      "message": "Worker reports do not confirm that ngspice applied options.ngspice_init. Jobs marked digest_reported reported the requested init contents. For jobs marked unverified, the request identity is also unknown."
+    }
+  ]
+}
