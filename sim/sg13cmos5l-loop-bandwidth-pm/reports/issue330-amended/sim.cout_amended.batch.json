@@ -1,0 +1,4299 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/sg13cmos5l-loop-bandwidth-pm/testbench/tb_cp_cout_issue330.sp",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 2,
+  "passed": 2,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 2
+    },
+    "by_severity": {
+      "info": 2
+    },
+    "corners_with_diagnostics": 2
+  },
+  "metrics": {
+    "sim__corner__count": 2,
+    "sim__corner__passed_count": 2,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "22e538d63cee710047a77fdff0953cd5bcbb05a76ac9c061889acf270514075b",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/sg13cmos5l-loop-bandwidth-pm/testbench/tb_cp_cout_issue330.sp",
+        "scope": "repo",
+        "sha256": "22e538d63cee710047a77fdff0953cd5bcbb05a76ac9c061889acf270514075b"
+      },
+      {
+        "path": "sim/sg13cmos5l-cp-icp-trim/netlist-snapshots/cp_otabuf_r2.spice",
+        "scope": "repo",
+        "sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:eeb52433300d52125dcde9d66033b3ce7e7556b4534ac28efc8bb31d69018bc4",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+      },
+      {
+        "name": "cap_cmomi.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+      },
+      {
+        "name": "cap_cmomf.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425"
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerMOShv.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "rewritten": true,
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerRES.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "library",
+        "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9",
+        "rewritten": true,
+        "source_sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "psp103.osdi",
+        "field": "options.osdi_preload[0]",
+        "kind": "osdi",
+        "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+        "rewritten": false,
+        "source_sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "field": "options.osdi_preload[1]",
+        "kind": "osdi",
+        "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+        "rewritten": false,
+        "source_sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+      },
+      {
+        "name": "mosvar.osdi",
+        "field": "options.osdi_preload[2]",
+        "kind": "osdi",
+        "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+        "rewritten": false,
+        "source_sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+      },
+      {
+        "name": "cap_cmomi.osdi",
+        "field": "options.osdi_preload[3]",
+        "kind": "osdi",
+        "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+        "rewritten": false,
+        "source_sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+      },
+      {
+        "name": "cap_cmomf.osdi",
+        "field": "options.osdi_preload[4]",
+        "kind": "osdi",
+        "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18",
+        "rewritten": false,
+        "source_sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "field": "options.osdi_preload[5]",
+        "kind": "osdi",
+        "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+        "rewritten": false,
+        "source_sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+      },
+      {
+        "name": "sg13g2_moshv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2",
+        "rewritten": true,
+        "source_sha256": "58ce3084c253f2d3753c3b95386e8f4b81dcadfed4f4503dce56862a556c3328",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb",
+        "rewritten": false,
+        "source_sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+      },
+      {
+        "name": "sg13g2_moshv_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "rewritten": false,
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936",
+        "rewritten": true,
+        "source_sha256": "75c30f6975aad4cfe95af7c80fcea142ab0df6c9d7667c09120c7d0c9b814801",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe",
+        "rewritten": false,
+        "source_sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+      },
+      {
+        "name": "sg13g2_moshv_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "rewritten": false,
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "name": "resistors_mod.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43",
+        "rewritten": false,
+        "source_sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+      },
+      {
+        "name": "resistors_mod_mismatch.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29",
+        "rewritten": false,
+        "source_sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+      },
+      {
+        "name": "resistors_stat.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6",
+        "rewritten": false,
+        "source_sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+      },
+      {
+        "name": "sg13g2_moshv_parm.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "rewritten": false,
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-c977a6171095",
+      "capacity": "spot",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "c7i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 15,
+      "client_submitted_at": "2026-12-28T21:43:10.824424Z",
+      "client_launched_at": "2026-12-28T21:47:03.220662Z",
+      "client_status_terminal_at": "2026-12-28T21:47:37.419195Z",
+      "client_collected_at": "2026-12-28T21:47:39.616380Z",
+      "capacity_wait": {
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0,
+        "attempts": 0
+      },
+      "requested_max_workers": null,
+      "worker_max_workers": 8,
+      "runner_netlist_closure": [
+        {
+          "sha256": "362929e74c1e03a557b296a109eb4f520ea0e647a15c4fda0384afdac044fe1a"
+        },
+        {
+          "sha256": "d251fd5edff40c3d21028598bed6bd806fba299b80d60f2767db7e8a63836d39"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.15.dev615+ga14b44f11295",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "measurements[].expr",
+          "corners.process[].sections[]",
+          "options.ngspice_init",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+        },
+        "pdk": {
+          "variant": null,
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": null,
+          "store_layout": null
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+          },
+          {
+            "name": "cap_cmomi.osdi",
+            "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+          },
+          {
+            "name": "cap_cmomf.osdi",
+            "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 18,
+          "sha256": "3854f133aba83e18d59bc45aa8eed458080e2bd8b7c86da7b6ffc8943a8d89cb"
+        },
+        "diagnostics": [],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "request",
+          "lines": [
+            "set num_threads=1",
+            "set numdgt=12",
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:116ff58052b15cb9b406550f227a2e3e877c76c9bafe99f5eb77d069635de55a"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "match",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+        },
+        {
+          "name": "psp103.osdi",
+          "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+        },
+        {
+          "name": "cap_cmomi.osdi",
+          "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+        },
+        {
+          "name": "cap_cmomf.osdi",
+          "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "resistors_mod.lib",
+          "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+        },
+        {
+          "name": "resistors_mod_mismatch.lib",
+          "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+        },
+        {
+          "name": "resistors_stat.lib",
+          "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_models_lib_sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+      "runner_corner_section_libs": [
+        {
+          "name": "cornerRES.lib",
+          "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+        }
+      ],
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+        },
+        {
+          "name": "cap_cmomi.osdi",
+          "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+        },
+        {
+          "name": "cap_cmomf.osdi",
+          "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+        }
+      ],
+      "corner_ids": [
+        "fast/novdd/-40C",
+        "slow/novdd/125C"
+      ],
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 2,
+        "job_unit_count": 2,
+        "per_unit_timeout_s": 900,
+        "overhead_s": 120.0,
+        "job_bound_s": 1920.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": false,
+        "check": "warn",
+        "max_units_per_job": 3,
+        "recommended_hosts": 1,
+        "image_profile": "sim"
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      },
+      "corner_section_libs_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 2,
+    "measurements_declared": 84,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p9\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p1\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p3\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p5\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p7\"]/observation",
+      "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p9\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p1\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p3\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p5\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p7\"]/observation",
+      "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p9\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c11_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout400k_ff_c375_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c11_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"cout_ff_c375_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c11_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fast/novdd/-40C\",\"gout_ns_c375_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c11_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout400k_ff_c375_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c11_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"cout_ff_c375_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c11_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_0p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_1p9\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p3\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p5\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p7\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"slow/novdd/125C\",\"gout_ns_c375_2p9\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.15.dev615+ga14b44f11295",
+    "klt_git_commit": "a14b44f112950352b0c3ee8b27615917e21b952c",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@a14b44f112950352b0c3ee8b27615917e21b952c",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "cornerMOShv.lib",
+      "content_hash": "sha256:5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:22e538d63cee710047a77fdff0953cd5bcbb05a76ac9c061889acf270514075b",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "cout_ff_c375_0p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.69655784346,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.69655784346
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.20297353001
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_0p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.69573342571,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.69573342571
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.20098609191
+      }
+    },
+    {
+      "name": "gout_ns_c375_0p3",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.958079409211,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.32971651745
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.958079409211
+      }
+    },
+    {
+      "name": "cout_ff_c11_0p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.95440342243,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.95440342243
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.59032336977
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_0p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.95401496523,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.95401496523
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.58966341426
+      }
+    },
+    {
+      "name": "gout_ns_c11_0p3",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.573735830406,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.75278356465
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.573735830406
+      }
+    },
+    {
+      "name": "cout_ff_c375_0p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.62237993283,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.62237993283
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.79046337758
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_0p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.64005118415,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.64005118415
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.88066718639
+      }
+    },
+    {
+      "name": "gout_ns_c375_0p5",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.645147801478,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.665930692534
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.645147801478
+      }
+    },
+    {
+      "name": "cout_ff_c11_0p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.67230356039,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.67230356039
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.86459283862
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_0p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.69128645532,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 11.69128645532
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 13.03615582492
+      }
+    },
+    {
+      "name": "gout_ns_c11_0p5",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.203977137919,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.203977137919
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 0.3389080370508
+      }
+    },
+    {
+      "name": "cout_ff_c375_0p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.88410882556,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.88410882556
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 13.01720063796
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_0p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.86029013482,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.86029013482
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.96727286956
+      }
+    },
+    {
+      "name": "gout_ns_c375_0p7",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -2.13475828808,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -2.72144215496
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -2.13475828808
+      }
+    },
+    {
+      "name": "cout_ff_c11_0p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 13.77177673102,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 13.7484494911
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 13.77177673102
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_0p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 13.75622101144,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 13.71880846131
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 13.75622101144
+      }
+    },
+    {
+      "name": "gout_ns_c11_0p7",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -1.4506814816,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.74130512093
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -1.4506814816
+      }
+    },
+    {
+      "name": "cout_ff_c375_0p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.67387861968,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.67387861968
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 11.32448607261
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_0p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.67327989515,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.67327989515
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 11.31931308029
+      }
+    },
+    {
+      "name": "gout_ns_c375_0p9",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.933123002519,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.45041829588
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.933123002519
+      }
+    },
+    {
+      "name": "cout_ff_c11_0p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.04246397847,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.04246397847
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.98516169673
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_0p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.03997731119,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 12.03997731119
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 12.97611392814
+      }
+    },
+    {
+      "name": "gout_ns_c11_0p9",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.882324146037,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.36747406627
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.882324146037
+      }
+    },
+    {
+      "name": "cout_ff_c375_1p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.42091177876,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.42091177876
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.77083877142
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_1p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.42095813951,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.42095813951
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.77067515096
+      }
+    },
+    {
+      "name": "gout_ns_c375_1p1",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.889797305281,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.16093028593
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.889797305281
+      }
+    },
+    {
+      "name": "cout_ff_c11_1p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.59267947173,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.59267947173
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 11.44824431864
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_1p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.59256298565,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.59256298565
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 11.44638387727
+      }
+    },
+    {
+      "name": "gout_ns_c11_1p1",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.534849640271,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.86273528252
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.534849640271
+      }
+    },
+    {
+      "name": "cout_ff_c375_1p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.29509266711,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.29509266711
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.61419843231
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_1p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.29527291071,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.29527291071
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.6144948047
+      }
+    },
+    {
+      "name": "gout_ns_c375_1p3",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.928460627825,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.21374255785
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.928460627825
+      }
+    },
+    {
+      "name": "cout_ff_c11_1p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.38222920443,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.38222920443
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.78728199447
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_1p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.38226692385,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.38226692385
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.78710484494
+      }
+    },
+    {
+      "name": "gout_ns_c11_1p3",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.536624061159,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.706463641059
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.536624061159
+      }
+    },
+    {
+      "name": "cout_ff_c375_1p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.19915142419,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.19915142419
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.50963684098
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_1p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.19939048,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.19939048
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.51007726374
+      }
+    },
+    {
+      "name": "gout_ns_c375_1p5",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.925208628461,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.22477758144
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.925208628461
+      }
+    },
+    {
+      "name": "cout_ff_c11_1p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.26942234539,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.26942234539
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.612681772
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_1p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.26949781219,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.26949781219
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.6127348011
+      }
+    },
+    {
+      "name": "gout_ns_c11_1p5",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.535119542427,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.697828825974
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.535119542427
+      }
+    },
+    {
+      "name": "cout_ff_c375_1p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12462492929,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12462492929
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.43261835021
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_1p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12490357515,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12490357515
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.43313743953
+      }
+    },
+    {
+      "name": "gout_ns_c375_1p7",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.92092461608,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.22543005257
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.92092461608
+      }
+    },
+    {
+      "name": "cout_ff_c11_1p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.18762501655,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.18762501655
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.51826587792
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_1p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.1877198834,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.1877198834
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.51838487113
+      }
+    },
+    {
+      "name": "gout_ns_c11_1p7",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.53290105835,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.69548410607
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.53290105835
+      }
+    },
+    {
+      "name": "cout_ff_c375_1p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.06859763678,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.06859763678
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.3782986927
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_1p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.06890709883,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.06890709883
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.37887311997
+      }
+    },
+    {
+      "name": "gout_ns_c375_1p9",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.918036041284,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.22684662082
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.918036041284
+      }
+    },
+    {
+      "name": "cout_ff_c11_1p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12857804969,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12857804969
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.45898516008
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_1p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12868585719,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12868585719
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.45913625453
+      }
+    },
+    {
+      "name": "gout_ns_c11_1p9",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.531667244952,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.695659103239
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.531667244952
+      }
+    },
+    {
+      "name": "cout_ff_c375_2p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.03029807935,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.03029807935
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.3462881574
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_2p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.03063299592,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.03063299592
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.34690484421
+      }
+    },
+    {
+      "name": "gout_ns_c375_2p1",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.917060911584,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.23074175504
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.917060911584
+      }
+    },
+    {
+      "name": "cout_ff_c11_2p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.09290116002,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.09290116002
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.43562885875
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_2p1",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.09301808781,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.09301808781
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.43579721293
+      }
+    },
+    {
+      "name": "gout_ns_c11_2p1",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.531978568835,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.698903671048
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.531978568835
+      }
+    },
+    {
+      "name": "cout_ff_c375_2p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.01338091452,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.01338091452
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.3444354336
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_2p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.01373553902,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.01373553902
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.34507775194
+      }
+    },
+    {
+      "name": "gout_ns_c375_2p3",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.918898322017,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.23899232887
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.918898322017
+      }
+    },
+    {
+      "name": "cout_ff_c11_2p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12633591576,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12633591576
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.58336304029
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_2p3",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12645152103,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.12645152103
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.58349744497
+      }
+    },
+    {
+      "name": "gout_ns_c11_2p3",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.538192516594,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.718449794448
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.538192516594
+      }
+    },
+    {
+      "name": "cout_ff_c375_2p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.2299489289,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.2299489289
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.61253763299
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_2p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.23019821593,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 10.23019821593
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 10.6129326433
+      }
+    },
+    {
+      "name": "gout_ns_c375_2p5",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.950751271114,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.2839735733
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.950751271114
+      }
+    },
+    {
+      "name": "cout_ff_c11_2p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 15.06670329556,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 14.91967721235
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 15.06670329556
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_2p5",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 15.06597462443,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 14.91849781375
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 15.06597462443
+      }
+    },
+    {
+      "name": "gout_ns_c11_2p5",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.742227846892,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.912548692999
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.742227846892
+      }
+    },
+    {
+      "name": "cout_ff_c375_2p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 19.36372086351,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 17.09213221069
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 19.36372086351
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_2p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 19.36423493226,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 17.0861988543
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 19.36423493226
+      }
+    },
+    {
+      "name": "gout_ns_c375_2p7",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.474120263882,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -1.32215127155
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.474120263882
+      }
+    },
+    {
+      "name": "cout_ff_c11_2p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 20.6013290926,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 19.67719282989
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 20.6013290926
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_2p7",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 20.60703371689,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": 19.67514853619
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 20.60703371689
+      }
+    },
+    {
+      "name": "gout_ns_c11_2p7",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 0.06484990669464,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "slow/novdd/125C",
+        "value": -0.601944400574
+      },
+      "max": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 0.06484990669464
+      }
+    },
+    {
+      "name": "cout_ff_c375_2p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.69730486525,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.69730486525
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 18.92021599688
+      }
+    },
+    {
+      "name": "cout400k_ff_c375_2p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.70046222407,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.70046222407
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 19.36363706499
+      }
+    },
+    {
+      "name": "gout_ns_c375_2p9",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.193943659743,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.193943659743
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 2.914699969228
+      }
+    },
+    {
+      "name": "cout_ff_c11_2p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.73624703828,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.73624703828
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 19.14375256951
+      }
+    },
+    {
+      "name": "cout400k_ff_c11_2p9",
+      "unit": "fF",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.73913955857,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": 17.73913955857
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 19.61806571095
+      }
+    },
+    {
+      "name": "gout_ns_c11_2p9",
+      "unit": "nS",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.0874213913066,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fast/novdd/-40C",
+        "value": -0.0874213913066
+      },
+      "max": {
+        "corner_id": "slow/novdd/125C",
+        "value": 3.254391039639
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "fast/novdd/-40C",
+      "process": "fast",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 3.074,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cout_ff_c375_0p3",
+          "value": 11.69655784346,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p3",
+          "value": 11.69573342571,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p3",
+          "value": -0.958079409211,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p3",
+          "value": 11.95440342243,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p3",
+          "value": 11.95401496523,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p3",
+          "value": -0.573735830406,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_0p5",
+          "value": 11.62237993283,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p5",
+          "value": 11.64005118415,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p5",
+          "value": -0.645147801478,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p5",
+          "value": 11.67230356039,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p5",
+          "value": 11.69128645532,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p5",
+          "value": -0.203977137919,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_0p7",
+          "value": 12.88410882556,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p7",
+          "value": 12.86029013482,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p7",
+          "value": -2.13475828808,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p7",
+          "value": 13.77177673102,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p7",
+          "value": 13.75622101144,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p7",
+          "value": -1.4506814816,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_0p9",
+          "value": 10.67387861968,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p9",
+          "value": 10.67327989515,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p9",
+          "value": -0.933123002519,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p9",
+          "value": 12.04246397847,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p9",
+          "value": 12.03997731119,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p9",
+          "value": -0.882324146037,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p1",
+          "value": 10.42091177876,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p1",
+          "value": 10.42095813951,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p1",
+          "value": -0.889797305281,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p1",
+          "value": 10.59267947173,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p1",
+          "value": 10.59256298565,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p1",
+          "value": -0.534849640271,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p3",
+          "value": 10.29509266711,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p3",
+          "value": 10.29527291071,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p3",
+          "value": -0.928460627825,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p3",
+          "value": 10.38222920443,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p3",
+          "value": 10.38226692385,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p3",
+          "value": -0.536624061159,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p5",
+          "value": 10.19915142419,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p5",
+          "value": 10.19939048,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p5",
+          "value": -0.925208628461,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p5",
+          "value": 10.26942234539,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p5",
+          "value": 10.26949781219,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p5",
+          "value": -0.535119542427,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p7",
+          "value": 10.12462492929,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p7",
+          "value": 10.12490357515,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p7",
+          "value": -0.92092461608,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p7",
+          "value": 10.18762501655,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p7",
+          "value": 10.1877198834,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p7",
+          "value": -0.53290105835,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p9",
+          "value": 10.06859763678,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p9",
+          "value": 10.06890709883,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p9",
+          "value": -0.918036041284,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p9",
+          "value": 10.12857804969,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p9",
+          "value": 10.12868585719,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p9",
+          "value": -0.531667244952,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p1",
+          "value": 10.03029807935,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p1",
+          "value": 10.03063299592,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p1",
+          "value": -0.917060911584,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p1",
+          "value": 10.09290116002,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p1",
+          "value": 10.09301808781,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p1",
+          "value": -0.531978568835,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p3",
+          "value": 10.01338091452,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p3",
+          "value": 10.01373553902,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p3",
+          "value": -0.918898322017,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p3",
+          "value": 10.12633591576,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p3",
+          "value": 10.12645152103,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p3",
+          "value": -0.538192516594,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p5",
+          "value": 10.2299489289,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p5",
+          "value": 10.23019821593,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p5",
+          "value": -0.950751271114,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p5",
+          "value": 15.06670329556,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p5",
+          "value": 15.06597462443,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p5",
+          "value": -0.742227846892,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p7",
+          "value": 19.36372086351,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p7",
+          "value": 19.36423493226,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p7",
+          "value": -0.474120263882,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p7",
+          "value": 20.6013290926,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p7",
+          "value": 20.60703371689,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p7",
+          "value": 0.06484990669464,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p9",
+          "value": 17.69730486525,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p9",
+          "value": 17.70046222407,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p9",
+          "value": -0.193943659743,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p9",
+          "value": 17.73624703828,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p9",
+          "value": 17.73913955857,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p9",
+          "value": -0.0874213913066,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "slow/novdd/125C",
+      "process": "slow",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 2.673,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cout_ff_c375_0p3",
+          "value": 12.20297353001,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p3",
+          "value": 12.20098609191,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p3",
+          "value": -1.32971651745,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p3",
+          "value": 12.59032336977,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p3",
+          "value": 12.58966341426,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p3",
+          "value": -0.75278356465,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_0p5",
+          "value": 12.79046337758,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p5",
+          "value": 12.88066718639,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p5",
+          "value": -0.665930692534,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p5",
+          "value": 12.86459283862,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p5",
+          "value": 13.03615582492,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p5",
+          "value": 0.3389080370508,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_0p7",
+          "value": 13.01720063796,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p7",
+          "value": 12.96727286956,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p7",
+          "value": -2.72144215496,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p7",
+          "value": 13.7484494911,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p7",
+          "value": 13.71880846131,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p7",
+          "value": -1.74130512093,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_0p9",
+          "value": 11.32448607261,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_0p9",
+          "value": 11.31931308029,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_0p9",
+          "value": -1.45041829588,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_0p9",
+          "value": 12.98516169673,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_0p9",
+          "value": 12.97611392814,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_0p9",
+          "value": -1.36747406627,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p1",
+          "value": 10.77083877142,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p1",
+          "value": 10.77067515096,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p1",
+          "value": -1.16093028593,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p1",
+          "value": 11.44824431864,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p1",
+          "value": 11.44638387727,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p1",
+          "value": -0.86273528252,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p3",
+          "value": 10.61419843231,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p3",
+          "value": 10.6144948047,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p3",
+          "value": -1.21374255785,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p3",
+          "value": 10.78728199447,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p3",
+          "value": 10.78710484494,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p3",
+          "value": -0.706463641059,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p5",
+          "value": 10.50963684098,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p5",
+          "value": 10.51007726374,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p5",
+          "value": -1.22477758144,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p5",
+          "value": 10.612681772,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p5",
+          "value": 10.6127348011,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p5",
+          "value": -0.697828825974,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p7",
+          "value": 10.43261835021,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p7",
+          "value": 10.43313743953,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p7",
+          "value": -1.22543005257,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p7",
+          "value": 10.51826587792,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p7",
+          "value": 10.51838487113,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p7",
+          "value": -0.69548410607,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_1p9",
+          "value": 10.3782986927,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_1p9",
+          "value": 10.37887311997,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_1p9",
+          "value": -1.22684662082,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_1p9",
+          "value": 10.45898516008,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_1p9",
+          "value": 10.45913625453,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_1p9",
+          "value": -0.695659103239,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p1",
+          "value": 10.3462881574,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p1",
+          "value": 10.34690484421,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p1",
+          "value": -1.23074175504,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p1",
+          "value": 10.43562885875,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p1",
+          "value": 10.43579721293,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p1",
+          "value": -0.698903671048,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p3",
+          "value": 10.3444354336,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p3",
+          "value": 10.34507775194,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p3",
+          "value": -1.23899232887,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p3",
+          "value": 10.58336304029,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p3",
+          "value": 10.58349744497,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p3",
+          "value": -0.718449794448,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p5",
+          "value": 10.61253763299,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p5",
+          "value": 10.6129326433,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p5",
+          "value": -1.2839735733,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p5",
+          "value": 14.91967721235,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p5",
+          "value": 14.91849781375,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p5",
+          "value": -0.912548692999,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p7",
+          "value": 17.09213221069,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p7",
+          "value": 17.0861988543,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p7",
+          "value": -1.32215127155,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p7",
+          "value": 19.67719282989,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p7",
+          "value": 19.67514853619,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p7",
+          "value": -0.601944400574,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c375_2p9",
+          "value": 18.92021599688,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c375_2p9",
+          "value": 19.36363706499,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c375_2p9",
+          "value": 2.914699969228,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout_ff_c11_2p9",
+          "value": 19.14375256951,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cout400k_ff_c11_2p9",
+          "value": 19.61806571095,
+          "unit": "fF",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "gout_ns_c11_2p9",
+          "value": 3.254391039639,
+          "unit": "nS",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "batch_ngspice_init_unverified",
+      "severity": "warning",
+      "feature": "options.ngspice_init",
+      "simulator_application": "unverified",
+      "jobs": [
+        {
+          "job_id": "klt-sim-c977a6171095",
+          "fleet_index": null,
+          "request_identity": "digest_reported"
+        }
+      ],
+      "message": "Worker reports do not confirm that ngspice applied options.ngspice_init. Jobs marked digest_reported reported the requested init contents. For jobs marked unverified, the request identity is also unknown."
+    }
+  ]
+}
