@@ -9,8 +9,34 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #639**: sim: measure the lock detector's trips over full PVT at 3.5, 24.4 and 50 MHz for both phase-error signs
+- **PR #332**: sim: record measured fast/slow PM with real cp on VCTRL
+- **Issue #303** (closed): sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
+- **Issue #203** (closed): loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close
+
+### 2026-12-27
+
+- **PR #752**: sim: one OUTDIR redaction script for both period-jitter replay drivers (#749)
+- **PR #751**: sim: share the staged-PDK report check across the DR-010 collectors
+- **PR #748**: sim: complete row 7 across PVT on the amended cp and DR-018 divider (RECORD-005)
+- **PR #747**: sim: archive broker period-jitter and supply-ripple fleet results
+- **PR #745**: sim: measure row 7 across PVT on the amended cp and DR-018 divider (partial, 7 of 17)
+- **Issue #749** (closed): Deduplicate OUTDIR redaction in period-jitter run scripts
+- **Issue #746** (closed): Share staged-PDK report validation across DR-010 dump-buffer collectors
+- **Issue #672** (closed): DR-010 row 7: measure closed-loop lock and static phase across 17 PVT conditions at 600 MHz
+- **Issue #518** (closed): sim: transient-noise period-jitter method bench for the free-running vco (row 8 method gap, R-7; depends on klayout-tools#5772)
+
 ### 2026-12-26
 
+- **PR #742**: refactor: share phase() across lock-detector batch drivers
+- **PR #740**: fix: verify recorded PDK hashes before staging divider decks
+- **PR #733**: sim: move the ihp-sg13cmos5l PDK pin to f7bca326 and mark older records as old-revision (#731)
+- **PR #737**: feat(design): land the tspc_mstg_xd2 divider front end for #514 (every N exact at 1562 MHz at all 9 corners)
+- **Issue #739** (closed): Share phase execution across the three SG13CMOS5L lock-detector batch drivers
+- **Issue #738** (closed): pinned-PDK staging: the artifact-broker ihp-sg13cmos5l install (f7bca326) ships dereferenced model/symbol bytes that differ from the 607e18d4 pin
+- **Issue #731** (closed): sim: move the ihp-sg13cmos5l PDK pin to f7bca326 and mark older records as old-revision
 - **PR #732**: chore: remove unused imports, dead locals and the uncalled run_local from live Python tooling
 - **Issue #356** (closed): vco layout redraw + PEX sibling refresh after XBUF1 PMOS split (PR #354 / #188)
 - **Issue #730** (closed): Remove unused imports, dead locals and the uncalled run_local from live Python tooling
@@ -464,9 +490,4 @@ Chronological record of recently merged pull requests and closed issues. This fi
 ### 2026-10-29
 
 - **Issue #122** (closed): README: embed the fleet burndown chart (one line)
-
-### 2026-10-27
-
-- **PR #293**: build: pin klayout-tools to 0.8.0 and regenerate signoff evidence
-- **Issue #292** (closed): Bump klayout-tools pin daf06a51afaf → 0.8.0
 
