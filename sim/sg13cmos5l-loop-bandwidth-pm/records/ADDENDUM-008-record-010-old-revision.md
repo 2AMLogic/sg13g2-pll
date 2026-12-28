@@ -6,6 +6,6 @@ the replacement broker install identified by the model hashes in the record.
 
 ADDENDUM-FOR: sg13cmos5l-loop-bandwidth-pm/records/RECORD-010-issue330-fast-slow-anchor-offset-cause.md
 ADDENDUM-KIND: old-revision
-ADDENDUM-SHA256: b4f1518a5b37fcb2168aa9e03743cb2ad987c6d80cd92d35295f72ae5fd9291f
+ADDENDUM-SHA256: ab0d82fdbad89e1022a579387efcd6521dfcd7cbe351e84f022eede4939f8e06
 ADDENDUM-PDK: ihp-sg13cmos5l 607e18d4bd9214a52575c194b4181ef449f9252f
 ADDENDUM-EVIDENCE: RECORD-010 identifies the clean backup checkout under Tooling. Its revision was the ihp-sg13cmos5l pin at the time of the runs.

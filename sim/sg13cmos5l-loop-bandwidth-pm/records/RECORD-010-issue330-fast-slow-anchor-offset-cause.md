@@ -22,8 +22,14 @@
   `fast` input it returns the same 44.345 deg `klt` measured.
 - **Offline check**: from this bench directory, run
   `python3 -I testbench/test_issue330_anchors.py` to compare the nine archived
-  sweeps with the published anchor values. The two shell scripts preserve
-  the paths used for the original worker runs.
+  sweeps with the published anchor values and exercise both replay drivers.
+- **Worker replay.** Run `bash reports/issue330/ab/run_ab.sh` for the three
+  deck variants and `bash reports/issue330/ab/run_pdk_ab.sh` for the six
+  tree comparisons. Both use the archived decks, filter snapshots and
+  `.spiceinit` files, which reference the original worker's PDK paths.
+  Each variant prints its fresh directory under `${TMPDIR:-/tmp}`, where
+  it keeps the simulator log and any new trace. A measurement requires a
+  successful ngspice run and a descending unity-gain crossing.
 
 ## Cause
 
@@ -45,7 +51,15 @@
 
 The replacement `res_bcs` / `res_wcs` apply a +/-0.03 um width bias to `rppd`, and
 the filter's R1 is `rppd w=0.6u` (DR-006), so the bias is +/-5 % of its width.
-`res_typ` carries no width bias, consistent with the matching `typ` anchor.
+The replacement `res_typ` section has zero width bias. The 49.043 deg
+nominal match was measured with the legacy library. RECORD-005 reports
+49.0432 deg for DR-008 at `typ`, 27 C, with `cornerRES.lib` hash prefix
+`2c18502104146804`. RECORD-009 imports that row. Its replacement-tree
+batch run covered only `fast` at -40 C and `slow` at 125 C, so the
+replacement-tree `typ` anchor remains unmeasured.
+[Nominal report](../reports/sim.pm_ccp_nominal.json) ·
+[Fast/slow batch report](../reports/issue203/sim.pm_ccp_bundles.batch.json)
+
 The experiment changes the resistor card, its corner parameters and its OSDI
 model together. It isolates the tree change but does not measure each file's
 contribution. The three replacement hashes match the `source_sha256` entries
