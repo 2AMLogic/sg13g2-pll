@@ -3,27 +3,46 @@
 Current backlog state maintained by the Loom Guide role.
 
 <!-- guide:plan-body:start -->
+_Generated: 2026-12-27T22:08:22Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
-Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a human merge decision is missing.
+Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#304**: docs(spec): DR-011 lock_detector 50 MHz range, trip band, active-low LOCK
+_None._
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-_None._
+- **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up)
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#301**: DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296)
+- **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9)
+- **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close *(held)*
+- **#212**: Item 9 campaign: charge-pump and divider-retiming provenance *(held)*
+- **#214**: Item 9 campaign: loop-bandwidth and loop-filter provenance *(held)*
+- **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance
+- **#218**: Item 9 campaign: integrate resolved provenance and regenerate tier evidence *(held)*
+- **#231**: Item 9 campaign (#212 part 2/4): supersede cp-icp-trim RECORD-003/004 (fine-trim grids) *(held)*
+- **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326) *(held)*
+- **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
+- **#320**: Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids) *(held)*
+- **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(held)*
+- **#334**: sim: joint R1/C1/C2 retune scan to close DR-008 fast on the current PDK tree *(held)*
+- **#735**: divider_chain: redraw pll_divider_chain for the landed #514 front end and refresh its LVS, ERC and PEX (retire STALE_PENDING) *(held)*
 
 ## Ready
 
-Human-approved issues ready for implementation (`loom:issue`).
+Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
+
+_None._
+
+## Issues with Open PRs (Not Dispatchable)
+
+`loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
 _None._
 
@@ -31,59 +50,66 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296)
+- **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up)
+- **#746**: Share staged-PDK report validation across DR-010 dump-buffer collectors
+- **#749**: Deduplicate OUTDIR redaction in period-jitter run scripts
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#335**: sim: attribute fast/slow anchor offset to PDK cornerRES drift (RECORD-007) *(held)*
+- **#741**: sim: complete the tspc_mstg_xd2 coarse grid at all 9 corners and screen dynamic_tg_sized (#514) *(held)*
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
+PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-- **#304**: docs(spec): DR-011 lock_detector 50 MHz range, trip band, active-low LOCK
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#16**: [Epic #542] 5A — Port to SG13CMOS5L for Chipalooza Challenge #6 brief *(curated)*
-- **#157**: pex: re-extract lock_detector from the post-#136 GDS and run klt pex (withheld from T1 item 7 in #152) *(curated)*
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9) *(curated)*
-- **#212**: Item 9 campaign: charge-pump and divider-retiming provenance *(curated)*
+- **#203**: loop-bandwidth-pm: DR-008 fast tuple projected below 45 deg PM once the real cp VOUT capacitance is in the loop; run the fast/slow grid and re-close *(curated)* *(held)*
+- **#212**: Item 9 campaign: charge-pump and divider-retiming provenance *(curated)* *(held)*
 - **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance *(curated)*
-- **#301**: DR: extend f_ref to 50 MHz, state LOCK polarity and trip band for lock_detector (amends DR-005; part of #296) *(curated)*
-- **#309**: design/sg13cmos5l: committed netlists stale vs installed PDK (mm_ok=1 missing); netlist.sh --check fails on main *(curated)*
+- **#231**: Item 9 campaign (#212 part 2/4): supersede cp-icp-trim RECORD-003/004 (fine-trim grids) *(curated)* *(held)*
+- **#303**: sim: full-PVT 50 MHz lock_detector bench plus 3.5/24.4 MHz range-end re-runs (part of #296) *(curated)*
+- **#320**: Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids) *(curated)* *(held)*
+- **#330**: sim: reconcile fast/slow PM anchor with RECORD-004 before closing the DR-008 fast gap *(curated)* *(held)*
+- **#514**: divider_chain: structural redesign of the high-speed front end (XD0 first) so the chain divides exactly at 1562 MHz across the 9-corner star (row 3, R-3, DR-012 follow-up) *(curated)*
+- **#550**: Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#187**: sim: supply-range 3.0/3.3/3.6 V sweep beyond cp for spec row 18 (T1 item 5) *(architect)*
-- **#188**: vco: close spec row 13 duty-cycle shortfall at -40 C by sizing (R-8, T1 item 5) *(architect)*
-- **#189**: divider_chain: size to close row 3 retiming at 1562 MHz (R-3, T1 item 5) *(architect)*
-- **#190**: sim: SG13CMOS5L vco output-levels bench for spec row 14 (T1 item 5) *(architect)*
+- **#734**: Share the VCO duty-cycle replay generator and extractor *(hermit)* *(held)*
+- **#743**: Share waveform parsing and edge timing in the divider diagnostics *(hermit)* *(held)*
+- **#744**: Remove unused span bookkeeping between divider annealing rounds *(hermit)* *(held)*
 
 ## Epics
 
-- **#6**: Track the gap to T1 sim-validated / bronze (klayout-tools design-evidence tiers)
+- **#6**: Track the gap to T1 sim-validated / bronze (klayout-tools design-evidence tiers) *(held)*
 - **#182**: sim records: backfill PDK revision for pre-gate records and pin ihp-sg13g2 (T1 item 9)
 - **#199**: Item 9: campaign to recover or replace unpinned measurement evidence
 - **#217**: Item 9 campaign: SG13G2 divider, lock-detector, and VCO provenance
-- **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326)
+- **#250**: Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326) *(held)*
 
 ## Backlog Balance
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
-| Very important | 0 |
-| Important | 1 |
-| Ready (`loom:issue`) | 0 |
-| In Progress (`loom:building`) | 0 |
-| PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 7 |
-| Architect / Hermit proposals | 4 |
+| Operator merge-risk holds | 0 |
+| Very important | 1 |
+| Important | 13 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 4 |
+| Held, no other bucket | 2 |
+| PRs awaiting review | 2 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 10 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 5 |
 <!-- guide:plan-body:end -->

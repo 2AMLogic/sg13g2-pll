@@ -1,0 +1,84 @@
+{
+  "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+  "deck_slices": [
+    [
+      "n64_mos_tt_27c_3v3_f0640"
+    ],
+    [
+      "n127_mos_tt_27c_3v3_f0640"
+    ],
+    [
+      "n64_mos_tt_125c_3v3_f0640"
+    ],
+    [
+      "n127_mos_tt_125c_3v3_f0640"
+    ]
+  ],
+  "fingerprint": "b73fc01042acc7c1da9cf28977842e644820715af1b5a851d4d289f7df85c5ff",
+  "hosts": 4,
+  "jobs_prefix": "jobs",
+  "mode": "decks",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "backend": "65329cc8b768",
+    "batch.max_units_per_job": "6b86b273ff34",
+    "decks": "d80ff603adfa",
+    "engine": "82d75290f9eb",
+    "models": "3b9dea01583d",
+    "options.max_workers": "6b86b273ff34",
+    "options.timeout_s": "e49ec846db75"
+  },
+  "request_sha256": "b73fc01042acc7c1da9cf28977842e644820715af1b5a851d4d289f7df85c5ff",
+  "schema_version": 1,
+  "shards": [
+    {
+      "collected_at": "2026-12-20T22:02:37.729383+00:00",
+      "index": 0,
+      "inputs_sha256": "d6d0fea5ff489940dc4623aa4128a7648daef9f1f04ec43c63ef509265f9feba",
+      "interrupted_at": null,
+      "job_id": "klt-sim-15b481a8f0ee",
+      "launch_started_at": "2026-12-20T21:52:10.619582+00:00",
+      "launched_at": "2026-12-20T21:52:45.032153+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-20T21:52:10.618883+00:00",
+      "units_sha256": "87fa8bbdb74faeddaf6867dbe0f62365df31d375d7cadd168c24cbc7ea5b915c"
+    },
+    {
+      "collected_at": "2026-12-20T22:02:41.099264+00:00",
+      "index": 1,
+      "inputs_sha256": "7ff28f0c9319463392f00d185a89165d07eafdfff1182f875df0c4bc173697cf",
+      "interrupted_at": null,
+      "job_id": "klt-sim-9541b292593d",
+      "launch_started_at": "2026-12-20T21:52:10.641793+00:00",
+      "launched_at": "2026-12-20T21:52:44.712068+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-20T21:52:10.633005+00:00",
+      "units_sha256": "6fc6e846a442f915eeeac3d0316fb72bb5610e3b042b549b49ad9c764cd1c94d"
+    },
+    {
+      "collected_at": "2026-12-20T22:02:44.783809+00:00",
+      "index": 2,
+      "inputs_sha256": "a47bdf1f1c5047bf9a823d699fcc214534911d71fb7d386928c812f08150a990",
+      "interrupted_at": null,
+      "job_id": "klt-sim-a1b6ac05e5ed",
+      "launch_started_at": "2026-12-20T21:52:10.635928+00:00",
+      "launched_at": "2026-12-20T21:52:44.380541+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-20T21:52:10.627727+00:00",
+      "units_sha256": "ba557df21ff2172b6910f7bc4c73d826a3c829fa819c5e9de0fda44db87f1b43"
+    },
+    {
+      "collected_at": "2026-12-20T22:02:49.090854+00:00",
+      "index": 3,
+      "inputs_sha256": "3a962395a492da184d750bf18dfb1b6a8bafc4aff6f8f18b0102fd35ecf51ec1",
+      "interrupted_at": null,
+      "job_id": "klt-sim-89c03a256bdc",
+      "launch_started_at": "2026-12-20T21:52:10.638319+00:00",
+      "launched_at": "2026-12-20T21:52:44.497882+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-20T21:52:10.628210+00:00",
+      "units_sha256": "fc715756cc5122149dd07ec0a9f4564538a7aa8a577394ea42e245e92f31ce92"
+    }
+  ]
+}

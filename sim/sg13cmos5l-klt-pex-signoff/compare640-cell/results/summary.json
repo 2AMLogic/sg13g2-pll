@@ -1,0 +1,201 @@
+{
+ "pass": false,
+ "score_periods": 4,
+ "legs": {
+  "schematic": {
+   "status": "pass",
+   "backend": "batch",
+   "passed": 4,
+   "errored": 0
+  },
+  "extracted": {
+   "status": "pass",
+   "backend": "batch",
+   "passed": 4,
+   "errored": 0
+  }
+ },
+ "results": [
+  {
+   "leg": "schematic",
+   "unit": "n64_mos_tt_27c_3v3_f0640",
+   "n": 64,
+   "mos": "mos_tt",
+   "temp_c": 27,
+   "fin_mhz": 640,
+   "verdict": "exact",
+   "scored_periods": 5,
+   "counts": [
+    64,
+    64,
+    64,
+    64,
+    64
+   ],
+   "duration_s": 171.752,
+   "deck_sha256": "6dd718ef04d3961c76055657e70f8014012985c968b918ff19484dd479e335ca",
+   "ic_nodes_verified": 26,
+   "pass": true,
+   "problems": []
+  },
+  {
+   "leg": "schematic",
+   "unit": "n127_mos_tt_27c_3v3_f0640",
+   "n": 127,
+   "mos": "mos_tt",
+   "temp_c": 27,
+   "fin_mhz": 640,
+   "verdict": "exact",
+   "scored_periods": 5,
+   "counts": [
+    127,
+    127,
+    127,
+    127,
+    127
+   ],
+   "duration_s": 348.706,
+   "deck_sha256": "83cd6a94d92a34074e6ddac0f7c4e6de65d083a1617a003d3133c4740ef84fac",
+   "ic_nodes_verified": 26,
+   "pass": true,
+   "problems": []
+  },
+  {
+   "leg": "schematic",
+   "unit": "n64_mos_tt_125c_3v3_f0640",
+   "n": 64,
+   "mos": "mos_tt",
+   "temp_c": 125,
+   "fin_mhz": 640,
+   "verdict": "exact",
+   "scored_periods": 5,
+   "counts": [
+    64,
+    64,
+    64,
+    64,
+    64
+   ],
+   "duration_s": 167.2,
+   "deck_sha256": "5767634133eada19669dd0688d002961fd521ff45e3416e2ab0592a1068943aa",
+   "ic_nodes_verified": 26,
+   "pass": true,
+   "problems": []
+  },
+  {
+   "leg": "schematic",
+   "unit": "n127_mos_tt_125c_3v3_f0640",
+   "n": 127,
+   "mos": "mos_tt",
+   "temp_c": 125,
+   "fin_mhz": 640,
+   "verdict": "exact",
+   "scored_periods": 5,
+   "counts": [
+    127,
+    127,
+    127,
+    127,
+    127
+   ],
+   "duration_s": 320.523,
+   "deck_sha256": "2c8db2b287e32e2e025ce93671639ade590f717ba3d16c629bb772a6b0e6b957",
+   "ic_nodes_verified": 26,
+   "pass": true,
+   "problems": []
+  },
+  {
+   "leg": "extracted",
+   "unit": "n64_mos_tt_27c_3v3_f0640",
+   "n": 64,
+   "mos": "mos_tt",
+   "temp_c": 27,
+   "fin_mhz": 640,
+   "verdict": "exact",
+   "scored_periods": 5,
+   "counts": [
+    64,
+    64,
+    64,
+    64,
+    64
+   ],
+   "duration_s": 230.803,
+   "deck_sha256": "f15fc2b9c9a768b39a052f379943bfaebc0e0d0234e7eebef1e0de501675ed5d",
+   "ic_nodes_verified": 26,
+   "pass": true,
+   "problems": []
+  },
+  {
+   "leg": "extracted",
+   "unit": "n127_mos_tt_27c_3v3_f0640",
+   "n": 127,
+   "mos": "mos_tt",
+   "temp_c": 27,
+   "fin_mhz": 640,
+   "verdict": "miscount",
+   "scored_periods": 5,
+   "counts": [
+    128,
+    128,
+    128,
+    128,
+    128
+   ],
+   "duration_s": 466.98,
+   "deck_sha256": "e2439c44cae7092a90509cef537ff8c2352c444d3e0d0a3b3c2158d139551fb7",
+   "ic_nodes_verified": 26,
+   "pass": false,
+   "problems": [
+    "verdict miscount",
+    "counts [128, 128, 128, 128, 128] != 127"
+   ]
+  },
+  {
+   "leg": "extracted",
+   "unit": "n64_mos_tt_125c_3v3_f0640",
+   "n": 64,
+   "mos": "mos_tt",
+   "temp_c": 125,
+   "fin_mhz": 640,
+   "verdict": "miscount",
+   "scored_periods": 2,
+   "counts": [
+    96,
+    96
+   ],
+   "duration_s": 255.782,
+   "deck_sha256": "66292a1fa23adc7623392d60df1492c1b33bdafaaf108603d05650c5176fdf5a",
+   "ic_nodes_verified": 26,
+   "pass": false,
+   "problems": [
+    "verdict miscount",
+    "2 scored periods < 4",
+    "counts [96, 96] != 64"
+   ]
+  },
+  {
+   "leg": "extracted",
+   "unit": "n127_mos_tt_125c_3v3_f0640",
+   "n": 127,
+   "mos": "mos_tt",
+   "temp_c": 125,
+   "fin_mhz": 640,
+   "verdict": "miscount",
+   "scored_periods": 2,
+   "counts": [
+    189,
+    189
+   ],
+   "duration_s": 502.304,
+   "deck_sha256": "7b4f7f5fbd62095992e512991bf1f953c4ce5abf22ea719f8fdfaa666fa831e8",
+   "ic_nodes_verified": 26,
+   "pass": false,
+   "problems": [
+    "verdict miscount",
+    "2 scored periods < 4",
+    "counts [189, 189] != 127"
+   ]
+  }
+ ]
+}

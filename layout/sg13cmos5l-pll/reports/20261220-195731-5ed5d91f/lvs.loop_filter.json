@@ -1,0 +1,197 @@
+{
+  "returncode": 0,
+  "ok": true,
+  "response": {
+    "schema_version": 2,
+    "engine": "klayout",
+    "layout": {
+      "path": "layout/sg13cmos5l-pll/reports/20261220-195731-5ed5d91f/pll_loop_filter.gds",
+      "scope": "repo"
+    },
+    "reference": "loop_filter.reference.spice",
+    "top": "pll_loop_filter",
+    "reference_top": "LOOP_FILTER",
+    "parameter_tolerance": null,
+    "options": {
+      "combine_devices": false,
+      "combine_devices_per_circuit": null,
+      "combine_devices_max_attempts": 5,
+      "flatten_layout": true,
+      "flatten_reference": true,
+      "netgen_setup": null,
+      "parameter_tolerance": null,
+      "compare_parameters": {
+        "rppd": [
+          "R",
+          "L",
+          "W",
+          "A",
+          "P"
+        ]
+      },
+      "power_connectivity": null,
+      "anchor_top_level_pins": null,
+      "strict_top_level_pin_count": false,
+      "compare_mos_flavour": false,
+      "supply_nets": [
+        "GND",
+        "VCC",
+        "VDD",
+        "VGND",
+        "VPWR",
+        "VSS"
+      ],
+      "finfet_bulk": null
+    },
+    "hints_applied": null,
+    "constant_nets_applied": null,
+    "status": "match",
+    "power_connectivity": {
+      "status": "unchecked",
+      "reason": "reference.form is 'plain-element', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+      "power_pins": [],
+      "power_pins_derivation": null,
+      "instance_count": 0,
+      "expected_nets": null,
+      "unchecked_expected_pins": [],
+      "findings": [],
+      "finding_count": 0
+    },
+    "body_verification": {
+      "status": "verified",
+      "reason": null,
+      "device_classes": [],
+      "device_count": 0,
+      "findings": [],
+      "finding_count": 0
+    },
+    "device_parameter_coverage": [
+      {
+        "class": "rppd",
+        "device_kind": "resistor",
+        "layout_devices": 1,
+        "reference_devices": 1,
+        "compared": [
+          "R",
+          "L",
+          "W",
+          "A",
+          "P"
+        ],
+        "not_compared": []
+      }
+    ],
+    "mismatch_count": 2,
+    "error_count": 0,
+    "category_counts": {
+      "topology": 2
+    },
+    "category_error_counts": {},
+    "counts": {
+      "nets": {
+        "layout": 4,
+        "reference": 4,
+        "matched": 4
+      },
+      "devices": {
+        "layout": 3,
+        "reference": 3,
+        "matched": 3
+      },
+      "pins": {
+        "layout": 4,
+        "reference": 2,
+        "matched": 4
+      }
+    },
+    "device_classes": [
+      "nfet",
+      "pfet",
+      "cap_cmomi",
+      "cap_cmomf",
+      "resistor"
+    ],
+    "environment": {
+      "engine": "klayout",
+      "engine_version": "0.30.12",
+      "netgen_binary": null,
+      "layout_sha256": "8a3c9e3ee57f2b414133b9a4b0ff7a0cf3a8be889940cfaa3780587565debce3",
+      "reference_sha256": "998a654ddae833fe361fa0ba836d821218849285916e3a5b267aee08795b13a6",
+      "extracted_netlist": null
+    },
+    "provenance": {
+      "klt_version": "0.8.0",
+      "klayout_version": "0.30.12",
+      "pdk": null,
+      "deck": {
+        "name": "sg13cmos5l",
+        "content_hash": "sha256:5a43b8eb0e1a4c228169cd33d820bf75ca5640812587f68c07f24f4aa2a1738f",
+        "released": true
+      },
+      "input": {
+        "content_hash": "sha256:8a3c9e3ee57f2b414133b9a4b0ff7a0cf3a8be889940cfaa3780587565debce3",
+        "role": "layout"
+      },
+      "klayout_version_mismatch": false
+    },
+    "mismatches": [
+      {
+        "category": "topology",
+        "severity": "warning",
+        "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'nfet'",
+        "side": "layout",
+        "net": null,
+        "device": {
+          "layout": null,
+          "reference": null,
+          "class": "nfet"
+        },
+        "property": null,
+        "details": null,
+        "circuit": null,
+        "instance": null,
+        "subcircuit": null
+      },
+      {
+        "category": "topology",
+        "severity": "warning",
+        "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'pfet'",
+        "side": "layout",
+        "net": null,
+        "device": {
+          "layout": null,
+          "reference": null,
+          "class": "pfet"
+        },
+        "property": null,
+        "details": null,
+        "circuit": null,
+        "instance": null,
+        "subcircuit": null
+      }
+    ],
+    "net_correspondence": [
+      {
+        "layout": "NZ",
+        "reference": "NZ",
+        "pin": true
+      },
+      {
+        "layout": "vsubs",
+        "reference": "SUB!",
+        "pin": true
+      },
+      {
+        "layout": "VCTRL",
+        "reference": "VCTRL",
+        "pin": true
+      },
+      {
+        "layout": "VSS",
+        "reference": "VSS",
+        "pin": true
+      }
+    ]
+  },
+  "stderr": ""
+}

@@ -1,0 +1,137 @@
+{
+  "engine": "ngspice",
+  "netlist": "tb_cp_track_dc.sp",
+  "models": {
+    "lib": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib"
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vs 0.30 2.90 0.05"
+  },
+  "measurements": [
+    {
+      "name": "ofs_off_max_mv_2p5",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff2p5.vdump)[0,48] - v(vs)[0,48])) * 1000",
+      "limits": {
+        "max": 100.0
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_5",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff5.vdump)[0,48] - v(vs)[0,48])) * 1000",
+      "limits": {
+        "max": 100.0
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_10",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff10.vdump)[0,48] - v(vs)[0,48])) * 1000",
+      "limits": {
+        "max": 100.0
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_20",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff20.vdump)[0,48] - v(vs)[0,48])) * 1000",
+      "limits": {
+        "max": 100.0
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_40",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff40.vdump)[0,48] - v(vs)[0,48])) * 1000",
+      "limits": {
+        "max": 100.0
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_80",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff80.vdump)[0,48] - v(vs)[0,48])) * 1000",
+      "limits": {
+        "max": 100.0
+      }
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_2p5",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff2p5.vdump) - v(vs))) * 1000"
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_5",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff5.vdump) - v(vs))) * 1000"
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_10",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff10.vdump) - v(vs))) * 1000"
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_20",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff20.vdump) - v(vs))) * 1000"
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_40",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff40.vdump) - v(vs))) * 1000"
+    },
+    {
+      "name": "ofs_off_max_mv_to2p9_80",
+      "unit": "mV",
+      "expr": "vecmax(abs(v(xoff80.vdump) - v(vs))) * 1000"
+    },
+    {
+      "name": "ofs_off_at2p40_mv_10",
+      "unit": "mV",
+      "expr": "(v(xoff10.vdump)[42] - v(vs)[42]) * 1000"
+    },
+    {
+      "name": "ofs_off_at1p65_mv_10",
+      "unit": "mV",
+      "expr": "(v(xoff10.vdump)[27] - v(vs)[27]) * 1000"
+    },
+    {
+      "name": "idd_off_at2p40_ua_10",
+      "unit": "uA",
+      "expr": "i(Vmdd_off10)[42] * 1e6"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set numdgt=12",
+      "set num_threads=1"
+    ],
+    "timeout_s": 900
+  },
+  "backend": "batch",
+  "corners": {
+    "process": [
+      "mos_tt",
+      "mos_ss",
+      "mos_ff",
+      "mos_sf",
+      "mos_fs"
+    ],
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "batch": {
+    "capacity_wait_s": 900
+  }
+}

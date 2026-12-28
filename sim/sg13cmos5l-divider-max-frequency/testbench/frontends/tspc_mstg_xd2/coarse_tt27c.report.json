@@ -1,0 +1,1074 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 32,
+  "passed": 0,
+  "errored": 32,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n64_mos_tt_27c_3v3_f0640",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f0640.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f0640/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0640/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f0704",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f0704.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f0704/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0704/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f0768",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f0768.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f0768/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0768/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f0832",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f0832.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f0832/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0832/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f0896",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f0896.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f0896/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0896/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f0960",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f0960.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f0960/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0960/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1024",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1024.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1024/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1024/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1088",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1088.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1088/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1088/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1152",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1152.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1152/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1152/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1216",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1216.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1216/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1216/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1280",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1280.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1280/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1280/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1344",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1344.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1344/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1344/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1408",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1408.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1408/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1408/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1472",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1472.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1472/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1472/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1536",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1536.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1536/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1536/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1562",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1562.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1562/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1562/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0640",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0640.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0640/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0640/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0704",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0704.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0704/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0704/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0768",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0768.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0768/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0768/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0832",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0832.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0832/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0832/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0896",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0896.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0896/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0896/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0960",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0960.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0960/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0960/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1024",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1024.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1024/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1024/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1088",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1088.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1088/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1088/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume) (partial streams recovered from the job's uploaded output: stdout.bin, stderr.bin -- completion was not verified for this collection, so a stream may be incomplete; not a completed result)"
+        }
+      ],
+      "stdout_partial": true,
+      "stderr_partial": true
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1152",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1152.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1152/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1152/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1216",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1216.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1216/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1216/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1280",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1280.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1280/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1280/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1344",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1344.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1344/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1344/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1408",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1408.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1408/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1408/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1472",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1472.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1472/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1472/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1536",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1536.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1536/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1536/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1562",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1562.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1562/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1562/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_job_interrupted",
+          "message": "job klt-sim-47a1f0ec9e1f stayed 'interrupted' (Spot reclaimed) for 1801s, past batch.interrupted_grace_s=1800s, with no re-launch observed; it may still be recoverable on the fleet (check s3://<bucket>/jobs/klt-sim-47a1f0ec9e1f/status.json) -- the client does not re-launch it itself; to recover, re-run the same request/set with the same -o and --resume (shard map: --attach <batch-shards.json> --collect-partial, then --resume)"
+        }
+      ]
+    }
+  ],
+  "outdir": {
+    "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/run-coarse_tt27c",
+    "scope": "repo"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": null,
+    "klt_version": "0.10.13.dev69+g313afe9c48c3",
+    "max_workers": null,
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-47a1f0ec9e1f",
+      "capacity": "spot",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "state": "interrupted",
+      "interrupted_s": 1801.0,
+      "unit_recovery": {
+        "code": "batch_job_interrupted",
+        "severity": "error",
+        "message": "batch job klt-sim-47a1f0ec9e1f stayed 'interrupted': completion records are read only for a job killed at its ceiling, so no unit's completion was verified for this collection and every unit is reported batch_job_interrupted; partial streams were recovered from the job's uploaded output for 21 unit(s): n64_mos_tt_27c_3v3_f0640 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f0704 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f0768 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f0832 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f0896 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f0960 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1024 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1088 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1152 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1216 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1280 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1344 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1408 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1472 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1536 (stdout.bin, stderr.bin), n64_mos_tt_27c_3v3_f1562 (stdout.bin, stderr.bin), n127_mos_tt_27c_3v3_f0832 (stdout.bin, stderr.bin), n127_mos_tt_27c_3v3_f0896 (stdout.bin, stderr.bin), n127_mos_tt_27c_3v3_f0960 (stdout.bin, stderr.bin), n127_mos_tt_27c_3v3_f1024 (stdout.bin, stderr.bin), n127_mos_tt_27c_3v3_f1088 (stdout.bin, stderr.bin) -- completion was not verified for this collection, so each stream may be incomplete",
+        "recovered_ids": [],
+        "unrecovered_ids": [
+          "n64_mos_tt_27c_3v3_f0640",
+          "n64_mos_tt_27c_3v3_f0704",
+          "n64_mos_tt_27c_3v3_f0768",
+          "n64_mos_tt_27c_3v3_f0832",
+          "n64_mos_tt_27c_3v3_f0896",
+          "n64_mos_tt_27c_3v3_f0960",
+          "n64_mos_tt_27c_3v3_f1024",
+          "n64_mos_tt_27c_3v3_f1088",
+          "n64_mos_tt_27c_3v3_f1152",
+          "n64_mos_tt_27c_3v3_f1216",
+          "n64_mos_tt_27c_3v3_f1280",
+          "n64_mos_tt_27c_3v3_f1344",
+          "n64_mos_tt_27c_3v3_f1408",
+          "n64_mos_tt_27c_3v3_f1472",
+          "n64_mos_tt_27c_3v3_f1536",
+          "n64_mos_tt_27c_3v3_f1562",
+          "n127_mos_tt_27c_3v3_f0640",
+          "n127_mos_tt_27c_3v3_f0704",
+          "n127_mos_tt_27c_3v3_f0768",
+          "n127_mos_tt_27c_3v3_f0832",
+          "n127_mos_tt_27c_3v3_f0896",
+          "n127_mos_tt_27c_3v3_f0960",
+          "n127_mos_tt_27c_3v3_f1024",
+          "n127_mos_tt_27c_3v3_f1088",
+          "n127_mos_tt_27c_3v3_f1152",
+          "n127_mos_tt_27c_3v3_f1216",
+          "n127_mos_tt_27c_3v3_f1280",
+          "n127_mos_tt_27c_3v3_f1344",
+          "n127_mos_tt_27c_3v3_f1408",
+          "n127_mos_tt_27c_3v3_f1472",
+          "n127_mos_tt_27c_3v3_f1536",
+          "n127_mos_tt_27c_3v3_f1562"
+        ],
+        "partial_streams": {
+          "n64_mos_tt_27c_3v3_f0640": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f0704": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f0768": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f0832": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f0896": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f0960": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1024": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1088": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1152": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1216": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1280": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1344": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1408": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1472": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1536": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n64_mos_tt_27c_3v3_f1562": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n127_mos_tt_27c_3v3_f0832": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n127_mos_tt_27c_3v3_f0896": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n127_mos_tt_27c_3v3_f0960": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n127_mos_tt_27c_3v3_f1024": [
+            "stdout.bin",
+            "stderr.bin"
+          ],
+          "n127_mos_tt_27c_3v3_f1088": [
+            "stdout.bin",
+            "stderr.bin"
+          ]
+        }
+      },
+      "client_submitted_at": null,
+      "client_launched_at": null,
+      "client_status_terminal_at": null,
+      "client_collected_at": null,
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      }
+    },
+    "engine_host": "worker",
+    "ngspice_binary": null
+  }
+}

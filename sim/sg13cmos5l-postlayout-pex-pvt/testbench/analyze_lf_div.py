@@ -150,7 +150,6 @@ def divider():
             hi, lo = f(p, f"{n}_max"), f(p, f"{n}_min")
             if hi != hi:
                 continue
-            swing = hi - lo
             cur = worst.get(n, (1e9, -1e9, ""))
             worst[n] = (min(cur[0], lo), max(cur[1], hi), key[1])
     for n, (lo, hi, _t) in sorted(worst.items()):

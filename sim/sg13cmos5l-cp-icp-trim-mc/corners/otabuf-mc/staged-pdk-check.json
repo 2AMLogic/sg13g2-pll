@@ -1,0 +1,116 @@
+{
+ "probe": {
+  "report": "reports/sim.otabuf_mc_positive_probe.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "runner_jobs": 1,
+  "runner_sides": [
+   {
+    "job_id": "klt-sim-0329e509c0fc",
+    "runner_inputs": 11,
+    "faults": []
+   }
+  ],
+  "faults": [],
+  "runner_models_lib_sha256": [
+   "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+  ],
+  "ok": true
+ },
+ "control": {
+  "report": "reports/sim.otabuf_mc_negative_control.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "runner_jobs": 1,
+  "runner_sides": [
+   {
+    "job_id": "klt-sim-4dccb015ab61",
+    "runner_inputs": 11,
+    "faults": []
+   }
+  ],
+  "faults": [],
+  "runner_models_lib_sha256": [
+   "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+  ],
+  "ok": true
+ },
+ "grid": {
+  "report": "reports/sim.otabuf_mc.json",
+  "pinned_files": 11,
+  "staged_files": 11,
+  "runner_jobs": 13,
+  "runner_sides": [
+   {
+    "job_id": "klt-sim-89bffcb7c735",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-7bea7319ccd6",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-2a7a64db0f3c",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-1ce80e464be3",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-7d176817b4b3",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-21b8d777c93e",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-ac7dbccecdf2",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-fc6dcf2110cd",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-ed1effff4743",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-4056ace43b64",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-555d0c55e6ec",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-6832639716c4",
+    "runner_inputs": 11,
+    "faults": []
+   },
+   {
+    "job_id": "klt-sim-e0b9f44419b0",
+    "runner_inputs": 11,
+    "faults": []
+   }
+  ],
+  "faults": [],
+  "runner_models_lib_sha256": [
+   "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+  ],
+  "ok": true
+ }
+}

@@ -24,6 +24,12 @@ none is invented, each holds for all of them):
      unlisted_in_sources path and duplicate_numbers (bench, number) entry must
      already be present in the base ref's copy.  A base without the file (the
      PR that introduces it) is skipped.
+
+An ADDENDUM-NNN-<topic>.md file is not a record and is not numbered.  It is
+checked only against the header grammar this checker shares with the item-9
+gate (addendum.py): the four required keys, a supported kind and a same-bench
+record target.  manifests/check_testbench_coverage.py owns the provenance
+rules on top of that.
 """
 import argparse
 import json
@@ -34,9 +40,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import addendum  # noqa: E402
+
 NAME_RE = re.compile(r"^RECORD-(\d{3})-[A-Za-z0-9][A-Za-z0-9._-]*\.md$")
 ADDENDUM_RE = re.compile(r"^ADDENDUM-(\d{3})-[A-Za-z0-9][A-Za-z0-9._-]*\.md$")
-ADDENDUM_KINDS = ("recovered", "superseded")
 H1_RE = re.compile(r"^# RECORD-(\d{3}): \S")
 RECORD_PATH_RE = re.compile(r"^sim/[^/]+/records/RECORD-[^/]+\.md$")
 
@@ -48,24 +56,18 @@ def bench_dirs(root):
 
 
 def check_addendum(root, f):
-    """Light structural check of an ADDENDUM-NNN-<topic>.md file."""
+    """Light structural check of an ADDENDUM-NNN-<topic>.md file: the header
+    grammar and base rules both gates share (addendum.py)."""
     rel = f.relative_to(root).as_posix()
-    keys = {}
-    for line in f.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^(ADDENDUM-[A-Z0-9]+): (.+\S)\s*$", line)
-        if m:
-            keys.setdefault(m.group(1), []).append(m.group(2))
+    _, problems = addendum.check(f, Path(root) / "sim")
     errs = []
-    for k in ("ADDENDUM-FOR", "ADDENDUM-KIND", "ADDENDUM-SHA256", "ADDENDUM-EVIDENCE"):
-        if k not in keys:
-            errs.append(f"{rel}: missing {k} line")
-    kind = keys.get("ADDENDUM-KIND", [None])[0]
-    if kind is not None and kind not in ADDENDUM_KINDS:
-        errs.append(f"{rel}: ADDENDUM-KIND must be one of {', '.join(ADDENDUM_KINDS)}")
-    for target in keys.get("ADDENDUM-FOR", [])[:1]:
-        bench = f.parent.parent.name
-        if not target.startswith(bench + "/records/") or not (Path(root) / "sim" / target).is_file():
-            errs.append(f"{rel}: ADDENDUM-FOR {target} is not an existing record of the same bench")
+    for code, detail in problems:
+        if code == addendum.MISSING:
+            errs.append(f"{rel}: missing ADDENDUM-{detail} line")
+        elif code == addendum.BAD_KIND:
+            errs.append(f"{rel}: ADDENDUM-KIND must be one of {', '.join(addendum.KINDS)}")
+        else:
+            errs.append(f"{rel}: ADDENDUM-FOR {detail} is not an existing record of the same bench")
     return errs
 
 

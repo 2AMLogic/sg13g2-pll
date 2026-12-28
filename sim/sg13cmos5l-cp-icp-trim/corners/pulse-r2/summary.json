@@ -1,0 +1,19 @@
+{
+ "grids_supplied": [
+  "actual",
+  "ideal0",
+  "matched",
+  "probe_actual",
+  "probe_ideal0"
+ ],
+ "grids_owed": [],
+ "units_collected": {
+  "actual": 306,
+  "ideal0": 306,
+  "matched": 306,
+  "probe_actual": 1,
+  "probe_ideal0": 1
+ },
+ "problems": [],
+ "ok": true
+}

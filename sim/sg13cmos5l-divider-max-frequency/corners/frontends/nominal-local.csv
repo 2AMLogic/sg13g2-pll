@@ -1,0 +1,4 @@
+dut,unit,ngspice_version,dut_sha256,deck_sha256,verdict,ck_edges_per_scored_fb_period,ck_ck1_ck2_ck3_ck4_ck5_divout_fb,rise_capture,fall_capture,vdd_div_draw_a
+committed,n64_mos_tt_27c_3v3_f1562_detail,47,0c97ce28d5631b617f0e0c5d3b961ee5a883e2cb509c2fd8f6a95fa1e289fe9e,136084edacdb3902aca5f94047b8a245c83ef1b023f9bb72db972b1e34277fc3,miscount,128 128,128/32/16/8/4/2/1/1,k+1,k+1,0.00238864
+dynamic_tg,n64_mos_tt_27c_3v3_f1562_detail,47,0b071b440cbc9205a284a345d74d711c1429fdfc8ad38a11e4dc99cd528e5388,136084edacdb3902aca5f94047b8a245c83ef1b023f9bb72db972b1e34277fc3,exact,64 64 64 64 64,64/32/16/8/4/2/1/1,k+1,k+1,0.00261705
+tspc,n64_mos_tt_27c_3v3_f1562_detail,47,14dbcbf1c731eda8913f445f36d66ed2d5d1b9fd426d8fdf04d00755a736ca4b,136084edacdb3902aca5f94047b8a245c83ef1b023f9bb72db972b1e34277fc3,exact,64 64 64 64 64,64/32/16/8/4/2/1/1,k+1,k+1,0.00272721

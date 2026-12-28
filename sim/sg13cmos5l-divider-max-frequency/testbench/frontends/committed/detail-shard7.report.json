@@ -1,0 +1,1886 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 36,
+  "passed": 3,
+  "errored": 33,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n64_mos_tt_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-df033375390e is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-df033375390e is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-df033375390e is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-507bb953d91f is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_ss_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_ss_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_ss_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_ss_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-507bb953d91f is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_ss_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_ss_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_ss_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_ss_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-507bb953d91f is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ss_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ss_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_ss_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_ss_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-e806e7c2c6d7 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ss_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ss_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_ss_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_ss_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-e806e7c2c6d7 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_ff_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_ff_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_ff_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_ff_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-e806e7c2c6d7 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_ff_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_ff_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_ff_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_ff_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-bae596477a9b is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ff_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ff_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_ff_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_ff_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-bae596477a9b is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_ff_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_ff_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_ff_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_ff_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-bae596477a9b is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_sf_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_sf_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_sf_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_sf_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-563f10e26192 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_sf_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_sf_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_sf_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_sf_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-563f10e26192 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_sf_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_sf_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_sf_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_sf_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-563f10e26192 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_sf_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_sf_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_sf_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_sf_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-2f1f9a074f74 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_fs_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_fs_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_fs_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_fs_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-2f1f9a074f74 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_fs_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_fs_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_fs_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_fs_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-2f1f9a074f74 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_fs_27c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_fs_27c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_fs_27c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_fs_27c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-f39b6e019857 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_fs_27c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_fs_27c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_fs_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_fs_27c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-f39b6e019857 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_m40c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_m40c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_m40c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_tt_m40c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-f39b6e019857 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_m40c_3v3_f1562_detail",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 82.051,
+      "engine_version": "47",
+      "deck": "n64_mos_tt_m40c_3v3_f1562_detail.sp",
+      "deck_sha256": "a2e0c9086adfea51490dfe9474a51672f286a1510a92cf73d5d53921fa6955bd",
+      "stdout": "n64_mos_tt_m40c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_tt_m40c_3v3_f1562_detail/stderr.bin",
+      "outputs": [
+        "waves.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "n127_mos_tt_m40c_3v3_f0640_detail",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 302.792,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_m40c_3v3_f0640_detail.sp",
+      "deck_sha256": "c8c479c4e65420039c9ed4b8df6e489aeb338186bc4585ecb351b72b2d4f6892",
+      "stdout": "n127_mos_tt_m40c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_tt_m40c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "n127_mos_tt_m40c_3v3_f1562_detail",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 160.152,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_m40c_3v3_f1562_detail.sp",
+      "deck_sha256": "945ac0aad605830e0f15aac6212760fb51608076fd9041562b8de6f543caa9d9",
+      "stdout": "n127_mos_tt_m40c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_tt_m40c_3v3_f1562_detail/stderr.bin",
+      "outputs": [
+        "waves.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "n64_mos_tt_125c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_125c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_125c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_tt_125c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-b0e5d8e74e5e is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_125c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_125c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_125c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_tt_125c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-b0e5d8e74e5e is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_125c_3v3_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_125c_3v3_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-b0e5d8e74e5e is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_125c_3v3_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_125c_3v3_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_125c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-1e99dc33ad09 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_27c_2v97_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_2v97_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_2v97_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_tt_27c_2v97_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-1e99dc33ad09 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_27c_2v97_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_2v97_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_2v97_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_tt_27c_2v97_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-1e99dc33ad09 is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_2v97_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_2v97_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_2v97_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_tt_27c_2v97_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-55991a95d80b is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_2v97_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_2v97_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_2v97_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_tt_27c_2v97_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-55991a95d80b is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_27c_3v63_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v63_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v63_f0640_detail/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v63_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-55991a95d80b is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n64_mos_tt_27c_3v63_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n64_mos_tt_27c_3v63_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n64_mos_tt_27c_3v63_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v63_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-8fc47d87102c is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v63_f0640_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v63_f0640_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {},
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v63_f0640_detail/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v63_f0640_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-8fc47d87102c is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    },
+    {
+      "id": "n127_mos_tt_27c_3v63_f1562_detail",
+      "status": "error",
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": null,
+      "engine_version": null,
+      "deck": "n127_mos_tt_27c_3v63_f1562_detail.sp",
+      "deck_sha256": null,
+      "output_sha256": {
+        "waves.txt": null
+      },
+      "input_sha256": null,
+      "include_sha256": null,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "stdout": "n127_mos_tt_27c_3v63_f1562_detail/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v63_f1562_detail/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "waves.txt"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "batch_shard_unfinished",
+          "message": "shard still unfinished (--collect-partial): remote job klt-sim-8fc47d87102c is unlaunched; re-run --attach without --collect-partial to wait for it"
+        }
+      ]
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "klt_version": "0.10.11.dev938+gcd3c57e858b3",
+    "max_workers": null,
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "split": true,
+      "shard_count": 12,
+      "shard_map": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/committed/run-detail-shard7/batch-shards.json",
+      "shards": [
+        {
+          "index": 0,
+          "job_id": "klt-sim-df033375390e",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_tt_27c_3v3_f0640_detail",
+            "n64_mos_tt_27c_3v3_f1562_detail",
+            "n127_mos_tt_27c_3v3_f0640_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-df033375390e is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-df033375390e",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 1,
+          "job_id": "klt-sim-507bb953d91f",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_tt_27c_3v3_f1562_detail",
+            "n64_mos_ss_27c_3v3_f0640_detail",
+            "n64_mos_ss_27c_3v3_f1562_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-507bb953d91f is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-507bb953d91f",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 2,
+          "job_id": "klt-sim-e806e7c2c6d7",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_ss_27c_3v3_f0640_detail",
+            "n127_mos_ss_27c_3v3_f1562_detail",
+            "n64_mos_ff_27c_3v3_f0640_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-e806e7c2c6d7 is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-e806e7c2c6d7",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 3,
+          "job_id": "klt-sim-bae596477a9b",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_ff_27c_3v3_f1562_detail",
+            "n127_mos_ff_27c_3v3_f0640_detail",
+            "n127_mos_ff_27c_3v3_f1562_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-bae596477a9b is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-bae596477a9b",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 4,
+          "job_id": "klt-sim-563f10e26192",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_sf_27c_3v3_f0640_detail",
+            "n64_mos_sf_27c_3v3_f1562_detail",
+            "n127_mos_sf_27c_3v3_f0640_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-563f10e26192 is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-563f10e26192",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 5,
+          "job_id": "klt-sim-2f1f9a074f74",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_sf_27c_3v3_f1562_detail",
+            "n64_mos_fs_27c_3v3_f0640_detail",
+            "n64_mos_fs_27c_3v3_f1562_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-2f1f9a074f74 is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-2f1f9a074f74",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 6,
+          "job_id": "klt-sim-f39b6e019857",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_fs_27c_3v3_f0640_detail",
+            "n127_mos_fs_27c_3v3_f1562_detail",
+            "n64_mos_tt_m40c_3v3_f0640_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-f39b6e019857 is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-f39b6e019857",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 7,
+          "job_id": "klt-sim-b4b9627f8e25",
+          "state": "collected",
+          "unit_ids": [
+            "n64_mos_tt_m40c_3v3_f1562_detail",
+            "n127_mos_tt_m40c_3v3_f0640_detail",
+            "n127_mos_tt_m40c_3v3_f1562_detail"
+          ],
+          "capacity": "spot",
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+            "stamp_text": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "attempts": 3,
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 174.634
+          },
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "job_id": "klt-sim-b4b9627f8e25",
+            "capacity": "spot",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": "c7i.4xlarge",
+            "lifecycle": "spot",
+            "spot": true,
+            "state": "done",
+            "exit_code": "0",
+            "concurrency": "1",
+            "physical_cores": "8",
+            "elapsed_seconds": 585,
+            "runner_klt_version": "0.10.0",
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "match",
+            "runner_request_features": {
+              "required": [
+                "decks"
+              ],
+              "missing": [],
+              "status": "supported"
+            },
+            "worker_environment": {
+              "capture": "ok",
+              "simulator": {
+                "requested_binary": "ngspice",
+                "binary_source": "PATH",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "pdk": {
+                "variant": "ihp-sg13cmos5l",
+                "root": "/opt/pdk",
+                "stamp_scheme": "store-version-sha256",
+                "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+                "stamp_text": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+                "models_staged": false,
+                "stamp_scope": "executed",
+                "install": {
+                  "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+                  "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+                  "via": null,
+                  "synced": null
+                },
+                "store_layout": "flat"
+              },
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+              "omp_num_threads": null,
+              "image_manifest": null,
+              "model_inputs": null,
+              "model_inputs_closure": null,
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "pdk_stamp_comparison": {
+                "status": "match"
+              },
+              "ngspice_init": null,
+              "threads_per_worker": null
+            },
+            "runner_model_inputs": null,
+            "capacity_wait": {
+              "attempts": 3,
+              "requested_s": 600.0,
+              "source": "flag",
+              "waited_s": 174.634
+            },
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            }
+          }
+        },
+        {
+          "index": 8,
+          "job_id": "klt-sim-b0e5d8e74e5e",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_tt_125c_3v3_f0640_detail",
+            "n64_mos_tt_125c_3v3_f1562_detail",
+            "n127_mos_tt_125c_3v3_f0640_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-b0e5d8e74e5e is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-b0e5d8e74e5e",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 9,
+          "job_id": "klt-sim-1e99dc33ad09",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f1562_detail",
+            "n64_mos_tt_27c_2v97_f0640_detail",
+            "n64_mos_tt_27c_2v97_f1562_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-1e99dc33ad09 is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-1e99dc33ad09",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 10,
+          "job_id": "klt-sim-55991a95d80b",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_tt_27c_2v97_f0640_detail",
+            "n127_mos_tt_27c_2v97_f1562_detail",
+            "n64_mos_tt_27c_3v63_f0640_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-55991a95d80b is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-55991a95d80b",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        },
+        {
+          "index": 11,
+          "job_id": "klt-sim-8fc47d87102c",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_tt_27c_3v63_f1562_detail",
+            "n127_mos_tt_27c_3v63_f0640_detail",
+            "n127_mos_tt_27c_3v63_f1562_detail"
+          ],
+          "capacity": null,
+          "worker_pdk": null,
+          "pdk_stamp_comparison": null,
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "error": "shard still unfinished (--collect-partial): remote job klt-sim-8fc47d87102c is unlaunched; re-run --attach without --collect-partial to wait for it",
+            "job_id": "klt-sim-8fc47d87102c",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": null,
+            "lifecycle": null,
+            "spot": null,
+            "state": null,
+            "exit_code": null,
+            "concurrency": null,
+            "physical_cores": null,
+            "elapsed_seconds": null,
+            "runner_klt_version": null,
+            "client_klt_version": "0.10.11.dev938+gcd3c57e858b3",
+            "runner_compatibility": "unknown",
+            "runner_compatibility_warning": "the fleet runner's klt version could not be established; request options newer than the runner may have been ignored",
+            "runner_model_inputs": null,
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "check": "warn",
+              "effective_hosts": 1,
+              "exceeds_ceiling": false,
+              "image_profile": "sim",
+              "job_bound_s": 2820.0,
+              "job_unit_count": 1,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "max_units_per_job": 1,
+              "overhead_s": 120.0,
+              "per_unit_timeout_s": 2700.0,
+              "recommended_hosts": 1,
+              "split": false,
+              "unit_count": 1
+            },
+            "worker_environment": null
+          }
+        }
+      ],
+      "image_profile": "sim",
+      "unfinished_shards": [
+        {
+          "index": 0,
+          "job_id": "klt-sim-df033375390e",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_tt_27c_3v3_f0640_detail",
+            "n64_mos_tt_27c_3v3_f1562_detail",
+            "n127_mos_tt_27c_3v3_f0640_detail"
+          ]
+        },
+        {
+          "index": 1,
+          "job_id": "klt-sim-507bb953d91f",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_tt_27c_3v3_f1562_detail",
+            "n64_mos_ss_27c_3v3_f0640_detail",
+            "n64_mos_ss_27c_3v3_f1562_detail"
+          ]
+        },
+        {
+          "index": 2,
+          "job_id": "klt-sim-e806e7c2c6d7",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_ss_27c_3v3_f0640_detail",
+            "n127_mos_ss_27c_3v3_f1562_detail",
+            "n64_mos_ff_27c_3v3_f0640_detail"
+          ]
+        },
+        {
+          "index": 3,
+          "job_id": "klt-sim-bae596477a9b",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_ff_27c_3v3_f1562_detail",
+            "n127_mos_ff_27c_3v3_f0640_detail",
+            "n127_mos_ff_27c_3v3_f1562_detail"
+          ]
+        },
+        {
+          "index": 4,
+          "job_id": "klt-sim-563f10e26192",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_sf_27c_3v3_f0640_detail",
+            "n64_mos_sf_27c_3v3_f1562_detail",
+            "n127_mos_sf_27c_3v3_f0640_detail"
+          ]
+        },
+        {
+          "index": 5,
+          "job_id": "klt-sim-2f1f9a074f74",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_sf_27c_3v3_f1562_detail",
+            "n64_mos_fs_27c_3v3_f0640_detail",
+            "n64_mos_fs_27c_3v3_f1562_detail"
+          ]
+        },
+        {
+          "index": 6,
+          "job_id": "klt-sim-f39b6e019857",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_fs_27c_3v3_f0640_detail",
+            "n127_mos_fs_27c_3v3_f1562_detail",
+            "n64_mos_tt_m40c_3v3_f0640_detail"
+          ]
+        },
+        {
+          "index": 8,
+          "job_id": "klt-sim-b0e5d8e74e5e",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_tt_125c_3v3_f0640_detail",
+            "n64_mos_tt_125c_3v3_f1562_detail",
+            "n127_mos_tt_125c_3v3_f0640_detail"
+          ]
+        },
+        {
+          "index": 9,
+          "job_id": "klt-sim-1e99dc33ad09",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f1562_detail",
+            "n64_mos_tt_27c_2v97_f0640_detail",
+            "n64_mos_tt_27c_2v97_f1562_detail"
+          ]
+        },
+        {
+          "index": 10,
+          "job_id": "klt-sim-55991a95d80b",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n127_mos_tt_27c_2v97_f0640_detail",
+            "n127_mos_tt_27c_2v97_f1562_detail",
+            "n64_mos_tt_27c_3v63_f0640_detail"
+          ]
+        },
+        {
+          "index": 11,
+          "job_id": "klt-sim-8fc47d87102c",
+          "state": "unlaunched",
+          "unit_ids": [
+            "n64_mos_tt_27c_3v63_f1562_detail",
+            "n127_mos_tt_27c_3v63_f0640_detail",
+            "n127_mos_tt_27c_3v63_f1562_detail"
+          ]
+        }
+      ],
+      "resumable": true,
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      }
+    },
+    "engine_host": "worker",
+    "ngspice_binary": null
+  }
+}

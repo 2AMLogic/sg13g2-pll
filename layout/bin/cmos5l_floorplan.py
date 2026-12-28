@@ -102,6 +102,8 @@ produced from.
 
 from __future__ import annotations
 
+import math
+import random
 import re
 from typing import Any, Callable, Sequence
 
@@ -445,4 +447,899 @@ def locality_floorplan(
             net: round(length, 3) for net, length in sorted(best_per_net.items())
         },
         "passes": passes,
+    }
+
+
+# --- Cell-locality floorplan (issue #519) -------------------------------------
+#
+# `locality_floorplan` permutes whole group cells, and a group cell is one
+# device *type* (every NMOS of a block in one cell, every PMOS in another).
+# On a fully complementary block that leaves every net that joins an n- and a
+# p-device -- every gate output, every latch node, every clock -- spanning the
+# distance between the two type cells, however well the members inside each
+# cell are ordered: on `divider_chain` the NMOS and PMOS rows sit 0.8 mm
+# apart, so a two-terminal NAND internal node carries more wire than the
+# 640 MHz gate tolerates (RECORD-006). The remedy is structural and is what
+# a standard-cell floorplan does: put the n- and the p-devices of the *same
+# schematic cell* next to each other. That needs the type cell split into one
+# placement group per schematic cell (:func:`split_group_by_cell`); the
+# router, its invariants, every device and every net are unchanged.
+#
+# The second difference is a *weighted* objective. The locality pass
+# minimises total wire, which values a 300 um span on the 640 MHz stage's
+# clock exactly like 300 um anywhere else. Here every net carries a weight
+# (a floorplan priority -- the caller says which cells are fast; it is not a
+# timing model) and the objective is the weighted trunk-span sum. The riser
+# term is invariant under everything this pass permutes except the track
+# order, which is assigned afterwards from pin counts and weights that no
+# permutation changes, so minimising the weighted span is exact for the
+# weighted wire length under that track order.
+#
+# Search: the member->slot assignment is a quadratic assignment problem per
+# pair of adjacent groups, and a first-improvement descent from the plan
+# order converges to a local optimum in which every repeated cell gets the
+# *same* member order (measured on `divider_chain`: ck1 at 637 um). So the
+# slots are seeded by a deterministic simulated-annealing pass (fixed
+# iteration count, fixed RNG seed) before a weighted descent polishes it.
+# RECORD-008 found the *group* order just as stuck: from the brick seed the
+# descent alone kept every cell's chunks together and the first stage's clock
+# 510 um long, whatever the weights. So slot rounds now alternate with
+# group-order rounds (`_anneal_order`: swaps, reversals and reinsertions
+# within a window of positions, each evaluated incrementally), and the
+# descent polishes both. All run on :class:`_SpanModel`, whose bookkeeping is
+# checked against the router's own terminal derivation at the end.
+
+#: Member->slot annealing: iterations and RNG seed. Fixed, so the same plan
+#: and geometry always reach the same floorplan (the unit test asserts it).
+ANNEAL_ITERATIONS = 1_500_000
+ANNEAL_SEED = 0x5EED0519
+#: Annealing temperature schedule, in um of weighted span: start and end
+#: (geometric in between).
+ANNEAL_T0_UM = 150.0
+ANNEAL_T1_UM = 1.0
+#: Descent pass cap for the weighted polish.
+WEIGHTED_MAX_PASSES = 64
+
+
+def _chunks_by_subblock(
+    members: Sequence[dict[str, Any]], max_devices: int | None
+) -> list[list[dict[str, Any]]]:
+    """Consecutive sub-blocks of one cell's members, packed up to
+    `max_devices` devices each.
+
+    A member's sub-block is the second `.`-separated component of its device
+    path (`XD0.XDFFQ.XBQ.XMN` -> `XDFFQ`), in first-appearance order. A
+    sub-block is never cut: one larger than `max_devices` becomes a chunk of
+    its own. `None` returns the members as a single chunk.
+    """
+    if max_devices is None:
+        return [list(members)]
+    blocks: dict[str, list[dict[str, Any]]] = {}
+    for member in members:
+        path = member["device"].split(".")
+        blocks.setdefault(path[1] if len(path) > 1 else "", []).append(member)
+    chunks: list[list[dict[str, Any]]] = []
+    current: list[dict[str, Any]] = []
+    for block in blocks.values():
+        if current and len(current) + len(block) > max_devices:
+            chunks.append(current)
+            current = []
+        current.extend(block)
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def split_group_by_cell(
+    group: dict[str, Any],
+    max_devices_per_group: int | None = None,
+    shared_chunks: dict[str, list[frozenset[str]]] | None = None,
+) -> list[dict[str, Any]]:
+    """Split one matched MOS group into placement groups per schematic cell.
+
+    A member's cell is the first `.`-separated component of its device path
+    (`XD0.XN3.XMN1` -> `XD0`), i.e. the schematic instance that owns the
+    device; cells keep their first-appearance order, which is the netlist's
+    own. With `max_devices_per_group`, each cell's members are further cut
+    into chunks of consecutive sub-blocks (:func:`_chunks_by_subblock`), so a
+    cell's flip-flop sits next to its own logic rather than a whole cell
+    width away. Each placement group is the source group with a relabelled
+    member list (slot indices `0..n-1` via :func:`_rekey_port`), its own
+    `id`, `count` and `expected.count`, and the audit keys `cell` and
+    `split_of`. Nothing else moves: flavour, W/L, body net, every member's
+    nets and the total device count are the source group's.
+
+    A group whose members all belong to one cell and one chunk is returned
+    as it was planned -- same members, same slot keys -- but carrying its
+    `cell` and `split_of`, so the floorplan seeds and weights it with that
+    cell's other groups instead of leaving it loose at the end of the row
+    (a width variant only one cell instantiates, issue #519). With
+    `shared_chunks` (:func:`cell_subblock_chunks`), every group of a cell is
+    cut on that cell's boundaries, so a width variant's pieces are matched
+    to the unit-width pieces of the same sub-blocks and each has one
+    sibling to sit beside (RECORD-010 section 7: a packed piece holding
+    `XI2` with `XDFFM`'s sized inverters is pulled two groups apart from
+    `XN2`, and `XD0.nm` grows from 28 to 322 um of trunk). Every placement
+    group carries its `chunk` index. Any non-MOS group is returned
+    unchanged in a one-element list.
+    """
+    if group["kind"] != "mos_array":
+        return [group]
+    by_cell: dict[str, list[dict[str, Any]]] = {}
+    for member in group["members"]:
+        by_cell.setdefault(member["device"].split(".")[0], []).append(member)
+    boundaries_of = shared_chunks or {}
+    if len(by_cell) <= 1 and not (set(by_cell) & set(boundaries_of)) and (
+        max_devices_per_group is None or len(group["members"]) <= max_devices_per_group
+    ):
+        single = dict(group)
+        single["cell"] = next(iter(by_cell))
+        single["split_of"] = group.get("split_of", group["id"])
+        return [single]
+    placement_groups: list[dict[str, Any]] = []
+    for cell, members in by_cell.items():
+        boundaries = boundaries_of.get(cell)
+        if boundaries is None:
+            chunks = _chunks_by_subblock(members, max_devices_per_group)
+        else:
+            chunks = [[] for _ in boundaries]
+            for member in members:
+                chunks[_chunk_of(member, boundaries)].append(member)
+        for index, chunk in enumerate(chunks):
+            if not chunk:
+                continue
+            placed = [
+                {
+                    "device": source["device"],
+                    "unit": slot,
+                    "ports": {
+                        _rekey_port(port, slot): net
+                        for port, net in source["ports"].items()
+                    },
+                }
+                for slot, source in enumerate(chunk)
+            ]
+            placement_group = dict(group)
+            placement_group.update(
+                {
+                    "id": f"{group['id']}_{cell}" + (f"_{index}" if len(chunks) > 1 else ""),
+                    "count": len(chunk),
+                    "params": {**group["params"], "rows": 1, "cols": len(chunk)},
+                    "expected": {**group["expected"], "count": len(chunk)},
+                    "members": placed,
+                    "cell": cell,
+                    "split_of": group["id"],
+                    "chunk": index,
+                }
+            )
+            placement_groups.append(placement_group)
+    return placement_groups
+
+
+def _subblock(device: str) -> str:
+    """The sub-block of a device path (`XD0.XDFFQ.XBQ.XMN` -> `XDFFQ`)."""
+    path = device.split(".")
+    return path[1] if len(path) > 1 else ""
+
+
+def _chunk_of(member: dict[str, Any], boundaries: Sequence[frozenset[str]]) -> int:
+    sub = _subblock(member["device"])
+    for index, subblocks in enumerate(boundaries):
+        if sub in subblocks:
+            return index
+    raise ValueError(f"{member['device']}: sub-block {sub!r} is in no chunk")
+
+
+def cell_subblock_chunks(
+    groups: Sequence[dict[str, Any]], max_devices: int | None
+) -> dict[str, list[frozenset[str]]]:
+    """Per schematic cell, the sub-block chunks all of its groups are cut on.
+
+    A cell's sub-blocks are listed in first-appearance order over the MOS
+    groups, each with the largest count it has in any one group, and packed
+    into chunks of consecutive sub-blocks up to `max_devices` devices (a
+    larger sub-block is a chunk of its own; `None` is one chunk). Taking the
+    largest count rather than the sum keeps a cell's unit-width group cut as
+    :func:`_chunks_by_subblock` would cut it alone, and lets a width variant
+    of the same cell take the same boundaries: its pieces then hold the same
+    sub-blocks as the unit-width pieces of the matching index.
+    """
+    counts: dict[str, dict[str, int]] = {}
+    sequences: dict[str, list[list[str]]] = {}
+    for group in groups:
+        if group["kind"] != "mos_array":
+            continue
+        per_cell: dict[str, dict[str, int]] = {}
+        for member in group["members"]:
+            path = member["device"].split(".")
+            sub = _subblock(member["device"])
+            per = per_cell.setdefault(path[0], {})
+            per[sub] = per.get(sub, 0) + 1
+        for cell, per in per_cell.items():
+            target = counts.setdefault(cell, {})
+            sequences.setdefault(cell, []).append(list(per))
+            for sub, count in per.items():
+                target[sub] = max(target.get(sub, 0), count)
+    shared: dict[str, list[frozenset[str]]] = {}
+    for cell, per in counts.items():
+        members = [
+            {"device": f"{cell}.{sub}.X"} for sub in _netlist_order(sequences[cell]) for _ in range(per[sub])
+        ]
+        shared[cell] = [
+            frozenset(_subblock(member["device"]) for member in chunk)
+            for chunk in _chunks_by_subblock(members, max_devices)
+        ]
+    return shared
+
+
+def _netlist_order(sequences: Sequence[Sequence[str]]) -> list[str]:
+    """The sub-block order every group's own order agrees on.
+
+    Each group lists a cell's sub-blocks in first-appearance order, which is
+    the netlist's; a group names only the sub-blocks it has devices in, so
+    the orders are merged: a sub-block follows every one that precedes it in
+    any sequence, and ties keep first appearance.
+    """
+    first: dict[str, int] = {}
+    before: dict[str, set[str]] = {}
+    for sequence in sequences:
+        for index, sub in enumerate(sequence):
+            first.setdefault(sub, len(first))
+            before.setdefault(sub, set())
+            if index:
+                before[sub].add(sequence[index - 1])
+    order: list[str] = []
+    while len(order) < len(before):
+        ready = [sub for sub in before if sub not in order and before[sub] <= set(order)]
+        if not ready:
+            raise ValueError("the groups' sub-block orders disagree")
+        order.append(min(ready, key=first.__getitem__))
+    return order
+
+
+def split_block_groups_by_cell(
+    block: dict[str, Any], max_devices_per_group: int | None = None
+) -> dict[str, list[str]]:
+    """Apply :func:`split_group_by_cell` to every group of `block`, in place.
+
+    Returns `plan group id -> placement group ids`. Blocks are only split,
+    never merged: the group count grows and the device count does not change.
+    All of a cell's groups are cut on the cell's shared boundaries
+    (:func:`cell_subblock_chunks`), and the placement groups are emitted cell
+    by cell, chunk by chunk, each unit-width piece followed by the width
+    variant's piece of the same sub-blocks, so the seed order keeps them
+    together. Groups without a cell follow.
+    """
+    shared = cell_subblock_chunks(block["groups"], max_devices_per_group)
+    split: list[dict[str, Any]] = []
+    lineage: dict[str, list[str]] = {}
+    for group in block["groups"]:
+        parts = split_group_by_cell(group, max_devices_per_group, shared)
+        split.extend(parts)
+        lineage[group["id"]] = [part["id"] for part in parts]
+    ordered: list[dict[str, Any]] = []
+    loose = [part for part in split if part.get("cell") is None]
+    for cell in cell_order(split):
+        sources: list[str] = []
+        mine = []
+        for part in split:
+            if part.get("cell") != cell:
+                continue
+            mine.append(part)
+            if part["split_of"] not in sources:
+                sources.append(part["split_of"])
+        ordered.extend(sorted(mine, key=lambda p: (p["chunk"], sources.index(p["split_of"]))))
+    block["groups"] = ordered + loose
+    return lineage
+
+
+def cell_order(drawn_groups: Sequence[dict[str, Any]]) -> list[str]:
+    """The schematic cells of these placement groups, in netlist order."""
+    order: list[str] = []
+    for group in drawn_groups:
+        cell = group.get("cell")
+        if cell is not None and cell not in order:
+            order.append(cell)
+    return order
+
+
+def net_weights(
+    drawn_groups: Sequence[dict[str, Any]],
+    cell_weights: dict[str, float],
+    net_weight_overrides: dict[str, float],
+) -> dict[str, float]:
+    """Per-net floorplan weight: the largest cell weight the net touches,
+    times its own override; `1.0` when neither names it."""
+    weights: dict[str, float] = {}
+    for group in drawn_groups:
+        cell_weight = cell_weights.get(group.get("cell"), 1.0)
+        for member in group["members"]:
+            for net in member["ports"].values():
+                weights[net] = max(weights.get(net, 1.0), cell_weight)
+    for net, override in net_weight_overrides.items():
+        weights[net] = weights.get(net, 1.0) * override
+    return weights
+
+
+def net_cell_ranks(
+    drawn_groups: Sequence[dict[str, Any]], cells: Sequence[str]
+) -> dict[str, int]:
+    """Per net, the earliest cell (in `cells` order) whose devices it joins.
+
+    A net that joins no cell (a port's own net) ranks last. This is what puts
+    the fast cell's nets, and the stage clock it drives into the next cell,
+    on the lowest -- shortest-riser -- tracks.
+    """
+    rank = {cell: index for index, cell in enumerate(cells)}
+    ranks: dict[str, int] = {}
+    for group in drawn_groups:
+        group_rank = rank.get(group.get("cell"), len(cells))
+        for member in group["members"]:
+            for net in member["ports"].values():
+                ranks[net] = min(ranks.get(net, group_rank), group_rank)
+    return ranks
+
+
+def _brick_seed_order(
+    drawn_groups: Sequence[dict[str, Any]], cells: Sequence[str]
+) -> list[int]:
+    """Group indices with each cell's groups adjacent and consecutive cells'
+    same-flavour groups adjacent at every second boundary, cells in netlist
+    order.
+
+    Within a cell the groups are in flavour order (`nfet` before `pfet`),
+    reversed on alternate cells: `P0 N0 | N1 P1 | P2 N2`, so the clock a cell
+    drives into the next one has its n-terminals adjacent at one boundary and
+    its p-terminals at the next. It is a seed, not a result: the group-order
+    descent refines it.
+    """
+    by_cell: dict[str, list[int]] = {cell: [] for cell in cells}
+    loose: list[int] = []
+    for index, group in enumerate(drawn_groups):
+        cell = group.get("cell")
+        if cell in by_cell:
+            by_cell[cell].append(index)
+        else:
+            loose.append(index)
+    order: list[int] = []
+    for position, cell in enumerate(cells):
+        indices = sorted(
+            by_cell[cell], key=lambda i: (drawn_groups[i]["params"]["flavor"], i)
+        )
+        order.extend(indices if position % 2 == 0 else reversed(indices))
+    return order + loose
+class _SpanModel:
+    """Weighted trunk-span arithmetic over one block's MOS placement groups.
+
+    Terminal x positions come from the geometry dicts `collect_terminals`
+    reads: slot `s`'s terminal of kind `pt` sits at `x_origin + U0_<pt>.x +
+    s * pitch_x_um`, and the body tie at `x_origin + tie_point.x`. The model
+    keeps, per net, the x of every terminal under the current member->slot
+    assignment, so a slot swap is scored from the handful of nets whose
+    terminals moved instead of the whole block. :meth:`check` proves the
+    bookkeeping against the caller's own terminal derivation.
+    """
+
+    PORTS = ("S", "D", "G")
+
+    def __init__(
+        self,
+        groups: Sequence[dict[str, Any]],
+        geometries: dict[str, dict[str, Any]],
+        sizes: Sequence[tuple[str, float, float]],
+        spacing_um: float,
+        weights: dict[str, float],
+    ):
+        self.groups = list(groups)
+        for group in self.groups:
+            if group["kind"] != "mos_array":
+                raise route.RouteError(
+                    f"cell-locality floorplan: group {group['id']!r} is a "
+                    f"{group['kind']}, not a mos_array; only MOS placement "
+                    "groups can be permuted by slot"
+                )
+        self.widths = {gid: width for gid, width, _height in sizes}
+        self.spacing = spacing_um
+        self.weights = weights
+        # member_nets[gid][member index] = the member's (S, D, G) nets, read
+        # by the member's own unit index the way the plan writes them.
+        self.member_nets = {
+            group["id"]: [
+                tuple(member["ports"][f"U{member['unit']}_{p}"] for p in self.PORTS)
+                for member in group["members"]
+            ]
+            for group in self.groups
+        }
+        self.body_net = {
+            group["id"]: geometries[group["id"]]["body_tie"]["net"]
+            for group in self.groups
+        }
+        self.slot_dx: dict[str, list[tuple[float, ...]]] = {}
+        self.tie_dx: dict[str, float] = {}
+        for group in self.groups:
+            geometry = geometries[group["id"]]
+            pitch = geometry["pitch_x_um"]
+            base = [geometry["terminals"][f"U0_{p}"][0] for p in self.PORTS]
+            self.slot_dx[group["id"]] = [
+                tuple(b + slot * pitch for b in base)
+                for slot in range(len(group["members"]))
+            ]
+            self.tie_dx[group["id"]] = geometry["tie_point"][0]
+        self.order = list(range(len(self.groups)))
+        self.perms = {
+            group["id"]: list(range(len(group["members"]))) for group in self.groups
+        }
+        self.origins: dict[str, float] = {}
+        self.place(self.order)
+        self.rebuild()
+        self._undo: list[tuple[str, tuple[str, int, str], float]] = []
+        self._old_spans: dict[str, float] = {}
+        self._touched: set[str] = set()
+        self._reorder_undo: tuple | None = None
+
+    # -- bookkeeping ------------------------------------------------------
+
+    def place(self, order: Sequence[int]) -> None:
+        x = 0.0
+        self.origins = {}
+        for index in order:
+            gid = self.groups[index]["id"]
+            self.origins[gid] = round(x, 4)
+            x += self.widths[gid] + self.spacing
+
+    def rebuild(self) -> None:
+        net_x: dict[str, dict[tuple[str, int, str], float]] = {}
+        for group in self.groups:
+            gid = group["id"]
+            for slot, member_index in enumerate(self.perms[gid]):
+                for entry in self._slot_entries(gid, slot):
+                    net, key, x = entry
+                    net_x.setdefault(net, {})[key] = x
+            net, key, x = self._tie_entry(gid)
+            net_x.setdefault(net, {})[key] = x
+        self.net_x = net_x
+        self.spans = {
+            net: max(x.values()) - min(x.values()) for net, x in net_x.items()
+        }
+
+    def _slot_entries(self, gid: str, slot: int) -> list[tuple[str, tuple, float]]:
+        member_index = self.perms[gid][slot]
+        return [
+            (
+                self.member_nets[gid][member_index][port_index],
+                (gid, slot, port),
+                self.origins[gid] + self.slot_dx[gid][slot][port_index],
+            )
+            for port_index, port in enumerate(self.PORTS)
+        ]
+
+    def _tie_entry(self, gid: str) -> tuple[str, tuple, float]:
+        return (self.body_net[gid], (gid, -1, "B"), self.origins[gid] + self.tie_dx[gid])
+
+    def cost(self) -> float:
+        weights = self.weights
+        return sum(
+            weights.get(net, 1.0) * span for net, span in self.spans.items()
+        )
+
+    def check(self, terminals: Sequence[Any]) -> None:
+        """Every net's span must equal what the caller's terminals give."""
+        spans: dict[str, tuple[float, float]] = {}
+        for terminal in terminals:
+            lo, hi = spans.get(terminal.net, (terminal.x_um, terminal.x_um))
+            spans[terminal.net] = (min(lo, terminal.x_um), max(hi, terminal.x_um))
+        if set(spans) != set(self.spans):
+            raise route.RouteError(
+                "cell-locality floorplan: the span model and the terminals "
+                "name different nets"
+            )
+        for net, (lo, hi) in spans.items():
+            if abs((hi - lo) - self.spans[net]) > 1e-6:
+                raise route.RouteError(
+                    f"cell-locality floorplan: span model disagrees with the "
+                    f"terminals on {net!r}: {self.spans[net]:.6f} vs "
+                    f"{hi - lo:.6f} um"
+                )
+
+    # -- moves ------------------------------------------------------------
+
+    def swap(self, index: int, i: int, j: int) -> float:
+        """Swap slots `i` and `j` of group `index`; return the weighted cost
+        delta. :meth:`unswap` restores the previous assignment exactly."""
+        gid = self.groups[index]["id"]
+        perm = self.perms[gid]
+        self._touched = set(self.member_nets[gid][perm[i]]) | set(
+            self.member_nets[gid][perm[j]]
+        )
+        self._old_spans = {net: self.spans[net] for net in self._touched}
+        self._undo = []
+        for slot in (i, j):
+            for net, key, x in self._slot_entries(gid, slot):
+                del self.net_x[net][key]
+                self._undo.append((net, key, x))
+        perm[i], perm[j] = perm[j], perm[i]
+        for slot in (i, j):
+            self._put(self._slot_entries(gid, slot))
+        return self._delta()
+
+    def unswap(self, index: int, i: int, j: int) -> None:
+        gid = self.groups[index]["id"]
+        perm = self.perms[gid]
+        for slot in (i, j):
+            for net, key, _x in self._slot_entries(gid, slot):
+                del self.net_x[net][key]
+        perm[i], perm[j] = perm[j], perm[i]
+        self._put(self._undo)
+        self.spans.update(self._old_spans)
+
+    def _put(self, entries: list[tuple[str, tuple, float]]) -> None:
+        for net, key, x in entries:
+            self.net_x.setdefault(net, {})[key] = x
+            values = self.net_x[net].values()
+            self.spans[net] = max(values) - min(values)
+
+    def _delta(self) -> float:
+        weights = self.weights
+        old = self._old_spans
+        return sum(
+            weights.get(net, 1.0) * (self.spans[net] - old[net])
+            for net in self._touched
+        )
+
+    def set_perm(self, gid: str, perm: Sequence[int]) -> None:
+        self.perms[gid] = list(perm)
+
+    def reorder(self, order: Sequence[int]) -> float:
+        """Re-place the groups in `order` (a permutation of the current
+        one); return the weighted cost delta. :meth:`unreorder` restores the
+        previous placement exactly.
+
+        Only the groups whose origin moved have their terminals shifted, and
+        only the nets those terminals belong to have their span recomputed,
+        so an adjacent swap costs a handful of nets and a long reversal the
+        nets of the groups it moves.
+        """
+        previous_order = self.order
+        previous_origins = dict(self.origins)
+        self.place(order)
+        self.order = list(order)
+        moved: list[tuple[str, tuple, float]] = []
+        dirty: set[str] = set()
+        for gid, x in self.origins.items():
+            if abs(x - previous_origins[gid]) < 1e-12:
+                continue
+            entries = [
+                entry
+                for slot in range(len(self.perms[gid]))
+                for entry in self._slot_entries(gid, slot)
+            ]
+            entries.append(self._tie_entry(gid))
+            for net, key, new_x in entries:
+                moved.append((net, key, self.net_x[net][key]))
+                self.net_x[net][key] = new_x
+                dirty.add(net)
+        old_spans = {net: self.spans[net] for net in dirty}
+        for net in dirty:
+            values = self.net_x[net].values()
+            self.spans[net] = max(values) - min(values)
+        self._reorder_undo = (previous_order, previous_origins, moved, old_spans)
+        weights = self.weights
+        return sum(
+            weights.get(net, 1.0) * (self.spans[net] - old_spans[net])
+            for net in dirty
+        )
+
+    def unreorder(self) -> None:
+        previous_order, previous_origins, moved, old_spans = self._reorder_undo
+        for net, key, old_x in moved:
+            self.net_x[net][key] = old_x
+        self.spans.update(old_spans)
+        self.origins = previous_origins
+        self.order = previous_order
+
+
+#: Group-order annealing (RECORD-008): the share of each round's iterations
+#: spent on group moves, the position window a swap or reinsertion spans, the
+#: number of slot/order rounds, and the schedule's start (um of weighted
+#: span). A group move changes the cost by hundreds of um where a slot swap
+#: changes it by tens, so it starts hotter than the slot schedule.
+ORDER_MOVE_FRACTION = 0.5
+ORDER_SWAP_WINDOW = 8
+ORDER_ANNEAL_ROUNDS = 3
+ORDER_ANNEAL_T0_UM = 2000.0
+
+
+def _anneal_members(
+    model: _SpanModel,
+    order: Sequence[int],
+    iterations: int,
+    seed: int,
+) -> float:
+    """Simulated annealing over slot swaps, in place; returns the final
+    weighted cost. Deterministic: fixed iteration count and RNG seed."""
+    rng = random.Random(seed)
+    model.place(order)
+    model.order = list(order)
+    model.rebuild()
+    current = model.cost()
+    t0, t1 = ANNEAL_T0_UM, ANNEAL_T1_UM
+    for iteration in range(iterations):
+        temperature = t0 * (t1 / t0) ** (iteration / iterations)
+        index = order[rng.randrange(len(order))]
+        count = len(model.perms[model.groups[index]["id"]])
+        i, j = rng.randrange(count), rng.randrange(count)
+        if i == j:
+            continue
+        delta = model.swap(index, i, j)
+        if delta > 0 and rng.random() >= math.exp(-delta / temperature):
+            model.unswap(index, i, j)
+        else:
+            current += delta
+    return current
+
+
+def _anneal_order(
+    model: _SpanModel,
+    order: list[int],
+    iterations: int,
+    seed: int,
+    t0: float = ORDER_ANNEAL_T0_UM,
+    t1: float = ANNEAL_T1_UM,
+) -> float:
+    """Simulated annealing over the group order, in place; returns the final
+    weighted cost. Deterministic: fixed iteration count and RNG seed.
+
+    Three move families, all evaluated incrementally through
+    :meth:`_SpanModel.reorder`: a swap of two groups within
+    :data:`ORDER_SWAP_WINDOW` positions, a reversal of such a segment (which
+    keeps the segment's width, so no group outside it moves), and a
+    reinsertion of one group into a nearby slot. Each accepted move updates
+    `order` in place.
+    """
+    rng = random.Random(seed)
+    count = len(order)
+    current = model.cost()
+    for iteration in range(iterations):
+        temperature = t0 * (t1 / t0) ** (iteration / iterations)
+        i = rng.randrange(count)
+        j = min(count - 1, i + rng.randrange(ORDER_SWAP_WINDOW))
+        if i == j:
+            continue
+        kind = rng.random()
+        candidate = list(order)
+        if kind < 0.4:
+            candidate[i], candidate[j] = candidate[j], candidate[i]
+        elif kind < 0.7:
+            candidate[i : j + 1] = reversed(candidate[i : j + 1])
+        else:
+            candidate.insert(j + 1, candidate.pop(i))
+        delta = model.reorder(candidate)
+        if delta > 0 and rng.random() >= math.exp(-delta / temperature):
+            model.unreorder()
+        else:
+            order[:] = candidate
+            current += delta
+    model.place(order)
+    model.rebuild()
+    return model.cost()
+
+
+def _weighted_descent(
+    model: _SpanModel, order: list[int], max_passes: int
+) -> tuple[float, int]:
+    """First-improvement descent on the weighted span: group swaps and
+    reinsertions (fixed scan order), then slot swaps inside each group.
+
+    Returns `(weighted cost, passes)`; `order` is updated in place and the
+    model's perms with it.
+    """
+    group_count = len(order)
+
+    def cost_of(candidate: list[int]) -> float:
+        model.place(candidate)
+        model.rebuild()
+        return model.cost()
+
+    best = cost_of(order)
+    passes = 0
+    while passes < max_passes:
+        passes += 1
+        improved = False
+        for i in range(group_count - 1):
+            for j in range(i + 1, group_count):
+                candidate = list(order)
+                candidate[i], candidate[j] = candidate[j], candidate[i]
+                total = cost_of(candidate)
+                if total < best - IMPROVEMENT_EPS_UM:
+                    order[:] = candidate
+                    best = total
+                    improved = True
+        for i in range(group_count):
+            for j in range(group_count):
+                if i == j:
+                    continue
+                candidate = list(order)
+                moved = candidate.pop(i)
+                candidate.insert(j, moved)
+                total = cost_of(candidate)
+                if total < best - IMPROVEMENT_EPS_UM:
+                    order[:] = candidate
+                    best = total
+                    improved = True
+        model.place(order)
+        model.rebuild()
+        best = model.cost()
+        for index in order:
+            count = len(model.perms[model.groups[index]["id"]])
+            for i in range(count - 1):
+                for j in range(i + 1, count):
+                    delta = model.swap(index, i, j)
+                    if delta < -IMPROVEMENT_EPS_UM:
+                        best += delta
+                        improved = True
+                    else:
+                        model.unswap(index, i, j)
+        if not improved:
+            break
+    model.place(order)
+    model.rebuild()
+    return model.cost(), passes
+
+
+def cell_locality_floorplan(
+    drawn_groups: Sequence[dict[str, Any]],
+    geometries: dict[str, dict[str, Any]],
+    sizes: Sequence[tuple[str, float, float]],
+    spacing_um: float,
+    collect: CollectFn,
+    *,
+    cell_weights: dict[str, float],
+    net_weight_overrides: dict[str, float],
+    iterations: int = ANNEAL_ITERATIONS,
+    seed: int = ANNEAL_SEED,
+) -> FloorplanResult:
+    """Floorplan one block's per-cell placement groups for the channel router.
+
+    Args:
+        drawn_groups: the block's MOS placement groups, already split per
+            schematic cell (:func:`split_block_groups_by_cell`), in plan
+            order; every one must carry a `cell` key.
+        geometries: per-group drawing geometry exactly as `draw_mos_group`
+            returned it.
+        sizes: ``(group_id, width_um, height_um)`` per drawn group, in the
+            same length.
+        spacing_um: the caller's inter-group spacing, held constant.
+        collect: ``collect_terminals`` itself, for the same one-terminal-
+            derivation-path reason :func:`locality_floorplan` takes it.
+        cell_weights: floorplan priority per schematic cell (`1.0` unnamed).
+            A net's weight is the largest weight of the cells it joins.
+        net_weight_overrides: multipliers on named nets, applied on top.
+        iterations, seed: the member->slot annealing's budget and RNG seed.
+
+    Returns the same reporting keys as :func:`locality_floorplan` (read its
+    docstring; ``wire_length_um`` and ``per_net_wire_length_um`` are the
+    router's arithmetic under the returned track order) plus:
+
+    * ``strategy``: ``"cell_locality"``.
+    * ``cells`` / ``cell_weights`` / ``net_weight_overrides``: the inputs.
+    * ``net_weights``: the effective per-net weight.
+    * ``anneal``: ``iterations``, ``seed`` and the weighted span at the seed
+      order, after the annealing and after the descent.
+    * ``baseline_*`` here means these same placement groups in plan order
+      with by-name tracks -- comparable to, but not byte-identical with, the
+      unsplit composition the committed record was produced from (the
+      split adds one cell margin and one spacing per cell).
+    """
+    if len(drawn_groups) != len(sizes):
+        raise route.RouteError(
+            f"cell-locality floorplan: {len(drawn_groups)} groups but {len(sizes)} sizes"
+        )
+    cells = cell_order(drawn_groups)
+    if not cells:
+        raise route.RouteError(
+            "cell-locality floorplan: no placement group carries a `cell`; "
+            "split the block's groups by cell first"
+        )
+    weights = net_weights(drawn_groups, cell_weights, net_weight_overrides)
+    ranks = net_cell_ranks(drawn_groups, cells)
+    channel_y0 = max(height for _gid, _width, height in sizes) + route.CHANNEL_GAP_UM
+    model = _SpanModel(drawn_groups, geometries, sizes, spacing_um, weights)
+
+    def origins_of(order: Sequence[int]) -> dict[str, dict[str, float]]:
+        model.place(order)
+        return {gid: {"x": x, "y": 0.0} for gid, x in model.origins.items()}
+
+    identity = list(range(len(drawn_groups)))
+    identity_terminals, _notes = collect(
+        list(drawn_groups), geometries, origins_of(identity)
+    )
+    identity_nets = sorted({terminal.net for terminal in identity_terminals})
+    baseline_total, baseline_per_net = _wire_cost(
+        channel_y0, identity_terminals, identity_nets
+    )
+    identity_optimal_total, _ = _wire_cost(
+        channel_y0, identity_terminals, _track_order_by_pin_count(identity_terminals)
+    )
+
+    seed_order = _brick_seed_order(drawn_groups, cells)
+    model.place(seed_order)
+    model.rebuild()
+    weighted_seed = model.cost()
+    order = list(seed_order)
+    # Slot and group-order searches alternate: a slot round from the seed,
+    # then ORDER_ANNEAL_ROUNDS times an order round and a slot round, so the
+    # member order is re-optimised for each new group order and vice versa.
+    # The slot rounds share `iterations` evenly; each order round spends
+    # ORDER_MOVE_FRACTION of its paired slot round's moves.
+    slot_round = iterations // (ORDER_ANNEAL_ROUNDS + 1)
+    move_round = int(slot_round * ORDER_MOVE_FRACTION / (1 - ORDER_MOVE_FRACTION))
+    weighted_annealed = _anneal_members(model, order, slot_round, seed)
+    for round_index in range(ORDER_ANNEAL_ROUNDS):
+        weighted_annealed = _anneal_order(
+            model, order, move_round, seed + 1 + round_index
+        )
+        weighted_annealed = _anneal_members(
+            model, order, slot_round, seed + 101 + round_index
+        )
+    weighted_descended, passes = _weighted_descent(model, order, WEIGHTED_MAX_PASSES)
+    model.place(order)
+    ordered = [
+        _relabeled_copy(drawn_groups[index], model.perms[drawn_groups[index]["id"]])
+        for index in order
+    ]
+    terminals, _notes = collect(ordered, geometries, origins_of(order))
+    model.check(terminals)
+    pins: dict[str, int] = {}
+    for terminal in terminals:
+        pins[terminal.net] = pins.get(terminal.net, 0) + 1
+    # Tracks: the earliest cell a net joins first (the fast cell's nets and
+    # the stage clock it drives into the next cell ride the lowest tracks),
+    # then descending net weight, so within a cell the forward-path nodes
+    # ride below the keeper nodes whatever their pin count, then descending
+    # pin count, name as the deterministic tie-break.
+    track_order = sorted(
+        pins, key=lambda net: (ranks[net], -weights[net], -pins[net], net)
+    )
+    total, per_net = _wire_cost(channel_y0, terminals, track_order)
+
+    return {
+        "strategy": "cell_locality",
+        "cells": cells,
+        "cell_weights": dict(cell_weights),
+        "net_weight_overrides": dict(net_weight_overrides),
+        "net_weights": {net: weights[net] for net in sorted(weights)},
+        "group_order": [drawn_groups[index]["id"] for index in order],
+        "ordered_groups": ordered,
+        "member_slots": {
+            group["id"]: [m["device"] for m in group["members"]] for group in ordered
+        },
+        "track_order": track_order,
+        "track_order_source": "cell rank, then descending net weight, then descending pin count",
+        "per_net_pin_count": dict(sorted(pins.items())),
+        "baseline_wire_length_um": round(baseline_total, 3),
+        "baseline_per_net_wire_length_um": {
+            net: round(length, 3) for net, length in sorted(baseline_per_net.items())
+        },
+        "single_row_optimal_tracks_wire_length_um": round(
+            identity_optimal_total, 3
+        ),
+        "wire_length_um": round(total, 3),
+        "per_net_wire_length_um": {
+            net: round(length, 3) for net, length in sorted(per_net.items())
+        },
+        "passes": passes,
+        "anneal": {
+            "iterations": iterations,
+            "seed": seed,
+            "slot_moves_per_round": slot_round,
+            "order_rounds": ORDER_ANNEAL_ROUNDS,
+            "order_moves_per_round": move_round,
+            "order_window": ORDER_SWAP_WINDOW,
+            "order_t0_um": ORDER_ANNEAL_T0_UM,
+            "weighted_span_um": {
+                "seed": round(weighted_seed, 3),
+                "annealed": round(weighted_annealed, 3),
+                "descended": round(weighted_descended, 3),
+            },
+        },
     }

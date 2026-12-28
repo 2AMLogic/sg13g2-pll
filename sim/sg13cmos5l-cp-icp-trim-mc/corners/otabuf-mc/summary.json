@@ -1,0 +1,83 @@
+{
+ "seed": 178,
+ "n_per_corner": 100,
+ "bound_mv": 100.0,
+ "unit_count": 1500,
+ "populations": 90,
+ "by_code": {
+  "2p5": {
+   "worst_mean": [
+    11.63208944628778,
+    "mos_fs_mismatch/novdd/125C"
+   ],
+   "worst_max": [
+    24.5661270852,
+    "mos_ss_mismatch/novdd/-40C"
+   ],
+   "over_bound": 0,
+   "populations": 15
+  },
+  "5": {
+   "worst_mean": [
+    12.47281068961586,
+    "mos_sf_mismatch/novdd/125C"
+   ],
+   "worst_max": [
+    28.41655206961,
+    "mos_fs_mismatch/novdd/-40C"
+   ],
+   "over_bound": 0,
+   "populations": 15
+  },
+  "10": {
+   "worst_mean": [
+    13.882777458722039,
+    "mos_tt_mismatch/novdd/125C"
+   ],
+   "worst_max": [
+    32.43686632264,
+    "mos_sf_mismatch/novdd/-40C"
+   ],
+   "over_bound": 0,
+   "populations": 15
+  },
+  "20": {
+   "worst_mean": [
+    19.815395447554877,
+    "mos_sf_mismatch/novdd/125C"
+   ],
+   "worst_max": [
+    34.69601000574,
+    "mos_fs_mismatch/novdd/125C"
+   ],
+   "over_bound": 0,
+   "populations": 15
+  },
+  "40": {
+   "worst_mean": [
+    38.427105923232,
+    "mos_ss_mismatch/novdd/125C"
+   ],
+   "worst_max": [
+    51.89190180989,
+    "mos_ss_mismatch/novdd/125C"
+   ],
+   "over_bound": 0,
+   "populations": 15
+  },
+  "80": {
+   "worst_mean": [
+    77.5041080880523,
+    "mos_ss_mismatch/novdd/125C"
+   ],
+   "worst_max": [
+    90.02904944756,
+    "mos_ss_mismatch/novdd/125C"
+   ],
+   "over_bound": 0,
+   "populations": 15
+  }
+ },
+ "samples_over_bound_total": 0,
+ "max_sample_mv": 90.02904944756
+}

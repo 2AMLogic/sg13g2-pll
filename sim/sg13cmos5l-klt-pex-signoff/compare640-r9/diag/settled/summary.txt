@@ -1,0 +1,8 @@
+asis                     verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+xdffq-x1p2               verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+xdffq-x1p6               verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+xdffm-1p25               verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+launch-1p25              verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+term-1p25                verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+xdffm-launch-1p25        verdict=miscount  settled=[128, 128, 128, 128, 128] all=[128, 128, 128, 128, 128, 128, 128]
+path-1p25                verdict=exact     settled=[127, 127, 127, 127, 127] all=[127, 127, 127, 127, 127, 127, 127, 127]

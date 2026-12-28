@@ -1,0 +1,200 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 3,
+  "passed": 3,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n127_mos_tt_125c_3v3_f0640_rw",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 318.853,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_125c_3v3_f0640_rw.sp",
+      "deck_sha256": "a39189c98d16af20c330359afaa8a9bc747923badcadb1113800c7fc9e805228",
+      "stdout": "n127_mos_tt_125c_3v3_f0640_rw/stdout.bin",
+      "stderr": "n127_mos_tt_125c_3v3_f0640_rw/stderr.bin",
+      "outputs": [
+        "waves.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_ss_125c_3v3_f0640_rw",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 320.972,
+      "engine_version": "47",
+      "deck": "n127_mos_ss_125c_3v3_f0640_rw.sp",
+      "deck_sha256": "8e77a3cde55bb1700f1900d7ec23b8c533576790a6112a92a1e51b01b6611cb2",
+      "stdout": "n127_mos_ss_125c_3v3_f0640_rw/stdout.bin",
+      "stderr": "n127_mos_ss_125c_3v3_f0640_rw/stderr.bin",
+      "outputs": [
+        "waves.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "n127_mos_tt_27c_3v3_f0640_rw",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 339.087,
+      "engine_version": "47",
+      "deck": "n127_mos_tt_27c_3v3_f0640_rw.sp",
+      "deck_sha256": "43bf7dfed2266754f3026355dfc03e82c04198d97d58515d55a90db01c417ef8",
+      "stdout": "n127_mos_tt_27c_3v3_f0640_rw/stdout.bin",
+      "stderr": "n127_mos_tt_27c_3v3_f0640_rw/stderr.bin",
+      "outputs": [
+        "waves.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": null,
+    "klt_version": "0.10.0",
+    "max_workers": 1,
+    "engine_host": "worker",
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "split": true,
+      "shard_count": 3,
+      "shard_map": "testbench/maxfreq-repair/repair.batch-shards.json",
+      "shards": [
+        {
+          "index": 0,
+          "job_id": "klt-sim-c3fd2a9afc9d",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_tt_125c_3v3_f0640_rw"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 0.0,
+            "attempts": 0
+          }
+        },
+        {
+          "index": 1,
+          "job_id": "klt-sim-af17b630d048",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_ss_125c_3v3_f0640_rw"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 0.0,
+            "attempts": 0
+          }
+        },
+        {
+          "index": 2,
+          "job_id": "klt-sim-8a9ef9da3059",
+          "state": "collected",
+          "unit_ids": [
+            "n127_mos_tt_27c_3v3_f0640_rw"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "worker_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "capacity_wait": {
+            "requested_s": 600.0,
+            "source": "flag",
+            "waited_s": 0.0,
+            "attempts": 0
+          }
+        }
+      ],
+      "image_profile": "sim",
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      }
+    }
+  }
+}

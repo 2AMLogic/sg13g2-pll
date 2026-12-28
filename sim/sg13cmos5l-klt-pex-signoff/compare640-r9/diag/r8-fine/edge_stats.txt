@@ -1,0 +1,9 @@
+dump | ck first 1.65 V rise ns | ck1 first 10% rise ns | ck1 rises | ck1 median 10-90 ns | ck1 max 10-90 ns
+waves-extracted-125c-n127-size1.05-r8fine.txt | 0.040 | 2.339 | 16 | 0.532 | 0.535
+waves-extracted-125c-n127-size1.15-r8fine.txt | 0.040 | 2.325 | 18 | 0.496 | 0.662
+waves-extracted-125c-n127-size1.1-r8fine.txt | 0.040 | 2.331 | 17 | 0.514 | 0.523
+waves-extracted-125c-n127-size1.2-r8fine.txt | 0.040 | 2.319 | 20 | 0.479 | 0.480
+waves-extracted-125c-size1.05-r8fine.txt | 0.040 | 2.339 | 16 | 0.523 | 0.525
+waves-extracted-125c-size1.15-r8fine.txt | 0.040 | 2.325 | 18 | 0.487 | 0.489
+waves-extracted-125c-size1.1-r8fine.txt | 0.040 | 2.331 | 16 | 0.505 | 0.519
+waves-extracted-125c-size1.2-r8fine.txt | 0.040 | 2.319 | 20 | 0.472 | 0.473

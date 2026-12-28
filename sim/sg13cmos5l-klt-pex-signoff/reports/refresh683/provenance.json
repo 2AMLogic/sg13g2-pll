@@ -1,0 +1,22 @@
+{
+  "_comment": "Issue #683 (RECORD-012): the six nominal klt pex envelopes re-bound to the DR-010 Amendment 1 pll_cp redraw, layout record 20261222-020503-1db2f293, and cp's leg re-flattened from the export #671 landed. Each envelope is status pass, body-biased and bound to its block's object-store GDS path. The five unchanged blocks reproduce RECORD-011's deltas to the printed digit. Beside the six canonical reports this archive keeps cp's retained parasitic netlist (the extraction the new VDUMP observation was taken on), the two extracted-side testbench copies klt pex built (the 9-pin Xdut line reused verbatim, only the DUT .include re-pointed) and the four per-leg corner decks, which show the VDUMP probe is the same post-analysis vector read on both legs and adds no element.",
+  "layout_record": "layout/sg13cmos5l-pll/reports/20261222-020503-1db2f293",
+  "envelopes": {
+    "pfd": "pex.pfd.json (sha256:c9087b9c9c7532b9c60aa88423636bded8dfc2ad2d9d5be1ae877741be28fc11)",
+    "cp": "pex.cp.json (sha256:929009cfe6200a88127ab6a8702dbe44f7da95a244197fef9f35e148f63a4b15)",
+    "loop_filter": "pex.loop_filter.json (sha256:6bfde3403b244851f358b9fdd777bcf31ad812a3d790b2f0f134e78e98137c34)",
+    "vco": "pex.vco.json (sha256:e5296a9624af951d87005c0da2a83302d2ee17d144bbaf0784155a6a55256397)",
+    "divider_chain": "pex.divider_chain.json (sha256:f7e1c44c15c29aa08415e08c8714066ff38bc9368fcd3536e5430e87ebf1e039)",
+    "lock_detector": "pex.lock_detector.json (sha256:b73b5b505708178b71aca70d58ef4f8b8b5962336b5b262442b516e4bf30172e)"
+  },
+  "cp_source": "design/sg13cmos5l/netlist/cp.spice",
+  "cp_source_sha256": "sha256:f2f1e8887861508d3aea27f2830a7bc86dc708ee0d63b8d0e5161fd8d5e45a75",
+  "cp_leg_sha256": "sha256:c4d695cb1795c7e1629681ec9f2329caae23e316bacbbf061ef4882b0bfccb6c",
+  "cp_gds_sha256": "sha256:80a59b149f4342b455ffb4bdd4b72d93732fef4fa52c4b4a6d1626e88dfc577f",
+  "cp_pex_netlist_sha256": "sha256:cae95b24a584e665d504e6608e3c528f86b992fadeba6bec6e92376502441b50",
+  "klt_version": "0.8.0",
+  "klayout_version": "0.30.12",
+  "simulator": "ngspice-47",
+  "deck": "sg13cmos5l (sha256:5a43b8eb0e1a4c228169cd33d820bf75ca5640812587f68c07f24f4aa2a1738f)",
+  "corner": "mos_tt / 27 C / 3.3 V (--backend local, single corner)"
+}

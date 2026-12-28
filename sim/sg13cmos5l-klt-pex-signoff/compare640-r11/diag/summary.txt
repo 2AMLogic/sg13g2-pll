@@ -1,0 +1,9 @@
+dump | t_end ns | ck | ck1 | ck2 | ck3 | ck4 | ck5 | mod0 | mod1 | net1 | xd0_nt | xd0_t1 | xd0_dq | xd0_xdffq_m | fb | divout
+waves-extracted-125c-f0672-r11.txt | 64 | 43 | 14 | 7 | 4 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 15 | 30 | 1 | 1
+waves-extracted-125c-f0704-r11.txt | 64 | 46 | 15 | 8 | 4 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 16 | 29 | 1 | 1
+waves-extracted-125c-n127-f0672-r11.txt | 64 | 43 | 14 | 7 | 4 | 2 | 1 | 0 | 0 | 14 | 0 | 0 | 15 | 30 | 1 | 1
+waves-extracted-125c-n127-f0704-r11.txt | 64 | 46 | 15 | 8 | 4 | 2 | 1 | 0 | 0 | 15 | 0 | 0 | 16 | 29 | 1 | 1
+waves-extracted-125c-n127-r11.txt | 64 | 41 | 20 | 10 | 5 | 3 | 2 | 0 | 0 | 20 | 0 | 0 | 21 | 20 | 1 | 1
+waves-extracted-125c-r11.txt | 64 | 41 | 20 | 10 | 5 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 21 | 20 | 1 | 1
+waves-schematic-125c-n127-r11.txt | 64 | 41 | 20 | 10 | 5 | 3 | 2 | 0 | 0 | 20 | 0 | 0 | 21 | 21 | 1 | 1
+waves-schematic-125c-r11.txt | 64 | 41 | 20 | 10 | 5 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 21 | 21 | 1 | 1

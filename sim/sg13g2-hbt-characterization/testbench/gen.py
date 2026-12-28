@@ -2,7 +2,7 @@
 """Generate the klt sim request JSONs and DUT netlist bodies for
 sim/sg13g2-hbt-characterization.  Writes ../requests/*.json and
 ../testbench/*.sp.  Pure text generation; runs nothing."""
-import json, os, sys
+import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 REQ = os.path.join(HERE, "..", "requests")
 PDK = "/home/ubuntu/share/pdk/ihp-sg13g2"      # override with $PDK_DIR
