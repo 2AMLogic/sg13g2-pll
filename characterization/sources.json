@@ -6501,7 +6501,7 @@
    "id": "g2-lock-detector-current-ratio",
    "section": "sg13g2",
    "pdk": "SG13G2",
-   "status": "candidate, partial",
+   "status": "current",
    "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
    "context": "hand-written transistor netlist, pre-layout",
    "conditions": "135 PVT/supply corners, both signs at 3.5 MHz. Missing ladders at 24.4 and 50 MHz. Balance estimates cover 95 corners per frequency.",

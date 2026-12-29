@@ -2329,7 +2329,7 @@ the min/max.
 ### g2-lock-detector-current-ratio
 
 - **PDK**: SG13G2
-- **Status**: candidate, partial
+- **Status**: current
 - **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: 135 PVT/supply corners, both signs at 3.5 MHz. Missing ladders at 24.4 and 50 MHz. Balance estimates cover 95 corners per frequency.
