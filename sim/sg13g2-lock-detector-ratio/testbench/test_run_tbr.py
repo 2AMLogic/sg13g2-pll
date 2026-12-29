@@ -145,6 +145,14 @@ class Grading(unittest.TestCase):
                 (out / "stderr.txt").write_text(stderr)
                 self.assertEqual(t.bal_measures(tmp, "u") is not None, ok)
 
+    def test_balance_window_end_may_overshoot_by_one_step_only(self):
+        t1, t2 = t.bal_window(50e6)
+        for end, ok in ((t2 + 0.5 * t.BAL_STEP, True), (t2 + 2 * t.BAL_STEP, False),
+                        (t2 - 0.5 * t.BAL_STEP, False)):
+            got = t.d.parse_measures("i = 1e-6 from= %r to= %r\n" % (t1, end), t1, t2, {"i"}, set(),
+                                     end_overshoot=t.BAL_STEP)
+            self.assertEqual(got is not None, ok)
+
     def test_same_duration_disagreement_is_unresolved(self):
         g = graded(self.ladder() + [row(0.18, "discharged", "IN")])
         self.assertEqual((g["a_hi_frac"], g["verdict"]), ("NA", "unresolved"))

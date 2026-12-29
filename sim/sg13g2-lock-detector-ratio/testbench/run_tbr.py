@@ -35,6 +35,7 @@ import run_tb303 as r3  # noqa: E402
 FREFS = [3.5e6, 24.4e6, 50e6]
 FL = r3.FLABEL
 EST_TAUS = (0.12, 0.30)          # two widths per (f_ref, state); hold current is linear in width
+BAL_STEP = 100e-12               # s: transient step of the balance decks
 DUT = "lock_detector_ratio"
 SNAPSHOT = HERE.parent / "netlist-snapshots" / "lock_detector_ratio.spice"
 
@@ -75,7 +76,7 @@ def bal_measures(work, uid):
         g = {}
         for fref in FREFS:
             names = {"i_%s_%s_%d" % (FL[fref].lower(), st, k) for st in "ar" for k in (0, 1)}
-            got = d.parse_measures(stdout, *bal_window(fref), names, set())
+            got = d.parse_measures(stdout, *bal_window(fref), names, set(), end_overshoot=BAL_STEP)
             if got is None:
                 break
             g.update(got)
@@ -113,7 +114,7 @@ def bal_deck(cor, net, drive):
     for name, i, st, _, _ in meas:
         L.append("alter vh%d dc = $%s" % (i, "vp" if st == "a" else "vm"))
     tstop = max(m[4] for m in meas)
-    L.append("tran 100p %r" % tstop)
+    L.append("tran %r %r" % (BAL_STEP, tstop))
     for name, i, st, t1, t2 in meas:
         L.append("meas tran %s avg i(vh%d) from=%r to=%r" % (name, i, t1, t2))
     L += [".endc", ".end"]
