@@ -2374,6 +2374,26 @@ the min/max.
 | upper edge of the assertion bracket (`a_hi_ns`) | ns | `trips_50mhz` | - | 270 | 17 | 3.012 | 8.544 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 5e+07 |
 | upper edge of the release bracket (`d_hi_ns`) | ns | `trips_50mhz` | - | 270 | 0 | 4.078 | 12.92 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `fref_hz`: 5e+07 |
 
+### g2-lock-detector-current-ratio
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: 135 PVT/supply corners, both signs at 3.5 MHz. Missing ladders at 24.4 and 50 MHz. Balance estimates cover 95 corners per frequency.
+- **Method**: Replay checks LOCK and signed VWIN drift. All candidate delays are missing. Estimates place test widths only.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-001-ratio-current-screen.md` (sha256 `0f8ba71a7b8fba88bd7e272de90b40488d19ba54db6f6841450bb0a41d855126`)
+- **Table `raw`**: `sim/sg13g2-lock-detector-ratio/corners/ladder_raw_3p5mhz.csv` (sha256 `ccb6853f9912aeeee7ffe8c2dee51a7d103be7cb628670ea1f2f4a4e64e1847e`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/trips.csv` (sha256 `d7af427b7a4917a545349fe17f48873a03dbf211dd2fe92bec2ae80ae7ed18d6`)
+- **Table `err`**: `sim/sg13g2-lock-detector-ratio/corners/balance_estimate_err_partial.csv` (sha256 `8e68d6f890d84b88434b8fd318753361e07e2894a5204e98ae6228aa8bed7f4a`)
+- **Table `wide`**: `sim/sg13g2-lock-detector-ratio/corners/balance_estimate_wide_partial.csv` (sha256 `056ca3fd581ab787b3d50a17da6b204de64b529fc0476e561e0013b163adb263`)
+- **Note**: DR-015 provisional screen. No complete passing grade. See DR-021 and issue #762.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tested phase displacement at 3.5 MHz (`tau_ns`) | ns | `raw` | - | 1080 | 0 | 33.7143 | 92.8286 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `start`: charged, discharged |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2
