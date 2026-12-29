@@ -227,6 +227,45 @@ cmp "$replay/coarse/max-freq-by-corner.csv" "$out/corners/max-freq-by-corner.csv
 cmp "$replay/brackets.json" "$out/brackets.json"
 ```
 
+The coarse replay merges 192 rows: 160 exact units at five corners and
+32 engine errors from nominal job `klt-sim-47a1f0ec9e1f`. The interrupted
+job's receipt and report remain in `run-coarse_tt27c/` and
+`coarse_tt27c.report.json` under the DUT directory.
+
+### Replay RECORD-008 offline
+
+Recount the new coarse results from archived CKIN and FB crossings, overlay
+them on RECORD-007's coarse rows in scratch, and rebuild the brackets.
+The combined replay has 288 exact units and 18 one-sided cells at 1562 MHz.
+RECORD-007 reported five of these corners against the submit-host manifest.
+All nine coarse jobs still need worker-side model and OSDI evidence to
+establish a common historical PDK closure.
+
+Replay the `dynamic_tg_sized` endpoint screen directly from its archived edge
+crossings. It has 36 units, 28 exact and eight miscounts, with five scored
+periods per unit.
+
+The replay checks each new report's job ID against its batch receipt and
+compares each unit's recorded duration with the edge metadata before scoring.
+
+From the repository root, run the following commands.
+
+```bash
+set -e
+tb=sim/sg13cmos5l-divider-max-frequency/testbench
+record008=$tb/frontends/tspc_mstg_xd2/record-008
+sized=$tb/frontends/dynamic_tg_sized
+replay=$(mktemp -d)
+mkdir "$replay/coarse"
+python3 -IB "$tb/replay_record_008.py" coarse > "$replay/coarse/maxfreq-coarse.csv"
+cmp "$replay/coarse/maxfreq-coarse.csv" "$record008/corners/maxfreq-coarse.csv"
+python3 -IB "$tb/collect_maxfreq.py" --merge "$replay" --outdircorners "$replay/coarse"
+cmp "$replay/coarse/max-freq-by-corner.csv" "$record008/corners/max-freq-by-corner.csv"
+cmp "$replay/brackets.json" "$record008/brackets.json"
+python3 -IB "$tb/replay_record_008.py" detail > "$replay/maxfreq-detail.csv"
+cmp "$replay/maxfreq-detail.csv" "$sized/corners/maxfreq-detail.csv"
+```
+
 ### Submit a fresh shard
 
 When fleet capacity is limited, submit each corner's committed request
