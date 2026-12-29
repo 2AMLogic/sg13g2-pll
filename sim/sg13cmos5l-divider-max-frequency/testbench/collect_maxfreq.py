@@ -63,10 +63,13 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
-from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, COARSE_STEP_MHZ, TOP_MHZ, refine_frequencies  # noqa: E402
+from maxfreq_grid import (  # noqa: E402
+    BOTTOM_MHZ, COARSE_MHZ, COARSE_STEP_MHZ, TOP_MHZ, comparison_refinements, refine_frequencies,
+)
 
 RECORD = HERE.parent
 SCORE_PERIODS = 4
+COMPARISON_PERIODS = 5
 STAGE_NODES = ["ck", "ck1", "ck2", "ck3", "ck4", "ck5", "fb", "divout"]
 MEAS_NAME = {"tck": "ck", "tck1": "ck1", "tck2": "ck2", "tck3": "ck3",
              "tck4": "ck4", "tck5": "ck5", "tfb": "fb", "tdvo": "divout"}
@@ -101,14 +104,16 @@ def bucket(clk, fb, n, t_settle, t_score_end):
     return periods, scored
 
 
-def verdict_of(unit_status, scored, n):
+def verdict_of(unit_status, scored, n, min_periods=SCORE_PERIODS):
     if unit_status != "pass":
         return "engine-error"
     if not scored:
         return "fb-stopped"
     counts = [p["count"] for p in scored]
     if all(c == n for c in counts):
-        return "exact" if len(scored) >= SCORE_PERIODS else "exact-partial"
+        if len(scored) >= min_periods:
+            return "exact"
+        return "insufficient-periods" if min_periods == COMPARISON_PERIODS else "exact-partial"
     return "miscount"
 
 
@@ -137,11 +142,15 @@ def measured_rises(times, node, stdout):
     return rises
 
 
-def validate_scoring_edges(stdout, text, bad, clk, fb, m):
-    clocks = measured_rises(clk, "CKIN", stdout)
+def validate_clock_window(clk, m, source):
+    clocks = measured_rises(clk, "CKIN", source)
     first_in_window = m["t_settle_s"] + 1e-6 / m["fin_mhz"]
     if len(clocks) < 2 or clocks[0] > first_in_window or clocks[-1] < m["t_score_end_s"]:
-        raise ValueError(f"{stdout}: missing CKIN measurements through the scoring window")
+        raise ValueError(f"{source}: missing CKIN measurements through the scoring window")
+
+
+def validate_scoring_edges(stdout, text, bad, clk, fb, m):
+    validate_clock_window(clk, m, stdout)
 
     feedback = measured_rises(fb, "FB", stdout)
     if len(feedback) == len(fb) or (feedback and feedback[-1] >= m["t_score_end_s"]):
@@ -159,7 +168,7 @@ def validate_scoring_edges(stdout, text, bad, clk, fb, m):
     raise ValueError(f"{stdout}: incomplete FB measurements (missing {next_rise})")
 
 
-def collect_unit(res, rep_unit, m):
+def collect_unit(res, rep_unit, m, min_periods=SCORE_PERIODS):
     uid = rep_unit["id"]
     stdout = res / uid / "stdout.bin"
     so = stdout.read_text(errors="replace") if stdout.is_file() else ""
@@ -170,7 +179,7 @@ def collect_unit(res, rep_unit, m):
     if status == "pass":
         validate_scoring_edges(stdout, so, bad, clk, fb, m)
     periods, scored = bucket(clk, fb, m["n_nominal"], m["t_settle_s"], m["t_score_end_s"])
-    v = verdict_of(status, scored, m["n_nominal"])
+    v = verdict_of(status, scored, m["n_nominal"], min_periods)
     nodes = STAGE_NODES if m.get("stage_counts") else ["ck", "fb"]
     art = {
         "unit": uid, "phase": m["phase"],
@@ -267,9 +276,12 @@ def csv_row(art):
         art["engine_version"], art["deck_sha256"]))
 
 
-def do_collect(res, report, phase, corners, manifestdir):
-    man = json.loads((manifestdir / "manifest.json").read_text())
+def do_collect(res, report, phase, corners, manifestdir, comparison=None):
+    man = comparison.units if comparison else json.loads((manifestdir / "manifest.json").read_text())
     units = [u for u in report["units"] if man[u["id"]]["phase"] == phase]
+    if comparison and len(units) != len(report["units"]):
+        raise ValueError(f"comparison report contains units outside {phase}")
+    evidence = comparison.verify_job(report, res, phase) if comparison else {}
     out = corners / f"maxfreq-{phase}.csv"
     rows = {}
     completed = set()
@@ -296,7 +308,26 @@ def do_collect(res, report, phase, corners, manifestdir):
                 continue
             if uid in completed:
                 continue
-        art = collect_unit(res, u, m)
+        elif comparison and u.get("resumed"):
+            previous = json.loads(art_path.read_text()) if uid in completed else None
+            comparison.verify_retained(phase, u, previous)
+            comparison_verdict(previous, m)
+            continue
+        art = collect_unit(res, u, m, COMPARISON_PERIODS if comparison else SCORE_PERIODS)
+        if uid in evidence:
+            art["worker_inputs"] = evidence[uid]
+            if phase == "firstfail":
+                from frontends.swallow_evidence import first_departing_stages
+                art["first_departing_stage_per_period"] = first_departing_stages(
+                    art["stage_counts"], m["n_nominal"])
+            if uid in completed:
+                previous = json.loads(art_path.read_text())
+                comparison.verify(phase, uid, previous["deck_sha256"], previous.get("worker_inputs", {}))
+                previous_verdict = comparison_verdict(previous, m)
+                if previous_verdict != "insufficient-periods":
+                    if art["verdict"] not in (previous_verdict, "insufficient-periods"):
+                        raise ValueError(f"{uid}: conflicting measurements on retry; retain both runs separately")
+                    continue
         artifacts[uid] = art
         rows[uid] = csv_row(art)
 
@@ -329,20 +360,67 @@ def requested_refinements(manifestdir):
     return requested
 
 
-def do_merge(res, corners, manifestdir=None):
+def comparison_verdict(art, meta):
+    """Recount a completed unit in its generated operating point and scoring window."""
+    for field, key in (("unit", "unit"), ("phase", "phase"), ("mos_corner", "mos"),
+                       ("temp_c", "temp"), ("vdd_v", "vdd"), ("p_word", "p_word"),
+                       ("n_nominal", "n_nominal"), ("fin_mhz", "fin_mhz"),
+                       ("t_settle_s", "t_settle_s"), ("t_score_end_s", "t_score_end_s")):
+        if art[field] != meta[key]:
+            raise ValueError(f"{art['unit']}: {field} disagrees with the generated manifest")
+    clk, fb = art["clk_edge_times_s"], art["fb_edge_times_s"]
+    if len(clk) != art["n_clk_edges_found"] or len(fb) != art["n_fb_edges_found"]:
+        raise ValueError(f"{art['unit']}: archived edge totals disagree with the crossings")
+    if art["unit_status"] == "pass":
+        validate_clock_window(clk, meta, art["unit"])
+        measured_rises(fb, "FB", art["unit"])
+    periods, scored = bucket(clk, fb, art["n_nominal"], art["t_settle_s"], art["t_score_end_s"])
+    counts = [p["count"] for p in scored]
+    first_bad = next((p["j"] for p in scored if p["count"] != art["n_nominal"]), None)
+    if (art["periods"] != periods or art["scored_periods"] != scored
+            or art["counts"] != counts or art["first_bad_period"] != first_bad):
+        raise ValueError(f"{art['unit']}: period counts disagree with archived crossings")
+    return verdict_of(art["unit_status"], scored, art["n_nominal"], COMPARISON_PERIODS)
+
+
+def verify_comparison_row(comparison, corners, row, phase):
+    """Check the archived worker input identity and measurement before merging."""
+    if row["unit_status"] != "pass":
+        if row["verdict"] != "engine-error":
+            raise ValueError(f"{row['unit']}: failed simulation has a measurement verdict")
+        return
+    uid = row["unit"]
+    art = json.loads((corners / f"edges_{uid}.json").read_text())
+    comparison.verify(phase, uid, row["deck_sha256"], art.get("worker_inputs", {}))
+    if (art["phase"] != phase or art["verdict"] != comparison_verdict(art, comparison.units[uid])
+            or csv_row(art) != ",".join(row[c] for c in CSV_COLS.split(","))):
+        raise ValueError(f"{uid}: comparison row disagrees with archived edge evidence")
+
+
+def do_merge(res, corners, manifestdir=None, comparison=None):
     cells = defaultdict(list)
     refined_cells = set()
+    measured_coarse = defaultdict(set)
     allrows = []
+    if comparison:
+        from gen_maxfreq_requests import PVT, WORDS
+        for mos, temp, vdd in PVT:
+            for n, word in WORDS.items():
+                cells[mos, temp, vdd, n, word] = []
     for phase in ("coarse", "refine"):
         path = corners / f"maxfreq-{phase}.csv"
         if not path.is_file():
             continue
         with path.open() as fp:
             for row in csv.DictReader(fp):
+                if comparison:
+                    verify_comparison_row(comparison, corners, row, phase)
                 key = (row["mos_corner"], float(row["temp_c"]), float(row["vdd_v"]),
                        int(row["n_nominal"]), row["p_word"])
                 cells[key].append((float(row["fin_mhz"]), row["verdict"]))
                 allrows.append(row)
+                if comparison and phase == "coarse" and row["verdict"] in ("exact", "miscount", "fb-stopped"):
+                    measured_coarse[key].add(float(row["fin_mhz"]))
                 if phase == "refine":
                     refined_cells.add(key)
 
@@ -354,13 +432,17 @@ def do_merge(res, corners, manifestdir=None):
     csv_only_refinement = refinements is None and (corners / "maxfreq-refine.csv").is_file()
     for key, attempts in sorted(cells.items()):
         mos, temp, vdd, n, p_word = key
-        exact = {f for f, verdict in attempts if verdict in ("exact", "exact-partial")}
+        pass_verdicts = {"exact"} if comparison else {"exact", "exact-partial"}
+        exact = {f for f, verdict in attempts if verdict in pass_verdicts}
         fail = {f for f, verdict in attempts if verdict in ("miscount", "fb-stopped")}
-        le = max(exact, default=None)
         ff = min(fail, default=None)
-        if le is not None and ff is not None and le >= ff:
-            raise SystemExit(f"{key}: exact at {le} MHz and failure at {ff} MHz "
+        conflicts = exact & fail
+        if conflicts:
+            raise SystemExit(f"{key}: both exact and failing at {sorted(conflicts)} MHz "
                              "-- inconsistent bounds; investigate before merging")
+        before_failure = {f for f in exact if ff is None or f < ff}
+        le = max(before_failure, default=None)
+        recovered = sorted(exact - before_failure)
         measured = exact | fail
         requested = set(COARSE_MHZ).union(f for f, _ in attempts)
         if refinements is not None and key in refinements:
@@ -368,12 +450,14 @@ def do_merge(res, corners, manifestdir=None):
         elif csv_only_refinement or key in refined_cells:
             # CSV-only archive replay: the standard request interpolated the
             # established coarse bracket. Only its lower points affect firstfail.
-            coarse_lo = max(exact.intersection(COARSE_MHZ), default=None)
+            coarse_lo = max(before_failure.intersection(COARSE_MHZ), default=None)
             requested.update(refine_frequencies(coarse_lo, ff))
         missing = requested - measured
         res_mhz = COARSE_STEP_MHZ if not missing else None
         if le is None and ff is None:
             bound = "unmeasured"
+        elif le is None and recovered:
+            bound = f"failure observed at {g(ff)} MHz with no earlier exact point"
         elif le is None and missing:
             bound = f"no measured exact point (failure observed at {g(ff)} MHz)"
         elif le is None:
@@ -384,18 +468,33 @@ def do_merge(res, corners, manifestdir=None):
             bound = f"exact at every {coverage} frequency (up to {g(le)} MHz)"
         else:
             res_mhz = ff - le
-            bound = f"exact at {g(le)} MHz, miscounts at {g(ff)} MHz"
-        lines.append(",".join([
-            mos, g(temp), g(vdd), str(n), p_word,
-            g(le) if le is not None else "NA", g(ff) if ff is not None else "NA",
-            g(res_mhz) if res_mhz is not None else "NA", bound]))
+            # Preserve the historical CSV bytes for the existing monotone sweeps.
+            separator = " and " if comparison or recovered else ", "
+            bound = f"exact at {g(le)} MHz{separator}miscounts at {g(ff)} MHz"
+        if comparison and ff == BOTTOM_MHZ:
+            bound = f"failure at the grid floor ({g(ff)} MHz)"
         bracket = {"mos": mos, "temp": temp, "vdd": vdd, "n_nominal": n, "p_word": p_word,
                    "last_exact_mhz": le, "first_fail_mhz": ff}
+        if recovered:
+            bracket["recovered_exact_mhz"] = recovered
         if ff is not None:
             missing_lower = sorted(f for f in missing if f < ff)
             if missing_lower:
                 bracket.update(first_fail_mhz=None, observed_fail_mhz=ff,
                                missing_lower_mhz=missing_lower)
+        if comparison:
+            bracket["missing_coarse_mhz"] = sorted(set(COARSE_MHZ) - measured_coarse[key])
+            bracket["refine_mhz"] = comparison_refinements(exact, fail, missing)
+            if bracket.get("missing_lower_mhz"):
+                bound = f"failure observed at {g(ff)} MHz with lower measurements missing"
+                ff = res_mhz = None
+            bracket["resolution_mhz"] = res_mhz
+        if recovered:
+            bound += " (exact again at " + " / ".join(g(f) for f in recovered) + " MHz)"
+        lines.append(",".join([
+            mos, g(temp), g(vdd), str(n), p_word,
+            g(le) if le is not None else "NA", g(ff) if ff is not None else "NA",
+            g(res_mhz) if res_mhz is not None else "NA", bound]))
         brackets["cells"].append(bracket)
     (corners / "maxfreq.csv").write_text("\n".join(allrows and
                                                    [",".join(allrows[0].keys())] +
@@ -406,6 +505,13 @@ def do_merge(res, corners, manifestdir=None):
           f"corners/max-freq-by-corner.csv, {res / 'brackets.json'}", file=sys.stderr)
 
 
+def comparison_inputs(manifestdir, pdk_manifest):
+    if pdk_manifest is None:
+        return None
+    from comparison_evidence import ComparisonInputs
+    return ComparisonInputs(manifestdir, pdk_manifest)
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     manifestdir = HERE / "maxfreq"
@@ -414,24 +520,30 @@ def main(argv=None):
         parser.add_argument("outdir", nargs="?", type=pathlib.Path)
         parser.add_argument("--manifestdir", type=pathlib.Path)
         parser.add_argument("--outdircorners", type=pathlib.Path, default=RECORD / "corners")
+        parser.add_argument("--comparison-pdk", type=pathlib.Path,
+                            help="verify worker inputs and require five exact periods per pass")
         args = parser.parse_args(argv[1:])
         out = args.outdir or args.manifestdir or manifestdir
-        return do_merge(out, args.outdircorners, args.manifestdir)
-    if "--manifestdir" in argv:
-        manifestdir = pathlib.Path(argv[argv.index("--manifestdir") + 1]).resolve()
-    res = pathlib.Path(argv[0]).resolve()
-    report = json.loads(pathlib.Path(argv[1]).read_text())
-    phase = argv[argv.index("--phase") + 1]
-    corners = RECORD / "corners"
-    if "--outdircorners" in argv:
-        corners = pathlib.Path(argv[argv.index("--outdircorners") + 1])
+        return do_merge(out, args.outdircorners, args.manifestdir,
+                        comparison_inputs(args.manifestdir or out, args.comparison_pdk))
+    parser = argparse.ArgumentParser(description="Collect one phase of a divider sweep.")
+    parser.add_argument("run", type=pathlib.Path)
+    parser.add_argument("report", type=pathlib.Path)
+    parser.add_argument("--phase", required=True)
+    parser.add_argument("--manifestdir", type=pathlib.Path, default=manifestdir)
+    parser.add_argument("--outdircorners", type=pathlib.Path, default=RECORD / "corners")
+    parser.add_argument("--comparison-pdk", type=pathlib.Path,
+                        help="verify worker inputs against this common manifest")
+    args = parser.parse_args(argv)
+    report = json.loads(args.report.read_text())
     if report.get("mode") != "decks":
-        raise SystemExit(f"{argv[1]}: not a deck report (mode={report.get('mode')!r})")
-    try:
-        do_collect(res, report, phase, corners, manifestdir)
-    except ValueError as exc:
-        raise SystemExit(str(exc)) from exc
+        raise SystemExit(f"{args.report}: not a deck report (mode={report.get('mode')!r})")
+    do_collect(args.run.resolve(), report, args.phase, args.outdircorners, args.manifestdir,
+               comparison_inputs(args.manifestdir, args.comparison_pdk))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, KeyError) as exc:
+        raise SystemExit(str(exc)) from exc

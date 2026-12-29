@@ -81,10 +81,10 @@
   },
   {
    "id": "pm-anchor-pdk-drift",
-   "title": "DR-008 fast phase margin on the replacement PDK",
+   "title": "Loop-filter retune coverage on the replacement PDK",
    "issue": "#334",
-   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-010-issue330-fast-slow-anchor-offset-cause.md",
-   "text": "RECORD-010 reproduces the RECORD-003/004 no-cp anchors on the previous CMOS5L checkout (607e18d4) to 0.000 deg at all three fast/slow tuples. On the replacement broker model inputs the DR-008 fast anchor is 44.345 deg, below the 45 deg floor. RECORD-009 measured 43.788 / 43.648 deg over the own / full VCTRL range with the pre-Amendment-1 charge pump at fast (-40 C). Both measured slow tuples pass with that pump at 125 C. DR-008 slow reaches 449.43 kHz with the pump against a 450 kHz ceiling. The cold-start PDK pair uses a different resistor card. RECORD-011 measured the DR-010 Amendment 1 pump on the same broker model bytes: DR-008 fast 43.769 / 43.490 deg over the own / full range (fails 45 deg); DR-008 slow (54.088 / 53.724 deg, f_c up to 449.33 kHz) and DR-007 slow (51.131 / 50.711 deg) pass. The joint R1/C1/C2 retune and its decision record are open."
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-012-issue334-joint-r1-c1-c2-retune.md",
+   "text": "RECORD-010 reproduces the RECORD-003/004 no-cp anchors on the previous CMOS5L checkout (607e18d4) to 0.000 deg at all three fast/slow tuples. On the replacement broker model inputs the DR-008 fast anchor is 44.345 deg, below the 45 deg floor. RECORD-009 measured 43.788 / 43.648 deg over the own / full VCTRL range with the pre-Amendment-1 charge pump at fast (-40 C). Both measured slow tuples pass with that pump at 125 C. DR-008 slow reaches 449.43 kHz with the pump against a 450 kHz ceiling. The cold-start PDK pair uses a different resistor card. RECORD-011 measured the DR-010 Amendment 1 pump on the same broker model bytes: DR-008 fast 43.769 / 43.490 deg over the own / full range (fails 45 deg); DR-008 slow (54.088 / 53.724 deg, f_c up to 449.33 kHz) and DR-007 slow (51.131 / 50.711 deg) pass. RECORD-012 confirms the proposed DR-020 retune at band 00 and 4.5 MHz on these broker inputs. The other 28 RECORD-002 tuples still lack retuned results because the batch fleet had no capacity."
   },
   {
    "id": "vco-period-jitter-pinned-campaign",
@@ -98,7 +98,7 @@
    "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); the front end landed for 1562 MHz at every N (schematic), extraction and the retiming ruling remain",
    "issue": "#515 (repair landed), #514 (remaining candidate brackets, DR-019 proposed), #735 (layout/LVS/PEX refresh)",
    "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md",
-   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners. RECORD-001 bounded the pre-DR-016 chain at 880 to 1312 MHz for N=64 (XD0 swallowing CKIN edges at the band top). DR-012's opposite-edge XFRT experiment gave calculated closing bounds of 1301 MHz at mos_tt/-40 C and 1332 MHz at mos_tt/27 C. RECORD-004 to RECORD-007 of sg13cmos5l-divider-max-frequency replace the first three stages (DR-019, proposed): the tspc_mstg_xd2 front end divides exactly for every N from 64 to 127 at 1562.0 MHz at all 9 corners on the batch fleet (576 of 576 units) and for N=64 and N=127 at all 16 frequencies from 640 to 1562 MHz at five of nine corners. At 640 MHz it draws 45 to 49 % less VDD_DIV current than the DR-017/DR-018 chain. It is landed under design/ at schematic level; the layout, LVS, ERC and PEX refresh and the extracted nine-corner sweep are #735, and whether the k+1/k+2 retiming of FB at 1562 MHz is acceptable stays R-3's ratification question."
+   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners. RECORD-001 bounded the pre-DR-016 chain at 880 to 1312 MHz for N=64 (XD0 swallowing CKIN edges at the band top). DR-012's opposite-edge XFRT experiment gave calculated closing bounds of 1301 MHz at mos_tt/-40 C and 1332 MHz at mos_tt/27 C. RECORD-004 to RECORD-008 of sg13cmos5l-divider-max-frequency replace the first three stages (DR-019, proposed): the tspc_mstg_xd2 front end divides exactly for every N from 64 to 127 at 1562.0 MHz at all 9 corners on the batch fleet (576 of 576 units). RECORD-007 reported exact division at all 16 coarse frequencies from 640 to 1562 MHz for N=64 and N=127 at five corners against the submit-host manifest. The RECORD-008 replay adds 128 exact coarse units at the other four corners. Worker-side model and OSDI closure is unverified for all nine coarse jobs. In RECORD-008's endpoint screen, dynamic_tg_sized miscounts for N=127 at 1562 MHz at eight of nine corners, as for the unit-width dynamic_tg. At 640 MHz the landed tspc_mstg_xd2 chain draws 45 to 49 % less VDD_DIV current than the DR-017/DR-018 chain. The schematic is landed under design/; the layout, LVS, ERC and PEX refresh and the extracted nine-corner sweep are #735, and whether the k+1/k+2 retiming of FB at 1562 MHz is acceptable stays R-3's ratification question."
   }
  ],
  "datasets": [
@@ -5077,6 +5077,234 @@
    "record_sha256": "a7f090ec51efa350af152153447828d21b8c6174b1c1e921b1ff81e3aaa08b52"
   },
   {
+   "id": "loop-bw-pm-joint-retune-band00-4p5mhz",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "Proposed DR-020 loop filter with R1/C1/C2 lengths of 770/48/10 um and the DR-010 Amendment 1 charge pump. The baseline filter has lengths of 810/40/10 um.",
+   "context": "Pre-layout, open-loop AC at band 00 and a 4.5 MHz reference.",
+   "conditions": "DR-008 low at 11 uA on fast (-40 C), typ (27 C) and slow (125 C). DR-007 mid at 3.75 uA is reachable only on slow. Each point uses a 3.3 V supply and is measured unloaded and across 14 pump biases from 0.3 to 2.9 V. The operating point for each tuple is held fixed during its voltage sweep.",
+   "method": "ngspice-47 on the batch fleet. The scan tests 60 geometries unloaded and at 2.7 V. The confirmation sweep compares the baseline and proposed filters on the RECORD-011 broker model bytes. The bounds below cover the proposed filter.",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-012-issue334-joint-r1-c1-c2-retune.md",
+   "tables": [
+    {
+     "id": "scan",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/issue334-scan.csv",
+     "sha256": "e0699f4533c95052d289c01e8987bd7f0858abed63d2c2c39594f40d31cc6005"
+    },
+    {
+     "id": "confirm",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/issue334-confirm.csv",
+     "sha256": "af5a2b38e3673db107c0365c2e15727692b34cc4c476cdab6fd8f3d949844f6e"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "confirm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Phase margin within the tuple's own VCTRL interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "1"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Crossover within the tuple's own VCTRL interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "1"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Phase margin at swept VCTRL points outside the tuple's own interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "0"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Crossover at swept VCTRL points outside the tuple's own interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "0"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Phase margin with the pump disconnected",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "vctrl_v": "unloaded"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Crossover with the pump disconnected",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "vctrl_v": "unloaded"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    }
+   ],
+   "notes": [
+    "The confirmation covers two of the 30 RECORD-002 tuples. Fleet capacity prevented the other 28 tuples from running."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial",
+    "pm-anchor-pdk-drift"
+   ],
+   "record_sha256": "7d0406ccd198eae5dfd27c655a7542ceb6c0d221dd0e5de4214b8467872c0fc5"
+  },
+  {
+   "id": "loop-filter-trim-extracted-vco",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "Layout 20261225-163316-cc8284e2, full extracted VCO and loop filter, schematic DR-010 Amendment 1 pump. DR-020 uses modeled device admittances at the existing wiring RC.",
+   "context": "One source trim per band, VCTRL interval and reference frequency, held across all reachable corners.",
+   "conditions": "3.3 V, five MOS sections, three resistor sections, \u221240/27/125 \u00b0C, bands 00/11, four VCTRL intervals, 17 references and eight trim codes. N is the feasible integer nearest the measured interval midpoint.",
+   "method": "Continuous-time loop composed from ngspice-47 fleet measurements. C1, C2 and wiring capacitance are perturbed independently. RECORD-012 provides eight unloaded controls for the device model.",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-013-extracted-vco-filter-trim.md",
+   "tables": [
+    {
+     "id": "tuples",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/issue763/tuples.csv",
+     "sha256": "356b3d024a5d43cbd042111fc50c79a987e9d5fc43b1e365d90815efae0952ac"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "tuples",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Lowest phase margin of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "extracted",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    },
+    {
+     "table": "tuples",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Highest crossover of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "extracted",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    },
+    {
+     "table": "tuples",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Lowest phase margin of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "DR-020-model",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    },
+    {
+     "table": "tuples",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Highest crossover of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "DR-020-model",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    }
+   ],
+   "notes": [
+    "Over the assumed \u00b120.6% capacitor spread, the current filter passes at two of 51 reachable tuples and modeled DR-020 at three. The additional tuple has 0.030\u00b0 of modeled headroom. Every tuple reachable at all 45 corners misses at least one limit for every trim. DR-022 proposes retaining the current geometry."
+   ],
+   "record_sha256": "f876438e4314d06b7fa1eb04fd7031834130a248bc9f668a02f7fb341b4963f3"
+  },
+  {
    "id": "closed-loop-real-divider",
    "section": "sg13cmos5l-nominal-single-point",
    "pdk": "SG13CMOS5L",
@@ -6536,6 +6764,60 @@
     "pvt-axes-partial"
    ],
    "record_sha256": "66f49d913b008ea389a60a4b078ffb8c1c3c62b6e03188c0fc5ab02153e32c73"
+  },
+  {
+   "id": "g2-lock-detector-current-ratio",
+   "section": "sg13g2",
+   "pdk": "SG13G2",
+   "status": "current",
+   "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
+   "context": "hand-written transistor netlist, pre-layout",
+   "conditions": "135 PVT/supply corners, both signs at 3.5 MHz. Missing ladders at 24.4 and 50 MHz. Balance estimates cover 95 corners per frequency.",
+   "method": "Replay checks LOCK and signed VWIN drift. All candidate delays are missing. Estimates place test widths only.",
+   "record": "sim/sg13g2-lock-detector-ratio/records/RECORD-001-ratio-current-screen.md",
+   "tables": [
+    {
+     "id": "raw",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/ladder_raw_3p5mhz.csv",
+     "sha256": "ccb6853f9912aeeee7ffe8c2dee51a7d103be7cb628670ea1f2f4a4e64e1847e"
+    },
+    {
+     "id": "grid",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/trips.csv",
+     "sha256": "d7af427b7a4917a545349fe17f48873a03dbf211dd2fe92bec2ae80ae7ed18d6"
+    },
+    {
+     "id": "err",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/balance_estimate_err_partial.csv",
+     "sha256": "8e68d6f890d84b88434b8fd318753361e07e2894a5204e98ae6228aa8bed7f4a"
+    },
+    {
+     "id": "wide",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/balance_estimate_wide_partial.csv",
+     "sha256": "056ca3fd581ab787b3d50a17da6b204de64b529fc0476e561e0013b163adb263"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "raw",
+     "column": "tau_ns",
+     "units": "ns",
+     "quantity": "tested phase displacement at 3.5 MHz",
+     "coverage_columns": [
+      "corner_tag",
+      "sign",
+      "start"
+     ]
+    }
+   ],
+   "notes": [
+    "DR-015 provisional screen. No complete passing grade. See DR-021 and issue #762."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "record_sha256": "0f8ba71a7b8fba88bd7e272de90b40488d19ba54db6f6841450bb0a41d855126"
   },
   {
    "id": "g2-divider-repair",
@@ -9758,6 +10040,11 @@
      "id": "tspc-per-unit",
      "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc/corners/maxfreq-detail.csv",
      "sha256": "72f94c6ed4d7f20f8f9e51edd58588a468a2d22766c26353ab5c1a1bfc01cabe"
+    },
+    {
+     "id": "comparison-history",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/frontends/comparison-history.csv",
+     "sha256": "c44ee36c7d61bd297e538efc04ddc9083f7a44afe80bc9aa7e47b7d307d167aa"
     }
    ],
    "gap_ids": [
@@ -9861,9 +10148,16 @@
     "The committed DR-017/DR-018 chain divides exactly at 640 MHz for N=64 and N=127 at all 9 corners and miscounts at 1562 MHz at all 9 corners for both codes, with ck1 at its ideal count: XD0's capture-rate failure of RECORD-001 at the band top.",
     "dynamic_tg + AOI31 and tspc + AOI31 each divide exactly at 1562 MHz for N=64 at all 9 corners and for N=127 at mos_tt/-40 C only; at the other 8 corners N=127 counts 125, 126 or 128 with ck1 the first stage to depart, so XD0's modulus loop remains the limit at the band top and the two flops do not tell apart.",
     "The retimed FB captures every settled DIVOUT edge at k+1 at 6 of 9 corners and at k+2 at mos_ss/27 C and mos_tt/125 C; at mos_tt/27 C/2.97 V the dynamic_tg N=127 falling edge captures at k+2 and every other edge at k+1.",
-    "No candidate is carried forward: no design divides exactly for every N at 1562 MHz, so the all-code sweep and any schematic change stay open in #514. The 1.25x-AOI31 screen (dynamic_tg_sized) was refused by the fleet (batch_no_capacity) in this pass and is unscored."
+    "No candidate is carried forward: no design divides exactly for every N at 1562 MHz, so the all-code sweep and any schematic change stay open in #514. The 1.25x-AOI31 screen (dynamic_tg_sized) was refused by the fleet (batch_no_capacity) in this pass and is unscored.",
+    "RECORD-009 replays the 180 comparison endpoints from RECORD-004/005 and eight baseline coarse observations at four distinct 640 MHz points. The archived jobs lack worker include hashes. These observations remain provisional and contribute no common-closure frequency bracket."
    ],
-   "record_sha256": "f08bfa6ffd41ea88803196293bc20dcde4d7098a262635aa75ea8cf18a72d12c"
+   "record_sha256": "f08bfa6ffd41ea88803196293bc20dcde4d7098a262635aa75ea8cf18a72d12c",
+   "extra_records": [
+    "sim/sg13cmos5l-divider-max-frequency/records/RECORD-009-comparison-history.md"
+   ],
+   "extra_records_sha256": [
+    "b19b9d5ebcf84693300f508bffc41eb1a7146155e73e6155dee5c8fa2dc54507"
+   ]
   },
   {
    "id": "divider-xd1-xd2-structural-candidates",
@@ -9959,7 +10253,8 @@
     "Converting XD1 and XD2 as well makes N=127 exact at 1562 MHz at 8 of 9 corners for the dynamic transmission-gate flop (dynamic_tg_xd2; mos_tt/125 C fails at both band ends) and at 6 of 9 for TSPC (tspc_xd2; mos_ss/27 C, mos_tt/125 C and mos_tt/2.97 V count 128). N=64 stays exact at both ends at all 9 corners for dynamic_tg_xd2 and at 1562 MHz for tspc_xd2; tspc_xd2 keeps both codes exact at 640 MHz at all 9 corners.",
     "The remaining failures are in XD0: with the keeper-less transmission-gate flop at 125 C the toggle loop settles into a three-period limit cycle, and the same deck bytes give different verdicts on the fleet worker and on a local replay; with the TSPC flop at the slow corners XD0's modulus register misses zeros because its D falls after the CK-low precharge phase has ended, so XD0 swallows twice.",
     "The N=127 current of both converted designs barely changes between 640 and 1562 MHz and is about 2.3 times their N=64 current, unlike RECORD-004's designs; the row 11 figure should not be read from these designs until that is explained.",
-    "No candidate is carried forward: no design divides exactly for N=127 at 1562 MHz at all 9 corners on the fleet, so the all-code sweep and any schematic change stay open in #514. A mixed XD0 (TSPC toggle flop, transmission-gate modulus flop, one-transmission-gate launch; tspc_mstg_xd2) passes five local hot-corner units and has no fleet screen in this pass."
+    "No candidate is carried forward: no design divides exactly for N=127 at 1562 MHz at all 9 corners on the fleet, so the all-code sweep and any schematic change stay open in #514. A mixed XD0 (TSPC toggle flop, transmission-gate modulus flop, one-transmission-gate launch; tspc_mstg_xd2) passes five local hot-corner units and has no fleet screen in this pass.",
+    "RECORD-009 verifies the archived endpoint counts. The worker model and OSDI closure for these measurements remains provisional."
    ],
    "record_sha256": "cab5e6515667755739cf33abb269c58b9b107ccba8a566cb29bec2c3d9365144"
   },
@@ -10079,7 +10374,7 @@
    "status": "current",
    "dut_revision": "design/sg13cmos5l/netlist/divider_chain.spice (sha256 38d700be...), the landed tspc_mstg_xd2 front end of DR-019: byte-equal block for block to netlist-snapshots/divider_chain_tspc_mstg_xd2.spice (sha256 20cdd1b3...), the netlist the fleet simulated, rendered from divider_chain_swallow_sized.spice (sha256 8a5c4401..., the DR-017/DR-018 chain) by testbench/gen_frontend_dut.py; XD0 with the unit-width AOI31 swallow gate, the positive-edge TSPC toggle flop, the keeper-less transmission-gate modulus flop and the one-transmission-gate launch, XD1 and XD2 as div23_cell_fast, XD3..XD5, XFRT and the registered modulus unchanged",
    "context": "schematic, not extracted (the layout, LVS, ERC and PEX refresh is #735; divider_chain is STALE_PENDING in manifests/_common.py); divider alone (no loop), ideal pulse clock on CKIN=CKIN_VCO, no load on FB/DIVOUT; evidence kept in testbench/frontends/tspc_mstg_xd2/corners/, corners-hot/ and corners-record-007/, apart from RECORD-001's corners/",
-   "conditions": "alln: RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x every N from 64 to 127 x 1562 MHz (576 units). The coarse sweep of N=64 and N=127 measured 160 of 288 requested units. All 16 frequencies (640 to 1536 MHz in 64 MHz steps, then 1562 MHz) were scored at mos_ff, mos_sf, -40 C, 125 C and 3.63 V. RECORD-001's decks, scoring and window; 20 ps timestep, reltol 0.001; 80 ps clock edges; batch fleet, pinned PDK model bytes staged with every job (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...); ngspice-47; worker pool width 8; one fleet launch per corner for the coarse grid and per corner for the 64-code all-code remainder",
+   "conditions": "alln: RECORD-001's 9-point PVT star (mos_{tt,ss,ff,sf,fs} at 27 C/3.3 V; mos_tt at -40 C and 125 C; mos_tt at 2.97 V and 3.63 V) x every N from 64 to 127 x 1562 MHz (576 units). The coarse sweep of N=64 and N=127 measured 160 of 288 requested units. All 16 frequencies (640 to 1536 MHz in 64 MHz steps, then 1562 MHz) were scored at mos_ff, mos_sf, -40 C, 125 C and 3.63 V. RECORD-001's decks, scoring and window; 20 ps timestep, reltol 0.001; 80 ps clock edges. The batch fleet used ngspice-47 with eight workers and one launch per corner for each coarse run and each 64-code all-code remainder. The model and OSDI files were staged on the submit host against the historical manifest (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...). The five successful coarse reports lack worker-side model and OSDI hashes.",
    "method": "RECORD-004's scoring unchanged: per-FB-period rising-edge counts from ngspice .meas VDD/2 crossings, scored against N over the FB periods inside [2.0*N/f, 7.5*N/f]; exact means every scored FB period (five per unit) counts N; per-corner brackets merged by collect_maxfreq.py --merge from the coarse grid (a one-sided bracket, exact up to the band top, needs no refine interpolation); the retimed-FB capture edge at 1562 MHz and the VDD_DIV current are RECORD-006's measurements of the same decks, restated",
    "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-007-divider-all-code-nine-corner-brackets.md",
    "tables": [
@@ -10156,6 +10451,105 @@
     "Issue #514 tracks the four missing coarse corners of the landed design (mos_tt, mos_ss and mos_fs at 27 C/3.3 V, plus mos_tt at 27 C/2.97 V), the brackets of the four candidates screened at the endpoints in RECORD-004 and RECORD-005, and applicable first-failure runs. The 32 rows from the interrupted nominal coarse job have no measured bound."
    ],
    "record_sha256": "c868689cc32394ac6d00754d71212dd7eaa3c341e309ab84e557ea3c75732cbf"
+  },
+  {
+   "id": "divider-mixed-xd0-coarse-complete-and-sized-screen",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "design/sg13cmos5l/netlist/divider_chain.spice (sha256 38d700be...), the landed tspc_mstg_xd2 front end of DR-019, equal block for block to netlist-snapshots/divider_chain_tspc_mstg_xd2.spice (sha256 20cdd1b3...), the netlist the fleet simulated; for the endpoint screen, netlist-snapshots/divider_chain_dynamic_tg_sized.spice (sha256 e3c8e2fd...), the RECORD-004 dynamic_tg candidate with DR-018's 1.25x widths on the AOI31 swallow gate, re-rendered from divider_chain_swallow_sized.spice by testbench/gen_frontend_dut.py and byte-identical to the committed snapshot",
+   "context": "Schematic divider alone, ideal pulse clock and unloaded FB/DIVOUT. The physical refresh is tracked in #735. RECORD-008's combined coarse replay and new receipts, reports and edges are under testbench/frontends/tspc_mstg_xd2/record-008/. Endpoint evidence is under testbench/frontends/dynamic_tg_sized/.",
+   "conditions": "Coarse: RECORD-001's nine-corner PVT star x N in {64, 127} x 16 frequencies (640 to 1536 MHz in 64 MHz steps, then 1562 MHz). The replay contains 288 units, including 128 from four new jobs. Detail: the same star x N in {64, 127} x {640, 1562 MHz} for dynamic_tg_sized, 36 units. Batch fleet, ngspice-47, 20 ps timestep, reltol 0.001, 80 ps clock edges. Submit-side staging matched the historical manifest (ihp-sg13cmos5l 607e18d4..., resolving into ihp-sg13g2 5cccb161...). The archived reports lack worker-side model and OSDI hashes for all nine successful coarse jobs and the sized endpoint job.",
+   "method": "RECORD-004's scoring counts ngspice CKIN VDD/2 crossings inside each scored FB period (five per unit). The coarse replay overlays results from the four new jobs on RECORD-007's original rows and uses collect_maxfreq.py --merge to compute observed brackets. For the endpoint screen, stage swallows follow from adjacent stage edge counts. Archived edges include mean VDD_DIV supply current over the scoring window. Settled capture edges come from the XFRT wave dumps at 1562 MHz.",
+   "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-008-divider-coarse-brackets-and-sized-screen.md",
+   "tables": [
+    {
+     "id": "tspc-mstg-xd2-coarse-per-unit-complete",
+     "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/record-008/corners/maxfreq-coarse.csv",
+     "sha256": "51a37d2e90a7b1e308e05f7fb72a1679e72e16734ec047bca43b991575cc59db"
+    },
+    {
+     "id": "tspc-mstg-xd2-brackets-complete",
+     "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc_mstg_xd2/record-008/corners/max-freq-by-corner.csv",
+     "sha256": "2bedf6fe2b13821c24e93a09a37ef03f519376245a0499541e14435958a2806a"
+    },
+    {
+     "id": "dynamic-tg-sized-per-unit",
+     "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/dynamic_tg_sized/corners/maxfreq-detail.csv",
+     "sha256": "8b98eb6be28ddb9eb6052ec291a5c54a60a0ebd192d9886349209604f056741c"
+    }
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "divider-hot-corner-odd-n-off-by-one"
+   ],
+   "metrics": [
+    {
+     "table": "tspc-mstg-xd2-brackets-complete",
+     "column": "last_exact_fin_mhz",
+     "units": "MHz",
+     "where": {
+      "n_nominal": "64"
+     },
+     "quantity": "Observed last exact coarse frequency for tspc_mstg_xd2 at N=64, per corner",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "tspc-mstg-xd2-brackets-complete",
+     "column": "last_exact_fin_mhz",
+     "units": "MHz",
+     "where": {
+      "n_nominal": "127"
+     },
+     "quantity": "Observed last exact coarse frequency for tspc_mstg_xd2 at N=127, per corner",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "tspc-mstg-xd2-coarse-per-unit-complete",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "where": {
+      "verdict": "exact"
+     },
+     "quantity": "Input frequency of each exact coarse unit in the combined replay (both codes)",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal"
+     ]
+    },
+    {
+     "table": "dynamic-tg-sized-per-unit",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "where": {
+      "verdict": "exact",
+      "n_nominal": "127"
+     },
+     "quantity": "Exact screened endpoint frequencies for dynamic_tg_sized at N=127",
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    }
+   ],
+   "notes": [
+    "The combined coarse replay gives 288 of 288 exact observations and 18 one-sided cells at 1562 MHz. RECORD-007 reported five of these corners against the submit-host manifest. Attribution of the combined bound to the historical PDK requires worker-side model and OSDI evidence for all nine coarse jobs.",
+    "The dynamic_tg_sized replay gives 28 exact and eight miscounting units. All eight are at N=127 and 1562 MHz. XD1 misses a swallow in all 30 periods counting 125, and XD0 swallows twice in all 10 periods counting 128. The 1.25x AOI31 widths change two miscounts (mos_ss 126 to 125, 125 C 128 to 125) and resolve none.",
+    "Schematic level only. The committed pll_divider_chain.gds still implements the DR-017/DR-018 sized chain, so the extracted screen (layout, LVS, ERC, PEX and the extracted nine-corner sweep) is #735.",
+    "Issue #514 still tracks the 16-frequency brackets of dynamic_tg, tspc, dynamic_tg_xd2, tspc_xd2 and the pre-DR-019 committed baseline (screened at the two band ends only in RECORD-004 and RECORD-005)."
+   ],
+   "record_sha256": "fc2800853ae7029c3e445262bfb39a40ff84d8ee6c1aa4b245cbe3ce90b4d040"
   },
   {
    "id": "cp-dumpbuf-charge-per-cycle",

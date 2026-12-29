@@ -1,0 +1,80 @@
+# SG13G2 current-ratio lock detector (#762)
+
+[RECORD-001](records/RECORD-001-ratio-current-screen.md) grades the available
+measurements. [DR-021](../../spec/decision-records/DR-021-lock-detector-current-ratio.md)
+proposes the mechanism and leaves qualification open. The
+[810-row table](corners/trips.csv) covers the expected grid. Missing denotes
+an absent trip observation for at least one start. Estimates only place widths.
+
+## Replay without a simulator
+
+From this directory, regenerate the table and a headerless follow-up list.
+Replay recomputes settlement from the measurements in the original raw file.
+The historical settled bits used a 2 mV allowance. Their original pass tally
+also used the previous DUT's delay table.
+
+```bash
+B=testbench/run_tbr.py
+python3 -B testbench/test_run_tbr.py
+mkdir -p W
+python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/trips.csv \
+  --freq 3.5e6 24.4e6 50e6 --retry-points W/longer.csv
+cmp W/trips.csv corners/trips.csv
+```
+
+## Fleet follow-up
+
+Use the PDK tree and OSDI builds in the record. Run each shard in its own work
+directory. Compare staged names and digests to the committed manifest before
+submitting. A missing estimate borrows the matching mos_tt value for placement.
+Build into a new work directory each time: the builders refuse one that holds
+results, and the reducers reject output that does not print the request deck's
+digest.
+
+The ladder's default `--stim ideal` drives UP and DN directly. It is a screen
+and never yields `pass` or `miss` from the ladder. Qualification needs
+`--stim pfd` (REF/FB through `design/netlist/pfd.spice`, both signs) at the
+bracketing and near-trip widths, using a `--points` file.
+
+```bash
+N=netlist-snapshots/lock_detector_ratio.spice
+T=../sg13g2-lock-detector-window/testbench/run_tb303.py
+python3 "$B" delay-build W/delay "$N"
+python3 "$B" ladder-build W/slow 3.5e6 "$N" --points W/longer.csv
+python3 "$B" ladder-build W/mid 24.4e6 "$N" --est corners/balance_estimate_err_partial.csv
+python3 "$B" ladder-build W/fast 50e6 "$N" --est corners/balance_estimate_err_partial.csv
+python3 "$B" bal-build W/err "$N" --drive ERR
+python3 "$B" bal-build W/wide "$N" --drive WIDE
+```
+
+For each work directory, e.g. `job=W/delay`, use the batch backend.
+The ladder builder accepts `--shard 0/4` through `--shard 3/4` to split long runs.
+
+```bash
+python3 "$T" stage-models "$job" "$PDK_ROOT/ihp-sg13g2"
+klt sim "$job/pinned-request/request.json" --backend batch --wait-for-capacity 600 \
+  -o "$job/out" --report-out "$job/out/report.json"
+```
+
+Reduce the candidate delay decks once for all three frequencies. The reducer
+checks the snapshot SHA on the delay table and work directories. Omit
+`--delay` for trip-only inspection. Keep later evidence in new files.
+
+```bash
+python3 "$B" bal-reduce W/err W/err.csv
+python3 "$B" bal-reduce W/wide W/wide.csv
+python3 "$B" delay-reduce W/delay W/delay.csv
+python3 "$B" ladder-reduce W/raw.csv W/new.csv W/slow W/mid W/fast --delay W/delay.csv
+python3 "$B" replay corners/ladder_raw_3p5mhz.csv W/combined.csv --repeats W/raw.csv \
+  --freq 3.5e6 24.4e6 50e6 --delay W/delay.csv --retry-points W/retry.csv
+```
+
+Add `--stim pfd` to the `ladder-build` commands whose results should qualify.
+The retry list does not record the stimulus, so split it by the `stim` column of
+the raw rows when mixing both.
+
+Each retry line gives corner tag, start (a or d), width fraction, Hz and
+duration in seconds. Both signs share a deck. A retry doubles the longest
+duration when either sign is missing or drifting. Refine one-sided and wide
+brackets with additional widths in the same format. Check each conflict in
+the combined table before counting a pass.
