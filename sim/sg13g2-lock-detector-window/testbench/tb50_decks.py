@@ -354,8 +354,10 @@ def ladder_deck(corner, tau_ns, fref, netlist_text, tstop, pdkv=PDKV_BATCH):
     return "".join(out)
 
 
-def parse_measures(stdout, tstart, tstop, averages, extrema):
-    """Require finite readings and a complete averaging window for every copy."""
+def parse_measures(stdout, tstart, tstop, averages, extrema, end_overshoot=0.0):
+    """Require finite readings and a complete averaging window for every copy.
+    ngspice may report the end at the first solver point past `tstop`; callers
+    may allow that by up to `end_overshoot` seconds. A short window never passes."""
     measures = {}
     number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
     expected = averages | extrema
@@ -371,7 +373,8 @@ def parse_measures(stdout, tstart, tstop, averages, extrema):
             window = re.fullmatch(rf"from=\s*({number})\s+to=\s*({number})\s*", match[2])
             # ngspice prints these endpoints to six significant digits.
             if not window or not (math.isclose(float(window[1]), tstart, rel_tol=5e-6)
-                                  and math.isclose(float(window[2]), tstop, rel_tol=5e-6)):
+                                  and (math.isclose(float(window[2]), tstop, rel_tol=5e-6)
+                                       or 0 < float(window[2]) - tstop <= end_overshoot)):
                 return None
         measures[name] = value
     return measures if measures.keys() == expected else None

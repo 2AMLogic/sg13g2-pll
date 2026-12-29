@@ -1,0 +1,21 @@
+{
+ "engine": "ngspice",
+ "engine_version": "47",
+ "klt_version": "0.10.9",
+ "engine_build": {
+  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+  "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+  "probe": "ok",
+  "reason": null,
+  "binary_kind": "binary",
+  "launcher_target": null,
+  "launcher_target_sha256": null
+ },
+ "remote": {
+  "job_id": "klt-sim-a82bc2560604",
+  "instance_type": "c7i.4xlarge",
+  "elapsed_seconds": 941,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev285+gf591fef18ab6"
+ }
+}

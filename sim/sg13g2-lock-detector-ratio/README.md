@@ -1,7 +1,9 @@
 # SG13G2 current-ratio lock detector (#762)
 
 [RECORD-001](records/RECORD-001-ratio-current-screen.md) grades the available
-measurements. [DR-021](../../spec/decision-records/DR-021-lock-detector-current-ratio.md)
+measurements. [RECORD-002](records/RECORD-002-delay-balance-pfd.md) adds the
+delay pairs, more estimates and a partial PFD-driven ladder
+([combined grades](corners/trips_pfd_delay.csv)). [DR-021](../../spec/decision-records/DR-021-lock-detector-current-ratio.md)
 proposes the mechanism and leaves qualification open. The
 [810-row table](corners/trips.csv) covers the expected grid. Missing denotes
 an absent trip observation for at least one start. Estimates only place widths.
@@ -20,6 +22,16 @@ mkdir -p W
 python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/trips.csv \
   --freq 3.5e6 24.4e6 50e6 --retry-points W/longer.csv
 cmp W/trips.csv corners/trips.csv
+```
+
+The combined RECORD-002 table is replayed from the same ideal-pulse file plus
+the PFD raw files (PFD rows take precedence):
+
+```bash
+python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/trips_pfd.csv \
+  --repeats corners/ladder_raw_pfd_*.csv --freq 3.5e6 24.4e6 50e6 \
+  --delay corners/delay_candidate_135.csv
+cmp W/trips_pfd.csv corners/trips_pfd_delay.csv
 ```
 
 ## Fleet follow-up

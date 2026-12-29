@@ -2417,6 +2417,28 @@ the min/max.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | tested phase displacement at 3.5 MHz (`tau_ns`) | ns | `raw` | - | 1080 | 0 | 33.7143 | 92.8286 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos; `start`: charged, discharged |
 
+### g2-lock-detector-current-ratio-pfd
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: 135 delay pairs; balance estimates for 132 of 135 corners; PFD-driven ladders on three extreme corners and half of the 3.5 MHz first pass only.
+- **Method**: PFD-driven settled ladder graded against DR-015 Decision 3; no pass and no settled miss, most rows missing.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-002-delay-balance-pfd.md` (sha256 `139548db6cad497fe4586fee650eaa0eb5ebf5a560be65512750d43e88c2585e`)
+- **Table `delay`**: `sim/sg13g2-lock-detector-ratio/corners/delay_candidate_135.csv` (sha256 `e531031300e07cf9496c4488b965207b449f84c498f1a887a09797d722464a37`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/trips_pfd_delay.csv` (sha256 `227b66afbee90b731fd85508ce4e23ba2b6ebd6aa9acce1ca5b7dcdc9ca22eaf`)
+- **Table `extremes`**: `sim/sg13g2-lock-detector-ratio/corners/ladder_raw_pfd_extremes.csv` (sha256 `1310465ef333a67a3dfe268484b03fe51f91a646dde69d073ddc1f3287058100`)
+- **Table `shard35`**: `sim/sg13g2-lock-detector-ratio/corners/ladder_raw_pfd_3p5mhz_shard0.csv` (sha256 `b89f79da3c52230e9bd988aee73c29be7b751289cba7bf993b8584b1a48953e0`)
+- **Table `err`**: `sim/sg13g2-lock-detector-ratio/corners/balance_estimate_err_remaining.csv` (sha256 `ce86e36d46aa2156d46d844c0a12f75e4083c10e18274d4879b5eef0b354acd4`)
+- **Note**: DR-015 provisional screen. See DR-021 and issue #762.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bare delay-chain rising delay (`t_bare_s`) | s | `delay` | - | 135 | 0 | 2.60264e-09 | 6.98106e-09 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V) |
+| PFD-driven loaded rising delay (`t_loaded_s`) | s | `delay` | - | 135 | 0 | 2.64306e-09 | 7.08899e-09 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V) |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2
