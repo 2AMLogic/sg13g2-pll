@@ -97,9 +97,11 @@ In progress or approved by label on the tracker:
 - **Finish item 9** (#231, #320, then #218 under #199 and #182): done when the coverage gate
   prints zero unresolved records and item 9 is cited. #231 and #320 wait on the pin question
   below.
-- **Seeded period-jitter and supply-ripple grids for rows 8 and 12** (#518). The method and
-  the per-point calibration are committed (`sim/sg13cmos5l-vco-period-jitter`); the fleet grid
-  is parked on the batch runner image (`characterization/SUMMARY.md` gap table).
+- **Seeded period-jitter and supply-ripple grids for rows 8 and 12** (#518). The
+  method and per-point calibration are committed. The [broker fleet run](../sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md)
+  confirmed seed echo and exercised both grids on broker model bytes. Verify the
+  cold-start model closure, then repeat the calibration and fleet grids on it.
+  R-7 also awaits post-layout supply source impedance and the ratifiers' ruling.
 
 ## Later
 
@@ -125,9 +127,7 @@ In progress or approved by label on the tracker:
   decision on which side moves first.
 - **Operator holds:** PR #332 (#203) and PR #354 (#188), both with CI failing. PR #335 (#330)
   is in review and carries a blocked label.
-- **Batch-fleet access:** #514's candidate runs and #518's seeded grid wait on fleet-side
-  fixes (recorded on #514 and in the `characterization/SUMMARY.md` gap table), not on work
-  in this repo.
+- **Batch-fleet access:** #514's candidate runs wait on fleet-side fixes recorded on #514.
 - **Spec envelope hash** (#550): the committed `content_hash` for `spec/target-spec.md`
   conflicts every open spec PR against `main`; blocked.
 

@@ -43,6 +43,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../design/lib" && pwd)/testbe
 CORNERS="$RECORD_DIR/corners"
 GEN="$HERE/gen_campaign.py"
 EXTRACT="$HERE/extract.py"
+REDACT="$HERE/redact_report.py"
 : "${PINNED_PDK:?set PINNED_PDK to the ihp-sg13cmos5l tree at the sim/README.md PDK-PIN revision}"
 KLT="${KLT:-klt}"
 
@@ -55,7 +56,7 @@ for a in "$@"; do
   esac
 done
 
-WORK="$WORK" # scratch under the preamble's mktemp trap
+WORK="$(cd "$WORK" && pwd -P)" # batch submission runs from $WORK/pvt
 
 fleet_fail() {
   {
@@ -91,17 +92,9 @@ if [ "$SKIP_CAL" -eq 0 ]; then
   fi
   cp "$WORK/cal2/cal_meta.json" "$WORK/cal2/out/"
   python3 -I "$EXTRACT" calset "$WORK/cal2/out" "$WORK/cal2/report.json" "$CORNERS"
-  # keep the committed redacted report current (RECORD-003 cites it)
-  python3 - "$WORK/cal2/report.json" "$CORNERS/cal_report_pvt.json" <<'PY'
-import json, sys, pathlib
-src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-def walk(o):
-    if isinstance(o, dict): return {k: walk(v) for k, v in o.items()}
-    if isinstance(o, list): return [walk(x) for x in o]
-    if isinstance(o, str) and o.startswith("/tmp/"): return "OUTDIR"
-    return o
-dst.write_text(json.dumps(walk(json.loads(src.read_text())), indent=1) + "\n")
-PY
+  # keep the committed redacted report current (RECORD-003 cites it);
+  # written only after the calset above succeeded
+  python3 -I "$REDACT" "$WORK/cal2/report.json" "$CORNERS/cal_report_pvt.json"
 fi
 
 # -- 2. the structured requests
@@ -161,9 +154,13 @@ PY
 submit_set() {
   local members=()
   mapfile -t members < "$1"
+  # klt 0.10.x resolves --batch-set member paths against the CWD after
+  # stripping their common parent (0.9.3 accepted absolute paths from any
+  # CWD), so the call runs from the requests' own directory
   # shellcheck disable=SC2086
-  if ! $KLT sim --batch-set "${members[@]}" --wait-for-capacity 600 \
-        --capacity-retries 3 --format json --report-out "$2" >"$3" 2>&1; then
+  if ! ( cd "$WORK/pvt" && $KLT sim --batch-set "${members[@]}" \
+        --wait-for-capacity 600 --capacity-retries 3 --format json \
+        --report-out "$2" >"$3" 2>&1 ); then
     fleet_fail "$3"
   fi
 }

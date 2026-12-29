@@ -31,32 +31,18 @@ DRY=0
 if [ "${1:-}" = "--dry-run" ]; then DRY=1; fi
 echo "[batch] WORKDIR=$WORKDIR" >&2
 
-gen() { python3 -I "$HERE/batch_grid.py" gen "$WORKDIR" "$1" "${NOM[@]}"; }
+DRIVER="$HERE/batch_grid.py"
+gen() { python3 -I "$DRIVER" gen "$WORKDIR" "$1" "${NOM[@]}"; }
 
 # shellcheck source=SCRIPTDIR/batch_submit.sh
-source "$HERE/batch_submit.sh"  # submit <request dir> -> runs one klt sim, never falls back to local
+source "$HERE/batch_submit.sh"  # submit <request dir>, passed <report>, phase <name> <fatal|retry2>
 
-phase() {  # phase <name>: gen, submit, one trtol=1 retry for errored units
-  gen "$1"
-  submit "$WORKDIR/$1"
-  if [ "$DRY" = 1 ]; then return 0; fi
-  python3 -I "$HERE/batch_grid.py" retry "$WORKDIR" "$1"
-  if [ -s "$WORKDIR/$1_retry/request.json" ]; then
-    submit "$WORKDIR/$1_retry"
-    if ! python3 -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1]))['status']=='pass' else 1)" \
-         "$WORKDIR/$1_retry/report.json"; then
-      echo "ERROR: unit(s) failed even with trtol=1 in $1 -- see $WORKDIR/$1_retry/report.json" >&2
-      exit 1
-    fi
-  fi
-}
-
-phase phase0
+phase phase0 fatal
 if [ "$DRY" = 1 ]; then
   echo "[batch] --dry-run: later phases depend on phase0/1 results and are generated only after them." >&2
   exit 0
 fi
-phase phase1
-phase phase2
-python3 -I "$HERE/batch_grid.py" reduce "$WORKDIR" "$CORNERS" "${NOM[@]}"
+phase phase1 fatal
+phase phase2 fatal
+python3 -I "$DRIVER" reduce "$WORKDIR" "$CORNERS" "${NOM[@]}"
 echo "[batch] done; evidence in $WORKDIR, CSVs in $CORNERS" >&2

@@ -2,6 +2,10 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-27
+
+- **PR #293**: build: pin klayout-tools to 0.8.0 and regenerate signoff evidence
+- **Issue #292** (closed): Bump klayout-tools pin daf06a51afaf → 0.8.0
 ### 2026-10-24
 
 - **PR #289**: chore(layout): prune superseded flow records, document retention policy

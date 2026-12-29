@@ -1,0 +1,12 @@
+[
+ {
+  "staged_entries": 17,
+  "closure_files": 16,
+  "matched": 16,
+  "missing": [],
+  "sha_mismatch": [],
+  "ok": true,
+  "report": "probe.report.json",
+  "arm": "real"
+ }
+]

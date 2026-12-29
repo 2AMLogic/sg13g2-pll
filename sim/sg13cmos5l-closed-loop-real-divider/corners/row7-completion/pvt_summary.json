@@ -1,0 +1,353 @@
+{
+ "n_units": 17,
+ "n_locked": 16,
+ "n_not_locked": 1,
+ "n_no_verdict": 0,
+ "by_arm": {
+  "real": {
+   "units": 17,
+   "locked": 16
+  },
+  "control": {
+   "units": 0,
+   "locked": 0
+  }
+ },
+ "units_with_no_verdict": [],
+ "staged_pdk_closure_all_ok": true,
+ "staged_pdk_checks": [
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v3-partial.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "shard-00.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "shard-03.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "shard-04.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "shard-11.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "shard-12.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v3-tt-27c.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v3-ff-40c.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v3-ff-125c.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v3-sf-40c.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v3-sf-27c.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v0.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v6.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "cold-uic.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "probe.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v6-repeat.report.json",
+   "arm": "real"
+  }
+ ],
+ "batch_jobs": [
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-09024e42b103",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-7fc064326e01",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-cac9b293d86c",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-03a041c55e59",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "shard-00.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-d0fba3bd4112",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "shard-03.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-9b1d64d80c80",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "shard-04.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-ecf9cd261f52",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "shard-11.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-5c22d52ef9d2",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "shard-12.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-aec21ed1aeba",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-tt-27c.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-f773659c5ae4",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-ff-40c.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-16cc3f6304af",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-ff-125c.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-a67327bae053",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-sf-40c.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-422904205c73",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-sf-27c.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-97eeb24767ec",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v0.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-5de28e3f15d0",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v6.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-6aced2f75012",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "cold-uic.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-c99b289cdb63",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "probe.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-a2c47fb8fc95",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v6-repeat.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-c7f25e190dff",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  }
+ ]
+}

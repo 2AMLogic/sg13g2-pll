@@ -59,14 +59,14 @@
         "role": "hygiene",
         "path": "scripts/run_gates.py",
         "passed": true,
-        "content_hash": "sha256:2cd9e231fcb3d900322c19c892246c894799f84632524929219833b4e7471955"
+        "content_hash": "sha256:099ed057e3e9f43c2e6292624c5c542319e3bfefc6b9cfac7b0241940bc1eab5"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:3de98feeb7342ac7322af2ebfc93dc740d7107b9a44ae24b4a8b94a89fcdfcea"
+        "content_hash": "sha256:3bf17e2f919ce798bef4aa7263eb8656f100de47d1c8271f4b5d0511683a0b90"
       },
       {
         "check": "command",

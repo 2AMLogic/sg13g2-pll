@@ -68,23 +68,30 @@
   },
   {
    "id": "cp-dumpbuf-nominal-only",
-   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 across PVT, Monte Carlo on the extracted leg); Monte Carlo offset, post-layout idle tracking and low Icp*Tref are now measured",
-   "issue": "#672",
-   "text": "The DR-010 dump buffer's evidence on the Amendment 1 sizing: RECORD-009 (#671) is the systematic PVT grid on the schematic (condition 1 passes at every trim code at all 15 corners and both supply endpoints, 80 uA binding 76.95 mV against the 100 mV bound). #672 has now delivered three of the four campaigns it tracked. Monte Carlo on the buffer offset (sg13cmos5l-cp-icp-trim-mc RECORD-005): 1500 samples over 5 mismatch sections x 3 temperatures x N=100, seed 178, VDUMP observed at idle; no sample reaches the bound, the worst of 9000 idle-offset samples being 90.03 mV at mos_ss/125 C, 80 uA code (9.97 mV inside), sample sigma 2.6-5.8 mV against systematic 7.4-77.0 mV, with a live positive probe and a dead negative control that reproduces RECORD-009's nominal unit; no yield target is ratified. Post-layout idle tracking across PVT (sg13cmos5l-klt-pex-signoff RECORD-013): RECORD-009's grid reproduced on the flattened schematic leg and on the matched #683 extraction, 17 units each, 102/102 verdicts per leg, extracted 80 uA binding 80.28 mV at mos_ss/125 C (19.72 mV inside), the extraction adding +0.02 to +5.73 mV in proportion to the systematic offset. Low Icp*Tref (sg13cmos5l-cp-icp-trim RECORD-010): RECORD-006's open-loop pulse-charge method re-pointed at the amended cp over 6 trim codes x 3 held-VOUT values x 17 corners with actual, ideal zero-offset and matched-offset controls (918 grid units, batch fleet, pinned closure). The simultaneous-pulse intercept is -15.34 to -2.73 fC at the 2.5-20 uA codes over 204 actual conditions. With an ideal buffer held at the actual buffer's measured idle level (matched at all 306 conditions), the dump-level term RECORD-006 isolated is -0.46 to +1.51 fC there and the real buffer's own term -4.69 to +3.03 fC; the ideal zero-offset control alone intercepts at -13.95 to -5.10 fC. Using the correcting-leg fit slope, the predicted static phase error is 0.96-2.14 % at the requested 2.5 uA / 3.506 MHz case and 6.69-14.91 % at the smallest charge per cycle (2.5 uA, 24.4058 MHz, 90-103 fC per cycle), above the 5 % dual-lock criterion at all 51 conditions, so the 2.5 uA code crosses 5 % above 8.2-18.2 MHz and the 5 uA code above 16.5-39.3 MHz (by held VOUT) while 10 uA and above stay within 3.67 % across the corner union. Using the 6.4 ns plateau current at 2.5 uA gives 1.00-2.23 % at 3.506 MHz and 6.99-15.52 % at 24.4058 MHz. At 9.375 MHz, 10 of 51 conditions reach 5 % using the plateau and 7 of 51 using the fit slope. These open-loop isolated pulses do not establish closed-loop row 7. Row 7 remains open. RECORD-003 of sg13cmos5l-closed-loop-real-divider measured dual lock at 16 of 17 conditions at 600 MHz with the pre-Amendment 1 DR-010 cp and the earlier divider. The divider miscounted at mos_ss/125 C. The same 17 conditions on the amended cp and DR-018 divider await fleet measurement under #672. Monte Carlo offset on the extracted cp is a separate outstanding measurement with no open tracking issue."
+   "title": "cp tracking dump buffer (DR-010): remaining evidence gaps (row 7 fails at mos_tt/27 C/3.6 V on the frozen circuit and has no measurement on the current divider or VCO; Monte Carlo on the extracted leg, which no open issue tracks); Monte Carlo offset, post-layout idle tracking, low Icp*Tref and the row-7 grid at all 17 conditions are now measured",
+   "issue": "#672 for the campaigns (closes with the 17-unit grid); a closed-loop run on the current divider/VCO and Monte Carlo on the extracted leg: none filed",
+   "text": "The DR-010 dump buffer's evidence on the Amendment 1 sizing: RECORD-009 (#671) is the systematic PVT grid on the schematic (condition 1 passes at every trim code at all 15 corners and both supply endpoints, 80 uA binding 76.95 mV against the 100 mV bound). #672 delivered all four campaigns it tracked. Monte Carlo on the buffer offset (sg13cmos5l-cp-icp-trim-mc RECORD-005): 1500 samples over 5 mismatch sections x 3 temperatures x N=100, seed 178, VDUMP observed at idle; no sample reaches the bound, the worst of 9000 idle-offset samples being 90.03 mV at mos_ss/125 C, 80 uA code (9.97 mV inside), sample sigma 2.6-5.8 mV against systematic 7.4-77.0 mV, with a live positive probe and a dead negative control that reproduces RECORD-009's nominal unit; no yield target is ratified. Post-layout idle tracking across PVT (sg13cmos5l-klt-pex-signoff RECORD-013): RECORD-009's grid reproduced on the flattened schematic leg and on the matched #683 extraction, 17 units each, 102/102 verdicts per leg, extracted 80 uA binding 80.28 mV at mos_ss/125 C (19.72 mV inside), the extraction adding +0.02 to +5.73 mV in proportion to the systematic offset. Low Icp*Tref (sg13cmos5l-cp-icp-trim RECORD-010): the open-loop pulse-charge method on the amended cp over 6 trim codes x 3 held-VOUT values x 17 corners (918 units); the predicted static phase error is 0.96-2.14 % at 2.5 uA / 3.506 MHz and 6.69-14.91 % at the smallest charge per cycle, above the 5 % criterion there, while 10 uA and above stay within 3.67 % across the corner union. Row 7 across PVT (sg13cmos5l-closed-loop-real-divider RECORD-004 and RECORD-005): the 17 RECORD-003 conditions re-run at 600 MHz on a frozen circuit (amended cp, DR-018 divider and pre-#356 VCO; not the committed divider_chain or vco) with RECORD-003's scorer, now COMPLETE: all 17 units measured on the batch fleet (RECORD-005 closes RECORD-004's 7-of-17 grid), 16 lock and mos_tt/27 C/3.6 V does not (warm-started 213-2240 ns, final-20-cycle static phase 1.103-2.264 % of T_ref with each of those 20 cycles inside 2.334 % (earlier cycles of a lock run reach higher, still under the 5 % limit), exactly 64 clk edges in every full FB period; all five -40 C units lock), mos_ss/125 C locks (1.103 %) where RECORD-003's divider miscounted, and the 3.6 V failure reproduces bit-identically on the repeat issue #672 asked for (63/65 edges in 4 of 19 FB periods on both runs, in-loop divider miscount, vctrl settled mid-range). Row 7 remains open: one of the seventeen conditions fails, on a circuit that is not the current divider or VCO, and nothing is post-layout; stage attribution belongs with #514/#735 and no open issue tracks a closed-loop re-run on the current design. Also owed and untracked (outside #672's scope; no open issue): Monte Carlo on the extracted leg. No spec row is edited."
   },
   {
    "id": "cp-vout-cap-pm-nominal-only",
    "title": "Real-cp VOUT capacitance in the PM bench: typ only, DR-008 fast at risk",
    "issue": "#203",
    "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-005-issue196-cp-vout-capacitance-pm-recheck.md",
-   "text": "The DR-007/DR-008 row 6/6a tuples are re-checked with the real idle cp on VCTRL only at the typ bundle (mos_tt + res_typ, 27 C, 3.3 V), schematic-level. The fast/slow bundle grid has not been produced: the attempt behind this row exited 87 on the batch fleet (job klt-sim-3a086f48e27a) while klayout-tools#2851/#2727 were open, and both capability gaps have since closed as completed without the grid being re-attempted. DR-008 fast is projected to fall below 45 deg PM (about 44.77-44.93 deg) once the cp is included; that projection applies a typ-model sensitivity to the fast baseline, is an estimate and not a verdict, and the measured answer is tracked in #203. Layout parasitics of the cp (#195) are not included."
+   "text": "The DR-007/DR-008 row 6/6a tuples are re-checked with the real idle cp on VCTRL only at the typ bundle (mos_tt + res_typ, 27 C, 3.3 V), schematic-level. The fast/slow grid was not produced in that record (job klt-sim-3a086f48e27a exited 87 on the batch fleet, while klayout-tools#2851/#2727 were open); RECORD-009 has since measured it, see the next row. The projection made here that DR-008 fast falls below 45 deg PM (about 44.77-44.93 deg) applied a typ-model sensitivity to the fast baseline and was an estimate, not a verdict. Layout parasitics of the cp (#195) are not included."
   },
   {
-   "id": "vco-period-jitter-campaign-parked",
-   "title": "VCO period-jitter method and per-point PVT calibration exist; the seeded fleet grid waits on the batch runner image",
+   "id": "pm-anchor-pdk-drift",
+   "title": "DR-008 fast phase margin on the replacement PDK",
+   "issue": "#334",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-010-issue330-fast-slow-anchor-offset-cause.md",
+   "text": "RECORD-010 reproduces the RECORD-003/004 no-cp anchors on the previous CMOS5L checkout (607e18d4) to 0.000 deg at all three fast/slow tuples. On the replacement broker model inputs the DR-008 fast anchor is 44.345 deg, below the 45 deg floor. RECORD-009 measured 43.788 / 43.648 deg over the own / full VCTRL range with the pre-Amendment-1 charge pump at fast (-40 C). Both measured slow tuples pass with that pump at 125 C. DR-008 slow reaches 449.43 kHz with the pump against a 450 kHz ceiling. The cold-start PDK pair uses a different resistor card. RECORD-011 measured the DR-010 Amendment 1 pump on the same broker model bytes: DR-008 fast 43.769 / 43.490 deg over the own / full range (fails 45 deg); DR-008 slow (54.088 / 53.724 deg, f_c up to 449.33 kHz) and DR-007 slow (51.131 / 50.711 deg) pass. The joint R1/C1/C2 retune and its decision record are open."
+  },
+  {
+   "id": "vco-period-jitter-pinned-campaign",
+   "title": "Pinned period-jitter and supply-ripple campaign pending",
    "issue": "#518",
    "record": "sim/sg13cmos5l-vco-period-jitter/records/RECORD-001-period-jitter-method.md",
-   "text": "The row 8 method gap (R-7) is closed at method level: RECORD-001 builds and validates injected calibrated trrandom noise (noise-off, timestep, amplitude and seed controls all pass) and takes a first single-corner floor measurement (~460 fs rms, ~0.030% of period at mos_tt/27C/band 00/VCTRL=1.5V). The upstream seed contract now exists (klayout-tools#5772 closed via #5876; dispatch client klt 0.9.3.dev5253 carries options.transient_noise_seed and its report echo), and the per-operating-point fleet calibration is committed (12 points, 3 bundles x band 00/11 x VCTRL 1.5/2.1, sigma spread 7.49e-07..8.23e-07 A; the reference point reproduces RECORD-001 exactly at CSV precision -- corners/calibration_pvt.csv, fleet job klt-sim-e86689a78f3b). What stays open: the seeded PVT grid and the row-12 supply-ripple units themselves. The 1-unit fleet probe (job klt-sim-24ca92ff605e) was REFUSED by the client's seed echo check -- the runner image's klt (0.9.0) predates #5876 and drops the option -- so the campaign is parked on the runner re-bake (2AMLogic/2am#8459, see also #6568), NOT on the closed klt issue. The full request machinery (generator, extractor, driver) is committed; the local method bridge reproduces RECORD-001 through the structured crossings path at seed 42 (corners/bridge_local_report.json). Rows 8/12 stay O with no proposed bound."
+   "text": "The transient-noise method and reference controls are recorded. The 2026-12-27 seeded fleet grid and supply-ripple units ran on broker model bytes that differ from the cold-start pin pair. Recalibration and rerun on the verified closure remain open. R-7 also awaits a post-layout supply source impedance and the ratifiers\u2019 ruling. Rows 8 and 12 stay O."
   },
   {
    "id": "divider-hot-corner-odd-n-off-by-one",
@@ -4684,8 +4691,8 @@
    "id": "loop-bw-pm-real-cp-vout-cap",
    "section": "sg13cmos5l-nominal-single-point",
    "pdk": "SG13CMOS5L",
-   "status": "current",
-   "dut_revision": "loop_filter_resized.spice (DR-006) with the real idle DR-010 cp (netlist-snapshots/cp_otabuf.spice, sha256 c8a55d8d...) on VCTRL in place of the ideal-Gcp-only load; tuple Icp/Kvco/n_div/f_ref from loop-bandwidth-pm RECORD-003/004",
+   "status": "historical",
+   "dut_revision": "HISTORICAL, pre-DR-010-Amendment-1 cp: loop_filter_resized.spice (DR-006) with the real idle DR-010 cp (netlist-snapshots/cp_otabuf.spice, sha256 c8a55d8d...) on VCTRL in place of the ideal-Gcp-only load; tuple Icp/Kvco/n_div/f_ref from loop-bandwidth-pm RECORD-003/004",
    "context": "schematic, not extracted (cp layout parasitics and the DR-010 redraw are not included, #195)",
    "conditions": "one nominal point only: typ bundle (mos_tt + res_typ, 27 C, 3.3 V), local single-corner runs; the fast/slow bundle request was submitted to the batch fleet and not run (klt-sim-3a086f48e27a, exit 87, batch_job_failed; klayout-tools#2851, #2727) and the cout fast/slow request was withdrawn",
    "method": "klt sim AC: idle cp VOUT capacitance probe over VOUT 0.3-2.9 V (1 MHz), and open-loop AC PM/f_c with the real idle cp on the loop-filter node, reduced by testbench/summarize_issue196.py",
@@ -4794,7 +4801,7 @@
     }
    ],
    "notes": [
-    "NOMINAL ONLY, SCHEMATIC ONLY. Only the dr008_typ tuple was measured; dr008_fast, dr008_slow and dr007_slow are status=blocked in the csv with NA after-columns (filtered out above by status=ran), not passed. The pm_deg_before row spans all four tuples because it is the committed RECORD-003/004 baseline.",
+    "SCHEMATIC ONLY, HISTORICAL PUMP: measured on the DR-010 cp before Amendment 1 (#671), not the committed design/sg13cmos5l cp (e.g. VOUT-connected XMP1 W 6 um vs 9 um now); the present schematic's PM is not measured here. NOMINAL ONLY, Only the dr008_typ tuple was measured; dr008_fast, dr008_slow and dr007_slow are status=blocked in the csv with NA after-columns (filtered out above by status=ran), not passed. The pm_deg_before row spans all four tuples because it is the committed RECORD-003/004 baseline.",
     "The DR-008 fast projected flip (about 44.93 deg own interval / 44.77 deg full range) in RECORD-005 is an estimate from a typ-model sensitivity applied to the fast baseline, not a verdict; the measured fast/slow grid is #203. DR-007/DR-008 and spec row 6a are not edited.",
     "The csv verdict_* columns are the record's own comparisons against its 45 deg / f_ref/10 thresholds; they are not reproduced here (no pass/fail column)."
    ],
@@ -4804,6 +4811,230 @@
     "cp-vout-cap-pm-nominal-only"
    ],
    "record_sha256": "501b8bb6a8b85633e2eb25ccb7e866d465a10bdabd1fe119c062e79d612771e8"
+  },
+  {
+   "id": "loop-bw-pm-real-cp-fast-slow-bundles",
+   "section": "sg13cmos5l-nominal-single-point",
+   "pdk": "SG13CMOS5L",
+   "status": "historical",
+   "dut_revision": "HISTORICAL, pre-DR-010-Amendment-1 cp: loop_filter_resized.spice (DR-006) with the real idle DR-010 cp (netlist-snapshots/cp_otabuf.spice) on VCTRL; tuple Icp/Kvco/n_div/f_ref from loop-bandwidth-pm RECORD-003/004; same unchanged requests as RECORD-005 with the fast/slow bundles",
+   "context": "schematic, not extracted (cp layout parasitics and the DR-010 redraw are not included, #195)",
+   "conditions": "fast (-40 C) and slow (125 C) bundles submitted unchanged to the batch fleet (klt-sim-eac8c7058128, klt-sim-305db5c52616; --backend batch), 2/2 corners pass in each job; typ rows are the committed RECORD-005 nominal reports; klt 0.9.2.dev661+g1de5c0432aad",
+   "method": "klt sim AC: idle cp VOUT capacitance probe over VOUT 0.3-2.9 V (1 MHz), and open-loop AC PM/f_c with the real idle cp on the loop-filter node, reduced by the unmodified testbench/summarize_issue196.py",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-009-issue203-fast-slow-bundle-pm-with-real-cp.md",
+   "tables": [
+    {
+     "id": "cout",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/cout_issue203_bundles.csv",
+     "sha256": "555ec0f0886f0a29901e43786bbed5813fe388fcb1a3b8b617770c2c62fb3511"
+    },
+    {
+     "id": "pm",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue203_ccp_bundles.csv",
+     "sha256": "8173d13e65cb26102568de6eb8cdaca4d5cfa9d618d9b5225b1d9808eb4395cf"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "cout",
+     "column": "cout_ff_11u",
+     "units": "fF",
+     "quantity": "total idle cp capacitance on VOUT, 11 uA code (DR-008), one row per VOUT point",
+     "coverage_columns": [
+      "pvt_bundle",
+      "vout_v"
+     ]
+    },
+    {
+     "table": "cout",
+     "column": "cout_ff_3p75u",
+     "units": "fF",
+     "quantity": "total idle cp capacitance on VOUT, 3.75 uA code (DR-007), one row per VOUT point",
+     "coverage_columns": [
+      "pvt_bundle",
+      "vout_v"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "pm_deg_before",
+     "units": "deg",
+     "quantity": "PM before (ideal Gcp, RECORD-003/004), every tuple",
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "pm_deg_anchor_nocp",
+     "units": "deg",
+     "quantity": "PM re-measured with C_cp = 0 on this bench (the regression anchor; it should equal pm_deg_before and does not at fast/slow)",
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "pm_deg_after_own_interval",
+     "units": "deg",
+     "quantity": "PM with the real idle cp, worst VCTRL over the tuple's own Kvco interval",
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "pm_deg_after_full_range",
+     "units": "deg",
+     "quantity": "PM with the real idle cp, worst VCTRL over 0.3-2.9 V",
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "fc_hz_max_full_range",
+     "units": "Hz",
+     "quantity": "max loop crossover with the real idle cp, 0.3-2.9 V",
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle"
+     ]
+    }
+   ],
+   "notes": [
+    "SCHEMATIC ONLY, HISTORICAL PUMP: measured on the DR-010 cp before Amendment 1 (#671), not the committed design/sg13cmos5l cp (e.g. VOUT-connected XMP1 W 6 um vs 9 um now); the present schematic's PM is not measured here. DR-008 fast is a measured fail of the 45 deg floor (43.79 / 43.65 deg) on this bench, but the C_cp = 0 anchor differs from the committed RECORD-003/004 PM by -1.247 deg (fast), +1.499 deg (slow) and +1.778 deg (DR-007 slow). RECORD-010 reproduces the earlier anchors on the legacy checkout and the batch PM on the replacement broker inputs. The fast failure applies to those broker inputs and the frozen pump.",
+    "The csv verdict_* columns are the record's own comparisons against its 45 deg / f_ref/10 thresholds; they are not reproduced here (no pass/fail column). No closure decision record is written; DR-007, DR-008 and spec row 6a are unchanged."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial",
+    "pm-anchor-pdk-drift"
+   ],
+   "record_sha256": "6e299ca2cf11b4ec4bc77f615c2ca6d4e74b13fc0dbfac7caf437f961e986fcb",
+   "extra_records": [
+    "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-010-issue330-fast-slow-anchor-offset-cause.md"
+   ],
+   "extra_records_sha256": [
+    "ab0d82fdbad89e1022a579387efcd6521dfcd7cbe351e84f022eede4939f8e06"
+   ]
+  },
+  {
+   "id": "loop-bw-pm-amended-cp-fast-slow-bundles",
+   "section": "sg13cmos5l-nominal-single-point",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "DR-010 Amendment 1 cp (sim/sg13cmos5l-cp-icp-trim/netlist-snapshots/cp_otabuf_r2.spice, sha256 d251fd5e...) on VCTRL with loop_filter_resized.spice (DR-006); tuple Icp/Kvco/n_div/f_ref as in RECORD-009",
+   "context": "schematic, not extracted (cp layout parasitics are not included)",
+   "conditions": "fast (-40 C) and slow (125 C) bundles on the batch fleet (klt-sim-cd7f8bbf7a18, klt-sim-c977a6171095), 2/2 corners pass in each job; broker model bytes identical to RECORD-009 (18/18 hashes); ngspice-47",
+   "method": "klt sim AC: open-loop PM/f_c with the real idle cp on the loop-filter node at 14 VCTRL points, plus idle cp VOUT loading; reduced by testbench/summarize_issue330_amended.py",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-011-amended-cp-pm.md",
+   "tables": [
+    {
+     "id": "pm",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/issue330-amended.csv",
+     "sha256": "42f927193ac40ab8ad4963b46ea2282b4801e4bcacc7fac722f253f2566171a0"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "pm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "PM with the real idle Amendment 1 cp, DR-008 fast, one row per VCTRL point 0.3-2.9 V",
+     "where": {
+      "tuple": "dr008_fast"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "loop crossover with the real idle Amendment 1 cp, DR-008 fast, one row per VCTRL point 0.3-2.9 V",
+     "where": {
+      "tuple": "dr008_fast"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "PM with the real idle Amendment 1 cp, DR-008 slow, one row per VCTRL point 0.3-2.9 V",
+     "where": {
+      "tuple": "dr008_slow"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "loop crossover with the real idle Amendment 1 cp, DR-008 slow, one row per VCTRL point 0.3-2.9 V",
+     "where": {
+      "tuple": "dr008_slow"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "PM with the real idle Amendment 1 cp, DR-007 slow, one row per VCTRL point 0.3-2.9 V",
+     "where": {
+      "tuple": "dr007_slow"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "pm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "loop crossover with the real idle Amendment 1 cp, DR-007 slow, one row per VCTRL point 0.3-2.9 V",
+     "where": {
+      "tuple": "dr007_slow"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    }
+   ],
+   "notes": [
+    "DR-008 fast fails the 45 deg floor on these broker inputs (its no-cp anchor, 44.345 deg, already does). No retune or decision is made here (#334). The cold-start PDK pair reads a different resistor card and was not run."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial",
+    "pm-anchor-pdk-drift"
+   ],
+   "record_sha256": "a7f090ec51efa350af152153447828d21b8c6174b1c1e921b1ff81e3aaa08b52"
   },
   {
    "id": "closed-loop-real-divider",
@@ -5000,6 +5231,402 @@
     "divider-speed"
    ],
    "record_sha256": "652007ce4cdbdcab0a8c3829dd6746b9abde00c849e41b56bca218d6f250cbec"
+  },
+  {
+   "id": "closed-loop-real-divider-row7-amendment1-dr018",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "superseded",
+   "dut_revision": "DR-010 Amendment 1 cp (netlist-snapshots/cp-dr010-amendment1.spice, sha256 fc167723... with its header, #671) and the DR-018 divider_chain (netlist-snapshots/divider_chain-dr018.spice, fefbe8bb..., first stage div23_cell_first) on the committed pfd, loop_filter and the vco frozen from design/sg13cmos5l/netlist @3da79b6 (XCDECAP stripped, ideal caps at campaign values; predates the #356 XBUF1 redraw); the row7/ request tree PR #715 landed, not rebuilt (RECORD-004 sha256 table)",
+   "context": "schematic, pre-layout, closed loop, PVT campaign; the 17 real-divider conditions of sg13cmos5l-closed-loop-real-divider RECORD-003 re-run on the amended cp and the DR-018 divider; frozen circuit, not the committed divider_chain or vco (see notes)",
+   "conditions": "band 00, f_ref 9.375 MHz, N = 64, 600 MHz, 10 uA bias: 5 MOS corners x {-40, 27, 125} C at 3.3 V plus mos_tt/27 C at 3.0 and 3.6 V, real arm only; res_typ everywhere; one 10 us warm-started (.ic vctrl = 1.23 V) transient per unit, mos_ss/-40 C with uic; PARTIAL: 7 of 17 units measured (the others were refused fleet capacity; see notes); ngspice-47, klt client 0.10.14.dev890+g7f510ae0cc2a, runner 0.10.0, staged pinned closure verified per report against RECORD-003's pinned-closure.csv (16 files; PDK-PIN ihp-sg13cmos5l f7bca326, PDK ihp-sg13g2 5cccb161)",
+   "method": "frozen requests (testbench/row7/*.request.json from gen_row7_requests.py) submitted with klt sim --backend batch --wait-for-capacity 600, one unit per fleet job, --max-concurrent-jobs 8 overriding the requests' 2; graded by pvt_metrics.py unchanged: dual-lock verdict and warm lock time from the t_ref/t_fb crossing series via mismatch_gain_metrics.lock_trace_from_edges, per-domain 8-10 us supply-current averages; the pred_divider column describes the historical RECORD-001 ideal-clock sweep and bounds nothing on the DR-018 divider",
+   "record": "sim/sg13cmos5l-closed-loop-real-divider/records/RECORD-004-row7-amendment1-dr018-pvt-600mhz.md",
+   "extra_records": [],
+   "tables": [
+    {
+     "id": "units",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7/pvt_units.csv",
+     "sha256": "722af39e3db678061658cba4c78dcfb60fb53b304a0cfa07c0a9c91fda242310"
+    },
+    {
+     "id": "batch-jobs",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7/batch-jobs.csv",
+     "sha256": "d0726ddde27487800405116b2402ee869bcf4c3ab10149d5a1f2dec1dd2e9d13"
+    },
+    {
+     "id": "probe-units",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7/probe/pvt_units.csv",
+     "sha256": "7944a20c517daba795bea9a337700a96e5550b6500121b0d500cdf04bc483f25"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "units",
+     "column": "lock_time_s",
+     "units": "s (WARM-STARTED: .ic vctrl = 1.23 V; not a cold-start acquisition)",
+     "quantity": "dual-lock acquisition time (longest dual-lock run start), locked units only (RECORD-004; a not_locked unit's value is a non-locked trajectory's longest partial run)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_mean",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error mean, locked units only (dual-lock criterion bound: 5 %; RECORD-004)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_mean",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error mean over every measured unit, locked or not (RECORD-004)",
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ],
+     "where": {
+      "klt_status": "pass"
+     }
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_max",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error, largest single-cycle magnitude in the final window, locked units only (RECORD-004)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "f_vco_hz_8_10us",
+     "units": "Hz",
+     "quantity": "VCO frequency from v(clk) crossings over 8-10 us, locked units only (RECORD-004)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "vc_avg_v",
+     "units": "V",
+     "quantity": "settled control voltage (8-10 us average), locked units only (RECORD-004)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_pfd_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "pfd supply current, 8-10 us average (measured units only; RECORD-004)",
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ],
+     "where": {
+      "klt_status": "pass"
+     }
+    },
+    {
+     "table": "units",
+     "column": "i_cp_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "charge pump supply current, 8-10 us average (measured units only; RECORD-004)",
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ],
+     "where": {
+      "klt_status": "pass"
+     }
+    },
+    {
+     "table": "units",
+     "column": "i_vco_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "vco supply current, 8-10 us average (measured units only; RECORD-004)",
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ],
+     "where": {
+      "klt_status": "pass"
+     }
+    },
+    {
+     "table": "units",
+     "column": "i_div_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "divider_chain supply current, 8-10 us average (measured units only; RECORD-004)",
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ],
+     "where": {
+      "klt_status": "pass"
+     }
+    }
+   ],
+   "notes": [
+    "Superseded as the coverage claim by RECORD-005 (issue #672: the same frozen circuit, requests and scorer; the ten unmeasured units run, all 17 measured, 16 lock, mos_tt/27 C/3.6 V fails again on a bit-identical repeat). Retained as history: its 7-of-17 scores, probe and shard map are committed unchanged under corners/row7/ and still replay byte for byte; this dataset's figures are unreplaced and no table of it is selected by RECORD-005's dataset.",
+    "PARTIAL COVERAGE: 7 of 17 units carry a measured verdict (combined grid plus pre-grid probe: 6 locked, 1 not_locked, 10 without a verdict; the grid alone, corners/row7/grid-score/: 5 locked, 1 not_locked, 11 without). 9 units are klt_status error / lost_shard (submitted to the fleet, never launched: batch_no_capacity shared_vcpu_budget and batch_concurrency_cap instance_cap) and 1 (mos_ss/-40 C, uic) is not_reported (its member not_launched after 4 submissions). Column bounds cover the measured units only; nothing is inferred for the rest.",
+    "FAILURE RETAINED: mos_tt/27 C/3.6 V does NOT lock (15/19 full FB periods at exactly 64 clk edges, 2 at 63, 2 at 65; longest dual-lock run 12 cycles against the 20 the criterion needs). Failing block named divider_chain: vctrl settled mid-range at 1.348 V, the value RECORD-003 locked at on the earlier chain, ruling out vco reach / cp drive, and the in-loop VCO period is clean (1320 periods spanning 1604-1709 ps, no double crossing). Stage attribution is not isolated; it belongs with the divider trackers (#514, #735).",
+    "6 locked units: warm-started lock 320-1813 ns, final-20-cycle static phase 1.103-2.193 % of T_ref (every cycle within 2.287 %, under the 5 % criterion), f_vco 599.998-600.017 MHz, exactly 64 clk edges in every full FB period. mos_ss/125 C/3.3 V locks (1.103 %) where RECORD-003's divider miscounted; that unit is the pre-grid probe job only (the grid's independent repeat had no result at harvest).",
+    "Same operating point, solver line, warm start and window as RECORD-003; both the cp sizing (Amendment 1) and the divider first stage (DR-018) differ, so changes are not attributed to either. Of seven shared measured conditions five lock in both; among those five the lock time is unchanged on four and static phase moved -0.20 to +0.30 pp; over all seven settled vctrl differs by at most 4.76 mV and i_div is 29-38 uA (about 2 %) higher. RECORD-010's largest open-loop prediction at 10 uA and 9.375 MHz is 1.41 % of T_ref (3.67 % belongs to 24.4058 MHz); three of the six locked means exceed it (up to 2.193 % at mos_ff/27 C), all inside the 5 % lock criterion.",
+    "NOT THE CURRENT CIRCUIT: the frozen divider uses div23_cell at XD1/XD2 and earlier XD0 logic (the committed divider_chain.spice uses div23_cell_fast and changed XD0 logic), and the VCO buffer has also changed. vco frozen from design/sg13cmos5l/netlist @3da79b6 (the export RECORD-003 used; predates the #356 XBUF1 redraw), ideal MOM-cap substitution at the campaign values, VCO decap omitted, res_typ, no behavioural-divider control arm, no random draws or seeds.",
+    "Scheduling disclosure: the grid ran as one --batch-set with --wait-for-capacity 600 --capacity-retries 3 and --max-concurrent-jobs 8 overriding the requests' 2 (same units, decks and closure). The finished 3.3 V shards were harvested with --collect-partial on a copied shard map at 17:52Z while the set client was still in a capacity retry pass; anything it launched later is not in this dataset. The pred_divider column describes RECORD-001's ideal-clock sweep and bounds nothing on the DR-018 divider.",
+    "Row 7/10/11 numbers are NOT proposed by this dataset; R-2's 5 % static-phase gate is evidenced at 6 conditions on the frozen circuit, not across PVT and not on the current divider or VCO, and row 7 stays open."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial",
+    "divider-speed",
+    "cp-dumpbuf-nominal-only"
+   ],
+   "record_sha256": "ad222808c07f691e4961b73963740e00e167afece3ede76609834d32f38908a5"
+  },
+  {
+   "id": "closed-loop-real-divider-row7-amendment1-dr018-complete",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "DR-010 Amendment 1 cp (netlist-snapshots/cp-dr010-amendment1.spice, sha256 fc167723... with its header, #671) and the DR-018 divider_chain (netlist-snapshots/divider_chain-dr018.spice, fefbe8bb..., first stage div23_cell_first) on the committed pfd, loop_filter and the vco frozen from design/sg13cmos5l/netlist @3da79b6 (XCDECAP stripped, ideal caps at campaign values; predates the #356 XBUF1 redraw); the row7/ request tree PR #715 landed, not rebuilt (RECORD-005 re-hashes both snapshots equal to RECORD-004's table)",
+   "context": "schematic, pre-layout, closed loop, PVT campaign; the 17 real-divider conditions of sg13cmos5l-closed-loop-real-divider RECORD-003 re-run on the amended cp and the DR-018 divider; frozen circuit, not the committed divider_chain or vco (see notes); RECORD-005 completes RECORD-004's 7-of-17 grid with the same frozen requests",
+   "conditions": "band 00, f_ref 9.375 MHz, N = 64, 600 MHz, 10 uA bias: 5 MOS corners x {-40, 27, 125} C at 3.3 V plus mos_tt/27 C at 3.0 and 3.6 V, real arm only; res_typ everywhere; one 10 us warm-started (.ic vctrl = 1.23 V) transient per unit, mos_ss/-40 C with uic; COMPLETE COVERAGE: 17 of 17 units measured (16 locked, 1 not_locked), plus one bit-identical repeat each of mos_ss/125 C (grid vs pre-grid probe) and mos_tt/27 C/3.6 V; ngspice-47, klt client 0.10.14.dev1239+ga53d10ccab03 (harvest and new jobs; RECORD-004's seven ran under dev890), runner 0.10.0, staged pinned closure verified per report against RECORD-003's pinned-closure.csv (16 files; PDK-PIN ihp-sg13cmos5l f7bca326, PDK ihp-sg13g2 5cccb161)",
+   "method": "frozen requests (testbench/row7/*.request.json from gen_row7_requests.py, reproduced byte for byte) on the batch fleet with klt sim --backend batch --wait-for-capacity 600, one unit per fleet job; five shards RECORD-004's client finished after its harvest were collected per shard by job id, the six never-launched units were re-submitted as single-unit slices of the frozen requests and the 3.6 V unit repeated once; graded by pvt_metrics.py unchanged: dual-lock verdict and warm lock time from the t_ref/t_fb crossing series via mismatch_gain_metrics.lock_trace_from_edges, per-domain 8-10 us supply-current averages; the pred_divider column describes the historical RECORD-001 ideal-clock sweep and bounds nothing on the DR-018 divider",
+   "record": "sim/sg13cmos5l-closed-loop-real-divider/records/RECORD-005-row7-completed-amendment1-dr018-pvt-600mhz.md",
+   "extra_records": [],
+   "tables": [
+    {
+     "id": "units",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7-completion/pvt_units.csv",
+     "sha256": "5f6a75d21fee56e3de8ded049abf3b01e4a4685a1988cfdcba637702aa63a471"
+    },
+    {
+     "id": "batch-jobs",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7-completion/batch-jobs.csv",
+     "sha256": "bac1e07901719fed5b508471d7d183b629e40fdc8ebcfb8dd71da150dc8e202a"
+    },
+    {
+     "id": "repeat-units",
+     "path": "sim/sg13cmos5l-closed-loop-real-divider/corners/row7-completion/3v6-repeat/pvt_units.csv",
+     "sha256": "d2df5d246d6a2bc37dc2c9fd06af8c7eaf7e48cae533f3fe767042f5e8b22a4a"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "units",
+     "column": "lock_time_s",
+     "units": "s (WARM-STARTED: .ic vctrl = 1.23 V; not a cold-start acquisition)",
+     "quantity": "dual-lock acquisition time (longest dual-lock run start), locked units only (RECORD-005; a not_locked unit's value is a non-locked trajectory's longest partial run)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_mean",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error mean, locked units only (dual-lock criterion bound: 5 %; RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_mean",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error mean over every measured unit, locked or not (RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "final20_phase_max",
+     "units": "fraction of T_ref",
+     "quantity": "final-20-cycle static phase error, largest single-cycle magnitude in the final window, locked units only (RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "f_vco_hz_8_10us",
+     "units": "Hz",
+     "quantity": "VCO frequency from v(clk) crossings over 8-10 us, locked units only (RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "vc_avg_v",
+     "units": "V",
+     "quantity": "settled control voltage (8-10 us average), locked units only (RECORD-005)",
+     "where": {
+      "lock_verdict": "locked"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_pfd_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "pfd supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_cp_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "charge pump supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_vco_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "vco supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "units",
+     "column": "i_div_a",
+     "units": "A (ngspice source sign: negative = drawn from supply)",
+     "quantity": "divider_chain supply current, 8-10 us average (measured units only; RECORD-005)",
+     "where": {
+      "klt_status": "pass"
+     },
+     "coverage_columns": [
+      "arm",
+      "mos_corner",
+      "temp_c",
+      "vdd_v"
+     ]
+    }
+   ],
+   "notes": [
+    "COMPLETE COVERAGE: 17 of 17 units carry a measured verdict (16 locked, 1 not_locked, 0 without); every 3.3 V condition (5 MOS corners x 3 temperatures) and the 3.0 V endpoint locks, the 3.6 V endpoint does not. One grid run per unit, plus two bit-identical repeats (mos_ss/125 C: the grid's own shard vs RECORD-004's pre-grid probe; mos_tt/27 C/3.6 V: the repeat issue #672 asked for). Nineteen fleet jobs across RECORD-004 and RECORD-005, all in the job history.",
+    "FAILURE RETAINED, TWICE: mos_tt/27 C/3.6 V does NOT lock on either of its two runs (RECORD-004's klt-sim-6aced2f75012 and RECORD-005's klt-sim-c7f25e190dff on a different spot instance 2 h 42 min later): the two reports' 94 t_ref, 94 t_fb and 1320 t_clk crossings and all seven .meas scalars are equal crossing for crossing, so the verdict is a deterministic property of the frozen deck, not a one-instance numerical fluke. 15/19 full FB periods at exactly 64 clk edges, 2 at 63, 2 at 65; longest dual-lock run 12 cycles against the 20 the criterion needs. Failing block named divider_chain: vctrl settled mid-range at 1.348 V (1.291-1.543 V over 8-10 us), the value RECORD-003 locked at on the earlier chain, ruling out vco reach / cp drive, and the in-loop VCO period is clean. Stage attribution is not isolated; it belongs with the divider trackers (#514, #735). The repeat is scored separately under 3v6-repeat/ and the original supplies the units row (the scorer takes the first passing attempt).",
+    "16 locked units: warm-started lock 213-2240 ns, 73-92 cycles held to the end of the window, final-20-cycle static phase 1.103-2.264 % of T_ref (each of those 20 cycles within 2.334 %, under the 5 % criterion with about 2.2x margin at the worst corner mos_fs/-40 C), f_vco 599.979-600.048 MHz, settled vctrl 1.046-1.401 V, exactly 64 clk edges in every full FB period. All five -40 C units lock. The four plain-start units span 1.870-2.264 % (mos_sf to mos_fs). The mos_ss uic unit falls inside that range at 1.878 %. The five 125 C units span 1.103-1.565 %.",
+    "Same operating point, solver line, warm start and window as RECORD-003; both the cp sizing (Amendment 1) and the divider first stage (DR-018) differ, so changes are not attributed to either. Sixteen lock in both records but not the same sixteen: mos_ss/125 C locks only here (1.103 %, the smallest static phase of the seventeen) and mos_tt/27 C/3.6 V locked only in RECORD-003 (960 ns, 1.945 %). Of the fifteen locked in both, the warm lock time is unchanged on ten and moved on five (320 -> 213, 2027 -> 2133, 853 -> 960, 640 -> 2240, 1707 -> 1813 ns); static phase moved -0.20 to +0.37 pp; settled vctrl differs by at most 4.76 mV; i_div is 2.1-2.7 % and i_vco 0.9-1.4 % higher over all seventeen units. RECORD-010's largest open-loop prediction at 10 uA and 9.375 MHz is 1.41 % of T_ref (3.67 % belongs to 24.4058 MHz); thirteen of the sixteen locked means exceed it (up to 2.264 %), all inside the 5 % lock criterion.",
+    "REPRODUCIBILITY OBSERVED: two units run twice on separate m6i.4xlarge spot instances agree to the last printed digit (12-digit numdgt), one locked and one not locked; the fleet's simulator-determinism premise RECORD-003 and RECORD-004 relied on is here observed rather than assumed. DC operating point: on the four plain-start -40 C units dynamic gmin stepping failed and source stepping recovered (klt warning nonconvergence), a DC homotopy path, not a transient failure; no timestep_too_small abort at any unit.",
+    "NOT THE CURRENT CIRCUIT: the frozen divider uses div23_cell at XD1/XD2 and earlier XD0 logic (the committed divider_chain.spice uses div23_cell_fast and changed XD0 logic), and the VCO buffer has also changed. vco frozen from design/sg13cmos5l/netlist @3da79b6 (the export RECORD-003 used; predates the #356 XBUF1 redraw), ideal MOM-cap substitution at the campaign values, VCO decap omitted, res_typ, no behavioural-divider control arm, no random draws or seeds.",
+    "Scheduling disclosure: RECORD-004's grid ran as one --batch-set with --max-concurrent-jobs 8 over the requests' 2; five of its shards were launched by that client after RECORD-004's 17:52Z harvest and are collected here per shard by job id (a --collect-partial on the older shard map is refused by the installed client for a missing options.ngspice_init fingerprint). The six never-launched units and the 3.6 V repeat were submitted as a seven-member --batch-set with --wait-for-capacity 600 --capacity-retries 3 --max-in-flight 7: five single-unit slices of the frozen 3v3.request.json (identical except the one corners.units entry, which is what the fleet receives per shard anyway), the frozen cold-uic.request.json unmodified, and a byte-identical copy of 3v6.request.json under a new stem (corners/row7-completion/requests/). Same units, decks and closure; nothing rebuilt. The pred_divider column describes RECORD-001's ideal-clock sweep and bounds nothing on the DR-018 divider.",
+    "All 17 conditions meet R-2's 5 % phase limit in every one of the final 20 cycles. On both 3.6 V runs the divider miscount breaks the 1 % frequency limit in 7 of those cycles (peak absolute frequency error 1.712 %, peak absolute phase error 3.695 % of T_ref). Row 7 stays open. These measurements cover the frozen schematic only and propose no value for rows 7, 10 or 11."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial",
+    "divider-speed",
+    "cp-dumpbuf-nominal-only"
+   ],
+   "record_sha256": "c7c90167aee23ab0098648ded6bf2eb14d7f3c051f29dccc2f3be8991bb0ccd8"
   },
   {
    "id": "closed-loop-pfd-parity-rerun",
@@ -5734,6 +6361,141 @@
     "pvt-axes-partial"
    ],
    "record_sha256": "d1c130b333ed812d7fe1043d296f2931d0b8ef5af1a27b32143aeb2737bba0c7"
+  },
+  {
+   "id": "g2-lock-detector-fullpvt-two-sign",
+   "section": "sg13g2",
+   "pdk": "SG13G2",
+   "status": "current",
+   "dut_revision": "design/netlist/lock_detector.spice at 4221ad54, with the issue #302 sizing",
+   "context": "schematic, pre-layout",
+   "conditions": "135 combinations of five MOS corners, three matched resistor/MIM corner pairs, three temperatures and three supplies (3.0, 3.3, 3.6 V). Both phase-error signs at 3.5, 24.4 and 50 MHz. Fleet ngspice-47 used the same SG13G2 PDK artifact on all 20 contributing jobs. The 16 shared files match the staged manifest. RECORD-004 traces the capacitor subcircuit to the verified artifact build input.",
+   "method": "One bare and loaded rising-delay measurement per combination. PFD-style pulses bracket assertion from a discharged start and release from a charged start using the settled flag.",
+   "record": "sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md",
+   "tables": [
+    {
+     "id": "delay",
+     "path": "sim/sg13g2-lock-detector-window/corners/fullpvt_delay.csv",
+     "sha256": "5830d35eff28bcbefc9dd0fb06c171245da2dd65e6649dca441ed66d0f0e1e6c"
+    },
+    {
+     "id": "trips_3p5mhz",
+     "path": "sim/sg13g2-lock-detector-window/corners/fullpvt_trips_3p5mhz.csv",
+     "sha256": "2618b947b6c4f257161edd23274b504281fe86a86428612c529ec997d7d711d1"
+    },
+    {
+     "id": "trips_24p4mhz",
+     "path": "sim/sg13g2-lock-detector-window/corners/fullpvt_trips_24p4mhz.csv",
+     "sha256": "383a40598029899c312d3bf9b6433e6257ff1a2bdb9d4b3fd0a7691cd191c39c"
+    },
+    {
+     "id": "trips_50mhz",
+     "path": "sim/sg13g2-lock-detector-window/corners/fullpvt_trips_50mhz.csv",
+     "sha256": "f3338e493287b69fc7192b972e4474a8082683b92d5773bb6e762926e07809b2"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "delay",
+     "column": "t_bare_s",
+     "units": "s",
+     "quantity": "bare rising delay",
+     "coverage_columns": [
+      "mos",
+      "res",
+      "cap",
+      "temp_c",
+      "vsup_v"
+     ]
+    },
+    {
+     "table": "delay",
+     "column": "t_loaded_s",
+     "units": "s",
+     "quantity": "loaded rising ERR-to-ERRD delay",
+     "coverage_columns": [
+      "mos",
+      "res",
+      "cap",
+      "temp_c",
+      "vsup_v"
+     ]
+    },
+    {
+     "table": "trips_3p5mhz",
+     "column": "a_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the assertion bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "sign",
+      "fref_hz"
+     ]
+    },
+    {
+     "table": "trips_3p5mhz",
+     "column": "d_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the release bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "sign",
+      "fref_hz"
+     ]
+    },
+    {
+     "table": "trips_24p4mhz",
+     "column": "a_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the assertion bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "sign",
+      "fref_hz"
+     ]
+    },
+    {
+     "table": "trips_24p4mhz",
+     "column": "d_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the release bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "sign",
+      "fref_hz"
+     ]
+    },
+    {
+     "table": "trips_50mhz",
+     "column": "a_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the assertion bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "sign",
+      "fref_hz"
+     ]
+    },
+    {
+     "table": "trips_50mhz",
+     "column": "d_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the release bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "sign",
+      "fref_hz"
+     ]
+    }
+   ],
+   "notes": [
+    "An open upper bracket has no numeric upper edge. The trip tables identify unresolved rows, including solver failures and partial refinement at 24.4 MHz."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "record_sha256": "66f49d913b008ea389a60a4b078ffb8c1c3c62b6e03188c0fc5ab02153e32c73"
   },
   {
    "id": "g2-divider-repair",
@@ -6734,6 +7496,101 @@
     "lock-detector-pvt"
    ],
    "record_sha256": "89266dafc8e283aa0532706596fbb790c1c83ccd9c14f659e4c8eaff738b0e5d"
+  },
+  {
+   "id": "lock-detector-bodyfix-pinned-ladder-and-settling",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "lock_detector_bodyfix.spice, the frozen RECORD-011 cell with XRPU bulk on VSS; historical 125 C check on lock_detector_hystfix.spice (RECORD-003)",
+   "context": "schematic, pre-layout",
+   "conditions": "Reference-leading ladders at 3.5 and 24.4 MHz across 19 real-DUT cases and two ideal-capacitor controls. Fleet ngspice-47 used staged ihp-sg13cmos5l 607e18d4 and ihp-sg13g2 5cccb161 model bytes. The historical single-point extension used ngspice-47 locally with the same pinned cards and rebuilt SG13G2 OSDI objects.",
+   "method": "Repeat the RECORD-011 bench on pinned models. Compare both initial states through 60 us at 3.5 MHz, mos_tt/res_bcs, 3.3 V: 27 C bodyfix and 125 C hystfix, with a 125 C bodyfix control. Observe all cycles from 20 to 60 us on hystfix.",
+   "record": "sim/sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md",
+   "tables": [
+    {
+     "id": "window",
+     "path": "sim/sg13cmos5l-lock-detector-window/corners/window_pinned303.csv",
+     "sha256": "2ee284dfacde951f0fbc1f9f183c533d652755280902f9d484f313481d2bf8fc"
+    },
+    {
+     "id": "grades",
+     "path": "sim/sg13cmos5l-lock-detector-window/corners/ladder_grades_pinned303.csv",
+     "sha256": "c2976aa4b0b72e9ec9d0a2d5a467cbcacb1f2fa033f72a035af41cb0099ea7f8"
+    },
+    {
+     "id": "settling",
+     "path": "sim/sg13cmos5l-lock-detector-window/corners/settling_checks_pinned303.csv",
+     "sha256": "610f4a1f21735238da1e01e992784cc1a19e22ede415c2abb0c1d0594754f5d2"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "window",
+     "column": "twin_r_s",
+     "units": "s",
+     "quantity": "real-DUT rising window width",
+     "coverage_columns": [
+      "mos_corner",
+      "res_corner",
+      "temp_c",
+      "vsup_v"
+     ],
+     "where": {
+      "dut_variant": "real"
+     }
+    },
+    {
+     "table": "grades",
+     "column": "a_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the assertion bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "fref_hz"
+     ],
+     "where": {
+      "dut_variant": "real"
+     }
+    },
+    {
+     "table": "grades",
+     "column": "d_hi_ns",
+     "units": "ns",
+     "quantity": "upper edge of the release bracket",
+     "coverage_columns": [
+      "corner_tag",
+      "fref_hz"
+     ],
+     "where": {
+      "dut_variant": "real"
+     }
+    },
+    {
+     "table": "settling",
+     "column": "lock_min_v",
+     "units": "V",
+     "quantity": "minimum LOCK voltage in the final observation window from a discharged start",
+     "coverage_columns": [
+      "temp_c",
+      "tau_ns",
+      "dut"
+     ],
+     "where": {
+      "to_s": "6e-05",
+      "start": "discharged",
+      "window": "29"
+     }
+    }
+   ],
+   "notes": [
+    "The ladder covers the reference-leading sign only. The 50 MHz point and interior frequencies remain open."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "record_sha256": "fd5c3318967b5fb33a1c88716b921ab48937107c3a99b607d19f6c4f30eda5a8"
   },
   {
    "id": "vco-duty-cycle-xbuf1-resize-issue188",
@@ -8442,7 +9299,7 @@
    "status": "current",
    "dut_revision": "design/sg13cmos5l/netlist/vco.spice frozen at commit c62d98c9 (netlist-snapshots/vco.spice)",
    "context": "schematic, open loop, free-running ring with injected calibrated trrandom noise sources",
-   "conditions": "method bench at ONE corner (mos_tt/res_typ, 27C, 3.3V, band 00, VCTRL=1.5V) plus the committed per-op PVT calibration (3 bundles x bands 00/11 x VCTRL 1.5/2.1, fleet jobs klt-sim-39e7c6d71222 + klt-sim-e86689a78f3b, ngspice-47); the seeded PVT grid itself is parked on the batch runner image (2AMLogic/2am#8459), not on the closed klt seed issue",
+   "conditions": "Method bench at one corner (mos_tt/res_typ, 27 C, 3.3 V, band 00, VCTRL=1.5 V), plus the earlier per-point calibration (3 bundles x bands 00/11 x VCTRL 1.5/2.1, fleet jobs klt-sim-39e7c6d71222 and klt-sim-e86689a78f3b, ngspice-47). The seeded campaign on the verified cold-start closure is pending.",
    "method": "transient-noise injection: one aggregate white current source per ring stage (trrandom gaussian, ts=10ps), calibrated against .noise on a linear-biased single vco_stage; crossings of the buffered output",
    "record": "sim/sg13cmos5l-vco-period-jitter/records/RECORD-001-period-jitter-method.md",
    "extra_records": [
@@ -8521,12 +9378,106 @@
    ],
    "gap_ids": [
     "no-ratified-spec",
-    "vco-period-jitter-campaign-parked"
+    "vco-period-jitter-pinned-campaign"
    ],
    "record_sha256": "e2c495a002841dce7ae51f4e99794518efec82960674a1f4668147511c04f18c",
    "extra_records_sha256": [
     "ad0e80abba16d1fe4ae4c3a4d0123cb114feec96ea452effceb5533c22a0e90a"
    ]
+  },
+  {
+   "id": "sg13cmos5l-vco-period-jitter-broker-fleet",
+   "section": "superseded",
+   "pdk": "SG13CMOS5L artifact-broker installation, closure identified by source hashes in broker-closure.csv",
+   "status": "historical",
+   "dut_revision": "design/sg13cmos5l/netlist/vco.spice frozen at commit c62d98c9 (netlist-snapshots/vco.spice)",
+   "context": "Schematic, open-loop free-running ring, pre-#354 buffer",
+   "conditions": "12 PVT units (typ/slow/fast at 27/125/-40 C, bands 00/11, VCTRL 1.5/2.1 V, seeds 42\u201353), and six reference-point supply units (0, 1 MHz and 100 MHz, noise-on and noise-off, seed 42). Batch runner klt 0.10.0, ngspice-47.",
+   "method": "transient-noise injection: one aggregate white current source per ring stage (trrandom gaussian, ts=10ps), calibrated against .noise on a linear-biased single vco_stage; crossings of the buffered output",
+   "record": "sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md",
+   "tables": [
+    {
+     "id": "pvt",
+     "path": "sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/pvt_jitter.csv",
+     "sha256": "ce946ed54bc5badb32a89e759501e11f221d4a9e3703c1b0cccecf256df64033"
+    },
+    {
+     "id": "ripple",
+     "path": "sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/ripple.csv",
+     "sha256": "9afc44574ac585fd4cff0b8c0d5d040f872e42978a6b11b6b837becf4ce1e7d4"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "pvt",
+     "column": "rms_jitter_s",
+     "units": "s",
+     "quantity": "period jitter rms, seeded PVT campaign units (one seed per point, n=1000 periods, .tran 10p, calibrated per-point sigma)",
+     "coverage_columns": [
+      "bundle",
+      "band_code",
+      "vctrl_v",
+      "seed"
+     ]
+    },
+    {
+     "table": "pvt",
+     "column": "rms_pct_of_period",
+     "units": "%",
+     "quantity": "period jitter rms as % of period, seeded PVT campaign units",
+     "coverage_columns": [
+      "bundle",
+      "band_code",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "pvt",
+     "column": "pp_jitter_s",
+     "units": "s",
+     "quantity": "period jitter peak-to-peak, seeded PVT campaign units",
+     "coverage_columns": [
+      "bundle",
+      "band_code",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "ripple",
+     "column": "det_mod_pp_s",
+     "units": "s",
+     "quantity": "Deterministic period modulation peak-to-peak, noise-off ripple units compared with the zero-ripple noise-off baseline",
+     "where": {
+      "sigma_a": "0.00000e+00"
+     },
+     "coverage_columns": [
+      "unit",
+      "ripple_hz"
+     ]
+    },
+    {
+     "table": "ripple",
+     "column": "resid_rms_s",
+     "units": "s",
+     "quantity": "Residual period jitter rms in the noise-on ripple units after subtracting the noise-off estimate",
+     "coverage_columns": [
+      "unit",
+      "ripple_hz"
+     ],
+     "where": {
+      "sigma_a": "7.68923e-07"
+     }
+    }
+   ],
+   "notes": [
+    "The broker source hash for sg13g2_moshv_mod.lib differs from the cold-start pin pair. The nominal probe matches RECORD-001 at the reference point. The pinned #518 campaign still needs calibration and a fleet run on the verified closure.",
+    "White-thermal floor on the frozen DUT. The ripple measurements use an illustrative 3000 ohm schematic-level source impedance. Their deterministic estimate uses the noise-off twins because seed-matched subtraction at 1 MHz leaks 2.35 ps peak-to-peak."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "vco-period-jitter-pinned-campaign"
+   ],
+   "record_sha256": "46025262587952372f5be3ee10f4d447209e52f0fff897f03e4f37489965844b"
   },
   {
    "id": "vco-decap-momcap-rerun316",
