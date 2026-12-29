@@ -19,24 +19,6 @@
    "first_fail_mhz": null
   },
   {
-   "mos": "mos_fs",
-   "temp": 27.0,
-   "vdd": 3.3,
-   "n_nominal": 64,
-   "p_word": "000000",
-   "last_exact_mhz": 1562.0,
-   "first_fail_mhz": null
-  },
-  {
-   "mos": "mos_fs",
-   "temp": 27.0,
-   "vdd": 3.3,
-   "n_nominal": 127,
-   "p_word": "111111",
-   "last_exact_mhz": 1562.0,
-   "first_fail_mhz": null
-  },
-  {
    "mos": "mos_sf",
    "temp": 27.0,
    "vdd": 3.3,
@@ -47,24 +29,6 @@
   },
   {
    "mos": "mos_sf",
-   "temp": 27.0,
-   "vdd": 3.3,
-   "n_nominal": 127,
-   "p_word": "111111",
-   "last_exact_mhz": 1562.0,
-   "first_fail_mhz": null
-  },
-  {
-   "mos": "mos_ss",
-   "temp": 27.0,
-   "vdd": 3.3,
-   "n_nominal": 64,
-   "p_word": "000000",
-   "last_exact_mhz": 1562.0,
-   "first_fail_mhz": null
-  },
-  {
-   "mos": "mos_ss",
    "temp": 27.0,
    "vdd": 3.3,
    "n_nominal": 127,
@@ -93,28 +57,10 @@
   {
    "mos": "mos_tt",
    "temp": 27.0,
-   "vdd": 2.97,
-   "n_nominal": 64,
-   "p_word": "000000",
-   "last_exact_mhz": 1562.0,
-   "first_fail_mhz": null
-  },
-  {
-   "mos": "mos_tt",
-   "temp": 27.0,
-   "vdd": 2.97,
-   "n_nominal": 127,
-   "p_word": "111111",
-   "last_exact_mhz": 1562.0,
-   "first_fail_mhz": null
-  },
-  {
-   "mos": "mos_tt",
-   "temp": 27.0,
    "vdd": 3.3,
    "n_nominal": 64,
    "p_word": "000000",
-   "last_exact_mhz": 1562.0,
+   "last_exact_mhz": null,
    "first_fail_mhz": null
   },
   {
@@ -123,7 +69,7 @@
    "vdd": 3.3,
    "n_nominal": 127,
    "p_word": "111111",
-   "last_exact_mhz": 1562.0,
+   "last_exact_mhz": null,
    "first_fail_mhz": null
   },
   {

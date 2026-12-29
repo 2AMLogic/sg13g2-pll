@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -21,6 +22,7 @@ BENCH = HERE.parent
 COLLECTOR = HERE / "collect_maxfreq.py"
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 sys.path.insert(0, str(BENCH.parent / "tools"))
+from frontends.swallow_evidence import swallow_vectors  # noqa: E402
 from gen_maxfreq_requests import frontend_units  # noqa: E402
 from test_stage_pinned_pdk import make_synthetic_pdk  # noqa: E402
 # Archived sweep -> (committed corners directory, committed generator directory).
@@ -99,20 +101,56 @@ class FrequencyMerge(unittest.TestCase):
                 self.assertEqual(firstfail["mos_tt", 27, 3.3, 64], 1136)
                 self.assertFalse((out / "manifest.json").exists())
 
-    def test_complete_coarse_grid_is_one_sided_at_every_corner(self):
-        """RECORD-008: the tspc_mstg_xd2 coarse archive holds all 288 units (9 corners x
-        2 codes x 16 frequencies), so every cell is exact up to the band top and none
-        is unmeasured; the interrupted-nominal case it used to assert is covered by
-        test_interruption_does_not_turn_a_partial_sweep_into_a_full_sweep below."""
-        archive = HERE / "frontends/tspc_mstg_xd2/corners"
+    def test_interrupted_coarse_run_has_no_measured_bound(self):
+        dut = HERE / "frontends/tspc_mstg_xd2"
+        archive = dut / "corners"
+        with (archive / "maxfreq-coarse.csv").open() as f:
+            evidence = list(csv.DictReader(f))
+        self.assertEqual(Counter(row["verdict"] for row in evidence),
+                         {"exact": 160, "engine-error": 32})
+        report = json.loads((dut / "coarse_tt27c.report.json").read_text())
+        receipt = json.loads((dut / "run-coarse_tt27c/batch-receipt.json").read_text())
+        self.assertEqual(receipt["job_id"], "klt-sim-47a1f0ec9e1f")
+        self.assertEqual(report["environment"]["remote"]["job_id"], receipt["job_id"])
+        self.assertEqual(report["errored"], 32)
+        self.assertEqual({row["unit"] for row in evidence if row["verdict"] == "engine-error"},
+                         {unit["id"] for unit in report["units"]})
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             shutil.copy(archive / "maxfreq-coarse.csv", out)
             result = run(COLLECTOR, "--merge", str(out), "--outdircorners", str(out))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assert_matches_archive(out, out, archive, archive.parent)
-            with (out / "maxfreq-coarse.csv").open() as f:
-                self.assertEqual(sum(1 for _ in csv.DictReader(f)), 288)
+            with (out / "max-freq-by-corner.csv").open() as f:
+                rows = list(csv.DictReader(f))
+            nominal = [r for r in rows if (r["mos_corner"], r["temp_c"], r["vdd_v"])
+                       == ("mos_tt", "27", "3.3")]
+            self.assertEqual({r["n_nominal"] for r in nominal}, {"64", "127"})
+            for row in nominal:
+                self.assertEqual(row["bound"], "unmeasured")
+                for field in ("last_exact_fin_mhz", "first_fail_fin_mhz", "resolution_mhz"):
+                    self.assertEqual(row[field], "NA")
+            self.assertEqual(sum(r["last_exact_fin_mhz"] == "1562" for r in rows), 10)
+            self.assertEqual(frontend_units("firstfail", out / "brackets.json"), [])
+            brackets = json.loads((out / "brackets.json").read_text())["cells"]
+            unmeasured = [(c["mos"], c["temp"], c["vdd"], c["n_nominal"]) for c in brackets
+                          if c["last_exact_mhz"] is None and c["first_fail_mhz"] is None]
+            self.assertEqual(unmeasured, [("mos_tt", 27, 3.3, 64), ("mos_tt", 27, 3.3, 127)])
+
+    def test_complete_coarse_grid_is_one_sided_at_every_corner(self):
+        """Recount RECORD-008 and merge its observations for all nine corners."""
+        archive = HERE / "frontends/tspc_mstg_xd2/record-008/corners"
+        replay = run(HERE / "replay_record_008.py", "coarse")
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertEqual(replay.stdout.encode(), (archive / "maxfreq-coarse.csv").read_bytes())
+        self.assertEqual(Counter(row["verdict"] for row in csv.DictReader(replay.stdout.splitlines())),
+                         {"exact": 288})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "maxfreq-coarse.csv").write_text(replay.stdout)
+            result = run(COLLECTOR, "--merge", str(out), "--outdircorners", str(out))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assert_matches_archive(out, out, archive, archive.parent)
             with (out / "max-freq-by-corner.csv").open() as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 18)
@@ -130,6 +168,24 @@ class FrequencyMerge(unittest.TestCase):
             unmeasured = [(c["mos"], c["temp"], c["vdd"], c["n_nominal"]) for c in brackets
                           if c["last_exact_mhz"] is None and c["first_fail_mhz"] is None]
             self.assertEqual(unmeasured, [])
+
+    def test_sized_endpoint_replay_and_swallow_attribution(self):
+        archive = HERE / "frontends/dynamic_tg_sized/corners"
+        result = run(HERE / "replay_record_008.py", "detail")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.encode(), (archive / "maxfreq-detail.csv").read_bytes())
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        self.assertEqual(Counter(row["verdict"] for row in rows), {"exact": 28, "miscount": 8})
+        periods = Counter()
+        for row in rows:
+            self.assertEqual(row["scored_periods"], "5")
+            if row["verdict"] == "miscount":
+                self.assertEqual((row["n_nominal"], row["fin_mhz"]), ("127", "1562"))
+                art = json.loads((archive / f"edges_{row['unit']}.json").read_text())
+                self.assertEqual(art["stage_counts"]["ck"], [int(n) for n in row["counts"].split()])
+                periods.update((n, tuple(vec)) for n, vec in
+                               zip(art["stage_counts"]["ck"], swallow_vectors(art["stage_counts"])))
+        self.assertEqual(periods, {(125, (1, 0, 1, 1, 1)): 30, (128, (2, 1, 1, 1, 1)): 10})
 
     def test_interruption_does_not_turn_a_partial_sweep_into_a_full_sweep(self):
         with tempfile.TemporaryDirectory() as tmp:

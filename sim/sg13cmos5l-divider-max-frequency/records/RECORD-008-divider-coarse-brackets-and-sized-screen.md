@@ -1,4 +1,4 @@
-# RECORD-008: tspc_mstg_xd2 divides exactly for N=64 and N=127 at all 16 coarse frequencies at all 9 corners (the four brackets RECORD-007 left open completed, 288 of 288 units), and the dynamic_tg_sized nine-corner endpoint screen
+# RECORD-008: Four additional tspc_mstg_xd2 coarse runs and the dynamic_tg_sized endpoint screen
 
 Issue #514. Part of #16 (row 3 context). Bench: `sim/sg13cmos5l-divider-max-frequency/`. Continues
 RECORD-007 (the all-code sweep and five of the nine coarse brackets of the landed design) and
@@ -7,21 +7,23 @@ landing), DR-012.
 
 ## What this record claims
 
-1. **The four coarse corners RECORD-007 could not launch are measured**: at `mos_tt`/27 C/3.3 V,
+1. **The four coarse corners left unmeasured in RECORD-007 now have observations.** At `mos_tt`/27 C/3.3 V,
    `mos_ss`/27 C/3.3 V, `mos_fs`/27 C/3.3 V and `mos_tt`/27 C/2.97 V, `tspc_mstg_xd2` divides exactly
    for N=64 and N=127 at every one of the 16 swept frequencies (640 to 1536 MHz in 64 MHz steps, then
    1562 MHz), five scored FB periods each. 128 of 128 requested units exact, 0 miscounting.
-2. **With RECORD-007's five corners, the coarse grid is complete: 288 of 288 units exact, 9 of 9
-   corners, both codes.** Every cell's bracket is one-sided, exact up to the band top: there is no
-   first failure to interpolate (`refine`) and none to attribute (`firstfail`) anywhere on the star.
+2. **With RECORD-007's five corners, the combined replay gives 288 of 288 exact observations.**
+   All 18 corner/code cells are one-sided at the band top in the replay. The four new
+   coarse corners are provisional for the historical PDK because their archived reports lack
+   worker-side model and OSDI hashes. The bound on the historical closure remains the
+   five corners in RECORD-007 until those hashes can be established for the new jobs.
 3. **The `dynamic_tg_sized` endpoint screen (36 units) closes the candidate set RECORD-004 opened.**
-   DR-018's 1.25x widths on the AOI31 swallow gate change nothing that matters: the design is exact at
+   With DR-018's 1.25x widths on the AOI31 swallow gate, the design is exact at
    640 MHz for both codes at all 9 corners and at 1562 MHz for N=64 at all 9 corners, and miscounts for
    N=127 at 1562 MHz at 8 of 9 corners, exact only at `mos_tt`/-40 C, exactly as the unit-width
    `dynamic_tg` does. Two of the eight miscounts move (126 to 125 at `mos_ss`, 128 to 125 at 125 C); none
-   closes. `ck1` is the first stage count to depart at the 125s and every later stage is at the N=127
-   ideal; at the 128s the cascade is the N=127 ideal under a wrong CK count. XD0 remains the limiting
-   stage of this family, as RECORD-004 and RECORD-005 found, and it is not a candidate for the band top.
+   closes. The per-stage counts show a missed swallow at XD1 in every 125-count period
+   and a double swallow at XD0 in every 128-count period. The worker-side model and
+   OSDI hashes for the endpoint screen are also unavailable.
 
 RECORD-007's 576 of 576 all-code result at 1562 MHz, its retimed-FB capture table and its `VDD_DIV`
 currents are unchanged: this pass reruns nothing of theirs. Spec row 3's bound, R-3 and row 1's
@@ -44,41 +46,52 @@ generator on `origin/main` at `1ceaece5`. Every deck hash was compared with its 
 `--expected-manifest testbench/maxfreq/staged_pdk.sha256.csv`, which checks the eleven staged files
 against the recorded manifest before staging; the decks and the manifest came out identical again.
 
-### The pinned closure on this host
+### Model staging and executed-input evidence
 
-The eleven model and OSDI files were staged from a scratch `ihp-sg13cmos5l` tree whose
-`libs.tech/ngspice/{models,osdi}/` entries are per-file symlinks to the eleven pinned files of the
-sibling `ihp-sg13g2` tree on this worker (`/home/ubuntu/share/pdk/ihp-sg13g2`, the `v0.3.0` install).
-The rendered `staged_pdk.sha256.csv` equals RECORD-007's and RECORD-001's in all eleven rows, source
-paths included, so the decks read the same `607e18d4...` closure every earlier record of this bench
-read. As RECORD-007 found, the host's own `ihp-sg13cmos5l` install (`f7bca326`, artifact-broker copy)
-differs from the pin in all eleven files and was not staged. On the fleet, each unit's `unit.json`
-records the sha256 of every include it read; for the units of this pass those equal the committed
-manifest (checked on `n127_mos_tt_27c_2v97_f0640` and the eleven includes of its directory).
+On the submit host, the eleven model and OSDI files were staged from a scratch
+`ihp-sg13cmos5l` tree whose `libs.tech/ngspice/{models,osdi}/` entries link to the
+corresponding files in the sibling `ihp-sg13g2` installation at
+`/home/ubuntu/share/pdk/ihp-sg13g2` (`v0.3.0`). The rendered
+`staged_pdk.sha256.csv` matches all eleven file hashes and source paths in the
+RECORD-007 and RECORD-001 manifests. This verifies the intended historical closure
+at submission.
+
+The four new coarse reports and the endpoint report each give
+`models_lib_comparison.reason = runner_hash_unavailable`. All 164 units have
+null `include_sha256`, including `n127_mos_tt_27c_2v97_f0640`. The available deck
+hashes identify the top-level decks. The worker environment identifies an
+installed `f7bca326` tree at `/opt/pdk`, while the archived reports leave the model
+and OSDI bytes actually read by each deck unresolved. The 128 coarse and 36 endpoint
+observations are archived with that qualification.
 
 ### The requests
 
 `coarse_<corner>.request.json` for `tt27c`, `ss27c`, `fs27c` and `tt2v97` are RECORD-007's committed
 per-corner splits of the `coarse` grid (32 units each, both codes x 16 frequencies of one corner),
-copied unchanged into the rendered scratch directory beside the decks; each `request_sha256` in the
-launch receipts equals its committed file's. `tt27c` is the same request bytes (`edc52fcd…`) as
-RECORD-007's Spot-interrupted launch `klt-sim-47a1f0ec9e1f`, whose 32 `engine-error` rows carried no
-verdict; this pass replaces them.
+copied unchanged into the rendered scratch directory beside the decks. Each
+receipt's `request_sha256` matches the canonical request digest computed by
+KLT's `sim_batch_shards.request_sha256` (also for `detail` below).
+`tt27c` has the same canonical digest (`edc52fcd…`) as RECORD-007's Spot-interrupted
+launch `klt-sim-47a1f0ec9e1f`. Its 32 `engine-error` rows remain in RECORD-007.
+The retry contributes measured rows to the RECORD-008 replay.
 
 `detail.request.json` for `dynamic_tg_sized` is RECORD-004's committed request (36 units, 640 and
 1562 MHz, both codes, nine corners), likewise copied beside its rendered decks.
 
-Scoring is RECORD-001's throughout, unchanged. `refine` renders nothing for a one-sided bracket and was
-not run; `firstfail` had no failure to name. The [offline replay](../testbench/frontends/README.md#replay-record-007-offline)
-rebuilds the coarse bounds from the archived phase CSV.
+Scoring follows RECORD-001. Each replayed coarse cell is one-sided, so the coarse
+observations provide no first failure for `refine` or `firstfail`. The
+[RECORD-008 offline replay](../testbench/frontends/README.md#replay-record-008-offline)
+recounts the new coarse and endpoint edges and rebuilds the combined coarse brackets
+using the preserved RECORD-007 rows.
 
 ## Results
 
 ### tspc_mstg_xd2 per-corner brackets, N=64 and N=127
 
-`corners/maxfreq-coarse.csv` and `corners/max-freq-by-corner.csv`, merged with `collect_maxfreq.py
---merge` over RECORD-007's rows. Every measured cell reads `exact at every swept frequency (up to
-1562 MHz)`.
+`testbench/frontends/tspc_mstg_xd2/record-008/corners/` holds `maxfreq-coarse.csv` and
+`max-freq-by-corner.csv`, with `collect_maxfreq.py --merge` applied to the recovered
+coarse observations. Every cell reads `exact at every swept frequency (up to 1562 MHz)`.
+The four RECORD-008 jobs in the table are provisional for the historical PDK.
 
 | Corner | N=64: exact frequencies of 16 | N=127: exact frequencies of 16 | Job |
 | --- | --- | --- | --- |
@@ -98,17 +111,20 @@ every one `pass`, five scored periods each, every count equal to N; 94 to 378 s 
 16-vCPU spot worker (`m6i.4xlarge`, eight units at a time), 790 s for `tt27c`, 803 s for `tt2v97`,
 846 s for `fs27c` and 785 s for `ss27c`.
 
-Against RECORD-001: the committed chain's last exact frequency for N=64 was 880 to 1312 MHz across the
-star, and N=127 was exact only up to 656 to 880 MHz at eight corners with no exact point at
-`mos_tt`/125 C. The landed chain has no failure on the 16-point grid at any corner, for either code,
-so its schematic-level bound is the band top at every corner: 1562 MHz, one-sided.
+In RECORD-001, the committed chain's last exact frequency for N=64 was 880 to 1312 MHz
+across the star. For N=127 it was 656 to 880 MHz at eight corners, with no exact
+point at `mos_tt`/125 C. The landed chain's observed schematic-level result across
+the nine corners is one-sided at 1562 MHz for both codes. The four provisional
+corners still need worker-side closure evidence before that bound can be attributed
+to the same PDK bytes across the star.
 
 ### dynamic_tg_sized endpoint screen
 
 Each cell is `exact` (every scored FB period counts N) or the miscount with the per-stage counts
 `ck/ck1` of every scored period. `testbench/frontends/dynamic_tg_sized/corners/maxfreq-detail.csv`,
 `edges_*.json` and the 1562 MHz `waves-*.csv.gz` beside it. All 36 units passed as simulations
-(ngspice-47 exit 0), 112 to 527 s each; job `klt-sim-46799962df8a` on one `m6i.4xlarge`, 1288 s.
+(ngspice-47 exit 0), 112 to 527 s each, in job `klt-sim-46799962df8a` on one
+`m6i.4xlarge`, 1288 s. Its model and OSDI closure is unverified on the worker.
 
 | Corner | N=64 @ 640 MHz | N=127 @ 640 MHz | N=64 @ 1562 MHz | N=127 @ 1562 MHz |
 | --- | --- | --- | --- | --- |
@@ -124,10 +140,13 @@ Each cell is `exact` (every scored FB period counts N) or the miscount with the 
 
 Against RECORD-004's `dynamic_tg` (unit-width AOI31): the same 8 corners miscount for N=127 at
 1562 MHz and the same corner, `mos_tt`/-40 C, is exact. The 1.25x swallow gate moves `mos_ss` from 126
-to 125 and 125 C from 128 to 125; `mos_ff` and 3.63 V stay at 128, the other four at 125. At every 125
-`ck1` reads 62 where N=127 needs 63 and `ck2` to `fb` read 31, 15, 7, 3, 1, the N=127 ideal; at every
-128 `ck1` to `fb` read 63, 31, 15, 7, 3, 1, the N=127 ideal, under one extra CK edge per FB period.
-So the sizing of the swallow gate moves which edges are lost, not whether any is.
+to 125 and 125 C from 128 to 125. `mos_ff` and 3.63 V stay at 128, the other four at 125.
+At 125, the counts from CK through `ck5` are 125/62/31/15/7/3. At 128, they are
+128/63/31/15/7/3. Applying `swallow_evidence.py` to each scored period gives
+XD0..XD4 = `[1,0,1,1,1]` for all 30 periods at 125 (XD1 misses a swallow) and
+`[2,1,1,1,1]` for all 10 periods at 128 (XD0 swallows twice). As RECORD-005
+explains, `ck1=62` in the shorter FB period is consistent with a single XD0
+swallow (`125 - 2*62 = 1`).
 
 Mean `VDD_DIV` current over the scoring window (mA), from `vdd_div_draw_a`:
 
@@ -143,14 +162,16 @@ Mean `VDD_DIV` current over the scoring window (mA), from `vdd_div_draw_a`:
 | `mos_tt`/27 C/2.97 V | 0.958 | 1.030 | 2.301 | 2.475 |
 | `mos_tt`/27 C/3.63 V | 1.240 | 1.333 | 3.026 | 3.217 |
 
-At 640 MHz that is 16 to 31 % below the committed chain's 1.304 to 1.949 mA at every corner, both
-codes, as for `dynamic_tg` in RECORD-004 (25 to 35 %). At 1562 MHz the N=127 current is drawn while
-the design divides by 125 or 128.
+At 640 MHz the sized design draws 26.32 to 31.70 % less than the committed chain across
+the 18 matched corner/code pairs, using the unrounded values in the archived edges.
+At 1562 MHz the N=127 current is measured while the design divides by 125 or 128
+at eight corners and by 127 at `mos_tt`/-40 C.
 
 Retimed `FB` capture edge at 1562 MHz, `analyze_waves.py` on each band-top unit's wave dump, settled
 edges only (the first four of each polarity dropped, as in RECORD-004); `rise`/`fall` is the capture
-edge of the settled DIVOUT rising and falling edges. It is RECORD-004's `dynamic_tg` table, cell for
-cell: `XFRT` is the committed cell and the sized gate does not move the DIVOUT edges across a CK rise.
+edge of the settled DIVOUT rising and falling edges. At `mos_tt`/27 C/2.97 V and
+N=64, the falling edge moves from k+1 in RECORD-004's unit-width `dynamic_tg` to
+k+2 with sizing. The other capture entries agree with that table.
 
 | Corner | N=64 rise | N=64 fall | N=127 rise | N=127 fall |
 | --- | --- | --- | --- | --- |
@@ -181,21 +202,23 @@ run locally.
 - The 16-frequency brackets of `dynamic_tg`, `tspc`, `dynamic_tg_xd2`, `tspc_xd2` and the pre-DR-019
   `committed` baseline at the nine corners (RECORD-004 and RECORD-005 screen those designs at the two
   band ends only; this record adds `dynamic_tg_sized`'s endpoints). Those brackets stay open on #514.
-  None of those designs is the landed chain, and each already has a measured N=127 failure at 1562 MHz
-  at 8 of 9 corners, so its bracket is interior to the grid where those corners are concerned.
+  The archived N=127 screens at 1562 MHz record miscounts at eight of nine corners
+  for each of `dynamic_tg` and `tspc`, one of nine for `dynamic_tg_xd2`, three of nine
+  for `tspc_xd2`, and nine of nine for `committed`. At each failing corner the endpoint
+  evidence supplies an upper failure observation for a future sweep.
 - Any extracted, layout, LVS or ERC evidence of the landed chain: #735.
 - A ruling on the retimed `FB` capture edge: DR-012's RECORD-003 question is unchanged.
 
 ## Provenance
 
-- **PDK**: PDK ihp-sg13cmos5l revision 607e18d4bd9214a52575c194b4181ef449f9252f — the closure every
-  record of this bench cites, staged byte-exact beside the decks (per-file sha256 in the rendered
+- **PDK**: PDK ihp-sg13cmos5l revision 607e18d4bd9214a52575c194b4181ef449f9252f is the intended
+  closure staged beside the decks on the submit host (per-file sha256 in the rendered
   `staged_pdk.sha256.csv`, names, source paths and hashes identical to RECORD-001's
   `testbench/maxfreq/staged_pdk.sha256.csv` and RECORD-007's
   `testbench/frontends/tspc_mstg_xd2/staged_pdk.sha256.csv`; closure into PDK ihp-sg13g2 revision
   5cccb161f7492697cfa52eb14dc03beb00bdca9e). That is the former `ihp-sg13cmos5l` pin, marked for this
-  record by its `old-revision` addendum (`ADDENDUM-008`). The worker's `/opt/pdk` is the `f7bca326`
-  install; the decks read the staged files, not it. Reruns on `f7bca326` are #250.
+  record by its `old-revision` addendum (`ADDENDUM-008`). The executed closure for
+  the five jobs remains unverified. Reruns on `f7bca326` are tracked in #250.
 - **DUTs**: `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`, staged as `decks/divider_chain.spice`
   (sha256 `20cdd1b3a0dcabe2…`); `netlist-snapshots/divider_chain_dynamic_tg_sized.spice` (sha256
   `e3c8e2fd01723855…`), staged the same way for the `detail` request. Each scratch directory's
@@ -207,9 +230,12 @@ run locally.
   `coarse_tt2v97` job `klt-sim-73f80976b723` (12:29:39Z, 803 s), `coarse_fs27c` job
   `klt-sim-f93ac158fe55` (13:02:36Z, 846 s), `coarse_ss27c` job `klt-sim-5ff0f5d2d4fb` (13:17:24Z,
   785 s), `dynamic_tg_sized` `detail` job `klt-sim-46799962df8a` (12:31:01Z, 1288 s). Receipts are in
-  `run-<request>/submit.json` and `batch-receipt.json`; `coarse_<corner>.report.json` and
-  `detail.report.json` name the job in `environment.remote`.
-- **Scoring**: `testbench/collect_maxfreq.py --phase coarse` into `testbench/frontends/tspc_mstg_xd2/corners/`
-  for each coarse corner (the same directory as RECORD-007's rows), then `--merge` for
-  `max-freq-by-corner.csv` and `brackets.json`; `--phase detail` into
-  `testbench/frontends/dynamic_tg_sized/corners/`.
+  `run-<request>/submit.json` and `batch-receipt.json` under
+  `testbench/frontends/tspc_mstg_xd2/record-008/` for the four coarse jobs and
+  `testbench/frontends/dynamic_tg_sized/` for the endpoint job. The adjacent
+  `coarse_<corner>.report.json` and `detail.report.json` name the job in `environment.remote`.
+- **Scoring**: `collect_maxfreq.py --phase coarse` for each coarse job and
+  `--phase detail` for the endpoint job. RECORD-008's coarse replay overlays
+  the new observations on RECORD-007's published rows and runs `--merge` to
+  produce `max-freq-by-corner.csv` and `brackets.json`. The archived input files
+  for the earlier record remain in their original locations.

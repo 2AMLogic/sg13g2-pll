@@ -227,12 +227,40 @@ cmp "$replay/coarse/max-freq-by-corner.csv" "$out/corners/max-freq-by-corner.csv
 cmp "$replay/brackets.json" "$out/brackets.json"
 ```
 
-The coarse half of that replay now merges all 288 rows: RECORD-008 collected the
-four corners RECORD-007 could not launch (`coarse_tt27c`, `coarse_ss27c`, `coarse_fs27c`,
-`coarse_tt2v97`) into the same `corners/` archive, so `max-freq-by-corner.csv` and
-`brackets.json` carry 18 one-sided cells, exact up to 1562 MHz. The `dynamic_tg_sized`
-`detail` screen of RECORD-008 is replayed the same way from
-`frontends/dynamic_tg_sized/corners/maxfreq-detail.csv`.
+The coarse replay merges 192 rows: 160 exact units at five corners and
+32 engine errors from nominal job `klt-sim-47a1f0ec9e1f`. The interrupted
+job's receipt and report remain in `run-coarse_tt27c/` and
+`coarse_tt27c.report.json` under the DUT directory.
+
+### Replay RECORD-008 offline
+
+Recount the new coarse results from archived CKIN and FB crossings, overlay
+them on RECORD-007's coarse rows in scratch, and rebuild the brackets.
+The combined replay has 288 exact units and 18 one-sided cells at 1562 MHz.
+The four new coarse jobs still need worker-side model and OSDI hashes to
+establish a common historical PDK closure for all nine corners.
+
+Replay the `dynamic_tg_sized` endpoint screen directly from its archived edge
+crossings. It has 36 units, 28 exact and eight miscounts, with five scored
+periods per unit.
+
+From the repository root, run the following commands.
+
+```bash
+set -e
+tb=sim/sg13cmos5l-divider-max-frequency/testbench
+archive=$tb/frontends/tspc_mstg_xd2/record-008
+sized=$tb/frontends/dynamic_tg_sized
+replay=$(mktemp -d)
+mkdir "$replay/coarse"
+python3 -IB "$tb/replay_record_008.py" coarse > "$replay/coarse/maxfreq-coarse.csv"
+cmp "$replay/coarse/maxfreq-coarse.csv" "$archive/corners/maxfreq-coarse.csv"
+python3 -IB "$tb/collect_maxfreq.py" --merge "$replay" --outdircorners "$replay/coarse"
+cmp "$replay/coarse/max-freq-by-corner.csv" "$archive/corners/max-freq-by-corner.csv"
+cmp "$replay/brackets.json" "$archive/brackets.json"
+python3 -IB "$tb/replay_record_008.py" detail > "$replay/maxfreq-detail.csv"
+cmp "$replay/maxfreq-detail.csv" "$sized/corners/maxfreq-detail.csv"
+```
 
 ### Submit a fresh shard
 
