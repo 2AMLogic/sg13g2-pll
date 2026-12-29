@@ -46,9 +46,12 @@ class ComparisonInputs:
         evidence = {}
         for unit in report["units"]:
             # A resumed unit was not run by this job; see verify_retained().
-            if unit["status"] == "pass" and not unit.get("resumed"):
+            if unit.get("resumed"):
+                continue
+            # Failed units publish waveforms too, so check their files as well.
+            check_downloads(unit, run)
+            if unit["status"] == "pass":
                 uid = unit["id"]
-                check_streams(unit, run)
                 proof = worker_evidence(unit, jobs[uid], run)
                 self.verify(phase, uid, unit["deck_sha256"], proof)
                 evidence[uid] = proof
@@ -69,31 +72,44 @@ class ComparisonInputs:
             raise ValueError(f"{uid}: resumed unit differs from the originally collected result")
 
 
-def check_streams(unit, run):
-    """Reject a downloaded log that is not the one the worker hashed."""
+def check_downloads(unit, run):
+    """Reject a downloaded log or waveform that is not the one the worker hashed."""
     uid = unit["id"]
     records = [("report", unit)]
     path = run / uid / "unit.json"
     if path.is_file():
-        records.append((path.name, json.loads(path.read_text())["result"]))
-    for stream in ("stdout", "stderr"):
-        log = run / uid / f"{stream}.bin"
-        if not log.is_file():
+        record = json.loads(path.read_text())
+        records += [(path.name, record["result"]), (path.name, record)]
+    for name, stream in (("stdout.bin", "stdout"), ("stderr.bin", "stderr"), ("waves.txt", None)):
+        file = run / uid / name
+        if not file.is_file():
             continue
-        digest = sha256(log)
+        digest = sha256(file)
         for source, record in records:
-            if record.get(f"{stream}_sha256") not in (None, digest):
-                raise ValueError(f"{log}: bytes differ from the {stream} digest in the {source}")
+            expected = (record.get(f"{stream}_sha256") if stream
+                        else (record.get("output_sha256") or {}).get(name))
+            if expected not in (None, digest):
+                raise ValueError(f"{file}: bytes differ from the {stream or name} digest in the {source}")
 
 
 def batch_jobs(report, run):
-    """Match each measured unit to its single-job receipt or shard in the launch map."""
-    remote = report["environment"].get("remote", {})
-    if report.get("backend") != "batch" or not remote:
-        raise ValueError(f"{run}: expected a batch report with launch identity")
+    """Match each newly run unit to its single-job receipt or shard in the launch map.
+
+    A retry's receipt and shard map cover only what it dispatched. Resumed
+    units take their job from their original evidence (verify_retained()), so
+    a fully cached retry needs no launch identity.
+    """
+    if report.get("backend") != "batch":
+        raise ValueError(f"{run}: expected a batch report")
     units = [unit["id"] for unit in report["units"]]
     if len(set(units)) != len(units):
         raise ValueError(f"{run}: duplicate units in batch report")
+    fresh = {unit["id"] for unit in report["units"] if not unit.get("resumed")}
+    if not fresh:
+        return {}
+    remote = report["environment"].get("remote", {})
+    if not remote:
+        raise ValueError(f"{run}: expected a batch report with launch identity")
     if remote.get("split"):
         receipt = json.loads((run / "batch-shards.json").read_text())
         jobs = {}
@@ -102,16 +118,20 @@ def batch_jobs(report, run):
                 if uid in jobs:
                     raise ValueError(f"{run}: duplicate shard assignment for {uid}")
                 jobs[uid] = shard.get("job_id")
-        assignments = [(uid, shard.get("job_id")) for shard in remote["shards"] for uid in shard["unit_ids"]]
-        if (len(assignments) != len(jobs) or jobs != dict(assignments)
-                or set(jobs) != set(units) or not all(jobs.values())):
+        # A capacity retry's report also lists the earlier, collected shards.
+        assignments = [(uid, shard.get("job_id")) for shard in remote["shards"]
+                       for uid in shard["unit_ids"] if uid in fresh]
+        dispatched = {uid: job for uid, job in jobs.items() if uid in fresh}
+        if (not set(jobs) <= set(units) or len(assignments) != len(fresh)
+                or set(dispatched) != fresh or dispatched != dict(assignments)
+                or not all(dispatched.values())):
             raise ValueError(f"{run}: batch report and shard map disagree")
-        return jobs
+        return dispatched
     receipt = json.loads((run / "batch-receipt.json").read_text())
     job = remote.get("job_id")
     if not job or job != receipt.get("job_id"):
         raise ValueError(f"{run}: batch report and launch receipt must identify the same job")
-    return dict.fromkeys(units, job)
+    return dict.fromkeys(fresh, job)
 
 
 class WorkerHashesUnavailable(ValueError):

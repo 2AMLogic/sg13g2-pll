@@ -620,6 +620,69 @@ class ComparisonEvidence(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("differs from the originally collected", result.stderr)
 
+    def test_retry_map_covers_only_the_dispatched_units(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        self.assertEqual(self.collect().returncode, 0)
+        edges = [self.out / f"edges_{u['id']}.json" for u in self.units]
+        table = self.out / "maxfreq-coarse.csv"
+        cached, fresh = self.units[:2], self.units[2:]
+        before = [p.read_bytes() for p in edges[:2]]
+        # Two units are cached; each of the other two is new, in its own shard.
+        for path in edges[2:]:
+            path.unlink()
+        rows = table.read_text().splitlines(keepends=True)
+        table.write_text("".join(r for r in rows if not any(f",{u['id']}," in r for u in fresh)))
+        for unit in cached:
+            unit["resumed"] = True
+        for unit in fresh:
+            unit["resumed"] = False
+        shards = [{"index": i, "job_id": f"retry-{i}", "unit_ids": [u["id"]]}
+                  for i, u in enumerate(fresh)]
+        self.report["environment"]["remote"].update(shards=shards, shard_count=2)
+        receipt_path = self.run_dir / "batch-shards.json"
+        receipt = json.loads(receipt_path.read_text())
+        receipt["shards"] = [{"index": s["index"], "job_id": s["job_id"]} for s in shards]
+        receipt["deck_slices"] = [s["unit_ids"] for s in shards]
+        receipt_path.write_text(json.dumps(receipt))
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([p.read_bytes() for p in edges[:2]], before)
+        self.assertEqual([json.loads(p.read_text())["worker_inputs"]["job_id"] for p in edges[2:]],
+                         ["retry-0", "retry-1"])
+        # A fully cached retry launches nothing and so has no launch identity.
+        for unit in fresh:
+            unit["resumed"] = True
+        del self.report["environment"]["remote"]
+        receipt_path.unlink()
+        collected = [p.read_bytes() for p in (*edges, table)]
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([p.read_bytes() for p in (*edges, table)], collected)
+
+    def test_waveform_differing_from_the_worker_digest_is_rejected(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        unit = self.units[0]
+        waves = self.run_dir / unit["id"] / "waves.txt"
+        waves.write_text("another corner's trace\n")
+        digests = {"waves.txt": hashlib.sha256(b"this unit's trace\n").hexdigest()}
+        proof = self.run_dir / unit["id"] / "unit.json"
+        for source in ("report", "unit.json"):
+            for status in ("pass", "timeout"):
+                with self.subTest(source=source, status=status):
+                    unit["status"] = status
+                    if source == "report":
+                        unit["output_sha256"] = digests
+                    else:
+                        unit.pop("output_sha256", None)
+                        proof.write_text(json.dumps({"output_sha256": digests, "result": {}}))
+                    result = self.collect()
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"waves.txt digest in the {source}", result.stderr)
+                    self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+                    self.assertFalse(list(self.out.glob("edges_*.json")))
+
     def test_four_correct_periods_leave_the_coarse_point_incomplete(self):
         for unit in self.units:
             unit["include_sha256"] = self.includes

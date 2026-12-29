@@ -128,6 +128,13 @@ class SwallowVectors(unittest.TestCase):
         # Two correct N=127 cycles: every cell swallows twice.
         two_cycles = dict(counts(254, 126, 62, 30, 14, 6), divout=[2])
         self.assertEqual(ev.first_departing_stages(two_cycles, 127), ["XFRT"])
+        # One extra DIVOUT edge after one correct cycle is XD5's departure,
+        # not evidence that every upstream cell should have swallowed twice.
+        extra_edge = dict(counts(127, 63, 31, 15, 7, 3), divout=[2])
+        self.assertEqual(ev.first_departing_stages(extra_edge, 127), ["XD5"])
+        # Two correct cycles with a missed DIVOUT edge.
+        lost_edge = dict(counts(254, 126, 62, 30, 14, 6), divout=[1])
+        self.assertEqual(ev.first_departing_stages(lost_edge, 127), ["XD5"])
         # One of the two cycles misses a swallow in XD1.
         one_bad = dict(counts(252, 125, 62, 30, 14, 6), divout=[2])
         self.assertEqual(ev.first_departing_stages(one_bad, 127), ["XD1"])

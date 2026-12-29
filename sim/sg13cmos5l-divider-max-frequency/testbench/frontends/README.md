@@ -52,10 +52,11 @@ python3 -IB "$tb/collect_maxfreq.py" --merge "$results" --manifestdir "$inputs" 
 
 The collector checks each measured unit's deck, DUT, model and OSDI hashes.
 For an older worker whose report omits include hashes, it reads the matching
-`run/<unit>/unit.json`. A `stdout.bin` or `stderr.bin` that differs from a
-stream digest in the report or that record is rejected. A `resumed` unit keeps
-the evidence from the job that ran it: collect that job's report into the same
-results directory before the retry's report. The edge artifact keeps the job ID, hash source and
+`run/<unit>/unit.json`. A `stdout.bin`, `stderr.bin` or `waves.txt` that
+differs from its digest in the report or that record is rejected. A `resumed`
+unit keeps the evidence from the job that ran it: collect that job's report into
+the same results directory before the retry's report. The retry's receipt or
+shard map need only cover the units it dispatched. The edge artifact keeps the job ID, hash source and
 worker digests for offline replay. The merge checks them again and recounts
 the archived crossings. It emits all 18 corner/code cells per design and
 lists the outstanding coarse frequencies in each cell's `missing_coarse_mhz`.
