@@ -107,6 +107,8 @@ as in the [window bench](../../sg13g2-lock-detector-window/records/RECORD-004-fu
 The three original runner version reports are absent from this snapshot.
 Retrieve them before relying on engine provenance. The delay submission
 attempt using klt 0.9.2.dev111 stopped before upload for lack of fleet credentials.
+A later 135-deck submission (`klt-sim-7a5f3525da0b`, klt 0.10.16.dev180) was
+refused `batch_no_capacity` after a 600 s capacity wait and returned no results.
 
 [Reproduction commands](../README.md) cover offline replay and request generation.
 The 3.5 MHz measurements used paired ideal UP/DN pulses, which cannot observe
