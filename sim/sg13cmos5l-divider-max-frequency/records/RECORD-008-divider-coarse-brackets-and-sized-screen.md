@@ -12,10 +12,10 @@ landing), DR-012.
    for N=64 and N=127 at every one of the 16 swept frequencies (640 to 1536 MHz in 64 MHz steps, then
    1562 MHz), five scored FB periods each. 128 of 128 requested units exact, 0 miscounting.
 2. **With RECORD-007's five corners, the combined replay gives 288 of 288 exact observations.**
-   All 18 corner/code cells are one-sided at the band top in the replay. The four new
-   coarse corners are provisional for the historical PDK because their archived reports lack
-   worker-side model and OSDI hashes. The bound on the historical closure remains the
-   five corners in RECORD-007 until those hashes can be established for the new jobs.
+   All 18 corner/code cells are one-sided at the band top in the replay. RECORD-007
+   reported its five corners against the model and OSDI manifest staged on the submit
+   host. The archived reports lack worker-side hashes for all nine coarse jobs, so
+   attribution of the bound to the historical PDK remains provisional at every corner.
 3. **The `dynamic_tg_sized` endpoint screen (36 units) closes the candidate set RECORD-004 opened.**
    With DR-018's 1.25x widths on the AOI31 swallow gate, the design is exact at
    640 MHz for both codes at all 9 corners and at 1562 MHz for N=64 at all 9 corners, and miscounts for
@@ -64,6 +64,11 @@ installed `f7bca326` tree at `/opt/pdk`, while the archived reports leave the mo
 and OSDI bytes actually read by each deck unresolved. The 128 coarse and 36 endpoint
 observations are archived with that qualification.
 
+The five successful RECORD-007 coarse reports carry the same
+`runner_hash_unavailable` reason, with null `include_sha256` for all 160 units.
+RECORD-007 documents their eleven-file submit-host manifest. Worker-side model and
+OSDI evidence is still needed for those five jobs as well as the four new coarse jobs.
+
 ### The requests
 
 `coarse_<corner>.request.json` for `tt27c`, `ss27c`, `fs27c` and `tt2v97` are RECORD-007's committed
@@ -91,7 +96,7 @@ using the preserved RECORD-007 rows.
 `testbench/frontends/tspc_mstg_xd2/record-008/corners/` holds `maxfreq-coarse.csv` and
 `max-freq-by-corner.csv`, with `collect_maxfreq.py --merge` applied to the recovered
 coarse observations. Every cell reads `exact at every swept frequency (up to 1562 MHz)`.
-The four RECORD-008 jobs in the table are provisional for the historical PDK.
+Historical PDK attribution is provisional for every job in the table.
 
 | Corner | N=64: exact frequencies of 16 | N=127: exact frequencies of 16 | Job |
 | --- | --- | --- | --- |
@@ -114,9 +119,8 @@ every one `pass`, five scored periods each, every count equal to N; 94 to 378 s 
 In RECORD-001, the committed chain's last exact frequency for N=64 was 880 to 1312 MHz
 across the star. For N=127 it was 656 to 880 MHz at eight corners, with no exact
 point at `mos_tt`/125 C. The landed chain's observed schematic-level result across
-the nine corners is one-sided at 1562 MHz for both codes. The four provisional
-corners still need worker-side closure evidence before that bound can be attributed
-to the same PDK bytes across the star.
+the nine corners is one-sided at 1562 MHz for both codes. Attribution of that
+bound to a common PDK closure requires worker-side evidence from all nine jobs.
 
 ### dynamic_tg_sized endpoint screen
 
@@ -217,8 +221,9 @@ run locally.
   `testbench/maxfreq/staged_pdk.sha256.csv` and RECORD-007's
   `testbench/frontends/tspc_mstg_xd2/staged_pdk.sha256.csv`; closure into PDK ihp-sg13g2 revision
   5cccb161f7492697cfa52eb14dc03beb00bdca9e). That is the former `ihp-sg13cmos5l` pin, marked for this
-  record by its `old-revision` addendum (`ADDENDUM-008`). The executed closure for
-  the five jobs remains unverified. Reruns on `f7bca326` are tracked in #250.
+  record by its `old-revision` addendum (`ADDENDUM-008`). The executed closure remains
+  unverified for the nine coarse jobs and the sized endpoint job. Reruns on
+  `f7bca326` are tracked in #250.
 - **DUTs**: `netlist-snapshots/divider_chain_tspc_mstg_xd2.spice`, staged as `decks/divider_chain.spice`
   (sha256 `20cdd1b3a0dcabe2…`); `netlist-snapshots/divider_chain_dynamic_tg_sized.spice` (sha256
   `e3c8e2fd01723855…`), staged the same way for the `detail` request. Each scratch directory's

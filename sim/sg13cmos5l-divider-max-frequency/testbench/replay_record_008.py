@@ -26,6 +26,13 @@ def requested_units(request):
 def replay_job(inputs, archive, name, phase):
     request = inputs / f"{name}.request.json"
     report = json.loads((archive / f"{name}.report.json").read_text())
+    receipt = json.loads((archive / f"run-{name}/batch-receipt.json").read_text())
+    report_job = report["environment"]["remote"]["job_id"]
+    receipt_job = receipt["job_id"]
+    if not receipt_job or report_job != receipt_job:
+        raise ValueError(f"{name}: report job ID {report_job!r} does not match "
+                         f"receipt job ID {receipt_job!r}")
+
     units = report["units"]
     requested = requested_units(request)
     if len(units) != len(requested) or {unit["id"] for unit in units} != requested:
@@ -35,8 +42,8 @@ def replay_job(inputs, archive, name, phase):
         uid = unit["id"]
         path = archive / "corners" / f"edges_{uid}.json"
         art = json.loads(path.read_text())
-        if (art["unit"], art["phase"], art["deck_sha256"], art["unit_status"]) != (
-                uid, phase, unit["deck_sha256"], unit["status"]):
+        if (art["unit"], art["phase"], art["deck_sha256"], art["unit_status"], art["duration_s"]) != (
+                uid, phase, unit["deck_sha256"], unit["status"], unit["duration_s"]):
             raise ValueError(f"{path}: edge artifact disagrees with the job report")
         n = art["n_nominal"]
         _, scored = bucket(art["clk_edge_times_s"], art["fb_edge_times_s"], n,

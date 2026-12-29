@@ -24,6 +24,7 @@ sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 sys.path.insert(0, str(BENCH.parent / "tools"))
 from frontends.swallow_evidence import swallow_vectors  # noqa: E402
 from gen_maxfreq_requests import frontend_units  # noqa: E402
+from replay_record_008 import replay_job  # noqa: E402
 from test_stage_pinned_pdk import make_synthetic_pdk  # noqa: E402
 # Archived sweep -> (committed corners directory, committed generator directory).
 SWEEPS = {
@@ -186,6 +187,29 @@ class FrequencyMerge(unittest.TestCase):
                 periods.update((n, tuple(vec)) for n, vec in
                                zip(art["stage_counts"]["ck"], swallow_vectors(art["stage_counts"])))
         self.assertEqual(periods, {(125, (1, 0, 1, 1, 1)): 30, (128, (2, 1, 1, 1, 1)): 10})
+
+    def test_sized_endpoint_rejects_report_from_unit_width_design(self):
+        frontends = HERE / "frontends"
+        sized = frontends / "dynamic_tg_sized"
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp)
+            shutil.copytree(sized / "run-detail", archive / "run-detail")
+            (archive / "corners").symlink_to(sized / "corners", target_is_directory=True)
+            report_path = archive / "detail.report.json"
+            shutil.copyfile(frontends / "dynamic_tg/detail.report.json", report_path)
+
+            with self.subTest(mismatch="job ID"):
+                with self.assertRaisesRegex(ValueError, "report job ID .* does not match receipt job ID"):
+                    list(replay_job(sized, archive, "detail", "detail"))
+
+            with self.subTest(mismatch="unit duration"):
+                # Even with the expected job ID, the unit metadata identifies a different run.
+                receipt = json.loads((archive / "run-detail/batch-receipt.json").read_text())
+                report = json.loads(report_path.read_text())
+                report["environment"]["remote"]["job_id"] = receipt["job_id"]
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, "edge artifact disagrees with the job report"):
+                    list(replay_job(sized, archive, "detail", "detail"))
 
     def test_interruption_does_not_turn_a_partial_sweep_into_a_full_sweep(self):
         with tempfile.TemporaryDirectory() as tmp:
