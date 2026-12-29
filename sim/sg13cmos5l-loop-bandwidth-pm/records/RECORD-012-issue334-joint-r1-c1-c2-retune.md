@@ -53,17 +53,28 @@ in RECORD-011.
 Limiting points at the chosen geometry: PM, DR-008 `fast` at 2.7 V (1.133 deg
 margin); f_c, DR-008 `slow` at 2.1 V (22.4 kHz, 5.0 %, under the ceiling).
 Per point: [`../corners/issue334-confirm.csv`](../corners/issue334-confirm.csv).
+The CSV flags, limiting voltages and verdicts use the report values at full
+precision. The tables round PM and crossover for display.
 
 ## Controls (original geometry, before using the baseline)
 
 | Control | Points | Largest deviation |
 |---|---|---|
-| Unloaded vs RECORD-010 (44.345 / 54.953 / 51.751 deg) | DR-008 `fast`, `slow`; DR-007 `slow` | 0.000 deg |
-| Loaded vs RECORD-011 | 42 tuple-voltage rows | 0.000 deg, 0.0 Hz |
+| Unloaded vs RECORD-010 | DR-008 `fast` and `slow`, DR-007 `slow` | 0.0004 deg, 1.5 Hz |
+| Loaded vs RECORD-011 | 42 tuple-voltage rows | 0.0005 deg, 0.0 Hz |
 
-There is no deviation to explain. `typ` has no replacement-tree control in
-either record; its values here are first measurements. The 18 staged and
-worker model hashes of each report equal RECORD-011's.
+The PM differences are within half a digit of the controls, which report PM to
+three decimals. The unloaded batch crossovers exceed RECORD-010's interpolated
+local trace crossings by 1.0 Hz (DR-008 `fast`), 0.3 Hz (DR-008 `slow`) and
+1.5 Hz (DR-007 `slow`, 371174.0 vs 371172.5 Hz). These are the same offsets
+RECORD-010 found between its local reduction and the earlier batch measurements.
+The loaded comparison uses the same batch measurement method on both sides.
+
+The offline check allows an absolute PM difference of 0.0011 deg for both
+controls, as in RECORD-011. The absolute crossover tolerances are 1.5 Hz
+unloaded (the documented batch/local spread) and 0.1 Hz loaded (one digit in
+RECORD-011's CSV). DR-008 `typ` is a first measurement on these broker inputs.
+The 18 staged and worker model hashes of each report equal RECORD-011's.
 
 ## Scan
 
@@ -77,9 +88,8 @@ alternatives are listed in DR-020.
 
 ## PDK identity
 
-- `ihp-sg13cmos5l` broker install, install label
-  `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` (as RECORD-011; the label does not
-  identify the model bytes).
+- The broker install label is PDK ihp-sg13cmos5l revision `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`.
+  As in RECORD-011, the model hashes identify the actual inputs used.
 - `cornerRES.lib`: source sha256
   `c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425`, staged =
   worker `bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9`.
@@ -96,6 +106,7 @@ From `../testbench/` (the requests and decks are committed):
     klt sim retune_issue334_<stage>.request.json --backend batch --wait-for-capacity 600 \
         --report-out ../reports/issue334/sim.<stage>.batch.json -o ../reports/issue334/<stage>
     python3 summarize_issue334.py --check
+    python3 test_issue334_summary.py
 
 The wait actually passed for some submissions was 1500 s or more, because the
 fleet was at its shared cap; refused submissions were resubmitted unchanged.
