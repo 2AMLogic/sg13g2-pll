@@ -37,13 +37,16 @@ Start VWIN discharged at 0.7 V for assertion and charged at VDD − 0.5 V for
 release. Pulse widths are the tested displacement plus 0.5 ns and 0.5 ns,
 with 100 ps edges. Observe two consecutive two-period windows ending at
 21.1429 us. LOCK below 30% throughout the final window is IN, above 70% is
-OUT. A mixed window counts as chatter. For a rail to constrain a trip, the
+OUT. A mixed final window can be one late
+crossing, so it brackets nothing until a second run of a different duration is
+also mixed, which establishes chatter. A longer settled run resolves it, and
+the row's `note` keeps the history. For a rail to constrain a trip, the
 VWIN mean must rise for IN or fall for OUT. Even a small move toward the
 opposite state can precede a late transition. Equal printed means hide drift
 (301 copies here). Longer runs are needed at 339 distinct widths across the grid.
 
 At a repeated width the longest successful transient determines the rail and
-drift. Conflicting rails are reported, equal-duration disagreements cannot
+drift. Conflicting IN/OUT rails are reported, equal-duration disagreements cannot
 bracket a trip. The largest settled IN and smallest settled OUT bound each
 trip. Zero as a lower bound represents zero pulse width when only OUT was
 seen. A bracket extending to zero cannot prove the lower band edge. See
@@ -106,7 +109,14 @@ Retrieve them before relying on engine provenance. The delay submission
 attempt using klt 0.9.2.dev111 stopped before upload for lack of fleet credentials.
 
 [Reproduction commands](../README.md) cover offline replay and request generation.
-The stimulus uses paired ideal UP/DN pulses. The delay builder connects design/netlist/pfd.spice to the candidate and measures
+The 3.5 MHz measurements used paired ideal UP/DN pulses, which cannot observe
+the REF/FB displacement of DR-015 Decision 3. They are a screen
+(`method` = `IDEAL_SCREEN`), and only PFD-driven rows (`PFD_LADDER`) can grade
+`pass` or a ladder `miss`. The bench builds those with `--stim pfd`; none has
+been run over the grid. The balance CSVs were reduced before the reducer began
+checking each averaging interval and abort messages, and their work directories
+were not kept, so those checks have not been applied to them. They only place
+widths. The delay builder connects design/netlist/pfd.spice to the candidate and measures
 the bare step and loaded ERR-to-ERRD crossing with XNW present. REF leads FB
 by 14 ns. The reducer also reports loaded minus bare in seconds. The 135
 delay simulations, longer

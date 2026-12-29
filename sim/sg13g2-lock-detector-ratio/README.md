@@ -27,6 +27,14 @@ cmp W/trips.csv corners/trips.csv
 Use the PDK tree and OSDI builds in the record. Run each shard in its own work
 directory. Compare staged names and digests to the committed manifest before
 submitting. A missing estimate borrows the matching mos_tt value for placement.
+Build into a new work directory each time: the builders refuse one that holds
+results, and the reducers reject output that does not print the request deck's
+digest.
+
+The ladder's default `--stim ideal` drives UP and DN directly. It is a screen
+and never yields `pass` or `miss` from the ladder. Qualification needs
+`--stim pfd` (REF/FB through `design/netlist/pfd.spice`, both signs) at the
+bracketing and near-trip widths, using a `--points` file.
 
 ```bash
 N=netlist-snapshots/lock_detector_ratio.spice
@@ -60,6 +68,10 @@ python3 "$B" ladder-reduce W/raw.csv W/new.csv W/slow W/mid W/fast --delay W/del
 python3 "$B" replay corners/ladder_raw_3p5mhz.csv W/combined.csv --repeats W/raw.csv \
   --freq 3.5e6 24.4e6 50e6 --delay W/delay.csv --retry-points W/retry.csv
 ```
+
+Add `--stim pfd` to the `ladder-build` commands whose results should qualify.
+The retry list does not record the stimulus, so split it by the `stim` column of
+the raw rows when mixing both.
 
 Each retry line gives corner tag, start (a or d), width fraction, Hz and
 duration in seconds. Both signs share a deck. A retry doubles the longest

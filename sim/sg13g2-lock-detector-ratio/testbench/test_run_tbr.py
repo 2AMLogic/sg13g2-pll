@@ -19,7 +19,7 @@ DELAY = {TAG: {"floor": "1", "t_bare_s": "4e-9", "t_loaded_s": "4e-9"}}
 def row(frac, start, state, settled=1, status="ok", stop="2e-5"):
     r = dict.fromkeys(t.RAW, "0")
     r.update(corner_tag=TAG, tstop_s=stop, fref_hz="5e+07", sign="pos", tau_frac="%.5f" % frac, start=start,
-             state=state, settled=settled, unit_status=status)
+             state=state, settled=settled, unit_status=status, stim="pfd")
     return [r[k] for k in t.RAW]
 
 
@@ -81,13 +81,69 @@ class Grading(unittest.TestCase):
                 row(0.18, "discharged", "NA", settled=0, stop="4e-5", status="aborted")]
         self.assertEqual(graded(self.ladder() + runs)["verdict"], "pass")
 
-    def test_chatter_uses_longest_run(self):
-        old = row(0.18, "discharged", "TOG", settled=0, stop="1e-5")
-        g = graded(self.ladder() + [old])
-        self.assertEqual((g["steady"], g["verdict"]), (1, "unresolved"))
-        self.assertIn("conflicting", g["note"])
-        new = row(0.18, "discharged", "TOG", settled=0, stop="4e-5")
-        self.assertEqual(graded(self.ladder() + [new])["steady"], 0)
+    def test_single_mixed_window_is_not_yet_chatter(self):
+        g = graded(self.ladder() + [row(0.18, "discharged", "TOG", settled=0, stop="4e-5")])
+        self.assertEqual((g["steady"], g["verdict"]), ("unresolved", "unresolved"))
+        self.assertIn("needs a longer run", g["note"])
+
+    def test_longer_stable_run_resolves_transient_and_keeps_history(self):
+        rows = self.ladder()
+        rows[0] = row(0.12, "discharged", "TOG", settled=0, stop="1e-5")
+        g = graded(rows + [row(0.12, "discharged", "IN", stop="4e-5")])
+        self.assertEqual((g["steady"], g["verdict"]), (1, "pass"))
+        self.assertIn("earlier TOG resolved", g["note"])
+
+    def test_mixed_windows_at_two_durations_are_chatter(self):
+        runs = [row(0.18, "discharged", "TOG", settled=0, stop=s) for s in ("1e-5", "4e-5")]
+        g = graded(self.ladder() + runs)
+        self.assertEqual((g["steady"], g["verdict"]), (0, "miss"))
+
+    def test_ideal_pulse_screen_cannot_qualify(self):
+        rows = [r[:-1] + ["ideal"] for r in self.ladder()]
+        g = graded(rows)
+        self.assertEqual((g["a_grade"], g["method"], g["verdict"]), ("pass", "IDEAL_SCREEN", "unresolved"))
+        g = graded(rows + self.ladder())
+        self.assertEqual((g["method"], g["verdict"]), ("PFD_LADDER", "pass"))
+
+    def test_pfd_ladder_deck_drives_ref_and_fb(self):
+        net = t.SNAPSHOT.read_text()
+        for start, copies in (("a", ("pa", "na")), ("d", ("pb", "nb"))):
+            deck = t.ladder_deck(t.corners()[0], 0.2, 50e6, net, start, 2e-5, "pfd")
+            for c in copies:
+                self.assertIn("Xp%s %s_ref %s_fb %s_up %s_dn vdd 0 pfd" % (c, c, c, c, c), deck)
+                self.assertNotIn("\nV%s_up " % c, deck)
+            self.assertEqual(deck.count(".subckt inv_hv "), 1)
+
+    def test_result_must_come_from_the_request_deck(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            work = Path(tmp)
+            args = argparse.Namespace(work=work, netlist=t.SNAPSHOT, out=work / "delays.csv")
+            with patch.object(t, "corners", return_value=t.corners()[:1]):
+                t.cmd_delay_build(args)
+                uid = t.d.tag_of(t.corners()[0])
+                out = work / "out" / uid
+                out.mkdir(parents=True)
+                (out / "stdout.txt").write_text("t_bare = 3e-9\n")
+                with self.assertRaisesRegex(ValueError, "not produced by the request deck"):
+                    t.cmd_delay_reduce(args)
+                with self.assertRaisesRegex(ValueError, "earlier results"):
+                    t.cmd_delay_build(args)
+
+    def test_balance_needs_full_windows_and_no_abort(self):
+        lines = ["vthp = 2.0", "vthm = 1.0"]
+        for fref in t.FREFS:
+            t1, t2 = t.bal_window(fref)
+            lines += ["i_%s_%s_%d = 1e-6 from= %r to= %r" % (t.FL[fref].lower(), st, k, t1, t2)
+                      for st in "ar" for k in (0, 1)]
+        good = "\n".join(lines) + "\n"
+        short = "\n".join(lines[:2] + [x.split(" from=")[0] + " from= 1e-9 to= 2e-9" for x in lines[2:]]) + "\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out" / "u"
+            out.mkdir(parents=True)
+            for text, stderr, ok in ((good, "", True), (short, "", False), (good, "simulation aborted", False)):
+                (out / "stdout.txt").write_text(text)
+                (out / "stderr.txt").write_text(stderr)
+                self.assertEqual(t.bal_measures(tmp, "u") is not None, ok)
 
     def test_same_duration_disagreement_is_unresolved(self):
         g = graded(self.ladder() + [row(0.18, "discharged", "IN")])
