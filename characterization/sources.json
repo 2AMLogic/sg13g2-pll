@@ -5173,6 +5173,98 @@
    "record_sha256": "7d0406ccd198eae5dfd27c655a7542ceb6c0d221dd0e5de4214b8467872c0fc5"
   },
   {
+   "id": "loop-filter-trim-extracted-vco",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "Layout 20261225-163316-cc8284e2, full extracted VCO and loop filter, schematic DR-010 Amendment 1 pump. DR-020 uses modeled device admittances at the existing wiring RC.",
+   "context": "One source trim per band, VCTRL interval and reference frequency, held across all reachable corners.",
+   "conditions": "3.3 V, five MOS sections, three resistor sections, \u221240/27/125 \u00b0C, bands 00/11, four VCTRL intervals, 17 references and eight trim codes. N is the feasible integer nearest the measured interval midpoint.",
+   "method": "Continuous-time loop composed from ngspice-47 fleet measurements. C1, C2 and wiring capacitance are perturbed independently. RECORD-012 provides eight unloaded controls for the device model.",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-013-extracted-vco-filter-trim.md",
+   "tables": [
+    {
+     "id": "tuples",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/issue763/tuples.csv",
+     "sha256": "356b3d024a5d43cbd042111fc50c79a987e9d5fc43b1e365d90815efae0952ac"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "tuples",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Lowest phase margin of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "extracted",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    },
+    {
+     "table": "tuples",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Highest crossover of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "extracted",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    },
+    {
+     "table": "tuples",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Lowest phase margin of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "DR-020-model",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    },
+    {
+     "table": "tuples",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Highest crossover of each passing trim over its reachable corners",
+     "where": {
+      "geometry": "DR-020-model",
+      "spread": "proxy",
+      "verdict": "pass"
+     },
+     "coverage_columns": [
+      "band",
+      "interval",
+      "fref_mhz",
+      "reachable"
+     ]
+    }
+   ],
+   "notes": [
+    "Over the assumed \u00b120.6% capacitor spread, the current filter passes at two of 51 reachable tuples and modeled DR-020 at three. The additional tuple has 0.030\u00b0 of modeled headroom. Every tuple reachable at all 45 corners misses at least one limit for every trim. DR-022 proposes retaining the current geometry."
+   ],
+   "record_sha256": "f876438e4314d06b7fa1eb04fd7031834130a248bc9f668a02f7fb341b4963f3"
+  },
+  {
    "id": "closed-loop-real-divider",
    "section": "sg13cmos5l-nominal-single-point",
    "pdk": "SG13CMOS5L",
