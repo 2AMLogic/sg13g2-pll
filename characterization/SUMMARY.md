@@ -362,6 +362,25 @@ the min/max.
 | divider_chain output period (tdiv_b), postlayout arm (`tdiv_b_s`) | s | `div_results` | arm=postlayout | 14 | 0 | 1.29012e-06 | 2.92011e-06 | `tag`: baseline, code, edge; `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `p_word`: 10 distinct (000000 .. 111111) |
 | divider_chain supply current, postlayout arm (`idd_a`) | A (ngspice source sign: negative = drawn from supply) | `div_results` | arm=postlayout | 14 | 0 | -0.000861586 | -0.000809456 | `tag`: baseline, code, edge; `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `p_word`: 10 distinct (000000 .. 111111) |
 
+### loop-filter-trim-extracted-vco
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: Layout 20261225-163316-cc8284e2, full extracted VCO and loop filter, schematic DR-010 Amendment 1 pump. DR-020 uses modeled device admittances at the existing wiring RC.
+- **Context**: One source trim per band, VCTRL interval and reference frequency, held across all reachable corners.
+- **Conditions**: 3.3 V, five MOS sections, three resistor sections, −40/27/125 °C, bands 00/11, four VCTRL intervals, 17 references and eight trim codes. N is the feasible integer nearest the measured interval midpoint.
+- **Method**: Continuous-time loop composed from ngspice-47 fleet measurements. C1, C2 and wiring capacitance are perturbed independently. RECORD-012 provides eight unloaded controls for the device model.
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-013-extracted-vco-filter-trim.md` (sha256 `f876438e4314d06b7fa1eb04fd7031834130a248bc9f668a02f7fb341b4963f3`)
+- **Table `tuples`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/issue763/tuples.csv` (sha256 `356b3d024a5d43cbd042111fc50c79a987e9d5fc43b1e365d90815efae0952ac`)
+- **Note**: Over the assumed ±20.6% capacitor spread, the current filter passes at two of 51 reachable tuples and modeled DR-020 at three. The additional tuple has 0.030° of modeled headroom. Every tuple reachable at all 45 corners misses at least one limit for every trim. DR-022 proposes retaining the current geometry.
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Lowest phase margin of each passing trim over its reachable corners (`pm_deg`) | deg | `tuples` | geometry=extracted, spread=proxy, verdict=pass | 2 | 0 | 46.7446 | 48.5215 | `band`: 11; `interval`: top, upper; `fref_mhz`: 7.5, 9.0; `reachable`: 3, 7 |
+| Highest crossover of each passing trim over its reachable corners (`fc_hz`) | Hz | `tuples` | geometry=extracted, spread=proxy, verdict=pass | 2 | 0 | 592426 | 654283 | `band`: 11; `interval`: top, upper; `fref_mhz`: 7.5, 9.0; `reachable`: 3, 7 |
+| Lowest phase margin of each passing trim over its reachable corners (`pm_deg`) | deg | `tuples` | geometry=DR-020-model, spread=proxy, verdict=pass | 3 | 0 | 45.03 | 50.7518 | `band`: 00, 11; `interval`: top, upper; `fref_mhz`: 5.5, 7.5, 9.0; `reachable`: 3, 5, 7 |
+| Highest crossover of each passing trim over its reachable corners (`fc_hz`) | Hz | `tuples` | geometry=DR-020-model, spread=proxy, verdict=pass | 3 | 0 | 383809 | 630437 | `band`: 00, 11; `interval`: top, upper; `fref_mhz`: 5.5, 7.5, 9.0; `reachable`: 3, 5, 7 |
+
 ### postlayout-pex-pfd-rerun325
 
 - **PDK**: SG13CMOS5L
