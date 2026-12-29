@@ -232,7 +232,7 @@ def route(
             dev.draw_via1(builder, pin.x_um, pin.y_um)
             dev.draw_wire(builder, dev.L_METAL2, pin.x_um, pin.y_um, pin.x_um, trunk_y)
             dev.draw_via2(builder, pin.x_um, trunk_y)
-            length += trunk_y - pin.y_um
+            length += abs(trunk_y - pin.y_um)
 
         x0, x1 = pins[0].x_um, pins[-1].x_um
         dev.draw_wire(builder, dev.L_METAL3, x0, trunk_y, x1, trunk_y)

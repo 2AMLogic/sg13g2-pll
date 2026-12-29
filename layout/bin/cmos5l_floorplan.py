@@ -1343,3 +1343,132 @@ def cell_locality_floorplan(
             },
         },
     }
+
+
+# --- Weighted annealed floorplan (issue #759) ---------------------------------
+#
+# `cell_locality_floorplan` cannot place `vco`: its slot model permutes MOS
+# groups only, and `vco` carries poly-resistor groups. This pass keeps
+# `locality_floorplan`'s two move families and its one terminal-derivation
+# path, but searches them by seeded simulated annealing under per-net
+# weights, over placement groups already split per schematic cell.
+
+#: Annealing budget, RNG seed and temperature schedule (um of weighted span).
+WEIGHTED_ANNEAL_ITERATIONS = 40_000
+WEIGHTED_ANNEAL_SEED = 759
+WEIGHTED_ANNEAL_T0_UM = 300.0
+WEIGHTED_ANNEAL_T1_UM = 1.0
+
+
+def weighted_anneal_floorplan(
+    drawn_groups: Sequence[dict[str, Any]],
+    geometries: dict[str, dict[str, Any]],
+    sizes: Sequence[tuple[str, float, float]],
+    spacing_um: float,
+    collect: CollectFn,
+    weight_of: Callable[[str], float],
+    iterations: int = WEIGHTED_ANNEAL_ITERATIONS,
+    seed: int = WEIGHTED_ANNEAL_SEED,
+) -> FloorplanResult:
+    """Order the groups (and the members inside each) to minimise the sum of
+    `weight_of(net) * trunk span`.
+
+    Tracks are assigned by descending weight, then descending pin count, then
+    name, so the heaviest nets also get the shortest risers. Returns
+    :func:`locality_floorplan`'s reporting keys plus `strategy`,
+    `net_weights` and `anneal`. Deterministic for a given seed and budget.
+    """
+    if len(drawn_groups) != len(sizes):
+        raise route.RouteError(
+            f"floorplan: {len(drawn_groups)} groups but {len(sizes)} sizes"
+        )
+    widths = {gid: width for gid, width, _height in sizes}
+    channel_y0 = max(height for _gid, _width, height in sizes) + route.CHANNEL_GAP_UM
+    by_id = {group["id"]: group for group in drawn_groups}
+
+    def place(order: list[str], perms: dict[str, list[int]]):
+        ordered = [_relabeled_copy(by_id[gid], perms[gid]) for gid in order]
+        origins: dict[str, dict[str, float]] = {}
+        x = 0.0
+        for gid in order:
+            origins[gid] = {"x": round(x, 4), "y": 0.0}
+            x += widths[gid] + spacing_um
+        terminals, _notes = collect(ordered, geometries, origins)
+        return ordered, terminals
+
+    def cost_of(order: list[str], perms: dict[str, list[int]]) -> float:
+        span: dict[str, list[float]] = {}
+        for terminal in place(order, perms)[1]:
+            span.setdefault(terminal.net, []).append(terminal.x_um)
+        return sum(weight_of(net) * (max(x) - min(x)) for net, x in span.items())
+
+    order = [group["id"] for group in drawn_groups]
+    perms = {g["id"]: list(range(len(g["members"]))) for g in drawn_groups}
+    multi = [g["id"] for g in drawn_groups if len(g["members"]) > 1]
+    identity_terminals = place(order, perms)[1]
+    nets = sorted({t.net for t in identity_terminals})
+    baseline_total, baseline_per_net = _wire_cost(channel_y0, identity_terminals, nets)
+    optimal_total, _ = _wire_cost(
+        channel_y0, identity_terminals, _track_order_by_pin_count(identity_terminals)
+    )
+
+    rng = random.Random(seed)
+    current = cost_of(order, perms)
+    seed_cost = current
+    best = (current, order, perms)
+    ratio = WEIGHTED_ANNEAL_T1_UM / WEIGHTED_ANNEAL_T0_UM
+    for step in range(iterations):
+        temperature = WEIGHTED_ANNEAL_T0_UM * ratio ** (step / iterations)
+        next_order, next_perms = list(order), perms
+        kind = rng.random()
+        if kind < 0.4:
+            i, j = rng.sample(range(len(order)), 2)
+            next_order[i], next_order[j] = next_order[j], next_order[i]
+        elif kind < 0.7 or not multi:
+            i, j = rng.sample(range(len(order)), 2)
+            next_order.insert(j, next_order.pop(i))
+        else:
+            gid = rng.choice(multi)
+            perm = list(perms[gid])
+            i, j = rng.sample(range(len(perm)), 2)
+            perm[i], perm[j] = perm[j], perm[i]
+            next_perms = {**perms, gid: perm}
+        cost = cost_of(next_order, next_perms)
+        if cost < current or rng.random() < math.exp((current - cost) / temperature):
+            order, perms, current = next_order, next_perms, cost
+            if cost < best[0]:
+                best = (cost, order, perms)
+
+    best_cost, order, perms = best
+    ordered, terminals = place(order, perms)
+    pins: dict[str, int] = {}
+    for terminal in terminals:
+        pins[terminal.net] = pins.get(terminal.net, 0) + 1
+    track_order = sorted(pins, key=lambda n: (-weight_of(n), -pins[n], n))
+    total, per_net = _wire_cost(channel_y0, terminals, track_order)
+    return {
+        "strategy": "weighted_anneal",
+        "group_order": order,
+        "ordered_groups": ordered,
+        "member_slots": {g["id"]: [m["device"] for m in g["members"]] for g in ordered},
+        "track_order": track_order,
+        "track_order_source": "descending net weight, then descending pin count",
+        "net_weights": {net: weight_of(net) for net in sorted(pins)},
+        "per_net_pin_count": dict(sorted(pins.items())),
+        "baseline_wire_length_um": round(baseline_total, 3),
+        "baseline_per_net_wire_length_um": {
+            n: round(v, 3) for n, v in sorted(baseline_per_net.items())
+        },
+        "single_row_optimal_tracks_wire_length_um": round(optimal_total, 3),
+        "wire_length_um": round(total, 3),
+        "per_net_wire_length_um": {n: round(v, 3) for n, v in sorted(per_net.items())},
+        "passes": 1,
+        "anneal": {
+            "iterations": iterations,
+            "seed": seed,
+            "weighted_span_um": {
+                "seed": round(seed_cost, 3),
+                "best": round(best_cost, 3),
+            },
+        },
+    }

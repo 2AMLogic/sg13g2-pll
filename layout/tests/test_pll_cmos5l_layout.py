@@ -1078,12 +1078,12 @@ def vco_composed(cmos5l_plan):
 
 
 def test_floorplan_strategies_are_opted_in_per_block():
-    """Each floorplan pass is opted in per block name: `vco` (issue #101)
-    takes the locality pass, `divider_chain` (issue #519) the cell-locality
+    """Each floorplan pass is opted in per block name: `vco` (issue #759)
+    takes the weighted annealed pass, `divider_chain` (issue #519) the cell-locality
     pass, and every other block keeps the single-row composition its
     committed record and PEX evidence were produced from."""
     assert flow.FLOORPLAN_STRATEGIES == {
-        "vco": "locality",
+        "vco": "weighted_anneal",
         "divider_chain": "cell_locality",
     }
     assert flow.DEFAULT_FLOORPLAN_STRATEGY == "single_row"
@@ -1261,6 +1261,61 @@ def test_locality_floorplan_never_worsens_a_single_group_block(vco_composed):
         m["device"] for m in groups[0]["members"]
     ]
     assert result["wire_length_um"] <= result["baseline_wire_length_um"]
+
+
+# --- Weighted annealed floorplan and off-row capacitor (issue #759) ----------
+
+
+def test_weighted_anneal_keeps_connectivity_and_is_deterministic(vco_composed):
+    _block, _builder, groups, geometries, sizes = vco_composed
+    row = [g for g in groups if g["kind"] != "capacitor"]
+    row_ids = {g["id"] for g in row}
+    args = (
+        row,
+        geometries,
+        [s for s in sizes if s[0] in row_ids],
+        1.0,
+        flow.collect_terminals,
+        flow.vco_net_weight,
+    )
+    one = cmos5l_floorplan.weighted_anneal_floorplan(*args, iterations=500)
+    two = cmos5l_floorplan.weighted_anneal_floorplan(*args, iterations=500)
+    assert one["group_order"] == two["group_order"]
+    assert one["member_slots"] == two["member_slots"]
+    assert sorted(one["group_order"]) == sorted(row_ids)
+
+    def pins(grps):
+        return Counter(
+            (m["device"], port.split("_", 1)[1], net)
+            for g in grps
+            for m in g["members"]
+            for port, net in m["ports"].items()
+        )
+
+    assert pins(one["ordered_groups"]) == pins(row)
+    weighted = one["anneal"]["weighted_span_um"]
+    assert weighted["best"] <= weighted["seed"]
+    assert one["track_order"][0].startswith("ring")
+
+
+def test_off_row_capacitor_sits_above_the_channel_on_clear_columns(vco_composed):
+    _block, _builder, groups, geometries, sizes = vco_composed
+    row = [g for g in groups if g["kind"] != "capacitor"]
+    caps = [g for g in groups if g["kind"] == "capacitor"]
+    assert [g["id"] for g in caps] == ["vco_XCDECAP"]
+    origins = flow.single_row_pack(
+        [(g["id"], *flow.group_size_um(g)) for g in row], 1.0
+    )
+    terminals, _ = flow.collect_terminals(row, geometries, origins)
+    channel_y0, tracks = 7.4, len({t.net for t in terminals})
+    origins.update(
+        flow.place_above_channel(caps, geometries, terminals, tracks, channel_y0)
+    )
+    cap_terminals, _ = flow.collect_terminals(caps, geometries, origins)
+    assert {t.net for t in cap_terminals} == {"VDD_VCO", "GND_VCO"}
+    top_track = channel_y0 + (tracks - 1) * dev.ROUTE_PITCH_UM
+    assert origins["vco_XCDECAP"]["y"] > top_track
+    route.check_riser_columns(terminals + cap_terminals)
 
 
 # --- Cell-locality floorplan pass (issue #519) --------------------------------

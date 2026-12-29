@@ -103,7 +103,16 @@ git -C "$REPO_ROOT" diff --quiet -- . \
   ":(exclude)layout/pll/reports" ":(exclude)layout/sg13cmos5l-pll/reports" || DIRTY="-dirty"
 git -C "$REPO_ROOT" diff --cached --quiet -- . \
   ":(exclude)layout/pll/reports" ":(exclude)layout/sg13cmos5l-pll/reports" || DIRTY="-dirty"
-RECORD_ID="$(date -u +%Y%m%d-%H%M%S)-${SHA}${DIRTY}"
+# BLOCK=<name> (SG13CMOS5L flow, issue #759) builds one block only. Its record
+# is suffixed with the block name and never becomes reports/LATEST, which
+# names the full six-block record.
+BLOCK_ARGS=()
+BLOCK_SUFFIX=""
+if [[ -n "${BLOCK:-}" ]]; then
+  BLOCK_ARGS=(--block "$BLOCK")
+  BLOCK_SUFFIX="-$BLOCK"
+fi
+RECORD_ID="$(date -u +%Y%m%d-%H%M%S)-${SHA}${DIRTY}${BLOCK_SUFFIX}"
 RECORD_DIR="$REPO_ROOT/${PLL_DIR_REL}reports/$RECORD_ID"
 mkdir -p "$RECORD_DIR"
 
@@ -115,7 +124,8 @@ echo "$DRIVER_NAME: writing $RECORD_DIR"
   --klt "$KLT" \
   --pdk "$PDK_VARIANT" \
   "${LAYOUT_DECK_ARGS[@]}" \
-  "${PDK_ROOT_ARG[@]}"
+  "${PDK_ROOT_ARG[@]}" \
+  "${BLOCK_ARGS[@]}"
 
 "$PYEXE" "$RENDER_SCRIPT" \
   "$RECORD_DIR" "$KLT" "$PDK_VARIANT" "${RENDER_DECK_ARGS[@]}" "${PDK_ROOT:-}"
@@ -125,5 +135,7 @@ echo "$DRIVER_NAME: writing $RECORD_DIR"
 # verify every reference. record.md/plan.json/build.json stay inline.
 "$PYEXE" "$BIN_DIR/record_store.py" dedupe "$RECORD_DIR"
 
-echo "$RECORD_ID" > "$REPO_ROOT/${PLL_DIR_REL}reports/LATEST"
+if [[ -z "$BLOCK_SUFFIX" ]]; then
+  echo "$RECORD_ID" > "$REPO_ROOT/${PLL_DIR_REL}reports/LATEST"
+fi
 echo "$DRIVER_NAME: done -- $RECORD_DIR/record.md"
