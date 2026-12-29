@@ -29,7 +29,7 @@ ORIG_STALE = dict(chk.STALE_PENDING)
 
 class Pex(unittest.TestCase):
     def setUp(self):
-        self.root = Path(tempfile.mkdtemp())
+        self.root = Path(tempfile.mkdtemp()).resolve()
         shutil.copytree(REPO / S, self.root / S)
         (self.root / "manifests").mkdir()
         shutil.copy(REPO / MANIFEST, self.root / MANIFEST)
@@ -73,6 +73,9 @@ class Pex(unittest.TestCase):
                 shutil.copyfile(src, obj)
             gds = self.root / record / f"pll_{b}.gds"
             gds.symlink_to(os.path.relpath(obj, gds.parent))
+            if record != REC:
+                for name in (f"drc.pll_{b}.json", f"lvs.{b}.json"):
+                    shutil.copyfile(REPO / record / name, self.root / record / name)
         (rec / "lvs.lock_detector.json").write_text("{}")
 
     def tearDown(self):
@@ -111,17 +114,55 @@ class Pex(unittest.TestCase):
         self.edit(self.root / MANIFEST, lambda d: d["evidence"]["7.analog"].update(content_hash=old_hash))
         self.fails("vco: layout.path", "vco: provenance input hash")
 
+    def test_block_record_requires_both_verification_reports(self):
+        record = self.records["vco"]
+        for kind, name in (("DRC", "drc.pll_vco.json"), ("LVS", "lvs.vco.json")):
+            with self.subTest(kind=kind):
+                path = self.root / record / name
+                path.unlink()
+                self.fails(f"{kind} vco: missing report", name)
+                shutil.copyfile(REPO / record / name, path)
+
+    def test_block_record_rejects_failing_verification(self):
+        record = self.records["vco"]
+        for kind, name, field, value in (
+            ("DRC", "drc.pll_vco.json", "status", "violations"),
+            ("DRC", "drc.pll_vco.json", "violation_count", 1),
+            ("DRC", "drc.pll_vco.json", "violation_count", False),
+            ("LVS", "lvs.vco.json", "status", "mismatch"),
+            ("LVS", "lvs.vco.json", "error_count", 1),
+            ("LVS", "lvs.vco.json", "error_count", False),
+        ):
+            with self.subTest(kind=kind, field=field, value=value):
+                path = self.root / record / name
+                self.edit(path, lambda d: d["response"].update({field: value}))
+                self.fails(f"{kind} vco:", f"{field} is")
+                shutil.copyfile(REPO / record / name, path)
+
+    def test_block_record_rejects_verification_from_previous_layout(self):
+        record = self.records["vco"]
+        for kind, name in (("DRC", "drc.pll_vco.json"), ("LVS", "lvs.vco.json")):
+            with self.subTest(kind=kind):
+                path = self.root / record / name
+                shutil.copyfile(REPO / REC / name, path)
+                self.fails(f"{kind} vco: stale evidence")
+                shutil.copyfile(REPO / record / name, path)
+
     def test_failed_rerun_preserves_published_envelope(self):
-        for name in ("_common.py", "check_pex_coverage.py"):
+        for name in ("_common.py", "check_pex_coverage.py",
+                     "check_drc_coverage.py", "check_lvs_coverage.py"):
             shutil.copy(REPO / "manifests" / name, self.root / "manifests")
         report = self.rep("vco")
         before = report.read_bytes()
+        klt = self.root / "failing-klt"
+        klt.write_text("#!/bin/sh\nexit 42\n")
+        klt.chmod(0o755)
         result = subprocess.run(
             ["bash", self.root / S / "run-klt-pex.sh", "vco"], cwd=self.root,
-            env=dict(os.environ, KLT="/bin/false", PDK_ROOT="."),
+            env=dict(os.environ, KLT=str(klt), PDK_ROOT="."),
             capture_output=True, text=True,
         )
-        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.returncode, 42, result.stderr)
         self.assertEqual(report.read_bytes(), before)
 
     def test_removed_report_each_block(self):

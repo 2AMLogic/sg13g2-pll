@@ -19,6 +19,9 @@ requires, per block:
     deduplicated record, #646), and provenance.input.content_hash equals sha256
     of that GDS (a stale or foreign-block report fails; the six input hashes
     are distinct);
+  * a block-specific layout record must also have clean DRC and matching LVS
+    reports with zero violations and errors, respectively, and both must
+    bind to the same GDS as PEX;
   * reference_netlist and every testbench schematic_netlist is the committed
     leg dut/pll_<block>.schematic.sp, whose sha256 matches the hashes in the
     envelope and leg-provenance.json, and whose requests exist;
@@ -84,6 +87,8 @@ from _common import (  # noqa: E402
     record_from_evidence,
     sha256_file,
 )
+from check_drc_coverage import check_block as check_drc_block  # noqa: E402
+from check_lvs_coverage import check_block as check_lvs_block  # noqa: E402
 
 SIGNOFF = "sim/sg13cmos5l-klt-pex-signoff"
 BLOCKS = ("pfd", "cp", "loop_filter", "vco", "divider_chain", "lock_detector")
@@ -382,9 +387,13 @@ def main(argv=None):
     errs = []
     hashes = {}
     for b in BLOCKS:
-        e, h = check_report(root, records[b], b)
+        block_record = records[b]
+        e, h = check_report(root, block_record, b)
         errs += e
         hashes[b] = h
+        if block_record != record:
+            errs += [f"DRC {error}" for error in check_drc_block(block_record, b)]
+            errs += [f"LVS {error}" for error in check_lvs_block(block_record, b)]
         errs += check_leg(root, b, prov)
     seen = [h for h in hashes.values() if h]
     if len(set(seen)) != len(seen):

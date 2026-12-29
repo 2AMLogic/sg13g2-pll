@@ -1310,13 +1310,36 @@ def test_off_row_capacitor_sits_above_the_channel_on_clear_columns(vco_composed)
     terminals, _ = flow.collect_terminals(row, geometries, origins)
     channel_y0, tracks = 7.4, len({t.net for t in terminals})
     origins.update(
-        flow.place_above_channel(caps, geometries, terminals, tracks, channel_y0)
+        flow.place_above_channel(caps, geometries, terminals, channel_y0, 1.0)
     )
     cap_terminals, _ = flow.collect_terminals(caps, geometries, origins)
     assert {t.net for t in cap_terminals} == {"VDD_VCO", "GND_VCO"}
     top_track = channel_y0 + (tracks - 1) * dev.ROUTE_PITCH_UM
     assert origins["vco_XCDECAP"]["y"] > top_track
     route.check_riser_columns(terminals + cap_terminals)
+
+
+def test_off_row_groups_use_block_spacing(vco_composed):
+    _block, _builder, groups, geometries, _sizes = vco_composed
+    cap, = [g for g in groups if g["kind"] == "capacitor"]
+    other = dict(cap, id="second_cap")
+    geometries = {**geometries, other["id"]: geometries[cap["id"]]}
+    row = [
+        route.Terminal("VDD_VCO", -2.0, 0.0, "supply"),
+        route.Terminal("GND_VCO", -1.0, 0.0, "ground"),
+    ]
+    spacing = 1.0
+    origins = flow.place_above_channel([cap, other], geometries, row, 7.4, spacing)
+    gap = origins[other["id"]]["x"] - origins[cap["id"]]["x"] - flow.group_size_um(cap)[0]
+    assert gap == pytest.approx(spacing)
+
+
+def test_off_row_net_requires_a_row_track(vco_composed):
+    _block, _builder, groups, geometries, _sizes = vco_composed
+    caps = [g for g in groups if g["kind"] == "capacitor"]
+    row = [route.Terminal("VDD_VCO", 0.0, 0.0, "supply")]
+    with pytest.raises(route.RouteError, match="vco_XCDECAP: off-row nets have no row track: .*GND_VCO"):
+        flow.place_above_channel(caps, geometries, row, 7.4, 1.0)
 
 
 def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):

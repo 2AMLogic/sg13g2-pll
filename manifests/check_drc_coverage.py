@@ -53,8 +53,9 @@ def check_block(record, block):
         return errs
     if resp.get("status") != "clean":
         errs.append(f"{block}: response.status is {resp.get('status')!r}, expected 'clean'")
-    if resp.get("violation_count") != 0:
-        errs.append(f"{block}: violation_count is {resp.get('violation_count')!r}, expected 0")
+    count = resp.get("violation_count")
+    if type(count) is not int or count != 0:
+        errs.append(f"{block}: violation_count is {count!r}, expected 0")
     if resp.get("violations"):
         errs.append(f"{block}: response lists {len(resp['violations'])} violation(s)")
     errs += check_hash_bound(resp, gds, block,

@@ -9,7 +9,7 @@ lock_detector):
 
   * lvs.<block>.json exists and parses (wrapper: ok/returncode/response);
   * wrapper ok is true and returncode is 0;
-  * response.status == "match";
+  * response.status == "match" and error_count == 0;
   * response.provenance.input.content_hash == "sha256:" + sha256 of the
     adjacent pll_<block>.gds (which must exist).
 
@@ -48,6 +48,9 @@ def check_block(record, block, kind="lvs"):
         return errs
     if resp.get("status") != want_status:
         errs.append(f"{block}: response.status is {resp.get('status')!r}, expected {want_status!r}")
+    count = resp.get("error_count")
+    if kind == "lvs" and (type(count) is not int or count != 0):
+        errs.append(f"{block}: error_count is {count!r}, expected 0")
     errs += check_hash_bound(resp, gds, block,
                              "stale evidence, envelope hash {h} != {sha} ({name})")
     return errs

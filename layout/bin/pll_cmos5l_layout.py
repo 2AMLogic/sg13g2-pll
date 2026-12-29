@@ -1103,8 +1103,8 @@ def place_above_channel(
     groups: list[dict[str, Any]],
     geometries: dict[str, dict[str, Any]],
     row_terminals: list[route.Terminal],
-    track_count: int,
     channel_y0: float,
+    spacing_um: float,
 ) -> dict[str, dict[str, float]]:
     """Origins for the groups kept out of the signal row (issue #759).
 
@@ -1113,14 +1113,19 @@ def place_above_channel(
     their own nets' trunks. Groups are placed left to right, each at the x
     nearest the centroid of its own nets' row terminals at which every riser
     column is at least one `ROUTE_PITCH_UM` from every column already taken.
+    The groups use the block's spacing and every drawn net needs a row track.
     """
-    y = channel_y0 + (track_count - 1) * dev.ROUTE_PITCH_UM + route.CHANNEL_GAP_UM
+    row_nets = {t.net for t in row_terminals}
+    y = channel_y0 + (len(row_nets) - 1) * dev.ROUTE_PITCH_UM + route.CHANNEL_GAP_UM
     taken = [t.x_um for t in row_terminals]
     origins: dict[str, dict[str, float]] = {}
     min_x = 0.0
     for group in groups:
         local = geometries[group["id"]]["terminals"]
-        nets = {n for m in group["members"] for n in m["ports"].values()}
+        nets = {net for m in group["members"] for port, net in m["ports"].items() if port in local}
+        missing = nets - row_nets
+        if missing:
+            raise route.RouteError(f"{group['id']}: off-row nets have no row track: {sorted(missing)}")
         peers = [t.x_um for t in row_terminals if t.net in nets]
         width = group_size_um(group)[0]
         target = max(min_x, sum(peers) / len(peers) - width / 2) if peers else min_x
@@ -1138,12 +1143,12 @@ def place_above_channel(
             found = [x for x in candidates if x >= min_x - 1e-9 and clear(x)]
             if found:
                 x = round(found[0], 1)
-                if clear(x):
+                if x >= min_x - 1e-9 and clear(x):
                     break
             step += 1
         origins[group["id"]] = {"x": x, "y": round(y, 4)}
         taken.extend(x + local[port][0] for port in local)
-        min_x = x + width + GROUP_SPACING_UM
+        min_x = x + width + spacing_um
     return origins
 
 
@@ -1271,8 +1276,8 @@ def build_block(
                     off_row,
                     geometries,
                     row_terminals,
-                    len({t.net for t in row_terminals}),
                     channel_y0,
+                    spacing,
                 )
             )
             ordered_groups = ordered_groups + off_row

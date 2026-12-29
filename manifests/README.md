@@ -322,6 +322,8 @@ had withheld it because the committed PEX snapshot predated the #136
 substrate-split re-route, and its `body_bias.status: biased` (zero unbiased
 devices) closes that audit row. The PEX gate verifies each
 `provenance.input.content_hash` against that block's published GDS.
+For a single-block record, the same gate also requires clean DRC and
+matching LVS with zero violations and errors, both bound to that GDS.
 
 | Item | Citation | GDS sha256 (= `content_hash`) | Spec row measured (schematic -> extracted) |
 | --- | --- | --- | --- |
