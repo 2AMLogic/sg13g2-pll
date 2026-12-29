@@ -30,6 +30,7 @@
       "leg_sha256": "sha256:27129567249e78f53eb2c0b3d4c9c6f8ed68bcf3058380f68e23e62a978b5db1"
     },
     "vco": {
+      "layout_record": "20261229-092856-fae7711e-vco",
       "source": "design/sg13cmos5l/netlist/vco.spice",
       "source_sha256": "sha256:cbca345d40c5be4b8c8686451c53304600b29fbde6b0349c8d306e11092435c8",
       "top": "vco",

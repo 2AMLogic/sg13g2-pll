@@ -1,10 +1,10 @@
 # sg13cmos5l-klt-pex-signoff
 
-`klt pex` envelopes (T1 item 7, issue #152) for the routed blocks of the
-layout record the manifest's `4.analog` citation names. That is
-`20261222-020503-1db2f293` since #683's refresh (RECORD-012); it was
-`20261221-034901-49a4c45a` from #519 (RECORD-011), `20261010-012952-a4ca1b8`
-from #195 (RECORD-002), and RECORD-001 measured `20261003-183059-dc5644a`.
+The nominal `klt pex` envelopes cover six routed blocks (T1 item 7, #152).
+For the re-floorplanned VCO, [RECORD-015](records/RECORD-015-refloorplanned-vco-nominal-pex.md)
+binds analog item 7 to layout record `20261229-092856-fae7711e-vco`. The
+other five envelopes use `20261225-163316-cc8284e2`, the full record named
+by the manifest's `4.analog` citation.
 This slug is separate from `../sg13cmos5l-postlayout-pex-pvt/` (ngspice PVT
 campaign) because item 7 accepts only a `klt pex` JSON envelope, which that
 campaign never produced.
@@ -23,9 +23,9 @@ flatten-schematic.py    hierarchical design netlist -> one flat .subckt
 
 `PDK_ROOT=<parent of ihp-sg13cmos5l> [KLT=<klt>] [PEX_WORK=<dir>] ./run-klt-pex.sh <pfd|cp|loop_filter|vco|divider_chain|lock_detector>`
 
-The runner binds to the directory of the manifest's `4.analog` citation, the
-same derivation the gate uses, so it cannot run against a record the gate does
-not check. `PEX_WORK` keeps klt's working directory (the extracted
+The runner asks `manifests/check_pex_coverage.py --print-gds <block>` for
+its input. A block's `layout_record` entry in `leg-provenance.json` selects
+its published single-block refresh. Blocks without that entry use the full record. `PEX_WORK` keeps klt's working directory (the extracted
 `pll_<block>.pex.spice`) instead of deleting it. The committed envelopes are
 klt 0.8.0 / KLayout 0.30.12 / ngspice-47 (RECORD-011 and RECORD-012; before
 #519, `klt 0.6.0+g1eb3e4bfd0f5` and ngspice-46 -- see each RECORD);

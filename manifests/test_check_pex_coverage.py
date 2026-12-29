@@ -9,6 +9,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -60,14 +61,18 @@ class Pex(unittest.TestCase):
         # GDS bytes (a copy across filesystems), never edited here.
         store = rec.parent / "objects"
         store.mkdir()
-        for b in chk.BLOCKS:
-            src = (REPO / REC / f"pll_{b}.gds").resolve()
+        prov = json.loads((REPO / S / "leg-provenance.json").read_text())
+        self.records = {b: chk.pex_record(REC, b, prov) for b in chk.BLOCKS}
+        for b, record in self.records.items():
+            (self.root / record).mkdir(exist_ok=True)
+            src = (REPO / record / f"pll_{b}.gds").resolve()
             obj = store / hashlib.sha256(src.read_bytes()).hexdigest()
             try:
                 os.link(src, obj)
             except OSError:
                 shutil.copyfile(src, obj)
-            (rec / f"pll_{b}.gds").symlink_to(Path(os.path.relpath(obj, rec)).as_posix())
+            gds = self.root / record / f"pll_{b}.gds"
+            gds.symlink_to(os.path.relpath(obj, gds.parent))
         (rec / "lvs.lock_detector.json").write_text("{}")
 
     def tearDown(self):
@@ -98,6 +103,26 @@ class Pex(unittest.TestCase):
     def test_baseline_passes(self):
         rc, err = self.run_chk()
         self.assertEqual(rc, 0, err)
+
+    def test_previous_vco_report_and_matching_manifest_pin_are_stale(self):
+        historical = self.root / S / "reports/refresh356/pex.vco.json"
+        shutil.copyfile(historical, self.rep("vco"))
+        old_hash = chk.envelope_input_hash(json.loads(historical.read_text()))
+        self.edit(self.root / MANIFEST, lambda d: d["evidence"]["7.analog"].update(content_hash=old_hash))
+        self.fails("vco: layout.path", "vco: provenance input hash")
+
+    def test_failed_rerun_preserves_published_envelope(self):
+        for name in ("_common.py", "check_pex_coverage.py"):
+            shutil.copy(REPO / "manifests" / name, self.root / "manifests")
+        report = self.rep("vco")
+        before = report.read_bytes()
+        result = subprocess.run(
+            ["bash", self.root / S / "run-klt-pex.sh", "vco"], cwd=self.root,
+            env=dict(os.environ, KLT="/bin/false", PDK_ROOT="."),
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(report.read_bytes(), before)
 
     def test_removed_report_each_block(self):
         for b in chk.BLOCKS:
@@ -510,7 +535,7 @@ class Pex(unittest.TestCase):
     # records the resolved path as layout.path (#646). The gate accepts the
     # record's own path or exactly that verified store object -- nothing else.
     def object_path(self, b="divider_chain"):
-        return (self.root / REC / f"pll_{b}.gds").resolve().relative_to(self.root).as_posix()
+        return (self.root / self.records[b] / f"pll_{b}.gds").resolve().relative_to(self.root).as_posix()
 
     def test_object_store_path_passes(self):
         obj = self.object_path()
@@ -521,7 +546,7 @@ class Pex(unittest.TestCase):
     def test_own_gds_path_passes_alongside_store_symlink(self):
         for b in chk.BLOCKS:
             self.edit(self.rep(b), lambda d: d["layout"].update(
-                path=f"{REC}/pll_{b}.gds"))
+                path=f"{self.records[b]}/pll_{b}.gds"))
         rc, err = self.run_chk()
         self.assertEqual(rc, 0, err)
 

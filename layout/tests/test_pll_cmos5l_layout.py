@@ -24,6 +24,7 @@ unit test should simulate -- they live in the committed record under
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -1328,6 +1329,12 @@ def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
     result = flow.build_block(block, verifier, tmp_path, CMOS5L_NETLIST_DIR)
     compose = json.loads((tmp_path / "compose.vco.json").read_text())
     assert compose == result["compose"]
+    # A passing PEX report and manifest pin can agree on a superseded GDS.
+    # Bind the VCO measurement to the bytes the default generator draws.
+    report = REPO_ROOT / "sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json"
+    measured_input = json.loads(report.read_text())["provenance"]["input"]["content_hash"]
+    vco_gds = (tmp_path / compose["gds"]).read_bytes()
+    assert measured_input == "sha256:" + hashlib.sha256(vco_gds).hexdigest()
     floorplan, routing = compose["floorplan"], compose["routing"]
     assert floorplan["anneal"]["row_wire_length_um"] == 4304.79
     assert floorplan["wire_length_um"] == routing["wire_length_um"] == 4396.19

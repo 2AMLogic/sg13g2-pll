@@ -1000,8 +1000,9 @@ klt 0.8.0 and the [cold-start PDK pair](../../sim/README.md#cold-start).
 The build drew all 45 devices, passed block DRC and matched LVS.
 `pll_vco.gds` has SHA-256
 `405d5a62a705c92daebdd787b46a7b1bef756fd105761c791e98e49b9f351039`.
-It does **not** replace `reports/LATEST` or the manifest's record: a full
-six-block rerun would also redraw `divider_chain`, which is #735.
+Analog T1 item 7 cites the [PEX measurement on this GDS](../../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md).
+`reports/LATEST` names the six-block record used for the other blocks.
+The divider redraw is tracked in #735.
 
 | Compose metric | `20261225-163316-cc8284e2` | this record |
 |---|---:|---:|
