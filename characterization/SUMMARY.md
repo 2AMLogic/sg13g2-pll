@@ -80,7 +80,7 @@ the min/max.
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
 - **Conditions**: mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; ngspice-47; klt 0.8.0; KLayout 0.30.14; --backend local
 - **Method**: klt pex envelope, one corner, nominal only; extracted/schematic frequency 0.680, the > 0.78 target of #759 is not met; no PVT result
-- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-001-nominal-pex-after-refloorplan.md` (sha256 `b04e72a07fdf4bfa924f86baca2980ad1833e5c72b448214b8f39da032f21a30`)
+- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-001-nominal-pex-after-refloorplan.md` (sha256 `542a7e0a06a0b823c037682c48dc7328e2dc71f6a599374bf218edefbbf6d6ff`)
 - **Table `pex_vco_refloorplan`**: `sim/sg13cmos5l-vco-refloorplan/reports/pex.vco.json` (sha256 `bbbaf910e1dca5207829ec74d56de4a9cde589c9981378ffdf5f505c6dfca4f5`)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |

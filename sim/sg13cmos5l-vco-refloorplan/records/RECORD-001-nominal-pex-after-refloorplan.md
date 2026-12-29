@@ -33,18 +33,24 @@ Envelope: [`reports/pex.vco.json`](../reports/pex.vco.json).
 
 [`reports/diagnostics.json`](../reports/diagnostics.json), same bench.
 
-| Netlist | period ns | schematic / netlist frequency |
+| Netlist | period ns | netlist / schematic frequency |
 |---|---:|---:|
 | full PEX | 2.08881 | 0.680 |
 | `VDD_VCO`/`GND_VCO` series R set to 1 mohm | 1.84100 | 0.771 |
 | `vco_XCDECAP` removed before extraction | 1.84888 | 0.768 |
 
-Neither diagnostic reaches 0.78. The extracted supply-rail series R is
-about 150 to 750 ohm per terminal with the capacitor and about 3 to 16 ohm in
-a decap-removed scratch extraction of an earlier placement: the lumped model
-takes rail R from the merged area and perimeter, including the MoM fingers
-(klayout-tools#11794). How much of it is physical is not established. A trial
-widening the Metal3 rail trunks to 2 um left the extracted R almost unchanged.
+The frequency ratio is the schematic period divided by the netlist period.
+Neither diagnostic reaches 0.78. For this placement, the `RVDD_VCO_t*` and
+`RGND_VCO_t*` series resistors span 17.36–578.67 ohm per terminal in
+[`layout-full.spice`](../netlist-snapshots/layout-full.spice) (74 terminals)
+and 0.48–18.22 ohm after capacitor removal in
+[`layout-nodecap.spice`](../netlist-snapshots/layout-nodecap.spice) (72 terminals).
+
+The earlier scratch placement gave about 150 to 750 ohm with the capacitor
+and about 3 to 16 ohm after removal. The lumped model takes rail R from the
+merged area and perimeter, including the MoM fingers (klayout-tools#11794).
+How much of it is physical is not established. A trial widening the Metal3
+rail trunks to 2 um left the extracted R almost unchanged.
 
 ## Not done
 

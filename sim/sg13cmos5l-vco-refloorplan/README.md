@@ -9,14 +9,22 @@ Results are in [records/](records/).
 ```sh
 export PDK_ROOT=<parent of ihp-sg13cmos5l/>   # see ../README.md
 # Nominal point, one corner, local: from the repository root
-layout/.venv/bin/klt pex \
-  layout/sg13cmos5l-pll/reports/20261229-035409-668b02bd-vco/pll_vco.gds \
-  sim/sg13cmos5l-klt-pex-signoff/requests/vco.request.json \
-  --deck sg13cmos5l --top pll_vco --pdk ihp-sg13cmos5l --pdk-root "$PDK_ROOT" \
-  --pins B0,B1,CLK,GND_VCO,VCTRL,VDD_VCO --backend local --format json
+python3 sim/sg13cmos5l-vco-refloorplan/testbench/run_nominal.py
 # The 135-condition grid, on the batch fleet (NOT yet completed)
 sim/sg13cmos5l-vco-refloorplan/testbench/run.sh <workdir>
 ```
+
+The nominal replay uses `layout/.venv/bin/klt` by default. It copies the
+signoff request into a temporary directory and resolves the original testbench,
+model libraries and five OSDI binaries for the selected installation. The
+measurement and analysis settings come directly from `vco.request.json`.
+Set `PEX_WORK` to a scratch directory to retain the extracted netlist and
+simulator artifacts after the run.
+
+The grid uses `klt` on PATH. Set `KLT` to an absolute client path to override
+either default. With klt 0.8.0 the 600-second capacity wait belongs in each
+request. The wrapper writes the batch report to `<workdir>/batch-set.json`
+when the client emits one and returns the client's exit status.
 
 `testbench/gen.py` writes the grid of the sibling reference bench
 (`2AMLogic/sg13cmos5l-pll` `sim/sg13cmos5l-vco-range` at `d399bc44`) for the

@@ -51,13 +51,13 @@ unmodified. Both tool gaps stay filed upstream either way.
 
 **The routing style, and why it is this one.** A per-net-track channel router:
 
-* Every device terminal is brought up on its own vertical **Metal2 riser**,
+* Every device terminal reaches the channel on its own vertical **Metal2 riser**,
   at its own x column. Columns are unique by construction (each unit device
   contributes a gate, source and drain column at fixed offsets inside its own
-  footprint, and every group is placed in one left-to-right row), so two
-  risers can never occupy the same x.
+  footprint, and off-row groups use clear columns), so two risers can never
+  occupy the same x.
 * Every net gets one horizontal **Metal3 trunk** on its own y track, in a
-  channel above the whole block. A trunk spans its own net's leftmost to
+  channel above the signal row. A trunk spans its own net's leftmost to
   rightmost riser and drops a `Via2` onto each.
 * Net names are written on the trunk, on `Metal3.pin` (30/2) -- the layer the
   curated deck's `EXTRACTION_DECK.metal_labels` actually reads.

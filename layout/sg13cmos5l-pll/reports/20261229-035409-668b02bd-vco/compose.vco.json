@@ -854,16 +854,16 @@
       "ring5": 249.86
     },
     "single_row_optimal_tracks_wire_length_um": 4513.35,
-    "wire_length_um": 4304.79,
+    "wire_length_um": 4396.19,
     "per_net_wire_length_um": {
       "B0": 22.39,
       "B1": 22.99,
       "CLK": 34.34,
-      "GND_VCO": 866.2,
+      "GND_VCO": 912.2,
       "VBN": 359.53,
       "VBP": 410.2,
       "VCTRL": 23.24,
-      "VDD_VCO": 760.58,
+      "VDD_VCO": 805.98,
       "XBIAS.VFIX": 109.98,
       "XBIAS.dega": 151.45,
       "XBIAS.degb": 193.15,
@@ -894,11 +894,11 @@
       "B0": 1,
       "B1": 1,
       "CLK": 2,
-      "GND_VCO": 31,
+      "GND_VCO": 32,
       "VBN": 8,
       "VBP": 10,
       "VCTRL": 1,
-      "VDD_VCO": 28,
+      "VDD_VCO": 29,
       "XBIAS.VFIX": 4,
       "XBIAS.dega": 2,
       "XBIAS.degb": 4,
@@ -1146,10 +1146,11 @@
       "ring4": 8.0,
       "ring5": 8.0
     },
-    "track_order_source": "descending net weight, then descending pin count",
+    "track_order_source": "descending net weight, then descending row pin count",
     "anneal": {
       "iterations": 40000,
       "seed": 759,
+      "row_wire_length_um": 4304.79,
       "weighted_span_um": {
         "seed": 5483.612,
         "best": 3074.896

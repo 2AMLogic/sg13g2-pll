@@ -337,7 +337,7 @@
    ],
    "notes": [],
    "gap_ids": [],
-   "record_sha256": "b04e72a07fdf4bfa924f86baca2980ad1833e5c72b448214b8f39da032f21a30",
+   "record_sha256": "542a7e0a06a0b823c037682c48dc7328e2dc71f6a599374bf218edefbbf6d6ff",
    "extra_records_sha256": [],
    "title": "pll_vco re-floorplan (#759): nominal PEX"
   },

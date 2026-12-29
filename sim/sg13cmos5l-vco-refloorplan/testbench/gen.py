@@ -130,6 +130,7 @@ def meas():
 
 
 def request(work, name, variants, process, temps, params, step="20p", timeout=600):
+    osdi = Path(os.environ["PDK_ROOT"]).resolve() / "ihp-sg13cmos5l/libs.tech/ngspice/osdi"
     req = {
         "engine": "ngspice",
         "netlist": deck(work, name, variants),
@@ -140,48 +141,11 @@ def request(work, name, variants, process, temps, params, step="20p", timeout=60
         "measurements": meas(),
         # One job per shard, so each stays inside the fleet's 3600 s job ceiling.
         "remote": {"hosts": HOSTS[name.split("_")[0]]},
+        "batch": {"capacity_wait_s": 600},
         "options": {
             "stage_model_inputs": True,
             "osdi_preload": [
-                os.environ["PDK_ROOT"] + "/ihp-sg13cmos5l/libs.tech/ngspice/osdi/" + o
-                for o in ("psp103.osdi", "psp103_nqs.osdi", "mosvar.osdi",
-                          "r3_cmc.osdi", "cap_cmomi.osdi")],
-            "timeout_s": timeout,
-            "threads_per_worker": 1,
-        },
-    }
-    (work / f"{name}.request.json").write_text(json.dumps(req, indent=1) + "\n")
-
-
-def grid(vsup, vctrl, b0, b1):
-    """The cross product, row by row: klt zips `corners.params` by index."""
-    rows = [(s, v, x, y) for s in vsup for y in b1 for x in b0 for v in vctrl]
-    return {name: [row[i] for row in rows]
-            for i, name in enumerate(("vsup", "vc", "b0on", "b1on"))}
-
-
-def meas():
-    edge = f"trig v(clk) val={VTH} rise={{a}} td=15n targ v(clk) val={VTH} rise={{b}} td=15n"
-    cards = {"per4_s": edge.format(a=3, b=7), "late4_s": edge.format(a=7, b=11),
-             "vhi_v": "max v(clk) from=20n to=300n", "vlo_v": "min v(clk) from=20n to=300n"}
-    return [{"name": k, "spice": f".meas tran {k} {v}"} for k, v in cards.items()]
-
-
-def request(work, name, variants, process, temps, params, step="20p", timeout=600):
-    req = {
-        "engine": "ngspice",
-        "netlist": deck(work, name, variants),
-        "models": {"pdk": "ihp-sg13cmos5l",
-                   "lib": "libs.tech/ngspice/models/cornerMOShv.lib"},
-        "corners": {"process": process, "temperature_c": temps, "params": params},
-        "analysis": {"kind": "tran", "args": f"{step} 300n"},
-        "measurements": meas(),
-        # One job per shard, so each stays inside the fleet's 3600 s job ceiling.
-        "remote": {"hosts": HOSTS[name.split("_")[0]]},
-        "options": {
-            "stage_model_inputs": True,
-            "osdi_preload": [
-                os.environ["PDK_ROOT"] + "/ihp-sg13cmos5l/libs.tech/ngspice/osdi/" + o
+                str(osdi / o)
                 for o in ("psp103.osdi", "psp103_nqs.osdi", "mosvar.osdi",
                           "r3_cmc.osdi", "cap_cmomi.osdi")],
             "timeout_s": timeout,

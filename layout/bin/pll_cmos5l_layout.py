@@ -1282,6 +1282,12 @@ def build_block(
                 cell, builder.layout.cell(group["id"]), origin["x"], origin["y"]
             )
         terminals, port_notes = collect_terminals(ordered_groups, geometries, origins)
+        if off_row and floorplan is not None:
+            # Keep the annealer's row cost, but predict the actual route with
+            # the capacitor's downward risers and any extra trunk span.
+            floorplan.update(
+                cmos5l_floorplan.wire_metrics(channel_y0, terminals, floorplan["track_order"])
+            )
         routing = route.route(
             builder,
             cell,

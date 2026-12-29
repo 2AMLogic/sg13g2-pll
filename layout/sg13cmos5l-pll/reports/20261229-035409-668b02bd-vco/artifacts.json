@@ -4,8 +4,8 @@
   "artifacts": [
     {
       "path": "compose.vco.json",
-      "sha256": "c1c5b028c194329d1b6004d88078bf8a6f99b81e25ba5a1f510f679bac758c5e",
-      "size": 29461,
+      "sha256": "94de9d67a19d5f1bd4839a3fb57d61689c6382fa8f7ba718931e8b59e5396dc9",
+      "size": 29502,
       "storage": "inline"
     },
     {

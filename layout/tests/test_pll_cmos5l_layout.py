@@ -1318,6 +1318,28 @@ def test_off_row_capacitor_sits_above_the_channel_on_clear_columns(vco_composed)
     route.check_riser_columns(terminals + cap_terminals)
 
 
+def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
+    """Exercise the production split, annealing budget and off-row placement."""
+    assert flow.main(["--block", "vco", "--out-dir", str(tmp_path), "--plan-only"]) == 0
+    block, = json.loads((tmp_path / "plan.json").read_text())["blocks"]
+    verifier = flow.Verifier("klt", flow.DEFAULT_DECK, flow.DEFAULT_PDK, None, tmp_path)
+    # Only the external checks are stubbed. The real router draws the GDS.
+    monkeypatch.setattr(verifier, "_run", lambda args: {"ok": False, "response": {}})
+    result = flow.build_block(block, verifier, tmp_path, CMOS5L_NETLIST_DIR)
+    compose = json.loads((tmp_path / "compose.vco.json").read_text())
+    assert compose == result["compose"]
+    floorplan, routing = compose["floorplan"], compose["routing"]
+    assert floorplan["anneal"]["row_wire_length_um"] == 4304.79
+    assert floorplan["wire_length_um"] == routing["wire_length_um"] == 4396.19
+    assert sum(floorplan["per_net_pin_count"].values()) == compose["terminal_count"] == 159
+    assert floorplan["per_net_pin_count"] == {
+        net["net"]: net["pin_count"] for net in routing["nets"]
+    }
+    assert floorplan["per_net_wire_length_um"] == {
+        net["net"]: net["route_length_um"] for net in routing["nets"]
+    }
+
+
 # --- Cell-locality floorplan pass (issue #519) --------------------------------
 #
 # `divider_chain` is the block whose extracted netlist stopped toggling at

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Net-affinity floorplan pass for one composed block (issue #101).
+"""Net-affinity floorplan passes for one composed block.
+
+The following describes the original single-row locality pass (issue #101).
+The weighted VCO pass (#759) searches the signal row before the composer
+places the capacitor above the channel.
 
 **Why this module exists.** `cmos5l_route.py`'s per-net-track channel router
 is correct by construction -- risers never share a column, trunks never share
@@ -38,7 +42,7 @@ at different x.
 approximated.** For a net with drawn terminals at ``(x_i, y_i)`` on track
 ``k`` above channel base ``y0``, :func:`cmos5l_route.route` draws
 
-* one riser per terminal: ``y0 + k*pitch - y_i`` of Metal2, and
+* one riser per terminal: ``abs(y0 + k*pitch - y_i)`` of Metal2, and
 * one trunk segment spanning the net's leftmost to rightmost riser:
 
 so the model here sums exactly those two terms over the same terminals that
@@ -105,6 +109,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from collections import Counter
 from typing import Any, Callable, Sequence
 
 import cmos5l_devices as dev
@@ -230,10 +235,25 @@ def _wire_cost(
     for net, pins in by_net.items():
         trunk_y = channel_y0_um + track_index[net] * dev.ROUTE_PITCH_UM
         span = max(p.x_um for p in pins) - min(p.x_um for p in pins)
-        risers = sum(trunk_y - p.y_um for p in pins)
+        risers = sum(abs(trunk_y - p.y_um) for p in pins)
         per_net[net] = span + risers
         total += per_net[net]
     return total, per_net
+
+
+def wire_metrics(
+    channel_y0_um: float,
+    terminals: Sequence[route.Terminal],
+    track_order: list[str],
+) -> dict[str, Any]:
+    """Predict routed lengths and pin counts for a fixed placement and tracks."""
+    total, per_net = _wire_cost(channel_y0_um, terminals, track_order)
+    pins = Counter(t.net for t in terminals)
+    return {
+        "wire_length_um": round(total, 3),
+        "per_net_wire_length_um": {n: round(v, 3) for n, v in sorted(per_net.items())},
+        "per_net_pin_count": dict(sorted(pins.items())),
+    }
 
 
 def locality_floorplan(
@@ -1373,8 +1393,9 @@ def weighted_anneal_floorplan(
     """Order the groups (and the members inside each) to minimise the sum of
     `weight_of(net) * trunk span`.
 
-    Tracks are assigned by descending weight, then descending pin count, then
-    name, so the heaviest nets also get the shortest risers. Returns
+    Tracks are assigned by descending weight, then descending row pin count,
+    then name. The search and both baselines cover only the supplied row.
+    The composer measures the full placement after adding off-row groups. Returns
     :func:`locality_floorplan`'s reporting keys plus `strategy`,
     `net_weights` and `anneal`. Deterministic for a given seed and budget.
     """
@@ -1441,31 +1462,28 @@ def weighted_anneal_floorplan(
 
     best_cost, order, perms = best
     ordered, terminals = place(order, perms)
-    pins: dict[str, int] = {}
-    for terminal in terminals:
-        pins[terminal.net] = pins.get(terminal.net, 0) + 1
+    pins = Counter(t.net for t in terminals)
     track_order = sorted(pins, key=lambda n: (-weight_of(n), -pins[n], n))
-    total, per_net = _wire_cost(channel_y0, terminals, track_order)
+    metrics = wire_metrics(channel_y0, terminals, track_order)
     return {
         "strategy": "weighted_anneal",
         "group_order": order,
         "ordered_groups": ordered,
         "member_slots": {g["id"]: [m["device"] for m in g["members"]] for g in ordered},
         "track_order": track_order,
-        "track_order_source": "descending net weight, then descending pin count",
+        "track_order_source": "descending net weight, then descending row pin count",
         "net_weights": {net: weight_of(net) for net in sorted(pins)},
-        "per_net_pin_count": dict(sorted(pins.items())),
         "baseline_wire_length_um": round(baseline_total, 3),
         "baseline_per_net_wire_length_um": {
             n: round(v, 3) for n, v in sorted(baseline_per_net.items())
         },
         "single_row_optimal_tracks_wire_length_um": round(optimal_total, 3),
-        "wire_length_um": round(total, 3),
-        "per_net_wire_length_um": {n: round(v, 3) for n, v in sorted(per_net.items())},
+        **metrics,
         "passes": 1,
         "anneal": {
             "iterations": iterations,
             "seed": seed,
+            "row_wire_length_um": metrics["wire_length_um"],
             "weighted_span_um": {
                 "seed": round(seed_cost, 3),
                 "best": round(best_cost, 3),

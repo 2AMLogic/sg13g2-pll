@@ -1007,8 +1007,11 @@ six-block rerun would also redraw `divider_chain`, which is #735.
 
 `XCDECAP` sits above the top routing track, at the same size and on the same
 two nets; the other groups are split per (type, schematic cell), placed 1 um
-apart and ordered by `cmos5l_floorplan.weighted_anneal_floorplan`. Post-layout
-results and their limits:
+apart and ordered by `cmos5l_floorplan.weighted_anneal_floorplan`. The search
+and its baselines cover the row. In `compose.vco.json`, `anneal.row_wire_length_um`
+is 4304.79 um. The final floorplan and router both count 159 terminals and
+4396.19 um, including 91.40 um of downward risers to the supply tracks.
+Post-layout results and their limits are documented in
 [`sim/sg13cmos5l-vco-refloorplan`](../../sim/sg13cmos5l-vco-refloorplan/).
 
 ## Directory layout
