@@ -30,6 +30,63 @@ and is the design the all-code sweep and the brackets are queued on.
 
 ## Fleet campaign
 
+### Collecting the five comparison sweeps for #514
+
+Use one common model and OSDI manifest for all five designs and all phases.
+Pass it to the generator with `--expected-manifest` and to the collector
+with `--comparison-pdk`. Use a fresh evidence directory for each DUT and
+retain each report, its receipt or shard map and its downloaded unit records.
+For example, after collecting a batch job into `$run`, run the following
+from the repository root. Here `$inputs` is that design's generator output
+and `$results` is its results directory.
+
+```bash
+set -e
+tb=sim/sg13cmos5l-divider-max-frequency/testbench
+mkdir -p "$results/corners"
+python3 -IB "$tb/collect_maxfreq.py" "$run" "$report" --phase coarse \
+    --manifestdir "$inputs" --comparison-pdk "$common_manifest" --outdircorners "$results/corners"
+python3 -IB "$tb/collect_maxfreq.py" --merge "$results" --manifestdir "$inputs" \
+    --comparison-pdk "$common_manifest" --outdircorners "$results/corners"
+```
+
+The collector checks each measured unit's deck, DUT, model and OSDI hashes.
+For an older worker whose report omits include hashes, it reads the matching
+`run/<unit>/unit.json`. A `stdout.bin`, `stderr.bin` or `waves.txt` that
+differs from its digest in the report or that record is rejected. A `resumed`
+unit keeps the evidence from the job that ran it: collect that job's report into
+the same results directory before the retry's report. The retry's receipt or
+shard map need only cover the units it dispatched. The edge artifact keeps the job ID, hash source and
+worker digests for offline replay. The merge checks them again and recounts
+the archived crossings. It emits all 18 corner/code cells per design and
+lists the outstanding coarse frequencies in each cell's `missing_coarse_mhz`.
+An exact point needs five complete FB periods with N CKIN edges in every
+period. Short exact traces remain incomplete. A measured miscount stands even
+if a higher frequency recovers. `recovered_exact_mhz` lists those later
+frequencies. A missing lower frequency defers first-failure diagnosis.
+
+Generate `refine` from the resulting `brackets.json`. It requests intermediate
+frequencies for both losses and recoveries. Collect with the same
+manifest and merge again. Generate `firstfail` after refinement. Comparison
+brackets schedule a stage diagnostic at a measured floor failure or once the
+first two-sided boundary is at most 16 MHz wide. The diagnostic archives each
+stage's rising-edge counts per FB period. Its `first_departing_stage_per_period`
+names the first XD cell whose input count minus twice its output count differs
+from that cell's programmed bit. If the six local counts match, the diagnostic
+checks for one DIVOUT rise per FB period and reports `XFRT` on a mismatch.
+A null entry means all seven counts matched. A stopped FB yields no complete
+periods to diagnose. Keep earlier refinement decks or their original hash
+manifests when rendering subsequent requests.
+For `committed`, split its full coarse request with `subset_request.py` as
+needed, using e.g. `--select _mos_tt_27c_3v3_ --max-units-per-job 32` for
+the nominal corner.
+
+[RECORD-009](../../records/RECORD-009-comparison-history.md) inventories the
+historical observations and gives their offline replay command. The historical
+endpoint and baseline rows have provisional worker attribution.
+
+### Rendering and submitting the decks
+
 `gen_frontend_dut.py` renders each candidate netlist into
 `netlist-snapshots/divider_chain_<topology>.spice` from the DR-018 snapshot.
 The comparator is the DR-018 snapshot itself. Requests, manifests, per-unit
@@ -134,8 +191,11 @@ and by default use three-unit shards. When the fleet is tight, pass
 `--max-units-per-job 72 --max-workers 8 --job-timeout-s 3000` as well: the
 caller-stated bound packs the 288-unit `coarse` grid into four shards of one
 fleet launch each (a shard runs its units eight at a time, about 1900 s).
-Collect each with `collect_maxfreq.py`, then run `collect_maxfreq.py --merge
-"$out" --manifestdir "$out" --outdircorners "$out/corners"` to produce
+Collect each with `collect_maxfreq.py --comparison-pdk "$tb/maxfreq/staged_pdk.sha256.csv"
+--phase <phase> --manifestdir "$out" --outdircorners "$out/corners"
+"$out/run-<phase>" "$out/<phase>.report.json"`, then run `collect_maxfreq.py --merge
+"$out" --manifestdir "$out" --outdircorners "$out/corners"
+--comparison-pdk "$tb/maxfreq/staged_pdk.sha256.csv"` to produce
 `$out/brackets.json`. Pass that file with `--brackets` to the `refine` phase,
 collect and merge again, then use the refined brackets with `firstfail` for
 per-stage counts. A cell starts refinement once it has an exact point, a failure,
@@ -153,8 +213,10 @@ points are measured, regenerating `refine` requests the outstanding lower
 refinement points. Merge their results before generating the diagnostic. A
 one-sided partial sweep reports `NA` for resolution.
 
-The phase CSVs alone reproduce RECORD-001 and RECORD-003, which refined
-established coarse brackets. For a partial replay of an older run that
+Historical replay only: omitting `--comparison-pdk` scores without worker
+input hashes or the five-period rule, so do not use it for the #514
+comparison. In that legacy mode the phase CSVs alone reproduce RECORD-001 and
+RECORD-003, which refined established coarse brackets. For a partial replay of an older run that
 requested refinement across coarse gaps, supply its original generator
 directory with `--manifestdir` so the merge can recover the full request.
 

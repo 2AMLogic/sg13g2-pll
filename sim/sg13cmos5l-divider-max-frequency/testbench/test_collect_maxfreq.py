@@ -7,6 +7,7 @@ overlapping refinement request, the generator manifest identifies outstanding
 frequencies even if late coarse results move the observed bounds.
 """
 import csv
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -23,7 +24,9 @@ COLLECTOR = HERE / "collect_maxfreq.py"
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 sys.path.insert(0, str(BENCH.parent / "tools"))
 from frontends.swallow_evidence import swallow_vectors  # noqa: E402
+from comparison_evidence import ComparisonInputs  # noqa: E402
 from gen_maxfreq_requests import frontend_units  # noqa: E402
+from maxfreq_grid import comparison_refinements  # noqa: E402
 from replay_record_008 import replay_job  # noqa: E402
 from test_stage_pinned_pdk import make_synthetic_pdk  # noqa: E402
 # Archived sweep -> (committed corners directory, committed generator directory).
@@ -387,6 +390,70 @@ class FrequencyMerge(unittest.TestCase):
             self.assertIn("768", result.stderr)
             self.assertIn("inconsistent bounds", result.stderr)
 
+    def test_recovery_above_failure_keeps_the_first_bracket(self):
+        coarse = nominal_127_rows("coarse")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            recovered = dict(coarse[832], verdict="exact", counts="127 127 127 127 127")
+            write_rows(out / "maxfreq-coarse.csv", [coarse[640], coarse[704], coarse[768], recovered])
+            merge = (COLLECTOR, "--merge", out, "--outdircorners", out)
+            result = run(*merge)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            bracket = out / "brackets.json"
+            cell, = json.loads(bracket.read_text())["cells"]
+            self.assertEqual((cell["last_exact_mhz"], cell["first_fail_mhz"]), (704, 768))
+            self.assertEqual(cell["recovered_exact_mhz"], [832])
+
+            # A refinement failure can itself be followed by an exact point.
+            # In a CSV-only replay the required prefix still starts at 704 MHz.
+            rows = nominal_127_rows("refine")
+            write_rows(out / "maxfreq-refine.csv",
+                       [dict(rows[736], verdict="miscount", counts="126 126 126 126 126"), rows[752]])
+            result = run(*merge)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            cell, = json.loads(bracket.read_text())["cells"]
+            self.assertEqual(cell["recovered_exact_mhz"], [752, 832])
+            self.assertEqual(cell["missing_lower_mhz"], [720])
+            self.assertEqual(firstfail_points(bracket), {})
+            write_rows(out / "maxfreq-refine.csv",
+                       [rows[720], dict(rows[736], verdict="miscount"), rows[752]])
+            result = run(*merge)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            cell, = json.loads(bracket.read_text())["cells"]
+            self.assertEqual((cell["last_exact_mhz"], cell["first_fail_mhz"]), (720, 736))
+            self.assertEqual(firstfail_points(bracket), {("mos_tt", 27, 3.3, 127): 736})
+
+    def test_floor_failure_can_recover(self):
+        row = nominal_127_rows("coarse")[640]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_rows(out / "maxfreq-coarse.csv",
+                       [dict(row, verdict="miscount"), dict(row, fin_mhz=704)])
+            result = run(COLLECTOR, "--merge", out, "--outdircorners", out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            cell, = json.loads((out / "brackets.json").read_text())["cells"]
+            self.assertIsNone(cell["last_exact_mhz"])
+            self.assertEqual(cell["first_fail_mhz"], 640)
+            self.assertEqual(cell["recovered_exact_mhz"], [704])
+            self.assertNotIn("no measured exact point", (out / "max-freq-by-corner.csv").read_text())
+
+    def test_refinement_covers_each_transition_including_recovery(self):
+        self.assertEqual(comparison_refinements({640, 768}, {704, 832}, set()),
+                         [656, 672, 688, 720, 736, 752, 784, 800, 816])
+        # 704 MHz is missing. The 768-832 MHz transition is still measurable.
+        self.assertEqual(comparison_refinements({640, 832}, {768}, {704}), [784, 800, 816])
+
+    def test_comparison_stage_diagnostic_waits_for_resolution(self):
+        cell = {"mos": "mos_tt", "temp": 27, "vdd": 3.3, "n_nominal": 127}
+        with tempfile.TemporaryDirectory() as tmp:
+            brackets = Path(tmp) / "brackets.json"
+            for fail, width, expected in ((704, 64, []), (704, 16, [704]),
+                                          (640, None, [640]), (None, None, [])):
+                with self.subTest(fail=fail, width=width):
+                    bracket = dict(cell, first_fail_mhz=fail, resolution_mhz=width)
+                    brackets.write_text(json.dumps({"cells": [bracket]}))
+                    self.assertEqual(list(firstfail_points(brackets).values()), expected)
+
     def test_bare_merge_uses_the_bench_directories(self):
         """`--merge` alone writes beside the collector: brackets.json into
         testbench/maxfreq/, the tables into ../corners/ (RECORD-001's layout)."""
@@ -403,6 +470,252 @@ class FrequencyMerge(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assert_matches_archive(corners, testbench / "maxfreq",
                                         archive_corners, archive_gen)
+
+
+class ComparisonEvidence(unittest.TestCase):
+    """Use historical stdout with synthetic worker digests only in temporary fixtures."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name)
+        self.inputs = HERE / "frontends/committed"
+        self.reference = HERE / "maxfreq/staged_pdk.sha256.csv"
+        archive = BENCH.parent / "sg13cmos5l-klt-pex-signoff/compare640-r10"
+        source = archive / "schematic"
+        self.run_dir = self.out / "run"
+        shutil.copytree(source / "run-coarse", self.run_dir)
+        self.report = json.loads((source / "coarse.report.json").read_text())
+        self.units = self.report["units"]
+        for unit in self.units:
+            log = self.run_dir / unit["stdout"]
+            log.parent.mkdir()
+            shutil.copyfile(archive / "results/schematic" / f"stdout-{unit['id']}.txt", log)
+        self.includes = ComparisonInputs(self.inputs, self.reference).includes
+        self.args = ("--manifestdir", self.inputs, "--comparison-pdk", self.reference,
+                     "--outdircorners", self.out)
+
+    def collect(self):
+        path = self.out / "report.json"
+        path.write_text(json.dumps(self.report))
+        return run(COLLECTOR, self.run_dir, path, "--phase", "coarse", *self.args)
+
+    def test_worker_closure_then_offline_merge(self):
+        # The real report has no worker digests. The staged manifest alone cannot admit it.
+        result = self.collect()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no worker include hashes", result.stderr)
+        self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+        for unit in self.units:
+            unit["include_sha256"] = self.includes.copy()
+        last = self.units[-1]
+        record = {"key": {"includes": self.includes.copy(), "deck_sha256": last["deck_sha256"]},
+                  "result": last.copy()}
+        proof = self.run_dir / last["id"] / "unit.json"
+        last["include_sha256"] = None
+        for mutation in ("wrong job", "missing OSDI", "different DUT", "stale completion"):
+            with self.subTest(mutation=mutation):
+                damaged = json.loads(json.dumps(record))
+                reported_job = self.report["environment"]["remote"]["shards"][0]
+                original_job = reported_job["job_id"]
+                if mutation == "wrong job":
+                    reported_job["job_id"] = "different-job"
+                elif mutation == "missing OSDI":
+                    del damaged["key"]["includes"]["osdi/psp103.osdi"]
+                elif mutation == "different DUT":
+                    damaged["key"]["includes"]["divider_chain.spice"] = "0" * 64
+                else:
+                    damaged["result"]["duration_s"] += 1
+                proof.write_text(json.dumps(damaged))
+                self.assertNotEqual(self.collect().returncode, 0)
+                self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+                self.assertFalse(list(self.out.glob("edges_*.json")))
+                reported_job["job_id"] = original_job
+        proof.write_text(json.dumps(record))
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        edge = self.out / f"edges_{last['id']}.json"
+        art = json.loads(edge.read_text())
+        self.assertEqual(art["worker_inputs"]["source"], "unit.json")
+        self.assertEqual(art["worker_inputs"]["job_id"], "klt-sim-e5bdeeae4264")
+        merge = (COLLECTOR, "--merge", self.out, *self.args)
+        result = run(*merge)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        cells = json.loads((self.out / "brackets.json").read_text())["cells"]
+        self.assertEqual(len(cells), 18)
+        self.assertEqual(sum(len(c["missing_coarse_mhz"]) for c in cells), 288 - 4)
+        for c in cells:
+            self.assertIsNone(c["first_fail_mhz"])
+            self.assertIsNone(c["resolution_mhz"])
+        damaged = dict(art, n_fb_edges_found=art["n_fb_edges_found"] - 1)
+        edge.write_text(json.dumps(damaged))
+        self.assertIn("edge totals disagree", run(*merge).stderr)
+        del art["worker_inputs"]["include_sha256"]["osdi/mosvar.osdi"]
+        edge.write_text(json.dumps(art))
+        result = run(*merge)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("worker hashes", result.stderr)
+
+    def test_log_differing_from_the_worker_digest_is_rejected(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        unit, other = self.units[0], self.units[-1]
+        log = self.run_dir / unit["stdout"]
+        original = log.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        record = {"result": {"stdout_sha256": digest}}
+        proof = self.run_dir / unit["id"] / "unit.json"
+        log.write_bytes((self.run_dir / other["stdout"]).read_bytes())
+        for source in ("report", "unit.json"):
+            with self.subTest(source=source):
+                if source == "report":
+                    unit["stdout_sha256"] = digest
+                else:
+                    del unit["stdout_sha256"]
+                    proof.write_text(json.dumps(record))
+                result = self.collect()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"stdout digest in the {source}", result.stderr)
+                self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+                self.assertFalse(list(self.out.glob("edges_*.json")))
+        log.write_bytes(original)
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_resumed_units_keep_their_originating_job(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        cached = self.units[0]
+        cached["resumed"] = True
+        result = self.collect()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no original job identity", result.stderr)
+        self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+        self.assertFalse(list(self.out.glob("edges_*.json")))
+
+        # Collect the originating job, then a retry that reuses one of its units.
+        del cached["resumed"]
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        edge = self.out / f"edges_{cached['id']}.json"
+        table = self.out / "maxfreq-coarse.csv"
+        before = edge.read_bytes(), table.read_bytes()
+        remote = self.report["environment"]["remote"]
+        retry = "klt-sim-retry"
+        for shard in remote["shards"]:
+            shard["job_id"] = retry
+        receipt_path = self.run_dir / "batch-shards.json"
+        receipt = json.loads(receipt_path.read_text())
+        for shard in receipt["shards"]:
+            shard["job_id"] = retry
+        receipt_path.write_text(json.dumps(receipt))
+        cached["resumed"] = True
+        for unit in self.units[1:]:
+            unit["resumed"] = False
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((edge.read_bytes(), table.read_bytes()), before)
+        cached["duration_s"] += 1
+        result = self.collect()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("differs from the originally collected", result.stderr)
+
+    def test_retry_map_covers_only_the_dispatched_units(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        self.assertEqual(self.collect().returncode, 0)
+        edges = [self.out / f"edges_{u['id']}.json" for u in self.units]
+        table = self.out / "maxfreq-coarse.csv"
+        cached, fresh = self.units[:2], self.units[2:]
+        before = [p.read_bytes() for p in edges[:2]]
+        # Two units are cached; each of the other two is new, in its own shard.
+        for path in edges[2:]:
+            path.unlink()
+        rows = table.read_text().splitlines(keepends=True)
+        table.write_text("".join(r for r in rows if not any(f",{u['id']}," in r for u in fresh)))
+        for unit in cached:
+            unit["resumed"] = True
+        for unit in fresh:
+            unit["resumed"] = False
+        shards = [{"index": i, "job_id": f"retry-{i}", "unit_ids": [u["id"]]}
+                  for i, u in enumerate(fresh)]
+        self.report["environment"]["remote"].update(shards=shards, shard_count=2)
+        receipt_path = self.run_dir / "batch-shards.json"
+        receipt = json.loads(receipt_path.read_text())
+        receipt["shards"] = [{"index": s["index"], "job_id": s["job_id"]} for s in shards]
+        receipt["deck_slices"] = [s["unit_ids"] for s in shards]
+        receipt_path.write_text(json.dumps(receipt))
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([p.read_bytes() for p in edges[:2]], before)
+        self.assertEqual([json.loads(p.read_text())["worker_inputs"]["job_id"] for p in edges[2:]],
+                         ["retry-0", "retry-1"])
+        # A fully cached retry launches nothing and so has no launch identity.
+        for unit in fresh:
+            unit["resumed"] = True
+        del self.report["environment"]["remote"]
+        receipt_path.unlink()
+        collected = [p.read_bytes() for p in (*edges, table)]
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([p.read_bytes() for p in (*edges, table)], collected)
+
+    def test_waveform_differing_from_the_worker_digest_is_rejected(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        unit = self.units[0]
+        waves = self.run_dir / unit["id"] / "waves.txt"
+        waves.write_text("another corner's trace\n")
+        digests = {"waves.txt": hashlib.sha256(b"this unit's trace\n").hexdigest()}
+        proof = self.run_dir / unit["id"] / "unit.json"
+        for source in ("report", "unit.json"):
+            for status in ("pass", "timeout"):
+                with self.subTest(source=source, status=status):
+                    unit["status"] = status
+                    if source == "report":
+                        unit["output_sha256"] = digests
+                    else:
+                        unit.pop("output_sha256", None)
+                        proof.write_text(json.dumps({"output_sha256": digests, "result": {}}))
+                    result = self.collect()
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"waves.txt digest in the {source}", result.stderr)
+                    self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+                    self.assertFalse(list(self.out.glob("edges_*.json")))
+
+    def test_four_correct_periods_leave_the_coarse_point_incomplete(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        unit = self.units[0]
+        log = self.run_dir / unit["stdout"]
+        # Retain four complete FB periods inside the actual scoring window.
+        lines = log.read_text().splitlines(keepends=True)
+        log.write_text("".join(line for line in lines if not line.startswith(("tfb_8 ", "tfb_9 "))))
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        art = json.loads((self.out / f"edges_{unit['id']}.json").read_text())
+        self.assertEqual((art["verdict"], art["counts"]), ("insufficient-periods", [64] * 4))
+        result = run(COLLECTOR, "--merge", self.out, *self.args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        cells = json.loads((self.out / "brackets.json").read_text())["cells"]
+        self.assertEqual(sum(len(c["missing_coarse_mhz"]) for c in cells), 288 - 3)
+
+    def test_historical_replay(self):
+        result = run(HERE / "replay_comparison_history.py")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        table = BENCH / "corners/frontends/comparison-history.csv"
+        self.assertEqual(result.stdout.encode(), table.read_bytes())
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        self.assertEqual({r["worker_closure"] for r in rows}, {"provisional"})
+        self.assertEqual({r["scored_periods"] for r in rows if r["verdict"] == "exact"}, {"5"})
+        self.assertEqual(len([r for r in rows if r["phase"] == "detail"]), 180)
+        coarse = [r for r in rows if r["phase"] == "coarse"]
+        self.assertEqual(len(coarse), 8)
+        self.assertEqual(len({r["unit"] for r in coarse}), 4)
+        self.assertEqual(len({r["job_id"] for r in rows}), 9)
+        self.assertEqual(Counter(r["design"] for r in rows if r["verdict"] == "miscount"),
+                         {"dynamic_tg": 8, "tspc": 8, "dynamic_tg_xd2": 2, "tspc_xd2": 3,
+                          "committed": 18})
 
 
 class AllCodeArchive(unittest.TestCase):

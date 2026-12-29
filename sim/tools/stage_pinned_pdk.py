@@ -157,8 +157,8 @@ def _stage_files(pdk_root: Path, decks_dir: Path, seeds, osdi_names,
     return rows
 
 
-def verify_staged_manifest(csv_path: Path, rows) -> None:
-    """Compare staged names and digests. Source paths are local provenance."""
+def read_staged_manifest(csv_path: Path) -> dict[str, str]:
+    """Read the file names and digests, independent of the staging host's paths."""
     expected = {}
     try:
         manifest = open(csv_path, newline="")
@@ -176,6 +176,12 @@ def verify_staged_manifest(csv_path: Path, rows) -> None:
             if name in expected:
                 raise SystemExit(f"{csv_path}:{reader.line_num}: duplicate staged name {name}")
             expected[name] = digest.lower()
+    return expected
+
+
+def verify_staged_manifest(csv_path: Path, rows) -> None:
+    """Compare staged names and digests. Source paths are local provenance."""
+    expected = read_staged_manifest(csv_path)
     actual = {name: digest for name, _, digest in rows}
     errors = [f"missing {name}" for name in sorted(expected.keys() - actual.keys())]
     errors.extend(f"unexpected {name}" for name in sorted(actual.keys() - expected.keys()))

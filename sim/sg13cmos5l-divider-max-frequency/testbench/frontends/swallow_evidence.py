@@ -37,6 +37,32 @@ def swallow_vectors(stage_counts):
             for k in range(len(stage_counts["ck"]))]
 
 
+def first_departing_stages(stage_counts, n):
+    """First local swallow-count departure, then the DIVOUT-to-FB count check.
+
+    One FB period can span several DIVOUT cycles (a retimer that misses a
+    transition), and each cell then swallows its programmed bit once per cycle.
+    DIVOUT's count cannot set that number alone, since DIVOUT is itself under
+    test. Each candidate (one cycle, the DIVOUT count, the whole periods of N
+    in CKIN) is tried, and the one that faults the fewest stages is taken.
+    Candidates that tie but name different stages give "ambiguous".
+    """
+    departures = []
+    for k, counts in enumerate(swallow_vectors(stage_counts)):
+        divout = stage_counts["divout"][k]
+        counts.append(stage_counts["ck5"][k] - 2 * divout)
+        candidates = {1, max(divout, 1), max(round(stage_counts["ck"][k] / n), 1)}
+        faults = [[i for i, count in enumerate(counts) if count != cycles * ((n >> i) & 1)]
+                  for cycles in candidates]
+        fewest = min(map(len, faults))
+        first = {f"XD{bad[0]}" if bad else None for bad in faults if len(bad) == fewest}
+        stage = first.pop() if len(first) == 1 else "ambiguous"
+        if stage is None and divout != 1:
+            stage = "XFRT"
+        departures.append(stage)
+    return departures
+
+
 def load_waves(path):
     with gzip.open(path, "rt") as fh:
         rd = csv.reader(fh)

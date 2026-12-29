@@ -107,7 +107,7 @@ RECORD = HERE.parent
 REPO = HERE.parents[2]
 
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
-from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, TOP_MHZ, refine_frequencies  # noqa: E402
+from maxfreq_grid import BOTTOM_MHZ, COARSE_MHZ, REFINE_STEP_MHZ, TOP_MHZ, refine_frequencies  # noqa: E402
 
 sys.path.insert(0, str(REPO / "sim" / "tools"))  # python3 -I: no script dir
 from stage_pinned_pdk import (  # noqa: E402
@@ -511,7 +511,9 @@ def frontend_units(phase, brackets):
     if phase == "firstfail":
         cells = json.loads(pathlib.Path(brackets).read_text())["cells"]
         points = [(c["mos"], c["temp"], c["vdd"], c["n_nominal"], int(c["first_fail_mhz"]))
-                  for c in cells if c["first_fail_mhz"] is not None]
+                  for c in cells if c["first_fail_mhz"] is not None
+                  and (c["first_fail_mhz"] == BOTTOM_MHZ or "resolution_mhz" not in c
+                       or c["resolution_mhz"] <= REFINE_STEP_MHZ)]
     elif phase == "mech":
         points = [(mos, temp, vdd, 127, TOP_MHZ) for mos, temp, vdd in PVT]
         points.append((*MECH_FLOOR, 127, BOTTOM_MHZ))
@@ -688,10 +690,13 @@ def main():
         brackets = json.loads(pathlib.Path(args.brackets).read_text())
         metas = []
         for b in brackets["cells"]:
-            missing = b.get("missing_lower_mhz", [])
-            if any(f in COARSE_MHZ for f in missing):
-                continue  # a late coarse measurement could move this bracket
-            frequencies = missing or refine_frequencies(b["last_exact_mhz"], b["first_fail_mhz"])
+            if "refine_mhz" in b:
+                frequencies = b["refine_mhz"]
+            else:
+                missing = b.get("missing_lower_mhz", [])
+                if any(f in COARSE_MHZ for f in missing):
+                    continue  # a late coarse measurement could move this bracket
+                frequencies = missing or refine_frequencies(b["last_exact_mhz"], b["first_fail_mhz"])
             for f in frequencies:
                 metas.append({"unit": unit_id(b["n_nominal"], b["mos"], b["temp"],
                                               b["vdd"], int(round(f)), "_r"),

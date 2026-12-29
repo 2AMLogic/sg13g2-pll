@@ -10000,6 +10000,11 @@
      "id": "tspc-per-unit",
      "path": "sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc/corners/maxfreq-detail.csv",
      "sha256": "72f94c6ed4d7f20f8f9e51edd58588a468a2d22766c26353ab5c1a1bfc01cabe"
+    },
+    {
+     "id": "comparison-history",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/frontends/comparison-history.csv",
+     "sha256": "c44ee36c7d61bd297e538efc04ddc9083f7a44afe80bc9aa7e47b7d307d167aa"
     }
    ],
    "gap_ids": [
@@ -10103,9 +10108,16 @@
     "The committed DR-017/DR-018 chain divides exactly at 640 MHz for N=64 and N=127 at all 9 corners and miscounts at 1562 MHz at all 9 corners for both codes, with ck1 at its ideal count: XD0's capture-rate failure of RECORD-001 at the band top.",
     "dynamic_tg + AOI31 and tspc + AOI31 each divide exactly at 1562 MHz for N=64 at all 9 corners and for N=127 at mos_tt/-40 C only; at the other 8 corners N=127 counts 125, 126 or 128 with ck1 the first stage to depart, so XD0's modulus loop remains the limit at the band top and the two flops do not tell apart.",
     "The retimed FB captures every settled DIVOUT edge at k+1 at 6 of 9 corners and at k+2 at mos_ss/27 C and mos_tt/125 C; at mos_tt/27 C/2.97 V the dynamic_tg N=127 falling edge captures at k+2 and every other edge at k+1.",
-    "No candidate is carried forward: no design divides exactly for every N at 1562 MHz, so the all-code sweep and any schematic change stay open in #514. The 1.25x-AOI31 screen (dynamic_tg_sized) was refused by the fleet (batch_no_capacity) in this pass and is unscored."
+    "No candidate is carried forward: no design divides exactly for every N at 1562 MHz, so the all-code sweep and any schematic change stay open in #514. The 1.25x-AOI31 screen (dynamic_tg_sized) was refused by the fleet (batch_no_capacity) in this pass and is unscored.",
+    "RECORD-009 replays the 180 comparison endpoints from RECORD-004/005 and eight baseline coarse observations at four distinct 640 MHz points. The archived jobs lack worker include hashes. These observations remain provisional and contribute no common-closure frequency bracket."
    ],
-   "record_sha256": "f08bfa6ffd41ea88803196293bc20dcde4d7098a262635aa75ea8cf18a72d12c"
+   "record_sha256": "f08bfa6ffd41ea88803196293bc20dcde4d7098a262635aa75ea8cf18a72d12c",
+   "extra_records": [
+    "sim/sg13cmos5l-divider-max-frequency/records/RECORD-009-comparison-history.md"
+   ],
+   "extra_records_sha256": [
+    "b19b9d5ebcf84693300f508bffc41eb1a7146155e73e6155dee5c8fa2dc54507"
+   ]
   },
   {
    "id": "divider-xd1-xd2-structural-candidates",
@@ -10201,7 +10213,8 @@
     "Converting XD1 and XD2 as well makes N=127 exact at 1562 MHz at 8 of 9 corners for the dynamic transmission-gate flop (dynamic_tg_xd2; mos_tt/125 C fails at both band ends) and at 6 of 9 for TSPC (tspc_xd2; mos_ss/27 C, mos_tt/125 C and mos_tt/2.97 V count 128). N=64 stays exact at both ends at all 9 corners for dynamic_tg_xd2 and at 1562 MHz for tspc_xd2; tspc_xd2 keeps both codes exact at 640 MHz at all 9 corners.",
     "The remaining failures are in XD0: with the keeper-less transmission-gate flop at 125 C the toggle loop settles into a three-period limit cycle, and the same deck bytes give different verdicts on the fleet worker and on a local replay; with the TSPC flop at the slow corners XD0's modulus register misses zeros because its D falls after the CK-low precharge phase has ended, so XD0 swallows twice.",
     "The N=127 current of both converted designs barely changes between 640 and 1562 MHz and is about 2.3 times their N=64 current, unlike RECORD-004's designs; the row 11 figure should not be read from these designs until that is explained.",
-    "No candidate is carried forward: no design divides exactly for N=127 at 1562 MHz at all 9 corners on the fleet, so the all-code sweep and any schematic change stay open in #514. A mixed XD0 (TSPC toggle flop, transmission-gate modulus flop, one-transmission-gate launch; tspc_mstg_xd2) passes five local hot-corner units and has no fleet screen in this pass."
+    "No candidate is carried forward: no design divides exactly for N=127 at 1562 MHz at all 9 corners on the fleet, so the all-code sweep and any schematic change stay open in #514. A mixed XD0 (TSPC toggle flop, transmission-gate modulus flop, one-transmission-gate launch; tspc_mstg_xd2) passes five local hot-corner units and has no fleet screen in this pass.",
+    "RECORD-009 verifies the archived endpoint counts. The worker model and OSDI closure for these measurements remains provisional."
    ],
    "record_sha256": "cab5e6515667755739cf33abb269c58b9b107ccba8a566cb29bec2c3d9365144"
   },
