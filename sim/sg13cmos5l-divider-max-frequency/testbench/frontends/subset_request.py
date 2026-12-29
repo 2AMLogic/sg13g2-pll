@@ -8,7 +8,7 @@
 `backend`, `models` and `options` fields and only the decks selected by
 `--select` (a unit-id substring; repeatable, a deck is kept when any matches).
 `--exclude-csv` drops every unit id a collector CSV already holds with a
-scored verdict (anything but `engine-error`), so a request can name exactly the
+scored verdict (engine errors and insufficient periods remain eligible), so a request can name exactly the
 units a refused shard never ran. Deck entries are copied, not re-rendered, so a
 unit's deck path and bytes are those of the source request. Batch shard size
 (`batch.max_units_per_job`) may be restated; `capacity_wait_s` and
@@ -27,12 +27,12 @@ import pathlib
 
 
 def scored_units(csv_paths):
-    """Unit ids any CSV holds with a verdict other than `engine-error`."""
+    """Unit ids whose verdict establishes a measurement for the sweep."""
     done = set()
     for path in csv_paths:
         with open(path, newline="") as fh:
             for row in csv.DictReader(fh):
-                if row["verdict"] != "engine-error":
+                if row["verdict"] not in ("engine-error", "insufficient-periods"):
                     done.add(row["unit"])
     return done
 

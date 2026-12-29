@@ -37,6 +37,18 @@ def swallow_vectors(stage_counts):
             for k in range(len(stage_counts["ck"]))]
 
 
+def first_departing_stages(stage_counts, n):
+    """First local swallow-count departure, then the DIVOUT-to-FB count check."""
+    departures = []
+    for k, counts in enumerate(swallow_vectors(stage_counts)):
+        counts.append(stage_counts["ck5"][k] - 2 * stage_counts["divout"][k])
+        stage = next((f"XD{i}" for i, count in enumerate(counts) if count != ((n >> i) & 1)), None)
+        if stage is None and stage_counts["divout"][k] != 1:
+            stage = "XFRT"
+        departures.append(stage)
+    return departures
+
+
 def load_waves(path):
     with gzip.open(path, "rt") as fh:
         rd = csv.reader(fh)

@@ -116,6 +116,16 @@ class SwallowVectors(unittest.TestCase):
         self.assertEqual(ev.swallow_vectors(counts(127, 63, 31, 15, 7, 3)), [[1, 1, 1, 1, 1]])
         self.assertEqual(ev.swallow_vectors(counts(64, 32, 16, 8, 4, 2)), [[0, 0, 0, 0, 0]])
 
+    def test_first_departing_stage_uses_each_cells_own_edge_ratio(self):
+        for sequence, expected in (((125, 62, 31, 15, 7, 3), "XD1"),
+                                   ((128, 63, 31, 15, 7, 3), "XD0"),
+                                   ((127, 63, 31, 15, 7, 3), None)):
+            self.assertEqual(ev.first_departing_stages(counts(*sequence), 127), [expected])
+        missed_divout = dict(counts(127, 63, 31, 15, 7, 3), divout=[0])
+        self.assertEqual(ev.first_departing_stages(missed_divout, 127), ["XD5"])
+        double_divout = dict(counts(128, 64, 32, 16, 8, 4), divout=[2])
+        self.assertEqual(ev.first_departing_stages(double_divout, 64), ["XFRT"])
+
     def test_report_lists_every_scored_period_and_the_clk_to_q(self):
         art = {"unit": "u", "verdict": "miscount", "counts": [125, 125],
                "stage_counts": {k: v * 2 for k, v in counts(125, 62, 31, 15, 7, 3).items()}}
@@ -142,10 +152,10 @@ class SubsetRequest(unittest.TestCase):
     DUT = HERE / "frontends" / "tspc_mstg_xd2"
     REST = ("ff", "sf", "fs", "m40")
 
-    def test_scored_units_are_the_rows_without_an_engine_error(self):
+    def test_incomplete_units_remain_eligible_for_a_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             csv = Path(tmp) / "maxfreq-alln.csv"
-            csv.write_text("unit,verdict\na,exact\nb,engine-error\nc,miscount\n")
+            csv.write_text("unit,verdict\na,exact\nb,engine-error\nc,miscount\nd,insufficient-periods\n")
             self.assertEqual(sr.scored_units([csv]), {"a", "c"})
 
     def test_select_keeps_request_order_and_drops_scored_units(self):

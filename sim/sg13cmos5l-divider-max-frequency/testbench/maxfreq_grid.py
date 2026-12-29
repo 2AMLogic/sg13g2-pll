@@ -14,3 +14,20 @@ def refine_frequencies(lo, hi):
     while freq < hi - 1e-9:
         yield round(freq, 3)
         freq += REFINE_STEP_MHZ
+
+
+def comparison_refinements(exact, failures, missing):
+    """Refine every observed change of verdict between measured coarse points."""
+    measured = sorted(exact | failures)
+    pending = set()
+    for lo, hi in zip(measured, measured[1:]):
+        if (lo in exact) == (hi in exact):
+            continue
+        if any(lo < f < hi for f in missing if f in COARSE_MHZ):
+            continue
+        pending.update(refine_frequencies(lo, hi))
+    # Earlier issued refinements below the first observed failure must return
+    # even if a subsequent measurement has narrowed the apparent boundary.
+    if failures:
+        pending.update(f for f in missing if f < min(failures) and f not in COARSE_MHZ)
+    return sorted(pending)
