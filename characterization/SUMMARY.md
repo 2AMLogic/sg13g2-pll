@@ -2334,9 +2334,9 @@ the min/max.
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: 135 PVT/supply corners, both signs at 3.5 MHz. Missing ladders at 24.4 and 50 MHz. Balance estimates cover 95 corners per frequency.
 - **Method**: Replay checks LOCK and signed VWIN drift. All candidate delays are missing. Estimates place test widths only.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-001-ratio-current-screen.md` (sha256 `fd55eb1f20116c6f563f45689f42cb3d6475d1a3e15b91ee44f685a9888be59b`)
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-001-ratio-current-screen.md` (sha256 `0f8ba71a7b8fba88bd7e272de90b40488d19ba54db6f6841450bb0a41d855126`)
 - **Table `raw`**: `sim/sg13g2-lock-detector-ratio/corners/ladder_raw_3p5mhz.csv` (sha256 `ccb6853f9912aeeee7ffe8c2dee51a7d103be7cb628670ea1f2f4a4e64e1847e`)
-- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/trips.csv` (sha256 `10dda2db053e8db0792be3a01055d1a4029c47df35d0513b6b83c49e4998e422`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/trips.csv` (sha256 `d7af427b7a4917a545349fe17f48873a03dbf211dd2fe92bec2ae80ae7ed18d6`)
 - **Table `err`**: `sim/sg13g2-lock-detector-ratio/corners/balance_estimate_err_partial.csv` (sha256 `8e68d6f890d84b88434b8fd318753361e07e2894a5204e98ae6228aa8bed7f4a`)
 - **Table `wide`**: `sim/sg13g2-lock-detector-ratio/corners/balance_estimate_wide_partial.csv` (sha256 `056ca3fd581ab787b3d50a17da6b204de64b529fc0476e561e0013b163adb263`)
 - **Note**: DR-015 provisional screen. No complete passing grade. See DR-021 and issue #762.
