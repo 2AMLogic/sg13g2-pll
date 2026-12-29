@@ -1681,10 +1681,10 @@
   "testbenches": [
     {
       "request": {
-        "path": "sim/sg13cmos5l-klt-pex-signoff/requests/vco.request.json",
-        "scope": "repo"
+        "path": null,
+        "scope": "external"
       },
-      "request_sha256": "sha256:1fa328beee7ccd61ae2ec6b83ca0d9789ede667a2374643764f98081d5135c64",
+      "request_sha256": "sha256:1a8aa74cf9afb89d116ca05ce264a9078ffaa39f1338c30a83640b474eaed2e8",
       "netlist": {
         "path": "sim/sg13cmos5l-klt-pex-signoff/dut/tb_vco.sp",
         "scope": "repo"
@@ -1704,7 +1704,7 @@
           "environment": {
             "engine": "ngspice",
             "engine_version": "47",
-            "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+            "ngspice_binary": "/usr/local/bin/ngspice",
             "engine_host": "local"
           },
           "corners": [
@@ -1720,7 +1720,7 @@
           "environment": {
             "engine": "ngspice",
             "engine_version": "47",
-            "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+            "ngspice_binary": "/usr/local/bin/ngspice",
             "engine_host": "local"
           },
           "corners": [
@@ -1741,9 +1741,9 @@
     {
       "spec_row": "clk_period_s",
       "corner_id": "typ/novdd/27C",
-      "schematic_value": 1.41962e-09,
-      "extracted_value": 2.08881e-09,
-      "delta_pct": 47.139,
+      "schematic_value": 1.41402e-09,
+      "extracted_value": 2.07947e-09,
+      "delta_pct": 47.061,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"

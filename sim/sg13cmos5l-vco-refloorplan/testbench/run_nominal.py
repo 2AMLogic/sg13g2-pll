@@ -9,7 +9,7 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[3]
 TEMPLATE = REPO / "sim/sg13cmos5l-klt-pex-signoff/requests/vco.request.json"
-GDS = REPO / "layout/sg13cmos5l-pll/reports/20261229-035409-668b02bd-vco/pll_vco.gds"
+GDS = REPO / "layout/sg13cmos5l-pll/reports/20261229-092856-fae7711e-vco/pll_vco.gds"
 
 
 def main():

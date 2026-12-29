@@ -76,16 +76,16 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: current
-- **DUT revision**: VCO-only layout record layout/sg13cmos5l-pll/reports/20261229-035409-668b02bd-vco, GDS sha256 405d5a62...1039 (not the manifest's 4.analog record)
+- **DUT revision**: VCO-only layout record layout/sg13cmos5l-pll/reports/20261229-092856-fae7711e-vco, GDS sha256 405d5a62...1039
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
-- **Conditions**: mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; ngspice-47; klt 0.8.0; KLayout 0.30.14; --backend local
-- **Method**: klt pex envelope, one corner, nominal only; extracted/schematic frequency 0.680, the > 0.78 target of #759 is not met; no PVT result
-- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-001-nominal-pex-after-refloorplan.md` (sha256 `542a7e0a06a0b823c037682c48dc7328e2dc71f6a599374bf218edefbbf6d6ff`)
-- **Table `pex_vco_refloorplan`**: `sim/sg13cmos5l-vco-refloorplan/reports/pex.vco.json` (sha256 `bbbaf910e1dca5207829ec74d56de4a9cde589c9981378ffdf5f505c6dfca4f5`)
+- **Conditions**: mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; cold-start CMOS5L (f7bca326) and SG13G2 (5cccb161), with checksummed model inputs; ngspice-47; klt 0.8.0; KLayout 0.30.14; --backend local
+- **Method**: klt pex replay of one nominal corner; extracted/schematic frequency 0.680 against the > 0.78 target of #759; PVT pending
+- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-001-nominal-pex-after-refloorplan.md` (sha256 `07ccedb155c181948bacf2992a6e8521c1f7fb69be956b39a1d103b2054513a7`)
+- **Table `pex_vco_refloorplan`**: `sim/sg13cmos5l-vco-refloorplan/reports/pex.vco.json` (sha256 `119c524b1aa39344bab918d9396679a6fa6276b950dc9c60d5f16626cd653138`)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| re-floorplanned vco extracted clk_period_s (`extracted_value`) | s | `pex_vco_refloorplan` | - | 1 | 0 | 2.08881e-09 | 2.08881e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| re-floorplanned vco extracted clk_period_s (`extracted_value`) | s | `pex_vco_refloorplan` | - | 1 | 0 | 2.07947e-09 | 2.07947e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 
 ### klt-pex-nominal-rerun-pinned
 

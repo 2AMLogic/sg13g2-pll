@@ -992,9 +992,13 @@ first and filed there — generic tool-gap description only, no design content.
 
 ## `pll_vco` re-floorplan with `XCDECAP` above the channel (#759)
 
-[`reports/20261229-035409-668b02bd-vco/`](reports/20261229-035409-668b02bd-vco/record.md)
-is a **VCO-only** record (`BLOCK=vco layout/bin/run-pll-cmos5l-layout-flow.sh`):
-45/45 devices, block DRC clean, LVS `match`, `pll_vco.gds` sha256
+[`reports/20261229-092856-fae7711e-vco/`](reports/20261229-092856-fae7711e-vco/record.md)
+is a **VCO-only** record from source revision
+`fae7711e7fbc876334088f333326cc9c06db8a70`. To reproduce it, run
+`BLOCK=vco layout/bin/run-pll-cmos5l-layout-flow.sh` at that revision with
+klt 0.8.0 and the [cold-start PDK pair](../../sim/README.md#cold-start).
+The build drew all 45 devices, passed block DRC and matched LVS.
+`pll_vco.gds` has SHA-256
 `405d5a62a705c92daebdd787b46a7b1bef756fd105761c791e98e49b9f351039`.
 It does **not** replace `reports/LATEST` or the manifest's record: a full
 six-block rerun would also redraw `divider_chain`, which is #735.
