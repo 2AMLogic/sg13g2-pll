@@ -4,6 +4,8 @@
 # Nothing here runs ngspice on the calling host.
 set -euo pipefail
 : "${PDK_ROOT:?set PDK_ROOT to the parent of ihp-sg13cmos5l/}"
+PDK_ROOT="$(CDPATH= cd -- "$PDK_ROOT" && pwd -P)"
+export PDK_ROOT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="${1:?workdir}"
 python3 "$HERE/gen.py" "$W"

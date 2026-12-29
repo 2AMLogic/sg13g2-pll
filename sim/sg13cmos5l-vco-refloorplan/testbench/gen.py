@@ -130,11 +130,12 @@ def meas():
 
 
 def request(work, name, variants, process, temps, params, step="20p", timeout=600):
-    osdi = Path(os.environ["PDK_ROOT"]).resolve() / "ihp-sg13cmos5l/libs.tech/ngspice/osdi"
+    root = Path(os.environ["PDK_ROOT"]).resolve()
+    osdi = root / "ihp-sg13cmos5l/libs.tech/ngspice/osdi"
     req = {
         "engine": "ngspice",
         "netlist": deck(work, name, variants),
-        "models": {"pdk": "ihp-sg13cmos5l",
+        "models": {"pdk": "ihp-sg13cmos5l", "pdk_root": str(root),
                    "lib": "libs.tech/ngspice/models/cornerMOShv.lib"},
         "corners": {"process": process, "temperature_c": temps, "params": params},
         "analysis": {"kind": "tran", "args": f"{step} 300n"},
