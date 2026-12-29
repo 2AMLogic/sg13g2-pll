@@ -304,6 +304,44 @@
    ]
   },
   {
+   "id": "sg13cmos5l-vco-refloorplan-nominal",
+   "section": "sg13cmos5l-nominal-pex",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "VCO-only layout record layout/sg13cmos5l-pll/reports/20261229-035409-668b02bd-vco, GDS sha256 405d5a62...1039 (not the manifest's 4.analog record)",
+   "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
+   "conditions": "mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; ngspice-47; klt 0.8.0; KLayout 0.30.14; --backend local",
+   "method": "klt pex envelope, one corner, nominal only; extracted/schematic frequency 0.680, the > 0.78 target of #759 is not met; no PVT result",
+   "record": "sim/sg13cmos5l-vco-refloorplan/records/RECORD-001-nominal-pex-after-refloorplan.md",
+   "extra_records": [],
+   "tables": [
+    {
+     "id": "pex_vco_refloorplan",
+     "path": "sim/sg13cmos5l-vco-refloorplan/reports/pex.vco.json",
+     "kind": "json",
+     "rows_path": "delta",
+     "sha256": "bbbaf910e1dca5207829ec74d56de4a9cde589c9981378ffdf5f505c6dfca4f5"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "pex_vco_refloorplan",
+     "column": "extracted_value",
+     "units": "s",
+     "quantity": "re-floorplanned vco extracted clk_period_s",
+     "coverage_columns": [
+      "spec_row",
+      "corner_id"
+     ]
+    }
+   ],
+   "notes": [],
+   "gap_ids": [],
+   "record_sha256": "b04e72a07fdf4bfa924f86baca2980ad1833e5c72b448214b8f39da032f21a30",
+   "extra_records_sha256": [],
+   "title": "pll_vco re-floorplan (#759): nominal PEX"
+  },
+  {
    "id": "klt-pex-nominal-rerun-pinned",
    "section": "sg13cmos5l-nominal-pex",
    "pdk": "SG13CMOS5L",

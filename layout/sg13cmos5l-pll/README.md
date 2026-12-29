@@ -990,6 +990,27 @@ first and filed there — generic tool-gap description only, no design content.
   cap_cmomi, cap_cmomf` — every class this port's drawn devices need is
   covered, capacitors included as of #1466/#1475.
 
+## `pll_vco` re-floorplan with `XCDECAP` above the channel (#759)
+
+[`reports/20261229-035409-668b02bd-vco/`](reports/20261229-035409-668b02bd-vco/record.md)
+is a **VCO-only** record (`BLOCK=vco layout/bin/run-pll-cmos5l-layout-flow.sh`):
+45/45 devices, block DRC clean, LVS `match`, `pll_vco.gds` sha256
+`405d5a62a705c92daebdd787b46a7b1bef756fd105761c791e98e49b9f351039`.
+It does **not** replace `reports/LATEST` or the manifest's record: a full
+six-block rerun would also redraw `divider_chain`, which is #735.
+
+| Compose metric | `20261225-163316-cc8284e2` | this record |
+|---|---:|---:|
+| First signal track above the row (um) | 72.0 | 7.4 |
+| Total routed wire (um) | 13020.60 | 4396.19 |
+| `ring1` routed wire (um) | 526.22 | 75.08 |
+
+`XCDECAP` sits above the top routing track, at the same size and on the same
+two nets; the other groups are split per (type, schematic cell), placed 1 um
+apart and ordered by `cmos5l_floorplan.weighted_anneal_floorplan`. Post-layout
+results and their limits:
+[`sim/sg13cmos5l-vco-refloorplan`](../../sim/sg13cmos5l-vco-refloorplan/).
+
 ## Directory layout
 
 ```
