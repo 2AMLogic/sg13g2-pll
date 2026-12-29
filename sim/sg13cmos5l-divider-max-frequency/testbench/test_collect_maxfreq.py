@@ -7,6 +7,7 @@ overlapping refinement request, the generator manifest identifies outstanding
 frequencies even if late coarse results move the observed bounds.
 """
 import csv
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -554,6 +555,70 @@ class ComparisonEvidence(unittest.TestCase):
         result = run(*merge)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("worker hashes", result.stderr)
+
+    def test_log_differing_from_the_worker_digest_is_rejected(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        unit, other = self.units[0], self.units[-1]
+        log = self.run_dir / unit["stdout"]
+        original = log.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        record = {"result": {"stdout_sha256": digest}}
+        proof = self.run_dir / unit["id"] / "unit.json"
+        log.write_bytes((self.run_dir / other["stdout"]).read_bytes())
+        for source in ("report", "unit.json"):
+            with self.subTest(source=source):
+                if source == "report":
+                    unit["stdout_sha256"] = digest
+                else:
+                    del unit["stdout_sha256"]
+                    proof.write_text(json.dumps(record))
+                result = self.collect()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"stdout digest in the {source}", result.stderr)
+                self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+                self.assertFalse(list(self.out.glob("edges_*.json")))
+        log.write_bytes(original)
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_resumed_units_keep_their_originating_job(self):
+        for unit in self.units:
+            unit["include_sha256"] = self.includes
+        cached = self.units[0]
+        cached["resumed"] = True
+        result = self.collect()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no original job identity", result.stderr)
+        self.assertFalse((self.out / "maxfreq-coarse.csv").exists())
+        self.assertFalse(list(self.out.glob("edges_*.json")))
+
+        # Collect the originating job, then a retry that reuses one of its units.
+        del cached["resumed"]
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        edge = self.out / f"edges_{cached['id']}.json"
+        table = self.out / "maxfreq-coarse.csv"
+        before = edge.read_bytes(), table.read_bytes()
+        remote = self.report["environment"]["remote"]
+        retry = "klt-sim-retry"
+        for shard in remote["shards"]:
+            shard["job_id"] = retry
+        receipt_path = self.run_dir / "batch-shards.json"
+        receipt = json.loads(receipt_path.read_text())
+        for shard in receipt["shards"]:
+            shard["job_id"] = retry
+        receipt_path.write_text(json.dumps(receipt))
+        cached["resumed"] = True
+        for unit in self.units[1:]:
+            unit["resumed"] = False
+        result = self.collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((edge.read_bytes(), table.read_bytes()), before)
+        cached["duration_s"] += 1
+        result = self.collect()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("differs from the originally collected", result.stderr)
 
     def test_four_correct_periods_leave_the_coarse_point_incomplete(self):
         for unit in self.units:

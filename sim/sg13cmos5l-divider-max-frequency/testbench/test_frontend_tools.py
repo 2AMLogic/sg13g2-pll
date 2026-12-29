@@ -125,6 +125,12 @@ class SwallowVectors(unittest.TestCase):
         self.assertEqual(ev.first_departing_stages(missed_divout, 127), ["XD5"])
         double_divout = dict(counts(128, 64, 32, 16, 8, 4), divout=[2])
         self.assertEqual(ev.first_departing_stages(double_divout, 64), ["XFRT"])
+        # Two correct N=127 cycles: every cell swallows twice.
+        two_cycles = dict(counts(254, 126, 62, 30, 14, 6), divout=[2])
+        self.assertEqual(ev.first_departing_stages(two_cycles, 127), ["XFRT"])
+        # One of the two cycles misses a swallow in XD1.
+        one_bad = dict(counts(252, 125, 62, 30, 14, 6), divout=[2])
+        self.assertEqual(ev.first_departing_stages(one_bad, 127), ["XD1"])
 
     def test_report_lists_every_scored_period_and_the_clk_to_q(self):
         art = {"unit": "u", "verdict": "miscount", "counts": [125, 125],

@@ -52,7 +52,10 @@ python3 -IB "$tb/collect_maxfreq.py" --merge "$results" --manifestdir "$inputs" 
 
 The collector checks each measured unit's deck, DUT, model and OSDI hashes.
 For an older worker whose report omits include hashes, it reads the matching
-`run/<unit>/unit.json`. The edge artifact keeps the job ID, hash source and
+`run/<unit>/unit.json`. A `stdout.bin` or `stderr.bin` that differs from a
+stream digest in the report or that record is rejected. A `resumed` unit keeps
+the evidence from the job that ran it: collect that job's report into the same
+results directory before the retry's report. The edge artifact keeps the job ID, hash source and
 worker digests for offline replay. The merge checks them again and recounts
 the archived crossings. It emits all 18 corner/code cells per design and
 lists the outstanding coarse frequencies in each cell's `missing_coarse_mhz`.
@@ -187,8 +190,11 @@ and by default use three-unit shards. When the fleet is tight, pass
 `--max-units-per-job 72 --max-workers 8 --job-timeout-s 3000` as well: the
 caller-stated bound packs the 288-unit `coarse` grid into four shards of one
 fleet launch each (a shard runs its units eight at a time, about 1900 s).
-Collect each with `collect_maxfreq.py`, then run `collect_maxfreq.py --merge
-"$out" --manifestdir "$out" --outdircorners "$out/corners"` to produce
+Collect each with `collect_maxfreq.py --comparison-pdk "$tb/maxfreq/staged_pdk.sha256.csv"
+--phase <phase> --manifestdir "$out" --outdircorners "$out/corners"
+"$out/run-<phase>" "$out/<phase>.report.json"`, then run `collect_maxfreq.py --merge
+"$out" --manifestdir "$out" --outdircorners "$out/corners"
+--comparison-pdk "$tb/maxfreq/staged_pdk.sha256.csv"` to produce
 `$out/brackets.json`. Pass that file with `--brackets` to the `refine` phase,
 collect and merge again, then use the refined brackets with `firstfail` for
 per-stage counts. A cell starts refinement once it has an exact point, a failure,
@@ -206,8 +212,10 @@ points are measured, regenerating `refine` requests the outstanding lower
 refinement points. Merge their results before generating the diagnostic. A
 one-sided partial sweep reports `NA` for resolution.
 
-The phase CSVs alone reproduce RECORD-001 and RECORD-003, which refined
-established coarse brackets. For a partial replay of an older run that
+Historical replay only: omitting `--comparison-pdk` scores without worker
+input hashes or the five-period rule, so do not use it for the #514
+comparison. In that legacy mode the phase CSVs alone reproduce RECORD-001 and
+RECORD-003, which refined established coarse brackets. For a partial replay of an older run that
 requested refinement across coarse gaps, supply its original generator
 directory with `--manifestdir` so the merge can recover the full request.
 

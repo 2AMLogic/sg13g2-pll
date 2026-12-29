@@ -45,12 +45,45 @@ class ComparisonInputs:
         jobs = batch_jobs(report, run)
         evidence = {}
         for unit in report["units"]:
-            if unit["status"] == "pass":
+            # A resumed unit was not run by this job; see verify_retained().
+            if unit["status"] == "pass" and not unit.get("resumed"):
                 uid = unit["id"]
+                check_streams(unit, run)
                 proof = worker_evidence(unit, jobs[uid], run)
                 self.verify(phase, uid, unit["deck_sha256"], proof)
                 evidence[uid] = proof
         return evidence
+
+    def verify_retained(self, phase, unit, previous):
+        """A resumed unit keeps the evidence collected from the job that ran it.
+
+        The resumed report names only the retrying job, so it cannot attribute
+        the cached result. Require an earlier collection of the same result.
+        """
+        uid = unit["id"]
+        if previous is None:
+            raise ValueError(f"{uid}: resumed unit carries no original job identity; "
+                             "collect the report of the job that ran it first")
+        self.verify(phase, uid, unit["deck_sha256"], previous.get("worker_inputs", {}))
+        if any(previous.get(field) != unit.get(field) for field in ("deck_sha256", "duration_s")):
+            raise ValueError(f"{uid}: resumed unit differs from the originally collected result")
+
+
+def check_streams(unit, run):
+    """Reject a downloaded log that is not the one the worker hashed."""
+    uid = unit["id"]
+    records = [("report", unit)]
+    path = run / uid / "unit.json"
+    if path.is_file():
+        records.append((path.name, json.loads(path.read_text())["result"]))
+    for stream in ("stdout", "stderr"):
+        log = run / uid / f"{stream}.bin"
+        if not log.is_file():
+            continue
+        digest = sha256(log)
+        for source, record in records:
+            if record.get(f"{stream}_sha256") not in (None, digest):
+                raise ValueError(f"{log}: bytes differ from the {stream} digest in the {source}")
 
 
 def batch_jobs(report, run):
@@ -87,6 +120,8 @@ class WorkerHashesUnavailable(ValueError):
 
 def worker_evidence(unit, job, run):
     uid = unit["id"]
+    if unit.get("resumed"):
+        raise ValueError(f"{uid}: resumed unit carries no original job identity")
     if unit.get("host_resolved") != []:
         raise ValueError(f"{uid}: the worker did not resolve all inputs from the staged decks")
     includes = unit.get("include_sha256")

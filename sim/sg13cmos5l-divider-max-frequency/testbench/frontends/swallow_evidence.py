@@ -38,11 +38,17 @@ def swallow_vectors(stage_counts):
 
 
 def first_departing_stages(stage_counts, n):
-    """First local swallow-count departure, then the DIVOUT-to-FB count check."""
+    """First local swallow-count departure, then the DIVOUT-to-FB count check.
+
+    One FB period can span several DIVOUT cycles (a retimer that misses a
+    transition), and each cell then swallows its programmed bit once per cycle.
+    """
     departures = []
     for k, counts in enumerate(swallow_vectors(stage_counts)):
         counts.append(stage_counts["ck5"][k] - 2 * stage_counts["divout"][k])
-        stage = next((f"XD{i}" for i, count in enumerate(counts) if count != ((n >> i) & 1)), None)
+        cycles = max(stage_counts["divout"][k], 1)
+        stage = next((f"XD{i}" for i, count in enumerate(counts)
+                      if count != cycles * ((n >> i) & 1)), None)
         if stage is None and stage_counts["divout"][k] != 1:
             stage = "XFRT"
         departures.append(stage)

@@ -308,6 +308,11 @@ def do_collect(res, report, phase, corners, manifestdir, comparison=None):
                 continue
             if uid in completed:
                 continue
+        elif comparison and u.get("resumed"):
+            previous = json.loads(art_path.read_text()) if uid in completed else None
+            comparison.verify_retained(phase, u, previous)
+            comparison_verdict(previous, m)
+            continue
         art = collect_unit(res, u, m, COMPARISON_PERIODS if comparison else SCORE_PERIODS)
         if uid in evidence:
             art["worker_inputs"] = evidence[uid]
