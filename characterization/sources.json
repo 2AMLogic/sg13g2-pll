@@ -81,10 +81,10 @@
   },
   {
    "id": "pm-anchor-pdk-drift",
-   "title": "DR-008 fast phase margin on the replacement PDK",
+   "title": "Loop-filter retune coverage on the replacement PDK",
    "issue": "#334",
-   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-010-issue330-fast-slow-anchor-offset-cause.md",
-   "text": "RECORD-010 reproduces the RECORD-003/004 no-cp anchors on the previous CMOS5L checkout (607e18d4) to 0.000 deg at all three fast/slow tuples. On the replacement broker model inputs the DR-008 fast anchor is 44.345 deg, below the 45 deg floor. RECORD-009 measured 43.788 / 43.648 deg over the own / full VCTRL range with the pre-Amendment-1 charge pump at fast (-40 C). Both measured slow tuples pass with that pump at 125 C. DR-008 slow reaches 449.43 kHz with the pump against a 450 kHz ceiling. The cold-start PDK pair uses a different resistor card. RECORD-011 measured the DR-010 Amendment 1 pump on the same broker model bytes: DR-008 fast 43.769 / 43.490 deg over the own / full range (fails 45 deg); DR-008 slow (54.088 / 53.724 deg, f_c up to 449.33 kHz) and DR-007 slow (51.131 / 50.711 deg) pass. The joint R1/C1/C2 retune and its decision record are open."
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-012-issue334-joint-r1-c1-c2-retune.md",
+   "text": "RECORD-010 reproduces the RECORD-003/004 no-cp anchors on the previous CMOS5L checkout (607e18d4) to 0.000 deg at all three fast/slow tuples. On the replacement broker model inputs the DR-008 fast anchor is 44.345 deg, below the 45 deg floor. RECORD-009 measured 43.788 / 43.648 deg over the own / full VCTRL range with the pre-Amendment-1 charge pump at fast (-40 C). Both measured slow tuples pass with that pump at 125 C. DR-008 slow reaches 449.43 kHz with the pump against a 450 kHz ceiling. The cold-start PDK pair uses a different resistor card. RECORD-011 measured the DR-010 Amendment 1 pump on the same broker model bytes: DR-008 fast 43.769 / 43.490 deg over the own / full range (fails 45 deg); DR-008 slow (54.088 / 53.724 deg, f_c up to 449.33 kHz) and DR-007 slow (51.131 / 50.711 deg) pass. RECORD-012 confirms the proposed DR-020 retune at band 00 and 4.5 MHz on these broker inputs. The other 28 RECORD-002 tuples still lack retuned results because the batch fleet had no capacity."
   },
   {
    "id": "vco-period-jitter-pinned-campaign",
@@ -5035,6 +5035,142 @@
     "pm-anchor-pdk-drift"
    ],
    "record_sha256": "a7f090ec51efa350af152153447828d21b8c6174b1c1e921b1ff81e3aaa08b52"
+  },
+  {
+   "id": "loop-bw-pm-joint-retune-band00-4p5mhz",
+   "section": "sg13cmos5l-schematic-pvt",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "Proposed DR-020 loop filter with R1/C1/C2 lengths of 770/48/10 um and the DR-010 Amendment 1 charge pump. The baseline filter has lengths of 810/40/10 um.",
+   "context": "Pre-layout, open-loop AC at band 00 and a 4.5 MHz reference.",
+   "conditions": "DR-008 low at 11 uA on fast (-40 C), typ (27 C) and slow (125 C). DR-007 mid at 3.75 uA is reachable only on slow. Each point uses a 3.3 V supply and is measured unloaded and across 14 pump biases from 0.3 to 2.9 V. The operating point for each tuple is held fixed during its voltage sweep.",
+   "method": "ngspice-47 on the batch fleet. The scan tests 60 geometries unloaded and at 2.7 V. The confirmation sweep compares the baseline and proposed filters on the RECORD-011 broker model bytes. The bounds below cover the proposed filter.",
+   "record": "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-012-issue334-joint-r1-c1-c2-retune.md",
+   "tables": [
+    {
+     "id": "scan",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/issue334-scan.csv",
+     "sha256": "e0699f4533c95052d289c01e8987bd7f0858abed63d2c2c39594f40d31cc6005"
+    },
+    {
+     "id": "confirm",
+     "path": "sim/sg13cmos5l-loop-bandwidth-pm/corners/issue334-confirm.csv",
+     "sha256": "af5a2b38e3673db107c0365c2e15727692b34cc4c476cdab6fd8f3d949844f6e"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "confirm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Phase margin within the tuple's own VCTRL interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "1"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Crossover within the tuple's own VCTRL interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "1"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Phase margin at swept VCTRL points outside the tuple's own interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "0"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Crossover at swept VCTRL points outside the tuple's own interval",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "own_interval": "0"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "pm_deg",
+     "units": "deg",
+     "quantity": "Phase margin with the pump disconnected",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "vctrl_v": "unloaded"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    },
+    {
+     "table": "confirm",
+     "column": "fc_hz",
+     "units": "Hz",
+     "quantity": "Crossover with the pump disconnected",
+     "where": {
+      "r1_l_um": "770",
+      "c1_l_um": "48",
+      "c2_l_um": "10",
+      "vctrl_v": "unloaded"
+     },
+     "coverage_columns": [
+      "tuple",
+      "pvt_bundle",
+      "vctrl_v"
+     ]
+    }
+   ],
+   "notes": [
+    "The confirmation covers two of the 30 RECORD-002 tuples. Fleet capacity prevented the other 28 tuples from running."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial",
+    "pm-anchor-pdk-drift"
+   ],
+   "record_sha256": "7d0406ccd198eae5dfd27c655a7542ceb6c0d221dd0e5de4214b8467872c0fc5"
   },
   {
    "id": "closed-loop-real-divider",
