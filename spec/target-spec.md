@@ -294,6 +294,14 @@ quantity. Two caveats the ratifiers should see together: every number above
 is from the behavioural-divider proposal deck, and that deck does **not**
 acquire lock at 125 C at any mismatch point (including the unperturbed one),
 so the gain is established at two of three temperatures.
+*High trim codes (issue #764)*: a schematic-level DC sweep with no random
+mismatch finds worst static up/dn mismatch of +7.298 %, +14.450 % and
++27.807 % at 20, 40 and 80 uA (-1.565 %, -4.397 % and -17.272 % from
+`VOUT` = 0.9 V), and a narrower per-leg +/-10 % window at 40 and 80 uA.
+`DR-023-cp-high-code-mismatch-characterization.md` (proposed; option
+auto-selected, not an operator ruling) records this as characterization
+with no limit, and lists what would reopen it. No extracted or closed-loop
+effect is established.
 
 **R-13. Row 2's frequency window is a corner union on a `Det` row; the PVT
 intersection is narrower.** Row 2's committed 3.5 to 24.4 MHz endpoints

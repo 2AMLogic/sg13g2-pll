@@ -46,6 +46,10 @@
     `target_yield`, because spec row 7 does not constrain `cp` mismatch at
     the measured sensitivity, and names which rows could set a limit
     instead. Proposed; see target-spec R-12.
+  - [`DR-023-cp-high-code-mismatch-characterization.md`](decision-records/DR-023-cp-high-code-mismatch-characterization.md)
+    — records the SG13CMOS5L `cp` up/dn mismatch and compliance degradation
+    at the highest trim codes as characterization, with no limit (issue
+    #764). Proposed; see target-spec R-12.
 
 - [`target-spec.md`](target-spec.md) — the **DRAFT** target spec (issue
   #148): one row per `porting-plan.md` §1.2 row, each marked measured /
