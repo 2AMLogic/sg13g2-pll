@@ -9,15 +9,21 @@ stage-models <work> <pinned ihp-sg13g2>` then
 
   bal-build     <work> <netlist> [--drive ERR|WIDE]   current-balance ESTIMATE, 135 corners
   bal-reduce    <work> <out.csv>
-  ladder-build  <work> <fref> <netlist> --points a:f,f d:f,f [--shard i/n] [--corners tag;...]
+  ladder-build  <work> <fref> <netlist> (--est CSV | --points CSV) [--shard i/n]
   ladder-reduce <raw.csv> <trips.csv> <work> [<work> ...] --delay <delay.csv>   SETTLED grades
   delay-build   <work> <netlist>
+  delay-reduce  <work> <delay.csv>
+  replay        <raw.csv> <trips.csv> [--delay <delay.csv>] [--freq ...]
 """
 import argparse
 import csv
+import hashlib
 import json
+import math
 import re
 import sys
+from collections import defaultdict
+from itertools import product
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -30,6 +36,7 @@ FREFS = [3.5e6, 24.4e6, 50e6]
 FL = r3.FLABEL
 EST_TAUS = (0.12, 0.30)          # two widths per (f_ref, state); hold current is linear in width
 DUT = "lock_detector_ratio"
+SNAPSHOT = HERE.parent / "netlist-snapshots" / "lock_detector_ratio.spice"
 
 
 def corners():
@@ -136,7 +143,6 @@ def cmd_bal_reduce(a):
 STARTS = {"a": ("discharged", ["pa", "na"]), "d": ("charged", ["pb", "nb"])}
 V_UNLOCKED = 0.7            # V, discharged-side start
 V_LOCKED_BELOW_VDD = 0.5    # V, charged-side start is VDD minus this
-DRIFT_TOL = 2e-3            # V; VWIN window-average drift toward the flip that still counts as at rest
 
 
 def start_v(start, vsup):
@@ -205,8 +211,9 @@ def cmd_ladder_build(a):
     net = Path(a.netlist).read_text()
     fref = float(a.fref)
     units, meta = [], {}
-    if a.points:                       # follow-up CSV rows: corner_tag,start,tau_frac,fref_hz,tstop_s
-        todo = [(t, s, float(f), float(ts)) for t, s, f, q, ts in csv.reader(open(a.points)) if float(q) == fref]
+    if a.points:
+        with open(a.points, newline="") as fh:
+            todo = [(t, s, float(f), float(ts)) for t, s, f, q, ts in csv.reader(fh) if float(q) == fref]
     else:
         todo = first_pass(load_est(a.est), fref)
     cor_of = {d.tag_of(c): c for c in corners()}
@@ -217,6 +224,8 @@ def cmd_ladder_build(a):
         cor = cor_of[tag]
         tstop = (int(seconds * fref) + 4) / fref
         uid = "%s_%s_%s_f%05d" % (tag, FL[fref], start, round(frac * 1e5))
+        if uid in meta:
+            raise ValueError("duplicate point in one request: " + uid)
         units.append((uid, ladder_deck(cor, frac, fref, net, start, tstop)))
         meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop,
                          windows=list(d.signl_windows(tstop, fref)))
@@ -226,7 +235,9 @@ def cmd_ladder_build(a):
 def copy_state(g, c, vsup):
     state = d.signl_copy_state(g, c, vsup)
     drift = g[c + "_vwin2"] - g[c + "_vwin1"]
-    settled = (state == "IN" and drift >= -DRIFT_TOL) or (state == "OUT" and drift <= DRIFT_TOL)
+    # Even 1 mV in two periods is 25 mV/us at 50 MHz. A rail alone gives
+    # no bound on time to a late flip. Equal printed averages hide small drift.
+    settled = (state == "IN" and drift > 0) or (state == "OUT" and drift < 0)
     return state, int(settled)
 
 
@@ -249,31 +260,84 @@ def collect(works):
                     rows.append(head + ["NA"] * 4 + ["NA", 0, "%.6g" % m["tstop"], d.unit_status(work, uid)])
                     continue
                 state, settled = copy_state(g, c, cor[4])
-                rows.append(head + ["%.6g" % g[c + k] for k in ("_vwin1", "_vwin2", "_lock_min", "_lock_max")]
+                rows.append(head + [repr(g[c + k]) for k in ("_vwin1", "_vwin2", "_lock_min", "_lock_max")]
                             + [state, settled, "%.6g" % m["tstop"], "ok"])
     return rows
 
 
-def grade_trips(rows, delay):
-    """One row per corner x sign x f_ref against DR-015 Decision 3 (settled copies only)."""
-    ix = {c: i for i, c in enumerate(RAW)}
-    groups = {}
-    for r in rows:
-        groups.setdefault((float(r[ix["fref_hz"]]), r[ix["corner_tag"]], r[ix["sign"]]), []).append(r)
+def select_points(samples, note):
+    """Use the longest valid run at each width for both brackets and chatter."""
+    by_width = defaultdict(list)
+    for sample in samples:
+        by_width[float(sample["tau_frac"])].append(sample)
+    selected = []
+    for width, runs in sorted(by_width.items()):
+        label = "%s %.5f" % (runs[0]["start"], width)
+        valid = [r for r in runs if r["unit_status"] == "ok" and r["state"] in ("IN", "OUT", "TOG")]
+        if not valid:
+            note.append("%s: %s" % (label, runs[-1]["unit_status"]))
+            continue
+        longest = max(float(r["tstop_s"]) for r in valid)
+        latest = [r for r in valid if float(r["tstop_s"]) == longest]
+        if len({r["state"] for r in valid}) > 1:
+            note.append("%s: conflicting states" % label)
+        if len({(r["state"], int(r["settled"])) for r in latest}) > 1:
+            note.append("%s: conflicting repeats at equal duration" % label)
+            if any(r["state"] == "TOG" for r in latest):
+                selected.append((width, "TOG"))
+            continue
+        r = latest[0]
+        if r["state"] == "TOG":
+            note.append("%s: TOG" % label)
+        elif not int(r["settled"]):
+            note.append("%s: drifting" % label)
+            continue
+        selected.append((width, r["state"]))
+    return selected
+
+
+def delay_limit(dv, period):
+    """A failed pulse-width check or either absent crossing invalidates separation."""
+    if dv.get("floor") not in ("0", "1", 0, 1) or dv.get("unit_status", "ok") != "ok":
+        return "NA", None
+    try:
+        times = (float(dv["t_bare_s"]), float(dv["t_loaded_s"]))
+    except (KeyError, ValueError, TypeError):
+        return "NA", None
+    if not all(math.isfinite(t) and t > 0 for t in times):
+        return "NA", None
+    return int(dv["floor"]), max(0.25 * max(times), 0.0275 * period)
+
+
+def grade_trips(rows, delay, freqs=None):
+    """Grade the consumer grid, including both signs of absent corners."""
+    grid = {d.tag_of(c): c for c in corners()}
+    groups = defaultdict(list)
+    for row in rows:
+        r = dict(zip(RAW, row))
+        tag, sign = r["corner_tag"], r["sign"]
+        if tag not in grid or sign not in ("pos", "neg"):
+            raise ValueError("unexpected corner/sign: %s/%s" % (tag, sign))
+        groups[float(r["fref_hz"]), tag, sign].append(r)
+    observed = {key[0] for key in groups}
+    requested = set(freqs) if freqs is not None else observed
+    if not requested:
+        raise ValueError("no observations: specify the expected frequencies with --freq")
+    if observed - requested:
+        raise ValueError("observed frequencies outside requested grid")
     out = []
-    for (fref, tag, sign), copies in sorted(groups.items()):
+    for fref, tag, sign in product(sorted(requested), sorted(grid), ("neg", "pos")):
+        copies = groups[fref, tag, sign]
         T = 1 / fref
         br, note = [], []
+        tog = False
         for start in ("discharged", "charged"):
-            mine = [r for r in copies if r[ix["start"]] == start]
-            # a later, longer run of the same point supersedes an unsettled earlier one
-            settled = sorted({(float(r[ix["tau_frac"]]) * T, r[ix["state"]]) for r in mine if r[ix["settled"]] == 1})
-            done = {round(t / T, 5) for t, _ in settled}
-            for r in mine:
-                if r[ix["settled"]] != 1 and round(float(r[ix["tau_frac"]]), 5) not in done:
-                    why = r[ix["unit_status"]] if r[ix["unit_status"]] != "ok" else (
-                        "TOG" if r[ix["state"]] == "TOG" else "drifting")
-                    note.append("%s: %s %s" % (start[0], why, r[ix["tau_frac"]]))
+            mine = [r for r in copies if r["start"] == start]
+            if not mine:
+                note.append("%s: missing" % start)
+            points = select_points(mine, note)
+            tog |= any(state == "TOG" for _, state in points)
+            settled = [(frac * T, state) for frac, state in points if state != "TOG"]
             lo, hi = r3.ladder_bracket(settled)
             if hi is not None and lo is not None and lo >= hi:
                 note.append("%s: non-monotonic" % start)
@@ -282,15 +346,20 @@ def grade_trips(rows, delay):
         (al, ah), (dl, dh) = br
         a_g = r3.band_grade(al, ah, T, *r3.BAND[:2]) if (al, ah) != (None, None) else "missing"
         d_g = r3.band_grade(dl, dh, T, *r3.BAND[2:]) if (dl, dh) != (None, None) else "missing"
-        dv = delay[tag]
-        floor = int(dv["floor"]) if dv["floor"] != "NA" else "NA"
-        limit = max(0.25 * float(dv["t_bare_s"]), 0.25 * float(dv["t_loaded_s"]), 0.0275 * T)
+        # ladder_bracket uses zero as a physical bound in the absence of an IN point.
+        # A steady-flag grade needs actual observations on both sides of each trip.
+        steady = 0 if tog else (1 if al and dl and ah is not None and dh is not None else "unresolved")
+        dv = delay.get(tag, {})
+        bare, loaded = (dv.get(k, "NA") for k in ("t_bare_s", "t_loaded_s"))
+        floor, limit = delay_limit(dv, T)
         lo_sep = None if dl is None or ah is None else dl - ah
         hi_sep = None if dh is None or al is None else dh - al
-        hys = 1 if lo_sep is not None and lo_sep >= limit else (
-            0 if hi_sep is not None and hi_sep < limit else "unresolved")
-        tog = any(r[ix["state"]] == "TOG" for r in copies)
-        steady = 0 if tog else (1 if None not in (al, ah, dl, dh) else "unresolved")
+        if limit is not None:
+            hys = 1 if lo_sep is not None and lo_sep >= limit else (
+                0 if hi_sep is not None and hi_sep < limit else "unresolved")
+        else:
+            note.append("candidate delay unavailable")
+            hys = "NA"
         reach = 1 if ah is not None and dh is not None and max(ah, dh) <= T / 2 else (
             0 if (al or 0) >= T / 2 or (dl or 0) >= T / 2 else "unresolved")
         flags = (a_g, d_g, floor, hys, steady, reach)
@@ -298,14 +367,15 @@ def grade_trips(rows, delay):
             verdict = "miss"
         elif "missing" in (a_g, d_g):
             verdict = "missing"
-        elif any(x in ("NA", "unresolved") for x in flags):
+        elif note or any(x in ("NA", "unresolved") for x in flags):
             verdict = "unresolved"
         else:
             verdict = "pass"
         f = lambda x: "NA" if x is None else "%.4f" % (x / T)
-        out.append([tag, *copies[0][2:7], "%.6g" % fref, sign, f(al), f(ah), f(dl), f(dh), a_g, d_g,
-                    dv["t_bare_s"], dv["t_loaded_s"], floor, "NA" if lo_sep is None else "%.4g" % (lo_sep * 1e9),
-                    "%.4g" % (limit * 1e9), hys, steady, reach, "SETTLED", verdict, "; ".join(note)])
+        out.append([tag, *grid[tag], "%.6g" % fref, sign, f(al), f(ah), f(dl), f(dh), a_g, d_g,
+                    bare, loaded, floor, "NA" if lo_sep is None else "%.4g" % (lo_sep * 1e9),
+                    "NA" if limit is None else "%.4g" % (limit * 1e9), hys, steady, reach,
+                    "LADDER" if copies else "MISSING", verdict, "; ".join(note)])
     return out
 
 
@@ -314,12 +384,66 @@ TRIPS = ["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "fref_hz", "sign
          "sep_limit_ns", "hys_ok", "steady", "reach", "method", "verdict", "note"]
 
 
+def load_delay(path, digest):
+    if not path:
+        return {}
+    delay = {}
+    with open(path, newline="") as fh:
+        for dv in csv.DictReader(fh):
+            if dv.get("dut_sha256") != digest:
+                raise ValueError("expected delay-reduce data for " + SNAPSHOT.name)
+            delay[dv["corner_tag"]] = dv
+    return delay
+
+
+def replay(path):
+    """Revisit saved measures with the current rule, ignoring historical settled bits."""
+    with open(path, newline="") as fh:
+        reader = csv.DictReader(fh)
+        if reader.fieldnames != RAW:
+            raise ValueError("unexpected ladder columns")
+        rows = []
+        for sample in reader:
+            if sample["unit_status"] == "ok":
+                g = {"x_vwin1": float(sample["vwin_prev_avg_v"]), "x_vwin2": float(sample["vwin_final_avg_v"]),
+                     "x_lock_min": float(sample["lock_min_v"]), "x_lock_max": float(sample["lock_max_v"])}
+                sample["state"], sample["settled"] = copy_state(g, "x", float(sample["vsup_v"]))
+            rows.append([sample[k] for k in RAW])
+    return rows
+
+
+def retry_points(rows):
+    """Double duration for widths whose longest observation needs confirmation, sharing the signs."""
+    by_point = defaultdict(list)
+    for row in rows:
+        r = dict(zip(RAW, row))
+        key = (r["corner_tag"], r["start"], r["tau_frac"], r["fref_hz"])
+        by_point[key].append(r)
+    for (tag, start, frac, ref), runs in sorted(by_point.items()):
+        longest = max(float(r["tstop_s"]) for r in runs)
+        last = [r for r in runs if float(r["tstop_s"]) == longest]
+        if {r["sign"] for r in last} != {"pos", "neg"} or any(
+                r["unit_status"] != "ok" or not int(r["settled"]) for r in last):
+            yield tag, {"discharged": "a", "charged": "d"}[start], frac, ref, 2 * longest
+
+
 def cmd_ladder_reduce(a):
-    with open(a.delay, newline="") as fh:
-        delay = {r["corner_tag"]: r for r in csv.DictReader(fh)}
-    rows = sorted(collect(a.work), key=lambda r: (float(r[7]), r[1], r[11], float(r[9]), r[10]))
-    r3.write_csv(a.raw, RAW, rows)
-    trips = grade_trips(rows, delay)
+    digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
+    delay = load_delay(a.delay, digest)
+    if a.cmd == "replay":
+        rows = replay(a.raw)
+        for path in a.repeats:
+            rows.extend(replay(path))
+    else:
+        for work in a.work:
+            if json.loads((Path(work) / "dut.json").read_text())["sha256"] != digest:
+                raise ValueError("ladder DUT differs from " + SNAPSHOT.name)
+        rows = sorted(collect(a.work), key=lambda r: (float(r[7]), r[1], r[11], float(r[9]), r[10]))
+        r3.write_csv(a.raw, RAW, rows)
+    if a.retry_points:
+        with open(a.retry_points, "w", newline="") as fh:
+            csv.writer(fh, lineterminator="\n").writerows(retry_points(rows))
+    trips = grade_trips(rows, delay, a.freq)
     r3.write_csv(a.out, TRIPS, trips)
     print("%d copy rows: %s" % (len(rows), {s: sum(r[-1] == s for r in rows) for s in ("ok", "aborted", "incomplete", "missing")}))
     for fref in sorted({float(t[6]) for t in trips}):
@@ -329,14 +453,52 @@ def cmd_ladder_reduce(a):
             fref, len(sub), "/".join(str(v.count(x)) for x in ("pass", "miss", "unresolved", "missing"))))
 
 
+def delay_deck(cor, net, pfd):
+    """DR-015 Decision 3: bare step and loaded candidate driven through the PFD."""
+    vsup = cor[4]
+    # The PFD exports two cells also defined in the snapshot. Keep its own sizing.
+    pfd = re.sub(r"\b(nand2_hv|inv_hv)\b", r"pfd_\1", pfd)
+    deck = d._header(cor, "candidate row-16 rising delays", d.PDKV_BATCH, issue="#762")
+    deck += [net, pfd, "Vsub sub! 0 0", "Vdd vdd 0 dc %g" % vsup,
+             "Vstep wstep 0 pulse(0 %g 10n 100p 100p 20n 1000n)" % vsup,
+             "Xw wstep wout vdd 0 delaywin_hv",
+             "Vref ref 0 pulse(0 %g 60n 100p 100p 20n 1000n)" % vsup,
+             "Vfb fb 0 pulse(0 %g 74n 100p 100p 20n 1000n)" % vsup,
+             "Xp ref fb up dn vdd 0 pfd", ".ic v(up)=0 v(dn)=0",
+             "Xd up dn lkd vdd 0 " + DUT, d.SOLVER, ".tran 20p 100n", ".control", "run"]
+    for key, src, dst, edge in (("t_bare", "wstep", "wout", "rise"),
+                                ("t_loaded", "xd.err", "xd.errd", "rise"),
+                                ("t_xor", "up", "xd.err", "rise"),
+                                ("w_err", "xd.err", "xd.err", "fall")):
+        deck.append(f"meas tran {key} trig v({src}) val={vsup / 2} rise=1 "
+                    f"targ v({dst}) val={vsup / 2} {edge}=1")
+    return "\n".join(deck + [".endc", ".end", ""])
+
+
 def cmd_delay_build(a):
     net = Path(a.netlist).read_text()
+    pfd = (HERE.parents[2] / "design/netlist/pfd.spice").read_text()
     units, meta = [], {}
     for cor in corners():
         uid = d.tag_of(cor)
-        units.append((uid, d.delay_deck(cor, net.replace(DUT, "lock_detector"), pdkv=d.PDKV_BATCH)))
+        units.append((uid, delay_deck(cor, net, pfd)))
         meta[uid] = list(cor)
     emit(a.work, units, meta, a.netlist, net, 1800)
+
+
+def cmd_delay_reduce(a):
+    """Reuse the row-16 reducer and bind its results to the simulated netlist."""
+    digest = json.loads((Path(a.work) / "dut.json").read_text())["sha256"]
+    r3.cmd_delay_reduce(argparse.Namespace(work=a.work, out=a.out, compare=None))
+    with open(a.out, newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    for row in rows:
+        delta = "NA" if row["floor"] == "NA" else "%.6e" % (float(row["t_loaded_s"]) - float(row["t_bare_s"]))
+        row.update(loaded_minus_bare_s=delta, dut_sha256=digest)
+    with open(a.out, "w", newline="") as fh:
+        writer = csv.DictWriter(fh, r3.DELAY_COLS + ["loaded_minus_bare_s", "dut_sha256"], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
@@ -355,20 +517,31 @@ def main():
     p.add_argument("work")
     p.add_argument("fref")
     p.add_argument("netlist")
-    p.add_argument("--est", default=None, help="bal-reduce CSV that places the first-pass points")
-    p.add_argument("--points", default=None, help="follow-up CSV rows: corner_tag,start,tau_frac,fref_hz,tstop_s")
+    placement = p.add_mutually_exclusive_group(required=True)
+    placement.add_argument("--est", help="bal-reduce CSV that places the first-pass points")
+    placement.add_argument("--points", help="follow-up CSV rows: corner_tag,start,tau_frac,fref_hz,tstop_s")
     p.add_argument("--shard", default="0/1")
     p.set_defaults(fn=cmd_ladder_build)
-    p = sp.add_parser("ladder-reduce")
-    p.add_argument("raw")
-    p.add_argument("out")
-    p.add_argument("work", nargs="+")
-    p.add_argument("--delay", required=True)
-    p.set_defaults(fn=cmd_ladder_reduce)
+    for name in ("ladder-reduce", "replay"):
+        parser = sp.add_parser(name)
+        parser.add_argument("raw")
+        parser.add_argument("out")
+        if name == "ladder-reduce":
+            parser.add_argument("work", nargs="+")
+        else:
+            parser.add_argument("--repeats", nargs="+", default=[], help="additional ladder raw CSVs")
+        parser.add_argument("--retry-points", help="write longer follow-up points for ladder-build")
+        parser.add_argument("--delay", help="delay-reduce CSV measured on this DUT")
+        parser.add_argument("--freq", type=float, nargs="+", choices=FREFS, help="expected frequencies in Hz")
+        parser.set_defaults(fn=cmd_ladder_reduce)
     p = sp.add_parser("delay-build")
     p.add_argument("work")
     p.add_argument("netlist")
     p.set_defaults(fn=cmd_delay_build)
+    p = sp.add_parser("delay-reduce")
+    p.add_argument("work")
+    p.add_argument("out")
+    p.set_defaults(fn=cmd_delay_reduce)
     args = ap.parse_args()
     args.fn(args)
 

@@ -1,23 +1,30 @@
 """Offline checks of the settled-flag grading in run_tbr.py (issue #762). No simulator."""
+import argparse
+import contextlib
+import csv
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_tbr as t  # noqa: E402
 
-DELAY = {"c": {"floor": "1", "t_bare_s": "4e-9", "t_loaded_s": "4e-9"}}
+TAG = min(map(t.d.tag_of, t.corners()))
+DELAY = {TAG: {"floor": "1", "t_bare_s": "4e-9", "t_loaded_s": "4e-9"}}
 
 
-def row(frac, start, state, settled=1, status="ok"):
+def row(frac, start, state, settled=1, status="ok", stop="2e-5"):
     r = dict.fromkeys(t.RAW, "0")
-    r.update(corner_tag="c", fref_hz="5e+07", sign="pos", tau_frac="%.5f" % frac, start=start,
+    r.update(corner_tag=TAG, tstop_s=stop, fref_hz="5e+07", sign="pos", tau_frac="%.5f" % frac, start=start,
              state=state, settled=settled, unit_status=status)
     return [r[k] for k in t.RAW]
 
 
-def graded(rows):
-    return dict(zip(t.TRIPS, t.grade_trips(rows, DELAY)[0]))
+def graded(rows, delay=DELAY):
+    return next(dict(zip(t.TRIPS, r)) for r in t.grade_trips(rows, delay) if r[0] == TAG and r[7] == "pos")
 
 
 class Grading(unittest.TestCase):
@@ -52,6 +59,111 @@ class Grading(unittest.TestCase):
         self.assertEqual(t.copy_state(g, "x", 3.3), ("IN", 0))
         g.update(x_vwin2=2.1)
         self.assertEqual(t.copy_state(g, "x", 3.3), ("IN", 1))
+
+    def test_slow_approach_to_either_trip_needs_more_time(self):
+        g = {"x_lock_min": 3.29, "x_lock_max": 3.3, "x_vwin1": 1.6, "x_vwin2": 1.601}
+        self.assertEqual(t.copy_state(g, "x", 3.3), ("OUT", 0))
+        g.update(x_vwin2=1.6)
+        self.assertEqual(t.copy_state(g, "x", 3.3), ("OUT", 0))
+        g.update(x_lock_min=0, x_lock_max=0.01, x_vwin2=1.599)
+        self.assertEqual(t.copy_state(g, "x", 3.3), ("IN", 0))
+
+    def test_longer_drifting_conflict_removes_old_bound_in_either_order(self):
+        rows = self.ladder() + [row(0.18, "discharged", "IN", settled=0, stop="4e-5")]
+        for runs in (rows, rows[::-1]):
+            g = graded(runs)
+            self.assertEqual((g["a_hi_frac"], g["verdict"]), ("NA", "unresolved"))
+            self.assertIn("conflicting", g["note"])
+            self.assertIn("drifting", g["note"])
+
+    def test_longer_successful_run_supersedes_drift_and_ignores_aborted_retry(self):
+        runs = [row(0.18, "discharged", "OUT", settled=0, stop="1e-5"),
+                row(0.18, "discharged", "NA", settled=0, stop="4e-5", status="aborted")]
+        self.assertEqual(graded(self.ladder() + runs)["verdict"], "pass")
+
+    def test_chatter_uses_longest_run(self):
+        old = row(0.18, "discharged", "TOG", settled=0, stop="1e-5")
+        g = graded(self.ladder() + [old])
+        self.assertEqual((g["steady"], g["verdict"]), (1, "unresolved"))
+        self.assertIn("conflicting", g["note"])
+        new = row(0.18, "discharged", "TOG", settled=0, stop="4e-5")
+        self.assertEqual(graded(self.ladder() + [new])["steady"], 0)
+
+    def test_same_duration_disagreement_is_unresolved(self):
+        g = graded(self.ladder() + [row(0.18, "discharged", "IN")])
+        self.assertEqual((g["a_hi_frac"], g["verdict"]), ("NA", "unresolved"))
+        self.assertIn("conflicting", g["note"])
+
+    def test_missing_corner_sign_and_entire_frequency(self):
+        trips = t.grade_trips(self.ladder(), DELAY, [50e6, 24.4e6])
+        grades = {(float(r[6]), r[0], r[7]): r[-2] for r in trips}
+        self.assertEqual(len(grades), 540)
+        self.assertEqual(grades.pop((50e6, TAG, "pos")), "pass")
+        self.assertEqual(set(grades.values()), {"missing"})
+
+    def test_absent_or_invalid_delay_preserves_bands(self):
+        for delay in ({}, {TAG: {"t_bare_s": "NA", "t_loaded_s": "NA", "floor": "NA"}},
+                      {TAG: dict(DELAY[TAG], t_loaded_s="NA")}):
+            g = graded(self.ladder(), delay)
+            self.assertEqual((g["a_grade"], g["d_grade"]), ("pass", "pass"))
+            self.assertEqual((g["floor"], g["sep_limit_ns"], g["hys_ok"]), ("NA", "NA", "NA"))
+            self.assertEqual(g["verdict"], "unresolved")
+            self.assertIn("delay", g["note"])
+
+    def test_empty_request_with_known_frequency(self):
+        trips = t.grade_trips([], {}, [50e6])
+        self.assertEqual(len(trips), 270)
+        self.assertTrue(all(r[-2] == "missing" for r in trips))
+
+    def test_replay_ignores_obsolete_settled_bits(self):
+        rows = self.ladder()
+        for r in rows:
+            r[6] = 3.3
+            r[12:16] = (1.5, 1.6, 0, 0.01) if r[16] == "IN" else (1.6, 1.599, 3.29, 3.3)
+        rows[1][13] = 1.601
+        with tempfile.TemporaryDirectory() as folder:
+            raw, out = Path(folder) / "raw.csv", Path(folder) / "trips.csv"
+            t.r3.write_csv(raw, t.RAW, rows)
+            args = argparse.Namespace(raw=raw, out=out, delay=None, cmd="replay", freq=[50e6],
+                                      repeats=[], retry_points=None)
+            with patch("builtins.print"):
+                t.cmd_ladder_reduce(args)
+            with out.open() as fh:
+                g = next(r for r in csv.DictReader(fh) if r["sign"] == "pos" and r["corner_tag"] == TAG)
+            self.assertEqual(g["a_hi_frac"], "NA")
+            self.assertIn("drifting", g["note"])
+
+    def test_retry_uses_longest_run_and_schedules_both_signs_together(self):
+        rows = [row(0.18, "discharged", "OUT", settled=0, stop="4e-5")]
+        neg = rows[0].copy()
+        neg[10] = "neg"
+        self.assertEqual(list(t.retry_points(rows + [neg] + self.ladder()[1:2])),
+                         [(TAG, "a", "0.18000", "5e+07", 8e-5)])
+
+    def test_candidate_delay_build_and_missing_results(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            work = Path(tmp)
+            delay = work / "delays.csv"
+            args = argparse.Namespace(work=work, netlist=t.SNAPSHOT, out=delay)
+            with patch.object(t, "corners", return_value=t.corners()[:1]):
+                t.cmd_delay_build(args)
+            deck = next((work / "request").glob("*.sp")).read_text()
+            self.assertIn("Xp ref fb up dn vdd 0 pfd", deck)
+            self.assertIn("Xd up dn lkd vdd 0 lock_detector_ratio", deck)
+            self.assertIn("XNW ERR ERRD", deck)
+            self.assertIn("XMSA VWIN ERR", deck)
+            self.assertIn("meas tran t_loaded trig v(xd.err)", deck)
+            self.assertEqual(deck.count(".subckt inv_hv "), 1)
+            t.cmd_delay_reduce(args)
+            with delay.open() as fh:
+                dv = next(csv.DictReader(fh))
+            self.assertEqual(dv["loaded_minus_bare_s"], "NA")
+            self.assertEqual(dv["dut_sha256"], t.hashlib.sha256(t.SNAPSHOT.read_bytes()).hexdigest())
+
+    def test_historical_delay_cannot_certify_candidate(self):
+        args = argparse.Namespace(delay=t.OLD.parent / "corners/fullpvt_delay.csv")
+        with self.assertRaisesRegex(ValueError, "delay-reduce"):
+            t.cmd_ladder_reduce(args)
 
 
 if __name__ == "__main__":

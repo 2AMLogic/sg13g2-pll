@@ -1,50 +1,68 @@
-# `sg13g2-lock-detector-ratio` -- WORK IN PROGRESS (issue #762)
+# SG13G2 current-ratio lock detector (#762)
 
-No record and no decision record yet. Nothing here supports an outcome claim.
+[RECORD-001](records/RECORD-001-ratio-current-screen.md) grades the available
+measurements. [DR-021](../../spec/decision-records/DR-021-lock-detector-current-ratio.md)
+proposes the mechanism and leaves qualification open. The
+[810-row table](corners/trips.csv) covers the expected grid. Missing denotes
+an absent trip observation for at least one start. Estimates only place widths.
 
-## Candidate
+## Replay without a simulator
 
-`netlist-snapshots/lock_detector_ratio.spice` (sha256 `cfa49ac8...`, hand-written, not a
-schematic export). `ERR` steers a mirrored discharge current; a mirrored pull-up charges `XCW`;
-`LOCK` low adds a second pull-up leg (hysteresis). The trip is a current ratio, a fraction of
-`T_ref`, and the delay chain is out of the trip path. `XDW`/`XNW` are kept only so row 16's
-delay floors stay measurable; whether that is acceptable needs saying in the decision record.
-The cost is static bias current (order 75 uA, a hand estimate) and a narrower Schmitt.
-
-## What exists (PDK `5cccb161`, models shipped with each job, `corners/staged_pdk.sha256.csv`)
-
-- **Settled, 3.5 MHz, 135 corners x 2 signs** (`corners/ladder_raw_3p5mhz.csv`,
-  `trips_3p5mhz.csv`, job `klt-sim-c51e1f8eaab7`): 174 pass / 0 miss / 96 unresolved /
-  0 missing. Unresolved rows have a point still drifting at 20 us (named in `note`); they need
-  longer runs. The floor and hysteresis columns use the delay values of
-  `../sg13g2-lock-detector-window/corners/fullpvt_delay.csv` (committed cell, **not** re-measured
-  on the candidate).
-- **Current-balance ESTIMATE only** (`corners/balance_estimate_err_partial.csv`, job
-  `klt-sim-340c5bf82169`, hit the 1 h job limit): 95 of 135 corners at all three frequencies;
-  assertion 0.135..0.181, release 0.256..0.368 of `T_ref`.
-- **Screened alternative, ESTIMATE only** (`balance_estimate_wide_partial.csv`, job
-  `klt-sim-6331f928fd6b`, 95 of 135): same currents but steered by `WIDE` (delay left in the trip
-  path). At 24.4 MHz assertion is 0.236..0.338. Its 50 MHz numbers are meaningless (both test
-  widths are inside the delay, so the line fit is degenerate).
-
-## Still owed
-
-1. Settled 24.4 and 50 MHz ladders over 135 corners (none ran: fleet capacity).
-2. The 40 missing estimate corners; delay floors measured on the candidate.
-3. Longer reruns of the unresolved 3.5 MHz points.
-4. `RECORD-001`, DR-020 (`proposed`), the SG13CMOS5L carry-over statement.
-
-## Resuming
-
-From this directory (`T=../sg13g2-lock-detector-window/testbench/run_tb303.py`):
+From this directory, regenerate the table and a headerless follow-up list.
+Replay recomputes settlement from the measurements in the original raw file.
+The historical settled bits used a 2 mV allowance. Their original pass tally
+also used the previous DUT's delay table.
 
 ```bash
-python3 testbench/run_tbr.py ladder-build W/sl50_0 50e6 netlist-snapshots/lock_detector_ratio.spice \
-  --est corners/balance_estimate_err_partial.csv --shard 0/4     # 24.4e6: 3 shards
-python3 $T stage-models W/sl50_0 <ihp-sg13g2 at the pin>
-klt sim W/sl50_0/pinned-request/request.json --backend batch --wait-for-capacity 600 \
-  -o W/sl50_0/out --report-out W/sl50_0/out/report.json
-python3 testbench/run_tbr.py ladder-reduce <raw.csv> <trips.csv> W/sl50_* --delay <delay.csv>
+B=testbench/run_tbr.py
+python3 -B testbench/test_run_tbr.py
+mkdir -p W
+python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/trips.csv \
+  --freq 3.5e6 24.4e6 50e6 --retry-points W/longer.csv
+cmp W/trips.csv corners/trips.csv
 ```
 
-Keep `options.max_workers` set (the builder now sets 16): without it units run one at a time.
+## Fleet follow-up
+
+Use the PDK tree and OSDI builds in the record. Run each shard in its own work
+directory. Compare staged names and digests to the committed manifest before
+submitting. A missing estimate borrows the matching mos_tt value for placement.
+
+```bash
+N=netlist-snapshots/lock_detector_ratio.spice
+T=../sg13g2-lock-detector-window/testbench/run_tb303.py
+python3 "$B" delay-build W/delay "$N"
+python3 "$B" ladder-build W/slow 3.5e6 "$N" --points W/longer.csv
+python3 "$B" ladder-build W/mid 24.4e6 "$N" --est corners/balance_estimate_err_partial.csv
+python3 "$B" ladder-build W/fast 50e6 "$N" --est corners/balance_estimate_err_partial.csv
+python3 "$B" bal-build W/err "$N" --drive ERR
+python3 "$B" bal-build W/wide "$N" --drive WIDE
+```
+
+For each work directory, e.g. `job=W/delay`, use the batch backend.
+The ladder builder accepts `--shard 0/4` through `--shard 3/4` to split long runs.
+
+```bash
+python3 "$T" stage-models "$job" "$PDK_ROOT/ihp-sg13g2"
+klt sim "$job/pinned-request/request.json" --backend batch --wait-for-capacity 600 \
+  -o "$job/out" --report-out "$job/out/report.json"
+```
+
+Reduce the candidate delay decks once for all three frequencies. The reducer
+checks the snapshot SHA on the delay table and work directories. Omit
+`--delay` for trip-only inspection. Keep later evidence in new files.
+
+```bash
+python3 "$B" bal-reduce W/err W/err.csv
+python3 "$B" bal-reduce W/wide W/wide.csv
+python3 "$B" delay-reduce W/delay W/delay.csv
+python3 "$B" ladder-reduce W/raw.csv W/new.csv W/slow W/mid W/fast --delay W/delay.csv
+python3 "$B" replay corners/ladder_raw_3p5mhz.csv W/combined.csv --repeats W/raw.csv \
+  --freq 3.5e6 24.4e6 50e6 --delay W/delay.csv --retry-points W/retry.csv
+```
+
+Each retry line gives corner tag, start (a or d), width fraction, Hz and
+duration in seconds. Both signs share a deck. A retry doubles the longest
+duration when either sign is missing or drifting. Refine one-sided and wide
+brackets with additional widths in the same format. Check each conflict in
+the combined table before counting a pass.
