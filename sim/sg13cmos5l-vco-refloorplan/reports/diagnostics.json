@@ -1,0 +1,11 @@
+{
+  "point": "mos_tt/res_typ/cap_typ, 27 C, 3.3 V, VCTRL 1.65 V, B1:B0=00",
+  "bench": "sim/sg13cmos5l-klt-pex-signoff/dut/tb_vco.sp (tran 20p 150n)",
+  "tool": "ngspice-47, one local run each",
+  "schematic_period_s": 1.41962e-09,
+  "periods_s": {
+    "full_pex": 2.08881e-09,
+    "rail_R_set_to_1mohm": 1.841e-09,
+    "decap_instance_removed": 1.84888e-09
+  }
+}

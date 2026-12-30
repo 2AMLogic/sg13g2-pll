@@ -24,6 +24,7 @@ unit test should simulate -- they live in the committed record under
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -1078,12 +1079,12 @@ def vco_composed(cmos5l_plan):
 
 
 def test_floorplan_strategies_are_opted_in_per_block():
-    """Each floorplan pass is opted in per block name: `vco` (issue #101)
-    takes the locality pass, `divider_chain` (issue #519) the cell-locality
+    """Each floorplan pass is opted in per block name: `vco` (issue #759)
+    takes the weighted annealed pass, `divider_chain` (issue #519) the cell-locality
     pass, and every other block keeps the single-row composition its
     committed record and PEX evidence were produced from."""
     assert flow.FLOORPLAN_STRATEGIES == {
-        "vco": "locality",
+        "vco": "weighted_anneal",
         "divider_chain": "cell_locality",
     }
     assert flow.DEFAULT_FLOORPLAN_STRATEGY == "single_row"
@@ -1261,6 +1262,117 @@ def test_locality_floorplan_never_worsens_a_single_group_block(vco_composed):
         m["device"] for m in groups[0]["members"]
     ]
     assert result["wire_length_um"] <= result["baseline_wire_length_um"]
+
+
+# --- Weighted annealed floorplan and off-row capacitor (issue #759) ----------
+
+
+def test_weighted_anneal_preserves_connectivity_and_ignores_terminal_order(vco_composed):
+    _block, _builder, groups, geometries, sizes = vco_composed
+    row = [g for g in groups if g["kind"] != "capacitor"]
+    row_ids = {g["id"] for g in row}
+    row_sizes = [s for s in sizes if s[0] in row_ids]
+
+    def reversed_terminals(*args):
+        terminals, notes = flow.collect_terminals(*args)
+        return terminals[::-1], notes
+
+    def floorplan(collect):
+        return cmos5l_floorplan.weighted_anneal_floorplan(
+            row, geometries, row_sizes, 1.0, collect, flow.vco_net_weight, iterations=500
+        )
+
+    # Reversing enumeration preserves every net span. A rounding difference
+    # in their weighted sum used to send the same seed down a different path.
+    forward = floorplan(flow.collect_terminals)
+    reverse = floorplan(reversed_terminals)
+    assert forward["group_order"] == reverse["group_order"]
+    assert forward["member_slots"] == reverse["member_slots"]
+    assert sorted(forward["group_order"]) == sorted(row_ids)
+
+    def pins(grps):
+        return Counter(
+            (m["device"], port.split("_", 1)[1], net)
+            for g in grps
+            for m in g["members"]
+            for port, net in m["ports"].items()
+        )
+
+    assert pins(forward["ordered_groups"]) == pins(row)
+    weighted = forward["anneal"]["weighted_span_um"]
+    assert weighted["best"] <= weighted["seed"]
+    assert forward["track_order"][0].startswith("ring")
+
+
+def test_off_row_capacitor_sits_above_the_channel_on_clear_columns(vco_composed):
+    _block, _builder, groups, geometries, sizes = vco_composed
+    row = [g for g in groups if g["kind"] != "capacitor"]
+    caps = [g for g in groups if g["kind"] == "capacitor"]
+    assert [g["id"] for g in caps] == ["vco_XCDECAP"]
+    origins = flow.single_row_pack(
+        [(g["id"], *flow.group_size_um(g)) for g in row], 1.0
+    )
+    terminals, _ = flow.collect_terminals(row, geometries, origins)
+    channel_y0, tracks = 7.4, len({t.net for t in terminals})
+    origins.update(
+        flow.place_above_channel(caps, geometries, terminals, channel_y0, 1.0)
+    )
+    cap_terminals, _ = flow.collect_terminals(caps, geometries, origins)
+    assert {t.net for t in cap_terminals} == {"VDD_VCO", "GND_VCO"}
+    top_track = channel_y0 + (tracks - 1) * dev.ROUTE_PITCH_UM
+    assert origins["vco_XCDECAP"]["y"] > top_track
+    route.check_riser_columns(terminals + cap_terminals)
+
+
+def test_off_row_groups_use_block_spacing(vco_composed):
+    _block, _builder, groups, geometries, _sizes = vco_composed
+    cap, = [g for g in groups if g["kind"] == "capacitor"]
+    other = dict(cap, id="second_cap")
+    geometries = {**geometries, other["id"]: geometries[cap["id"]]}
+    row = [
+        route.Terminal("VDD_VCO", -2.0, 0.0, "supply"),
+        route.Terminal("GND_VCO", -1.0, 0.0, "ground"),
+    ]
+    spacing = 1.0
+    origins = flow.place_above_channel([cap, other], geometries, row, 7.4, spacing)
+    gap = origins[other["id"]]["x"] - origins[cap["id"]]["x"] - flow.group_size_um(cap)[0]
+    assert gap == pytest.approx(spacing)
+
+
+def test_off_row_net_requires_a_row_track(vco_composed):
+    _block, _builder, groups, geometries, _sizes = vco_composed
+    caps = [g for g in groups if g["kind"] == "capacitor"]
+    row = [route.Terminal("VDD_VCO", 0.0, 0.0, "supply")]
+    with pytest.raises(route.RouteError, match="vco_XCDECAP: off-row nets have no row track: .*GND_VCO"):
+        flow.place_above_channel(caps, geometries, row, 7.4, 1.0)
+
+
+def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
+    """Exercise the production split, annealing budget and off-row placement."""
+    assert flow.main(["--block", "vco", "--out-dir", str(tmp_path), "--plan-only"]) == 0
+    block, = json.loads((tmp_path / "plan.json").read_text())["blocks"]
+    verifier = flow.Verifier("klt", flow.DEFAULT_DECK, flow.DEFAULT_PDK, None, tmp_path)
+    # Only the external checks are stubbed. The real router draws the GDS.
+    monkeypatch.setattr(verifier, "_run", lambda args: {"ok": False, "response": {}})
+    result = flow.build_block(block, verifier, tmp_path, CMOS5L_NETLIST_DIR)
+    compose = json.loads((tmp_path / "compose.vco.json").read_text())
+    assert compose == result["compose"]
+    # A passing PEX report and manifest pin can agree on a superseded GDS.
+    # Bind the VCO measurement to the bytes the default generator draws.
+    report = REPO_ROOT / "sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json"
+    measured_input = json.loads(report.read_text())["provenance"]["input"]["content_hash"]
+    vco_gds = (tmp_path / compose["gds"]).read_bytes()
+    assert measured_input == "sha256:" + hashlib.sha256(vco_gds).hexdigest()
+    floorplan, routing = compose["floorplan"], compose["routing"]
+    assert floorplan["anneal"]["row_wire_length_um"] == 4304.79
+    assert floorplan["wire_length_um"] == routing["wire_length_um"] == 4396.19
+    assert sum(floorplan["per_net_pin_count"].values()) == compose["terminal_count"] == 159
+    assert floorplan["per_net_pin_count"] == {
+        net["net"]: net["pin_count"] for net in routing["nets"]
+    }
+    assert floorplan["per_net_wire_length_um"] == {
+        net["net"]: net["route_length_um"] for net in routing["nets"]
+    }
 
 
 # --- Cell-locality floorplan pass (issue #519) --------------------------------

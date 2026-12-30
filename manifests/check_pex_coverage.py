@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """PEX sibling evidence gate: the six nominal `klt pex` envelopes + their schematic legs.
 
-manifests/sg13g2-pll.json cites only the vco and divider_chain PEX envelopes
-(T1 item 7). The other four (pfd, cp, loop_filter, lock_detector) are never
-byte-compared by the fresh grade, so this gate inspects all six blocks and
+manifests/sg13g2-pll.json cites the vco PEX envelope for analog T1 item 7.
+The divider_chain citation is withheld pending #735. The fresh grade does not
+check every sibling envelope, so this gate inspects all six blocks and
 requires, per block:
 
   * reports/pex.<block>.json exists and is a direct `klt pex` envelope with
@@ -12,12 +12,16 @@ requires, per block:
     extraction deck sg13cmos5l;
   * body_bias.status "biased", unbiased_device_count 0, no unbiased nets;
   * block identity: layout.path is pll_<block>.gds in the authoritative layout
-    record (the directory of the manifest's 4.analog citation), or the exact
+    record (the block's layout_record in leg-provenance.json for a single-block
+    refresh, otherwise the directory of the manifest's 4.analog citation), or the exact
     object-store target that GDS's record_store.py symlink resolves to
     (`<reports>/objects/<sha256 of the GDS>`, the path klt records for a
     deduplicated record, #646), and provenance.input.content_hash equals sha256
     of that GDS (a stale or foreign-block report fails; the six input hashes
     are distinct);
+  * a block-specific layout record must also have clean DRC and matching LVS
+    reports with zero violations and errors, respectively, and both must
+    bind to the same GDS as PEX;
   * reference_netlist and every testbench schematic_netlist is the committed
     leg dut/pll_<block>.schematic.sp, whose sha256 matches the hashes in the
     envelope and leg-provenance.json, and whose requests exist;
@@ -47,8 +51,7 @@ its committed PEX snapshot predated the #136 substrate-split re-route).
 STALE_PENDING names a block whose design export has deliberately moved ahead
 of its layout/PEX evidence, with the open follow-up that refreshes it (the
 same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). It
-is empty: #195 and #683 retired cp's two entries (the DR-010 buffer and its
-Amendment 1 re-sizing) and #519 retired divider_chain's. For
+currently lists divider_chain pending #735. For
 such a block every report check and the leg-integrity check (committed leg ==
 the leg the PEX run used) still apply; the export and a fresh re-flatten must
 genuinely DIFFER from the provenance (the staleness is real), and once the
@@ -84,6 +87,8 @@ from _common import (  # noqa: E402
     record_from_evidence,
     sha256_file,
 )
+from check_drc_coverage import check_block as check_drc_block  # noqa: E402
+from check_lvs_coverage import check_block as check_lvs_block  # noqa: E402
 
 SIGNOFF = "sim/sg13cmos5l-klt-pex-signoff"
 BLOCKS = ("pfd", "cp", "loop_filter", "vco", "divider_chain", "lock_detector")
@@ -146,6 +151,20 @@ def check_leg(root, block, prov):
     if run.is_file() and f"pins={pins} " not in run.read_text() and f"pins={pins};" not in run.read_text():
         errs.append(f"{block}: pins {pins} not found in run-klt-pex.sh")
     return errs
+
+
+def pex_record(full_record, block, prov):
+    """Select the published record independently of the PEX envelope or item-7 citation."""
+    entry = (prov.get("blocks") or {}).get(block)
+    if not isinstance(entry, dict):
+        raise ValueError(f"{block}: no entry in leg-provenance.json")
+    if "layout_record" not in entry:
+        return full_record
+    record_id = entry["layout_record"]
+    if (not isinstance(record_id, str) or Path(record_id).name != record_id
+            or not record_id.endswith(f"-{block}")):
+        raise ValueError(f"{block}: invalid block-specific layout_record {record_id!r}")
+    return full_record.parent / record_id
 
 
 def check_report(root, record, block):
@@ -343,6 +362,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=".")
     ap.add_argument("--manifest", default="manifests/sg13g2-pll.json")
+    ap.add_argument("--print-gds", choices=BLOCKS, metavar="BLOCK",
+                    help="print the GDS path for the nominal PEX runner")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
     m, err = load(root / a.manifest)
@@ -352,14 +373,28 @@ def main(argv=None):
     ev = m.get("evidence", {})
     record = root / record_from_evidence(ev)
     prov, perr = load(root / SIGNOFF / "leg-provenance.json")
-    errs = [perr] if perr else []
+    if perr:
+        print("FAIL: " + perr, file=sys.stderr)
+        return 1
+    try:
+        records = {b: pex_record(record, b, prov) for b in BLOCKS}
+    except ValueError as exc:
+        print("FAIL: " + str(exc), file=sys.stderr)
+        return 1
+    if a.print_gds:
+        print(records[a.print_gds] / f"pll_{a.print_gds}.gds")
+        return 0
+    errs = []
     hashes = {}
     for b in BLOCKS:
-        e, h = check_report(root, record, b)
+        block_record = records[b]
+        e, h = check_report(root, block_record, b)
         errs += e
         hashes[b] = h
-        if prov:
-            errs += check_leg(root, b, prov)
+        if block_record != record:
+            errs += [f"DRC {error}" for error in check_drc_block(block_record, b)]
+            errs += [f"LVS {error}" for error in check_lvs_block(block_record, b)]
+        errs += check_leg(root, b, prov)
     seen = [h for h in hashes.values() if h]
     if len(set(seen)) != len(seen):
         errs.append("two PEX reports share one input hash (duplicate block identity)")

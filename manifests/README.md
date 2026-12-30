@@ -82,7 +82,8 @@ unchanged in the older committed record directories
 `20260923-020931-a95a887-dirty`, `20261003-183059-dc5644a` and
 `20261010-012952-a4ca1b8`) and the pre-#121 revision (`sha256:8b57386f…`).
 Item 3 re-runs `klt drc` on it and checks the input hash. The
-**analog** GDS revisions are a separate story, told under item 4.
+analog LVS revisions appear under item 4. Item 7 identifies the VCO-only
+record used for the latest PEX measurement.
 
 ### Item 3 — DRC clean: `met` (both partition rows), with the coverage disclosure the grader cannot check
 
@@ -303,9 +304,11 @@ Disclosures that travel with these envelopes (not softened):
 
 ### Item 7 — post-layout verification (analog `met`, digital `unmet/no_evidence`)
 
-**What is cited.** Item 7 accepts only a `klt pex` envelope. Six exist, all
-bound to the GDS in layout record `20261225-163316-cc8284e2`. RECORD-014
-refreshed the VCO envelope for #356. The other five GDS match RECORD-012.
+**What is cited.** Item 7 accepts only a `klt pex` envelope. The VCO envelope is bound
+to the GDS in the VCO-only record `20261229-092856-fae7711e-vco` (#759,
+[RECORD-015](../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md)).
+The other five envelopes use the six-block record `20261225-163316-cc8284e2`.
+Their GDS hashes match RECORD-012.
 The envelopes use klt 0.8.0 / KLayout 0.30.12 / ngspice-47, one nominal
 corner each, `--backend local`,
 `sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh` with the committed requests.
@@ -317,20 +320,19 @@ re-sized leg. `lock_detector`'s
 history: it landed with #157 (RECORD-004, `klt 0.9.3.dev3`), #152's audit
 had withheld it because the committed PEX snapshot predated the #136
 substrate-split re-route, and its `body_bias.status: biased` (zero unbiased
-devices) closes that audit row. Each envelope's
-`provenance.input.content_hash` equals the GDS hash in the item 4 table
-above:
+devices) closes that audit row. The PEX gate verifies each
+`provenance.input.content_hash` against that block's published GDS.
+For a single-block record, the same gate also requires clean DRC and
+matching LVS with zero violations and errors, both bound to that GDS.
 
 | Item | Citation | GDS sha256 (= `content_hash`) | Spec row measured (schematic -> extracted) |
 | --- | --- | --- | --- |
-| `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `72577aed...5dd30` | ring `clk_period_s` at `VCTRL`=1.65 V from 1.420 ns to 3.610 ns (**+154 %**) |
+| `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `405d5a62...51039` | ring `clk_period_s` at `VCTRL`=1.65 V from 1.41402 ns to 2.07947 ns (**+47.061 %**) |
 | `7.digital` (withheld since #514's landing, `STALE_PENDING` #735; the envelope stays committed) | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `7a6e5b3e...0d28` | word 000000 divide period 640.005 ns -> 640.000 ns (-0.001 %, N = 64 both legs; sized leg vs its own extraction) |
 
 The analog partition has five blocks but a manifest key takes **one**
 envelope (a list of envelopes with different hashes grades
-`invalid_evidence`). The cited one is the block with the *largest* shift, not
-the most flattering. The other committed envelopes are not cited but are in
-the same directory: `pfd` (UP/DN average duty, +77.9 % / +9.3 %), `cp`
+`invalid_evidence`). The citation follows the nominal VCO period across redraws. The same directory contains the sibling envelopes for `pfd` (UP/DN average duty, +77.9 % / +9.3 %), `cp`
 (output current at the 10 uA reference, -0.07 % up / +0.001 % down on the
 DR-010 Amendment 1 redraw, and since #683 the dump buffer's tracking beside
 it: at this nominal point `VDUMP - VOUT` is -76.0 / +71.9 mV on the schematic
@@ -414,10 +416,9 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
   separate evidence.** Here, `met` means
   that `klt pex` ran clean on a biased netlist. The requests declare no
   `limits`, so every `delta[].status` is `pass` regardless of the measured
-  shift. The VCO's +154 % period shift (about 2.5x slower)
-  is the same effect RECORD-001 of the postlayout-pex-pvt campaign measured
-  (post-layout band 223.7-789.5 MHz vs schematic 445.3-1562.0 MHz) and is not
-  hidden by the green row.
+  shift. The re-floorplanned VCO reaches 0.680 of its schematic frequency at
+  this operating point. The #759 target is greater than 0.78, and its
+  135-condition grid and divider comparison are pending.
 - **One nominal corner, one operating point per block** (`mos_tt`/`typ`,
   27 C, 3.3 V). The PVT grids of the postlayout-pex-pvt campaign remain
   ngspice run records; this item cites the envelopes only. Multi-corner

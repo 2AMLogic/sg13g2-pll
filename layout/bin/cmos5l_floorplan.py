@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Net-affinity floorplan pass for one composed block (issue #101).
+"""Net-affinity floorplan passes for one composed block.
+
+The following describes the original single-row locality pass (issue #101).
+The weighted VCO pass (#759) searches the signal row before the composer
+places the capacitor above the channel.
 
 **Why this module exists.** `cmos5l_route.py`'s per-net-track channel router
 is correct by construction -- risers never share a column, trunks never share
@@ -38,7 +42,7 @@ at different x.
 approximated.** For a net with drawn terminals at ``(x_i, y_i)`` on track
 ``k`` above channel base ``y0``, :func:`cmos5l_route.route` draws
 
-* one riser per terminal: ``y0 + k*pitch - y_i`` of Metal2, and
+* one riser per terminal: ``abs(y0 + k*pitch - y_i)`` of Metal2, and
 * one trunk segment spanning the net's leftmost to rightmost riser:
 
 so the model here sums exactly those two terms over the same terminals that
@@ -105,6 +109,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from collections import Counter
 from typing import Any, Callable, Sequence
 
 import cmos5l_devices as dev
@@ -230,10 +235,25 @@ def _wire_cost(
     for net, pins in by_net.items():
         trunk_y = channel_y0_um + track_index[net] * dev.ROUTE_PITCH_UM
         span = max(p.x_um for p in pins) - min(p.x_um for p in pins)
-        risers = sum(trunk_y - p.y_um for p in pins)
+        risers = sum(abs(trunk_y - p.y_um) for p in pins)
         per_net[net] = span + risers
         total += per_net[net]
     return total, per_net
+
+
+def wire_metrics(
+    channel_y0_um: float,
+    terminals: Sequence[route.Terminal],
+    track_order: list[str],
+) -> dict[str, Any]:
+    """Predict routed lengths and pin counts for a fixed placement and tracks."""
+    total, per_net = _wire_cost(channel_y0_um, terminals, track_order)
+    pins = Counter(t.net for t in terminals)
+    return {
+        "wire_length_um": round(total, 3),
+        "per_net_wire_length_um": {n: round(v, 3) for n, v in sorted(per_net.items())},
+        "per_net_pin_count": dict(sorted(pins.items())),
+    }
 
 
 def locality_floorplan(
@@ -1340,6 +1360,135 @@ def cell_locality_floorplan(
                 "seed": round(weighted_seed, 3),
                 "annealed": round(weighted_annealed, 3),
                 "descended": round(weighted_descended, 3),
+            },
+        },
+    }
+
+
+# --- Weighted annealed floorplan (issue #759) ---------------------------------
+#
+# `cell_locality_floorplan` cannot place `vco`: its slot model permutes MOS
+# groups only, and `vco` carries poly-resistor groups. This pass keeps
+# `locality_floorplan`'s two move families and its one terminal-derivation
+# path, but searches them by seeded simulated annealing under per-net
+# weights, over placement groups already split per schematic cell.
+
+#: Annealing budget, RNG seed and temperature schedule (um of weighted span).
+WEIGHTED_ANNEAL_ITERATIONS = 40_000
+WEIGHTED_ANNEAL_SEED = 759
+WEIGHTED_ANNEAL_T0_UM = 300.0
+WEIGHTED_ANNEAL_T1_UM = 1.0
+
+
+def weighted_anneal_floorplan(
+    drawn_groups: Sequence[dict[str, Any]],
+    geometries: dict[str, dict[str, Any]],
+    sizes: Sequence[tuple[str, float, float]],
+    spacing_um: float,
+    collect: CollectFn,
+    weight_of: Callable[[str], float],
+    iterations: int = WEIGHTED_ANNEAL_ITERATIONS,
+    seed: int = WEIGHTED_ANNEAL_SEED,
+) -> FloorplanResult:
+    """Order the groups (and the members inside each) to minimise the sum of
+    `weight_of(net) * trunk span`.
+
+    Tracks are assigned by descending weight, then descending row pin count,
+    then name. The search and both baselines cover only the supplied row.
+    The composer measures the full placement after adding off-row groups. Returns
+    :func:`locality_floorplan`'s reporting keys plus `strategy`,
+    `net_weights` and `anneal`. Deterministic for a given seed and budget.
+    """
+    if len(drawn_groups) != len(sizes):
+        raise route.RouteError(
+            f"floorplan: {len(drawn_groups)} groups but {len(sizes)} sizes"
+        )
+    widths = {gid: width for gid, width, _height in sizes}
+    channel_y0 = max(height for _gid, _width, height in sizes) + route.CHANNEL_GAP_UM
+    by_id = {group["id"]: group for group in drawn_groups}
+
+    def place(order: list[str], perms: dict[str, list[int]]):
+        ordered = [_relabeled_copy(by_id[gid], perms[gid]) for gid in order]
+        origins: dict[str, dict[str, float]] = {}
+        x = 0.0
+        for gid in order:
+            origins[gid] = {"x": round(x, 4), "y": 0.0}
+            x += widths[gid] + spacing_um
+        terminals, _notes = collect(ordered, geometries, origins)
+        return ordered, terminals
+
+    def cost_of(order: list[str], perms: dict[str, list[int]]) -> float:
+        span: dict[str, list[float]] = {}
+        for terminal in place(order, perms)[1]:
+            span.setdefault(terminal.net, []).append(terminal.x_um)
+        # Built-in float summation changed in Python 3.12. Rounding a cost
+        # differently can change which moves the seeded annealer accepts.
+        return math.fsum(weight_of(net) * (max(x) - min(x)) for net, x in span.items())
+
+    order = [group["id"] for group in drawn_groups]
+    perms = {g["id"]: list(range(len(g["members"]))) for g in drawn_groups}
+    multi = [g["id"] for g in drawn_groups if len(g["members"]) > 1]
+    identity_terminals = place(order, perms)[1]
+    nets = sorted({t.net for t in identity_terminals})
+    baseline_total, baseline_per_net = _wire_cost(channel_y0, identity_terminals, nets)
+    optimal_total, _ = _wire_cost(
+        channel_y0, identity_terminals, _track_order_by_pin_count(identity_terminals)
+    )
+
+    rng = random.Random(seed)
+    current = cost_of(order, perms)
+    seed_cost = current
+    best = (current, order, perms)
+    ratio = WEIGHTED_ANNEAL_T1_UM / WEIGHTED_ANNEAL_T0_UM
+    for step in range(iterations):
+        temperature = WEIGHTED_ANNEAL_T0_UM * ratio ** (step / iterations)
+        next_order, next_perms = list(order), perms
+        kind = rng.random()
+        if kind < 0.4:
+            i, j = rng.sample(range(len(order)), 2)
+            next_order[i], next_order[j] = next_order[j], next_order[i]
+        elif kind < 0.7 or not multi:
+            i, j = rng.sample(range(len(order)), 2)
+            next_order.insert(j, next_order.pop(i))
+        else:
+            gid = rng.choice(multi)
+            perm = list(perms[gid])
+            i, j = rng.sample(range(len(perm)), 2)
+            perm[i], perm[j] = perm[j], perm[i]
+            next_perms = {**perms, gid: perm}
+        cost = cost_of(next_order, next_perms)
+        if cost < current or rng.random() < math.exp((current - cost) / temperature):
+            order, perms, current = next_order, next_perms, cost
+            if cost < best[0]:
+                best = (cost, order, perms)
+
+    best_cost, order, perms = best
+    ordered, terminals = place(order, perms)
+    pins = Counter(t.net for t in terminals)
+    track_order = sorted(pins, key=lambda n: (-weight_of(n), -pins[n], n))
+    metrics = wire_metrics(channel_y0, terminals, track_order)
+    return {
+        "strategy": "weighted_anneal",
+        "group_order": order,
+        "ordered_groups": ordered,
+        "member_slots": {g["id"]: [m["device"] for m in g["members"]] for g in ordered},
+        "track_order": track_order,
+        "track_order_source": "descending net weight, then descending row pin count",
+        "net_weights": {net: weight_of(net) for net in sorted(pins)},
+        "baseline_wire_length_um": round(baseline_total, 3),
+        "baseline_per_net_wire_length_um": {
+            n: round(v, 3) for n, v in sorted(baseline_per_net.items())
+        },
+        "single_row_optimal_tracks_wire_length_um": round(optimal_total, 3),
+        **metrics,
+        "passes": 1,
+        "anneal": {
+            "iterations": iterations,
+            "seed": seed,
+            "row_wire_length_um": metrics["wire_length_um"],
+            "weighted_span_um": {
+                "seed": round(seed_cost, 3),
+                "best": round(best_cost, 3),
             },
         },
     }

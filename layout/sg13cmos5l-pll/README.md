@@ -990,6 +990,35 @@ first and filed there — generic tool-gap description only, no design content.
   cap_cmomi, cap_cmomf` — every class this port's drawn devices need is
   covered, capacitors included as of #1466/#1475.
 
+## `pll_vco` re-floorplan with `XCDECAP` above the channel (#759)
+
+[`reports/20261229-092856-fae7711e-vco/`](reports/20261229-092856-fae7711e-vco/record.md)
+is a **VCO-only** record from source revision
+`fae7711e7fbc876334088f333326cc9c06db8a70`. To reproduce it, run
+`BLOCK=vco layout/bin/run-pll-cmos5l-layout-flow.sh` at that revision with
+klt 0.8.0 and the [cold-start PDK pair](../../sim/README.md#cold-start).
+The build drew all 45 devices, passed block DRC and matched LVS.
+`pll_vco.gds` has SHA-256
+`405d5a62a705c92daebdd787b46a7b1bef756fd105761c791e98e49b9f351039`.
+Analog T1 item 7 cites the [PEX measurement on this GDS](../../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md).
+`reports/LATEST` names the six-block record used for the other blocks.
+The divider redraw is tracked in #735.
+
+| Compose metric | `20261225-163316-cc8284e2` | this record |
+|---|---:|---:|
+| First signal track above the row (um) | 72.0 | 7.4 |
+| Total routed wire (um) | 13020.60 | 4396.19 |
+| `ring1` routed wire (um) | 526.22 | 75.08 |
+
+`XCDECAP` sits above the top routing track, at the same size and on the same
+two nets; the other groups are split per (type, schematic cell), placed 1 um
+apart and ordered by `cmos5l_floorplan.weighted_anneal_floorplan`. The search
+and its baselines cover the row. In `compose.vco.json`, `anneal.row_wire_length_um`
+is 4304.79 um. The final floorplan and router both count 159 terminals and
+4396.19 um, including 91.40 um of downward risers to the supply tracks.
+Post-layout results and their limits are documented in
+[`sim/sg13cmos5l-vco-refloorplan`](../../sim/sg13cmos5l-vco-refloorplan/).
+
 ## Directory layout
 
 ```

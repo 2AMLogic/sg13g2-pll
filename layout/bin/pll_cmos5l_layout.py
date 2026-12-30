@@ -857,9 +857,40 @@ class Verifier:
 DEFAULT_FLOORPLAN_STRATEGY = "single_row"
 
 FLOORPLAN_STRATEGIES: dict[str, str] = {
-    "vco": "locality",
+    "vco": "weighted_anneal",
     "divider_chain": "cell_locality",
 }
+
+#: Group kinds a block keeps out of its signal row, placed above the routing
+#: channel by :func:`place_above_channel` (issue #759). On `vco` the 70 um
+#: decoupling capacitor in the row put the first signal track at 72 um and
+#: tripled the routed wire.
+OFF_ROW_GROUP_KINDS: dict[str, tuple[str, ...]] = {
+    "vco": ("capacitor",),
+}
+
+#: Inter-group spacing overrides (um). `vco` splits into one group per
+#: (device type, schematic cell), and at 6 um the gaps dominate its width.
+GROUP_SPACING_OVERRIDES_UM: dict[str, float] = {"vco": 1.0}
+
+
+def vco_net_weight(net: str) -> float:
+    """Floorplan priority of one `vco` net (issue #759): the ring nets set
+    the oscillation frequency, the stage-internal `nh`/`nt` nodes next, the
+    output buffer's node after them; DC bias and supply nets barely count."""
+    if net.startswith("ring"):
+        return 8.0
+    if net.startswith("XS"):
+        return 4.0
+    if net == "bufmid":
+        return 2.0
+    if net == "CLK":
+        return 1.0
+    return 0.1
+
+
+#: Net weights of the blocks placed by `weighted_anneal`.
+ANNEAL_NET_WEIGHTS = {"vco": vco_net_weight}
 
 #: Largest placement group the cell split draws, in devices. A cell's
 #: members are cut into chunks of consecutive sub-blocks up to this size, so
@@ -1068,6 +1099,59 @@ def _lvs_summary(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def place_above_channel(
+    groups: list[dict[str, Any]],
+    geometries: dict[str, dict[str, Any]],
+    row_terminals: list[route.Terminal],
+    channel_y0: float,
+    spacing_um: float,
+) -> dict[str, dict[str, float]]:
+    """Origins for the groups kept out of the signal row (issue #759).
+
+    Each sits above the last Metal3 track, so it neither raises the channel
+    nor shares area with a trunk; its terminals drop Metal2 risers *down* to
+    their own nets' trunks. Groups are placed left to right, each at the x
+    nearest the centroid of its own nets' row terminals at which every riser
+    column is at least one `ROUTE_PITCH_UM` from every column already taken.
+    The groups use the block's spacing and every drawn net needs a row track.
+    """
+    row_nets = {t.net for t in row_terminals}
+    y = channel_y0 + (len(row_nets) - 1) * dev.ROUTE_PITCH_UM + route.CHANNEL_GAP_UM
+    taken = [t.x_um for t in row_terminals]
+    origins: dict[str, dict[str, float]] = {}
+    min_x = 0.0
+    for group in groups:
+        local = geometries[group["id"]]["terminals"]
+        nets = {net for m in group["members"] for port, net in m["ports"].items() if port in local}
+        missing = nets - row_nets
+        if missing:
+            raise route.RouteError(f"{group['id']}: off-row nets have no row track: {sorted(missing)}")
+        peers = [t.x_um for t in row_terminals if t.net in nets]
+        width = group_size_um(group)[0]
+        target = max(min_x, sum(peers) / len(peers) - width / 2) if peers else min_x
+
+        def clear(x: float) -> bool:
+            return all(
+                abs(x + local[port][0] - column) >= dev.ROUTE_PITCH_UM
+                for port in local
+                for column in taken
+            )
+
+        step = 0
+        while True:
+            candidates = [target + step * 0.1, target - step * 0.1]
+            found = [x for x in candidates if x >= min_x - 1e-9 and clear(x)]
+            if found:
+                x = round(found[0], 1)
+                if x >= min_x - 1e-9 and clear(x):
+                    break
+            step += 1
+        origins[group["id"]] = {"x": x, "y": round(y, 4)}
+        taken.extend(x + local[port][0] for port in local)
+        min_x = x + width + spacing_um
+    return origins
+
+
 def build_block(
     block: dict[str, Any],
     verifier: Verifier,
@@ -1143,41 +1227,72 @@ def build_block(
         strategy = FLOORPLAN_STRATEGIES.get(block["name"], DEFAULT_FLOORPLAN_STRATEGY)
         floorplan: dict[str, Any] | None = None
         track_order: list[str] | None = None
-        ordered_groups = drawn_groups
-        if strategy in ("locality", "cell_locality"):
+        off_row_kinds = OFF_ROW_GROUP_KINDS.get(block["name"], ())
+        off_row = [g for g in drawn_groups if g["kind"] in off_row_kinds]
+        row_groups = [g for g in drawn_groups if g["kind"] not in off_row_kinds]
+        ordered_groups = row_groups
+        spacing = GROUP_SPACING_OVERRIDES_UM.get(block["name"], GROUP_SPACING_UM)
+        if strategy in ("locality", "cell_locality", "weighted_anneal"):
             sizes_for_plan = [
-                (g["id"], *group_size_um(g)) for g in drawn_groups
+                (g["id"], *group_size_um(g)) for g in row_groups
             ]
             if strategy == "cell_locality":
                 floorplan = cmos5l_floorplan.cell_locality_floorplan(
-                    drawn_groups,
+                    row_groups,
                     geometries,
                     sizes_for_plan,
-                    GROUP_SPACING_UM,
+                    spacing,
                     collect=collect_terminals,
                     cell_weights=CELL_WEIGHTS[block["name"]],
                     net_weight_overrides=NET_WEIGHT_OVERRIDES[block["name"]],
                 )
-            else:
-                floorplan = cmos5l_floorplan.locality_floorplan(
-                    drawn_groups,
+            elif strategy == "weighted_anneal":
+                floorplan = cmos5l_floorplan.weighted_anneal_floorplan(
+                    row_groups,
                     geometries,
                     sizes_for_plan,
-                    GROUP_SPACING_UM,
+                    spacing,
+                    collect=collect_terminals,
+                    weight_of=ANNEAL_NET_WEIGHTS[block["name"]],
+                )
+            else:
+                floorplan = cmos5l_floorplan.locality_floorplan(
+                    row_groups,
+                    geometries,
+                    sizes_for_plan,
+                    spacing,
                     collect=collect_terminals,
                 )
             ordered_groups = floorplan["ordered_groups"]
             track_order = floorplan["track_order"]
         sizes = [(g["id"], *group_size_um(g)) for g in ordered_groups]
-        origins = single_row_pack(sizes, GROUP_SPACING_UM)
+        origins = single_row_pack(sizes, spacing)
         cell = builder.open_cell(block["cell_name"])
+        channel_y0 = max(height for _id, _w, height in sizes) + route.CHANNEL_GAP_UM
+        if off_row:
+            row_terminals, _ = collect_terminals(ordered_groups, geometries, origins)
+            origins.update(
+                place_above_channel(
+                    off_row,
+                    geometries,
+                    row_terminals,
+                    channel_y0,
+                    spacing,
+                )
+            )
+            ordered_groups = ordered_groups + off_row
         for group in ordered_groups:
             origin = origins[group["id"]]
             builder.instantiate(
                 cell, builder.layout.cell(group["id"]), origin["x"], origin["y"]
             )
         terminals, port_notes = collect_terminals(ordered_groups, geometries, origins)
-        channel_y0 = max(height for _id, _w, height in sizes) + route.CHANNEL_GAP_UM
+        if off_row and floorplan is not None:
+            # Keep the annealer's row cost, but predict the actual route with
+            # the capacitor's downward risers and any extra trunk span.
+            floorplan.update(
+                cmos5l_floorplan.wire_metrics(channel_y0, terminals, floorplan["track_order"])
+            )
         routing = route.route(
             builder,
             cell,
@@ -1192,7 +1307,7 @@ def build_block(
             "cell_name": block["cell_name"],
             "gds": gds_name,
             "strategy": strategy,
-            "spacing_um": GROUP_SPACING_UM,
+            "spacing_um": spacing,
             "placements": origins,
             "terminal_count": len(terminals),
             "unrouted_ports": port_notes,
@@ -1200,11 +1315,7 @@ def build_block(
         }
         if floorplan is not None:
             compose["floorplan"] = {
-                "pass": (
-                    "cmos5l_floorplan.cell_locality_floorplan"
-                    if strategy == "cell_locality"
-                    else "cmos5l_floorplan.locality_floorplan"
-                ),
+                "pass": f"cmos5l_floorplan.{strategy}_floorplan",
                 "baseline_wire_length_um": floorplan["baseline_wire_length_um"],
                 "baseline_per_net_wire_length_um": floorplan[
                     "baseline_per_net_wire_length_um"
@@ -1220,6 +1331,10 @@ def build_block(
                 "track_order": floorplan["track_order"],
                 "passes": floorplan["passes"],
             }
+            if strategy == "weighted_anneal":
+                for key in ("net_weights", "track_order_source", "anneal"):
+                    compose["floorplan"][key] = floorplan[key]
+                compose["cell_split_groups"] = block.get("cell_split_groups")
             if strategy == "cell_locality":
                 # The cell pass's own audit: what was split, what was
                 # weighted, how the member order was searched.
@@ -1331,6 +1446,12 @@ def main(argv: list[str] | None = None) -> int:
         help="directory containing <block>.spice for each of BLOCK_ORDER",
     )
     ap.add_argument("--out-dir", required=True, type=Path)
+    ap.add_argument(
+        "--block",
+        action="append",
+        dest="blocks",
+        help="build only this block (repeatable; default: every block)",
+    )
     ap.add_argument("--klt", default="klt")
     ap.add_argument("--deck", default=DEFAULT_DECK)
     ap.add_argument("--pdk", default=DEFAULT_PDK)
@@ -1344,6 +1465,11 @@ def main(argv: list[str] | None = None) -> int:
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     plan = pll_layout.build_plan(args.netlist_dir)
+    if args.blocks:
+        unknown = set(args.blocks) - {b["name"] for b in plan["blocks"]}
+        if unknown:
+            ap.error(f"unknown --block {sorted(unknown)}")
+        plan["blocks"] = [b for b in plan["blocks"] if b["name"] in args.blocks]
     promoted = promote_local_mom_caps(plan)
     # The cell-locality blocks are split per schematic cell before anything
     # is drawn, so `plan.json` shows the placement groups the record is
@@ -1351,9 +1477,11 @@ def main(argv: list[str] | None = None) -> int:
     # cell it is (issue #519).
     cell_splits = {}
     for block in plan["blocks"]:
-        if FLOORPLAN_STRATEGIES.get(block["name"]) == "cell_locality":
+        strategy = FLOORPLAN_STRATEGIES.get(block["name"])
+        if strategy in ("cell_locality", "weighted_anneal"):
             lineage = cmos5l_floorplan.split_block_groups_by_cell(
-                block, CELL_GROUP_MAX_DEVICES
+                block,
+                CELL_GROUP_MAX_DEVICES if strategy == "cell_locality" else None,
             )
             block["cell_split_groups"] = lineage
             cell_splits[block["name"]] = lineage

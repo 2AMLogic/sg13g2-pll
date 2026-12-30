@@ -1,0 +1,1229 @@
+{
+  "cell_name": "pll_vco",
+  "gds": "pll_vco.gds",
+  "strategy": "weighted_anneal",
+  "spacing_um": 1.0,
+  "placements": {
+    "vco_pfet_w10_l1_XBIAS": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "vco_pfet_w10_l0p5_XS3": {
+      "x": 25.56,
+      "y": 0.0
+    },
+    "vco_pfet_w10_l0p5_XS4": {
+      "x": 39.16,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p5_XS3": {
+      "x": 52.76,
+      "y": 0.0
+    },
+    "vco_nfet_w2_l0p28_XS3": {
+      "x": 60.36,
+      "y": 0.0
+    },
+    "vco_pfet_w5_l0p28_XS3": {
+      "x": 65.96,
+      "y": 0.0
+    },
+    "vco_pfet_w5_l0p28_XS4": {
+      "x": 74.56,
+      "y": 0.0
+    },
+    "vco_nfet_w2_l0p28_XS4": {
+      "x": 83.16,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p5_XS4": {
+      "x": 88.76,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p5_XS5": {
+      "x": 96.36,
+      "y": 0.0
+    },
+    "vco_nfet_w2_l0p28_XS5": {
+      "x": 103.96,
+      "y": 0.0
+    },
+    "vco_pfet_w5_l0p28_XS5": {
+      "x": 109.56,
+      "y": 0.0
+    },
+    "vco_pfet_w10_l0p5_XS5": {
+      "x": 118.16,
+      "y": 0.0
+    },
+    "vco_pfet_w10_l0p5_XS1": {
+      "x": 131.76,
+      "y": 0.0
+    },
+    "vco_pfet_w5_l0p28_XS1": {
+      "x": 145.36,
+      "y": 0.0
+    },
+    "vco_nfet_w2_l0p28_XS1": {
+      "x": 153.96,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p5_XS1": {
+      "x": 159.56,
+      "y": 0.0
+    },
+    "vco_nfet_w2_l0p28_XS2": {
+      "x": 167.16,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p5_XS2": {
+      "x": 172.76,
+      "y": 0.0
+    },
+    "vco_pfet_w5_l0p28_XS2": {
+      "x": 180.36,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p5_XMBN1": {
+      "x": 188.96,
+      "y": 0.0
+    },
+    "vco_pfet_w8p5_l0p5_XMBP1": {
+      "x": 196.56,
+      "y": 0.0
+    },
+    "vco_pfet_w10_l0p5_XS2": {
+      "x": 208.66,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p5_XBUF2": {
+      "x": 222.26,
+      "y": 0.0
+    },
+    "vco_pfet_w10_l0p5_XBUF2": {
+      "x": 229.86,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l1_XBIAS": {
+      "x": 243.46,
+      "y": 0.0
+    },
+    "vco_pfet_w6_l1_XBIAS": {
+      "x": 262.98,
+      "y": 0.0
+    },
+    "vco_nfet_w2_l1_XBIAS": {
+      "x": 280.54,
+      "y": 0.0
+    },
+    "vco_pfet_w3_l1_XBIAS": {
+      "x": 294.06,
+      "y": 0.0
+    },
+    "vco_resrhigh_w0p5_l8": {
+      "x": 300.66,
+      "y": 0.0
+    },
+    "vco_nfet_w8_l1_XBIAS": {
+      "x": 310.66,
+      "y": 0.0
+    },
+    "vco_nfet_w4_l0p3_XBIAS": {
+      "x": 322.26,
+      "y": 0.0
+    },
+    "vco_resrppd_w1_l30": {
+      "x": 335.82,
+      "y": 0.0
+    },
+    "vco_resrppd_w1_l60": {
+      "x": 368.42,
+      "y": 0.0
+    },
+    "vco_XCDECAP": {
+      "x": 148.1,
+      "y": 28.6
+    }
+  },
+  "terminal_count": 159,
+  "unrouted_ports": [
+    {
+      "port": "vco_resrhigh_w0p5_l8.R0_BULK",
+      "net": "GND_VCO",
+      "reason": "a drawn poly resistor's bulk terminal is the p-substrate, which the curated sg13cmos5l deck extracts onto its own `vsubs` global rather than onto a drawn, routable pad -- there is no terminal here to route to"
+    },
+    {
+      "port": "vco_resrppd_w1_l30.R0_BULK",
+      "net": "GND_VCO",
+      "reason": "a drawn poly resistor's bulk terminal is the p-substrate, which the curated sg13cmos5l deck extracts onto its own `vsubs` global rather than onto a drawn, routable pad -- there is no terminal here to route to"
+    },
+    {
+      "port": "vco_resrppd_w1_l30.R1_BULK",
+      "net": "GND_VCO",
+      "reason": "a drawn poly resistor's bulk terminal is the p-substrate, which the curated sg13cmos5l deck extracts onto its own `vsubs` global rather than onto a drawn, routable pad -- there is no terminal here to route to"
+    },
+    {
+      "port": "vco_resrppd_w1_l60.R0_BULK",
+      "net": "GND_VCO",
+      "reason": "a drawn poly resistor's bulk terminal is the p-substrate, which the curated sg13cmos5l deck extracts onto its own `vsubs` global rather than onto a drawn, routable pad -- there is no terminal here to route to"
+    },
+    {
+      "port": "vco_resrppd_w1_l60.R1_BULK",
+      "net": "GND_VCO",
+      "reason": "a drawn poly resistor's bulk terminal is the p-substrate, which the curated sg13cmos5l deck extracts onto its own `vsubs` global rather than onto a drawn, routable pad -- there is no terminal here to route to"
+    },
+    {
+      "port": "vco_resrppd_w1_l60.R2_BULK",
+      "net": "GND_VCO",
+      "reason": "a drawn poly resistor's bulk terminal is the p-substrate, which the curated sg13cmos5l deck extracts onto its own `vsubs` global rather than onto a drawn, routable pad -- there is no terminal here to route to"
+    }
+  ],
+  "routing": {
+    "style": "per-net Metal3 track over per-terminal Metal2 risers",
+    "riser_layer": "Metal2.drawing (10/0)",
+    "trunk_layer": "Metal3.drawing (30/0)",
+    "label_layer": "Metal3.pin (30/2)",
+    "wire_width_um": 0.3,
+    "track_pitch_um": 0.6,
+    "channel_y0_um": 7.4,
+    "net_count": 33,
+    "routed_net_count": 33,
+    "wire_length_um": 4396.19,
+    "nets": [
+      {
+        "net": "ring1",
+        "track": 0,
+        "trunk_y_um": 7.4,
+        "trunk_x_um": [
+          147.71,
+          197.43
+        ],
+        "pin_count": 6,
+        "pins": [
+          "vco_pfet_w5_l0p28_XS1.U0_D",
+          "vco_nfet_w2_l0p28_XS1.U0_D",
+          "vco_nfet_w2_l0p28_XS2.U0_G",
+          "vco_pfet_w5_l0p28_XS2.U0_G",
+          "vco_nfet_w4_l0p5_XMBN1.U0_G",
+          "vco_pfet_w8p5_l0p5_XMBP1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 75.08
+      },
+      {
+        "net": "ring2",
+        "track": 1,
+        "trunk_y_um": 8.0,
+        "trunk_x_um": [
+          61.23,
+          182.71
+        ],
+        "pin_count": 4,
+        "pins": [
+          "vco_nfet_w2_l0p28_XS3.U0_G",
+          "vco_pfet_w5_l0p28_XS3.U0_G",
+          "vco_nfet_w2_l0p28_XS2.U0_D",
+          "vco_pfet_w5_l0p28_XS2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 140.66
+      },
+      {
+        "net": "ring3",
+        "track": 2,
+        "trunk_y_um": 8.6,
+        "trunk_x_um": [
+          62.71,
+          84.03
+        ],
+        "pin_count": 4,
+        "pins": [
+          "vco_nfet_w2_l0p28_XS3.U0_D",
+          "vco_pfet_w5_l0p28_XS3.U0_D",
+          "vco_pfet_w5_l0p28_XS4.U0_G",
+          "vco_nfet_w2_l0p28_XS4.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 42.9
+      },
+      {
+        "net": "ring4",
+        "track": 3,
+        "trunk_y_um": 9.2,
+        "trunk_x_um": [
+          76.91,
+          110.43
+        ],
+        "pin_count": 4,
+        "pins": [
+          "vco_pfet_w5_l0p28_XS4.U0_D",
+          "vco_nfet_w2_l0p28_XS4.U0_D",
+          "vco_nfet_w2_l0p28_XS5.U0_G",
+          "vco_pfet_w5_l0p28_XS5.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 57.5
+      },
+      {
+        "net": "ring5",
+        "track": 4,
+        "trunk_y_um": 9.8,
+        "trunk_x_um": [
+          106.31,
+          154.83
+        ],
+        "pin_count": 4,
+        "pins": [
+          "vco_nfet_w2_l0p28_XS5.U0_D",
+          "vco_pfet_w5_l0p28_XS5.U0_D",
+          "vco_pfet_w5_l0p28_XS1.U0_G",
+          "vco_nfet_w2_l0p28_XS1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 74.9
+      },
+      {
+        "net": "XS1.nh",
+        "track": 5,
+        "trunk_y_um": 10.4,
+        "trunk_x_um": [
+          134.11,
+          147.11
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_pfet_w10_l0p5_XS1.U0_D",
+          "vco_pfet_w5_l0p28_XS1.U0_S"
+        ],
+        "routed": true,
+        "route_length_um": 27.58
+      },
+      {
+        "net": "XS1.nt",
+        "track": 6,
+        "trunk_y_um": 11.0,
+        "trunk_x_um": [
+          155.71,
+          161.91
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w2_l0p28_XS1.U0_S",
+          "vco_nfet_w4_l0p5_XS1.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 21.98
+      },
+      {
+        "net": "XS2.nh",
+        "track": 7,
+        "trunk_y_um": 11.6,
+        "trunk_x_um": [
+          182.11,
+          211.01
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_pfet_w5_l0p28_XS2.U0_S",
+          "vco_pfet_w10_l0p5_XS2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 45.88
+      },
+      {
+        "net": "XS2.nt",
+        "track": 8,
+        "trunk_y_um": 12.2,
+        "trunk_x_um": [
+          168.91,
+          175.11
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w2_l0p28_XS2.U0_S",
+          "vco_nfet_w4_l0p5_XS2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 24.38
+      },
+      {
+        "net": "XS3.nh",
+        "track": 9,
+        "trunk_y_um": 12.8,
+        "trunk_x_um": [
+          27.91,
+          67.71
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_pfet_w10_l0p5_XS3.U0_D",
+          "vco_pfet_w5_l0p28_XS3.U0_S"
+        ],
+        "routed": true,
+        "route_length_um": 59.18
+      },
+      {
+        "net": "XS3.nt",
+        "track": 10,
+        "trunk_y_um": 13.4,
+        "trunk_x_um": [
+          55.11,
+          62.11
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w4_l0p5_XS3.U0_D",
+          "vco_nfet_w2_l0p28_XS3.U0_S"
+        ],
+        "routed": true,
+        "route_length_um": 27.58
+      },
+      {
+        "net": "XS4.nh",
+        "track": 11,
+        "trunk_y_um": 14.0,
+        "trunk_x_um": [
+          41.51,
+          76.31
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_pfet_w10_l0p5_XS4.U0_D",
+          "vco_pfet_w5_l0p28_XS4.U0_S"
+        ],
+        "routed": true,
+        "route_length_um": 56.58
+      },
+      {
+        "net": "XS4.nt",
+        "track": 12,
+        "trunk_y_um": 14.6,
+        "trunk_x_um": [
+          84.91,
+          91.11
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w2_l0p28_XS4.U0_S",
+          "vco_nfet_w4_l0p5_XS4.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 29.18
+      },
+      {
+        "net": "XS5.nh",
+        "track": 13,
+        "trunk_y_um": 15.2,
+        "trunk_x_um": [
+          111.31,
+          120.51
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_pfet_w5_l0p28_XS5.U0_S",
+          "vco_pfet_w10_l0p5_XS5.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 33.38
+      },
+      {
+        "net": "XS5.nt",
+        "track": 14,
+        "trunk_y_um": 15.8,
+        "trunk_x_um": [
+          98.71,
+          105.71
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w4_l0p5_XS5.U0_D",
+          "vco_nfet_w2_l0p28_XS5.U0_S"
+        ],
+        "routed": true,
+        "route_length_um": 32.38
+      },
+      {
+        "net": "bufmid",
+        "track": 15,
+        "trunk_y_um": 16.4,
+        "trunk_x_um": [
+          191.31,
+          230.73
+        ],
+        "pin_count": 4,
+        "pins": [
+          "vco_nfet_w4_l0p5_XMBN1.U0_D",
+          "vco_pfet_w8p5_l0p5_XMBP1.U0_D",
+          "vco_nfet_w4_l0p5_XBUF2.U0_G",
+          "vco_pfet_w10_l0p5_XBUF2.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 91.54
+      },
+      {
+        "net": "CLK",
+        "track": 16,
+        "trunk_y_um": 17.0,
+        "trunk_x_um": [
+          224.61,
+          232.21
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w4_l0p5_XBUF2.U0_D",
+          "vco_pfet_w10_l0p5_XBUF2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 34.34
+      },
+      {
+        "net": "GND_VCO",
+        "track": 17,
+        "trunk_y_um": 17.6,
+        "trunk_x_um": [
+          53.01,
+          430.37
+        ],
+        "pin_count": 32,
+        "pins": [
+          "vco_nfet_w4_l0p5_XS3.substrate_tap",
+          "vco_nfet_w4_l0p5_XS3.U0_S",
+          "vco_nfet_w2_l0p28_XS3.substrate_tap",
+          "vco_nfet_w2_l0p28_XS4.substrate_tap",
+          "vco_nfet_w4_l0p5_XS4.substrate_tap",
+          "vco_nfet_w4_l0p5_XS4.U0_S",
+          "vco_nfet_w4_l0p5_XS5.substrate_tap",
+          "vco_nfet_w4_l0p5_XS5.U0_S",
+          "vco_nfet_w2_l0p28_XS5.substrate_tap",
+          "vco_nfet_w2_l0p28_XS1.substrate_tap",
+          "vco_nfet_w4_l0p5_XS1.substrate_tap",
+          "vco_nfet_w4_l0p5_XS1.U0_S",
+          "vco_nfet_w2_l0p28_XS2.substrate_tap",
+          "vco_nfet_w4_l0p5_XS2.substrate_tap",
+          "vco_nfet_w4_l0p5_XS2.U0_S",
+          "vco_nfet_w4_l0p5_XMBN1.substrate_tap",
+          "vco_nfet_w4_l0p5_XMBN1.U0_S",
+          "vco_XCDECAP.BOT",
+          "vco_nfet_w4_l0p5_XBUF2.substrate_tap",
+          "vco_nfet_w4_l0p5_XBUF2.U0_S",
+          "vco_nfet_w4_l1_XBIAS.substrate_tap",
+          "vco_nfet_w4_l1_XBIAS.U0_S",
+          "vco_nfet_w2_l1_XBIAS.substrate_tap",
+          "vco_nfet_w2_l1_XBIAS.U0_S",
+          "vco_nfet_w2_l1_XBIAS.U2_S",
+          "vco_nfet_w8_l1_XBIAS.substrate_tap",
+          "vco_nfet_w4_l0p3_XBIAS.substrate_tap",
+          "vco_resrppd_w1_l30.R0_B",
+          "vco_resrppd_w1_l30.R1_B",
+          "vco_resrppd_w1_l60.R0_B",
+          "vco_resrppd_w1_l60.R1_B",
+          "vco_resrppd_w1_l60.R2_B"
+        ],
+        "routed": true,
+        "route_length_um": 912.2
+      },
+      {
+        "net": "VDD_VCO",
+        "track": 18,
+        "trunk_y_um": 18.2,
+        "trunk_x_um": [
+          0.25,
+          300.91
+        ],
+        "pin_count": 29,
+        "pins": [
+          "vco_pfet_w10_l1_XBIAS.nwell_tap",
+          "vco_pfet_w10_l1_XBIAS.U0_S",
+          "vco_pfet_w10_l1_XBIAS.U1_S",
+          "vco_pfet_w10_l0p5_XS3.nwell_tap",
+          "vco_pfet_w10_l0p5_XS3.U0_S",
+          "vco_pfet_w10_l0p5_XS4.nwell_tap",
+          "vco_pfet_w10_l0p5_XS4.U0_S",
+          "vco_pfet_w5_l0p28_XS3.nwell_tap",
+          "vco_pfet_w5_l0p28_XS4.nwell_tap",
+          "vco_pfet_w5_l0p28_XS5.nwell_tap",
+          "vco_pfet_w10_l0p5_XS5.nwell_tap",
+          "vco_pfet_w10_l0p5_XS5.U0_S",
+          "vco_pfet_w10_l0p5_XS1.nwell_tap",
+          "vco_pfet_w10_l0p5_XS1.U0_S",
+          "vco_pfet_w5_l0p28_XS1.nwell_tap",
+          "vco_XCDECAP.TOP",
+          "vco_pfet_w5_l0p28_XS2.nwell_tap",
+          "vco_pfet_w8p5_l0p5_XMBP1.nwell_tap",
+          "vco_pfet_w8p5_l0p5_XMBP1.U0_S",
+          "vco_pfet_w10_l0p5_XS2.nwell_tap",
+          "vco_pfet_w10_l0p5_XS2.U0_S",
+          "vco_pfet_w10_l0p5_XBUF2.nwell_tap",
+          "vco_pfet_w10_l0p5_XBUF2.U0_S",
+          "vco_pfet_w6_l1_XBIAS.nwell_tap",
+          "vco_pfet_w6_l1_XBIAS.U0_S",
+          "vco_pfet_w6_l1_XBIAS.U1_S",
+          "vco_pfet_w3_l1_XBIAS.nwell_tap",
+          "vco_pfet_w3_l1_XBIAS.U0_S",
+          "vco_resrhigh_w0p5_l8.R0_A"
+        ],
+        "routed": true,
+        "route_length_um": 805.98
+      },
+      {
+        "net": "VBP",
+        "track": 19,
+        "trunk_y_um": 18.8,
+        "trunk_x_um": [
+          0.87,
+          257.73
+        ],
+        "pin_count": 10,
+        "pins": [
+          "vco_pfet_w10_l1_XBIAS.U0_G",
+          "vco_pfet_w10_l1_XBIAS.U0_D",
+          "vco_pfet_w10_l1_XBIAS.U1_G",
+          "vco_pfet_w10_l0p5_XS3.U0_G",
+          "vco_pfet_w10_l0p5_XS4.U0_G",
+          "vco_pfet_w10_l0p5_XS5.U0_G",
+          "vco_pfet_w10_l0p5_XS1.U0_G",
+          "vco_pfet_w10_l0p5_XS2.U0_G",
+          "vco_nfet_w4_l1_XBIAS.U1_D",
+          "vco_nfet_w4_l1_XBIAS.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 410.2
+      },
+      {
+        "net": "VBN",
+        "track": 20,
+        "trunk_y_um": 19.4,
+        "trunk_x_um": [
+          14.31,
+          245.81
+        ],
+        "pin_count": 8,
+        "pins": [
+          "vco_pfet_w10_l1_XBIAS.U1_D",
+          "vco_nfet_w4_l0p5_XS3.U0_G",
+          "vco_nfet_w4_l0p5_XS4.U0_G",
+          "vco_nfet_w4_l0p5_XS5.U0_G",
+          "vco_nfet_w4_l0p5_XS1.U0_G",
+          "vco_nfet_w4_l0p5_XS2.U0_G",
+          "vco_nfet_w4_l1_XBIAS.U0_G",
+          "vco_nfet_w4_l1_XBIAS.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 359.53
+      },
+      {
+        "net": "XBIAS.vb1",
+        "track": 21,
+        "trunk_y_um": 20.0,
+        "trunk_x_um": [
+          263.85,
+          294.93
+        ],
+        "pin_count": 5,
+        "pins": [
+          "vco_pfet_w6_l1_XBIAS.U0_G",
+          "vco_pfet_w6_l1_XBIAS.U0_D",
+          "vco_pfet_w6_l1_XBIAS.U1_G",
+          "vco_nfet_w2_l1_XBIAS.U0_D",
+          "vco_pfet_w3_l1_XBIAS.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 112.74
+      },
+      {
+        "net": "XBIAS.vb2",
+        "track": 22,
+        "trunk_y_um": 20.6,
+        "trunk_x_um": [
+          273.29,
+          313.01
+        ],
+        "pin_count": 5,
+        "pins": [
+          "vco_pfet_w6_l1_XBIAS.U1_D",
+          "vco_nfet_w2_l1_XBIAS.U0_G",
+          "vco_resrhigh_w0p5_l8.R0_B",
+          "vco_nfet_w8_l1_XBIAS.U0_G",
+          "vco_nfet_w8_l1_XBIAS.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 127.29
+      },
+      {
+        "net": "XBIAS.VFIX",
+        "track": 23,
+        "trunk_y_um": 21.2,
+        "trunk_x_um": [
+          256.25,
+          296.41
+        ],
+        "pin_count": 4,
+        "pins": [
+          "vco_nfet_w4_l1_XBIAS.U2_G",
+          "vco_nfet_w2_l1_XBIAS.U1_G",
+          "vco_nfet_w2_l1_XBIAS.U1_D",
+          "vco_pfet_w3_l1_XBIAS.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 109.98
+      },
+      {
+        "net": "XBIAS.degb",
+        "track": 24,
+        "trunk_y_um": 21.8,
+        "trunk_x_um": [
+          251.17,
+          369.27
+        ],
+        "pin_count": 4,
+        "pins": [
+          "vco_nfet_w4_l1_XBIAS.U1_S",
+          "vco_nfet_w4_l0p3_XBIAS.U0_D",
+          "vco_nfet_w4_l0p3_XBIAS.U1_D",
+          "vco_resrppd_w1_l60.R1_A"
+        ],
+        "routed": true,
+        "route_length_um": 193.15
+      },
+      {
+        "net": "XBIAS.vfixmid",
+        "track": 25,
+        "trunk_y_um": 22.4,
+        "trunk_x_um": [
+          286.25,
+          290.81
+        ],
+        "pin_count": 3,
+        "pins": [
+          "vco_nfet_w2_l1_XBIAS.U1_S",
+          "vco_nfet_w2_l1_XBIAS.U2_G",
+          "vco_nfet_w2_l1_XBIAS.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 61.68
+      },
+      {
+        "net": "XBIAS.dega",
+        "track": 26,
+        "trunk_y_um": 23.0,
+        "trunk_x_um": [
+          257.13,
+          369.87
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w4_l1_XBIAS.U2_S",
+          "vco_resrppd_w1_l60.R2_A"
+        ],
+        "routed": true,
+        "route_length_um": 151.45
+      },
+      {
+        "net": "XBIAS.n2s",
+        "track": 27,
+        "trunk_y_um": 23.6,
+        "trunk_x_um": [
+          312.41,
+          336.07
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w8_l1_XBIAS.U0_S",
+          "vco_resrppd_w1_l30.R0_A"
+        ],
+        "routed": true,
+        "route_length_um": 67.57
+      },
+      {
+        "net": "XBIAS.nb0",
+        "track": 28,
+        "trunk_y_um": 24.2,
+        "trunk_x_um": [
+          324.01,
+          368.67
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w4_l0p3_XBIAS.U0_S",
+          "vco_resrppd_w1_l60.R0_A"
+        ],
+        "routed": true,
+        "route_length_um": 89.77
+      },
+      {
+        "net": "XBIAS.nb1",
+        "track": 29,
+        "trunk_y_um": 24.8,
+        "trunk_x_um": [
+          329.97,
+          336.67
+        ],
+        "pin_count": 2,
+        "pins": [
+          "vco_nfet_w4_l0p3_XBIAS.U1_S",
+          "vco_resrppd_w1_l30.R1_A"
+        ],
+        "routed": true,
+        "route_length_um": 51.01
+      },
+      {
+        "net": "B0",
+        "track": 30,
+        "trunk_y_um": 25.4,
+        "trunk_x_um": [
+          323.13,
+          323.13
+        ],
+        "pin_count": 1,
+        "pins": [
+          "vco_nfet_w4_l0p3_XBIAS.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 22.39
+      },
+      {
+        "net": "B1",
+        "track": 31,
+        "trunk_y_um": 26.0,
+        "trunk_x_um": [
+          329.09,
+          329.09
+        ],
+        "pin_count": 1,
+        "pins": [
+          "vco_nfet_w4_l0p3_XBIAS.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 22.99
+      },
+      {
+        "net": "VCTRL",
+        "track": 32,
+        "trunk_y_um": 26.6,
+        "trunk_x_um": [
+          250.29,
+          250.29
+        ],
+        "pin_count": 1,
+        "pins": [
+          "vco_nfet_w4_l1_XBIAS.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 23.24
+      }
+    ],
+    "incomplete_nets": [],
+    "track_order_source": "floorplan"
+  },
+  "floorplan": {
+    "pass": "cmos5l_floorplan.weighted_anneal_floorplan",
+    "baseline_wire_length_um": 4936.35,
+    "baseline_per_net_wire_length_um": {
+      "B0": 4.39,
+      "B1": 4.99,
+      "CLK": 17.54,
+      "GND_VCO": 658.56,
+      "VBN": 318.43,
+      "VBP": 318.86,
+      "VCTRL": 7.64,
+      "VDD_VCO": 587.74,
+      "XBIAS.VFIX": 89.54,
+      "XBIAS.dega": 185.15,
+      "XBIAS.degb": 217.85,
+      "XBIAS.n2s": 135.43,
+      "XBIAS.nb0": 199.51,
+      "XBIAS.nb1": 163.55,
+      "XBIAS.vb1": 131.94,
+      "XBIAS.vb2": 223.27,
+      "XBIAS.vfixmid": 45.48,
+      "XS1.nh": 38.18,
+      "XS1.nt": 36.38,
+      "XS2.nh": 40.58,
+      "XS2.nt": 38.78,
+      "XS3.nh": 42.98,
+      "XS3.nt": 41.18,
+      "XS4.nh": 45.38,
+      "XS4.nt": 43.58,
+      "XS5.nh": 47.78,
+      "XS5.nt": 45.98,
+      "bufmid": 109.72,
+      "ring1": 438.4,
+      "ring2": 133.5,
+      "ring3": 135.9,
+      "ring4": 138.3,
+      "ring5": 249.86
+    },
+    "single_row_optimal_tracks_wire_length_um": 4513.35,
+    "wire_length_um": 4396.19,
+    "per_net_wire_length_um": {
+      "B0": 22.39,
+      "B1": 22.99,
+      "CLK": 34.34,
+      "GND_VCO": 912.2,
+      "VBN": 359.53,
+      "VBP": 410.2,
+      "VCTRL": 23.24,
+      "VDD_VCO": 805.98,
+      "XBIAS.VFIX": 109.98,
+      "XBIAS.dega": 151.45,
+      "XBIAS.degb": 193.15,
+      "XBIAS.n2s": 67.57,
+      "XBIAS.nb0": 89.77,
+      "XBIAS.nb1": 51.01,
+      "XBIAS.vb1": 112.74,
+      "XBIAS.vb2": 127.29,
+      "XBIAS.vfixmid": 61.68,
+      "XS1.nh": 27.58,
+      "XS1.nt": 21.98,
+      "XS2.nh": 45.88,
+      "XS2.nt": 24.38,
+      "XS3.nh": 59.18,
+      "XS3.nt": 27.58,
+      "XS4.nh": 56.58,
+      "XS4.nt": 29.18,
+      "XS5.nh": 33.38,
+      "XS5.nt": 32.38,
+      "bufmid": 91.54,
+      "ring1": 75.08,
+      "ring2": 140.66,
+      "ring3": 42.9,
+      "ring4": 57.5,
+      "ring5": 74.9
+    },
+    "per_net_pin_count": {
+      "B0": 1,
+      "B1": 1,
+      "CLK": 2,
+      "GND_VCO": 32,
+      "VBN": 8,
+      "VBP": 10,
+      "VCTRL": 1,
+      "VDD_VCO": 29,
+      "XBIAS.VFIX": 4,
+      "XBIAS.dega": 2,
+      "XBIAS.degb": 4,
+      "XBIAS.n2s": 2,
+      "XBIAS.nb0": 2,
+      "XBIAS.nb1": 2,
+      "XBIAS.vb1": 5,
+      "XBIAS.vb2": 5,
+      "XBIAS.vfixmid": 3,
+      "XS1.nh": 2,
+      "XS1.nt": 2,
+      "XS2.nh": 2,
+      "XS2.nt": 2,
+      "XS3.nh": 2,
+      "XS3.nt": 2,
+      "XS4.nh": 2,
+      "XS4.nt": 2,
+      "XS5.nh": 2,
+      "XS5.nt": 2,
+      "bufmid": 4,
+      "ring1": 6,
+      "ring2": 4,
+      "ring3": 4,
+      "ring4": 4,
+      "ring5": 4
+    },
+    "group_order": [
+      "vco_pfet_w10_l1_XBIAS",
+      "vco_pfet_w10_l0p5_XS3",
+      "vco_pfet_w10_l0p5_XS4",
+      "vco_nfet_w4_l0p5_XS3",
+      "vco_nfet_w2_l0p28_XS3",
+      "vco_pfet_w5_l0p28_XS3",
+      "vco_pfet_w5_l0p28_XS4",
+      "vco_nfet_w2_l0p28_XS4",
+      "vco_nfet_w4_l0p5_XS4",
+      "vco_nfet_w4_l0p5_XS5",
+      "vco_nfet_w2_l0p28_XS5",
+      "vco_pfet_w5_l0p28_XS5",
+      "vco_pfet_w10_l0p5_XS5",
+      "vco_pfet_w10_l0p5_XS1",
+      "vco_pfet_w5_l0p28_XS1",
+      "vco_nfet_w2_l0p28_XS1",
+      "vco_nfet_w4_l0p5_XS1",
+      "vco_nfet_w2_l0p28_XS2",
+      "vco_nfet_w4_l0p5_XS2",
+      "vco_pfet_w5_l0p28_XS2",
+      "vco_nfet_w4_l0p5_XMBN1",
+      "vco_pfet_w8p5_l0p5_XMBP1",
+      "vco_pfet_w10_l0p5_XS2",
+      "vco_nfet_w4_l0p5_XBUF2",
+      "vco_pfet_w10_l0p5_XBUF2",
+      "vco_nfet_w4_l1_XBIAS",
+      "vco_pfet_w6_l1_XBIAS",
+      "vco_nfet_w2_l1_XBIAS",
+      "vco_pfet_w3_l1_XBIAS",
+      "vco_resrhigh_w0p5_l8",
+      "vco_nfet_w8_l1_XBIAS",
+      "vco_nfet_w4_l0p3_XBIAS",
+      "vco_resrppd_w1_l30",
+      "vco_resrppd_w1_l60"
+    ],
+    "member_slots": {
+      "vco_pfet_w10_l1_XBIAS": [
+        "XBIAS.XM6",
+        "XBIAS.XM11"
+      ],
+      "vco_pfet_w10_l0p5_XS3": [
+        "XS3.XMPH"
+      ],
+      "vco_pfet_w10_l0p5_XS4": [
+        "XS4.XMPH"
+      ],
+      "vco_nfet_w4_l0p5_XS3": [
+        "XS3.XMNT"
+      ],
+      "vco_nfet_w2_l0p28_XS3": [
+        "XS3.XMN"
+      ],
+      "vco_pfet_w5_l0p28_XS3": [
+        "XS3.XMP"
+      ],
+      "vco_pfet_w5_l0p28_XS4": [
+        "XS4.XMP"
+      ],
+      "vco_nfet_w2_l0p28_XS4": [
+        "XS4.XMN"
+      ],
+      "vco_nfet_w4_l0p5_XS4": [
+        "XS4.XMNT"
+      ],
+      "vco_nfet_w4_l0p5_XS5": [
+        "XS5.XMNT"
+      ],
+      "vco_nfet_w2_l0p28_XS5": [
+        "XS5.XMN"
+      ],
+      "vco_pfet_w5_l0p28_XS5": [
+        "XS5.XMP"
+      ],
+      "vco_pfet_w10_l0p5_XS5": [
+        "XS5.XMPH"
+      ],
+      "vco_pfet_w10_l0p5_XS1": [
+        "XS1.XMPH"
+      ],
+      "vco_pfet_w5_l0p28_XS1": [
+        "XS1.XMP"
+      ],
+      "vco_nfet_w2_l0p28_XS1": [
+        "XS1.XMN"
+      ],
+      "vco_nfet_w4_l0p5_XS1": [
+        "XS1.XMNT"
+      ],
+      "vco_nfet_w2_l0p28_XS2": [
+        "XS2.XMN"
+      ],
+      "vco_nfet_w4_l0p5_XS2": [
+        "XS2.XMNT"
+      ],
+      "vco_pfet_w5_l0p28_XS2": [
+        "XS2.XMP"
+      ],
+      "vco_nfet_w4_l0p5_XMBN1": [
+        "XMBN1"
+      ],
+      "vco_pfet_w8p5_l0p5_XMBP1": [
+        "XMBP1"
+      ],
+      "vco_pfet_w10_l0p5_XS2": [
+        "XS2.XMPH"
+      ],
+      "vco_nfet_w4_l0p5_XBUF2": [
+        "XBUF2.XMN"
+      ],
+      "vco_pfet_w10_l0p5_XBUF2": [
+        "XBUF2.XMP"
+      ],
+      "vco_nfet_w4_l1_XBIAS": [
+        "XBIAS.XM10",
+        "XBIAS.XM8",
+        "XBIAS.XM7"
+      ],
+      "vco_pfet_w6_l1_XBIAS": [
+        "XBIAS.XP1",
+        "XBIAS.XP2"
+      ],
+      "vco_nfet_w2_l1_XBIAS": [
+        "XBIAS.XN1",
+        "XBIAS.XN5",
+        "XBIAS.XN6"
+      ],
+      "vco_pfet_w3_l1_XBIAS": [
+        "XBIAS.XP5"
+      ],
+      "vco_resrhigh_w0p5_l8": [
+        "XBIAS.XRSTART"
+      ],
+      "vco_nfet_w8_l1_XBIAS": [
+        "XBIAS.XN2"
+      ],
+      "vco_nfet_w4_l0p3_XBIAS": [
+        "XBIAS.XSWB0",
+        "XBIAS.XSWB1"
+      ],
+      "vco_resrppd_w1_l30": [
+        "XBIAS.XRS",
+        "XBIAS.XRDEGB2"
+      ],
+      "vco_resrppd_w1_l60": [
+        "XBIAS.XRDEGB1",
+        "XBIAS.XRDEGB0",
+        "XBIAS.XRDEGA"
+      ]
+    },
+    "track_order": [
+      "ring1",
+      "ring2",
+      "ring3",
+      "ring4",
+      "ring5",
+      "XS1.nh",
+      "XS1.nt",
+      "XS2.nh",
+      "XS2.nt",
+      "XS3.nh",
+      "XS3.nt",
+      "XS4.nh",
+      "XS4.nt",
+      "XS5.nh",
+      "XS5.nt",
+      "bufmid",
+      "CLK",
+      "GND_VCO",
+      "VDD_VCO",
+      "VBP",
+      "VBN",
+      "XBIAS.vb1",
+      "XBIAS.vb2",
+      "XBIAS.VFIX",
+      "XBIAS.degb",
+      "XBIAS.vfixmid",
+      "XBIAS.dega",
+      "XBIAS.n2s",
+      "XBIAS.nb0",
+      "XBIAS.nb1",
+      "B0",
+      "B1",
+      "VCTRL"
+    ],
+    "passes": 1,
+    "net_weights": {
+      "B0": 0.1,
+      "B1": 0.1,
+      "CLK": 1.0,
+      "GND_VCO": 0.1,
+      "VBN": 0.1,
+      "VBP": 0.1,
+      "VCTRL": 0.1,
+      "VDD_VCO": 0.1,
+      "XBIAS.VFIX": 0.1,
+      "XBIAS.dega": 0.1,
+      "XBIAS.degb": 0.1,
+      "XBIAS.n2s": 0.1,
+      "XBIAS.nb0": 0.1,
+      "XBIAS.nb1": 0.1,
+      "XBIAS.vb1": 0.1,
+      "XBIAS.vb2": 0.1,
+      "XBIAS.vfixmid": 0.1,
+      "XS1.nh": 4.0,
+      "XS1.nt": 4.0,
+      "XS2.nh": 4.0,
+      "XS2.nt": 4.0,
+      "XS3.nh": 4.0,
+      "XS3.nt": 4.0,
+      "XS4.nh": 4.0,
+      "XS4.nt": 4.0,
+      "XS5.nh": 4.0,
+      "XS5.nt": 4.0,
+      "bufmid": 2.0,
+      "ring1": 8.0,
+      "ring2": 8.0,
+      "ring3": 8.0,
+      "ring4": 8.0,
+      "ring5": 8.0
+    },
+    "track_order_source": "descending net weight, then descending row pin count",
+    "anneal": {
+      "iterations": 40000,
+      "seed": 759,
+      "row_wire_length_um": 4304.79,
+      "weighted_span_um": {
+        "seed": 5483.612,
+        "best": 3074.896
+      }
+    }
+  },
+  "cell_split_groups": {
+    "vco_nfet_w2_l0p28": [
+      "vco_nfet_w2_l0p28_XS1",
+      "vco_nfet_w2_l0p28_XS2",
+      "vco_nfet_w2_l0p28_XS3",
+      "vco_nfet_w2_l0p28_XS4",
+      "vco_nfet_w2_l0p28_XS5"
+    ],
+    "vco_nfet_w2_l1": [
+      "vco_nfet_w2_l1_XBIAS"
+    ],
+    "vco_nfet_w4_l0p3": [
+      "vco_nfet_w4_l0p3_XBIAS"
+    ],
+    "vco_nfet_w4_l0p5": [
+      "vco_nfet_w4_l0p5_XS1",
+      "vco_nfet_w4_l0p5_XS2",
+      "vco_nfet_w4_l0p5_XS3",
+      "vco_nfet_w4_l0p5_XS4",
+      "vco_nfet_w4_l0p5_XS5",
+      "vco_nfet_w4_l0p5_XMBN1",
+      "vco_nfet_w4_l0p5_XBUF2"
+    ],
+    "vco_nfet_w4_l1": [
+      "vco_nfet_w4_l1_XBIAS"
+    ],
+    "vco_nfet_w8_l1": [
+      "vco_nfet_w8_l1_XBIAS"
+    ],
+    "vco_pfet_w3_l1": [
+      "vco_pfet_w3_l1_XBIAS"
+    ],
+    "vco_pfet_w5_l0p28": [
+      "vco_pfet_w5_l0p28_XS1",
+      "vco_pfet_w5_l0p28_XS2",
+      "vco_pfet_w5_l0p28_XS3",
+      "vco_pfet_w5_l0p28_XS4",
+      "vco_pfet_w5_l0p28_XS5"
+    ],
+    "vco_pfet_w6_l1": [
+      "vco_pfet_w6_l1_XBIAS"
+    ],
+    "vco_pfet_w8p5_l0p5": [
+      "vco_pfet_w8p5_l0p5_XMBP1"
+    ],
+    "vco_pfet_w10_l0p5": [
+      "vco_pfet_w10_l0p5_XS1",
+      "vco_pfet_w10_l0p5_XS2",
+      "vco_pfet_w10_l0p5_XS3",
+      "vco_pfet_w10_l0p5_XS4",
+      "vco_pfet_w10_l0p5_XS5",
+      "vco_pfet_w10_l0p5_XBUF2"
+    ],
+    "vco_pfet_w10_l1": [
+      "vco_pfet_w10_l1_XBIAS"
+    ],
+    "vco_resrhigh_w0p5_l8": [
+      "vco_resrhigh_w0p5_l8"
+    ],
+    "vco_resrppd_w1_l30": [
+      "vco_resrppd_w1_l30"
+    ],
+    "vco_resrppd_w1_l60": [
+      "vco_resrppd_w1_l60"
+    ],
+    "vco_XCDECAP": [
+      "vco_XCDECAP"
+    ]
+  }
+}

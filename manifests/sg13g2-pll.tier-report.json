@@ -359,14 +359,14 @@
         "command": null,
         "kind": "pex",
         "check_status": "pass",
-        "content_hash": "sha256:72577aed7432919c03b374bedae6c1b6e1a1a5ca90ced00cbec7244d2395dd30",
+        "content_hash": "sha256:405d5a62a705c92daebdd787b46a7b1bef756fd105761c791e98e49b9f351039",
         "input_verified": true,
         "exit_status": 0,
         "pex_inputs": [
           {
             "role": "testbenches[0].request",
             "path": "sim/sg13cmos5l-klt-pex-signoff/requests/vco.request.json",
-            "sha256": "sha256:1fa328beee7ccd61ae2ec6b83ca0d9789ede667a2374643764f98081d5135c64",
+            "sha256": "sha256:0d7c93f5575ff9575ee5edf1c51894c41e56c92d89dff1613ae923142039e706",
             "status": "verified"
           },
           {
