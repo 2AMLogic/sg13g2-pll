@@ -1,0 +1,174 @@
+{
+  "schema_version": 3,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 6,
+  "passed": 2,
+  "errored": 4,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_pos",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 219.888,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_pos.sp",
+      "deck_sha256": "39a89e4567f56b045ce99e1178cd5758b0c6f4689c384d13982c14f8bb827c6d",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_pos/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_pos/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 1.35693e-05, timestep = 2.04918e-21: trouble with node \"xppa.xed_up.d3\"\nrun simulation(s) aborted"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_neg",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 113.774,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_neg.sp",
+      "deck_sha256": "46f67c7b2042e2b93ac96622ff57608c000eb423674c3a3db6a735d79d50882b",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_neg/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f19440_neg/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 6.27846e-06, timestep = 2.04918e-21: trouble with node \"xpna.xed_up.xd5\"\nrun simulation(s) aborted"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_pos",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 100.269,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_pos.sp",
+      "deck_sha256": "fa1592f06ef86f50bd3a51933abf60c5260bdc5c3eb375d4c4ea5b7902d632d4",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_pos/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_pos/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 5.41352e-06, timestep = 2.04918e-21: trouble with node \"xppb.xed_up.xd5\"\nrun simulation(s) aborted"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_neg",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 451.362,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_neg.sp",
+      "deck_sha256": "46fcd90668552dfc34af566f45e32d6b07767fef9793932e6a627c53d4555332",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_neg/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f31780_neg/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 3.24626e-05, timestep = 2.04918e-21: trouble with node \"xpnb.set_up\"\nrun simulation(s) aborted"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_pos",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 438.804,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_pos.sp",
+      "deck_sha256": "1ee04114c98f522bc49bf9588ee0474559aab577f09e2624a687d563ed47a2cd",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_pos/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_pos/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_neg",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 340.62,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_neg.sp",
+      "deck_sha256": "c89a2da12f010f986b14d2ed0467316fe331405cda01c4b418d0cde695cb7b8c",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_neg/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f16440_neg/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    }
+  ],
+  "outdir": "/workspace/cache/builder-762.50c8baef/cold24_inner/out",
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "max_workers": 1,
+    "engine_host": "local"
+  }
+}

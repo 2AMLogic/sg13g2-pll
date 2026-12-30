@@ -1,0 +1,138 @@
+{
+  "schema_version": 3,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 4,
+  "passed": 0,
+  "errored": 4,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17590",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 80.634,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17590.sp",
+      "deck_sha256": "2a455b1d5ffd62a2e35ca2cac4bae6e733da8ddf2a696e507be9eb9f32c98512",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17590/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17590/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 2.62169e-06, timestep = 1.42857e-20: trouble with node \"xppa.xed_dn.xn1.mid1\"\nrun simulation(s) aborted\nError: incomplete or empty netlist\n       or no \".plot\", \".print\", or \".fourier\" lines in batch mode;\nno simulations run!"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18590",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 260.414,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18590.sp",
+      "deck_sha256": "f273f418b373ab37ea866f495aea83c15009432d5907060bd504b90d6bc10818",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18590/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18590/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 3.06245e-05, timestep = 1.42857e-20: trouble with node \"xppa.xed_up.d1\"\nrun simulation(s) aborted\nError: incomplete or empty netlist\n       or no \".plot\", \".print\", or \".fourier\" lines in batch mode;\nno simulations run!"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29990",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 372.139,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29990.sp",
+      "deck_sha256": "7ce5823ed08c4b9d83c2966e14b9766b5b71e4ad56d59dc57a4c1aa1afe1445d",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29990/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29990/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 3.29428e-05, timestep = 1.42857e-20: trouble with node \"xppb.xed_up.d4\"\nrun simulation(s) aborted\nError: incomplete or empty netlist\n       or no \".plot\", \".print\", or \".fourier\" lines in batch mode;\nno simulations run!"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30990",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 163.251,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30990.sp",
+      "deck_sha256": "9f3150dc5d917c2744e2ffaa21a0dc0bd04900f4ee928e34d9698135164718f3",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30990/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30990/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 1.60885e-05, timestep = 1.42857e-20: trouble with node \"xppb.xed_up.d2\"\nrun simulation(s) aborted\nError: incomplete or empty netlist\n       or no \".plot\", \".print\", or \".fourier\" lines in batch mode;\nno simulations run!"
+        }
+      ]
+    }
+  ],
+  "outdir": "/workspace/cache/builder-762.50c8baef/cold35/out",
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "max_workers": 1,
+    "engine_host": "local"
+  }
+}

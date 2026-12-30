@@ -3,6 +3,8 @@ import argparse
 import contextlib
 import csv
 import io
+import json
+import math
 import sys
 import tempfile
 import unittest
@@ -11,6 +13,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_tbr as t  # noqa: E402
+import sustained  # noqa: E402
 
 TAG = min(map(t.d.tag_of, t.corners()))
 DELAY = {TAG: {"floor": "1", "t_bare_s": "4e-9", "t_loaded_s": "4e-9"}}
@@ -210,6 +213,63 @@ class Grading(unittest.TestCase):
                 self.assertNotIn("\nV%s_up " % c, deck)
             self.assertEqual(deck.count(".subckt inv_hv "), 1)
 
+    def test_explicit_clock_edges_match_the_pulse_source(self):
+        T, offset = 1 / 3.5e6, 0.3 / 3.5e6
+        lines = t.pfd_clock("fb", 3.6, T, offset, 4*T, True)
+        self.assertEqual(lines[0], "Vfb fb 0 pwl(0 0")
+        self.assertEqual(len(lines), 5)
+        for cycle, line in enumerate(lines[1:], 1):
+            data = list(map(float, line.strip("+) ").split()))
+            self.assertEqual(data[1::2], [0, 3.6, 3.6, 0])
+            rise, high, fall, low = data[::2]
+            for actual, expected in ((rise, cycle*T + offset), (high-rise, 100e-12),
+                                     (fall-high, T/4), (low-fall, 100e-12)):
+                self.assertAlmostEqual(actual, expected, delta=1e-20)
+
+    def test_native_trace_uses_the_driven_pfd_polarity(self):
+        net = t.SNAPSHOT.read_text()
+        for start, (pos, neg) in ((s, v[1]) for s, v in t.STARTS.items()):
+            deck = t.ladder_deck(t.corners()[0], 0.2, 3.5e6, net, start, 10e-6, "pfd", trace=True)
+            self.assertIn(f"let {pos}_drive = (v({pos}_up) - v({pos}_dn))", deck)
+            self.assertIn(f"let {neg}_drive = (v({neg}_dn) - v({neg}_up))", deck)
+            self.assertIn(f"wrdata trace.tsv v(x{pos}.err) {pos}_drive", deck)
+        with self.assertRaisesRegex(ValueError, "requires PFD"):
+            t.ladder_deck(t.corners()[0], 0.2, 3.5e6, net, "a", 10e-6, trace=True)
+
+    def test_corner_shard_keeps_all_widths_and_both_starts(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            work = Path(tmp)
+            tags = [t.d.tag_of(c) for c in t.corners()[:3]]
+            points = work / "points.csv"
+            with points.open("w") as fh:
+                csv.writer(fh).writerows((tag, start, frac, 50e6, 2e-5) for start in ("a", "d")
+                                         for tag in tags for frac in (.17, .18))
+            args = argparse.Namespace(work=work, fref=50e6, netlist=t.SNAPSHOT, points=points,
+                                      shard="1/2", shard_by_corner=True, split_signs=False, legacy_starts=False, timeout=3600,
+                                      stim="pfd", trace=True, trtol=1, gear=False, pwl=False)
+            t.cmd_ladder_build(args)
+            request = json.loads((work / "request/request.json").read_text())
+            self.assertEqual(request["options"]["timeout_s"], 3600)
+            units = request["decks"]
+            self.assertEqual(len(units), 4)
+            self.assertTrue(all(u["id"].startswith(tags[1] + "_") and u["outputs"] == ["trace.tsv"]
+                                for u in units))
+
+    def test_isolated_polarities_keep_the_same_driver_and_initial_condition(self):
+        cor = t.corners()[0]
+        for start, pair in t.STARTS.items():
+            both = t.ladder_deck(cor, .17, 50e6, t.SNAPSHOT.read_text(), start, 4e-6, "pfd", trace=True)
+            for sign, c, other in (("pos", *pair[1]), ("neg", *pair[1][::-1])):
+                deck = t.ladder_deck(cor, .17, 50e6, t.SNAPSHOT.read_text(), start, 4e-6, "pfd",
+                                     trace=True, sign=sign)
+                for line in both.splitlines():
+                    if line.startswith((f"V{c}_", f"Xp{c} ", f"X{c} ", f".ic v({c}_up)")):
+                        self.assertIn(line, deck.splitlines())
+                self.assertIn(f".ic v(x{c}.vwin)={t.start_v(start, cor[4]):g}\n", deck)
+                self.assertNotIn(f"Xp{other} ", deck)
+                self.assertNotIn(f"{other}_drive", deck)
+                self.assertEqual(t.point_copies(start, sign), [c])
+
     def test_result_must_come_from_the_request_deck(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             work = Path(tmp)
@@ -324,6 +384,267 @@ class Grading(unittest.TestCase):
         args = argparse.Namespace(delay=t.OLD.parent / "corners/fullpvt_delay.csv")
         with self.assertRaisesRegex(ValueError, "delay-reduce"):
             t.cmd_ladder_reduce(args)
+
+
+class SustainedTrace(unittest.TestCase):
+    def blocks(self, n=16, tau_us=12, voltage=None, rail=None, width=.18, start="discharged"):
+        freq, stride = 3.5e6, 14
+        if voltage is None:
+            def voltage(cycle):
+                return .95 - .32 * math.exp(-cycle / freq / (tau_us * 1e-6))
+        levels = {"I": (.00, .01), "O": (3.25, 3.30), "T": (.01, 3.30)}
+        rows = []
+        for first in range(1, stride * n, stride):
+            cycles = []
+            for c in range(first, first + stride):
+                v = voltage(c)
+                lo, hi = levels[rail(c) if rail else "O"]
+                cycles.append((width, width, v, v-.01, v+.01, lo, hi, 1, 0., True))
+            row = dict(zip(sustained.DATA, map(str, sustained.checkpoint(first, cycles, 3.3))))
+            row.update(unit_id="u", deck_sha256=f"{width}-{n}", trace_sha256="trace", corner_tag=TAG,
+                       start=start, fref_hz=str(freq), sign="pos", tau_frac=str(width),
+                       tstop_s=str((stride*n + 1)/freq), run_status="pass")
+            rows.append(row)
+        return rows
+
+    @staticmethod
+    def observation(rows):
+        return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5)))
+
+    def test_bounds_need_observed_decay_and_continuation(self):
+        p = self.observation(self.blocks())
+        self.assertEqual(p["evidence"], "bounded call confirmed over 40 us")
+        self.assertAlmostEqual(float(p["max_effective_tau_us"]), 12.)
+        self.assertEqual(self.observation(self.blocks(n=8))["settled"], 0)
+        self.assertEqual(self.observation(self.blocks(tau_us=80))["settled"], 0)
+
+    def test_one_bad_pulse_anywhere_disqualifies_the_run(self):
+        rows = self.blocks()
+        rows[0].update(bad_drive_cycles="1", signed_pulses_min="0")
+        p = self.observation(rows)
+        self.assertEqual((p["evidence"], p["settled"]), ("wrong PFD drive", 0))
+        rows[0]["bad_drive_cycles"] = "0"
+        with self.assertRaisesRegex(ValueError, "inconsistent PFD"):
+            self.observation(rows)
+
+    def test_abort_or_late_transition_cannot_confirm_a_bound(self):
+        rows = self.blocks()
+        for r in rows:
+            r["run_status"] = "aborted"
+        self.assertEqual(self.observation(rows)["evidence"], "aborted")
+        for r in rows:
+            r["run_status"] = "pass"
+        rows = self.blocks(rail=lambda c: "T" if c == 224 else "O")
+        self.assertEqual(self.observation(rows)["evidence"], "ambiguous late transition")
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            self.observation(rows[:-1])
+
+    def test_published_grid_replays_and_every_numeric_edge_has_a_verified_copy(self):
+        source = t.HERE.parent / "corners/sustained"
+        with tempfile.TemporaryDirectory() as tmp:
+            points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+            sustained.replay(source / "checkpoints.csv", points, trips)
+            self.assertEqual(points.read_bytes(), (source / "observations.csv").read_bytes())
+            self.assertEqual(trips.read_bytes(), (source / "trips.csv").read_bytes())
+            with points.open() as f:
+                edges = {(p["corner_tag"], p["fref_hz"], p["sign"], p["start"], p["state"], p["tau_frac"])
+                         for p in csv.DictReader(f) if p["settled"] == "1" and p["run_status"] == "pass"
+                         and p["bad_drive_cycles"] == "0"}
+            with trips.open() as f:
+                grid = list(csv.DictReader(f))
+        keys = {(r["corner_tag"], float(r["fref_hz"]), r["sign"]) for r in grid}
+        self.assertEqual(keys, {(t.d.tag_of(c), f, s) for c in t.corners() for f in t.FREFS for s in ("pos", "neg")})
+        self.assertEqual(len(grid), len(keys))
+        for row in grid:
+            for code, start in (("a", "discharged"), ("d", "charged")):
+                for side, state in (("lo", "IN"), ("hi", "OUT")):
+                    frac = row[f"{code}_{side}_frac"]
+                    if frac != "NA":
+                        self.assertIn((row["corner_tag"], row["fref_hz"], row["sign"], start, state, frac), edges)
+
+    def test_cold24_confirm_reverses_on_the_out_rail_between_checkpoints(self):
+        source = t.HERE.parent / "corners/sustained"
+        with (source / "checkpoints.csv").open() as f:
+            rows = [r for r in csv.DictReader(f)
+                    if r["trace_sha256"] == "fbafc5eacbcccf5825c8576c0eacb1fb5ecac87ab24a8708eb8763d4018bd875"]
+        volts, rails = sustained.cycle_history(rows, 3.6)
+        for stop, expected_mv in ((1275, -.110), (1283, .214), (1357, .229)):
+            # Driven cycle 1 is volts[0], and stop is exclusive.
+            four = volts[stop-5:stop-1]
+            self.assertEqual(rails[stop-5:stop-1], "OOOO")
+            self.assertAlmostEqual(500 * (sum(four[2:]) - sum(four[:2])), expected_mv, places=3)
+        tag = rows[0]["corner_tag"]
+        obs = dict(zip(sustained.POINT, sustained.point(rows, 3.6, t.load_thresholds()[tag], t.load_imax()[tag])))
+        self.assertEqual((obs["bounded_final"], obs["settled"]), (1, 0))
+        with (source / "trips.csv").open() as f:
+            row = next(r for r in csv.DictReader(f) if r["corner_tag"] == tag
+                       and float(r["fref_hz"]) == 24.4e6 and r["sign"] == "pos")
+        self.assertEqual((row["a_lo_frac"], row["a_hi_frac"], row["a_grade"]), ("0.16440", "NA", "unresolved"))
+
+    def test_cold50_fb_leading_release_at_the_ceiling_lacks_confirmation(self):
+        source = t.HERE.parent / "corners/sustained"
+        with (source / "checkpoints.csv").open() as f:
+            rows = [r for r in csv.DictReader(f) if r["unit_id"].endswith("50M_d_f37000_neg")]
+        volts, rails = sustained.cycle_history(rows, 3.6)
+        four = volts[995:999]  # four cycles ending at exclusive boundary 1000
+        self.assertEqual(rails[995:999], "OOOO")
+        self.assertAlmostEqual(500 * (sum(four[2:]) - sum(four[:2])), .116, places=3)
+        with (source / "trips.csv").open() as f:
+            row = next(r for r in csv.DictReader(f) if r["corner_tag"] == rows[0]["corner_tag"]
+                       and float(r["fref_hz"]) == 50e6 and r["sign"] == "neg")
+        self.assertEqual((row["d_hi_frac"], row["d_grade"], row["verdict"]), ("NA", "missing", "missing"))
+
+    def test_block_summaries_alone_cannot_confirm_a_forecast(self):
+        rows = self.blocks()
+        for row in rows:
+            del row["cycle_vwin_avg_v"], row["cycle_lock_rails"]
+        obs = self.observation(rows)
+        self.assertEqual((obs["settled"], obs["rail_switches"]), (0, 0))
+        self.assertEqual(obs["evidence"], "per-cycle continuation unavailable")
+        rows[0]["lock_min_v"] = "0.01"
+        self.assertEqual(self.observation(rows)["rail_switches"], "NA")
+
+    def test_remaining_travel_uses_only_the_same_rail(self):
+        # At 3.5 MHz a 1 mV two-period drift projects a further 70 mV.
+        rails = "IIIITOO"
+        pairs = [2.45, 2.35, 2.42, .8, .5, .1]
+        calls = [sustained.CheckpointCall(stop, state, state, state, mean, -.001, 1)
+                 for stop, state, mean in [(3, "IN", 2.45), (5, "IN", 2.42), (6, "TOG", .8), (8, "OUT", .1)]]
+        ex = sustained.travel_excess(calls, 3.5e6, pairs, rails)
+        self.assertEqual(set(ex), {0})
+        self.assertAlmostEqual(ex[0], .030)
+
+    def test_post_transition_drift_requires_four_clean_cycles_and_a_clean_continuation(self):
+        def rows(transition):
+            return self.blocks(n=3, voltage=lambda c: 1.05 - .001 * min(c, 14),
+                               rail=lambda c: "T" if c == transition else "O")
+        self.assertEqual(self.observation(rows(4))["evidence"], "moving away, sustained rail")
+        self.assertEqual(self.observation(rows(12))["settled"], 0)
+
+    def test_nondecaying_resolved_tail_invalidates_the_time_bound(self):
+        def voltage(c):
+            return .95 - .32 * math.exp(-c / 42) + (.005 if c > 210 else 0)
+        p = self.observation(self.blocks(voltage=voltage))
+        self.assertEqual((p["settled"], p["max_effective_tau_us"]), (0, "nondecaying"))
+
+    def test_short_window_prediction_is_checked_even_inside_a_mixed_block(self):
+        p = self.observation(self.blocks(rail=lambda c: "T" if c < 13 else "I" if c < 15 else "O"))
+        self.assertEqual((p["contradicted_calls"], p["settled"]), (1, 0))
+        self.assertEqual(p["evidence"], "earlier settled call contradicted")
+
+    def test_opposite_rail_dwell_inside_or_across_checkpoints(self):
+        for first, last in [(17, 22), (23, 28), (28, 29)]:
+            with self.subTest(first=first):
+                p = self.observation(self.blocks(n=4, voltage=lambda c: 1.2 - .002*c,
+                                                 rail=lambda c: "I" if first <= c <= last else "O"))
+                self.assertGreater(p["contradicted_calls"], 0)
+                self.assertEqual((p["rail_switches"], p["settled"]), (2, 0))
+
+    def test_reverse_drift_between_checkpoints_and_across_their_boundary(self):
+        # Two falling windows at the first checkpoint support an OUT call.
+        # A later two-cycle rise must veto it even if the final mean falls.
+        def voltage(c):
+            return 1.2 - .001 * min(c, 14)
+        for peak in (16, 23, 29):
+            rows = self.blocks(n=3, voltage=lambda c: voltage(c) + (.001 if c in (peak, peak+1) else 0))
+            self.assertEqual(self.observation(rows)["settled"], 0)
+        self.assertEqual(self.observation(self.blocks(n=3, voltage=voltage))["settled"], 1)
+
+    def test_repeated_rail_switching_reaches_the_trip_grade(self):
+        def ladder(width, start, state):
+            delta = .001 if state == "I" else -.001
+            return self.blocks(n=3, width=width, start=start, voltage=lambda c: 1.5 + delta*c,
+                               rail=lambda c: state)
+
+        brackets = (ladder(.18, "discharged", "I") + ladder(.19, "discharged", "O")
+                    + ladder(.29, "charged", "I") + ladder(.30, "charged", "O"))
+        def grade(extra):
+            with tempfile.TemporaryDirectory() as tmp:
+                source, obs, grid = (Path(tmp) / f for f in ("checkpoints", "points", "trips"))
+                with source.open("w", newline="") as fh:
+                    writer = csv.DictWriter(fh, sustained.COLUMNS)
+                    writer.writeheader()
+                    writer.writerows(brackets + extra)
+                sustained.replay(source, obs, grid)
+                with grid.open() as fh:
+                    return next(r for r in csv.DictReader(fh) if r["method"] == "PFD_LADDER")
+
+        self.assertEqual(grade([])["steady"], "1")
+        repeated, single = [], []
+        for n in (10, 20):
+            repeated.extend(self.blocks(n=n, width=.187, rail=lambda c: "IO"[((c-1)//4) % 2]))
+            single.extend(self.blocks(n=n, width=.187, rail=lambda c: "O" if c < 14*n else "T"))
+        g = grade(repeated)
+        self.assertEqual((g["steady"], g["verdict"]), ("0", "miss"))
+        self.assertIn("repeated LOCK switching", g["note"])
+        g = grade(single)
+        self.assertEqual((g["steady"], g["verdict"]), ("unresolved", "unresolved"))
+        # A clean final checkpoint cannot erase switching under the same drive.
+        early_switches = self.blocks(n=10, width=.187, rail=lambda c: "I" if 17 <= c <= 22 else "O")
+        self.assertEqual(grade(early_switches)["steady"], "0")
+        for row in early_switches:
+            row["run_status"] = "aborted"
+        self.assertEqual(grade(early_switches)["steady"], "1")
+
+    def test_collector_binds_model_and_waveform_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            work = Path(tmp)
+            points = work / "width.csv"
+            points.write_text(f"{TAG},a,0.18,50000000,0.00002\n")
+            args = argparse.Namespace(work=work, fref=50e6, netlist=t.SNAPSHOT, points=points, shard="0/1",
+                                      shard_by_corner=False, split_signs=False, legacy_starts=False, stim="pfd", trace=True,
+                                      trtol=1, gear=False, pwl=False, timeout=1800)
+            t.cmd_ladder_build(args)
+            (work / "pinned-request").symlink_to(work / "request", target_is_directory=True)
+            uid, = json.loads((work / "meta.json").read_text())
+            deck = work / "pinned-request" / (uid + ".sp")
+            unit = work / "out" / uid
+            unit.mkdir(parents=True)
+            models = {"models/test.lib": "abc"}
+            digest = sustained.sha(deck)
+            key = dict(engine="ngspice", outputs=["trace.tsv"], inputs={}, includes=models, deck_sha256=digest)
+            result = dict(id=uid, deck_sha256=digest, status="timeout", host_resolved=[])
+            receipt = dict(key=key, result=result, output_sha256={})
+            (unit / "unit.json").write_text(json.dumps(receipt))
+            (unit / "stdout.txt").write_text("")
+            rows = list(sustained.collect(work, models))
+            self.assertEqual([r[sustained.COLUMNS.index("run_status")] for r in rows], ["timeout"] * 2)
+            with self.assertRaisesRegex(ValueError, "model receipt mismatch"):
+                list(sustained.collect(work, {"models/test.lib": "different"}))
+            (unit / "trace.tsv").write_text("unbound waveform")
+            with self.assertRaisesRegex(ValueError, "not produced by the request deck"):
+                list(sustained.collect(work, models))
+            (unit / "stdout.txt").write_text(t.request_stamp(work, uid))
+            with self.assertRaisesRegex(ValueError, "trace digest mismatch"):
+                list(sustained.collect(work, models))
+
+    def test_cycle_split_preserves_pulse_width_and_polarity(self):
+        # A mesh with samples on both sides of the period edge. One trapezoidal
+        # pulse of 0.20 T area, plus a wrong-polarity copy with identical ERR.
+        def trace():
+            lines = ["time v(xpa.err) pa_drive v(xpa.vwin) v(lk_pa) "
+                     "v(xna.err) na_drive v(xna.vwin) v(lk_na)"]
+            for t in [0] + [(i + .5) / 40 for i in range(80)] + [2]:
+                pulse = int(0.05 < t % 1 < 0.25)
+                lines.append(f"{t} {3*pulse} {pulse} 1 3 {3*pulse} {-pulse} 1 3")
+            return io.StringIO("\n".join(lines))
+        (cycle, rows), = sustained.periods(trace(), ("pa", "na"), 1, 2)
+        self.assertEqual((cycle, rows[0][0], rows[-1][0]), (1, 1, 2))
+        single = io.StringIO("\n".join(" ".join(line.split()[:5]) for line in trace()))
+        (cycle, isolated), = sustained.periods(single, ("pa",), 1, 2)
+        self.assertEqual(isolated, [sample[:5] for sample in rows])
+        good, bad = (sustained.cycle_stats(rows, i, 3, .2) for i in (1, 5))
+        self.assertAlmostEqual(good[0], .2)
+        self.assertTrue(good[-1])
+        self.assertFalse(bad[-1])
+        # A short pulse in the opposite direction can hide inside the duty tolerance.
+        opposite = [r.copy() for r in isolated]
+        opposite[len(opposite) // 2][2] = -.8
+        extra = sustained.cycle_stats(opposite, 1, 3, .2)
+        self.assertTrue(t.drive_ok(extra[1], .2))
+        self.assertFalse(extra[-1])
+        with self.assertRaisesRegex(ValueError, "does not end"):
+            list(sustained.periods(trace(), ("pa", "na"), 1, 3))
 
 
 if __name__ == "__main__":
