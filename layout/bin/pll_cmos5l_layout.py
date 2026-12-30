@@ -671,7 +671,7 @@ class Verifier:
         other byte of `klt`'s response is committed unedited.
         """
         return text.replace(str(self.out_dir.resolve()), ".").replace(
-            str(self.out_dir), "."
+            str(self.out_dir.absolute()), "."
         )
 
     def _run(self, args: list[str]) -> dict[str, Any]:

@@ -667,6 +667,15 @@ def test_resistor_compare_parameters_covers_exactly_the_reference_resistors():
     assert flow.resistor_compare_parameters("R1 A B 10 rnet L=1U W=1U\n") == {}
 
 
+def test_verifier_keeps_repo_relative_gds_paths(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    out = Path("layout/reports/run")
+    verifier = flow.Verifier("klt", flow.DEFAULT_DECK, flow.DEFAULT_PDK, None, out)
+    gds = out / "pll_divider_chain.gds"
+    assert verifier._relativise(str(gds)) == str(gds)
+    assert verifier._relativise(str(tmp_path / gds)) == "./pll_divider_chain.gds"
+
+
 class _InProcessVerifier(flow.Verifier):
     """`Verifier` whose `klt lvs` is the CLI's own in-process `run_lvs` --
     the request-building under test is the flow's real code, and no `klt`
@@ -1370,22 +1379,32 @@ def test_off_row_net_requires_a_row_track(vco_composed):
         flow.place_above_channel(caps, geometries, row, 7.4, 1.0)
 
 
-def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
-    """Exercise the production split, declared row and off-row placement."""
-    assert flow.main(["--block", "vco", "--out-dir", str(tmp_path), "--plan-only"]) == 0
+def _draw_nominal_pex_input(name, tmp_path, monkeypatch):
+    assert flow.main(["--block", name, "--out-dir", str(tmp_path), "--plan-only"]) == 0
     block, = json.loads((tmp_path / "plan.json").read_text())["blocks"]
     verifier = flow.Verifier("klt", flow.DEFAULT_DECK, flow.DEFAULT_PDK, None, tmp_path)
     # Only the external checks are stubbed. The real router draws the GDS.
     monkeypatch.setattr(verifier, "_run", lambda args: {"ok": False, "response": {}})
     result = flow.build_block(block, verifier, tmp_path, CMOS5L_NETLIST_DIR)
-    compose = json.loads((tmp_path / "compose.vco.json").read_text())
+    compose = json.loads((tmp_path / f"compose.{name}.json").read_text())
     assert compose == result["compose"]
     # A passing PEX report and manifest pin can agree on a superseded GDS.
-    # Bind the VCO measurement to the bytes the default generator draws.
-    report = REPO_ROOT / "sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json"
+    # Bind the measurement to the bytes the default generator draws.
+    report = REPO_ROOT / "sim/sg13cmos5l-klt-pex-signoff/reports" / f"pex.{name}.json"
     measured_input = json.loads(report.read_text())["provenance"]["input"]["content_hash"]
-    vco_gds = (tmp_path / compose["gds"]).read_bytes()
-    assert measured_input == "sha256:" + hashlib.sha256(vco_gds).hexdigest()
+    gds = (tmp_path / compose["gds"]).read_bytes()
+    assert measured_input == "sha256:" + hashlib.sha256(gds).hexdigest()
+    return compose
+
+
+def test_compact_divider_draws_the_measured_gds(tmp_path, monkeypatch):
+    compose = _draw_nominal_pex_input("divider_chain", tmp_path, monkeypatch)
+    assert compose["spacing_um"] == 1.0
+
+
+def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
+    """Exercise the production split, declared row and off-row placement."""
+    compose = _draw_nominal_pex_input("vco", tmp_path, monkeypatch)
     floorplan, routing = compose["floorplan"], compose["routing"]
     assert floorplan["group_order"] == list(flow.FIXED_ROW_ORDERS["vco"])
     assert floorplan["wire_length_um"] == routing["wire_length_um"] == 5553.87
