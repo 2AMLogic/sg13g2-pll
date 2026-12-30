@@ -123,6 +123,19 @@ class Tree(unittest.TestCase):
         self.assertTrue(g.check(self.src, self.tmp, self.summary))
 
 
+class LockDetectorRatioEvidence(unittest.TestCase):
+    def test_bounded_replay_cites_its_grids_and_new_inputs(self):
+        bench = "sim/sg13g2-lock-detector-ratio"
+        record = f"{bench}/records/RECORD-003-settling-rule-50mhz-near.md"
+        tables = {t["path"] for ds in g.load_sources()["datasets"] if ds["record"] == record
+                  for t in ds["tables"]}
+        for name in ("trips_saved_bounded.csv", "trips_pfd_bounded.csv",
+                     "ladder_raw_pfd_50mhz_near.csv", "ladder_raw_pfd_extremes_near_3p5mhz.csv",
+                     "balance_estimate_err_retry3.csv"):
+            with self.subTest(name=name):
+                self.assertIn(f"{bench}/corners/{name}", tables)
+
+
 class NoSpecVerdict(unittest.TestCase):
     def test_no_pass_fail_column(self):
         header = [l for l in g.render(g.load_sources()).splitlines() if l.startswith("| Quantity")]
