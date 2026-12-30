@@ -1,0 +1,130 @@
+{
+  "schema_version": 3,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 6,
+  "passed": 6,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_pos",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 252.768,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_pos.sp",
+      "deck_sha256": "24cfc60534de8ad9aa2966b968308b253bf26a0b37aa3947a5c94afea7f2046e",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_pos/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_pos/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_neg",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 256.306,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_neg.sp",
+      "deck_sha256": "221e21ca23a43ec3f58887c83c41f1d365f9236c905024b4f86e3b69f8fbbf2f",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_neg/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780_neg/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_pos",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1150.933,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_pos.sp",
+      "deck_sha256": "3159e79b857e913db94d7ee905fbdd9611db608311cfa65518102f0b29ad3ccf",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_pos/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_pos/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_neg",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1371.179,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_neg.sp",
+      "deck_sha256": "a69025fddc8d4040512eeb85c2f3a6ee7870523bdb2be41f72dfde475c08f495",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_neg/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_a_f19830_neg/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_pos",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1490.178,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_pos.sp",
+      "deck_sha256": "a9bad08dde279fa552f834470e323c306c2e723d643fc16b2b491e39cdba5477",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_pos/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_pos/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_neg",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1098.708,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_neg.sp",
+      "deck_sha256": "094cec6ab2fedd547a3afa55df289db41e29f5c4c5c7461be284ba66ed5d7fd3",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_neg/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f33780_neg/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    }
+  ],
+  "outdir": "/workspace/cache/builder-762.50c8baef/cold50_inner/out",
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "max_workers": 1,
+    "engine_host": "local"
+  }
+}

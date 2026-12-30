@@ -152,6 +152,19 @@ jobs:
               --inventory manifests/inventories/item-1.json \
               --check manifests/inventories/item-1.envelope.json
 
+      # T1 item 9: the attestation envelope is produced by `klt signoff
+      # --attest 9` from manifests/inventories/item-9.json, which the
+      # testbench-coverage gate holds to sim/README.md's Cold start section.
+      # Re-attesting checks entry-point bytes and syntax and binds the #231
+      # and #320 replacement records. The envelope is uncited pending #237.
+      # This step runs only the offline syntax checks.
+      - name: Re-attest T1 item 9 (shipped testbenches vs committed envelope)
+        run: |
+          PATH="$RUNNER_TEMP/klt-venv/bin:$PATH" \
+            klt signoff --attest 9 \
+              --inventory manifests/inventories/item-9.json \
+              --check manifests/inventories/item-9.envelope.json
+
       - name: Byte-compare the fresh grade against the committed verdict
         run: |
           set -euo pipefail

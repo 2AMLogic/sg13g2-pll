@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 2,
+  "passed": 2,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_pos",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 429.703,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_pos.sp",
+      "deck_sha256": "518fd445c393f2b7204408d81401c98a50c36556681111466bffcc999e29f9fb",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_pos/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_pos/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_neg",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 438.323,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_neg.sp",
+      "deck_sha256": "e8d066655e5fe90fe0c796051001ca89014cb29376040d9f3b153231ce7f100c",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_neg/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f21500_neg/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    }
+  ],
+  "outdir": "/workspace/cache/builder-762.50c8baef/cold24_confirm/out",
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "max_workers": 1,
+    "engine_host": "local"
+  }
+}

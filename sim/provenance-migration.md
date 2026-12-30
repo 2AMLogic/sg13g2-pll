@@ -6,10 +6,12 @@ record grandfathered in `_GRANDFATHERED` /
 contract from #198 (`sim/README.md` § "Provenance addenda"). It also records
 how today's `ihp-sg13g2` pin was established.
 
-**This phase changes no evidence.** It adds no addendum and no record, edits
-no existing record, and touches no evidence consumer. All 37 records stay
-unresolved and item 9 stays `unmet`. Execution belongs to the batch issues
-#211–#217, and integration to #218.
+**The #210 inventory phase changed no evidence.** At its base all 37 records
+were unresolved and item 9 was `unmet`. Execution went to the batch issues
+#211–#217. The integration audit (#218, § "Integration audit") traces all
+37 associations and withholds row 37 pending #237's PDK input evidence.
+The "Today's pins", "Finding" and
+"Contemporaneous host evidence" sections below are the dated #210 text.
 
 - Base: `main` @ `71d71ed04bb61c2df5c7dae9cc129af80bab97cc`, 2026-10-10.
 - Inventory host: `loom-worker-1`, x86-64 Linux.
@@ -200,12 +202,12 @@ Legend:
 | 34 | `sg13cmos5l-vco-kvco-table/records/RECORD-001-kvco-band-code-table.md` | `db5ec6a` 2026-08-29 | G | cmos5l + g2 (symlinked) | arm64 build host (cap_cmom* failed to load); x86-64 also named | sum, src, prop, sim/sg13cmos5l-divider-nrange-retiming/testbench/tb_div_retime.sp.tmpl, DR-005, spec | superseded (rerun landed, #318: ADDENDUM-001 -> RECORD-002, full 60-point grid on the batch fleet but on the **pinned** tree, staged per deck; byte-identical, no consumer re-pointed) | #216 |
 | 35 | `sg13g2-divider-repair-reverification/records/RECORD-001-divider-repair-reverification.md` | `e643c39` 2026-09-23 | G (partial; rest transferred) | g2 (fresh runs) + **cmos5l-tree results transferred** from `sg13cmos5l-divider-nrange-retiming/RECORD-003` | Linux worker, `/home/ubuntu/share/pdk`; worker not named | sum, src, spec | superseded (rerun landed, #235: ADDENDUM-001 -> RECORD-002, opconv/hold/func on the batch fleet; transferred CMOS5L setup/retime evidence excluded, owed to #233) | #217 |
 | 36 | `sg13g2-lock-detector-window/records/RECORD-001-resized-window-hysteresis-chatter.md` | `40b020e` 2026-08-31 | G | g2 | x86-64 Linux, 8 cores, `~/share/pdk/ihp-sg13g2`; worker not named | sum, src, design/README.md, sim/README, sim/sg13g2-lock-detector-window/README.md, sim/sg13g2-lock-detector-window/corners/matrix.md, spec | superseded (rerun landed, #236: ADDENDUM-001 -> RECORD-002, full reported matrix on the batch fleet, byte-identical; sizing sweeps not rerun) | #217 |
-| 37 | `sg13g2-vco-kvco-table/records/RECORD-001-kvco-band-code-table.md` | `b3031f6` 2026-09-09 | G | g2 | arm64 macOS (host/tree unknown) | sum, src, manifests/test_check_spec_citations.py, spec | superseded | #217 |
+| 37 | `sg13g2-vco-kvco-table/records/RECORD-001-kvco-band-code-table.md` | `b3031f6` 2026-09-09 | G | g2 | arm64 macOS (host/tree unknown) | sum, src, manifests/test_check_spec_citations.py, spec | Superseded addendum landed. Replacement withheld pending PDK input verification. | #237 under #217 |
 
 Totals:
 - 1 `recovered`: #7 (E1 validated, ADDENDUM-001). #6 (E2) failed validation
   and is `superseded`.
-- 36 `superseded`.
+- 36 `superseded` addenda, including the withheld row 37 replacement.
 - Every one of the 34 `sg13cmos5l-*` rows is mixed-PDK.
 - #18 also carries the explicit `ihp-sg13g2` `schmitt_rewire` arm.
 - #35 transfers CMOS5L-tree results.
@@ -390,30 +392,122 @@ Totals:
   its tree, so that discrepancy is reported in the records, not resolved. No
   consumer was changed because no figure was replaced.
 
-- **Row 37, `sg13g2-vco-kvco-table/RECORD-001`: resolved by rerun (#237).**
+- **Row 37, `sg13g2-vco-kvco-table/RECORD-001`: replacement withheld (#237).**
   `ADDENDUM-001-superseded.md` -> `RECORD-002-kvco-band-code-table-rerun.md`
   (`superseded`; no recovery of the original environment). The full 60-run matrix
   was rerun on the batch fleet as one `klt sim` decks request (probe job
   `klt-sim-b0522cef1561`, grid job `klt-sim-a102ccafc592`; ngspice-46, klt runner
   0.9.0): 60/60 units ran, 0 `NA`, all 60 periods identical to RECORD-001. The
-  fleet-side PDK revision is the repo pin, not observed. No consumer was changed
-  because no figure was replaced.
+  report records the input paths and fleet image, and RECORD-002 cites the
+  repository pin. The loaded PDK revision and file hashes remain unverified.
 
 ## Execution batches
 
-| Batch | Records (rows above) | Recovered | Superseded (N / G) | Flags |
-|---|---|---|---|---|
-| #211 closed-loop lock + real divider | 1–7 | 1 (#7) | 6 (6 N / 0 G) | **Decompose.** 6 reruns × (record + addendum + regenerated CSVs) exceeds 8 files. The recovery addendum for #7 is done (#224); the 6 nominal reruns remain. Reruns must rebuild each original's DUT from git history at its commit, because later records overwrote the bench's `corners/` and snapshots. Original runtimes were roughly 7–50 min per deck, several decks per record. |
-| #212 charge pump + divider retiming | 8–14 | 0 | 7 (0 N / 7 G) | **Owed + decompose.** All 7 grids are still unrun. Their formerly cited blockers are closed (`2AMLogic/klayout-tools#2727` 2026-11-11, #221 2026-10-11), so nothing blocks them — the grids simply have not been run, and host policy still forbids local grids. Exceeds 8 files. |
-| #213 PEX sign-off + lock detector | 15–20 | 0 | 6 (2 N / 4 G) | **Delivered; batch #213 closed 2026-11-12 (not planned).** All six records superseded by landed reruns (#255, #327, #328, #329, #331, #256), and #139's owed full grid ran as `RECORD-011-bodyfix-full-grid-batch.md` on the batch fleet — per that record, covering everything the batch driver runs, with two disclosed gaps (20× probe not run; PDK-confounded ladder) and #16 still open. |
-| #214 loop bandwidth + loop filter | 21–27 | 0 | 7 (0 N / 7 G) | Seven originals have superseding addenda. #319 covers rows 21–23, #320 covers the two close-gap grids in rows 24–25, and #321 covers rows 26–27. DR-007 and DR-008 cite the historical measurements. |
-| #215 post-layout PEX/PVT | 28–31 | 0 | 4 (0 N / 4 G) | **Delivered; batch #215 closed completed 2026-11-12** (children #323, #324, #325, #326 closed). The four superseding reruns landed as `RECORD-005..008` under `sim/sg13cmos5l-postlayout-pex-pvt/records/`, satisfying its "Superseded 4 (0 N / 4 G)". Recovered or superseded provenance does not make stale layout evidence current. |
-| #216 SG13CMOS5L VCO family | 32–34 | 0 | 3 (0 N / 3 G) | **Split one issue per bench; 2 of 3 landed.** #33 via #317 (not byte-identical) and #34 via #318 (byte-identical, run on the pinned tree by per-deck staging). #32 is the remaining grid. #221 and klayout-tools#2727 are closed. #34's wider device set versus its arm64 original is recorded in its rerun, not assumed away. |
-| #217 SG13G2 divider, lock detector, VCO | 35–37 | 0 | 3 (0 N / 3 G) | **Blocked; borderline size** (about 9 files). The batch fleet cannot run PSP/OSDI MOS grids for `ihp-sg13g2` today: the runner has no OSDI objects (see `sg13g2-hbt-characterization/RECORD-001` "Batch failures", `2AMLogic/klayout-tools#2570`, #2901). #35's transferred CMOS5L-tree stages must be re-measured or explicitly scoped out. Not blocked on #221 (single tree). |
+Batch status at `ad8a0ea848ca0b74e4d5a92f415efe29c321b57f` (2026-12-30),
+with the #218 integration finding for row 37. The counts describe the
+landed addenda. The audit below records the evidence and scope of each run.
 
-No batch can finish its grid reruns until a fleet route exists for these
-PDKs. That is a tool and worker-spec gap, not a design gap, and it is
-reported here rather than worked around locally.
+| Batch | Rows | Recovered | Superseded | State |
+|---|---|---|---|---|
+| #211 closed-loop lock + real divider | 1–7 | 1 (#7) | 6 | Closed completed 2026-10-12. Row 6 is a partial rerun. |
+| #212 charge pump + divider retiming | 8–14 | 0 | 7 | Closed completed 2026-12-30. Rows 10–11 landed last (#231, PR #782). |
+| #213 PEX sign-off + lock detector | 15–20 | 0 | 6 | Closed `not planned` 2026-11-12, after all six reruns landed. |
+| #214 loop bandwidth + loop filter | 21–27 | 0 | 7 | Closed completed 2026-12-30. Rows 24–25 landed last (#320, PR #781). |
+| #215 post-layout PEX/PVT | 28–31 | 0 | 4 | Closed completed 2026-11-12. Recovered or superseded provenance does not make stale layout evidence current. |
+| #216 SG13CMOS5L VCO family | 32–34 | 0 | 3 | Closed completed 2026-12-13. |
+| #217 SG13G2 divider, lock detector, VCO | 35–37 | 0 | 3 | The execution children #235–#237 landed addenda. #237's row 37 replacement is withheld pending verification of the fleet inputs. |
+
+## Integration audit (#218, 2026-12-30)
+
+Each row was traced from its addendum to the committed rerun record (or, for
+row 7, the recovery evidence). "PDK inputs" separates what the run **staged or
+read from a checked local tree** from what was only **cited from a repo pin**
+for a fleet worker whose tree was not observed. "Former pin" means CMOS5L
+`607e18d4`, the pin when the run was made and marked `old-revision` since
+#731. The cold-start pins in `sim/README.md` are today's targets and say
+nothing about any historical run. No original's attribution was upgraded.
+
+Jobs are listed in the named record. "No committed report" means the job ids
+appear in the record and the reduced CSVs are committed, but the raw `klt sim`
+job report is not.
+
+| Row | Evidence (same bench) | Command, job or host | Tools | PDK inputs | Result scope and retained limitations |
+|---|---|---|---|---|---|
+| 1 | RECORD-010 | `run.sh`, local, `loom-worker-3` | ngspice-46 | former pin + SG13G2 `5cccb161`, host trees | Full Part A and B, one PVT point. Not byte-identical. |
+| 2 | RECORD-008 | both PFD diagnostics, local, `loom-worker-3` | ngspice-46 | former pin + `5cccb161`, host trees | **One of four standalone-PFD cases (patched, REF leads FB) did not reproduce.** |
+| 3 | RECORD-009 | `run.sh`, local, `loom-worker-3` | ngspice-46 | former pin + `5cccb161`, host trees | Four CSVs byte-identical. One PVT point. |
+| 4 | RECORD-012 | ICP-equalised diagnostic, local, `loom-worker-3` | ngspice-46 | former pin + `5cccb161`, host trees | Outcome reproduced, trace not byte-identical. |
+| 5 | RECORD-011 | `run_closed_loop_cascbias.sh`, local, `loom-worker-3` | ngspice-46 | former pin + `5cccb161`, host trees | Trace byte-identical. Nominal point only. |
+| 6 | RECORD-013 | partial diagnostic, local, `loom-worker-3` | ngspice-46 | former pin + `5cccb161`, host trees | **Partial:** `control_probe` and `ideal_dump` only. The other variants were not rerun (fleet refused the submit) and are not superseded. |
+| 7 | ADDENDUM-001 (`recovered`) | producing `run.sh` commands, `loom-worker-1` | ngspice-46 | recovered: CMOS5L `607e18d4` + `5cccb161` | Nominal only. The issue-#168 ngspice-47 reruns are outside the recovery. The quoted session transcripts are host-local; the addendum's quotations and hashes are the committed evidence. |
+| 8 | RECORD-006 | `gen_rerun_requests.py`, fleet from `loom-worker-1`, job reports committed | ngspice-46, runner klt 0.9.0 | Submitter staged from a CMOS5L bundle labelled `f7bca326` and sibling SG13G2 install tagged `0.3.0`. See the file-level comparison below. | Full grid with a regenerated harness, not the original script. |
+| 9 | RECORD-007 | as row 8 | ngspice-46, runner klt 0.9.0 | Same staging source and file-level comparison as row 8. | Full grid, historical `cp` at `f54b9ef`, not today's design. |
+| 10 | RECORD-011 | `gen_finetrim_rerun231.py`, job `klt-sim-7bbcd80b…`, report committed | ngspice-47, runner klt 0.10.9 | HV MOS model and OSDI bytes staged from the pinned SG13G2 tree `5cccb161`; the CMOS5L pin `f7bca326` uses the sibling's cards. | One code, one PVT point. `both` residual differs 0.02 %; homotopy recovery disclosed. |
+| 11 | RECORD-012 | `gen_finetrim_rerun231.py`, three fleet jobs, reports committed | ngspice-47, runner klt 0.10.9 | Same staged inputs as row 10. | One code, three points. Original arm64 macOS environment not reproduced. |
+| 12 | RECORD-005 | `klt sim` fleet, submitted 2026-11-11 | ngspice-46, runner klt 0.9.0 | SG13G2 `5cccb161`; CMOS5L attributed to the dispatching host's install, **worker revision not independently established** | Baseline and retime nominal only. **As-drawn `opconv` non-convergence, dead-chain state and `retime` NAs did not reproduce.** |
+| 13 | RECORD-006 | shares row 12's jobs | as row 12 | as row 12 | **As-drawn `opconv` and `retime` did not reproduce**; 16 retime rows not rerun. |
+| 14 | RECORD-004 | `gen_rerun233_requests.py`, fleet from `loom-worker-2`, `corners/rerun-batch-provenance.json` committed | ngspice-46 | cited pins; worker OSDI and `cornerMOShv.lib` hash-identical, no worker revision | All five stages at the original reduced matrices. |
+| 15 | RECORD-003 | five nominal `klt pex` runs, local, `loom-worker-3` | ngspice-46, klt 0.7.1.dev228 | former pin + `5cccb161`, host trees | **Old layout, nominal only.** Does not refresh current PEX. |
+| 16 | RECORD-009 | fleet deck lists; no committed report | ngspice-46, runner klt 0.9.0 | **pins cited, not verified on the runner** | Full 92-point grid. `rhigh` R differs 4–9 %, one ladder step moves. |
+| 17 | RECORD-010 | fleet deck lists; no committed report | ngspice-46, runner klt 0.9.0 | **pins cited, not verified** | 17 of 18 ladder corners; one failed corner retained; R differs 4.5–8.7 %. |
+| 18 | RECORD-007 | 12 fleet requests; no committed report | ngspice-46, runner klt 0.9.0 | **pins cited, not verified** | `schmitt_rewire` grid only, both tree arms. CMOS5L-rewired arm differs up to 2.3 mV. |
+| 19 | RECORD-008 | `gen_rerun331_requests.py`, four fleet jobs, reports committed | ngspice-46, runner klt 0.9.0 | staged: former pin + `5cccb161` | Crowbar grid only. Closed-loop and ladder evidence not rerun; `i_midband` not reproduced. |
+| 20 | RECORD-006 | `run_rerun256.sh`, local, `loom-worker-3` | ngspice-46 (scratch build) | former pin + `5cccb161`, host trees | Nominal only, byte-identical. |
+| 21 | RECORD-006 | `gen_rerun319.py`, fleet from `loom-worker-1`/`-2`; no committed report | ngspice-47, runner klt 0.9.0 | staged: former pin + `5cccb161` | Full grid byte-identical; original verdicts (including failures) retained. |
+| 22 | RECORD-007 | as row 21 | as row 21 | as row 21 | Full grid byte-identical. |
+| 23 | RECORD-008 | as row 21 | as row 21 | as row 21 | 0 verdict flips of 426. The original CSV used the pre-#72 Icp table. An earlier run on the image tree flipped 14 and is kept as PDK drift. |
+| 24 | RECORD-014 | `gen_rerun320_requests.py --pinned`, probe + grid jobs, reports committed | ngspice-47, runner klt 0.10.9 | staged pins, identified by library hashes, not a git checkout | One code. **The broker-model comparison is retained and is not the replacement evidence.** |
+| 25 | RECORD-015 | as row 24 | as row 24 | as row 24 | All three bundles pass on the pinned cards. **On the broker cards fast PM (44.345°) and slow crossover (451.931 kHz) fail.** Fast PM margin is 0.592°. |
+| 26 | RECORD-003 | `gen_rerun321.py`, fleet from `loom-worker-1`; no committed report | ngspice-46, runner klt 0.9.0 | **CMOS5L inferred `f7bca326`; runner revision unobserved** | Full 27 rows, not byte-identical (R1 0.15–0.90 %). |
+| 27 | RECORD-004 | as row 26 | as row 26 | as row 26 | R1 differs 0.99–6.25 %; **the 44.15×–44.18× scale claim does not reproduce.** |
+| 28 | RECORD-005 | 21 fleet requests from `loom-worker-2`, `corners/jobs-rerun323.csv` committed | ngspice-46, runner klt 0.9.0 | **worker revision unstamped, pins unverified** | **cp `both`-state rows do not reproduce.** |
+| 29 | RECORD-007 | layout, PEX, LVS on `loom-worker-4`; 33 fleet jobs in `corners/rerun-324/jobs.json` | ngspice-46, klt `729ee531e176` extraction | model cards staged; **OSDI objects from the runner image, unverified** | All 120 Matrix A periods agree to printing precision. The 210 RC-attribution periods differ by up to 0.098%, beyond rounding. The unstaged image-tree attempt is retained. |
+| 30 | RECORD-006 | deck-replay bridge, 6 fleet requests | ngspice-46, runner klt 0.9.0 | **evidence that the batch image did not run the CMOS5L pin** | Mixed reproduction: `fblead` inversion, resistor extraction, ladder classes and window deviation do not reproduce. |
+| 31 | RECORD-008 | deck-replay bridge, 54 units | ngspice-46, runner klt 0.9.0 | **batch image CMOS5L tree is not the pin** | Division ratio reproduces; loop-filter absolute R1 does not. |
+| 32 | RECORD-002 | four fleet jobs, reports committed | ngspice-46 | **submitter trees only; worker model card unproven** | Full grid; poles within 0.16 %; crossing method change and `cdecap_f` sign error disclosed. |
+| 33 | RECORD-002 | job `klt-sim-2ce90b38ce36` from `loom-worker-1` | ngspice-46, runner klt 0.9.0 | pins cited; hashes match, commits not read from the worker | 308 runs. **31 of 300 points below the 45 % duty floor**; not byte-identical. |
+| 34 | RECORD-002 | job `klt-sim-9c012bb4ecf5` from `loom-worker-4` | ngspice-47, runner klt 0.9.0 | staged: former pin + `5cccb161`, clean checkout | 60 of 60 periods byte-identical. `XCDECAP` stripped as in `run.sh`. |
+| 35 | RECORD-002 | 23 fleet jobs from `loom-worker-1`, reports committed | ngspice-46, runner klt 0.9.0 | **SG13G2 pin cited; fleet-side revision unobserved** | `opconv`, `hold`, `func` only. **Transferred CMOS5L `setup`/`retime` results are excluded.** `reltol=0.005` corners fail. |
+| 36 | RECORD-002 | `run_batch.py`, 31 fleet jobs from `loom-worker-2`, `corners/batch_rerun236/jobs.tsv` committed | ngspice-46, runner klt 0.9.0 | SG13G2 pin cited; seven loaded files verified by hash, no image version marker | Reported matrices only. **Sizing sweeps not rerun.** |
+| 37 | RECORD-002 | `gen_rerun.py`, [job `klt-sim-a102ccafc592`](sg13g2-vco-kvco-table/testbench/rerun/out/report.json) | ngspice-46, runner klt 0.9.0 | SG13G2 selected by image variant. The report lists model and OSDI paths; the revision citation comes from the repo pin. | 60 of 60 periods identical. **Replacement withheld under #237 pending verification of the loaded inputs.** |
+
+### PDK attribution and item 9 status
+
+Rows 8–9 cite former CMOS5L pin `607e18d4` and SG13G2 pin `5cccb161` for
+historical context. The actual staging source was the local
+`~/share/pdk` install: a CMOS5L bundle labelled `f7bca326` and an SG13G2
+release labelled `0.3.0`. The staged `cornerMOShv.lib` hash
+`5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a`
+matches the single card in RECORD-005's local report from the former checkout.
+The file match covers that card. RECORD-006/007 list the staged OSDI hashes
+and disclose that neither staging tree's commit was read.
+
+Both item 9 partitions stay unmet and uncited pending #237. The row 37
+report identifies the worker image and resolved input paths. Credit requires
+evidence tying the loaded model cards and OSDI objects to the worker's PDK
+revision or to verified file hashes. The results and addendum remain part
+of the historical record. Rows 16–18, 21–23 and 26–27 have job ids and
+reduced CSVs in the repository.
+
+Today's CMOS5L pin is `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`. Reruns of the
+former-pin results on it stay tracked in #250.
+
+### Consumer review
+
+`characterization/sources.json`, `records_baseline.json` and the generated
+`SUMMARY.md` were checked against the replacements. No change was justified:
+
+- `cp-icp-finetrim` already reads rows 10–11's rerun CSVs, and
+  `loop-bw-pm-finetrim-rerun320` lists rows 24–25's pinned CSVs beside the
+  historical tables DR-007/DR-008 cite.
+- Where a rerun reproduced its original, the figure cited from the original
+  stands.
+- Where a rerun did not reproduce (the retained limitations above), it ran on
+  a non-pin or unobserved tree, a different engine or a new harness. It does
+  not by itself replace a figure.
+- Row 33's duty-cycle figures are still quoted from RECORD-001 by
+  `spec/target-spec.md` and the Chipalooza proposal. Changing a spec citation
+  needs a decision record.
 
 ## Pin verification (live, 2026-10-10, `loom-worker-1`)
 

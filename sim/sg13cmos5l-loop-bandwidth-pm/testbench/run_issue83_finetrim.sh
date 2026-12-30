@@ -55,15 +55,16 @@ cp "$RECORD_DIR/netlist-snapshots/loop_filter_resized.spice" "$WORK/loop_filter_
 export PDK_ROOT PDK
 export WORK HERE RECORD_DIR SIM_ROOT
 
-python3 - <<'PY'
-import csv, math, os, subprocess, sys
+python3 -B - <<'PY'
+import csv
+import os
+import sys
 
-WORK = os.environ["WORK"]
-HERE = os.environ["HERE"]
-REC  = os.environ["RECORD_DIR"]
-SIM  = os.environ["SIM_ROOT"]
-PDK_ROOT = os.environ["PDK_ROOT"]
-PDK  = os.environ["PDK"]
+sys.path.insert(0, os.environ["HERE"])
+from loop_ac import crossover, gains, run_ac
+
+REC = os.environ["RECORD_DIR"]
+SIM = os.environ["SIM_ROOT"]
 
 def load(path):
     with open(path) as f:
@@ -95,48 +96,6 @@ KVCO_HZ_PER_V = 1.683806e8
 FVCO_HZ = 5.338997e8   # ../corners/results_resized.csv's own row for this tuple
 CORNER_RES = "res_wcs"   # slow bundle
 TEMP = "125"
-
-def run_ac(tmpl, subs, tag):
-    src = open(f"{HERE}/{tmpl}").read()
-    for k, v in subs.items():
-        src = src.replace(k, str(v))
-    src = src.replace("@PDK_ROOT@", PDK_ROOT).replace("@PDK@", PDK)
-    path = f"{WORK}/tb_{tag}.sp"
-    open(path, "w").write(src)
-    result = subprocess.run(["ngspice", "-b", f"tb_{tag}.sp"], cwd=WORK,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True)
-    if result.returncode != 0:
-        print(f"ngspice failed for {tag} (exit {result.returncode}):",
-              file=sys.stderr)
-        print(result.stdout, file=sys.stderr)
-        raise SystemExit(f"ngspice failed for {tag} -- exit {result.returncode}")
-    rows = []
-    for line in open(f"{WORK}/ac.dat"):
-        p = line.split()
-        if len(p) >= 4:
-            try:
-                rows.append((float(p[0]), float(p[1]), float(p[3])))
-            except ValueError:
-                pass
-    return rows
-
-def crossover(rows):
-    prev = None
-    for f, m, ph in rows:
-        if prev and prev[1] >= 1.0 > m and m > 0:
-            f0, m0, p0 = prev
-            t = (0.0 - math.log10(m0)) / (math.log10(m) - math.log10(m0))
-            fc = 10 ** (math.log10(f0) + t * (math.log10(f) - math.log10(f0)))
-            pm = 180.0 + (p0 + t * (ph - p0))
-            return fc, pm
-        prev = (f, m, ph)
-    return None, None
-
-def gains(icp, kvco_hz, n):
-    return {"@KD@": repr(icp / (2 * math.pi)),
-            "@KV@": repr(2 * math.pi * kvco_hz),
-            "@INVN@": repr(1.0 / n)}
 
 icp = icp_for_finetrim()
 g = gains(icp, KVCO_HZ_PER_V, NDIV)

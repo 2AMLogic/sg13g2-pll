@@ -135,27 +135,37 @@ def stamp(deck):
     return "%s%secho %s%s\n%s" % (head, sep, TOKEN, hashlib.sha256(deck.encode()).hexdigest(), tail)
 
 
+def request_stamp(work, uid):
+    deck = (Path(work) / "request" / (uid + ".sp")).read_text()
+    found = re.findall("^echo %s([0-9a-f]{64})\n" % TOKEN, deck, re.M)
+    plain = re.sub("^echo %s[0-9a-f]{64}\n" % TOKEN, "", deck, flags=re.M)
+    if found != [hashlib.sha256(plain.encode()).hexdigest()]:
+        raise ValueError("%s: request deck carries no valid digest" % uid)
+    return TOKEN + found[0]
+
+
 def verify_results(work, uids):
     """Every saved output, primary or retry, must come from the deck now in request/."""
     work = Path(work)
     for uid in uids:
-        deck = (work / "request" / (uid + ".sp")).read_text()
-        found = re.findall("^echo %s([0-9a-f]{64})\n" % TOKEN, deck, re.M)
-        plain = re.sub("^echo %s[0-9a-f]{64}\n" % TOKEN, "", deck, flags=re.M)
-        if found != [hashlib.sha256(plain.encode()).hexdigest()]:
-            raise ValueError("%s: request deck carries no valid digest" % uid)
+        expected = request_stamp(work, uid)
         for out in (work / "out", work / "retry" / "out"):
             stdout = d.stdout_of(out, uid)
-            if stdout is not None and TOKEN + found[0] not in stdout.split():
+            if stdout is not None and expected not in stdout.split():
                 raise ValueError("%s: saved output in %s was not produced by the request deck" % (uid, out))
 
 
-def emit(work, units, meta, netlist, text, timeout, max_workers=16):
+def emit(work, units, meta, netlist, text, timeout, max_workers=16, outputs=()):
     old = [n for n in ("out", "retry") if (Path(work) / n).exists()]
     if old:
         raise ValueError("%s holds earlier results (%s); build into a new directory" % (work, ", ".join(old)))
     units = [(uid, stamp(deck)) for uid, deck in units]
     p = d.write_request(work, units, timeout, max_workers=max_workers)
+    if outputs:
+        request = json.loads(p.read_text())
+        for unit in request["decks"]:
+            unit["outputs"] = list(outputs)
+        p.write_text(d.json_dumps(request))
     r3.write_dut(work, netlist, text)
     (Path(work) / "meta.json").write_text(json.dumps(meta) + "\n")
     print("%d decks -> %s" % (len(units), p))
@@ -231,9 +241,35 @@ def pfd_cells():
     return re.sub(r"\b(nand2_hv|inv_hv)\b", r"pfd_\1", pfd)
 
 
-def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
-    v, T = cor[4], 1 / fref
+def point_copies(start, sign="both"):
     copies = STARTS[start][1]
+    return {"both": copies, "pos": copies[:1], "neg": copies[1:]}[sign]
+
+
+def ladder_id(tag, freq, start, frac, sign):
+    point = f"{tag}_{FL[freq]}_{start}_f{round(frac * 1e5):05d}"
+    return point if sign == "both" else f"{point}_{sign}"
+
+
+def pfd_clock(pin, vsup, period, offset, stop, pwl):
+    """Same 100 ps edges and quarter-period high time in either representation."""
+    source = f"V{pin} {pin} 0 "
+    if not pwl:
+        return [source + "pulse(0 %g %r 100p 100p %r %r)" % (vsup, period + offset, period / 4, period)]
+    lines = [source + "pwl(0 0"]
+    for cycle in range(1, round(stop / period) + 1):
+        rise = cycle * period + offset
+        fall = rise + 100e-12 + period / 4
+        lines.append(f"+ {rise!r} 0 {rise + 100e-12!r} {vsup:g} {fall!r} {vsup:g} {fall + 100e-12!r} 0")
+    lines[-1] += ")"
+    return lines
+
+
+def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False, pwl=False, sign="both"):
+    if (trace or pwl) and stim != "pfd":
+        raise ValueError("clock tracing or PWL stimulus requires PFD drive")
+    v, T = cor[4], 1 / fref
+    copies = point_copies(start, sign)
     tau = frac * T
     L = d._header(cor, "settled ladder point, %s start" % STARTS[start][0], d.PDKV_BATCH, issue="#762")
     L += [net, "Vsub sub! 0 0", "Vdd vdd 0 dc %g" % v]
@@ -244,9 +280,9 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
         if stim == "pfd":
             # pos: REF leads FB by tau; neg: FB leads REF. The PFD makes UP/DN.
             first, second = (c + "_ref", c + "_fb") if c[0] == "p" else (c + "_fb", c + "_ref")
-            L += ["V%s %s 0 pulse(0 %g %r 100p 100p %r %r)" % (first, first, v, T, T / 4, T),
-                  "V%s %s 0 pulse(0 %g %r 100p 100p %r %r)" % (second, second, v, T + tau, T / 4, T),
-                  "Xp%s %s_ref %s_fb %s_up %s_dn vdd 0 pfd" % (c, c, c, c, c),
+            L += pfd_clock(first, v, T, 0., tstop, pwl)
+            L += pfd_clock(second, v, T, tau, tstop, pwl)
+            L += ["Xp%s %s_ref %s_fb %s_up %s_dn vdd 0 pfd" % (c, c, c, c, c),
                   ".ic v(%s_up)=0 v(%s_dn)=0" % (c, c),
                   "X%s %s_up %s_dn lk_%s vdd 0 %s" % (c, c, c, c, DUT)]
             continue
@@ -258,7 +294,8 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
     t1, t2, t3 = d.signl_windows(tstop, fref)
     L += [d.SOLVER, ".tran %r %r" % (T / 25, tstop), ".control",
           "save " + " ".join(["lk_%s" % c for c in copies] + ["x%s.vwin" % c for c in copies]
-                   + (["x%s.err" % c for c in copies] if stim == "pfd" else [])), "run"]
+                   + (["x%s.err" % c for c in copies] if stim == "pfd" else [])
+                   + ([f"{c}_{pin}" for c in copies for pin in ("up", "dn")] if trace else [])), "run"]
     for c in copies:
         L += ["meas tran %s_vwin1 avg v(x%s.vwin) from=%r to=%r" % (c, c, t1, t2),
               "meas tran %s_vwin2 avg v(x%s.vwin) from=%r to=%r" % (c, c, t2, t3),
@@ -266,6 +303,15 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
               "meas tran %s_lock_max max v(lk_%s) from=%r to=%r" % (c, c, t2, t3)]
         if stim == "pfd":
             L.append("meas tran %s_err avg v(x%s.err) from=%r to=%r" % (c, c, t1, t3))
+    if trace:
+        vectors = []
+        for c in copies:
+            lead, lag = ("up", "dn") if c[0] == "p" else ("dn", "up")
+            L.append(f"let {c}_drive = (v({c}_{lead}) - v({c}_{lag})) / {v}")
+            vectors.extend([f"v(x{c}.err)", f"{c}_drive", f"v(x{c}.vwin)", f"v(lk_{c})"])
+        L += ["set wr_singlescale", "set wr_vecnames", "set numdgt=14",
+              "wrdata trace.tsv " + " ".join(vectors),
+              f"if time[length(time)-1] < {tstop * (1 - 1e-10)!r}", "quit 1", "end", "quit 0"]
     L += [".endc", ".end"]
     return "\n".join(L) + "\n"
 
@@ -329,23 +375,33 @@ def cmd_ladder_build(a):
         todo = first_pass(load_est(a.est), fref)
     cor_of = {d.tag_of(c): c for c in corners()}
     i, n = map(int, a.shard.split("/"))
+    if n < 1 or not 0 <= i < n:
+        raise ValueError("expected --shard i/n with 0 <= i < n")
+    group = {tag: index for index, tag in enumerate(dict.fromkeys(row[0] for row in todo))}
     for k, (tag, start, frac, seconds) in enumerate(todo):
-        if k % n != i:
+        shard_key = group[tag] if a.shard_by_corner else k
+        if shard_key % n != i:
             continue
         cor = cor_of[tag]
         tstop = (int(seconds * fref) + 4) / fref
-        uid = "%s_%s_%s_f%05d" % (tag, FL[fref], start, round(frac * 1e5))
-        if uid in meta:
-            raise ValueError("duplicate point in one request: " + uid)
         # RECORD-001/002 decks started at 0.7 V and VDD - 0.5 V
         v0 = (0.7 if start == "a" else round(cor[4] - 0.5, 3)) if a.legacy_starts else None
-        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0)
-        if a.trtol is not None:
-            deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
-        units.append((uid, deck))
-        meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
-                         windows=list(d.signl_windows(tstop, fref)))
-    emit(a.work, units, meta, a.netlist, net, 1800, max_workers=16)
+        for sign in (("pos", "neg") if a.split_signs else ("both",)):
+            uid = ladder_id(tag, fref, start, frac, sign)
+            if uid in meta:
+                raise ValueError("duplicate point in one request: " + uid)
+            deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace, pwl=a.pwl, sign=sign)
+            if a.trtol is not None:
+                deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
+            if a.gear:
+                deck = deck.replace(d.SOLVER, d.SOLVER + " method=gear maxord=2")
+            units.append((uid, deck))
+            meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
+                             windows=list(d.signl_windows(tstop, fref)))
+            if sign != "both":
+                meta[uid]["sign"] = sign
+    emit(a.work, units, meta, a.netlist, net, a.timeout, max_workers=16,
+         outputs=("trace.tsv",) if a.trace else ())
 
 
 # ------------------------------------------------------------ settling rule
@@ -435,7 +491,7 @@ def collect(works, rule="bounded"):
         verify_results(work, meta)
         for uid, m in meta.items():
             cor, fref = m["corner"], m["fref"]
-            copies = STARTS[m["start"]][1]
+            copies = point_copies(m["start"], m.get("sign", "both"))
             g = d.signl_measures(work, uid, *m["windows"], copies)
             for c in copies:
                 head = [uid, d.tag_of(cor), *cor, "%.6g" % fref, "%.6g" % (m["frac"] / fref * 1e9),
@@ -449,13 +505,14 @@ def collect(works, rule="bounded"):
     return rows
 
 
-def select_points(samples, note, history):
-    """Use the longest valid run at each width for both brackets and chatter.
+def select_points(samples, note, history, repeated_tog_is_chatter=True):
+    """Select the longest valid endpoint at each width and retain demonstrated chatter.
 
     One rail-spanning final window looks the same for a single late crossing
-    and for chatter. Chatter is established by mixed windows at two different
-    durations. A longer settled run resolves an earlier mixed window, which
-    stays in `history`; entries in `note` block a pass."""
+    and for chatter. The historical tables infer chatter from mixed windows
+    at two durations. Sustained trajectories report witnessed switching
+    directly. A longer settled run can resolve an ambiguous earlier window,
+    which stays in `history`; entries in `note` block a pass."""
     by_width = defaultdict(list)
     for sample in samples:
         by_width[float(sample["tau_frac"])].append(sample)
@@ -467,6 +524,12 @@ def select_points(samples, note, history):
             runs = [r for r in runs if r.get("drive") != "failed"]
             if not runs:
                 continue
+        # A trace with two observed rail changes under verified constant drive
+        # establishes chatter even if its last window happens to be clean.
+        if any(r["unit_status"] == "ok" and r["state"] == "CHATTER" for r in runs):
+            note.append("%s: repeated LOCK switching" % label)
+            selected.append((width, "TOG"))
+            continue
         valid = [r for r in runs if r["unit_status"] == "ok" and r["state"] in ("IN", "OUT", "TOG")]
         if not valid:
             note.append("%s: %s" % (label, runs[-1]["unit_status"]))
@@ -475,21 +538,26 @@ def select_points(samples, note, history):
         latest = [r for r in valid if float(r["tstop_s"]) == longest]
         states = {r["state"] for r in latest}
         mixed_runs = {float(r["tstop_s"]) for r in valid if r["state"] == "TOG"}
-        chatter = "TOG" in states and len(mixed_runs) > 1
+        chatter = repeated_tog_is_chatter and "TOG" in states and len(mixed_runs) > 1
         if len({r["state"] for r in valid} - {"TOG"}) > 1:
             note.append("%s: conflicting states" % label)
         if len({(r["state"], int(r["settled"])) for r in latest}) > 1:
             note.append("%s: conflicting repeats at equal duration" % label)
             if chatter:
                 selected.append((width, "TOG"))
+            elif "TOG" in states and not repeated_tog_is_chatter:
+                selected.append((width, "ambiguous"))
             continue
         r = latest[0]
         if r["state"] == "TOG":
             if chatter:
                 note.append("%s: TOG" % label)
                 selected.append((width, "TOG"))
-            else:
+            elif repeated_tog_is_chatter:
                 note.append("%s: TOG in one window, needs a longer run" % label)
+            else:
+                note.append("%s: ambiguous LOCK history" % label)
+                selected.append((width, "ambiguous"))
             continue
         if not int(r["settled"]):
             note.append("%s: drifting" % label)
@@ -516,7 +584,8 @@ def delay_limit(dv, period):
 MAX_BRACKET = 0.01      # of T_ref: widest bracket that may count as a pass
 
 
-def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, digits=4):
+def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, digits=4,
+                repeated_tog_is_chatter=True):
     """Grade the consumer grid, including both signs of absent corners."""
     grid = {d.tag_of(c): c for c in corners()}
     groups = defaultdict(list)
@@ -541,7 +610,7 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, di
         copies = groups[fref, tag, sign]
         T = 1 / fref
         br, note, history = [], [], []
-        tog = False
+        tog = ambiguous = False
         # Only PFD-driven observations qualify; ideal pulses are a screen.
         pfd = [r for r in copies if r["stim"] == "pfd"]
         if pfd:
@@ -552,9 +621,10 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, di
             mine = [r for r in copies if r["start"] == start]
             if not mine:
                 note.append("%s: missing" % start)
-            points = select_points(mine, note, history)
+            points = select_points(mine, note, history, repeated_tog_is_chatter)
             tog |= any(state == "TOG" for _, state in points)
-            settled = [(frac * T, state) for frac, state in points if state != "TOG"]
+            ambiguous |= any(state == "ambiguous" for _, state in points)
+            settled = [(frac * T, state) for frac, state in points if state in ("IN", "OUT")]
             lo, hi = r3.ladder_bracket(settled)
             if hi is not None and lo is not None and lo >= hi:
                 note.append("%s: non-monotonic" % start)
@@ -565,7 +635,8 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, di
         d_g = r3.band_grade(dl, dh, T, *r3.BAND[2:]) if (dl, dh) != (None, None) else "missing"
         # ladder_bracket uses zero as a physical bound in the absence of an IN point.
         # A steady-flag grade needs actual observations on both sides of each trip.
-        steady = 0 if tog else (1 if al and dl and ah is not None and dh is not None else "unresolved")
+        four_edges = al and dl and ah is not None and dh is not None
+        steady = 0 if tog else (1 if four_edges and not ambiguous else "unresolved")
         dv = delay.get(tag, {})
         bare, loaded = (dv.get(k, "NA") for k in ("t_bare_s", "t_loaded_s"))
         floor, limit = delay_limit(dv, T)
@@ -717,7 +788,7 @@ def drive_duties(work):
     verify_results(work, meta)
     out = {}
     for uid, m in meta.items():
-        copies = STARTS[m["start"]][1]
+        copies = point_copies(m["start"], m.get("sign", "both"))
         # the duty must come from the same attempt that signl_measures grades
         for run in (work / "out", work / "retry" / "out"):
             stdout = d.stdout_of(run, uid)
@@ -859,6 +930,13 @@ def main():
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")
+    p.add_argument("--timeout", type=int, default=1800, help="per-deck engine time limit in seconds")
+    p.add_argument("--shard-by-corner", action="store_true",
+                   help="keep all widths and both starts of each corner on the same shard")
+    p.add_argument("--split-signs", action="store_true", help="simulate each phase-error sign in its own deck")
+    p.add_argument("--pwl", action="store_true", help="spell out each REF/FB edge for a PFD solver retry")
+    p.add_argument("--gear", action="store_true", help="use Gear integration of order at most two")
+    p.add_argument("--trace", action="store_true", help="retain both native PFD trajectories in trace.tsv")
     p.add_argument("--legacy-starts", action="store_true", help="RECORD-001/002 VWIN start voltages")
     p.add_argument("--trtol", type=float, help="tighter truncation-error factor for aborted decks")
     p.set_defaults(fn=cmd_ladder_build)
