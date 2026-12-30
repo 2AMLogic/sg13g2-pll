@@ -66,6 +66,14 @@
       "file": "sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json",
       "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca"
     },
+    "9.analog": {
+      "file": "manifests/inventories/item-9.envelope.json",
+      "content_hash": "sha256:628db977cdbd2ecb6a88bf00a1fae12d1e8d14f4768c5023c35cbd2b1c143076"
+    },
+    "9.digital": {
+      "file": "manifests/inventories/item-9.envelope.json",
+      "content_hash": "sha256:628db977cdbd2ecb6a88bf00a1fae12d1e8d14f4768c5023c35cbd2b1c143076"
+    },
     "11.analog": [
       {
         "file": "layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2-erc/erc.supply-spec.pll_lock_detector.json",

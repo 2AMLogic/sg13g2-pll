@@ -49,9 +49,9 @@ class CovBase(unittest.TestCase):
         for rec in Path("sim").glob("*/records/RECORD-*.md"):
             dst = self.sim / rec.relative_to("sim")
             shutil.copy(rec, dst)
+        # Every committed addendum: the fixture starts from a passing tree.
         for add in Path("sim").glob("*/records/ADDENDUM-*.md"):
-            if ("KIND", "old-revision") in addendum.parse(add.read_text()):
-                shutil.copy(add, self.sim / add.relative_to("sim"))
+            shutil.copy(add, self.sim / add.relative_to("sim"))
         self.man = self.tmp / "m.json"
         self.man.write_text(json.dumps({"evidence": {}}))
         self.tier = self.tmp / "t.json"
@@ -76,6 +76,17 @@ class CovBase(unittest.TestCase):
             rc = chk.main(["--sim", str(self.sim), "--manifest", str(self.man),
                            "--tier-report", str(self.tier)])
         return rc, out.getvalue(), err.getvalue()
+
+    def drop_association(self, rel):
+        """Remove the committed recovered/superseded addendum(s) for `rel`."""
+        removed = []
+        for add in (self.sim / rel).parent.glob("ADDENDUM-*.md"):
+            fields = addendum.parse(add.read_text())
+            if ("FOR", rel) in fields and (("KIND", "recovered") in fields
+                                           or ("KIND", "superseded") in fields):
+                add.unlink()
+                removed.append(add)
+        return removed
 
     def new_record(self, body, slug=SLUG, name="RECORD-099-new.md"):
         p = self.sim / slug / "records" / name
@@ -189,13 +200,65 @@ class Cov(CovBase):
         self.assertEqual(rc, 1)
         self.assertIn("stale entry", err)
 
+    def test_removed_association_fails_on_the_unresolved_original(self):
+        """#218: fail closed with item 9 uncited and the original grandfathered."""
+        self.assertEqual(self.run_main()[0], 0)
+        rel = next(iter(chk.KNOWN_DEFECTS))
+        self.assertEqual(len(self.drop_association(rel)), 1)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        problems = [line for line in err.splitlines() if line.startswith("  - ")]
+        self.assertEqual(len(problems), 1, err)
+        self.assertIn(f"{rel}: unresolved grandfathered record", problems[0])
+
     def test_met_with_open_defects_fails(self):
+        self.drop_association(next(iter(chk.KNOWN_DEFECTS)))
         self.set_tier("met")
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
         self.assertIn("grades item 9 met", err)
 
+    def write_inventory(self):
+        self.man.write_text(json.dumps({"evidence": {"9.analog": {"file": "x"}}}))
+        (self.tmp / "inventories").mkdir()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(chk.main(["--sim", str(self.sim), "--manifest", str(self.man),
+                                       "--write-inventory"]), 0)
+        return self.tmp / "inventories" / "item-9.json"
+
+    def test_cited_item9_needs_an_inventory_matching_the_cold_start_section(self):
+        self.man.write_text(json.dumps({"evidence": {"9.analog": {"file": "x"}}}))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("inventory", err)
+        inv = self.write_inventory()
+        data = json.loads(inv.read_text())
+        # The fixture ships only primary entry points; add the annotated ones.
+        for bench in data["testbenches"]:
+            path = self.tmp / bench["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        rc, err = self.run_main()
+        self.assertEqual(rc, 0, err)
+        for edit, expected in (
+                (lambda d: d["testbenches"].pop(), "bench index"),
+                (lambda d: d["testbenches"][0]["cold_start"].update(documented_argv=["x"]),
+                 "bench index"),
+                (lambda d: d["pins"]["pdk"].update(revision="x"), "'pins'")):
+            bad = json.loads(json.dumps(data))
+            edit(bad)
+            inv.write_text(json.dumps(bad))
+            rc, err = self.run_main()
+            self.assertEqual(rc, 1)
+            self.assertIn(expected, err)
+        inv.write_text(json.dumps(data))
+        (self.tmp / data["testbenches"][-1]["path"]).unlink()
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("is not shipped", err)
+
     def test_manifest_citing_item9_with_open_defects_fails(self):
+        self.drop_association(next(iter(chk.KNOWN_DEFECTS)))
         self.man.write_text(json.dumps({"evidence": {"9.analog": {"file": "x"}}}))
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
@@ -229,7 +292,9 @@ class AddendaBase(CovBase):
 
     def orig(self, slug=SLUG):
         p = sorted((self.sim / slug / "records").glob("RECORD-*.md"))[0]  # the grandfathered original, not a later rerun
-        return p, p.relative_to(self.sim).as_posix()
+        rel = p.relative_to(self.sim).as_posix()
+        self.drop_association(rel)  # the test supplies its own
+        return p, rel
 
     def addendum(self, rel, kind="recovered", name="ADDENDUM-001-x.md", **kw):
         p = self.sim / rel
@@ -349,6 +414,7 @@ class Addenda(AddendaBase):
     def test_premature_item9_evidence_with_partial_resolution_fails(self):
         p, rel = self.orig()
         self.addendum(rel)
+        self.drop_association(list(chk.KNOWN_DEFECTS)[-1])
         self.man.write_text(json.dumps({"evidence": {"9.analog": {"file": "x"}}}))
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
@@ -539,7 +605,8 @@ class NoteAddenda(AddendaBase):
 
     def test_note_one_character_evidence_passes(self):
         _, rel = self.orig()
-        self.addendum(rel, "note", EVIDENCE="x")
+        self.addendum(rel)  # the note alone resolves nothing
+        self.addendum(rel, "note", name="ADDENDUM-009-note.md", EVIDENCE="x")
         rc, err = self.run_main()
         self.assertEqual(rc, 0, err)
 
@@ -673,10 +740,12 @@ class OldRevision(AddendaBase):
     def test_marked_checkout_preserves_partial_supersession(self):
         rel = ("sg13cmos5l-closed-loop-lock/records/"
                "RECORD-006-cp-dynamic-charge-term-diagnostic.md")
-        rc, out, err = self.run_capture()
-        self.assertEqual(rc, 0, err)
-        self.assertIn(f"old-revision {rel}: cites PDK revision {OLD[:12]}", out)
-        self.assertIn(f"{rel}: no PDK revision cited for ihp-sg13g2", out)
+        self.assertEqual(len(self.drop_association(rel)), 1)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{rel}: unresolved grandfathered record", err)
+        self.assertIn("no PDK revision cited for ihp-sg13g2", err)
+        self.assertNotIn("DISCREPANCY", err)
 
         src = Path("sim/sg13cmos5l-closed-loop-lock/records/"
                    "ADDENDUM-006-record-006-superseded.md")
@@ -903,10 +972,10 @@ class OldRevision(AddendaBase):
         p, rel = self.orig()
         p.write_text(f"PDK ihp-sg13cmos5l revision {OLD}\n")
         self.addendum(rel, "old-revision", PDK=f"ihp-sg13cmos5l {OLD}")
-        rc, out, err = self.run_capture()
-        self.assertEqual(rc, 0, err)
-        self.assertIn(f"old-revision {rel}", out)
-        self.assertIn(f"known (follow-up #{chk.FOLLOWUP}) {rel}: no tool version", out)
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{rel}: unresolved grandfathered record (follow-up #{chk.FOLLOWUP}): "
+                      "no tool version", err)
         self.set_tier("met")
         rc, err = self.run_main()
         self.assertEqual(rc, 1)

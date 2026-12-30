@@ -29,10 +29,17 @@ For every sim/<slug>/ that has a records/ directory the gate requires:
 Records are append-only, so records written before this gate cannot be
 edited to add a revision. Those are grandfathered in KNOWN_DEFECTS (path ->
 follow-up issue); a record not listed there must pass, and a listed record
-that now passes is a stale entry. If the committed tier report grades item 9
-met, KNOWN_DEFECTS must be empty and the pins resolved; while it is non-empty
-the manifest must not cite any item-9 evidence (a topically unrelated passing
-envelope would render item 9 met dishonestly).
+that now passes is a stale entry. A listed record must also be resolved by an
+addendum (below): the list records why it is defective, it does not excuse it.
+An unresolved record or an UNKNOWN pin fails the gate whether or not item 9 is
+cited (issue #218).
+
+The item-9 attestation inventory (``manifests/inventories/item-9.json``) must
+agree with the Cold start section whenever it exists or the manifest cites
+item 9: one testbench per index row (annotated rows such as "(batch fleet)"
+included), that row's invocation cell as ``documented_argv``, the offline
+syntax check as ``argv``, and both PDK pins. ``--write-inventory`` regenerates
+it from the README; re-attest afterwards.
 
 Provenance addenda (append-only migration of a grandfathered record). A
 committed record is never edited. Instead a new file
@@ -93,6 +100,7 @@ three can name one record.
 Stdlib only. Exit 0 = pass, 1 = fail.
 
 Usage: check_testbench_coverage.py [--sim DIR] [--manifest P] [--tier-report P]
+                                   [--write-inventory]
 """
 import argparse
 import hashlib
@@ -154,6 +162,13 @@ KNOWN_DEFECTS = {p: FOLLOWUP for p in _GRANDFATHERED}
 REV_RE = re.compile(r"PDK[^\n]{0,60}?(?:revision|commit|rev)[^\n]{0,40}?\b([0-9a-f]{12,40})\b", re.I)
 TOOL_RE = re.compile(r"ngspice[- ]?\d+|\bklt \d+\.\d+", re.I)
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
+
+
+# Every row of the bench index, annotated ones included; ROW_RE above reads only
+# each bench's primary row.
+INVOCATION_ROW_RE = re.compile(
+    r"^\|[ \t]*`(sg13[^`]+)`[^|\n]*\|[ \t]*`([^`]+)`[^|\n]*\|[ \t]*(.*?)[ \t]*\|[ \t]*$", re.M)
+TOOL_PINS = {"klt": "0.10.15"}  # .github/workflows/signoff.yml's grading build
 
 
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
@@ -372,6 +387,61 @@ def parse_readme(sim):
             {m[0]: m[1:] for m in ROW_RE.findall(sect)}, [])
 
 
+def syntax_check(path):
+    """The offline cold-start validation of one entry point: parse, never run."""
+    if path.endswith(".py"):
+        return ["python3", "-B", "-c",
+                "import ast,sys; ast.parse(open(sys.argv[1]).read())", path]
+    return ["bash", "-n", path]
+
+
+def build_inventory(sim, pins):
+    """The item-9 attestation inventory the Cold start section implies."""
+    sect = cold_start.section((sim / "README.md").read_text())
+    benches_ = []
+    for slug, entry, invocation in INVOCATION_ROW_RE.findall(sect):
+        path = f"sim/{slug}/{entry}"
+        benches_.append({"path": path, "cold_start": {
+            "argv": syntax_check(path), "documented_argv": [invocation]}})
+    return {
+        "schema_version": 1,
+        "kind": "t1-attestation-inventory",
+        "t1_item": 9,
+        "description": (
+            "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from "
+            "sim/README.md's Cold start section by manifests/check_testbench_coverage.py "
+            "--write-inventory, which also fails on drift from it. Each argv only parses "
+            "the entry point; documented_argv is the invocation that reproduces the "
+            "bench and is recorded, never executed. Pins are reproducibility targets, "
+            "not a claim about what any historical record ran on."),
+        "testbenches": benches_,
+        "pins": {
+            "pdk": {"name": "IHP-Open-PDK (two trees)",
+                    "revision": " ".join(f"{t}={pins[t]}" for t in sorted(pins))},
+            "tools": TOOL_PINS,
+        },
+    }
+
+
+def inventory_problems(path, sim, pins):
+    """Why the committed item-9 inventory does not match the Cold start section."""
+    if not path.is_file():
+        return [f"item-9 inventory {path} is missing"]
+    have, want = json.loads(path.read_text()), build_inventory(sim, pins)
+    errs = [f"{path}: '{k}' differs from the sim/README.md Cold start section "
+            "(--write-inventory, then re-attest)"
+            for k in ("t1_item", "pins") if have.get(k) != want[k]]
+    have_b = {b["path"]: b for b in have.get("testbenches", [])}
+    want_b = {b["path"]: b for b in want["testbenches"]}
+    for p in sorted(have_b.keys() | want_b.keys()):
+        if have_b.get(p) != want_b.get(p):
+            errs.append(f"{path}: testbench {p} differs from the sim/README.md bench index "
+                        "(--write-inventory, then re-attest)")
+        elif not (sim.parent / p).is_file():
+            errs.append(f"{path}: testbench {p} is not shipped")
+    return errs
+
+
 def join_citation_lines(text):
     """Treat soft wraps as spaces and keep Markdown block boundaries."""
     parts = []
@@ -471,6 +541,8 @@ def main(argv=None):
     ap.add_argument("--sim", default="sim")
     ap.add_argument("--manifest", default="manifests/sg13g2-pll.json")
     ap.add_argument("--tier-report", default="manifests/sg13g2-pll.tier-report.json")
+    ap.add_argument("--write-inventory", action="store_true",
+                    help="regenerate <manifest dir>/inventories/item-9.json and exit")
     a = ap.parse_args(argv)
     sim = Path(a.sim)
     errs, notes = [], []
@@ -478,6 +550,11 @@ def main(argv=None):
     pins, index, e = parse_readme(sim)
     if e:
         return fail(e)
+    inventory = Path(a.manifest).parent / "inventories" / "item-9.json"
+    if a.write_inventory:
+        inventory.write_text(json.dumps(build_inventory(sim, pins), indent=2) + "\n")
+        print(f"wrote {inventory}")
+        return 0
     on_disk = benches(sim)
     for s in on_disk:
         if s not in index:
@@ -524,12 +601,11 @@ def main(argv=None):
     for rel, d in sorted(defects.items()):
         if resolve(rel, defects, assocs, sim, pins, state, errs, notes):
             notes.append(f"resolved {rel} via {assocs[rel]['addendum']}")
-        elif rel in KNOWN_DEFECTS:
-            unresolved.add(rel)
-            notes.append(f"known (follow-up #{KNOWN_DEFECTS[rel]}) {rel}: {'; '.join(d)}")
         else:
             unresolved.add(rel)
-            errs.append(f"{rel}: {'; '.join(d)}")
+            known = (f"unresolved grandfathered record (follow-up #{KNOWN_DEFECTS[rel]}): "
+                     if rel in KNOWN_DEFECTS else "")
+            errs.append(f"{rel}: {known}{'; '.join(d)}")
     for rel in KNOWN_DEFECTS:
         if rel not in defects:
             errs.append(f"KNOWN_DEFECTS lists {rel} but it passes (stale entry)")
@@ -537,11 +613,7 @@ def main(argv=None):
         if tree not in pins:
             errs.append(f"{tree}: no PDK-PIN line in the Cold start section")
         elif pins[tree] == "UNKNOWN":
-            msg = f"{tree}: PDK revision pin is UNKNOWN (no record establishes it)"
-            if unresolved:
-                notes.append(f"known (follow-up #{FOLLOWUP}) {msg}")
-            else:
-                errs.append(msg)
+            errs.append(f"{tree}: PDK revision pin is UNKNOWN (no record establishes it)")
 
     ev = json.loads(Path(a.manifest).read_text()).get("evidence", {})
     items = json.loads(Path(a.tier_report).read_text()).get("items", [])
@@ -552,6 +624,8 @@ def main(argv=None):
             errs.append("tier report grades item 9 met while records still lack a PDK revision")
     elif cited and (unresolved or any(v == "UNKNOWN" for v in pins.values())):
         errs.append(f"manifest cites item 9 evidence {cited} while the gate still has open defects")
+    if cited or inventory.is_file():
+        errs += inventory_problems(inventory, sim, pins)
 
     if errs:
         return fail(errs, notes)
