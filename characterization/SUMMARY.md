@@ -96,8 +96,9 @@ the min/max.
 - **DUT revision**: VCO-only layout record layout/sg13cmos5l-pll/reports/20261230-024900-abed8d59-vco, GDS sha256 34262859...5da8ef
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
 - **Conditions**: mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; cold-start CMOS5L (f7bca326) and SG13G2 (5cccb161) model libraries, worker-installed OSDI objects; ngspice-47; klt 0.8.0; KLayout 0.30.12; --backend local
-- **Method**: klt pex replay of one nominal corner; extracted/schematic frequency 0.850 against the > 0.78 target of #759
+- **Method**: klt pex replay of one nominal corner; extracted/schematic frequency 0.850 against the > 0.78 target of #759. The PVT grid (RECORD-003) is partial and no common window is established
 - **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-002-ring-first-row-nominal-pex.md` (sha256 `66bbba1edeef81a75a8a33b24bffcd56807439d6976877e2155555833c6307e7`)
+- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-003-ring-first-row-pvt-grid-partial.md` (sha256 `48936f6fb84bc64ad2e5eeb2f460bb95e202e088300b578c50f960372a44ce36`)
 - **Table `pex_vco_ring_first`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `3b1ff11879f8f562d1a0a5fd357d9adf2dd9d475bd2018f29e7ba73c708667e8`)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |

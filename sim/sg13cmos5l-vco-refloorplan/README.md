@@ -56,4 +56,5 @@ client stages the models and OSDI objects under `$PDK_ROOT` to the runner.
 (`2AMLogic/sg13cmos5l-pll` `sim/sg13cmos5l-vco-range` at `d399bc44`) for the
 netlists in `netlist-snapshots/34262859/`. `testbench/reduce.py --collect
 WORKDIR` copies the reports into `reports/grid-34262859/`, and `reduce.py`
-alone rebuilds `corners/grid-34262859/` from them.
+alone rebuilds `corners/grid-34262859/` from them. The committed grid is
+partial ([RECORD-003](records/RECORD-003-ring-first-row-pvt-grid-partial.md)).

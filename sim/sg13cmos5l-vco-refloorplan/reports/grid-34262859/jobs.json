@@ -1,0 +1,226 @@
+{
+ "main_sch": [
+  {
+   "shard": 0,
+   "job_id": "klt-sim-f8852f6d4626",
+   "units": 105,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 1,
+   "job_id": "klt-sim-c6f529227c59",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 2,
+   "job_id": "klt-sim-eaf24d981e39",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 3,
+   "job_id": "klt-sim-272e18fdf7e7",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 4,
+   "job_id": "klt-sim-436df7308c62",
+   "units": 105,
+   "client_state": "launching"
+  },
+  {
+   "shard": 5,
+   "job_id": "klt-sim-a4f683b8bf72",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 6,
+   "job_id": "klt-sim-d9fe07ef3f2e",
+   "units": 105,
+   "client_state": "launching"
+  },
+  {
+   "shard": 7,
+   "job_id": "klt-sim-e41d0e90a29f",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 8,
+   "job_id": "klt-sim-3d60b909a32f",
+   "units": 105,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 9,
+   "job_id": "klt-sim-4683d05fefd5",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 10,
+   "job_id": "klt-sim-7ea023c8fb18",
+   "units": 105,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 11,
+   "job_id": "klt-sim-7da009a908e2",
+   "units": 105,
+   "client_state": "collected"
+  }
+ ],
+ "main_ext": [
+  {
+   "shard": 0,
+   "job_id": "klt-sim-98faa7e98129",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 1,
+   "job_id": "klt-sim-15563f40c54e",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 2,
+   "job_id": "klt-sim-ac8f08f78b7e",
+   "units": 105,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 3,
+   "job_id": "klt-sim-d418c840b56b",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 4,
+   "job_id": "klt-sim-19b61af57857",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 5,
+   "job_id": "klt-sim-d96f479ba083",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 6,
+   "job_id": "klt-sim-8ec3888e3a9c",
+   "units": 105,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 7,
+   "job_id": "klt-sim-65e4c39c601b",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 8,
+   "job_id": "klt-sim-44ffd8d3d7cb",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 9,
+   "job_id": "klt-sim-786ae5eb3e4b",
+   "units": 105,
+   "client_state": "collected"
+  },
+  {
+   "shard": 10,
+   "job_id": "klt-sim-5401abca8892",
+   "units": 105,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 11,
+   "job_id": "klt-sim-8972450cf8f9",
+   "units": 105,
+   "client_state": "collected"
+  }
+ ],
+ "fill_sch": [
+  {
+   "shard": 0,
+   "job_id": "klt-sim-13d66056c015",
+   "units": 96,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 1,
+   "job_id": "klt-sim-f34486d93e50",
+   "units": 96,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 2,
+   "job_id": "klt-sim-9bdb376a34eb",
+   "units": 96,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 3,
+   "job_id": "klt-sim-87d4f36ca2dc",
+   "units": 96,
+   "client_state": "launching"
+  },
+  {
+   "shard": 4,
+   "job_id": "klt-sim-86dd53377987",
+   "units": 96,
+   "client_state": "collected"
+  },
+  {
+   "shard": 5,
+   "job_id": "klt-sim-538300c11d51",
+   "units": 96,
+   "client_state": "submitted"
+  }
+ ],
+ "fill_ext": [
+  {
+   "shard": 0,
+   "job_id": "klt-sim-10912d815db3",
+   "units": 96,
+   "client_state": "collected"
+  },
+  {
+   "shard": 1,
+   "job_id": "klt-sim-4934fe47e704",
+   "units": 96,
+   "client_state": "collected"
+  },
+  {
+   "shard": 2,
+   "job_id": "klt-sim-400f3a222ab1",
+   "units": 96,
+   "client_state": "submitted"
+  },
+  {
+   "shard": 3,
+   "job_id": "klt-sim-fc0d6c0c2182",
+   "units": 96,
+   "client_state": "launching"
+  },
+  {
+   "shard": 4,
+   "job_id": "klt-sim-4f3474f6f236",
+   "units": 96,
+   "client_state": "collected"
+  },
+  {
+   "shard": 5,
+   "job_id": "klt-sim-671833b34786",
+   "units": 96,
+   "client_state": "submitted"
+  }
+ ]
+}
