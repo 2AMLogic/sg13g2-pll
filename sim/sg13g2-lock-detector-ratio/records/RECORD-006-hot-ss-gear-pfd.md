@@ -126,8 +126,9 @@ toward a passing REF-leading assertion bracket.
   ([manifest](../corners/staged_pdk.sha256.csv)); candidate snapshot SHA-256
   `cfa49ac8e559f8489e7a8ce86d9f87c38d3b2c3484d40c82fd211e8ee244512d`, PFD export
   `8b5ae8e272b9607baceee735f7fbf8d83c5d02d48c061bf0d1b6ef5c137bd888`.
-- PDK ihp-sg13g2 store 0.3.0; staged names and digests match the manifest
-  (revision `5cccb161f7492697cfa52eb14dc03beb00bdca9e` as in RECORD-005).
+- PDK ihp-sg13g2 revision `5cccb161f7492697cfa52eb14dc03beb00bdca9e`. The
+  submitting host's PDK tree has no git metadata, so the revision rests on its
+  staged files (store 0.3.0) matching the manifest used in RECORD-005.
 - ngspice 47 (binary SHA-256
   `8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c`) on the
   Spot batch fleet, klt 0.10.9 runner. Client klt
