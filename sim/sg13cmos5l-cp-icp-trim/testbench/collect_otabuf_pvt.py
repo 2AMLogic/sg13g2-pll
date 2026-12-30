@@ -123,15 +123,31 @@ def reconcile(gid, req_rel, req, r):
     Returns (entry, problems); `entry` is the grid's part of grid-reconciliation.json.
     Every list in it names evidence that is missing, repeated or not the request's.
     """
-    units = expected_units(req)
+    return reconcile_units(gid, req_rel, req, r, expected_units(req))
+
+
+def reconcile_units(gid, req_rel, req, r, units, require_pass=False):
+    """`reconcile` for a corner expansion the caller has already made: `units` is
+    {corner_id: (process, supply_v, temp)}.
+
+    A failed limit or an errored unit is a result by default.  With `require_pass`
+    every measurement value must also be a finite number and every unit must pass,
+    and the entry names the ones that do not.
+    """
     declared = [m["name"] for m in req["measurements"]]
     rollup = [m["name"] for m in r["measurements"]]
     rows = r["corners"]
     ids = [c["corner_id"] for c in rows]
     missing, twice, undeclared, identity, unknown, graded = [], [], [], [], [], []
+    invalid_values, not_passed = [], []
     for c in rows:
         cid = c["corner_id"]
         names = [m["name"] for m in c["measurements"]]
+        if require_pass:
+            invalid_values += [f"{cid}:{m['name']}" for m in c["measurements"]
+                               if not is_num(m.get("value"))]
+            if c["status"] != "pass":
+                not_passed.append(cid)
         missing += [f"{cid}:{n}" for n in declared if n not in names]
         twice += [f"{cid}:{n}" for n in repeated(names)]
         undeclared += [f"{cid}:{n}" for n in sorted(set(names) - set(declared))]
@@ -159,11 +175,13 @@ def reconcile(gid, req_rel, req, r):
         "measurement_rows_expected": len(units) * len(declared),
         "measurement_rows_collected": sum(len(c["measurements"]) for c in rows),
         "measurement_rows_missing": missing,
+        **({"measurement_values_invalid": invalid_values} if require_pass else {}),
         "measurement_rows_duplicated": twice,
         "measurement_rows_undeclared": undeclared,
         "header_totals": header, "counted_totals": counted,
         "units_status_unknown": unknown,
         "units_status_differs_from_measurements": graded,
+        **({"units_not_passed": not_passed} if require_pass else {}),
     }
     problems = [f"{gid}: {key}: {', '.join(val)}" for key, val in entry.items()
                 if isinstance(val, list) and val]
