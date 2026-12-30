@@ -360,8 +360,12 @@ def cmd_ladder_build(a):
         todo = first_pass(load_est(a.est), fref)
     cor_of = {d.tag_of(c): c for c in corners()}
     i, n = map(int, a.shard.split("/"))
+    if n < 1 or not 0 <= i < n:
+        raise ValueError("expected --shard i/n with 0 <= i < n")
+    group = {tag: index for index, tag in enumerate(dict.fromkeys(row[0] for row in todo))}
     for k, (tag, start, frac, seconds) in enumerate(todo):
-        if k % n != i:
+        shard_key = group[tag] if a.shard_by_corner else k
+        if shard_key % n != i:
             continue
         cor = cor_of[tag]
         tstop = (int(seconds * fref) + 4) / fref
@@ -378,7 +382,7 @@ def cmd_ladder_build(a):
         units.append((uid, deck))
         meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
                          windows=list(d.signl_windows(tstop, fref)))
-    emit(a.work, units, meta, a.netlist, net, 1800, max_workers=16,
+    emit(a.work, units, meta, a.netlist, net, a.timeout, max_workers=16,
          outputs=("trace.tsv",) if a.trace else ())
 
 
@@ -894,6 +898,9 @@ def main():
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")
+    p.add_argument("--timeout", type=int, default=1800, help="per-deck engine time limit in seconds")
+    p.add_argument("--shard-by-corner", action="store_true",
+                   help="keep all widths and both starts of each corner on the same shard")
     p.add_argument("--pwl", action="store_true", help="spell out each REF/FB edge for a PFD solver retry")
     p.add_argument("--gear", action="store_true", help="use Gear integration of order at most two")
     p.add_argument("--trace", action="store_true", help="retain both native PFD trajectories in trace.tsv")

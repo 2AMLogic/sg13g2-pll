@@ -3,6 +3,7 @@ import argparse
 import contextlib
 import csv
 import io
+import json
 import math
 import sys
 import tempfile
@@ -235,6 +236,25 @@ class Grading(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires PFD"):
             t.ladder_deck(t.corners()[0], 0.2, 3.5e6, net, "a", 10e-6, trace=True)
 
+    def test_corner_shard_keeps_all_widths_and_both_starts(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            work = Path(tmp)
+            tags = [t.d.tag_of(c) for c in t.corners()[:3]]
+            points = work / "points.csv"
+            with points.open("w") as fh:
+                csv.writer(fh).writerows((tag, start, frac, 50e6, 2e-5) for start in ("a", "d")
+                                         for tag in tags for frac in (.17, .18))
+            args = argparse.Namespace(work=work, fref=50e6, netlist=t.SNAPSHOT, points=points,
+                                      shard="1/2", shard_by_corner=True, legacy_starts=False, timeout=3600,
+                                      stim="pfd", trace=True, trtol=1, gear=False, pwl=False)
+            t.cmd_ladder_build(args)
+            request = json.loads((work / "request/request.json").read_text())
+            self.assertEqual(request["options"]["timeout_s"], 3600)
+            units = request["decks"]
+            self.assertEqual(len(units), 4)
+            self.assertTrue(all(u["id"].startswith(tags[1] + "_") and u["outputs"] == ["trace.tsv"]
+                                for u in units))
+
     def test_result_must_come_from_the_request_deck(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             work = Path(tmp)
@@ -401,6 +421,49 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(self.observation(rows)["evidence"], "ambiguous late transition")
         with self.assertRaisesRegex(ValueError, "incomplete"):
             self.observation(rows[:-1])
+
+    def test_nondecaying_resolved_tail_invalidates_the_time_bound(self):
+        rows = self.blocks()
+        end = float(rows[-2]["vwin_final_avg_v"]) + .005
+        rows[-1].update(vwin_prev_avg_v=str(end - .0002), vwin_final_avg_v=str(end))
+        p = self.observation(rows)
+        self.assertEqual((p["settled"], p["max_effective_tau_us"]), (0, "nondecaying"))
+
+    def test_short_window_prediction_is_checked_even_inside_a_mixed_block(self):
+        rows = self.blocks()
+        rows[0].update(lock_min_v="0.01", lock_final_min_v="0.01", lock_final_max_v="0.02",
+                       vwin_prev_avg_v="2.4", vwin_final_avg_v="2.5")
+        p = self.observation(rows)
+        self.assertEqual((p["contradicted_calls"], p["settled"]), (1, 0))
+        self.assertEqual(p["evidence"], "earlier settled call contradicted")
+
+    def test_collector_binds_model_and_waveform_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            work = Path(tmp)
+            points = work / "width.csv"
+            points.write_text(f"{TAG},a,0.18,50000000,0.00002\n")
+            args = argparse.Namespace(work=work, fref=50e6, netlist=t.SNAPSHOT, points=points, shard="0/1",
+                                      shard_by_corner=False, legacy_starts=False, stim="pfd", trace=True,
+                                      trtol=1, gear=False, pwl=False, timeout=1800)
+            t.cmd_ladder_build(args)
+            (work / "pinned-request").symlink_to(work / "request", target_is_directory=True)
+            uid, = json.loads((work / "meta.json").read_text())
+            deck = work / "pinned-request" / (uid + ".sp")
+            unit = work / "out" / uid
+            unit.mkdir(parents=True)
+            models = {"models/test.lib": "abc"}
+            digest = sustained.sha(deck)
+            key = dict(engine="ngspice", outputs=["trace.tsv"], inputs={}, includes=models, deck_sha256=digest)
+            result = dict(id=uid, deck_sha256=digest, status="timeout", host_resolved=[])
+            receipt = dict(key=key, result=result, output_sha256={})
+            (unit / "unit.json").write_text(json.dumps(receipt))
+            rows = list(sustained.collect(work, models))
+            self.assertEqual([r[sustained.COLUMNS.index("run_status")] for r in rows], ["timeout"] * 2)
+            with self.assertRaisesRegex(ValueError, "model receipt mismatch"):
+                list(sustained.collect(work, {"models/test.lib": "different"}))
+            (unit / "trace.tsv").write_text("unbound waveform")
+            with self.assertRaisesRegex(ValueError, "trace digest mismatch"):
+                list(sustained.collect(work, models))
 
     def test_cycle_split_preserves_pulse_width_and_polarity(self):
         # A mesh with samples on both sides of the period edge. One trapezoidal
