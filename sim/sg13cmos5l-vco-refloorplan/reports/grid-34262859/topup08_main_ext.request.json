@@ -1,0 +1,199 @@
+{
+ "engine": "ngspice",
+ "netlist": "tb_topup08_main_ext.sp",
+ "models": {
+  "pdk": "ihp-sg13cmos5l",
+  "lib": "libs.tech/ngspice/models/cornerMOShv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "ss-resbcs",
+    "sections": [
+     "mos_ss",
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_bcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_wcs"
+     }
+    ]
+   }
+  ],
+  "temperature_c": [
+   125
+  ],
+  "params": {
+   "vsup": [
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63,
+    3.63
+   ],
+   "vc": [
+    0.3,
+    0.3,
+    0.9,
+    0.9,
+    1.5,
+    1.5,
+    2.1,
+    2.1,
+    2.7,
+    2.7,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    2.1,
+    2.1,
+    2.1,
+    2.1,
+    2.7,
+    2.7,
+    2.7,
+    2.7
+   ],
+   "b0on": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1
+   ],
+   "b1on": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "20p 300n"
+ },
+ "measurements": [
+  {
+   "name": "per4_s",
+   "spice": ".meas tran per4_s trig v(clk) val=1.5 rise=3 td=15n targ v(clk) val=1.5 rise=7 td=15n"
+  },
+  {
+   "name": "late4_s",
+   "spice": ".meas tran late4_s trig v(clk) val=1.5 rise=7 td=15n targ v(clk) val=1.5 rise=11 td=15n"
+  },
+  {
+   "name": "vhi_v",
+   "spice": ".meas tran vhi_v max v(clk) from=20n to=300n"
+  },
+  {
+   "name": "vlo_v",
+   "spice": ".meas tran vlo_v min v(clk) from=20n to=300n"
+  }
+ ],
+ "remote": {
+  "hosts": 1
+ },
+ "batch": {
+  "capacity_wait_s": 600
+ },
+ "options": {
+  "stage_model_inputs": true,
+  "osdi_preload": [
+   "/home/ubuntu/.cache/loom/session-scratch/facf3925-f67c-4cc2-b103-5b94976bc8e3/pdk759/trees/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+   "/home/ubuntu/.cache/loom/session-scratch/facf3925-f67c-4cc2-b103-5b94976bc8e3/pdk759/trees/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+   "/home/ubuntu/.cache/loom/session-scratch/facf3925-f67c-4cc2-b103-5b94976bc8e3/pdk759/trees/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+   "/home/ubuntu/.cache/loom/session-scratch/facf3925-f67c-4cc2-b103-5b94976bc8e3/pdk759/trees/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+   "/home/ubuntu/.cache/loom/session-scratch/facf3925-f67c-4cc2-b103-5b94976bc8e3/pdk759/trees/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi"
+  ],
+  "timeout_s": 600,
+  "threads_per_worker": 1
+ }
+}

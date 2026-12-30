@@ -129,7 +129,8 @@ def meas():
     return [{"name": k, "spice": f".meas tran {k} {v}"} for k, v in cards.items()]
 
 
-def request(work, name, variants, process, temps, params, step="20p", timeout=600):
+def request(work, name, variants, process, temps, params, step="20p", timeout=600,
+            hosts=None):
     root = Path(os.environ["PDK_ROOT"]).resolve()
     osdi = root / "ihp-sg13cmos5l/libs.tech/ngspice/osdi"
     req = {
@@ -141,7 +142,7 @@ def request(work, name, variants, process, temps, params, step="20p", timeout=60
         "analysis": {"kind": "tran", "args": f"{step} 300n"},
         "measurements": meas(),
         # One job per shard, so each stays inside the fleet's 3600 s job ceiling.
-        "remote": {"hosts": HOSTS[name.split("_")[0]]},
+        "remote": {"hosts": hosts or HOSTS[name.split("_")[0]]},
         "batch": {"capacity_wait_s": 600},
         "options": {
             "stage_model_inputs": True,

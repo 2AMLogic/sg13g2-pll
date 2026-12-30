@@ -416,9 +416,11 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
   separate evidence.** Here, `met` means
   that `klt pex` ran clean on a biased netlist. The requests declare no
   `limits`, so every `delta[].status` is `pass` regardless of the measured
-  shift. The re-floorplanned VCO reaches 0.680 of its schematic frequency at
-  this operating point. The #759 target is greater than 0.78, and its
-  135-condition grid and divider comparison are pending.
+  shift. The re-floorplanned VCO reaches 0.850 of its schematic frequency at
+  this operating point (#759 target: greater than 0.78). Its 135-condition
+  grid is a separate `klt sim` record, not part of this item
+  (`sim/sg13cmos5l-vco-refloorplan/records/RECORD-004-ring-first-row-pvt-grid-complete.md`);
+  the divider comparison is pending #735.
 - **One nominal corner, one operating point per block** (`mos_tt`/`typ`,
   27 C, 3.3 V). The PVT grids of the postlayout-pex-pvt campaign remain
   ngspice run records; this item cites the envelopes only. Multi-corner

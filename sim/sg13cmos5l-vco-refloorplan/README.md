@@ -52,9 +52,25 @@ client stages the models and OSDI objects under `$PDK_ROOT` to the runner.
 `run.sh` waits 600 s for capacity per request. On a busy fleet, add
 `--wait-for-capacity <seconds>` to its `klt sim` call.
 
+If units are still missing after `reduce.py`, resubmit only those:
+
+```sh
+export PDK_ROOT=/path/to/parent/of/pdk/trees
+python3 sim/sg13cmos5l-vco-refloorplan/testbench/topup.py WORKDIR
+(cd WORKDIR && klt sim --batch-set topup*.request.json -o out \
+    --max-in-flight 8 --capacity-retries 6 --format json > batch-set.json)
+python3 sim/sg13cmos5l-vco-refloorplan/testbench/reduce.py --collect WORKDIR
+```
+
+Use a fresh `WORKDIR` for each round. `reduce.py` stops on a report whose DUT,
+model or OSDI hashes are not those of its arm and of the committed campaign
+(`testbench/model-inputs.json`).
+
 `testbench/gen.py` writes the grid of the sibling reference bench
 (`2AMLogic/sg13cmos5l-pll` `sim/sg13cmos5l-vco-range` at `d399bc44`) for the
 netlists in `netlist-snapshots/34262859/`. `testbench/reduce.py --collect
 WORKDIR` copies the reports into `reports/grid-34262859/`, and `reduce.py`
-alone rebuilds `corners/grid-34262859/` from them. The committed grid is
-partial ([RECORD-003](records/RECORD-003-ring-first-row-pvt-grid-partial.md)).
+alone rebuilds `corners/grid-34262859-complete/` from them. The committed grid
+is complete ([RECORD-004](records/RECORD-004-ring-first-row-pvt-grid-complete.md));
+`corners/grid-34262859/` is the earlier partial reduction of
+[RECORD-003](records/RECORD-003-ring-first-row-pvt-grid-partial.md).
