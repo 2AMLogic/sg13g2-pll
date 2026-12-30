@@ -24,6 +24,29 @@ both sets of traces and supersedes the RECORD-004 table. A
 [screening table](corners/sustained-hot50/observations_flat.csv) notes flat tails;
 it grades no trip.
 
+[RECORD-006](records/RECORD-006-hot-ss-gear-pfd.md) adds 24.4 and 50 MHz runs
+at the same corners with `--gear --pwl --trtol 1`. Its
+[grid](corners/sustained-hot-gear/trips.csv) applies the same rule to all three
+sets of traces and supersedes the RECORD-005 table. The `a_grade` and
+`d_grade` columns report the band criterion. RECORD-006 also applies
+DR-015's 1% width limit to the bracket counts and identifies the mixed-settings
+assertion bracket at hot `res_wcs`, 50 MHz, REF leading.
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ gzip -dc corners/sustained-hot50/checkpoints.csv.gz | tail -n +2
+ gzip -dc corners/sustained-hot-gear/checkpoints.csv.gz | tail -n +2) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained-hot-gear/observations.csv
+cmp W/trips.csv corners/sustained-hot-gear/trips.csv
+```
+
+To rebuild these decks, follow the hot-corner sequence below with
+`corners/sustained-hot-gear/requests-and-receipts.tar.xz` (`tar -xJf`), job names
+`bcs50`, `wcs50`, `m24`, `f24` and `f50`, frequency `24.4e6` for `m24` and `f24`,
+and the extra flags `--gear --pwl --trtol 1`.
+
 ## Replay the hot-corner grids
 
 ```bash

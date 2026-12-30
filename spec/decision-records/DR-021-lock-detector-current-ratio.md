@@ -8,6 +8,7 @@
   [ratio RECORD-003](../../sim/sg13g2-lock-detector-ratio/records/RECORD-003-settling-rule-50mhz-near.md),
   [ratio RECORD-004](../../sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md),
   [ratio RECORD-005](../../sim/sg13g2-lock-detector-ratio/records/RECORD-005-hot-ss-50mhz-pfd.md),
+  [ratio RECORD-006](../../sim/sg13g2-lock-detector-ratio/records/RECORD-006-hot-ss-gear-pfd.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -33,19 +34,20 @@ floors. RECORD-004 tests the two PFD polarities cycle by cycle at
 `mos_ff_res_wcs_cap_wcs_m40_3p6V`, where the estimated 50 MHz release
 lies 44 ps below the ceiling. RECORD-005 adds 50 MHz traces at
 `mos_ss_res_wcs_cap_wcs_125_3V` and `mos_ss_res_bcs_cap_bcs_125_3V`, the
-estimated assertion and release minima. Its
-[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-hot50/trips.csv)
+estimated assertion and release minima. RECORD-006 repeats those corners
+with GEAR and `trtol=1` and adds 24.4 MHz. Its
+[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point
 under the RECORD-004 settling rule.
 
 | MHz | Pass | Miss | Unresolved | Missing |
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 2 | 268 |
-| 24.4 | 0 | 0 | 2 | 268 |
+| 24.4 | 0 | 0 | 6 | 264 |
 | 50 | 0 | 0 | 4 | 266 |
 
-At the two hot corners the final LOCK rails of all 40 first-pass traces
-change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and
+At the two hot corners at 50 MHz the final LOCK rails of RECORD-005's 40
+first-pass traces (TRAP) change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and
 0.2744 for release, inside both bands. These are screening observations where
 the settling rule does not accept the point. The rule also has a structural
 limit at 50 MHz: its projected-travel term is at least 100 mV, so a width that
@@ -55,8 +57,10 @@ still cross the threshold. RECORD-005 lists flat tails as screening
 observations; they bound no trip.
 
 The smallest measured lower bound on separation is 2.01 ns at
-`mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, FB leading, against 1.472 ns required. The missing coverage leaves carry-forward
-open. No verified requirement failure excludes the ratio candidate.
+`mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, FB leading, against 1.472 ns required.
+That row meets the bracket, separation and steady-flag tests, and stays
+unresolved on unsettled attempts at other widths. The missing coverage leaves
+carry-forward open. No verified requirement failure excludes the ratio candidate.
 
 The 3.5 MHz discharged-start trace at 0.18990 period supports the 40 µs
 projection at that width. A charged-start trace at 0.28490 period has
@@ -69,6 +73,14 @@ the REF-leading release upper bound is 0.35780 period. The FB-leading
 flag switched high at 0.37000, but subsequent reverse drift leaves that
 edge open. At 24.4 MHz the 0.21500-period REF-leading assertion trial
 also reversed drift while LOCK stayed high.
+
+Four near-trip widths end on different LOCK rails between TRAP/PULSE and
+GEAR/PWL/`trtol=1` (RECORD-006). The TRAP attempts are unsettled. At hot
+`res_wcs`, 50 MHz, REF leading, the combined assertion bracket meets the
+band and width criteria using one edge from each setting. Each setting
+alone supplies a one-sided bound. Measuring a shift in the settled trip
+requires two-sided settled bounds under both settings. A carry-forward
+decision still needs a tolerance convergence check at the bracketing widths.
 
 RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a

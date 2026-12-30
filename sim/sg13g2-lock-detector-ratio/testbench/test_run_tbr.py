@@ -9,6 +9,7 @@ import math
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -498,6 +499,104 @@ class SustainedTrace(unittest.TestCase):
                     frac = row[f"{code}_{side}_frac"]
                     if frac != "NA":
                         self.assertIn((row["corner_tag"], row["fref_hz"], row["sign"], start, state, frac), edges)
+
+    def test_hot_gear_grid_replays_from_all_three_checkpoint_sets(self):
+        corners = t.HERE.parent / "corners"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = Path(tmp) / "checkpoints.csv"
+            data = (corners / "sustained/checkpoints.csv").read_bytes()
+            for name in ("sustained-hot50", "sustained-hot-gear"):
+                with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as new:
+                    new.readline()
+                    data += new.read()
+            merged.write_bytes(data)
+            points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+            sustained.replay(merged, points, trips)
+            for out, name in ((points, "observations"), (trips, "trips")):
+                self.assertEqual(out.read_bytes(), (corners / f"sustained-hot-gear/{name}.csv").read_bytes())
+
+    def test_hot_gear_record_counts_only_brackets_within_the_width_limit(self):
+        bench = t.HERE.parent
+        record = (bench / "records/RECORD-006-hot-ss-gear-pfd.md").read_text().splitlines()
+        limit = Decimal(str(t.MAX_BRACKET))
+        for number, campaign in (("005", "sustained-hot50"), ("006", "sustained-hot-gear")):
+            with (bench / "corners" / campaign / "trips.csv").open() as fh:
+                grid = list(csv.DictReader(fh))
+            for prefix, trip in (("a", "Assertion"), ("d", "Release")):
+                in_band = [r for r in grid if r[f"{prefix}_grade"] == "pass"]
+                narrow = sum(Decimal(r[f"{prefix}_hi_frac"]) - Decimal(r[f"{prefix}_lo_frac"]) <= limit
+                             for r in in_band)
+                self.assertIn(f"| RECORD-{number} | {trip} | {len(in_band)} | {narrow} |", record)
+
+    def test_hot_wcs_ref_leading_assertion_by_setting_and_duration(self):
+        corners = t.HERE.parent / "corners"
+        tag = "mos_ss_res_wcs_cap_wcs_125_3V"
+
+        def target(row):
+            return row["corner_tag"] == tag and float(row["fref_hz"]) == 50e6 and row["sign"] == "pos"
+
+        trap, gear = "sustained-hot50", "sustained-hot-gear"
+        checkpoints = {}
+        for campaign in (trap, gear):
+            with gzip.open(corners / campaign / "checkpoints.csv.gz", "rt", newline="") as archive:
+                checkpoints[campaign] = [r for r in csv.DictReader(archive)
+                                         if target(r) and r["start"] == "discharged"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source, points, trips = (Path(tmp) / name for name in ("checkpoints.csv", "points.csv", "trips.csv"))
+
+            def replay(rows):
+                with source.open("w", newline="") as fh:
+                    writer = csv.DictWriter(fh, sustained.COLUMNS)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                sustained.replay(source, points, trips)
+                with trips.open() as fh:
+                    return next(r for r in csv.DictReader(fh) if target(r))
+
+            for campaign, bounds, rail in (
+                (trap, ("NA", "0.13980"), ("OUT", "0")),
+                (gear, ("0.13480", "NA"), ("IN", "1")),
+            ):
+                with self.subTest(campaign=campaign):
+                    bracket = replay(checkpoints[campaign])
+                    self.assertEqual((bracket["a_lo_frac"], bracket["a_hi_frac"], bracket["a_grade"]),
+                                     (*bounds, "unresolved"))
+                    with points.open() as fh:
+                        selected = next(r for r in csv.DictReader(fh)
+                                        if r["tau_frac"] == "0.13480" and float(r["tstop_s"]) == 6.008e-5)
+                    self.assertEqual((selected["state"], selected["settled"]), rail)
+
+            # Only a tie at the longest duration excludes a width for conflicting repeats.
+            conflict = "conflicting states"
+            margin = "final VWIN margin insufficient"
+            for omitted, reasons in (
+                (None, [conflict, margin]),
+                ((gear, 6.008e-5), [margin]),
+                ((trap, 6.008e-5), [conflict, margin]),
+                ((trap, 0.00010008), [conflict, "conflicting repeats at equal duration"]),
+            ):
+                with self.subTest(omitted=omitted):
+                    included = []
+                    for campaign, rows in checkpoints.items():
+                        for row in rows:
+                            attempt = (campaign, float(row["tstop_s"]))
+                            if row["tau_frac"] != "0.13480" or attempt != omitted:
+                                included.append(row)
+                    bracket = replay(included)
+                    self.assertEqual((bracket["a_lo_frac"], bracket["a_hi_frac"]), ("0.12990", "0.13980"))
+                    prefix = "discharged 0.13480: "
+                    self.assertEqual([note for note in bracket["note"].split("; ") if note.startswith(prefix)],
+                                     [prefix + reason for reason in reasons])
+
+        with (corners / "sustained-hot-gear/trips.csv").open() as fh:
+            combined = next(r for r in csv.DictReader(fh) if target(r))
+        self.assertEqual((combined["a_lo_frac"], combined["a_hi_frac"], combined["a_grade"], combined["verdict"]),
+                         ("0.12990", "0.13980", "pass", "unresolved"))
+        record = (t.HERE.parent / "records/RECORD-006-hot-ss-gear-pfd.md").read_text()
+        report_row = next(line for line in record.splitlines() if line.startswith("| res_wcs, 50 | pos |"))
+        self.assertIn("0.12990 (2.598) GEAR / 0.13980 (2.796) TRAP", report_row)
+        self.assertIn("pass (mixed settings)", report_row)
 
     def test_hot50_grids_replay_and_the_flat_tail_screen_grades_nothing(self):
         corners = t.HERE.parent / "corners"
