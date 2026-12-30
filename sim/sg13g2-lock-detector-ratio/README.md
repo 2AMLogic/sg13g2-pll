@@ -11,6 +11,63 @@ settling rule and adds PFD points; its grades are
 [810-row table](corners/trips.csv) covers the expected grid. Missing denotes
 an absent trip observation for at least one start. Estimates only place widths.
 
+[RECORD-004](records/RECORD-004-cold-pfd-trajectories.md) checks the drive on
+every simulated clock cycle of its cold-corner runs. Its [trip table](corners/sustained/trips.csv)
+contains measured bounds, matched delays and a reason for every gap. The last
+two columns preserve RECORD-003's provisional verdict and notes for the same
+frequency, PVT and sign.
+
+## Replay the sustained trajectories
+
+Run these commands from this bench directory. The checkpoint table records
+both signs, including incomplete trajectories. Each block contains the extrema
+of all its per-cycle drive measurements and the count of cycles that failed.
+Replay checks coverage through the scheduled stop before grading a completed
+run. Separate deck and waveform hashes identify repeats at the same width.
+
+```bash
+mkdir -p W
+python3 -B testbench/test_run_tbr.py
+python3 -B testbench/sustained.py replay corners/sustained/checkpoints.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained/observations.csv
+cmp W/trips.csv corners/sustained/trips.csv
+```
+
+To collect new trajectories, pass `--stim pfd --trace` to `ladder-build`.
+Stage the pinned models as below. A completed deck has a native `trace.tsv`
+and a klt `unit.json` receipt. `--split-signs` puts each PFD polarity in
+its own deck when one copy's convergence failure interrupts the other. The
+collector checks the stamped request, the staged deck hash, all model and OSDI hashes in the receipt, and the waveform
+hash before reducing it. Pass each attempt's work directory separately.
+
+```bash
+python3 -B testbench/sustained.py collect W/checkpoints.csv W/first W/retry
+python3 -B testbench/sustained.py replay W/checkpoints.csv W/points.csv W/trips.csv
+```
+
+The [archived requests and receipts](corners/sustained/requests-and-receipts.tar.gz)
+contain each run's original five-column points file, stamped source decks,
+request and metadata, plus each deck's klt receipt and ngspice output streams.
+The checkpoints identify each original native waveform by SHA-256. Rerun
+the archived decks with the pinned models and engine to regenerate the
+full solver mesh. The
+[engine reports](corners/sustained/reports/) use the same run names.
+To repeat a specific run, unpack into a fresh work directory. This example
+repeats the 3.5 MHz PWL retry. Use the SG13G2 v0.3.0 model and compiled
+OSDI bytes identified in the [manifest](corners/staged_pdk.sha256.csv).
+
+```bash
+mkdir -p W
+tar -xzf corners/sustained/requests-and-receipts.tar.gz -C W
+job=W/cold35_pwl
+python3 -B ../sg13g2-lock-detector-window/testbench/run_tb303.py stage-models "$job" "$PDK_ROOT/ihp-sg13g2"
+diff <(cut -d, -f1,3 "$job/pinned-request/staged_pdk.sha256.csv" | tr -d '\r' | sort) \
+     <(cut -d, -f1,3 corners/staged_pdk.sha256.csv | tr -d '\r' | sort)
+klt sim "$job/pinned-request/request.json" --backend local --max-workers 1 \
+  -o "$job/out" --report-out "$job/out/report.json"
+python3 -B testbench/sustained.py collect W/one-run.csv "$job"
+```
+
 ## Replay without a simulator
 
 From this directory, regenerate the table and a headerless follow-up list.
@@ -83,6 +140,8 @@ and never yields `pass` or `miss` from the ladder. Qualification needs
 bracketing and near-trip widths, using a `--points` file.
 
 ```bash
+mkdir -p W
+B=testbench/run_tbr.py
 N=netlist-snapshots/lock_detector_ratio.spice
 T=../sg13g2-lock-detector-window/testbench/run_tb303.py
 python3 "$B" delay-build W/delay "$N"
@@ -93,8 +152,26 @@ python3 "$B" bal-build W/err "$N" --drive ERR
 python3 "$B" bal-build W/wide "$N" --drive WIDE
 ```
 
-For each work directory, e.g. `job=W/delay`, use the batch backend.
-The ladder builder accepts `--shard 0/4` through `--shard 3/4` to split long runs.
+For a drive-verified fleet shard, start with all three estimate files and
+request both PFD traces. This example generates nine complete corners at
+50 MHz. The remaining indices are 1/15 through 14/15. Repeat at the other
+two frequencies with their own points files and work directories. With this
+point order, the predicted extrema at each frequency fall on shard 13/15
+for the hot assertion minimum, 7/15 for the hot release minimum and
+5/15 for the cold upper-edge candidate.
+The short first pass can confirm a transition moving away from its flip threshold.
+Extend unresolved points to test the 40 µs bound against their continuation.
+
+```bash
+python3 "$B" points W/placed.csv 50e6 --seconds 20e-6 \
+  --est corners/balance_estimate_err_{partial,remaining,retry3}.csv
+job=W/grid50_0
+python3 "$B" ladder-build "$job" 50e6 "$N" --points W/placed.csv --stim pfd \
+  --trace --gear --pwl --trtol 1 --timeout 3600 --shard-by-corner --shard 0/15
+```
+
+Stage and submit each grid work directory to the batch backend. Omitting
+`--shard-by-corner` reproduces RECORD-003's point-index shards.
 
 ```bash
 python3 "$T" stage-models "$job" "$PDK_ROOT/ihp-sg13g2"

@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 2,
+  "passed": 0,
+  "errored": 1,
+  "timed_out": 1,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780",
+      "status": "timeout",
+      "exit_code": null,
+      "timed_out": true,
+      "duration_s": 1800.192,
+      "engine_version": null,
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780.sp",
+      "deck_sha256": "792e221d754178904220ced8ba5cb13fdcb222979592a691d8646a324e1f18bb",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f35780/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "trace.tsv"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "timeout",
+          "message": "ngspice did not complete within 1800s, killed -- partial streams preserved"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f34780",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 589.246,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f34780.sp",
+      "deck_sha256": "03a491a1494149b5a28ba232ca4abda5f03ce23eec1451ec765301d061e299ee",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f34780/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_50M_d_f34780/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 7.6815e-06, timestep = 1e-21: trouble with node \"xppb.xed_up.xd5\"\nrun simulation(s) aborted\nError: incomplete or empty netlist\n       or no \".plot\", \".print\", or \".fourier\" lines in batch mode;\nno simulations run!"
+        }
+      ]
+    }
+  ],
+  "outdir": "/workspace/cache/builder-762.50c8baef/cold50_release/out",
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "max_workers": 1,
+    "engine_host": "local"
+  }
+}

@@ -1,11 +1,12 @@
 # DR-021: screen an ERR-steered current ratio for the lock detector
 
 - **Status**: proposed
-- **Date**: 2026-12-29
+- **Date**: proposed 2026-12-29, evidence updated 2026-12-30
 - **Decided by**: pending #296, proposed under #762
 - **Evidence**: [ratio RECORD-001](../../sim/sg13g2-lock-detector-ratio/records/RECORD-001-ratio-current-screen.md),
   [ratio RECORD-002](../../sim/sg13g2-lock-detector-ratio/records/RECORD-002-delay-balance-pfd.md),
   [ratio RECORD-003](../../sim/sg13g2-lock-detector-ratio/records/RECORD-003-settling-rule-50mhz-near.md),
+  [ratio RECORD-004](../../sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -26,27 +27,45 @@ charges the capacitor. Active-low LOCK adds three units while locked.
 At balance the error duty approaches the charge/discharge current ratio.
 Switching delay, compliance, ripple and feedback move both crossings.
 
-**Outcome: neither "carry forward" nor "return to #296" is supported yet**
-(RECORD-003). All 135 delay pairs clear both 2.5 ns floors. No PFD-driven row
-is a settled miss. No row is a pass, because brackets are wider than 1% of
-T_ref or a side is unobserved. Coverage is incomplete: missing rows number 48
-at 3.5 MHz, 266 at 24.4 MHz and 231 at 50 MHz, of 270 each. The extreme corners
-are not confirmed. Aborts and fleet gaps alone do not reject the candidate, so
-keep #296 open. Current-balance estimates cover 135/135 corners; the thinnest
-estimated margin is the 0.37 release ceiling at 50 MHz. The returned 50 MHz PFD
-points put release below the estimate where they settle. Grading now uses the
-bounded settling rule in RECORD-003, which was defined after RECORD-002 had
-shown the previous rule's defect; its relaxation-time bound rests on one
-single-corner probe. Six saved PFD observations had the complementary pulse
-width and are excluded; the remaining saved ones have not had their drive
-checked, so their brackets are provisional.
+**Outcome remains open.** All 135 SG13G2 delay pairs clear both 2.5 ns
+floors. RECORD-004 tests the two PFD polarities cycle by cycle at
+`mos_ff_res_wcs_cap_wcs_m40_3p6V`, where the estimated 50 MHz release
+lies 44 ps below the ceiling. Its [strict grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv)
+gives the measured bounds and outstanding evidence for every operating point.
+The two 125 °C, 3.0 V lower-edge candidates still need equivalent traces at
+`mos_ss_res_wcs_cap_wcs_125_3V` for assertion and
+`mos_ss_res_bcs_cap_bcs_125_3V` for release.
+
+
+| MHz | Pass | Miss | Unresolved | Missing |
+|---:|---:|---:|---:|---:|
+| 3.5 | 0 | 0 | 2 | 268 |
+| 24.4 | 0 | 0 | 2 | 268 |
+| 50 | 0 | 0 | 2 | 268 |
+
+The smallest measured lower bound on separation is 29.7 ns at the cold
+corner, 3.5 MHz, with both signs. The missing coverage leaves carry-forward
+open. No verified requirement failure excludes the ratio candidate.
+
+The 3.5 MHz discharged-start trace at 0.18990 period supports the 40 µs
+projection at that width. A charged-start trace at 0.28490 period has
+local effective decay times up to 105.4 µs. Both signs held LOCK low for
+353 driven cycles, but the bounded rule alone cannot qualify this width.
+At 3.5 MHz both assertion brackets span exactly 0.01000 period. The
+FB-leading release bracket also meets that width at 0.29385–0.30385.
+Other near-trip widths still lack confirmed rail stability. At 50 MHz
+both signs released by 0.37000 period on verified pulses.
+
+RECORD-003 provides the earlier provisional grid. Six saved observations
+had complementary PFD pulses. The remaining saved widths that lacked a
+drive check still require a measurement before they can bound a trip.
 
 Carrying forward needs zero measured misses and zero missing PFD rows, settled
 confirmation at the extremes and an explicit unresolved list. Returning to #296
 needs a named binding requirement that the screened candidates fail, with
 evidence identifying the condition.
 
-Relation to earlier records: DR-006 accepts that the committed detector's trip
+DR-006 accepts that the committed detector's trip
 depends on f_ref because it is an absolute delay window. This mechanism
 replaces that absolute time with a current ratio, a fraction of T_ref, so it
 would supersede that acceptance for SG13G2 only if adopted. It aims at
@@ -71,11 +90,10 @@ must decide if a functional minimum pulse window is required before adoption.
 
 Budget roughly 75 µA static bias pending measurement. Check current matching
 and compliance, the narrowed Schmitt feedback and late transitions on both
-signs. Complete the candidate delay sweep, all three frequency ladders,
-settled worst cases and the PFD bench before selecting a schematic. Layout,
-paired mismatch and wrapper qualification follow separately. The candidate
-delay sweep is complete; the rest of that list is not. The current
-ratio principle carries over to SG13CMOS5L. Rebuild its mirrors, resistor,
+signs. Complete the two-sign PFD ladders and confirm the measured worst
+cases at all three frequencies before selecting a schematic. Layout, paired
+mismatch and wrapper qualification follow separately. The current ratio
+principle carries over to SG13CMOS5L. Rebuild its mirrors, resistor,
 capacitor and Schmitt sizing for that process, then repeat the complete
 two-sign and delay grids on the declared pins under DR-015 Decision 3a.
 All SG13CMOS5L results for this mechanism are outstanding.

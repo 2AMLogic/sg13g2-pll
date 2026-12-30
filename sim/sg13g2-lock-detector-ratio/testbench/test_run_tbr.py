@@ -401,7 +401,8 @@ class SustainedTrace(unittest.TestCase):
                        err_duty_min=".18", err_duty_max=".18", signed_duty_min=".18", signed_duty_max=".18",
                        signed_pulses_min="1", signed_pulses_max="1", vwin_prev_avg_v=str(voltage(end - 2)),
                        vwin_final_avg_v=str(voltage(end)), lock_min_v="3.25", lock_max_v="3.30",
-                       lock_final_min_v="3.25", lock_final_max_v="3.30")
+                       lock_final_min_v="3.25", lock_final_max_v="3.30",
+                       lock_last4_min_v="3.25", lock_last4_max_v="3.30")
             rows.append(row)
         return rows
 
@@ -437,12 +438,44 @@ class SustainedTrace(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete"):
             self.observation(rows[:-1])
 
+    def test_published_grid_replays_and_every_numeric_edge_has_a_verified_copy(self):
+        source = t.HERE.parent / "corners/sustained"
+        with tempfile.TemporaryDirectory() as tmp:
+            points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+            sustained.replay(source / "checkpoints.csv", points, trips)
+            self.assertEqual(points.read_bytes(), (source / "observations.csv").read_bytes())
+            self.assertEqual(trips.read_bytes(), (source / "trips.csv").read_bytes())
+            with points.open() as f:
+                edges = {(p["corner_tag"], p["fref_hz"], p["sign"], p["start"], p["state"], p["tau_frac"])
+                         for p in csv.DictReader(f) if p["settled"] == "1" and p["run_status"] == "pass"
+                         and p["bad_drive_cycles"] == "0"}
+            with trips.open() as f:
+                grid = list(csv.DictReader(f))
+        keys = {(r["corner_tag"], float(r["fref_hz"]), r["sign"]) for r in grid}
+        self.assertEqual(keys, {(t.d.tag_of(c), f, s) for c in t.corners() for f in t.FREFS for s in ("pos", "neg")})
+        self.assertEqual(len(grid), len(keys))
+        for row in grid:
+            for code, start in (("a", "discharged"), ("d", "charged")):
+                for side, state in (("lo", "IN"), ("hi", "OUT")):
+                    frac = row[f"{code}_{side}_frac"]
+                    if frac != "NA":
+                        self.assertIn((row["corner_tag"], row["fref_hz"], row["sign"], start, state, frac), edges)
+
     def test_remaining_travel_uses_only_the_same_rail(self):
         # At 3.5 MHz a 1 mV two-period drift projects a further 70 mV.
         ex = sustained.travel_excess(["IN", "IN", "TOG", "OUT"],
                                      [2.45, 2.35, 0.8, 0.1], [-.001] * 4, 3.5e6)
         self.assertEqual(set(ex), {0})
         self.assertAlmostEqual(ex[0], .030)
+
+    def test_post_transition_drift_requires_four_clean_cycles_and_a_clean_continuation(self):
+        rows = self.blocks(n=3)
+        rows[0].update(lock_min_v="0.01", vwin_prev_avg_v="1.05", vwin_final_avg_v="1.04")
+        for row in rows[1:]:
+            row.update(vwin_prev_avg_v="1.03", vwin_final_avg_v="1.03")
+        self.assertEqual(self.observation(rows)["evidence"], "moving away, sustained rail")
+        rows[0]["lock_last4_min_v"] = "0.01"
+        self.assertEqual(self.observation(rows)["settled"], 0)
 
     def test_nondecaying_resolved_tail_invalidates_the_time_bound(self):
         rows = self.blocks()
@@ -510,6 +543,12 @@ class SustainedTrace(unittest.TestCase):
         self.assertAlmostEqual(good[0], .2)
         self.assertTrue(good[-1])
         self.assertFalse(bad[-1])
+        # A short pulse in the opposite direction can hide inside the duty tolerance.
+        opposite = [r.copy() for r in isolated]
+        opposite[len(opposite) // 2][2] = -.8
+        extra = sustained.cycle_stats(opposite, 1, 3, .2)
+        self.assertTrue(t.drive_ok(extra[1], .2))
+        self.assertFalse(extra[-1])
         with self.assertRaisesRegex(ValueError, "does not end"):
             list(sustained.periods(trace(), ("pa", "na"), 1, 3))
 

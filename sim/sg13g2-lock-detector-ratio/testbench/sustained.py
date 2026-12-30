@@ -21,9 +21,10 @@ COLUMNS = [
     "unit_id", "deck_sha256", "trace_sha256", "corner_tag", "fref_hz", "sign", "start", "tau_frac",
     "tstop_s", "run_status", "first_cycle", "end_cycle", "bad_drive_cycles",
     "err_duty_min", "err_duty_max", "signed_duty_min", "signed_duty_max",
-    "signed_pulses_min", "signed_pulses_max",
+    "signed_pulses_min", "signed_pulses_max", "signed_level_min",
     "vwin_prev_avg_v", "vwin_final_avg_v", "vwin_min_v", "vwin_max_v",
     "lock_min_v", "lock_max_v", "lock_final_min_v", "lock_final_max_v",
+    "lock_last4_min_v", "lock_last4_max_v",
 ]
 DATA = COLUMNS[COLUMNS.index("first_cycle"):]
 IDENTITY = COLUMNS[:COLUMNS.index("first_cycle")]
@@ -91,19 +92,21 @@ def cycle_stats(points, offset, supply, frac):
         pulses += left[offset + 1] < 0.5 <= right[offset + 1]
     err, signed, vwin = area
     err /= supply
-    ok = pulses == 1 and bench.drive_ok(err, frac) and bench.drive_ok(signed, frac)
+    signed_min = min(p[offset + 1] for p in points)
+    ok = pulses == 1 and signed_min > -0.5 and bench.drive_ok(err, frac) and bench.drive_ok(signed, frac)
     return (err, signed, vwin, min(p[offset + 2] for p in points),
             max(p[offset + 2] for p in points), min(p[offset + 3] for p in points),
-            max(p[offset + 3] for p in points), pulses, ok)
+            max(p[offset + 3] for p in points), pulses, signed_min, ok)
 
 
 def checkpoint(first, cycles):
-    err, signed, vwin, wmin, wmax, lmin, lmax, pulses, ok = zip(*cycles)
+    err, signed, vwin, wmin, wmax, lmin, lmax, pulses, signed_min, ok = zip(*cycles)
     prev = sum(vwin[-4:-2]) / 2 if len(cycles) >= 4 else "NA"
     final = sum(vwin[-2:]) / 2 if len(cycles) >= 4 else "NA"
     values = [first, first + len(cycles), ok.count(False), min(err), max(err),
-              min(signed), max(signed), min(pulses), max(pulses), prev, final, min(wmin), max(wmax), min(lmin), max(lmax),
-              min(lmin[-2:]), max(lmax[-2:])]
+              min(signed), max(signed), min(pulses), max(pulses), min(signed_min),
+              prev, final, min(wmin), max(wmax), min(lmin), max(lmax),
+              min(lmin[-2:]), max(lmax[-2:]), min(lmin[-4:]), max(lmax[-4:])]
     return [repr(v) if isinstance(v, float) else v for v in values]
 
 
@@ -238,7 +241,7 @@ def point(blocks, vsup, thresholds, imax):
     end = 1
     bad = 0
     states, away, mean, stops = [], [], [], []
-    window_states, bounded = [], []
+    window_states, drift_states, bounded = [], [], []
     for row in blocks:
         if ([row[col] for col in IDENTITY] != identity or int(row["first_cycle"]) != end
                 or int(row["end_cycle"]) < end or int(row["end_cycle"]) > expected):
@@ -249,7 +252,8 @@ def point(blocks, vsup, thresholds, imax):
             nbad = int(row["bad_drive_cycles"])
             ranges_ok = all(bench.drive_ok(float(row[k]), frac) for k in
                             ("err_duty_min", "err_duty_max", "signed_duty_min", "signed_duty_max"))
-            pulses_ok = row["signed_pulses_min"] == row["signed_pulses_max"] == "1"
+            pulses_ok = (row["signed_pulses_min"] == row["signed_pulses_max"] == "1"
+                         and float(row["signed_level_min"]) > -0.5)
             if not (0 <= nbad <= count) or (nbad == 0) != (ranges_ok and pulses_ok):
                 raise ValueError("inconsistent PFD verification counts for " + first["unit_id"])
             bad += nbad
@@ -262,8 +266,12 @@ def point(blocks, vsup, thresholds, imax):
         g.update(x_lock_min=float(row["lock_final_min_v"]), x_lock_max=float(row["lock_final_max_v"]))
         window_state, settled = bench.copy_state(g, "x", vsup, thresholds, frac, freq, i_max=imax)
         window_states.append(window_state)
+        # Both two-period VWIN averages must lie on this rail for a drift
+        # observation to support a call immediately after a transition.
+        g.update(x_lock_min=float(row["lock_last4_min_v"]), x_lock_max=float(row["lock_last4_max_v"]))
+        drift_states.append(bench.d.signl_copy_state(g, "x", vsup))
         states.append(state)
-        away.append((v2 - v1) if state == "IN" else (v1 - v2))
+        away.append((v2 - v1) if window_state == "IN" else (v1 - v2))
         bounded.append(settled)
         mean.append(v2)
         stops.append(end)
@@ -288,17 +296,27 @@ def point(blocks, vsup, thresholds, imax):
     elif contradicted:
         why = "earlier settled call contradicted"
     elif not bounded[-1]:
-        why = "settling unconfirmed"
+        why = "final VWIN margin insufficient"
     else:
-        why = "settling unconfirmed"
+        why = "settling call lacks confirming continuation"
         # A mixed earlier block is a possible crossing. Only the uninterrupted
         # final rail can confirm a prediction, including when checking rule (a).
         start = 1 + max((i for i, st in enumerate(states) if st != state), default=-1)
         tail_taus = [tau for j, tau in taus.items() if j >= start + 2]
         tail_overshoot = any(v > 0 for j, v in excess.items() if j >= start)
+        if tail_overshoot:
+            why = "40 us travel projection exceeded"
+        elif tail_taus and max(tail_taus) > bench.TAU_MAX:
+            why = "40 us decay bound unsupported on final rail"
+        elif not tail_taus and stops[-1] - stops[start] >= round(bench.TAU_MAX * freq):
+            why = "no resolved decay on final rail"
         direction = 1 if state == "IN" else -1
         mean_steps = [direction * (b - a) for a, b in zip(mean, mean[1:])]
-        for i in range(start, len(states) - 1):
+        # A transition early in the preceding block can leave its final
+        # four cycles entirely on the new rail. Every subsequent full
+        # block must hold that same rail to confirm the measured drift.
+        drift_start = start - 1 if start and drift_states[start - 1] == state else start
+        for i in range(drift_start, len(states) - 1):
             if (away[i] > bench.DRIFT_RES and min(away[i:]) >= -bench.DRIFT_RES
                     and min(mean_steps[i:]) >= -bench.DRIFT_RES):
                 why, settled = "moving away, sustained rail", 1
@@ -322,6 +340,8 @@ def point(blocks, vsup, thresholds, imax):
 
 
 def replay(path, points_path, trips_path):
+    if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
+        raise ValueError("checkpoint, observation and grid paths must be distinct")
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
     groups = defaultdict(dict)
@@ -334,6 +354,7 @@ def replay(path, points_path, trips_path):
             if group.setdefault(int(row["first_cycle"]), row) != row:
                 raise ValueError("conflicting checkpoints for " + row["unit_id"])
     raw, points = [], []
+    settling_notes = defaultdict(dict)
     for group in groups.values():
         blocks = [group[k] for k in sorted(group)]
         last = blocks[-1]
@@ -346,10 +367,15 @@ def replay(path, points_path, trips_path):
         status = p["run_status"]
         if status == "pass":
             status = "wrong PFD drive" if p["bad_drive_cycles"] else "ok"
+        if status == "ok" and not p["settled"]:
+            label = f"{p['start']} {frac:.5f}"
+            notes = settling_notes[freq, tag, p["sign"]]
+            stop = float(p["tstop_s"])
+            if label not in notes or stop >= notes[label][0]:
+                notes[label] = stop, f"{label}: {p['evidence']}"
         raw.append([p["deck_sha256"], tag, *cor, freq, frac / freq * 1e9, frac, p["sign"], p["start"],
                     last["vwin_prev_avg_v"], last["vwin_final_avg_v"], last["lock_min_v"], last["lock_max_v"],
                     p["state"], p["settled"], p["tstop_s"], status, "pfd"])
-    bench.r3.write_csv(points_path, POINT, points)
     delay = bench.load_delay(bench.HERE.parent / "corners/delay_candidate_135.csv", sha(bench.SNAPSHOT))
     trips = bench.grade_trips(raw, delay, bench.FREFS, digits=5, repeated_tog_is_chatter=False)
     # Keep the earlier observation history visible, without inserting an
@@ -360,13 +386,26 @@ def replay(path, points_path, trips_path):
     for trip in trips:
         old = previous[(trip[0], float(trip[6]), trip[7])]
         fields = dict(zip(bench.TRIPS, trip))
-        reasons = [fields["note"].replace(": drifting", ": settling unconfirmed")] if fields["note"] else []
+        notes = settling_notes[float(trip[6]), trip[0], trip[7]]
+        reasons = []
+        for reason in fields["note"].split("; "):
+            # The historical grader can form a width from a physical zero
+            # lower bound. Cite widths here only between two measured edges.
+            if reason.startswith("bracket wider than "):
+                continue
+            if reason.endswith(": drifting"):
+                reason = notes[reason.removesuffix(": drifting")][1]
+            if reason:
+                reasons.append(reason)
         for prefix, start in (("a", "assertion"), ("d", "release")):
             grade = fields[prefix + "_grade"]
+            lo, hi = fields[prefix + "_lo_frac"], fields[prefix + "_hi_frac"]
+            if lo not in ("NA", "0.00000") and hi != "NA" and round(float(hi) - float(lo), 5) > bench.MAX_BRACKET:
+                reasons.append(f"{start} bracket wider than {bench.MAX_BRACKET:g} T")
             if grade == "miss":
                 reasons.append(start + " outside DR-015 band")
             elif grade == "unresolved":
-                if fields[prefix + "_hi_frac"] == "NA" or fields[prefix + "_lo_frac"] == "0.00000":
+                if hi == "NA" or lo == "0.00000":
                     reasons.append(start + " one-sided")
                 else:
                     reasons.append(start + " straddles band edge")
@@ -388,6 +427,7 @@ def replay(path, points_path, trips_path):
             reasons.append("trip beyond half the reference period")
         trip[-1] = "; ".join(reasons)
         out.append(trip + bench.bracket_ns(trip) + [old["verdict"], old["note"]])
+    bench.r3.write_csv(points_path, POINT, points)
     bench.r3.write_csv(trips_path, bench.TRIPS + bench.NS_COLS + ["record003_verdict", "record003_note"], out)
 
 
