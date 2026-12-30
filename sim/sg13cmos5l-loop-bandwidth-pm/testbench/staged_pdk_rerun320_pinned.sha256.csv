@@ -1,0 +1,9 @@
+staged_name,source_path,sha256
+models/cornerRES.lib,/dev/shm/pdk320/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib,2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e
+models/cap_cmomi.lib,/dev/shm/pdk320/ihp-sg13cmos5l/libs.tech/ngspice/models/cap_cmomi.lib,ea8e1e2b2efcb072c0b516138f4ef1900691d217b7f1d8a7e810efe2de5d5e9a
+models/resistors_mod.lib,/dev/shm/pdk320/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod.lib,c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f
+models/resistors_mod_mismatch.lib,/dev/shm/pdk320/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod_mismatch.lib,f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15
+models/resistors_stat.lib,/dev/shm/pdk320/ihp-sg13g2/libs.tech/ngspice/models/resistors_stat.lib,183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40
+osdi/cap_cmomi.osdi,/dev/shm/pdk320/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi,972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83
+osdi/cap_cmomf.osdi,/dev/shm/pdk320/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi,d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18
+osdi/r3_cmc.osdi,/dev/shm/pdk320/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi,4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350

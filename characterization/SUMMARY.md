@@ -645,29 +645,6 @@ the min/max.
 
 ## SG13CMOS5L: schematic-level campaigns (current)
 
-### loop-bw-pm-finetrim
-
-- **PDK**: SG13CMOS5L
-- **Status**: current
-- **DUT revision**: loop_filter_resized.spice (DR-006 R1 x44.2) with fine-trim Icp from cp-icp-trim RECORD-003/004; Kvco/fvco/n_div from loop-bandwidth-pm RECORD-002
-- **Context**: schematic, not extracted
-- **Conditions**: targeted tuples closing the band=00 / f_ref=4.5 MHz PM gaps only: issue #83 (slow, mid, 3.75 uA) and #79 (fast/typ/slow, low, 11 uA)
-- **Method**: analytic loop model from simulated Kvco, Icp and filter AC; fc and PM computed
-- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-004-issue79-close-band00-low-fref4p5-pm-gap.md` (sha256 `372d1e4c99234dfa7357c6e608b95d6dc130461109f58a0400465d997785f060`)
-- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-003-issue83-close-band00-mid-fref4p5-pm-gap.md` (sha256 `b30578ffffb25e93d3461f77da3e3d87bedb334b9dd348986a12ac2d51d65fbf`)
-- **Table `issue83`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue83_finetrim.csv` (sha256 `67c7184a176a33d1f484e96ebabd41493f33c1fc2fa61b7dc8b492e414a8d2f4`)
-- **Table `issue79`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue79_finetrim.csv` (sha256 `96f515dfc57d8acb4700520c5d82eb568fa1578f163f6520561f8bf332982ee6`)
-- **Note**: Covers only the tuples listed; the rest of the (bundle, band, interval, f_ref) space is in the superseded RECORD-002 table (section 'superseded') and was not re-run on a later DUT.
-- **Note**: The csv `meets_*` columns are the record's own comparisons against its internal 45 deg / ceiling thresholds; they are not reproduced here (no pass/fail column).
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
-
-| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| phase margin, issue #83 tuple (`pm_deg`) | deg | `issue83` | - | 1 | 0 | 49.973 | 49.973 | `pvt_bundle`: slow; `band_code`: 00; `kvco_interval`: mid; `fref_hz`: 4.500000e+06; `trim_code`: 3.75u |
-| loop crossover frequency, issue #83 tuple (`fc_hz`) | Hz | `issue83` | - | 1 | 0 | 359238 | 359238 | `pvt_bundle`: slow; `band_code`: 00; `kvco_interval`: mid; `fref_hz`: 4.500000e+06; `trim_code`: 3.75u |
-| phase margin, issue #79 tuples (`pm_deg`) | deg | `issue79` | - | 3 | 0 | 45.592 | 53.454 | `pvt_bundle`: fast, slow, typ; `band_code`: 00; `kvco_interval`: low; `fref_hz`: 4.500000e+06; `trim_code`: 11u |
-| loop crossover frequency, issue #79 tuples (`fc_hz`) | Hz | `issue79` | - | 3 | 0 | 368611 | 435237 | `pvt_bundle`: fast, slow, typ; `band_code`: 00; `kvco_interval`: low; `fref_hz`: 4.500000e+06; `trim_code`: 11u |
-
 ### cp-icp-finetrim
 
 - **PDK**: SG13CMOS5L
@@ -2586,6 +2563,53 @@ the min/max.
 | DN output mean (before/after the reset-chain parity fix, REF-leads and FB-leads) (`dn_duty`) | fraction of VDD | `pfd_parity` | - | 36 | 0 | 0.0055 | 1 | `variant`: after, before; `case`: fblead, reflead; `process`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125 |
 
 ## Superseded / historical (not current-design claims)
+
+### loop-bw-pm-finetrim
+
+- **PDK**: SG13CMOS5L
+- **Status**: superseded
+- **DUT revision**: loop_filter_resized.spice (DR-006 R1 x44.2) with fine-trim Icp from cp-icp-trim RECORD-003/004; Kvco/fvco/n_div from loop-bandwidth-pm RECORD-002
+- **Context**: schematic, not extracted
+- **Conditions**: targeted tuples closing the band=00 / f_ref=4.5 MHz PM gaps only: issue #83 (slow, mid, 3.75 uA) and #79 (fast/typ/slow, low, 11 uA)
+- **Method**: analytic loop model from simulated Kvco, Icp and filter AC; fc and PM computed
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-004-issue79-close-band00-low-fref4p5-pm-gap.md` (sha256 `372d1e4c99234dfa7357c6e608b95d6dc130461109f58a0400465d997785f060`)
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-003-issue83-close-band00-mid-fref4p5-pm-gap.md` (sha256 `b30578ffffb25e93d3461f77da3e3d87bedb334b9dd348986a12ac2d51d65fbf`)
+- **Table `issue83`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue83_finetrim.csv` (sha256 `67c7184a176a33d1f484e96ebabd41493f33c1fc2fa61b7dc8b492e414a8d2f4`)
+- **Table `issue79`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue79_finetrim.csv` (sha256 `96f515dfc57d8acb4700520c5d82eb568fa1578f163f6520561f8bf332982ee6`)
+- **Note**: Covers only the tuples listed; the rest of the (bundle, band, interval, f_ref) space is in the superseded RECORD-002 table (section 'superseded') and was not re-run on a later DUT.
+- **Note**: The csv `meets_*` columns are the record's own comparisons against its internal 45 deg / ceiling thresholds; they are not reproduced here (no pass/fail column).
+- **Note**: The historical tables remain the basis of DR-007 and DR-008. ADDENDUM-009/010 supersede their provenance claims with the four pinned-model measurements in loop-bw-pm-finetrim-rerun320, which reproduce them.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phase margin, issue #83 tuple (`pm_deg`) | deg | `issue83` | - | 1 | 0 | 49.973 | 49.973 | `pvt_bundle`: slow; `band_code`: 00; `kvco_interval`: mid; `fref_hz`: 4.500000e+06; `trim_code`: 3.75u |
+| loop crossover frequency, issue #83 tuple (`fc_hz`) | Hz | `issue83` | - | 1 | 0 | 359238 | 359238 | `pvt_bundle`: slow; `band_code`: 00; `kvco_interval`: mid; `fref_hz`: 4.500000e+06; `trim_code`: 3.75u |
+| phase margin, issue #79 tuples (`pm_deg`) | deg | `issue79` | - | 3 | 0 | 45.592 | 53.454 | `pvt_bundle`: fast, slow, typ; `band_code`: 00; `kvco_interval`: low; `fref_hz`: 4.500000e+06; `trim_code`: 11u |
+| loop crossover frequency, issue #79 tuples (`fc_hz`) | Hz | `issue79` | - | 3 | 0 | 368611 | 435237 | `pvt_bundle`: fast, slow, typ; `band_code`: 00; `kvco_interval`: low; `fref_hz`: 4.500000e+06; `trim_code`: 11u |
+
+### loop-bw-pm-finetrim-rerun320
+
+- **PDK**: SG13CMOS5L
+- **Status**: historical
+- **DUT revision**: DR-006 loop_filter_resized.spice at e54bd37 and a724ddd with the original Icp, Kvco and divider inputs
+- **Context**: Historical unloaded schematic filter and ideal pump transconductor
+- **Conditions**: Band 00 at 4.5 MHz. Mid interval at 3.75 uA on slow/125 C. Low interval at 11 uA on fast/-40 C, typ/27 C and slow/125 C. Cold-start resistor cards (SG13G2 5cccb161) and MOM card (CMOS5L f7bca326), identified by staged model hashes.
+- **Method**: ngspice-47 AC sweep on the batch fleet. Crossover and phase margin measured at unity gain.
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-015-issue79-close-gap-rerun.md` (sha256 `104d0f9dacfcc848ebd8503c4edaaf0e3f1077ca92a1823efc35607351beb89d`)
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-014-issue83-close-gap-rerun.md` (sha256 `d46fde6ecbcd5666e043f34391974286d161e15046d494aa7aeabb097dc02cfd`)
+- **Table `issue83`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue83_finetrim_rerun320_pinned.csv` (sha256 `7263093ba523e367c178c5cb490b72a543605e3f4f791f9543538095b9856842`)
+- **Table `issue79`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue79_finetrim_rerun320_pinned.csv` (sha256 `eaa49f42f6b6ae4fa3bdb71e61c0667e8cda41430002f25aa85aa642cddfe60e`)
+- **Note**: All four historical points meet both limits on the pinned models and reproduce the original figures. Fast PM at 11 uA is 45.592 deg (floor 45 deg). A broker-model comparison (RECORD-015) fails fast PM and slow crossover.
+- **Note**: The grid reuses historical pump currents. The original arm64 macOS environment for the 11 uA measurements was not reproduced.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phase margin, issue #83 tuple (`pm_deg`) | deg | `issue83` | - | 1 | 0 | 49.973 | 49.973 | `pvt_bundle`: slow; `band_code`: 00; `kvco_interval`: mid; `fref_hz`: 4.500000e+06; `trim_code`: 3.75u |
+| loop crossover frequency, issue #83 tuple (`fc_hz`) | Hz | `issue83` | - | 1 | 0 | 359240 | 359240 | `pvt_bundle`: slow; `band_code`: 00; `kvco_interval`: mid; `fref_hz`: 4.500000e+06; `trim_code`: 3.75u |
+| phase margin, issue #79 tuples (`pm_deg`) | deg | `issue79` | - | 3 | 0 | 45.592 | 53.455 | `pvt_bundle`: fast, slow, typ; `band_code`: 00; `kvco_interval`: low; `fref_hz`: 4.500000e+06; `trim_code`: 11u |
+| loop crossover frequency, issue #79 tuples (`fc_hz`) | Hz | `issue79` | - | 3 | 0 | 368616 | 435243 | `pvt_bundle`: fast, slow, typ; `band_code`: 00; `kvco_interval`: low; `fref_hz`: 4.500000e+06; `trim_code`: 11u |
 
 ### loop-bw-pm-resized-full
 
