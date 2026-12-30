@@ -115,10 +115,10 @@ Whether that variation is solver noise at default tolerances is untested.
 - DUT, PFD, model and OSDI bytes as in RECORD-004
   ([manifest](../corners/staged_pdk.sha256.csv)); candidate snapshot SHA-256
   `cfa49ac8e559f8489e7a8ce86d9f87c38d3b2c3484d40c82fd211e8ee244512d`, PFD export
-  `8b5ae8e272b9607baceee735f7fbf8d83c5d02d48c061bf0d1b6ef5c137bd888`. The
-  submitting host's PDK tree has no git metadata; its 20 staged files match the
-  manifest, which was taken from revision
-  `5cccb161f7492697cfa52eb14dc03beb00bdca9e`. The runner reports PDK store 0.3.0.
+  `8b5ae8e272b9607baceee735f7fbf8d83c5d02d48c061bf0d1b6ef5c137bd888`.
+- PDK ihp-sg13g2 revision `5cccb161f7492697cfa52eb14dc03beb00bdca9e`. The
+  submitting host's PDK tree has no git metadata, so the revision rests on its
+  20 staged files matching the manifest. The runner reports PDK store 0.3.0.
 - ngspice 47 (binary SHA-256
   `8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c`) on the
   Spot batch fleet, klt 0.10.9 runner, klt 0.10.17.dev543+g2047b0dfc48f client.
