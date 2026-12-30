@@ -20,12 +20,12 @@ Tracker: #6.
 | T1 item | Analog | Digital | State behind it |
 |---|---|---|---|
 | 1 Design sources | met | met | attested envelope, `manifests/inventories/item-1.envelope.json` (70 schematics since #514's landing) |
-| 2 Layout | met | met | Six composed blocks in `20261230-122639-870e62d1`, including the DR-019 divider and DR-010 Amendment 1 charge pump |
+| 2 Layout | met | met | Six composed blocks in `20261230-184536-558d9e4a`, including the compact DR-024 divider and DR-010 Amendment 1 charge pump |
 | 3 DRC clean | met | met | curated `sg13cmos5l` deck; coverage gaps disclosed in `manifests/README.md` |
-| 4 LVS clean | met | met | Six composed blocks match, including the DR-019 divider (314 devices, 160 nets). Chip-level top remains open (DR-004). |
+| 4 LVS clean | met | met | Six composed blocks match, including the DR-024 divider (314 devices, 160 nets). Chip-level top remains open (DR-004). |
 | 5 Corners vs ratified spec | unmet | unmet | `spec/target-spec.md` is DRAFT; no ratified table to grade against |
 | 6 Monte Carlo | unmet | unmet | analog: 1500-sample `cp` campaign cited, `undersized_sample`; digital: no statistical row, uncited |
-| 7 Post-layout | met | met | VCO-only RECORD-016 and DR-019 divider RECORD-017 provide nominal PEX. #735 tracks extracted nine-corner divider counts. |
+| 7 Post-layout | met | met | VCO-only RECORD-016 and compact DR-024 divider RECORD-019 provide nominal PEX. #735 tracks both extracted nine-corner matrices. |
 | 8 Characterization report | unmet | unmet | `characterization/SUMMARY.md` exists, deliberately not cited |
 | 9 Testbenches shipped | met | met | attested envelope, `manifests/inventories/item-9.envelope.json`; `check_testbench_coverage.py`: 37 grandfathered records, 0 unresolved, 0 withheld (#218) |
 | 10 Repo hygiene | met | met | attested envelope |
@@ -46,7 +46,9 @@ Design facts that shape the plan, each from a committed record:
   frequency from 640 to 1562 MHz at the 5 coarse corners the fleet admitted (`sim/sg13cmos5l-divider-max-frequency`
   RECORD-007). RECORD-001 and the DR-016 repair in RECORD-003 measured 880 to 1312 MHz for
   N=64 on those earlier designs. RECORD-011 completes the schematic comparison brackets. The
-  DR-019 redraw passes nominal PEX. Its extracted nine-corner sweep remains open in #735. R-3 still awaits
+  DR-024 schematic passes both nine-corner matrices (RECORD-014). On the compact layout,
+  the four slow-corner codes that missed in RECORD-015 now count exactly (RECORD-016).
+  The full extracted matrices and their divider-domain power mean remain open in #735. R-3 still awaits
   a ruling on the k+1/k+2 capture of `FB` at 1562 MHz (DR-012).
 - **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
 - **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`
