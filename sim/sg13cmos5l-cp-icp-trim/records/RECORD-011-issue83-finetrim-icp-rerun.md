@@ -24,9 +24,7 @@
   independent instances of the same unmodified `cp` subckt in one deck, each
   with its own four reference currents and Vout source, evaluated by a
   one-point DC sweep at 1.65 V, so one `klt sim` request is one unit.
-  `../testbench/run_issue83_finetrim.sh` is untouched. The method is therefore
-  not byte-identical to the original's and this may account for some of the
-  small differences below; that attribution was not tested.
+  `../testbench/run_issue83_finetrim.sh` is untouched.
 - **PDK revisions**: PDK ihp-sg13cmos5l revision f7bca32694fe3d58be0cc7d9df4b9f5db7161a14
   and PDK ihp-sg13g2 revision 5cccb161f7492697cfa52eb14dc03beb00bdca9e, the
   `sim/README.md` pins. The model and OSDI bytes were staged with each job
@@ -50,6 +48,10 @@
   `8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c`), Linux
   x86-64 Spot instances (`aws-batch-fleet`). OSDI list `psp103`, `psp103_nqs`,
   `mosvar` (`options.osdi_preload`), exactly as the original scripts.
+  The request specifies `set numdgt=12` and `set num_threads=1`. The
+  `batch_ngspice_init_unverified` warning says the runner reported the
+  requested init digest. Whether ngspice applied either setting remains
+  unverified.
 - **Command / host**: `python3 -I testbench/gen_finetrim_rerun231.py
   --pinned-pdk <ihp-sg13g2 tree>` then `klt sim
   testbench/finetrim_issue83_mos_ss_125.rerun231.request.json --backend batch
@@ -81,5 +83,8 @@ An earlier attempt at this rerun (2026-11-11, never merged) read the batch
 runner's own, unverified PDK tree; it was replaced by the staged-input run
 above and none of its values are used here.
 
-One PVT point and one code, as in the original. No repeat run was made. The
-residual differences are not attributed to host, tool or deck change.
+At the one PVT point tested, the report's `dc_homotopy_recovery` diagnostic
+records dynamic gmin stepping to recover the DC operating point at 1.65 V.
+RECORD-003 reached 1.65 V from 1.60 V in its sweep. The different solution
+paths could contribute to the shift in the `both` residual. There was one run
+at this code and corner, so it does not isolate the cause.

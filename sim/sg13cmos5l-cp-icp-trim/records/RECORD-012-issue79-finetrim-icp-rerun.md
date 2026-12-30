@@ -50,6 +50,10 @@
   `8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c`), Linux
   x86-64 Spot instances (`aws-batch-fleet`). OSDI list `psp103`, `psp103_nqs`,
   `mosvar` (`options.osdi_preload`), exactly as the original scripts.
+  Each request specifies `set numdgt=12` and `set num_threads=1`. Each
+  `batch_ngspice_init_unverified` warning says the runner reported the
+  requested init digest. Whether ngspice applied either setting remains
+  unverified.
 - **Command / host**: `python3 -I testbench/gen_finetrim_rerun231.py
   --pinned-pdk <ihp-sg13g2 tree>` then, per PVT point, `klt sim
   testbench/finetrim_issue79_mos_<point>.rerun231.request.json --backend batch
@@ -57,9 +61,9 @@
   reports/sim.finetrim_issue79_mos_<point>.rerun231.json`. Batch jobs
   `klt-sim-d781e0b931c889fdec75f588b54f` (ff, `m6i.4xlarge`),
   `klt-sim-d8e2733293c8d57db5c49b92b6f9` (tt, `c7i.4xlarge`) and
-  `klt-sim-3479b583417a25ab5b599254245b` (ss, `c7i.4xlarge`; one
-  `batch_no_capacity` refusal, then launched), all status `pass` (no limits are
-  set, so `pass` means the values were returned).
+  `klt-sim-3479b583417a25ab5b599254245b` (ss, `c7i.4xlarge`). The ss
+  report's `capacity_wait` records `attempts: 1` and `waited_s: 20.8`.
+  With no limits set, `pass` for all three jobs means they returned measurements.
 
 ## Result (rerun) against RECORD-004
 
@@ -88,6 +92,8 @@ An earlier attempt at this rerun (2026-11-11, never merged) read the batch
 runner's own, unverified PDK tree; it was replaced by the staged-input run
 above and none of its values are used here.
 
-One code and three PVT points, as in the original. No repeat run was made, so
-run-to-run spread is unmeasured. The residual differences are not attributed to
-host, tool or deck change.
+All three corners report `dc_homotopy_recovery`. Each one-point run used
+dynamic gmin stepping to recover the DC operating point at 1.65 V. RECORD-004
+reached 1.65 V from 1.60 V in its sweep. The different solution paths could
+contribute to the shifts in the `both` residuals. A single run per corner at
+this code leaves both the cause and the run-to-run spread undetermined.
