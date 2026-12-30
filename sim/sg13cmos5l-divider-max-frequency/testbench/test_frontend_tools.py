@@ -201,14 +201,15 @@ class SubsetRequest(unittest.TestCase):
 
 
 class CandidateCells(unittest.TestCase):
-    """The #514 candidate cells committed under design/ read as the netlist the fleet simulated."""
+    """The front-end cells committed under design/ read as the netlist the fleet simulated."""
 
     REPO = HERE.parents[2]
     TREES = (REPO / "design" / "sg13cmos5l", REPO / "design")
-    SNAPSHOT = SNAPSHOTS / "divider_chain_tspc_mstg_xd2.spice"
+    SNAPSHOT = SNAPSHOTS / "divider_chain_tspc_mstg_xd2_lmin.spice"  # DR-024
     CHAIN = ("divider_chain", "div23_cell_first", "div23_cell_fast", "div23_cell", "dff_tg_hv",
              "swallow_aoi31", "dff_tspc", "inv_hv", "and_tg", "dff_dynamic_tg", "nand2_hv",
-             "nand3_hv", "nor2_hv", "tgate_hv")
+             "nand3_hv", "nor2_hv", "tgate_hv",
+             "inv_hv_lmin", "nand2_hv_lmin", "tgate_hv_lmin")
 
     def spice(self, tree, cells):
         return "\n".join(sc.spice(tree / f"{cell}.sch", [tree]) for cell in cells)
@@ -223,14 +224,10 @@ class CandidateCells(unittest.TestCase):
                 self.assertEqual((differences, unused), ([], []))
 
     def test_landed_exports_match_the_simulated_front_end(self):
-        """The snapshot also defines the five sized cells retired by DR-019."""
-        snapshot = self.SNAPSHOT.read_text()
-        retired = ["dff_tg_hv_first", "inv1p25x_hv", "nand2_hv_first", "nand3_hv_first",
-                   "nor2_hv_first"]
         for tree in self.TREES:
             with self.subTest(tree=tree.name):
                 export = (tree / "netlist" / "divider_chain.spice").read_text()
-                self.assertEqual(cx.compare(export, snapshot), ([], retired))
+                self.assertEqual(cx.compare(export, self.SNAPSHOT.read_text()), ([], []))
 
     def test_compare_reports_each_kind_of_difference(self):
         a = ".subckt t A B VDD VSS\nX1 A B VDD VSS inv_hv\n.ends\n"

@@ -98,7 +98,7 @@
    "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); the front end landed for 1562 MHz at every N (schematic), extraction and the retiming ruling remain",
    "issue": "#515 (repair landed), #514 (remaining candidate brackets, DR-019 proposed), #735 (layout/LVS/PEX refresh)",
    "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md",
-   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners. RECORD-001 bounded the pre-DR-016 chain at 880 to 1312 MHz for N=64 (XD0 swallowing CKIN edges at the band top). DR-012's opposite-edge XFRT experiment gave calculated closing bounds of 1301 MHz at mos_tt/-40 C and 1332 MHz at mos_tt/27 C. RECORD-004 to RECORD-008 of sg13cmos5l-divider-max-frequency replace the first three stages (DR-019, proposed): the tspc_mstg_xd2 front end divides exactly for every N from 64 to 127 at 1562.0 MHz at all 9 corners on the batch fleet (576 of 576 units). RECORD-007 reported exact division at all 16 coarse frequencies from 640 to 1562 MHz for N=64 and N=127 at five corners against the submit-host manifest. The RECORD-008 replay adds 128 exact coarse units at the other four corners. Worker-side model and OSDI closure is unverified for all nine coarse jobs. In RECORD-008's endpoint screen, dynamic_tg_sized miscounts for N=127 at 1562 MHz at eight of nine corners, as for the unit-width dynamic_tg. At 640 MHz the landed tspc_mstg_xd2 chain draws 45 to 49 % less VDD_DIV current than the DR-017/DR-018 chain. The schematic is landed under design/; the redrawn layout passes DRC, LVS, ERC and nominal PEX. The extracted nine-corner sweep remains open under #735, and whether the k+1/k+2 retiming of FB at 1562 MHz is acceptable stays R-3's ratification question."
+   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners. RECORD-001 bounded the pre-DR-016 chain at 880 to 1312 MHz for N=64 (XD0 swallowing CKIN edges at the band top). DR-012's opposite-edge XFRT experiment gave calculated closing bounds of 1301 MHz at mos_tt/-40 C and 1332 MHz at mos_tt/27 C. RECORD-004 to RECORD-008 of sg13cmos5l-divider-max-frequency replace the first three stages (DR-019, proposed): the tspc_mstg_xd2 front end divides exactly for every N from 64 to 127 at 1562.0 MHz at all 9 corners on the batch fleet (576 of 576 units). RECORD-007 reported exact division at all 16 coarse frequencies from 640 to 1562 MHz for N=64 and N=127 at five corners against the submit-host manifest. The RECORD-008 replay adds 128 exact coarse units at the other four corners. Worker-side model and OSDI closure is unverified for all nine coarse jobs. In RECORD-008's endpoint screen, dynamic_tg_sized miscounts for N=127 at 1562 MHz at eight of nine corners, as for the unit-width dynamic_tg. At 640 MHz the landed tspc_mstg_xd2 chain draws 45 to 49 % less VDD_DIV current than the DR-017/DR-018 chain. The schematic is landed under design/; the redrawn layout passes DRC, LVS, ERC and nominal PEX. RECORD-015 (DR-024, minimum-length front end) measures the extracted matrices: 36 of 36 endpoint units and 572 of 576 all-code units are exact, with N=66, 75, 77 and 79 missing at mos_ss/27 C. Closing those four remains open under #735, and whether the k+1/k+2 retiming of FB at 1562 MHz is acceptable stays R-3's ratification question."
   }
  ],
  "datasets": [
@@ -109,10 +109,11 @@
    "status": "current",
    "dut_revision": "VCO-only RECORD-016 (20261230-024900-abed8d59-vco). The five other GDS hashes match six-block record 20261230-122639-870e62d1, including the DR-019 divider and DR-010 Amendment 1 charge pump. Flattened schematic legs derive from the corresponding design exports.",
    "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
-   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. RECORD-016 re-ran the VCO on the checksummed cold-start model libraries (CMOS5L f7bca326, SG13G2 5cccb161) with the worker's OSDI objects. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP RECORD-017 uses the pinned cold-start model hashes for the DR-019 divider at N=64 and 100 MHz, measuring 640.011 ns and 640.000 ns on the two legs.",
+   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. RECORD-016 re-ran the VCO on the checksummed cold-start model libraries (CMOS5L f7bca326, SG13G2 5cccb161) with the worker's OSDI objects. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP RECORD-017 uses the pinned cold-start model hashes for the DR-019 divider at N=64 and 100 MHz, measuring 640.011 ns and 640.000 ns on the two legs. RECORD-018 refreshes the divider for DR-024: 639.637 ns schematic and 640.005 ns extracted.",
    "method": "klt pex envelopes (schema_version 2); one corner per block, nominal only. cp's two benches measure the output current and, beside it (#683), the dump node VDUMP, the held VOUT and the tracking offset VDUMP - VOUT on both legs: VDUMP is an internal node of the nine-pin DUT, read hierarchically as v(xdut.vdump), a post-analysis vector read that adds no element",
-   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-017-dr019-divider-nominal-pex.md",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-018-dr024-divider-nominal-pex.md",
    "extra_records": [
+    "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-017-dr019-divider-nominal-pex.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-014-vco-xbuf1-redraw-pex-refresh.md",
@@ -296,8 +297,9 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "7c29b619896b55dd4561f219ce2611fa15d4b30e6c03ab8288dcbed87ffeb2e1",
+   "record_sha256": "48648ab94bc014b4144baa19bb29d4f0b82d3564cac9049f34775111beb700bd",
    "extra_records_sha256": [
+    "7c29b619896b55dd4561f219ce2611fa15d4b30e6c03ab8288dcbed87ffeb2e1",
     "94e010f7aca8cd1df8bbcde1ed54ca1a8cd6d4dedb7fcee2a757724688e6b56c",
     "2f4e2be1ecf440a26e907898cca6186abd701f6976e9a89b8dbf2d101b336bfe",
     "25edfe202660880c242d096bd8705cdfe845db13f307ad3384a3b8457f56ef6a",
@@ -11912,8 +11914,8 @@
   },
   {
    "id": "divider-dr019-extracted-endpoints",
-   "section": "sg13cmos5l-postlayout-pex-pvt",
-   "status": "current",
+   "section": "superseded",
+   "status": "superseded",
    "pdk": "SG13CMOS5L",
    "context": "Extracted standalone DR-019 divider, CKIN and CKIN_VCO driven together. The bench measures FB after two nominal divide periods.",
    "dut_revision": "Raw nominal PEX on GDS b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca, extraction c07fceff47c85e402336c1498d330f2a4913bb891b87392a2b53b48aecd0c6b5.",
@@ -11996,17 +11998,114 @@
    ],
    "notes": [
     "At N=64 and 3.3 V, all five periods contained 64 input edges. At N=127 and 2.97 V, both complete periods contained 253 input edges. The first departing stage was XD0. No batch shard launched.",
-    "RECORD-013 probes the N=127, 2.97 V miss by editing the extracted netlist. It halves all capacitance and still counts 128. Some XD0 3x-width variants count 127 with all capacitance kept. No layout or schematic changed, so it is diagnosis and contributes no extremum."
+    "RECORD-013 probes the N=127, 2.97 V miss by editing the extracted netlist. It halves all capacitance and still counts 128. Some XD0 3x-width variants count 127 with all capacitance kept. No layout or schematic changed, so it is diagnosis and contributes no extremum.",
+    "Superseded by the DR-024 redraw (RECORD-014 and RECORD-015)."
    ],
-   "gap_ids": [
-    "divider-hot-corner-odd-n-off-by-one"
-   ],
+   "gap_ids": [],
    "record_sha256": "40c34f50c2dfd15154f2977204ea3b41f0acc69f3ae3a9acb63c59aaa59ea5b6",
    "extra_records": [
     "sim/sg13cmos5l-divider-max-frequency/records/RECORD-013-dr019-extracted-sensitivity.md"
    ],
    "extra_records_sha256": [
     "453262f908a79b4530e56824e1efca35fb5fe90c7158e0398861c2f66c7386cc"
+   ]
+  },
+  {
+   "id": "divider-dr024-extracted-campaign",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "status": "current",
+   "pdk": "SG13CMOS5L",
+   "context": "Extracted standalone divider with the DR-024 minimum-length front end, CKIN and CKIN_VCO driven together. The schematic matrices of RECORD-014 are listed beside it.",
+   "dut_revision": "Raw nominal PEX on GDS ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e, extraction 60e7d4e34fd2a09524592ab13f6955236e50ef6fa704e38ff052e8a991f9feba.",
+   "conditions": "RECORD-007's nine-corner matrices: N=64 and 127 at 640 and 1562 MHz (36 units) and every N from 64 to 127 at 1562 MHz (576 units). Qualification under #735 remains open: 572 of 576 extracted all-code units are exact.",
+   "method": "A unit is exact when each of five settled FB periods holds exactly N rising CKIN edges.",
+   "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-015-dr024-extracted-campaign.md",
+   "extra_records": [
+    "sim/sg13cmos5l-divider-max-frequency/records/RECORD-014-dr024-gate-length.md"
+   ],
+   "tables": [
+    {
+     "id": "extracted_alln",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/pex-dr019-lmin/extracted/maxfreq-alln.csv",
+     "kind": "csv",
+     "sha256": "7f4941d4399f425b9971c53370ed42ed88d4a2060f8ae93845a31cc59dad58f3"
+    },
+    {
+     "id": "extracted_detail",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/pex-dr019-lmin/extracted/maxfreq-detail.csv",
+     "kind": "csv",
+     "sha256": "54d9892aa2de401f6743ca0eaa2f77440146ee98a23330b163397ebf1f1fc224"
+    },
+    {
+     "id": "schematic_alln",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/pex-dr019-lmin/schematic/maxfreq-alln.csv",
+     "kind": "csv",
+     "sha256": "614e0ae98c049d7b35b35452b54e8cc9de0e3f4422715ef26b3cf4c2c1f76938"
+    },
+    {
+     "id": "schematic_detail",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/pex-dr019-lmin/schematic/maxfreq-detail.csv",
+     "kind": "csv",
+     "sha256": "123308e5c644ebf425dac66053d0aa763334363497088bdebc0177823a4228e1"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "extracted_alln",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "quantity": "Input frequency of exact extracted all-code units",
+     "where": {
+      "verdict": "exact"
+     },
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "extracted_alln",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "quantity": "Input frequency of missed extracted all-code units",
+     "where": {
+      "verdict": "miscount"
+     },
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "schematic_alln",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "quantity": "Input frequency of exact schematic all-code units",
+     "where": {
+      "verdict": "exact"
+     },
+     "coverage_columns": [
+      "mos_corner",
+      "temp_c",
+      "vdd_v",
+      "n_nominal",
+      "fin_mhz"
+     ]
+    }
+   ],
+   "notes": [
+    "The four extracted misses are N=66, 75, 77 and 79 at mos_ss, 27 C, 3.3 V, each off by one count. The same codes are exact in schematic."
+   ],
+   "gap_ids": [],
+   "record_sha256": "813464d1b01b4640305f46c8ea32e0242fb5e06c2f4c0d961aaeeb6ec572f49c",
+   "extra_records_sha256": [
+    "88021c9a97691ed143cc85acb45b029e8fbaaf079f8e221fe95518bebaed6ba5"
    ]
   }
  ]

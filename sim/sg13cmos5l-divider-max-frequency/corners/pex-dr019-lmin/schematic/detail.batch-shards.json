@@ -1,0 +1,331 @@
+{
+  "blocking_run": true,
+  "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+  "deck_slices": [
+    [
+      "n64_mos_tt_27c_3v3_f0640_detail",
+      "n64_mos_tt_27c_3v3_f1562_detail",
+      "n127_mos_tt_27c_3v3_f0640_detail",
+      "n127_mos_tt_27c_3v3_f1562_detail",
+      "n64_mos_ss_27c_3v3_f0640_detail",
+      "n64_mos_ss_27c_3v3_f1562_detail",
+      "n127_mos_ss_27c_3v3_f0640_detail",
+      "n127_mos_ss_27c_3v3_f1562_detail"
+    ],
+    [
+      "n64_mos_ff_27c_3v3_f0640_detail",
+      "n64_mos_ff_27c_3v3_f1562_detail",
+      "n127_mos_ff_27c_3v3_f0640_detail",
+      "n127_mos_ff_27c_3v3_f1562_detail",
+      "n64_mos_sf_27c_3v3_f0640_detail",
+      "n64_mos_sf_27c_3v3_f1562_detail",
+      "n127_mos_sf_27c_3v3_f0640_detail"
+    ],
+    [
+      "n127_mos_sf_27c_3v3_f1562_detail",
+      "n64_mos_fs_27c_3v3_f0640_detail",
+      "n64_mos_fs_27c_3v3_f1562_detail",
+      "n127_mos_fs_27c_3v3_f0640_detail",
+      "n127_mos_fs_27c_3v3_f1562_detail",
+      "n64_mos_tt_m40c_3v3_f0640_detail",
+      "n64_mos_tt_m40c_3v3_f1562_detail"
+    ],
+    [
+      "n127_mos_tt_m40c_3v3_f0640_detail",
+      "n127_mos_tt_m40c_3v3_f1562_detail",
+      "n64_mos_tt_125c_3v3_f0640_detail",
+      "n64_mos_tt_125c_3v3_f1562_detail",
+      "n127_mos_tt_125c_3v3_f0640_detail",
+      "n127_mos_tt_125c_3v3_f1562_detail",
+      "n64_mos_tt_27c_2v97_f0640_detail"
+    ],
+    [
+      "n64_mos_tt_27c_2v97_f1562_detail",
+      "n127_mos_tt_27c_2v97_f0640_detail",
+      "n127_mos_tt_27c_2v97_f1562_detail",
+      "n64_mos_tt_27c_3v63_f0640_detail",
+      "n64_mos_tt_27c_3v63_f1562_detail",
+      "n127_mos_tt_27c_3v63_f0640_detail",
+      "n127_mos_tt_27c_3v63_f1562_detail"
+    ]
+  ],
+  "fingerprint": "3c6b7982aad51cb1c816979cd3064acbe1b8dd23c53e288b1681d4cb9d911c5e",
+  "fingerprint_keys_ngspice_init": true,
+  "fingerprint_scheme": 1,
+  "hosts": 5,
+  "jobs_prefix": "jobs",
+  "mode": "decks",
+  "owner_record": "6012c6b86c6241e5a42a492cf748ecc3",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "backend": "65329cc8b768",
+    "batch.job_timeout_s": "889e2fc00981",
+    "batch.max_units_per_job": "2c624232cdd2",
+    "decks": "510de17451d4",
+    "engine": "82d75290f9eb",
+    "models": "3b9dea01583d",
+    "options.max_workers": "2c624232cdd2",
+    "options.timeout_s": "8350242b2df4"
+  },
+  "request_sha256": "3c6b7982aad51cb1c816979cd3064acbe1b8dd23c53e288b1681d4cb9d911c5e",
+  "schema_version": 1,
+  "shards": [
+    {
+      "allocation_confirmed": true,
+      "capacity_wait": {
+        "attempts": 0,
+        "requested_s": 3600.0,
+        "source": "flag",
+        "waited_s": 0.0
+      },
+      "collected_at": "2026-12-30T16:02:10.093853+00:00",
+      "deck_inputs": {
+        "n127_mos_ss_27c_3v3_f0640_detail": "e84e292d847a1f03fda4d37a2e3a1d449b9c4aee600f50e293806681389739da",
+        "n127_mos_ss_27c_3v3_f1562_detail": "0243869b02c070766159bb04258633b58df249dac63a5e6431c97d28132d43e4",
+        "n127_mos_tt_27c_3v3_f0640_detail": "7c453848478ea099dd5770296b01c6727d5ddb99c57c185c02c2488c017e1a26",
+        "n127_mos_tt_27c_3v3_f1562_detail": "35e5c5745e1c62d8476adaab8791ce578efa8904eb0db15e5439280c76c58340",
+        "n64_mos_ss_27c_3v3_f0640_detail": "463ebd5004669660f2eb2c3c81c68cc665c4498040320920faff2aeae46e7f8e",
+        "n64_mos_ss_27c_3v3_f1562_detail": "7cb7ce0504d2028cd62c87e1fb1787f61ac3ceb6f3d44e62bed25dec604c87cc",
+        "n64_mos_tt_27c_3v3_f0640_detail": "6fe0815124fba8a44bd642752a8c9c402a5bebd66595e3d8055b8a0d4d78447a",
+        "n64_mos_tt_27c_3v3_f1562_detail": "cf9f4e4f4a69f6096127f011f6690b11201099195f1ee1d3777f29e15cdbe6c2"
+      },
+      "index": 0,
+      "inputs_sha256": "9ddf5b8e1ff0e218a6a5a3fc9ea0de6abda6f1b1f4df20b299451b8d5abc0bdf",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3500.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 8,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 2400.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 8
+      },
+      "job_id": "klt-sim-0f34ff26d1ca",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T15:53:59.543878+00:00",
+      "launched_at": "2026-12-30T15:57:21.534389+00:00",
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T15:53:59.543332+00:00",
+      "units_sha256": "6f2cf5ac6442fdeb8a113ae19e87b5c6315303b36b677a318e324a9f344867e2"
+    },
+    {
+      "allocation_confirmed": true,
+      "capacity_wait": {
+        "attempts": 1,
+        "requested_s": 3600.0,
+        "source": "flag",
+        "waited_s": 21.502
+      },
+      "collected_at": "2026-12-30T16:04:53.357015+00:00",
+      "deck_inputs": {
+        "n127_mos_ff_27c_3v3_f0640_detail": "30426c77c9aa127806ea190dd0672db4fbf226af3ceebe63a062fe816d50204a",
+        "n127_mos_ff_27c_3v3_f1562_detail": "28bb24287b18d954c0a9f4fbe0d6d577c51b3500758db0b313e577aee29b3573",
+        "n127_mos_sf_27c_3v3_f0640_detail": "8c8475f6ad98bc229dfa2a5a2359d4014bb0473a4c3f0719c3c9f3881635a58c",
+        "n64_mos_ff_27c_3v3_f0640_detail": "9a2ced400f93f08594f0b92e3827492de450a47b34b2b20a53305c32fc5c2fcd",
+        "n64_mos_ff_27c_3v3_f1562_detail": "b4f94dbc33a8fd6ef3e988d9c3a710db72ed3d53a71e1a6cca1298222e95228a",
+        "n64_mos_sf_27c_3v3_f0640_detail": "f0439e818a9d1985be6ff48162a2d44ed8e3eb77ccdbf65f3baef94805756dbc",
+        "n64_mos_sf_27c_3v3_f1562_detail": "447215c74a5ba994c1e54f83134516d9361f574b50028c2498b76424ae76294e"
+      },
+      "index": 1,
+      "inputs_sha256": "6e1c5c54165f8ce7bad812b118c7cdd2348db6713c073829c9efa3b1058bc957",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3500.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 2400.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-c4ee36ae3041",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T15:57:21.536200+00:00",
+      "launched_at": "2026-12-30T15:58:53.686033+00:00",
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T15:53:57.583052+00:00",
+      "units_sha256": "ed82e56e46668f49318b2f1486f6c39ae33967874fb8122e0e1115aa2a48c1c7"
+    },
+    {
+      "allocation_confirmed": true,
+      "capacity_wait": {
+        "attempts": 0,
+        "requested_s": 3600.0,
+        "source": "flag",
+        "waited_s": 0.0
+      },
+      "collected_at": "2026-12-30T16:02:46.193329+00:00",
+      "deck_inputs": {
+        "n127_mos_fs_27c_3v3_f0640_detail": "38f14840643f2c6921a73764f9cf3f1717680deca239becf11ab6783fd9097d5",
+        "n127_mos_fs_27c_3v3_f1562_detail": "2762b1e56fc93794b5efc696f5d0259358ec8923971b89b4664ff78164c6d7b6",
+        "n127_mos_sf_27c_3v3_f1562_detail": "92ca98451a8006902b03d012fdbd8ef3f54c9504074982b7e5d6bca322653875",
+        "n64_mos_fs_27c_3v3_f0640_detail": "6c03f0dc64204b21021f9deead982ceb2a7318503fcd6adadaf2ee40f70664fc",
+        "n64_mos_fs_27c_3v3_f1562_detail": "86fe54c543861d52ab9c3fe485857548536104c5fa20e202f642c94f89863133",
+        "n64_mos_tt_m40c_3v3_f0640_detail": "2f5198a0629fe9c5198e561840ffa8e0eae47d7371845e136acb4d00aa979bb1",
+        "n64_mos_tt_m40c_3v3_f1562_detail": "090ee4745a9842732c643126ea99effb5cfad5cf2770307f2af271be424ae534"
+      },
+      "index": 2,
+      "inputs_sha256": "92229340370b48c230209793ef339e5072ec345fc42880a2fa007f7ffcc7148a",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3500.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 2400.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-598ca85ccf7a",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T15:53:56.571301+00:00",
+      "launched_at": "2026-12-30T15:57:22.303648+00:00",
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T15:53:56.570695+00:00",
+      "units_sha256": "c232c4a6b6a6e2d916c34a2b261993ce0533cf76cc9f9f9fb00c904abf601f9a"
+    },
+    {
+      "allocation_confirmed": true,
+      "capacity_wait": {
+        "attempts": 1,
+        "requested_s": 3600.0,
+        "source": "flag",
+        "waited_s": 22.282
+      },
+      "collected_at": "2026-12-30T16:06:46.429951+00:00",
+      "deck_inputs": {
+        "n127_mos_tt_125c_3v3_f0640_detail": "e1a78cca5f86ce99a66623ba74e2d303759e102034b9f06407ad6648405621f6",
+        "n127_mos_tt_125c_3v3_f1562_detail": "df1818f27c9a14fb23e932361c3da83c641861d06a8c3800367e5a32553e26e6",
+        "n127_mos_tt_m40c_3v3_f0640_detail": "5551b41de1cba15e61bb455962edf57416cec2efbe969325dd0b3e4ba427f1b4",
+        "n127_mos_tt_m40c_3v3_f1562_detail": "d6cd6c7342a8dba6295612af4f0b0dea82a109452ff7ef80033c9b7837f226c7",
+        "n64_mos_tt_125c_3v3_f0640_detail": "768b064f20c0fe9f315a7a70030bf28ede8778d8114f76b27a779f4f58403464",
+        "n64_mos_tt_125c_3v3_f1562_detail": "72cca0d396c5898cfd0d586cd3fb36cc2de92f706cfaf1091649debbcfc0c53c",
+        "n64_mos_tt_27c_2v97_f0640_detail": "858958a166cba478a74e682c30c066ad5b8dd81aa3c8ef96fdee363ad980810c"
+      },
+      "index": 3,
+      "inputs_sha256": "704bd12c834b773224340506e9932643b91c3d5c9a4ae4454445cba5e998dc6d",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3500.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 2400.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-67bbfc239785",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T15:58:53.686744+00:00",
+      "launched_at": "2026-12-30T16:00:41.217543+00:00",
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T15:53:59.549135+00:00",
+      "units_sha256": "69ef69707e94b67e500485a2a4aa9b9f59141257cef8e9d0e0fb4c46fa2383ca"
+    },
+    {
+      "allocation_confirmed": true,
+      "capacity_wait": {
+        "attempts": 0,
+        "requested_s": 3600.0,
+        "source": "flag",
+        "waited_s": 0.0
+      },
+      "collected_at": "2026-12-30T16:02:15.865182+00:00",
+      "deck_inputs": {
+        "n127_mos_tt_27c_2v97_f0640_detail": "d0a38b11ccb03a2dab1054c7a19108633512f2f453d03c96b0ba706486a0c485",
+        "n127_mos_tt_27c_2v97_f1562_detail": "4af0ddc8690458cb21910f82304a20d3d7539649dde9a7f7cd9bcb4452de7248",
+        "n127_mos_tt_27c_3v63_f0640_detail": "255df248c17d1200f01f51401a20c704a1c8652468b0bc8c88d786af553d9254",
+        "n127_mos_tt_27c_3v63_f1562_detail": "2381143c6e4f9b791ce02ba7f62862b93136cffd92262f048d8f1b091cb6ebe6",
+        "n64_mos_tt_27c_2v97_f1562_detail": "7d05c5d4aaec3ee84b0a6ad1c7039554162464a10619d8cc0e35280a9bceddfa",
+        "n64_mos_tt_27c_3v63_f0640_detail": "9ae9ed268c0671e6fe4dcc19b83f9f68b5e66f3aed1dcd6f9db55a1048684ba6",
+        "n64_mos_tt_27c_3v63_f1562_detail": "c1c4fbeb0e79c0a5c90f63ec2edc2f07ea2ff57cc124636ab49202a61f165042"
+      },
+      "index": 4,
+      "inputs_sha256": "783b1bb5ec5aa1a14f6c23f2157854b2f961f746c67360aa5f6e4dba9001761f",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3500.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 2400.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-1e835570adb6",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T15:53:59.432924+00:00",
+      "launched_at": "2026-12-30T15:57:22.532246+00:00",
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T15:53:59.432461+00:00",
+      "units_sha256": "b579cb09694a8de668175cf41afdefab62b0e71aec94d69bcfce9763d517db18"
+    }
+  ]
+}
