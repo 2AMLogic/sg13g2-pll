@@ -1,4 +1,8 @@
-# RECORD-015: rerun of the 11 µA band 00 low-interval gap (#320)
+# RECORD-015: broker comparison for the 11 µA band 00 low-interval gap (#320)
+
+These measurements use the broker resistor cards. The [pinned replacement
+campaign](RECORD-014-issue83-close-gap-rerun.md#pinned-replacement-campaign)
+for RECORD-004 remains open under #320.
 
 Only the typical bundle meets both criteria at the historical 11 µA code.
 The fast bundle misses the 45° phase-margin floor by **0.655°**. The slow
@@ -48,4 +52,4 @@ From `sim/sg13cmos5l-loop-bandwidth-pm/testbench/`, the grid command was
 `klt sim rerun320_bundles.request.json --backend batch --wait-for-capacity 600`.
 Run `python3 summarize_rerun320.py --check` to reproduce the four rows from
 the archived grid. RECORD-014 gives the shared deck, full probe-first commands
-and input hashes. [Reproduction](RECORD-014-issue83-close-gap-rerun.md#reproduction)
+and input hashes. [Broker replay](RECORD-014-issue83-close-gap-rerun.md#broker-comparison-replay)

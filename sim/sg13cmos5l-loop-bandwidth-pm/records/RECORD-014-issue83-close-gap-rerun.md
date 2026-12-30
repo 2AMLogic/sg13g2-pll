@@ -1,4 +1,7 @@
-# RECORD-014: rerun of the 3.75 µA band 00 mid-interval gap (#320)
+# RECORD-014: broker comparison for the 3.75 µA band 00 mid-interval gap (#320)
+
+This comparison uses the broker resistor cards. The cold-start rerun for
+RECORD-003 and RECORD-004 remains open under #320.
 
 The historical filter clears both limits at its one reachable corner. At a
 4.5 MHz reference, the slow bundle gives **371.174 kHz and 51.751°**, against
@@ -30,7 +33,7 @@ other operating points, charge-pump current remeasurement (#231), real pump
 loading (#203) and closed-loop behavior lie outside this grid. The original
 Linux host's PDK revisions remain unknown.
 
-## Batch jobs shared with RECORD-015
+## Broker batch jobs shared with RECORD-015
 
 | Request | Corner coverage | Job | Worker | Result |
 |---|---|---|---|---|
@@ -71,7 +74,7 @@ deck include and appears in `netlist_closure`. The reports identify the
 compiled binaries by hash and give no worker PDK checkout revision. The two
 records apply to these broker model bytes. [Upstream resistor cards](https://github.com/IHP-GmbH/IHP-Open-PDK/tree/f7bca32694fe3d58be0cc7d9df4b9f5db7161a14/ihp-sg13g2/libs.tech/ngspice/models) · [Cold-start pins](../../README.md#cold-start) · [Comparison on the same bench](RECORD-009-issue203-fast-slow-bundle-pm-with-real-cp.md)
 
-## Reproduction
+## Broker comparison replay
 
 From the repository root, verify both CSVs offline from the committed grid:
 
@@ -96,4 +99,28 @@ klt sim rerun320_probe.request.json --backend batch --wait-for-capacity 600 \
 klt sim rerun320_bundles.request.json --backend batch --wait-for-capacity 600 \
     -o "$out/grid" --report-out "$out/grid.json"
 python3 summarize_rerun320.py --report "$out/grid.json" --check
+```
+
+## Pinned replacement campaign
+
+Use the [two-tree cold start](../../README.md#cold-start) and compile the
+CMOS5L OSDI objects there. Set `PDK_ROOT` to the parent of the two trees.
+The generator checks the four SG13G2 resistor cards and the CMOS5L MOM card
+against the [#319 library hashes](../corners/staged_pdk_rerun319.sha256.csv).
+It records the three locally compiled OSDI hashes alongside them. The probe
+check verifies those eight inputs before grid submission. The reducer checks
+the source and staged hashes by name across both jobs and checks the staged
+hashes against each worker. The new CSVs use the suffix `_rerun320_pinned.csv`.
+
+```sh
+set -e
+cd sim/sg13cmos5l-loop-bandwidth-pm/testbench
+python3 gen_rerun320_requests.py --pinned
+out=$(mktemp -d)
+klt sim rerun320_pinned_probe.request.json --backend batch --wait-for-capacity 600 \
+    -o "$out/probe" --report-out "$out/probe.json"
+python3 summarize_rerun320.py --pinned --probe "$out/probe.json"
+klt sim rerun320_pinned_bundles.request.json --backend batch --wait-for-capacity 600 \
+    -o "$out/grid" --report-out "$out/grid.json"
+python3 summarize_rerun320.py --pinned --probe "$out/probe.json" --report "$out/grid.json"
 ```

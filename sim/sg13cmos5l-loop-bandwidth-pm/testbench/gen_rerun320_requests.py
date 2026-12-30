@@ -2,8 +2,8 @@
 """sg13g2-pll :: sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun320_requests.py
 (issue #320, records 014 and 015).
 
-Supersede RECORD-003 (issue #83) and RECORD-004 (issue #79) with a same-bench
-rerun of their historical DUT through `klt sim`. The DUT is the frozen
+Repeat the historical DUT of RECORD-003 (issue #83) and RECORD-004 (issue #79)
+through `klt sim`. The DUT is the frozen
 `../netlist-snapshots/loop_filter_resized.spice` (unchanged since its only
 commit, ffec56a, which predates both originals) driven by the unmodified
 `tb_loop_ac_real_resized.sp.tmpl` scenario: an ideal Gcp (Kd = Icp/2pi), an
@@ -11,7 +11,7 @@ ideal VCO integrator (Kv = 2 pi Kvco) and a 1/N divider around the real
 rppd/cap_cmomi loop filter. Kd/Kv/N are read from the originals' own committed
 CSVs, exactly as run_issue83_finetrim.sh / run_issue79_finetrim.sh read them:
 
-    PDK_ROOT=<parent of ihp-sg13cmos5l> python3 gen_rerun320_requests.py --verify-models
+    PDK_ROOT=<parent of ihp-sg13cmos5l> python3 gen_rerun320_requests.py --pinned
 
 Four loops (the originals' four rows) share one deck:
     dr008_fast / dr008_typ / dr008_slow   band 00, low, f_ref 4.5 MHz, 11 uA
@@ -24,9 +24,9 @@ Every corner evaluates every loop; only a loop's OWN bundle is its result
 
 Icp is NOT remeasured here: it is the originals' own cp-icp-trim input
 (../../sg13cmos5l-cp-icp-trim/corners/results_issue{83,79}_finetrim.csv), whose
-supersession is #231. options.stage_model_inputs ships the broker libraries
-and compiled objects. --verify-models checks the local sources against the
-archived probe before writing either request. Rendering alone is offline.
+supersession is #231. --pinned verifies the cold-start libraries and writes
+separate requests, deck and input manifest. --verify-models checks the archived
+broker inputs for comparison. Rendering alone is offline.
 """
 import argparse
 import csv
@@ -43,33 +43,49 @@ slug = here.parent
 sim = slug.parent
 
 sys.path.insert(0, str(sim / "tools"))
-from stage_pinned_pdk import pinned_closure
+from stage_pinned_pdk import pinned_closure, read_staged_manifest, write_staged_manifest
 
 OSDI = ("cap_cmomi", "cap_cmomf", "r3_cmc")
 
 
-def verify_models():
-    report = json.loads((slug / "reports/sim.rerun320_probe.json").read_text())
-    env = report["environment"]
-    expected = {m["name"]: m["source_sha256"] for m in env["staged_model_inputs"]}
-    # The deck includes the MOM card directly, outside models.lib's closure.
-    cap_card, = [m for m in env["netlist_closure"] if m["scope"] == "external"]
-    expected["cap_cmomi.lib"] = cap_card["sha256"]
+def verify_models(pinned):
     manifest = pinned_closure(pathlib.Path(pdk_root) / "ihp-sg13cmos5l",
                               ("cornerRES.lib", "cap_cmomi.lib"), OSDI)
     actual = {pathlib.Path(name).name: digest for name, _, digest in manifest}
+    if pinned:
+        # The #319 manifest identifies the same five library bytes. The OSDI
+        # binaries are built locally, so record their actual hashes separately.
+        reference = read_staged_manifest(slug / "corners/staged_pdk_rerun319.sha256.csv")
+        expected = {pathlib.Path(name).name: digest for name, digest in reference.items()
+                    if name.startswith("models/")}
+        actual = {name: digest for name, digest in actual.items() if name.endswith(".lib")}
+    else:
+        report = json.loads((slug / "reports/sim.rerun320_probe.json").read_text())
+        env = report["environment"]
+        expected = {m["name"]: m["source_sha256"] for m in env["staged_model_inputs"]}
+        # The deck includes the MOM card directly, outside models.lib's closure.
+        cap_card, = [m for m in env["netlist_closure"] if m["scope"] == "external"]
+        expected["cap_cmomi.lib"] = cap_card["sha256"]
     different = [name for name in sorted(actual.keys() | expected.keys())
                  if actual.get(name) != expected.get(name)]
     if different:
-        raise SystemExit("PDK inputs differ from the recorded batch probe: "
-                         + ", ".join(different))
+        raise SystemExit("PDK inputs differ from the reference: " + ", ".join(different))
+    if pinned:
+        write_staged_manifest(here / "staged_pdk_rerun320_pinned.sha256.csv", manifest)
 
 
 parser = argparse.ArgumentParser(description="Render the four historical loop operating points.")
-parser.add_argument("--verify-models", action="store_true",
-                    help="require the model and OSDI bytes used by the batch probe")
-if parser.parse_args().verify_models:
-    verify_models()
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--verify-models", action="store_true",
+                  help="require the model and OSDI bytes used by the broker probe")
+mode.add_argument("--pinned", action="store_true",
+                  help="verify the cold-start cards and render a separate pinned campaign")
+args = parser.parse_args()
+if args.verify_models or args.pinned:
+    verify_models(args.pinned)
+
+campaign = "rerun320_pinned" if args.pinned else "rerun320"
+deck = f"tb_loop_ac_{campaign}.sp"
 
 RES_LIB = f"{tech}/models/cornerRES.lib"
 CAP_LIB = f"{tech}/models/cap_cmomi.lib"
@@ -147,7 +163,7 @@ Vpe pe 0 dc 0 ac 1
 """
 for tag, (b, row, code, rows) in LOOPS.items():
     body += loop(tag, b, row, code, rows)
-(here / "tb_loop_ac_rerun320.sp").write_text(body)
+(here / deck).write_text(body)
 
 meas = []
 for tag in LOOPS:
@@ -169,7 +185,7 @@ base = {
         "ngspice_init": ["set numdgt=12", "set num_threads=1"],
         "timeout_s": 900,
     },
-    "netlist": "tb_loop_ac_rerun320.sp",
+    "netlist": deck,
     "analysis": {"kind": "ac", "args": "dec 200 10 1e9"},
     "measurements": meas,
     "backend": "batch",
@@ -192,5 +208,5 @@ def emit(name, bundles):
     (here / name).write_text(json.dumps(r, indent=2) + "\n")
 
 
-emit("rerun320_probe.request.json", ["slow"])
-emit("rerun320_bundles.request.json", ["fast", "typ", "slow"])
+emit(f"{campaign}_probe.request.json", ["slow"])
+emit(f"{campaign}_bundles.request.json", ["fast", "typ", "slow"])

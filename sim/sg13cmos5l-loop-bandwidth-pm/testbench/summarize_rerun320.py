@@ -17,28 +17,60 @@ TEMPERATURE = {"fast": -40, "typ": 27, "slow": 125}
 def input_hashes(report):
     env = report["environment"]
     staged = env["staged_model_inputs"]
-    worker = env["remote"]["worker_environment"]["model_inputs"]
-    if {m["name"]: m["sha256"] for m in staged} != {m["name"]: m["sha256"] for m in worker}:
+    remote = env["remote"]
+    worker = remote["worker_environment"]["model_inputs"]
+    staged_hashes = {m["name"]: m["sha256"] for m in staged}
+    if len(staged_hashes) != len(staged):
+        raise ValueError("duplicate staged model name")
+    if staged_hashes != {m["name"]: m["sha256"] for m in worker}:
         raise ValueError("staged model digests differ from worker digests")
+    if staged_hashes != {m["name"]: m["sha256"] for m in remote["runner_model_inputs"]}:
+        raise ValueError("staged model digests differ from runner digests")
     sources = {m["name"]: m["source_sha256"] for m in staged}
     # The MOM card and historical DUT are included by the deck.
     includes = sorted(m["sha256"] for m in env["netlist_closure"]
                       if m["path"] != report["netlist"]["path"])
-    return sources, includes
+    return sources, staged_hashes, includes
 
 
-def grid_measurements(report):
+def batch_inputs(report, campaign):
     env = report["environment"]
     remote = env["remote"]
     if (env["backend"]["resolved"] != "batch" or remote["state"] != "done"
             or int(remote["exit_code"]) != 0 or report["status"] != "pass"):
-        raise ValueError("expected a completed batch grid")
-    deck = BENCH / "testbench/tb_loop_ac_rerun320.sp"
+        raise ValueError("expected a completed batch job")
+    deck = BENCH / f"testbench/tb_loop_ac_{campaign}.sp"
     if hashlib.sha256(deck.read_bytes()).hexdigest() != env["netlist_sha256"]:
-        raise ValueError("grid netlist differs from the rendered historical deck")
-    probe = json.loads((REPORTS / "sim.rerun320_probe.json").read_text())
-    if input_hashes(report) != input_hashes(probe):
+        raise ValueError("batch netlist differs from the rendered historical deck")
+    sources, staged, includes = input_hashes(report)
+    if campaign == "rerun320_pinned":
+        with (deck.parent / "staged_pdk_rerun320_pinned.sha256.csv").open() as manifest:
+            expected = {Path(row["staged_name"]).name: row["sha256"]
+                        for row in csv.DictReader(manifest)}
+        cap_card, = [m for m in env["netlist_closure"] if m["scope"] == "external"]
+        if {**sources, "cap_cmomi.lib": cap_card["sha256"]} != expected:
+            raise ValueError("batch sources differ from the pinned manifest")
+    return sources, staged, includes
+
+
+def probe_inputs(probe, campaign):
+    inputs = batch_inputs(probe, campaign)
+    corners = probe["corners"]
+    if len(corners) != 1 or (corners[0]["process"], corners[0]["temperature_c"],
+                             corners[0]["status"]) != ("slow", 125, "pass"):
+        raise ValueError("expected a successful slow/125 probe")
+    return inputs
+
+
+def grid_measurements(report, probe=None, campaign="rerun320"):
+    if probe is None:
+        probe = json.loads((REPORTS / "sim.rerun320_probe.json").read_text())
+    if batch_inputs(report, campaign) != probe_inputs(probe, campaign):
         raise ValueError("grid inputs differ from the single-corner probe")
+    finished = probe["environment"]["remote"]["client_status_terminal_at"]
+    submitted = report["environment"]["remote"]["client_submitted_at"]
+    if finished > submitted:
+        raise ValueError("grid submitted before the probe finished")
     corners = report["corners"]
     if sorted((c["process"], c["temperature_c"]) for c in corners) != sorted(TEMPERATURE.items()):
         raise ValueError("expected one fast/-40, typ/27 and slow/125 corner")
@@ -56,7 +88,7 @@ def grid_measurements(report):
     return values
 
 
-def render(issue, loops, values):
+def render(issue, loops, values, campaign):
     stem = f"results_resized_issue{issue}_finetrim"
     with (CORNERS / f"{stem}.csv").open(newline="") as fh:
         reader = csv.DictReader(fh)
@@ -78,18 +110,31 @@ def render(issue, loops, values):
                    meets_ceiling="yes" if fc < ceiling else "no",
                    meets_pm45="yes" if pm >= 45 else "no")
         writer.writerow(row)
-    return CORNERS / f"{stem}_rerun320.csv", buf.getvalue().encode()
+    return CORNERS / f"{stem}_{campaign}.csv", buf.getvalue().encode()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare CSV bytes without writing")
-    parser.add_argument("--report", type=Path, default=REPORTS / "sim.rerun320_bundles.batch.json")
+    parser.add_argument("--pinned", action="store_true", help="use the pinned deck and manifest")
+    parser.add_argument("--probe", type=Path)
+    parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    values = grid_measurements(json.loads(args.report.read_text()))
+    campaign = "rerun320_pinned" if args.pinned else "rerun320"
+    if args.pinned and not args.probe:
+        parser.error("--pinned requires --probe")
+    if args.pinned and args.check and not args.report:
+        parser.error("--pinned --check requires --report")
+    probe = json.loads(args.probe.read_text()) if args.probe else None
+    if args.pinned and not args.report:
+        probe_inputs(probe, campaign)
+        print("Pinned probe verified")
+        return
+    grid = args.report or REPORTS / "sim.rerun320_bundles.batch.json"
+    values = grid_measurements(json.loads(grid.read_text()), probe, campaign)
     outputs = [
-        render(83, {"slow": "dr007_slow"}, values),
-        render(79, {b: f"dr008_{b}" for b in TEMPERATURE}, values),
+        render(83, {"slow": "dr007_slow"}, values, campaign),
+        render(79, {b: f"dr008_{b}" for b in TEMPERATURE}, values, campaign),
     ]
     for path, data in outputs:
         if args.check:
