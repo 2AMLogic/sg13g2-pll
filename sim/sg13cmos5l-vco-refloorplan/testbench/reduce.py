@@ -4,6 +4,9 @@
     reduce.py --collect <workdir>   # copy run.sh's reports into reports/grid-34262859/
     reduce.py                       # rewrite corners/ from the committed reports
 
+Units the first submission did not return are filled from the `topup*`
+reports; the partial reduction of RECORD-003 stays in corners/grid-34262859/.
+
 The swing and period-agreement rules and the three readings of a common window
 are those of the sibling reference bench, 2AMLogic/sg13cmos5l-pll
 `sim/sg13cmos5l-vco-range/testbench/analyze.py` at d399bc44. Two differences:
@@ -22,7 +25,7 @@ from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
 REPORTS = BENCH / "reports/grid-34262859"
-OUT = BENCH / "corners/grid-34262859"
+OUT = BENCH / "corners/grid-34262859-complete"
 ARMS = ("sch", "ext")
 BANDS = ("00", "01", "10", "11")
 PAIRED = {"tt": "typ", "ss": "wcs", "ff": "bcs", "sf": "typ", "fs": "typ"}
@@ -80,26 +83,46 @@ def judge(values, unit, vdd):
     return "ok", freq
 
 
+def report_units(name):
+    """{point key: unit} of one collected report (empty if there is none)."""
+    path = REPORTS / f"{name}.sim.json.gz"
+    if not path.is_file():
+        return {}
+    return {point_key(u["process"], u["temperature_c"], u["params"]): u
+            for u in json.loads(gzip.decompress(path.read_bytes()))["corners"]}
+
+
+def measured(unit):
+    return {m["name"]: m.get("value") for m in unit["measurements"]} if unit else {}
+
+
 def load():
+    """One row per declared unit.
+
+    A `topup*` report (`topup.py`) supplies a unit only where the first
+    submission has no result, so a measured failure is never replaced.
+    """
     rows = []
     for arm in ARMS:
         for kind in ("main", "fill"):
             name = f"{kind}_{arm}"
-            path = REPORTS / f"{name}.sim.json.gz"
-            units = {}
-            if path.is_file():
-                for unit in json.loads(gzip.decompress(path.read_bytes()))["corners"]:
-                    key = point_key(unit["process"], unit["temperature_c"], unit["params"])
-                    units[key] = unit
+            units = {key: (name, unit) for key, unit in report_units(name).items()}
+            for path in sorted(REPORTS.glob(f"topup*_{name}.sim.json.gz")):
+                top = path.name.removesuffix(".sim.json.gz")
+                for key, unit in report_units(top).items():
+                    old = units.get(key, (None, None))[1]
+                    if judge(measured(old), old, key[2])[0] == "incomplete":
+                        units[key] = (top, unit)
             for key in declared(name):
-                unit = units.get(key)
-                values = {m["name"]: m.get("value") for m in unit["measurements"]} if unit else {}
+                source, unit = units.get(key, (None, None))
+                values = measured(unit)
                 process, temp, vdd, vctrl, band = key
                 verdict, freq = judge(values, unit, vdd)
-                rows.append({"arm": arm, "process": process, "temp_c": temp, "vdd": vdd,
-                             "vctrl": vctrl, "band": band, "verdict": verdict,
+                rows.append({"arm": arm, "kind": kind, "process": process, "temp_c": temp,
+                             "vdd": vdd, "vctrl": vctrl, "band": band, "verdict": verdict,
                              "freq_mhz": freq,
                              "sim_status": unit["status"] if unit else "missing",
+                             "report": source,
                              **{k: values.get(k) for k in ("per4_s", "late4_s", "vhi_v", "vlo_v")}})
     return rows
 

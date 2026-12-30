@@ -353,10 +353,11 @@
    "dut_revision": "VCO-only layout record layout/sg13cmos5l-pll/reports/20261230-024900-abed8d59-vco, GDS sha256 34262859...5da8ef",
    "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
    "conditions": "mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; cold-start CMOS5L (f7bca326) and SG13G2 (5cccb161) model libraries, worker-installed OSDI objects; ngspice-47; klt 0.8.0; KLayout 0.30.12; --backend local",
-   "method": "klt pex replay of one nominal corner; extracted/schematic frequency 0.850 against the > 0.78 target of #759. The PVT grid (RECORD-003) is partial and no common window is established",
+   "method": "klt pex replay of one nominal corner; extracted/schematic frequency 0.850 against the > 0.78 target of #759. The 135-condition PVT grid (RECORD-004, completing RECORD-003) has an extracted common window of 526.96 to 855.94 MHz; divider compatibility pending #735",
    "record": "sim/sg13cmos5l-vco-refloorplan/records/RECORD-002-ring-first-row-nominal-pex.md",
    "extra_records": [
-    "sim/sg13cmos5l-vco-refloorplan/records/RECORD-003-ring-first-row-pvt-grid-partial.md"
+    "sim/sg13cmos5l-vco-refloorplan/records/RECORD-003-ring-first-row-pvt-grid-partial.md",
+    "sim/sg13cmos5l-vco-refloorplan/records/RECORD-004-ring-first-row-pvt-grid-complete.md"
    ],
    "tables": [
     {
@@ -384,7 +385,8 @@
    "record_sha256": "66bbba1edeef81a75a8a33b24bffcd56807439d6976877e2155555833c6307e7",
    "title": "pll_vco re-floorplan (#759): nominal PEX",
    "extra_records_sha256": [
-    "a8fcd590e8d51dca989137df52c34174fc1392246c393055d3cda4284941967a"
+    "a8fcd590e8d51dca989137df52c34174fc1392246c393055d3cda4284941967a",
+    "b1235529fb5f20fdedbf53b58db0fee3531c88d7e042e411d3f1b4217ce45bc6"
    ]
   },
   {
