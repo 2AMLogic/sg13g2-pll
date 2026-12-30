@@ -136,7 +136,7 @@ def collect(work, models):
     meta = json.loads((work / "meta.json").read_text())
     if json.loads((work / "dut.json").read_text())["sha256"] != sha(bench.SNAPSHOT):
         raise ValueError("trace was built for a different detector")
-    bench.verify_results(work, meta)
+    snapshot, pfd = bench.SNAPSHOT.read_text(), bench.pfd_cells()
     for uid, m in sorted(meta.items()):
         if m["stim"] != "pfd":
             raise ValueError("expected PFD-driven traces")
@@ -150,13 +150,14 @@ def collect(work, models):
             raise ValueError(f"{uid}: metadata identifying the operating point changed")
         deck = work / "pinned-request" / (uid + ".sp")
         deck_text = deck.read_text()
-        if bench.SNAPSHOT.read_text() not in deck_text or bench.pfd_cells() not in deck_text:
+        stamp = bench.request_stamp(work, uid)
+        if f"echo {stamp}\n" not in deck_text or snapshot not in deck_text or pfd not in deck_text:
             raise ValueError(f"{uid}: staged deck differs from the current DUT or PFD")
         digest = sha(deck)
-        identity = [tag, "%g" % freq, bench.STARTS[start][0], "%.5f" % frac, repr(m["tstop"])]
+        settings = [bench.STARTS[start][0], "%.5f" % frac, repr(m["tstop"])]
         if not (unit / "unit.json").exists():
             for sign in signs:
-                yield [uid, digest, "NA", *identity[:2], sign, *identity[2:], "missing receipt",
+                yield [uid, digest, "NA", tag, "%g" % freq, sign, *settings, "missing receipt",
                        1, 1, *(["NA"] * (len(DATA) - 2))]
             continue
         receipt = json.loads((unit / "unit.json").read_text())
@@ -168,13 +169,17 @@ def collect(work, models):
         status = result["status"]
         stdout = bench.d.stdout_of(work / "out", uid) or ""
         stderr = "".join(p.read_text(errors="replace") for p in unit.glob("stderr.*"))
-        if status == "pass" and (not stdout or result["exit_code"] != 0 or result["timed_out"]):
+        trace = unit / "trace.tsv"
+        # A timeout before ngspice starts can leave an empty log and no trace.
+        # All waveform and successful results require the original deck stamp.
+        if (trace.exists() or status == "pass" or bench.TOKEN in stdout) and stamp not in stdout.split():
+            raise ValueError(f"{uid}: output was not produced by the request deck")
+        if status == "pass" and (result["exit_code"] != 0 or result["timed_out"]):
             raise ValueError(f"{uid}: inconsistent successful engine receipt")
         log = (stdout + stderr).lower()
         if "simulation(s) aborted" in log or "timestep too small" in log:
             status = "aborted"
         blocks = [[] for _ in copies]
-        trace = unit / "trace.tsv"
         trace_digest = receipt["output_sha256"].get("trace.tsv", "NA")
         if trace.exists():
             if sha(trace) != trace_digest:
@@ -185,7 +190,7 @@ def collect(work, models):
             if status == "pass" and (not rows or rows[-1][1] != round(m["tstop"] * m["fref"])):
                 raise ValueError(f"{uid}: successful unit lacks the end of the trajectory")
             for row in rows or [[1, 1] + ["NA"] * (len(DATA) - 2)]:
-                yield [uid, digest, trace_digest, *identity[:2], sign, *identity[2:], status, *row]
+                yield [uid, digest, trace_digest, tag, "%g" % freq, sign, *settings, status, *row]
 
 
 POINT = IDENTITY + ["cycles_observed", "bad_drive_cycles", "state", "settled", "evidence",

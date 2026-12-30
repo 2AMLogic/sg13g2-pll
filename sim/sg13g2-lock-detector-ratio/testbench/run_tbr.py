@@ -135,18 +135,23 @@ def stamp(deck):
     return "%s%secho %s%s\n%s" % (head, sep, TOKEN, hashlib.sha256(deck.encode()).hexdigest(), tail)
 
 
+def request_stamp(work, uid):
+    deck = (Path(work) / "request" / (uid + ".sp")).read_text()
+    found = re.findall("^echo %s([0-9a-f]{64})\n" % TOKEN, deck, re.M)
+    plain = re.sub("^echo %s[0-9a-f]{64}\n" % TOKEN, "", deck, flags=re.M)
+    if found != [hashlib.sha256(plain.encode()).hexdigest()]:
+        raise ValueError("%s: request deck carries no valid digest" % uid)
+    return TOKEN + found[0]
+
+
 def verify_results(work, uids):
     """Every saved output, primary or retry, must come from the deck now in request/."""
     work = Path(work)
     for uid in uids:
-        deck = (work / "request" / (uid + ".sp")).read_text()
-        found = re.findall("^echo %s([0-9a-f]{64})\n" % TOKEN, deck, re.M)
-        plain = re.sub("^echo %s[0-9a-f]{64}\n" % TOKEN, "", deck, flags=re.M)
-        if found != [hashlib.sha256(plain.encode()).hexdigest()]:
-            raise ValueError("%s: request deck carries no valid digest" % uid)
+        expected = request_stamp(work, uid)
         for out in (work / "out", work / "retry" / "out"):
             stdout = d.stdout_of(out, uid)
-            if stdout is not None and TOKEN + found[0] not in stdout.split():
+            if stdout is not None and expected not in stdout.split():
                 raise ValueError("%s: saved output in %s was not produced by the request deck" % (uid, out))
 
 

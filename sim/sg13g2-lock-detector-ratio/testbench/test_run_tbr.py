@@ -479,11 +479,15 @@ class SustainedTrace(unittest.TestCase):
             result = dict(id=uid, deck_sha256=digest, status="timeout", host_resolved=[])
             receipt = dict(key=key, result=result, output_sha256={})
             (unit / "unit.json").write_text(json.dumps(receipt))
+            (unit / "stdout.txt").write_text("")
             rows = list(sustained.collect(work, models))
             self.assertEqual([r[sustained.COLUMNS.index("run_status")] for r in rows], ["timeout"] * 2)
             with self.assertRaisesRegex(ValueError, "model receipt mismatch"):
                 list(sustained.collect(work, {"models/test.lib": "different"}))
             (unit / "trace.tsv").write_text("unbound waveform")
+            with self.assertRaisesRegex(ValueError, "not produced by the request deck"):
+                list(sustained.collect(work, models))
+            (unit / "stdout.txt").write_text(t.request_stamp(work, uid))
             with self.assertRaisesRegex(ValueError, "trace digest mismatch"):
                 list(sustained.collect(work, models))
 
