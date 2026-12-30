@@ -7295,13 +7295,13 @@
     }
    ],
    "notes": [
-    "The 810-row qualification grid has 0 passes, 0 measured misses, 12 unresolved rows and 798 missing rows under the RECORD-004 settling rule. Four near-trip widths change LOCK rail between solver settings (record section on sensitivity). DR-021 remains proposed."
+    "The 810-row qualification grid has 0 passes, 0 measured misses, 12 unresolved rows and 798 missing rows under the RECORD-004 settling rule. Four near-trip widths change final LOCK rail between run settings. The hot res_wcs 50 MHz REF-leading assertion bracket combines edges from different settings, each of which supplies a one-sided bound. DR-021 remains proposed."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "70c02c6979bf1fecc0bc340e60bbfd7bf708e2d3a45e541b2f6bf2d6beedb89f"
+   "record_sha256": "88e77ea03402c33859d8f9cbf95be5505af8344b46b1c06065db0049c37e7ac6"
   },
   {
    "id": "g2-divider-repair",

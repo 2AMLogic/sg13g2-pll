@@ -2530,10 +2530,10 @@ the min/max.
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: Cumulative SG13G2 grid: the RECORD-004 cold-corner traces, the RECORD-005 hot-corner traces, and 24.4 and 50 MHz traces with --gear --pwl --trtol 1 at mos_ss/res_wcs/cap_wcs and mos_ss/res_bcs/cap_bcs, 125 C and 3.0 V, both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
 - **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-006-hot-ss-gear-pfd.md` (sha256 `70c02c6979bf1fecc0bc340e60bbfd7bf708e2d3a45e541b2f6bf2d6beedb89f`)
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-006-hot-ss-gear-pfd.md` (sha256 `88e77ea03402c33859d8f9cbf95be5505af8344b46b1c06065db0049c37e7ac6`)
 - **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/trips.csv` (sha256 `7cd22959dbe7f216cbe412cab0eb88930e321d0900a84008a391e1de62935750`)
 - **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/observations.csv` (sha256 `da0cdadfbaa770b1b3835ee1b4dec20ce2feec573add52b238f4533d07a01591`)
-- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 12 unresolved rows and 798 missing rows under the RECORD-004 settling rule. Four near-trip widths change LOCK rail between solver settings (record section on sensitivity). DR-021 remains proposed.
+- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 12 unresolved rows and 798 missing rows under the RECORD-004 settling rule. Four near-trip widths change final LOCK rail between run settings. The hot res_wcs 50 MHz REF-leading assertion bracket combines edges from different settings, each of which supplies a one-sided bound. DR-021 remains proposed.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |

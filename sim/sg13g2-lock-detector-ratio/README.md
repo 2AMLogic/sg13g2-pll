@@ -27,7 +27,10 @@ it grades no trip.
 [RECORD-006](records/RECORD-006-hot-ss-gear-pfd.md) adds 24.4 and 50 MHz runs
 at the same corners with `--gear --pwl --trtol 1`. Its
 [grid](corners/sustained-hot-gear/trips.csv) applies the same rule to all three
-sets of traces and supersedes the RECORD-005 table.
+sets of traces and supersedes the RECORD-005 table. The `a_grade` and
+`d_grade` columns report the band criterion. RECORD-006 also applies
+DR-015's 1% width limit to the bracket counts and identifies the mixed-settings
+assertion bracket at hot `res_wcs`, 50 MHz, REF leading.
 
 ```bash
 mkdir -p W

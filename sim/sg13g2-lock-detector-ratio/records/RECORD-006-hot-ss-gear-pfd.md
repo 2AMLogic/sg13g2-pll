@@ -15,11 +15,25 @@ DR-021 remains proposed. Under the unchanged RECORD-004 settling rule the
 Changes from the [RECORD-005 grid](../corners/sustained-hot50/trips.csv):
 
 - Four 24.4 MHz rows move from missing to unresolved.
-- Passing assertion brackets rise from 4 to 8. Passing release brackets stay at 3.
-- At `res_bcs`, 50 MHz, FB leading, both brackets pass, the lower separation is
-  2.010 ns against 1.472 ns, and `steady` is 1. The row is still `unresolved`
-  because other widths on it carry unsettled attempts, which block a pass.
-- No settled observation contradicts another.
+- At `res_bcs`, 50 MHz, FB leading, both brackets meet the band and width
+  criteria, the lower separation is 2.010 ns against 1.472 ns, and `steady` is 1.
+  The row is still `unresolved` because other widths have unsettled attempts.
+
+The grid's `a_grade` and `d_grade` fields grade the band. The bracket count
+also applies DR-015's width limit of 1% of `T_ref`.
+
+| Grid | Trip | In band | In band and at most 1% wide |
+|---|---|---:|---:|
+| RECORD-005 | Assertion | 4 | 3 |
+| RECORD-005 | Release | 3 | 2 |
+| RECORD-006 | Assertion | 8 | 7 |
+| RECORD-006 | Release | 3 | 2 |
+
+At the cold FF corner, two in-band brackets exceed the width limit in both
+grids. The 50 MHz FB-leading assertion at 0.16830–0.19830 spans 3.000% of
+`T_ref`, and the 3.5 MHz REF-leading release at 0.29385–0.30990 spans 1.605%.
+The RECORD-006 assertion count includes the mixed-settings bracket identified
+below.
 
 The [combined grid](../corners/sustained-hot-gear/trips.csv) replays the
 RECORD-004 and RECORD-005 checkpoints with the new ones and gives a reason for
@@ -55,14 +69,15 @@ margins. Placement grades nothing.
 
 ## Confirmed bounds on the hot rows
 
-Widths are fractions of `T_ref` (ns in brackets). `neg` is FB leading.
+Widths are fractions of `T_ref` (ns in brackets). `neg` is FB leading. A
+bracket passes this assessment when it meets the band and width criteria.
 
 | Corner, MHz | Sign | Assertion IN / OUT | Release IN / OUT | Assertion / release |
 |---|---|---|---|---|
 | res_bcs, 50 | neg | 0.13560 (2.712) / 0.14510 (2.902) | 0.24560 (4.912) / 0.25560 (5.112) | pass / pass |
 | res_bcs, 50 | pos | 0.13560 (2.712) / NA | NA / NA | unresolved / missing |
 | res_wcs, 50 | neg | 0.13480 (2.696) / 0.14480 (2.896) | NA / 0.27440 (5.488) | pass / unresolved |
-| res_wcs, 50 | pos | 0.12990 (2.598) / 0.13980 (2.796) | NA / 0.26940 (5.388) | pass / unresolved |
+| res_wcs, 50 | pos | 0.12990 (2.598) GEAR / 0.13980 (2.796) TRAP | NA / 0.26940 (5.388) | pass (mixed settings) / unresolved |
 | res_bcs, 24.4 | neg | 0.14770 (6.053) / 0.15370 (6.299) | NA / 0.27020 (11.074) | pass / unresolved |
 | res_bcs, 24.4 | pos | 0.14620 (5.992) / 0.15370 (6.299) | NA / 0.27020 (11.074) | pass / unresolved |
 | res_wcs, 24.4 | neg | 0.14420 (5.910) / NA | NA / 0.27920 (11.443) | unresolved / unresolved |
@@ -87,8 +102,10 @@ Every confirmed edge is inside its DR-015 band.
 
 ## Solver-setting sensitivity
 
-Four 50 MHz widths end on a different LOCK rail under the two settings. In each,
-the TRAP attempt is unsettled.
+Four 50 MHz widths end on a different LOCK rail between the record's
+GEAR/PWL/`trtol=1` settings and RECORD-005's TRAP/PULSE settings. At each width,
+the TRAP attempt is unsettled. The settled observations agree wherever both
+settings settle at the same width.
 
 | Corner | Sign | Start | Width | RECORD-005 (TRAP) | This record (GEAR) |
 |---|---|---|---|---|---|
@@ -97,11 +114,18 @@ the TRAP attempt is unsettled.
 | res_wcs | pos | discharged | 0.1348 | OUT, unsettled | IN, settled |
 | res_wcs | neg | charged | 0.2694 | IN, unsettled | OUT, settled |
 
-Near a trip, the measured location therefore moves with the solver settings by an
-amount comparable to the 0.005 `T_ref` width spacing. Which setting is more
-accurate has not been tested. The grid notes `conflicting states` where this
-occurs on a selected width. Closing a carry-forward decision should include a
-tolerance convergence check at the bracketing widths.
+At hot `res_wcs`, 50 MHz, REF leading, replaying TRAP/PULSE alone gives the
+settled assertion bounds `[NA, 0.13980]`, and replaying GEAR/PWL/`trtol=1`
+alone gives `[0.13480, NA]`. In the combined replay, the two 60 µs attempts
+at 0.13480 end on opposite rails, so the grader excludes that width as a
+conflicting repeat. The combined bracket uses the GEAR IN edge at 0.12990
+and the TRAP OUT edge at 0.13980. It spans 0.990% of `T_ref` inside the
+DR-015 band. The row remains unresolved.
+
+The rail difference at 0.13480 measures sensitivity of the observed endpoint
+to the run settings. Quantifying a shift in the settled trip requires
+two-sided settled bounds under each setting. A carry-forward decision
+still needs a tolerance convergence check at the bracketing widths.
 
 ## Longer runs take precedence
 

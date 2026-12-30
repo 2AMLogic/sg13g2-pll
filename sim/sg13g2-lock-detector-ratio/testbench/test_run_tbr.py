@@ -9,6 +9,7 @@ import math
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -513,6 +514,58 @@ class SustainedTrace(unittest.TestCase):
             sustained.replay(merged, points, trips)
             for out, name in ((points, "observations"), (trips, "trips")):
                 self.assertEqual(out.read_bytes(), (corners / f"sustained-hot-gear/{name}.csv").read_bytes())
+
+    def test_hot_gear_record_counts_only_brackets_within_the_width_limit(self):
+        bench = t.HERE.parent
+        record = (bench / "records/RECORD-006-hot-ss-gear-pfd.md").read_text().splitlines()
+        limit = Decimal(str(t.MAX_BRACKET))
+        for number, campaign in (("005", "sustained-hot50"), ("006", "sustained-hot-gear")):
+            with (bench / "corners" / campaign / "trips.csv").open() as fh:
+                grid = list(csv.DictReader(fh))
+            for prefix, trip in (("a", "Assertion"), ("d", "Release")):
+                in_band = [r for r in grid if r[f"{prefix}_grade"] == "pass"]
+                narrow = sum(Decimal(r[f"{prefix}_hi_frac"]) - Decimal(r[f"{prefix}_lo_frac"]) <= limit
+                             for r in in_band)
+                self.assertIn(f"| RECORD-{number} | {trip} | {len(in_band)} | {narrow} |", record)
+
+    def test_hot_wcs_ref_leading_assertion_is_one_sided_per_setting(self):
+        corners = t.HERE.parent / "corners"
+        tag = "mos_ss_res_wcs_cap_wcs_125_3V"
+
+        def target(row):
+            return row["corner_tag"] == tag and float(row["fref_hz"]) == 50e6 and row["sign"] == "pos"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source, points, trips = (Path(tmp) / name for name in ("checkpoints.csv", "points.csv", "trips.csv"))
+            for campaign, bounds, rail in (
+                ("sustained-hot50", ("NA", "0.13980"), ("OUT", "0")),
+                ("sustained-hot-gear", ("0.13480", "NA"), ("IN", "1")),
+            ):
+                with self.subTest(campaign=campaign):
+                    with gzip.open(corners / campaign / "checkpoints.csv.gz", "rt", newline="") as archive:
+                        with source.open("w", newline="") as fh:
+                            writer = csv.DictWriter(fh, sustained.COLUMNS)
+                            writer.writeheader()
+                            writer.writerows(r for r in csv.DictReader(archive)
+                                             if target(r) and r["start"] == "discharged")
+                    sustained.replay(source, points, trips)
+                    with trips.open() as fh:
+                        bracket = next(r for r in csv.DictReader(fh) if target(r))
+                    self.assertEqual((bracket["a_lo_frac"], bracket["a_hi_frac"], bracket["a_grade"]),
+                                     (*bounds, "unresolved"))
+                    with points.open() as fh:
+                        selected = next(r for r in csv.DictReader(fh)
+                                        if r["tau_frac"] == "0.13480" and float(r["tstop_s"]) == 6.008e-5)
+                    self.assertEqual((selected["state"], selected["settled"]), rail)
+
+        with (corners / "sustained-hot-gear/trips.csv").open() as fh:
+            combined = next(r for r in csv.DictReader(fh) if target(r))
+        self.assertEqual((combined["a_lo_frac"], combined["a_hi_frac"], combined["a_grade"], combined["verdict"]),
+                         ("0.12990", "0.13980", "pass", "unresolved"))
+        record = (t.HERE.parent / "records/RECORD-006-hot-ss-gear-pfd.md").read_text()
+        report_row = next(line for line in record.splitlines() if line.startswith("| res_wcs, 50 | pos |"))
+        self.assertIn("0.12990 (2.598) GEAR / 0.13980 (2.796) TRAP", report_row)
+        self.assertIn("pass (mixed settings)", report_row)
 
     def test_hot50_grids_replay_and_the_flat_tail_screen_grades_nothing(self):
         corners = t.HERE.parent / "corners"

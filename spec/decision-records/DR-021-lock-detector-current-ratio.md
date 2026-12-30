@@ -74,11 +74,13 @@ flag switched high at 0.37000, but subsequent reverse drift leaves that
 edge open. At 24.4 MHz the 0.21500-period REF-leading assertion trial
 also reversed drift while LOCK stayed high.
 
-Four near-trip widths end on different LOCK rails under TRAP and under GEAR
-with `trtol=1` (RECORD-006); the TRAP attempts are unsettled. The trip location
-is therefore sensitive to solver settings at about the 0.005-period width
-spacing. A carry-forward decision owes a tolerance convergence check at the
-bracketing widths.
+Four near-trip widths end on different LOCK rails between TRAP/PULSE and
+GEAR/PWL/`trtol=1` (RECORD-006). The TRAP attempts are unsettled. At hot
+`res_wcs`, 50 MHz, REF leading, the combined assertion bracket meets the
+band and width criteria using one edge from each setting. Each setting
+alone supplies a one-sided bound. Measuring a shift in the settled trip
+requires two-sided settled bounds under both settings. A carry-forward
+decision still needs a tolerance convergence check at the bracketing widths.
 
 RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a
