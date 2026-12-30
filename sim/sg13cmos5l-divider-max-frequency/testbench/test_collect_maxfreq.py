@@ -1015,6 +1015,20 @@ class SupplyCurrent(unittest.TestCase):
         return self.collector.collect_unit(self.res, {"id": self.uid, "status": status},
                                            self.manifest)
 
+    def test_four_exact_extracted_periods_are_incomplete(self):
+        self.manifest.update(pex=True, k_ck=17, k_fb=5, tstop_s=16e-9, t_score_end_s=16e-9)
+        (self.res / "manifest.json").write_text(json.dumps({self.uid: self.manifest}))
+        (self.res / self.uid / "stdout.bin").write_text(
+            self.stdout + "tck_17 = 1.6e-8\ntfb_5 = 1.6e-8\n" + self.meas)
+        report = {"backend": "local", "units": [{"id": self.uid, "status": "pass"}]}
+        self.collector.do_collect(self.res, report, "detail", self.res, self.res)
+        art = json.loads((self.res / f"edges_{self.uid}.json").read_text())
+        self.assertEqual(art["counts"], [4, 4, 4, 4])
+        self.assertEqual(art["verdict"], "insufficient-periods")
+        report["backend"] = "batch"
+        with self.assertRaisesRegex(ValueError, "verify worker inputs"):
+            self.collector.do_collect(self.res, report, "detail", self.res, self.res)
+
     def test_extracted_power_uses_the_measured_current_and_supply_voltage(self):
         self.manifest.update(pex=True, vdd=2.97)
         art = self.collect(self.stdout + self.meas)
