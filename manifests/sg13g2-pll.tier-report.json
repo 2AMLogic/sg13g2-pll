@@ -5,9 +5,9 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 14,
+  "t1_met_count": 16,
   "unmet_reason_counts": {
-    "no_evidence": 7,
+    "no_evidence": 5,
     "undersized_sample": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
@@ -1964,10 +1964,36 @@
       "partition": "analog",
       "text": "every claimed measurement's testbench committed, with a documented cold-start invocation a third party can run; pinned PDK revision.",
       "notes": [],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "manifests/inventories/item-9.envelope.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+        "input_verified": true,
+        "exit_status": 0,
+        "artifact_binding": {
+          "t1_item": 9,
+          "path": {
+            "path": "manifests/inventories/item-9.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+          "input_verified": true,
+          "summary": "T1 item 9 (Testbenches shipped): 321/321 attestation checks passed (klt signoff --attest)",
+          "source": "manifests/inventories/item-9.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": 321,
+            "passed_count": 321,
+            "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory. Re-attestation hashes each entry point and its listed sources. Each argv checks entry-point syntax. The documented_argv gives the full cold-start command."
+          }
+        }
+      }
     },
     {
       "tier": "T1",
@@ -1976,10 +2002,36 @@
       "partition": "digital",
       "text": "every claimed measurement's testbench committed, with a documented cold-start invocation a third party can run; pinned PDK revision.",
       "notes": [],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "manifests/inventories/item-9.envelope.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+        "input_verified": true,
+        "exit_status": 0,
+        "artifact_binding": {
+          "t1_item": 9,
+          "path": {
+            "path": "manifests/inventories/item-9.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+          "input_verified": true,
+          "summary": "T1 item 9 (Testbenches shipped): 321/321 attestation checks passed (klt signoff --attest)",
+          "source": "manifests/inventories/item-9.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": 321,
+            "passed_count": 321,
+            "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory. Re-attestation hashes each entry point and its listed sources. Each argv checks entry-point syntax. The documented_argv gives the full cold-start command."
+          }
+        }
+      }
     },
     {
       "tier": "T1",

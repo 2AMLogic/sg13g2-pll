@@ -88,6 +88,14 @@
         "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e"
       }
     ],
+    "9.analog": {
+      "file": "manifests/inventories/item-9.envelope.json",
+      "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198"
+    },
+    "9.digital": {
+      "file": "manifests/inventories/item-9.envelope.json",
+      "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198"
+    },
     "10.analog": {
       "file": "manifests/inventories/item-10.envelope.json",
       "content_hash": "sha256:a3a3f1dbd89c04fa23c81bd658fa58ca65cdeb630603b733216956d683ccf71f"
