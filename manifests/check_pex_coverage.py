@@ -32,8 +32,8 @@ requires, per block:
     per required measurement at the nominal corner, with finite values on
     both legs;
   * leg freshness: design export sha256 matches leg-provenance.json AND the
-    leg is re-flattened into a temp dir with flatten-schematic.py and compared
-    byte for byte. A changed design export therefore marks the evidence stale;
+    leg matches the stdout of flatten-schematic.py byte for byte.
+    A changed design export therefore marks the evidence stale;
     the fix is to re-flatten, re-run run-klt-pex.sh and re-verify -- editing
     hashes alone cannot pass because the regeneration compare is independent.
   * the manifest's item 7 citations (when present) point at gated reports and
@@ -72,7 +72,6 @@ import math
 import posixpath
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -127,24 +126,21 @@ def check_leg(root, block, prov):
     flat = root / SIGNOFF / "flatten-schematic.py"
     if sha256_file(flat) != prov.get("flattener_sha256"):
         errs.append(f"{block}: flatten-schematic.py changed since leg-provenance was written")
-    # Regenerate into a temp dir and compare bytes (run from the signoff dir so the
-    # recorded relative source path in the header matches).
+    # Run from the signoff dir so the relative source path in the header matches.
     r = subprocess.run([sys.executable, "-I", str(flat), f"../../design/sg13cmos5l/netlist/{block}.spice",
                         str(ent.get("top")), str(ent.get("new_name")), str(ent.get("pins"))],
-                       cwd=root / SIGNOFF, capture_output=True, text=True)
+                       cwd=root / SIGNOFF, capture_output=True)
     if r.returncode != 0:
-        errs.append(f"{block}: re-flatten failed: {r.stderr.strip()[-200:]}")
+        detail = r.stderr.decode(errors="replace").strip()[-200:]
+        errs.append(f"{block}: re-flatten failed: {detail}")
     else:
-        with tempfile.TemporaryDirectory() as t:
-            out = Path(t) / "regen.sp"
-            out.write_text(r.stdout)
-            leg_fresh = out.read_bytes() == leg.read_bytes()
-            if pending is None and not leg_fresh:
-                errs.append(f"{block}: committed schematic leg differs from a fresh re-flatten of {src.name} "
-                            "(stale or edited leg; re-flatten, re-run run-klt-pex.sh, re-verify)")
-            if pending is not None and (src_fresh or leg_fresh):
-                errs.append(f"{block}: listed in STALE_PENDING ({pending}) but its export/leg is fresh; "
-                            "remove the entry (stale entry)")
+        leg_fresh = r.stdout == leg.read_bytes()
+        if pending is None and not leg_fresh:
+            errs.append(f"{block}: committed schematic leg differs from a fresh re-flatten of {src.name} "
+                        "(stale or edited leg; re-flatten, re-run run-klt-pex.sh, re-verify)")
+        if pending is not None and (src_fresh or leg_fresh):
+            errs.append(f"{block}: listed in STALE_PENDING ({pending}) but its export/leg is fresh; "
+                        "remove the entry (stale entry)")
     pins = str(ent.get("pins"))
     run = (root / SIGNOFF / "run-klt-pex.sh")
     if run.is_file() and f"pins={pins} " not in run.read_text() and f"pins={pins};" not in run.read_text():
