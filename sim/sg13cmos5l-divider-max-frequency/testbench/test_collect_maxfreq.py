@@ -973,6 +973,18 @@ class ExtractedDividerDeck(unittest.TestCase):
         self.assertEqual(Counter(row["local_verdict"] for row in rows),
                          {"unmeasured": 606, "exact": 6})
 
+    def test_record_017_replays_every_fleet_unit_as_exact(self):
+        archive = BENCH / "corners/pex-dr024-compact-fleet"
+        result = run(HERE / "replay_record_017.py")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, (archive / "results.csv").read_text())
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        self.assertEqual(Counter(row["phase"] for row in rows), {"detail": 36, "alln": 576})
+        for row in rows:
+            self.assertEqual((row["verdict"], row["counts"]), ("exact", " ".join([row["n"]] * 5)))
+        power = [float(row["vdd_div_power_w"]) for row in rows if row["phase"] == "detail"]
+        self.assertAlmostEqual(sum(power) / 36, 6.0924768758e-3, places=12)
+
     def test_raw_extraction_reaches_the_staged_deck_and_internal_probes(self):
         raw = BENCH.parent / "sg13cmos5l-klt-pex-signoff/reports/refresh735/pll_divider_chain.pex.spice"
         uid = "n64_mos_tt_27c_3v3_f1562_detail"

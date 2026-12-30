@@ -95,10 +95,10 @@
   },
   {
    "id": "divider-hot-corner-odd-n-off-by-one",
-   "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); the front end landed for 1562 MHz at every N (schematic), extraction and the retiming ruling remain",
-   "issue": "#515 (repair landed), #514 (remaining candidate brackets, DR-019 proposed), #735 (layout/LVS/PEX refresh)",
+   "title": "Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); the front end landed for 1562 MHz at every N (schematic and compact extraction), the retiming ruling remains",
+   "issue": "#515 (repair landed), #514 (closed, DR-019 proposed), #735 (extracted matrices measured)",
    "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-003-hot-divider-modulus-repair.md",
-   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners. RECORD-001 bounded the pre-DR-016 chain at 880 to 1312 MHz for N=64 (XD0 swallowing CKIN edges at the band top). DR-012's opposite-edge XFRT experiment gave calculated closing bounds of 1301 MHz at mos_tt/-40 C and 1332 MHz at mos_tt/27 C. RECORD-004 to RECORD-008 of sg13cmos5l-divider-max-frequency replace the first three stages (DR-019, proposed): the tspc_mstg_xd2 front end divides exactly for every N from 64 to 127 at 1562.0 MHz at all 9 corners on the batch fleet (576 of 576 units). RECORD-007 reported exact division at all 16 coarse frequencies from 640 to 1562 MHz for N=64 and N=127 at five corners against the submit-host manifest. The RECORD-008 replay adds 128 exact coarse units at the other four corners. Worker-side model and OSDI closure is unverified for all nine coarse jobs. In RECORD-008's endpoint screen, dynamic_tg_sized miscounts for N=127 at 1562 MHz at eight of nine corners, as for the unit-width dynamic_tg. At 640 MHz the landed tspc_mstg_xd2 chain draws 45 to 49 % less VDD_DIV current than the DR-017/DR-018 chain. The schematic is landed under design/; the redrawn layout passes DRC, LVS, ERC and nominal PEX. RECORD-015 (DR-024, minimum-length front end) measures the extracted matrices: 36 of 36 endpoint units and 572 of 576 all-code units are exact, with N=66, 75, 77 and 79 missing at mos_ss/27 C. RECORD-016 recovers those four on the compact extraction. Its full nine-corner matrices remain open under #735, and whether the k+1/k+2 retiming of FB at 1562 MHz is acceptable stays R-3's ratification question."
+   "text": "Row 3 requires every integer N from 64 to 127. RECORD-002 and RECORD-003 measured N-1 on the frozen chain at 125 C and 640 MHz for N=127 at mos_ss, mos_sf, mos_fs and mos_tt, and for N=65 and N=95 at mos_tt because XD0's MODOUT flop cannot capture the modulus pulse inside one CK period. RECORD-003 replaces XD0 with div23_cell_first (DR-016, proposed): N=127 and N=64 divide exactly at 640 MHz at all 9 corners. RECORD-001 bounded the pre-DR-016 chain at 880 to 1312 MHz for N=64 (XD0 swallowing CKIN edges at the band top). DR-012's opposite-edge XFRT experiment gave calculated closing bounds of 1301 MHz at mos_tt/-40 C and 1332 MHz at mos_tt/27 C. RECORD-004 to RECORD-008 of sg13cmos5l-divider-max-frequency replace the first three stages (DR-019, proposed): the tspc_mstg_xd2 front end divides exactly for every N from 64 to 127 at 1562.0 MHz at all 9 corners on the batch fleet (576 of 576 units). RECORD-007 reported exact division at all 16 coarse frequencies from 640 to 1562 MHz for N=64 and N=127 at five corners against the submit-host manifest. The RECORD-008 replay adds 128 exact coarse units at the other four corners. Worker-side model and OSDI closure is unverified for all nine coarse jobs. In RECORD-008's endpoint screen, dynamic_tg_sized miscounts for N=127 at 1562 MHz at eight of nine corners, as for the unit-width dynamic_tg. At 640 MHz the landed tspc_mstg_xd2 chain draws 45 to 49 % less VDD_DIV current than the DR-017/DR-018 chain. The schematic is landed under design/; the redrawn layout passes DRC, LVS, ERC and nominal PEX. RECORD-015 (DR-024, minimum-length front end) measures the extracted matrices: 36 of 36 endpoint units and 572 of 576 all-code units are exact, with N=66, 75, 77 and 79 missing at mos_ss/27 C. RECORD-016 recovers those four on the compact extraction. RECORD-017 measures both full nine-corner matrices on that extraction on the batch fleet, 612 of 612 units exact. Whether the k+1/k+2 retiming of FB at 1562 MHz is acceptable stays R-3's ratification question."
   }
  ],
  "datasets": [
@@ -12264,9 +12264,80 @@
     }
    ],
    "notes": [
-    "The 36-endpoint current and power mean and the full 576-code qualification on this layout await the fleet run."
+    "Local diagnostics only. divider-dr024-compact-fleet (RECORD-017) measures the full matrices on this layout."
    ],
    "record_sha256": "2020010d93d415a2ae7db795963e93605837b6137c2757937fce96b2d0996ed5"
+  },
+  {
+   "id": "divider-dr024-compact-fleet",
+   "section": "sg13cmos5l-postlayout-pex-pvt",
+   "status": "current",
+   "pdk": "SG13CMOS5L",
+   "context": "Standalone DR-024 divider extraction with 1 um between the placement groups, ideal clock on CKIN and CKIN_VCO, unloaded FB and DIVOUT.",
+   "dut_revision": "GDS bd41811103f555df14c0733dff683a96e1be0b3dea28ae7ea664c3e982b9ebfe, raw extraction 1cc7a6db3180fc3d84bf0b14dea2a6591579d9f17bd48a8972fb6908352638b8.",
+   "conditions": "N=64 and 127 at 640 and 1562 MHz (36 units) and every N from 64 to 127 at 1562 MHz (576 units), over mos_tt/ss/ff/sf/fs at 27 C and 3.3 V, mos_tt at -40 and 125 C, and mos_tt at 2.97 and 3.63 V. Batch fleet.",
+   "method": "Count half-supply CKIN rising edges within each of five complete FB periods from 2N/f through 7.5N/f. VDD_DIV current is averaged over the same window on the 36 endpoint units; power is that current times the unit's supply.",
+   "record": "sim/sg13cmos5l-divider-max-frequency/records/RECORD-017-dr024-compact-fleet-campaign.md",
+   "tables": [
+    {
+     "id": "fleet",
+     "path": "sim/sg13cmos5l-divider-max-frequency/corners/pex-dr024-compact-fleet/results.csv",
+     "kind": "csv",
+     "sha256": "57d230b40fba6dd5364b9b420542a5b290f00a290acfe2c8b33de6417eab2209"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "fleet",
+     "column": "fin_mhz",
+     "units": "MHz",
+     "quantity": "Input frequency of exact-N units",
+     "where": {
+      "verdict": "exact"
+     },
+     "coverage_columns": [
+      "mos",
+      "temp_c",
+      "vdd_v"
+     ]
+    },
+    {
+     "table": "fleet",
+     "column": "vdd_div_draw_a",
+     "units": "A",
+     "quantity": "Mean VDD_DIV current per endpoint unit",
+     "where": {
+      "phase": "detail"
+     },
+     "coverage_columns": [
+      "mos",
+      "temp_c",
+      "vdd_v",
+      "n",
+      "fin_mhz"
+     ]
+    },
+    {
+     "table": "fleet",
+     "column": "vdd_div_power_w",
+     "units": "W",
+     "quantity": "Divider-domain power per endpoint unit",
+     "where": {
+      "phase": "detail"
+     },
+     "coverage_columns": [
+      "mos",
+      "temp_c",
+      "vdd_v",
+      "n",
+      "fin_mhz"
+     ]
+    }
+   ],
+   "notes": [
+    "612 of 612 units exact. Arithmetic mean over the 36 endpoint units: 1.841 mA and 6.092 mW. No RC corner or Monte Carlo; R-3 remains open."
+   ],
+   "record_sha256": "f8178c524bfe2b1bab76438cf17a9fb970bfe728f12fadba134e469003652934"
   }
  ]
 }

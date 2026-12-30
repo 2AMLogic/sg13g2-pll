@@ -1005,8 +1005,8 @@ The DR-019 redraw is in [20261230-122639-870e62d1](reports/20261230-122639-870e6
 and the first DR-024 redraw in [20261230-155727-357e023a](reports/20261230-155727-357e023a/record.md).
 `reports/LATEST` names [20261230-184536-558d9e4a](reports/20261230-184536-558d9e4a/record.md).
 It uses 1 µm between the divider's 46 groups and `--vco-floorplan locality` for the six-block
-record. The four slow-corner miscounts are recovered. #735 tracks the full extracted matrices.
-[Timing evidence](../../sim/sg13cmos5l-divider-max-frequency/records/RECORD-016-dr024-compact-extracted-divider.md)
+record. The four slow-corner miscounts are recovered, and both full extracted nine-corner matrices pass.
+[Timing evidence](../../sim/sg13cmos5l-divider-max-frequency/records/RECORD-017-dr024-compact-fleet-campaign.md)
 
 | Compose metric | `20261225-163316-cc8284e2` | `20261229-092856-fae7711e-vco` | this record |
 |---|---:|---:|---:|

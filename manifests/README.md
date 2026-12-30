@@ -62,8 +62,8 @@ contains its 1 µm group-spacing layout, GDS SHA-256
 `bd41811103f555df14c0733dff683a96e1be0b3dea28ae7ea664c3e982b9ebfe`. LVS and
 nominal PEX both use references derived from the committed schematic. The four
 `mos_ss` codes that missed on the 6 µm layout in RECORD-015 now divide exactly.
-The full extracted matrices for this GDS remain open in #735.
-[Frequency diagnostics](../sim/sg13cmos5l-divider-max-frequency/records/RECORD-016-dr024-compact-extracted-divider.md)
+Both full extracted nine-corner matrices for this GDS pass, 612 of 612 units.
+[Frequency campaign](../sim/sg13cmos5l-divider-max-frequency/records/RECORD-017-dr024-compact-fleet-campaign.md)
 
 ### Item 3 — DRC clean: `met` (both partition rows), with the coverage disclosure the grader cannot check
 
