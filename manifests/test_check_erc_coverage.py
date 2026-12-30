@@ -172,6 +172,27 @@ class Cov(unittest.TestCase):
                     net_correspondence=[r for r in d["response"]["net_correspondence"] if r["layout"] != net]))
                 self.assertEqual(self.run_main(), 1)
 
+    def test_lvs_non_object_wrapper(self):
+        for text in ("[]", "null"):
+            with self.subTest(text):
+                self.setUp()
+                (self.lvs / "lvs.cp.json").write_text(text)
+                errs, h = chk.check_lvs(self.lvs, "cp", chk.EXPECT["cp"]["supplies"])
+                self.assertEqual(errs, ["cp/lvs: report is not a JSON object"])
+                self.assertIsNone(h)
+                self.assertEqual(self.run_main(), 1)
+
+    def test_lvs_failing_wrapper_with_response(self):
+        for key, value in (("ok", False), ("returncode", 1)):
+            with self.subTest(key):
+                self.setUp()
+                self.edit(self.lvs / "lvs.cp.json", lambda d: d.update({key: value}))
+                errs, h = chk.check_lvs(self.lvs, "cp", chk.EXPECT["cp"]["supplies"])
+                self.assertEqual(len(errs), 1, errs)
+                self.assertIn(f"cp/lvs: wrapper {key}", errs[0])
+                self.assertIsNotNone(h, "a usable response is still graded")
+                self.assertEqual(self.run_main(), 1)
+
     def test_lvs_wrong_pair_or_reference(self):
         self.edit(self.lvs / "lvs.vco.json", lambda d: d["response"].update(top="pll_cp"))
         self.assertEqual(self.run_main(), 1, "lvs of another top cell")

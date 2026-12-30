@@ -211,12 +211,11 @@ def check_lvs(lvs_record, block, supplies, netlists=DEFAULT_NETLISTS):
             errs.append(f"{block}: no .subckt {block} in {src}")
         elif not set(s.upper() for s in supplies) <= set(ports):
             errs.append(f"{block}: rails {list(supplies)} are not all ports of .subckt {block} in {src}")
-    doc, err = load(lvs_record / f"lvs.{block}.json")
-    if err:
-        return errs + [f"{block}: {err}"], None
-    if doc.get("ok") is not True or doc.get("returncode") != 0:
-        errs.append(f"{block}: lvs wrapper not ok/returncode 0")
-    resp = doc.get("response") if isinstance(doc.get("response"), dict) else {}
+    resp, wrapper_errs = open_envelope(lvs_record / f"lvs.{block}.json", f"{block}/lvs",
+                                       wrapped=True, noun="LVS report")
+    errs += wrapper_errs
+    if resp is None:
+        return errs, None
     if resp.get("status") != "match":
         errs.append(f"{block}: lvs status {resp.get('status')!r}, expected 'match'")
     if resp.get("top") != f"pll_{block}" or resp.get("reference") != f"{block}.reference.spice":
