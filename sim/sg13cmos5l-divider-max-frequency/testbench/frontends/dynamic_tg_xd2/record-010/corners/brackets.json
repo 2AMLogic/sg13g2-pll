@@ -344,14 +344,20 @@
    "n_nominal": 64,
    "p_word": "000000",
    "last_exact_mhz": 1408.0,
-   "first_fail_mhz": 1472.0,
+   "first_fail_mhz": null,
+   "observed_fail_mhz": 1472.0,
+   "missing_lower_mhz": [
+    1424.0,
+    1440.0,
+    1456.0
+   ],
    "missing_coarse_mhz": [],
    "refine_mhz": [
     1424.0,
     1440.0,
     1456.0
    ],
-   "resolution_mhz": 64.0
+   "resolution_mhz": null
   },
   {
    "mos": "mos_tt",

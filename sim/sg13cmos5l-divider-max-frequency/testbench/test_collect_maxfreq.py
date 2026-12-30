@@ -28,6 +28,7 @@ from comparison_evidence import ComparisonInputs  # noqa: E402
 from gen_maxfreq_requests import frontend_units  # noqa: E402
 from maxfreq_grid import comparison_refinements  # noqa: E402
 from replay_record_008 import replay_job  # noqa: E402
+from replay_record_010 import replay as replay_record_010  # noqa: E402
 from test_stage_pinned_pdk import make_synthetic_pdk  # noqa: E402
 # Archived sweep -> (committed corners directory, committed generator directory).
 SWEEPS = {
@@ -719,6 +720,55 @@ class ComparisonEvidence(unittest.TestCase):
 
 
 class PartialComparisonArchive(unittest.TestCase):
+    def test_record_010_replay_defers_unissued_refinements(self):
+        result = run(HERE / "replay_record_010.py")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        table = BENCH / "corners/frontends/record-010-cells.csv"
+        self.assertEqual(result.stdout.encode(), table.read_bytes())
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        # This cell has all 16 coarse measurements. Its three interior
+        # refinement points have never been issued.
+        cell, = [r for r in rows if (r["design"], r["mos_corner"], r["n_nominal"])
+                 == ("tspc", "mos_fs", "127")]
+        self.assertEqual((cell["missing_coarse"], cell["pending_refine"]), ("0", "3"))
+        self.assertEqual((cell["first_fail_mhz"], cell["observed_fail_mhz"],
+                          cell["resolution_mhz"]), ("", "1408.0", ""))
+        self.assertEqual(sum(bool(r["first_fail_mhz"]) for r in rows), 17)
+
+    def test_record_010_replay_checks_worker_reports_and_launch_assignments(self):
+        uid = "n64_mos_tt_27c_3v3_f0640"
+        for design, mutation in (("dynamic_tg", "report hash"), ("dynamic_tg", "edge job"),
+                                 ("committed", "edge job")):
+            with self.subTest(design=design, mutation=mutation), tempfile.TemporaryDirectory() as tmp:
+                frontends = Path(tmp) / "frontends"
+                archive = frontends / design / "record-010"
+                shutil.copytree(HERE / "frontends" / design / "record-010", archive)
+                if mutation == "report hash":
+                    path = archive / "coarse.report.json"
+                    data = json.loads(path.read_bytes())
+                    unit = next(u for u in data["units"] if u["id"] == uid)
+                    unit["include_sha256"]["divider_chain.spice"] = "0" * 64
+                else:
+                    path = archive / "corners" / f"edges_{uid}.json"
+                    data = json.loads(path.read_bytes())
+                    data["worker_inputs"]["job_id"] = "unrelated-job"
+                path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, uid):
+                    list(replay_record_010(design, Path(tmp) / "scratch", frontends=frontends))
+
+    def test_record_010_refinement_must_belong_to_the_receipted_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            frontends = Path(tmp) / "frontends"
+            archive = frontends / "tspc/record-010"
+            shutil.copytree(HERE / "frontends/tspc/record-010", archive)
+            path = archive / "refine.batch-receipt.json"
+            receipt = json.loads(path.read_bytes())
+            uid = "n127_mos_tt_27c_2v97_f1232_r"
+            del receipt["deck_inputs"][uid]
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, uid):
+                list(replay_record_010("tspc", Path(tmp) / "scratch", frontends=frontends))
+
     def test_record_010_client_versions_match_archived_reports(self):
         record = BENCH / "records/RECORD-010-comparison-partial-brackets.md"
         provenance = record.read_text().split("## Provenance", 1)[1]

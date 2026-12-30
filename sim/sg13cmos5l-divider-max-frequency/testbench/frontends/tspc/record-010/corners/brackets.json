@@ -94,14 +94,20 @@
    "n_nominal": 127,
    "p_word": "111111",
    "last_exact_mhz": 1344.0,
-   "first_fail_mhz": 1408.0,
+   "first_fail_mhz": null,
+   "observed_fail_mhz": 1408.0,
+   "missing_lower_mhz": [
+    1360.0,
+    1376.0,
+    1392.0
+   ],
    "missing_coarse_mhz": [],
    "refine_mhz": [
     1360.0,
     1376.0,
     1392.0
    ],
-   "resolution_mhz": 64.0
+   "resolution_mhz": null
   },
   {
    "mos": "mos_sf",
@@ -368,14 +374,20 @@
    "n_nominal": 127,
    "p_word": "111111",
    "last_exact_mhz": 1088.0,
-   "first_fail_mhz": 1152.0,
+   "first_fail_mhz": null,
+   "observed_fail_mhz": 1152.0,
+   "missing_lower_mhz": [
+    1104.0,
+    1120.0,
+    1136.0
+   ],
    "missing_coarse_mhz": [],
    "refine_mhz": [
     1104.0,
     1120.0,
     1136.0
    ],
-   "resolution_mhz": 64.0
+   "resolution_mhz": null
   }
  ]
 }

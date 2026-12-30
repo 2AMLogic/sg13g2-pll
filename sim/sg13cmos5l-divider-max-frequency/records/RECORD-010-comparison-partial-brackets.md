@@ -10,10 +10,13 @@ RECORD-005 (endpoint screens of these designs) and RECORD-009 (provisional histo
    `tspc_xd2` and `committed` (the pre-DR-019 DR-017/DR-018 snapshot), plus 54 of the requested
    refinement points. The other 576 coarse points are `engine-error` rows (their shard had not
    delivered when collected) and are unmeasured.
-2. **Worker-verified inputs.** Every measured unit's report carries the worker's hashes of the DUT,
-   eight model files and three OSDI objects. All equal the one common manifest
-   `testbench/maxfreq/staged_pdk.sha256.csv`, and every deck hash equals its `decks.sha256.csv`.
-   Each exact verdict has five scored FB periods of exactly N input edges.
+2. **Worker-verified inputs.** All 918 measured units match their batch job assignments. For 702,
+   the retained reports confirm the input hashes in the edge artifacts. For the 216 measured
+   `committed/coarse` units, the shard map identifies the job and the edge artifacts retain the
+   worker hashes. Each DUT hash matches its design's `staged_dut.sha256`, the eight model and
+   three OSDI hashes match `testbench/maxfreq/staged_pdk.sha256.csv`, and each deck hash matches
+   its phase's `*.decks.sha256.csv`. Each exact verdict has five scored FB periods of exactly
+   N input edges.
 3. **Cells (90):** 28 are exact at all 16 coarse frequencies; 17 are bracketed to 16 MHz;
    7 show a pass/fail boundary that is not yet refined; 38 are incomplete.
 4. **No historical observation is mixed in.** RECORD-007/008 (`tspc_mstg_xd2`) and RECORD-009 have
@@ -22,11 +25,11 @@ RECORD-005 (endpoint screens of these designs) and RECORD-009 (provisional histo
 
 ## Results
 
-Each entry is `last exact / first miscount (resolution)` in MHz. `≥ 1562` is exact at all 16 coarse
-frequencies. `*` marks a boundary not yet refined to 16 MHz: it is **not** an established first
-failure wherever a refinement point below it is still unmeasured. An incomplete cell gives no bound;
-a miscount seen in it is preserved. No cell recovered to exact above a miscount among the points
-measured. The same cells, machine-readable: `corners/frontends/record-010-cells.csv`.
+Each boundary shows `last exact / lowest observed miscount (spacing)` in MHz. `≥ 1562` is exact at
+all 16 coarse frequencies. At each `*`, lower refinement points are pending. The CSV records the
+miscount in `observed_fail_mhz` and leaves `first_fail_mhz` and `resolution_mhz` empty.
+Incomplete cells give no bound and retain any observed miscount. No cell recovered to exact above a
+miscount among the measured points. The table is also available in `corners/frontends/record-010-cells.csv`.
 
 | Design | Corner | N=64 | N=127 |
 |---|---|---|---|

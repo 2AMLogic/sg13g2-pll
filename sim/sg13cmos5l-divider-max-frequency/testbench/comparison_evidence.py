@@ -11,11 +11,11 @@ from stage_pinned_pdk import read_staged_manifest, sha256  # noqa: E402
 
 
 class ComparisonInputs:
-    def __init__(self, inputs, pdk_manifest):
+    def __init__(self, inputs, pdk_manifest, *, dut_path=None):
         self.includes = read_staged_manifest(pdk_manifest)
         if not self.includes or self.includes != read_staged_manifest(inputs / "staged_pdk.sha256.csv"):
             raise ValueError(f"{inputs}: staged PDK differs from the common manifest {pdk_manifest}")
-        dut_hash = sha256(inputs / "decks/divider_chain.spice")
+        dut_hash = sha256(dut_path or inputs / "decks/divider_chain.spice")
         if dut_hash != (inputs / "staged_dut.sha256").read_text().split()[0]:
             raise ValueError(f"{inputs}: divider_chain.spice differs from staged_dut.sha256")
         self.includes["divider_chain.spice"] = dut_hash
@@ -92,7 +92,19 @@ def check_downloads(unit, run):
                 raise ValueError(f"{file}: bytes differ from the {stream or name} digest in the {source}")
 
 
-def batch_jobs(report, run):
+def shard_jobs(path):
+    """Map each unit to the job assigned to its shard."""
+    receipt = json.loads(path.read_text())
+    jobs = {}
+    for shard in receipt["shards"]:
+        for uid in receipt["deck_slices"][shard["index"]]:
+            if uid in jobs:
+                raise ValueError(f"{path}: duplicate shard assignment for {uid}")
+            jobs[uid] = shard.get("job_id")
+    return jobs
+
+
+def batch_jobs(report, run, *, receipt_prefix=""):
     """Match each newly run unit to its single-job receipt or shard in the launch map.
 
     A retry's receipt and shard map cover only what it dispatched. Resumed
@@ -111,13 +123,7 @@ def batch_jobs(report, run):
     if not remote:
         raise ValueError(f"{run}: expected a batch report with launch identity")
     if remote.get("split"):
-        receipt = json.loads((run / "batch-shards.json").read_text())
-        jobs = {}
-        for shard in receipt["shards"]:
-            for uid in receipt["deck_slices"][shard["index"]]:
-                if uid in jobs:
-                    raise ValueError(f"{run}: duplicate shard assignment for {uid}")
-                jobs[uid] = shard.get("job_id")
+        jobs = shard_jobs(run / f"{receipt_prefix}batch-shards.json")
         # A capacity retry's report also lists the earlier, collected shards.
         assignments = [(uid, shard.get("job_id")) for shard in remote["shards"]
                        for uid in shard["unit_ids"] if uid in fresh]
@@ -127,10 +133,14 @@ def batch_jobs(report, run):
                 or not all(dispatched.values())):
             raise ValueError(f"{run}: batch report and shard map disagree")
         return dispatched
-    receipt = json.loads((run / "batch-receipt.json").read_text())
+    receipt = json.loads((run / f"{receipt_prefix}batch-receipt.json").read_text())
     job = remote.get("job_id")
     if not job or job != receipt.get("job_id"):
         raise ValueError(f"{run}: batch report and launch receipt must identify the same job")
+    if receipt.get("deck_inputs") is not None:
+        missing = fresh - receipt["deck_inputs"].keys()
+        if missing:
+            raise ValueError(f"{run}: report units absent from the launch receipt: {sorted(missing)}")
     return dict.fromkeys(fresh, job)
 
 
