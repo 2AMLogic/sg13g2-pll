@@ -499,6 +499,21 @@ class SustainedTrace(unittest.TestCase):
                     if frac != "NA":
                         self.assertIn((row["corner_tag"], row["fref_hz"], row["sign"], start, state, frac), edges)
 
+    def test_hot_gear_grid_replays_from_all_three_checkpoint_sets(self):
+        corners = t.HERE.parent / "corners"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = Path(tmp) / "checkpoints.csv"
+            data = (corners / "sustained/checkpoints.csv").read_bytes()
+            for name in ("sustained-hot50", "sustained-hot-gear"):
+                with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as new:
+                    new.readline()
+                    data += new.read()
+            merged.write_bytes(data)
+            points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+            sustained.replay(merged, points, trips)
+            for out, name in ((points, "observations"), (trips, "trips")):
+                self.assertEqual(out.read_bytes(), (corners / f"sustained-hot-gear/{name}.csv").read_bytes())
+
     def test_hot50_grids_replay_and_the_flat_tail_screen_grades_nothing(self):
         corners = t.HERE.parent / "corners"
         with tempfile.TemporaryDirectory() as tmp:
