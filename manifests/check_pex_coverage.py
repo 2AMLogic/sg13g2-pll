@@ -208,7 +208,7 @@ def check_report(root, record, block):
                              "provenance input hash {h} != sha256 of {name} {sha} "
                              "(report is stale or for another layout; re-run run-klt-pex.sh)")
     if block == "divider_chain":
-        raw = root / SIGNOFF / "reports/refresh735/pll_divider_chain.pex.spice"
+        raw = root / SIGNOFF / "reports/refresh735/lmin/pll_divider_chain.pex.spice"
         extracted = (d.get("extraction") or {}).get("netlist_sha256")
         if not raw.is_file() or sha256_file(raw) != f"sha256:{extracted}":
             errs.append(f"{block}: committed extracted DUT differs from extraction.netlist_sha256")

@@ -2,7 +2,7 @@
   "schema_version": 2,
   "status": "pass",
   "layout": {
-    "path": "layout/sg13cmos5l-pll/reports/objects/b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
+    "path": "layout/sg13cmos5l-pll/reports/objects/ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
     "scope": "repo"
   },
   "netlist": {
@@ -13,12 +13,12 @@
     "path": "sim/sg13cmos5l-klt-pex-signoff/dut/pll_divider_chain.schematic.sp",
     "scope": "repo"
   },
-  "reference_netlist_sha256": "sha256:628499f3ebdd2279325efa4e52ace48f348346c8ea143b380426fe6318a94088",
+  "reference_netlist_sha256": "sha256:de663b92f581609144233f0a6b61b3e294558032aa3ced49baf855b0efbc77b4",
   "extraction": {
     "deck": "sg13cmos5l",
     "device_count": 314,
     "net_count": 160,
-    "netlist_sha256": "c07fceff47c85e402336c1498d330f2a4913bb891b87392a2b53b48aecd0c6b5",
+    "netlist_sha256": "60e7d4e34fd2a09524592ab13f6955236e50ef6fa704e38ff052e8a991f9feba",
     "model": {
       "capacitance": "net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
       "coupling": "vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
@@ -84,8 +84,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 15.748429,
-              "computed_ff": 15.748429,
+              "declared_ff": 15.771389,
+              "computed_ff": 15.771389,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -280,8 +280,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 14.861939,
-              "computed_ff": 14.861939,
+              "declared_ff": 14.875333,
+              "computed_ff": 14.875333,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -329,8 +329,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 3.018506,
-              "computed_ff": 3.018506,
+              "declared_ff": 3.024246,
+              "computed_ff": 3.024246,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -378,8 +378,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.655808,
-              "computed_ff": 2.655808,
+              "declared_ff": 2.661548,
+              "computed_ff": 2.661548,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -672,8 +672,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 7.875943,
-              "computed_ff": 7.875943,
+              "declared_ff": 7.893164,
+              "computed_ff": 7.893164,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -721,8 +721,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 5.771833,
-              "computed_ff": 5.771833,
+              "declared_ff": 5.785226,
+              "computed_ff": 5.785226,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -770,8 +770,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 8.072598,
-              "computed_ff": 8.072598,
+              "declared_ff": 8.087904,
+              "computed_ff": 8.087904,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -819,8 +819,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.285115,
-              "computed_ff": 6.285115,
+              "declared_ff": 6.298508,
+              "computed_ff": 6.298508,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -868,8 +868,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 3.825821,
-              "computed_ff": 3.825821,
+              "declared_ff": 3.839214,
+              "computed_ff": 3.839214,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -917,8 +917,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.09706,
-              "computed_ff": 2.09706,
+              "declared_ff": 2.104713,
+              "computed_ff": 2.104713,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -966,8 +966,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.8968,
-              "computed_ff": 6.8968,
+              "declared_ff": 6.91402,
+              "computed_ff": 6.91402,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1015,8 +1015,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.854799,
-              "computed_ff": 2.854799,
+              "declared_ff": 2.858626,
+              "computed_ff": 2.858626,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1064,8 +1064,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.766188,
-              "computed_ff": 4.766188,
+              "declared_ff": 4.783408,
+              "computed_ff": 4.783408,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1113,8 +1113,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 3.128513,
-              "computed_ff": 3.128513,
+              "declared_ff": 3.13234,
+              "computed_ff": 3.13234,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1162,8 +1162,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.55098,
-              "computed_ff": 1.55098,
+              "declared_ff": 1.554807,
+              "computed_ff": 1.554807,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1211,8 +1211,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.55098,
-              "computed_ff": 1.55098,
+              "declared_ff": 1.554807,
+              "computed_ff": 1.554807,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1260,8 +1260,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.56392,
-              "computed_ff": 4.56392,
+              "declared_ff": 4.58688,
+              "computed_ff": 4.58688,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1309,8 +1309,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.936716,
-              "computed_ff": 4.936716,
+              "declared_ff": 4.952023,
+              "computed_ff": 4.952023,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1358,8 +1358,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 7.169331,
-              "computed_ff": 7.169331,
+              "declared_ff": 7.190378,
+              "computed_ff": 7.190378,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1407,8 +1407,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 15.731061,
-              "computed_ff": 15.731061,
+              "declared_ff": 15.748281,
+              "computed_ff": 15.748281,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1456,8 +1456,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.058419,
-              "computed_ff": 4.058419,
+              "declared_ff": 4.071813,
+              "computed_ff": 4.071813,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1505,8 +1505,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.363844,
-              "computed_ff": 2.363844,
+              "declared_ff": 2.371498,
+              "computed_ff": 2.371498,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1554,8 +1554,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.315567,
-              "computed_ff": 6.315567,
+              "declared_ff": 6.332788,
+              "computed_ff": 6.332788,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1603,8 +1603,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.463491,
-              "computed_ff": 1.463491,
+              "declared_ff": 1.467318,
+              "computed_ff": 1.467318,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1652,8 +1652,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.437979,
-              "computed_ff": 6.437979,
+              "declared_ff": 6.455199,
+              "computed_ff": 6.455199,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1701,8 +1701,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.628875,
-              "computed_ff": 1.628875,
+              "declared_ff": 1.632702,
+              "computed_ff": 1.632702,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1750,8 +1750,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 5.755362,
-              "computed_ff": 5.755362,
+              "declared_ff": 5.768756,
+              "computed_ff": 5.768756,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1799,8 +1799,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.084227,
-              "computed_ff": 2.084227,
+              "declared_ff": 2.09188,
+              "computed_ff": 2.09188,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1848,8 +1848,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.339124,
-              "computed_ff": 6.339124,
+              "declared_ff": 6.356344,
+              "computed_ff": 6.356344,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1897,8 +1897,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.374923,
-              "computed_ff": 1.374923,
+              "declared_ff": 1.37875,
+              "computed_ff": 1.37875,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1946,8 +1946,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.585644,
-              "computed_ff": 6.585644,
+              "declared_ff": 6.602864,
+              "computed_ff": 6.602864,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -1995,8 +1995,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.373844,
-              "computed_ff": 1.373844,
+              "declared_ff": 1.37767,
+              "computed_ff": 1.37767,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2044,8 +2044,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.59719,
-              "computed_ff": 2.59719,
+              "declared_ff": 2.601017,
+              "computed_ff": 2.601017,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2093,8 +2093,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.285275,
-              "computed_ff": 1.285275,
+              "declared_ff": 1.289102,
+              "computed_ff": 1.289102,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2142,8 +2142,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.734105,
-              "computed_ff": 1.734105,
+              "declared_ff": 1.737932,
+              "computed_ff": 1.737932,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2191,8 +2191,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.423572,
-              "computed_ff": 4.423572,
+              "declared_ff": 4.446532,
+              "computed_ff": 4.446532,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2240,8 +2240,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.595422,
-              "computed_ff": 4.595422,
+              "declared_ff": 4.612643,
+              "computed_ff": 4.612643,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2289,8 +2289,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 10.201144,
-              "computed_ff": 10.201144,
+              "declared_ff": 10.222191,
+              "computed_ff": 10.222191,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2338,8 +2338,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 12.028428,
-              "computed_ff": 12.028428,
+              "declared_ff": 12.053301,
+              "computed_ff": 12.053301,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2387,8 +2387,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 3.73525,
-              "computed_ff": 3.73525,
+              "declared_ff": 3.748644,
+              "computed_ff": 3.748644,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2436,8 +2436,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.886217,
-              "computed_ff": 2.886217,
+              "declared_ff": 2.89387,
+              "computed_ff": 2.89387,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2485,8 +2485,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.034367,
-              "computed_ff": 6.034367,
+              "declared_ff": 6.051587,
+              "computed_ff": 6.051587,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2534,8 +2534,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.71908,
-              "computed_ff": 1.71908,
+              "declared_ff": 1.722906,
+              "computed_ff": 1.722906,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2583,8 +2583,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.608724,
-              "computed_ff": 6.608724,
+              "declared_ff": 6.625944,
+              "computed_ff": 6.625944,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2632,8 +2632,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.639549,
-              "computed_ff": 1.639549,
+              "declared_ff": 1.643375,
+              "computed_ff": 1.643375,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2681,8 +2681,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 5.302494,
-              "computed_ff": 5.302494,
+              "declared_ff": 5.315888,
+              "computed_ff": 5.315888,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2730,8 +2730,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.423629,
-              "computed_ff": 4.423629,
+              "declared_ff": 4.431283,
+              "computed_ff": 4.431283,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2779,8 +2779,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.064471,
-              "computed_ff": 6.064471,
+              "declared_ff": 6.081692,
+              "computed_ff": 6.081692,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2828,8 +2828,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.285275,
-              "computed_ff": 1.285275,
+              "declared_ff": 1.289102,
+              "computed_ff": 1.289102,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2877,8 +2877,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 6.673378,
-              "computed_ff": 6.673378,
+              "declared_ff": 6.690598,
+              "computed_ff": 6.690598,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2926,8 +2926,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.285275,
-              "computed_ff": 1.285275,
+              "declared_ff": 1.289102,
+              "computed_ff": 1.289102,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -2975,8 +2975,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 2.59719,
-              "computed_ff": 2.59719,
+              "declared_ff": 2.601017,
+              "computed_ff": 2.601017,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -3024,8 +3024,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.373844,
-              "computed_ff": 1.373844,
+              "declared_ff": 1.37767,
+              "computed_ff": 1.37767,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -3073,8 +3073,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.373844,
-              "computed_ff": 1.373844,
+              "declared_ff": 1.37767,
+              "computed_ff": 1.37767,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -3122,8 +3122,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.601788,
-              "computed_ff": 4.601788,
+              "declared_ff": 4.624748,
+              "computed_ff": 4.624748,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -3171,8 +3171,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 4.671734,
-              "computed_ff": 4.671734,
+              "declared_ff": 4.688954,
+              "computed_ff": 4.688954,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -3220,8 +3220,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 10.877626,
-              "computed_ff": 10.877626,
+              "declared_ff": 10.898673,
+              "computed_ff": 10.898673,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -3269,8 +3269,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 12.96432,
-              "computed_ff": 12.96432,
+              "declared_ff": 12.989194,
+              "computed_ff": 12.989194,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7385,8 +7385,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 27.398952,
-              "computed_ff": 27.398952,
+              "declared_ff": 27.442959,
+              "computed_ff": 27.442959,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7434,8 +7434,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 22.907278,
-              "computed_ff": 22.907278,
+              "declared_ff": 22.953199,
+              "computed_ff": 22.953199,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7483,8 +7483,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 24.266691,
-              "computed_ff": 24.266691,
+              "declared_ff": 24.289651,
+              "computed_ff": 24.289651,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7630,8 +7630,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 26.299488,
-              "computed_ff": 26.299488,
+              "declared_ff": 26.322448,
+              "computed_ff": 26.322448,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7679,8 +7679,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 25.590067,
-              "computed_ff": 25.590067,
+              "declared_ff": 25.618767,
+              "computed_ff": 25.618767,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7728,8 +7728,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 33.456777,
-              "computed_ff": 33.456777,
+              "declared_ff": 33.468257,
+              "computed_ff": 33.468257,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7875,8 +7875,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 9.653827,
-              "computed_ff": 9.653827,
+              "declared_ff": 9.671047,
+              "computed_ff": 9.671047,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -7917,7 +7917,7 @@
         "path": "sim/sg13cmos5l-klt-pex-signoff/dut/pll_divider_chain.schematic.sp",
         "scope": "repo"
       },
-      "schematic_netlist_sha256": "sha256:628499f3ebdd2279325efa4e52ace48f348346c8ea143b380426fe6318a94088",
+      "schematic_netlist_sha256": "sha256:de663b92f581609144233f0a6b61b3e294558032aa3ced49baf855b0efbc77b4",
       "corner_count": 1,
       "measurement_names": [
         "div_period_s",
@@ -7928,7 +7928,7 @@
           "environment": {
             "engine": "ngspice",
             "engine_version": "47",
-            "ngspice_binary": "/usr/local/bin/ngspice",
+            "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
             "engine_host": "local"
           },
           "corners": [
@@ -7944,7 +7944,7 @@
           "environment": {
             "engine": "ngspice",
             "engine_version": "47",
-            "ngspice_binary": "/usr/local/bin/ngspice",
+            "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
             "engine_host": "local"
           },
           "corners": [
@@ -7965,9 +7965,9 @@
     {
       "spec_row": "div_period_s",
       "corner_id": "mos_tt/novdd/27C",
-      "schematic_value": 6.40011e-07,
-      "extracted_value": 6.4e-07,
-      "delta_pct": -0.002,
+      "schematic_value": 6.39637e-07,
+      "extracted_value": 6.40005e-07,
+      "delta_pct": 0.058,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -8012,11 +8012,11 @@
   "schematic_flatten": null,
   "provenance": {
     "klt_version": "0.8.0",
-    "klayout_version": "0.30.12",
+    "klayout_version": "0.30.14",
     "pdk": {
       "name": "ihp-sg13cmos5l",
       "source": "--pdk-root flag",
-      "version": "git:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14-dirty"
+      "version": null
     },
     "deck": {
       "name": "sg13cmos5l",
@@ -8024,7 +8024,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
+      "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
       "role": "layout"
     }
   }

@@ -52,7 +52,7 @@ the min/max.
 - **Table `pex_cp`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json` (sha256 `929009cfe6200a88127ab6a8702dbe44f7da95a244197fef9f35e148f63a4b15`)
 - **Table `pex_loop_filter`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.loop_filter.json` (sha256 `6bfde3403b244851f358b9fdd777bcf31ad812a3d790b2f0f134e78e98137c34`)
 - **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `3b1ff11879f8f562d1a0a5fd357d9adf2dd9d475bd2018f29e7ba73c708667e8`)
-- **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `a8616a168aebcb729b524eb6daa0382793fd462a30058021d530b345df41872d`)
+- **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `9894c5d69a0af20e69ac5f5972a4cfa165f7f0c05967fa6d0f329f2115af30b8`)
 - **Note**: Nominal PEX, one corner per block: this is NOT a PVT result.
 - **Note**: No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.
 - **Note**: lock_detector's envelope landed with #157 (RECORD-004); see the lock-detector-pex-envelope dataset.
@@ -71,7 +71,7 @@ the min/max.
 | cp DR-010 tracking offset VDUMP - VOUT, dn bench, extracted leg (nominal 10 uA point; the PVT campaign is #672) (`extracted_value`) | V | `pex_cp` | spec_row=cp_dn.request.vtrack_dn_v | 1 | 0 | 0.0721897 | 0.0721897 | `spec_row`: cp_dn.request.vtrack_dn_v; `corner_id`: mos_tt/novdd/27C |
 | loop_filter extracted-vs-schematic delta (t63_nz_s row) (`delta_pct`) | % | `pex_loop_filter` | - | 1 | 0 | 29.682 | 29.682 | `spec_row`: t63_nz_s; `corner_id`: typ/novdd/27C |
 | vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 17.677 | 17.677 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
-| divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | -0.002 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
+| divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | 0 | 0.058 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
 | vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 1.66397e-09 | 1.66397e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 | vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.41402e-09 | 1.41402e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 

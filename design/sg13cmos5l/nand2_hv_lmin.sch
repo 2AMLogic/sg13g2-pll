@@ -2,7 +2,7 @@ v {xschem version=3.4.8RC file_version=1.3
 sg13g2-pll :: nand2_hv_lmin -- nand2_hv at the 3.3 V minimum gate lengths
 (NFET 0.45 um, DRC Gat.a3; PFET 0.40 um, Gat.a4), same widths and pinout.
 Used only by the divider's XD0..XD2 front end, per
-spec/decision-records/DR-020-divider-front-end-min-length.md (issue #735).
+spec/decision-records/DR-024-divider-front-end-min-length.md (issue #735).
 nand2_hv itself stays at L = 0.5 um for every other block.
 }
 G {}

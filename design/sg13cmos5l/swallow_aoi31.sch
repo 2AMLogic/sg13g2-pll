@@ -18,7 +18,7 @@ matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.
 
 SG13CMOS5L port (issue #22, DR-004): device symbols resolved from sg13cmos5l_pr/ instead of sg13g2_pr/ -- no device-name or subcircuit-signature change (DR-003 Finding 1: sg13_hv_nmos/sg13_hv_pmos/rppd/rhigh are identical on both PDKs).
-Issue #735 (DR-020): every device in this cell is drawn at the 3.3 V minimum gate
+Issue #735 (DR-024): every device in this cell is drawn at the 3.3 V minimum gate
 length, 0.45 um NFET and 0.40 um PFET. L = 0.5 um figures quoted above are the
 sizing DR-019 landed with.
 }

@@ -14,7 +14,7 @@ design/README.md.
 
 SG13CMOS5L port (issue #22, DR-004): pure hierarchy, no direct PDK device instance in this cell --
 nothing to substitute here; see the leaf cells this composes for the actual device-symbol path changes.
-Issue #735 (DR-020): every device in this cell is drawn at the 3.3 V minimum gate
+Issue #735 (DR-024): every device in this cell is drawn at the 3.3 V minimum gate
 length, 0.45 um NFET and 0.40 um PFET. L = 0.5 um figures quoted above are the
 sizing DR-019 landed with.
 }

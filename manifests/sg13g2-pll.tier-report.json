@@ -37,13 +37,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79",
+        "content_hash": "sha256:bf9729981c183b488992eb2d21b315916a75e82368a0c672b4893c536d1945ca",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79",
+          "content_hash": "sha256:bf9729981c183b488992eb2d21b315916a75e82368a0c672b4893c536d1945ca",
           "input_verified": true,
           "members": [
             {
@@ -51,7 +51,7 @@
                 "path": "design/and_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a3101a5fd50c70bcab05feefd8c92830753152c431c158235bdae9a7c55bcec9",
+              "content_hash": "sha256:c3bfc3500b50425f8955f7f1ce7085b7c4a361ae283e615e90a8ea3baa208a1f",
               "status": "verified"
             },
             {
@@ -99,7 +99,7 @@
                 "path": "design/dff_dynamic_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:81a0819e1b3716c8450c864023315c257f22775410ba5e7e445f9c7924b134be",
+              "content_hash": "sha256:c8b922bd36e764c3e4a9686068feaabbac995c97d4e72c23556363f773f2393d",
               "status": "verified"
             },
             {
@@ -123,7 +123,7 @@
                 "path": "design/dff_tspc.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:9f5fcdc02af1a6e65970f1cfc566612d9c90b267bd9b775e3e5ca2ff966909d8",
+              "content_hash": "sha256:4356aa6b0e3c9004cc3018fdcf64916793eabf8a20720664ccba9ccdf6ab85b3",
               "status": "verified"
             },
             {
@@ -139,7 +139,7 @@
                 "path": "design/div23_cell_fast.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:72073bddc0685beeb821b09b24e99611df34ce5d27ca798459380fcc2c035afe",
+              "content_hash": "sha256:b33b853af2d940a2c7d3b2fffe7b1407f03f2a1305dea295ca0f37faf07a7523",
               "status": "verified"
             },
             {
@@ -147,7 +147,7 @@
                 "path": "design/div23_cell_first.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab",
+              "content_hash": "sha256:c97b182dcc31d1844f1fcf8bf3b425d7e86e50615e3b331fa24eeef1c97b683d",
               "status": "verified"
             },
             {
@@ -192,6 +192,14 @@
             },
             {
               "path": {
+                "path": "design/inv_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:76a6ea1009a5030ad4296a55bd0ce9cace578ac5f9929a2999f41f3efdfc4ecb",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/lock_detector.sch",
                 "scope": "repo"
               },
@@ -224,6 +232,14 @@
             },
             {
               "path": {
+                "path": "design/nand2_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:066faf0dfcfdee036d8b74a76fd1fa5600a88e2d5631a09d40a0cf7a23417888",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/nand3_hv.sch",
                 "scope": "repo"
               },
@@ -251,7 +267,7 @@
                 "path": "design/netlist/divider_chain.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:7254ae5f173a39c2cb8ee160a41b6cf4000989a4f29a5e7fda819085b31b4a94",
+              "content_hash": "sha256:fee0b8135230a92d3bb31884a75ee15fdb907038944466f332c2bc3c1519e676",
               "status": "verified"
             },
             {
@@ -323,7 +339,7 @@
                 "path": "design/sg13cmos5l/and_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:35dc45a943606100077ef2f2456c2fef6e7e53461e917cd150e9bde311af6465",
+              "content_hash": "sha256:170254e55a5a46f9313915d655d8e79ed1753779a93edb33f7013341726e3ee0",
               "status": "verified"
             },
             {
@@ -371,7 +387,7 @@
                 "path": "design/sg13cmos5l/dff_dynamic_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:4a15029b91cda8aad5726ad0fa40741aafe51c5db61d9ce08e24a4833cac004c",
+              "content_hash": "sha256:89fbd3f482d9e4165ea949181abe77e99eb003ae6174d7c64b00e7b5e3c59e0a",
               "status": "verified"
             },
             {
@@ -395,7 +411,7 @@
                 "path": "design/sg13cmos5l/dff_tspc.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ac2676016a41073339f7193d46c9fa9adcdbd4efcf76095de5ddd3b796a15e48",
+              "content_hash": "sha256:e8fd7d02fc07251a374fb55d37f855df7bcaec945b265bf1c67683849ce240f3",
               "status": "verified"
             },
             {
@@ -411,7 +427,7 @@
                 "path": "design/sg13cmos5l/div23_cell_fast.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:7a404f792e14fb082a146e31a6ebfcc5d85a0a3dc6147f43ff57c4436376aa6e",
+              "content_hash": "sha256:b1c397b63ab9afbb967c53fff9ed5fc01280898208ba1355c334ee6d96d5520c",
               "status": "verified"
             },
             {
@@ -419,7 +435,7 @@
                 "path": "design/sg13cmos5l/div23_cell_first.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab",
+              "content_hash": "sha256:c97b182dcc31d1844f1fcf8bf3b425d7e86e50615e3b331fa24eeef1c97b683d",
               "status": "verified"
             },
             {
@@ -464,6 +480,14 @@
             },
             {
               "path": {
+                "path": "design/sg13cmos5l/inv_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:2cc718d8c5ae916d7ac8421dc2c7caec5e38466757b3329a7b0270d4a5b62498",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/sg13cmos5l/lock_detector.sch",
                 "scope": "repo"
               },
@@ -496,6 +520,14 @@
             },
             {
               "path": {
+                "path": "design/sg13cmos5l/nand2_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:3c822eac27dd85be7df170fac7e0c6829f8885d388b01a5b67d6f8f130a21122",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/sg13cmos5l/nand3_hv.sch",
                 "scope": "repo"
               },
@@ -523,7 +555,7 @@
                 "path": "design/sg13cmos5l/netlist/divider_chain.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:38d700beef5fe89011d398b9cf34fd32a25e2c93d65fe20843bad01cd9e92d4c",
+              "content_hash": "sha256:6eddf71df79b0530137065495168d319a4d5b73da5c944e58c998bc1efe0050e",
               "status": "verified"
             },
             {
@@ -603,7 +635,7 @@
                 "path": "design/sg13cmos5l/swallow_aoi31.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:fb5aef0c768c24eecee0252e4ed5d879e7554a140b490ffabc0467f5bd598ce2",
+              "content_hash": "sha256:91603920132f17e9fcbf20dcaee3202122d70f05d01cd18595d5fbd0fff2415f",
               "status": "verified"
             },
             {
@@ -612,6 +644,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:666b91e4c60beda5c943fb0b5514702fada90d36c5c67e85c4f61e2ccf4607a3",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/tgate_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:06b4be942575d31741a28df67c2d57f9166726f51b681d5af4864f62f9117f36",
               "status": "verified"
             },
             {
@@ -659,7 +699,7 @@
                 "path": "design/swallow_aoi31.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:74df8aa8cd45ada83155aca5ed844c1fc9e3dab50db946e7ec582718ec9d80b9",
+              "content_hash": "sha256:deea8d4e48010d8ebb8dc082a9fb8ecd37fff6a1da90d50c185490b3be6b1a08",
               "status": "verified"
             },
             {
@@ -668,6 +708,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:b2df3bb6a974b0454a302cd2b667f7fff816ebbe98d1ced4bc1b198b05490480",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/tgate_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:ac33c311902627b669c9cc7b84ce9cfe3081f9c17ee11b1d1029e5ff05ba3c66",
               "status": "verified"
             },
             {
@@ -707,17 +755,17 @@
                 "path": "manifests/inventories/item-1.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:b832518cc429b638acd79ebb4e0aa198ee8da94e5a65ea79cb70dd5764e0c056",
+              "content_hash": "sha256:469a1f3fbcc4844d244aacf52d21c3f4c2fc08feaf257c3a548ab6c73b11d7fb",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 94/94 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 100/100 attestation checks passed (klt signoff --attest)",
           "source": "manifests/inventories/item-1.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 94,
-            "passed_count": 94,
+            "check_count": 100,
+            "passed_count": 100,
             "description": "T1 item 1 (design sources) for sg13g2-pll (#267): the committed xschem schematics and the 12 SPICE netlists exported from them. Each netlist's check is manifests/check_netlist_stamp.py, an xschem-free digest stamp (signoff.yml installs no xschem); the xschem regeneration gate is netlist.yml."
           }
         }
@@ -738,13 +786,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79",
+        "content_hash": "sha256:bf9729981c183b488992eb2d21b315916a75e82368a0c672b4893c536d1945ca",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79",
+          "content_hash": "sha256:bf9729981c183b488992eb2d21b315916a75e82368a0c672b4893c536d1945ca",
           "input_verified": true,
           "members": [
             {
@@ -752,7 +800,7 @@
                 "path": "design/and_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a3101a5fd50c70bcab05feefd8c92830753152c431c158235bdae9a7c55bcec9",
+              "content_hash": "sha256:c3bfc3500b50425f8955f7f1ce7085b7c4a361ae283e615e90a8ea3baa208a1f",
               "status": "verified"
             },
             {
@@ -800,7 +848,7 @@
                 "path": "design/dff_dynamic_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:81a0819e1b3716c8450c864023315c257f22775410ba5e7e445f9c7924b134be",
+              "content_hash": "sha256:c8b922bd36e764c3e4a9686068feaabbac995c97d4e72c23556363f773f2393d",
               "status": "verified"
             },
             {
@@ -824,7 +872,7 @@
                 "path": "design/dff_tspc.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:9f5fcdc02af1a6e65970f1cfc566612d9c90b267bd9b775e3e5ca2ff966909d8",
+              "content_hash": "sha256:4356aa6b0e3c9004cc3018fdcf64916793eabf8a20720664ccba9ccdf6ab85b3",
               "status": "verified"
             },
             {
@@ -840,7 +888,7 @@
                 "path": "design/div23_cell_fast.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:72073bddc0685beeb821b09b24e99611df34ce5d27ca798459380fcc2c035afe",
+              "content_hash": "sha256:b33b853af2d940a2c7d3b2fffe7b1407f03f2a1305dea295ca0f37faf07a7523",
               "status": "verified"
             },
             {
@@ -848,7 +896,7 @@
                 "path": "design/div23_cell_first.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab",
+              "content_hash": "sha256:c97b182dcc31d1844f1fcf8bf3b425d7e86e50615e3b331fa24eeef1c97b683d",
               "status": "verified"
             },
             {
@@ -893,6 +941,14 @@
             },
             {
               "path": {
+                "path": "design/inv_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:76a6ea1009a5030ad4296a55bd0ce9cace578ac5f9929a2999f41f3efdfc4ecb",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/lock_detector.sch",
                 "scope": "repo"
               },
@@ -925,6 +981,14 @@
             },
             {
               "path": {
+                "path": "design/nand2_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:066faf0dfcfdee036d8b74a76fd1fa5600a88e2d5631a09d40a0cf7a23417888",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/nand3_hv.sch",
                 "scope": "repo"
               },
@@ -952,7 +1016,7 @@
                 "path": "design/netlist/divider_chain.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:7254ae5f173a39c2cb8ee160a41b6cf4000989a4f29a5e7fda819085b31b4a94",
+              "content_hash": "sha256:fee0b8135230a92d3bb31884a75ee15fdb907038944466f332c2bc3c1519e676",
               "status": "verified"
             },
             {
@@ -1024,7 +1088,7 @@
                 "path": "design/sg13cmos5l/and_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:35dc45a943606100077ef2f2456c2fef6e7e53461e917cd150e9bde311af6465",
+              "content_hash": "sha256:170254e55a5a46f9313915d655d8e79ed1753779a93edb33f7013341726e3ee0",
               "status": "verified"
             },
             {
@@ -1072,7 +1136,7 @@
                 "path": "design/sg13cmos5l/dff_dynamic_tg.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:4a15029b91cda8aad5726ad0fa40741aafe51c5db61d9ce08e24a4833cac004c",
+              "content_hash": "sha256:89fbd3f482d9e4165ea949181abe77e99eb003ae6174d7c64b00e7b5e3c59e0a",
               "status": "verified"
             },
             {
@@ -1096,7 +1160,7 @@
                 "path": "design/sg13cmos5l/dff_tspc.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ac2676016a41073339f7193d46c9fa9adcdbd4efcf76095de5ddd3b796a15e48",
+              "content_hash": "sha256:e8fd7d02fc07251a374fb55d37f855df7bcaec945b265bf1c67683849ce240f3",
               "status": "verified"
             },
             {
@@ -1112,7 +1176,7 @@
                 "path": "design/sg13cmos5l/div23_cell_fast.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:7a404f792e14fb082a146e31a6ebfcc5d85a0a3dc6147f43ff57c4436376aa6e",
+              "content_hash": "sha256:b1c397b63ab9afbb967c53fff9ed5fc01280898208ba1355c334ee6d96d5520c",
               "status": "verified"
             },
             {
@@ -1120,7 +1184,7 @@
                 "path": "design/sg13cmos5l/div23_cell_first.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab",
+              "content_hash": "sha256:c97b182dcc31d1844f1fcf8bf3b425d7e86e50615e3b331fa24eeef1c97b683d",
               "status": "verified"
             },
             {
@@ -1165,6 +1229,14 @@
             },
             {
               "path": {
+                "path": "design/sg13cmos5l/inv_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:2cc718d8c5ae916d7ac8421dc2c7caec5e38466757b3329a7b0270d4a5b62498",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/sg13cmos5l/lock_detector.sch",
                 "scope": "repo"
               },
@@ -1197,6 +1269,14 @@
             },
             {
               "path": {
+                "path": "design/sg13cmos5l/nand2_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:3c822eac27dd85be7df170fac7e0c6829f8885d388b01a5b67d6f8f130a21122",
+              "status": "verified"
+            },
+            {
+              "path": {
                 "path": "design/sg13cmos5l/nand3_hv.sch",
                 "scope": "repo"
               },
@@ -1224,7 +1304,7 @@
                 "path": "design/sg13cmos5l/netlist/divider_chain.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:38d700beef5fe89011d398b9cf34fd32a25e2c93d65fe20843bad01cd9e92d4c",
+              "content_hash": "sha256:6eddf71df79b0530137065495168d319a4d5b73da5c944e58c998bc1efe0050e",
               "status": "verified"
             },
             {
@@ -1304,7 +1384,7 @@
                 "path": "design/sg13cmos5l/swallow_aoi31.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:fb5aef0c768c24eecee0252e4ed5d879e7554a140b490ffabc0467f5bd598ce2",
+              "content_hash": "sha256:91603920132f17e9fcbf20dcaee3202122d70f05d01cd18595d5fbd0fff2415f",
               "status": "verified"
             },
             {
@@ -1313,6 +1393,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:666b91e4c60beda5c943fb0b5514702fada90d36c5c67e85c4f61e2ccf4607a3",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/tgate_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:06b4be942575d31741a28df67c2d57f9166726f51b681d5af4864f62f9117f36",
               "status": "verified"
             },
             {
@@ -1360,7 +1448,7 @@
                 "path": "design/swallow_aoi31.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:74df8aa8cd45ada83155aca5ed844c1fc9e3dab50db946e7ec582718ec9d80b9",
+              "content_hash": "sha256:deea8d4e48010d8ebb8dc082a9fb8ecd37fff6a1da90d50c185490b3be6b1a08",
               "status": "verified"
             },
             {
@@ -1369,6 +1457,14 @@
                 "scope": "repo"
               },
               "content_hash": "sha256:b2df3bb6a974b0454a302cd2b667f7fff816ebbe98d1ced4bc1b198b05490480",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/tgate_hv_lmin.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:ac33c311902627b669c9cc7b84ce9cfe3081f9c17ee11b1d1029e5ff05ba3c66",
               "status": "verified"
             },
             {
@@ -1408,17 +1504,17 @@
                 "path": "manifests/inventories/item-1.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:b832518cc429b638acd79ebb4e0aa198ee8da94e5a65ea79cb70dd5764e0c056",
+              "content_hash": "sha256:469a1f3fbcc4844d244aacf52d21c3f4c2fc08feaf257c3a548ab6c73b11d7fb",
               "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 94/94 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 100/100 attestation checks passed (klt signoff --attest)",
           "source": "manifests/inventories/item-1.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 94,
-            "passed_count": 94,
+            "check_count": 100,
+            "passed_count": 100,
             "description": "T1 item 1 (design sources) for sg13g2-pll (#267): the committed xschem schematics and the 12 SPICE netlists exported from them. Each netlist's check is manifests/check_netlist_stamp.py, an xschem-free digest stamp (signoff.yml installs no xschem); the xschem regeneration gate is netlist.yml."
           }
         }
@@ -1435,7 +1531,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/extract.pll_lock_detector.json",
+        "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/extract.pll_lock_detector.json",
         "command": null,
         "kind": "extract",
         "check_status": "extracted",
@@ -1456,11 +1552,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/extract.pll_divider_chain.json",
+        "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/extract.pll_divider_chain.json",
         "command": null,
         "kind": "extract",
         "check_status": "extracted",
-        "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
+        "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
         "input_verified": null,
         "exit_status": 0,
         "pointer": "/response"
@@ -1478,7 +1574,7 @@
       "graded_by_build": true,
       "citation": {
         "file": null,
-        "command": "klt drc layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/pll_lock_detector.gds --deck sg13cmos5l --format json",
+        "command": "klt drc layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/pll_lock_detector.gds --deck sg13cmos5l --format json",
         "kind": "drc",
         "check_status": "clean",
         "content_hash": "sha256:54bea524f81541c7c3be3fdad14423acf47eb7a0972c07932701c3e691ac2afc",
@@ -1539,11 +1635,11 @@
       "graded_by_build": true,
       "citation": {
         "file": null,
-        "command": "klt drc layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/pll_divider_chain.gds --deck sg13cmos5l --format json",
+        "command": "klt drc layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/pll_divider_chain.gds --deck sg13cmos5l --format json",
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-        "input_verified": true,
+        "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
+        "input_verified": null,
         "exit_status": 0,
         "coverage": {
           "layers_in_stream_without_rules": [
@@ -1599,7 +1695,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/lvs.lock_detector.json",
+        "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/lvs.lock_detector.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
@@ -1614,10 +1710,10 @@
           "cited_klt_version": "0.8.0"
         },
         "reference_drift": {
-          "state": "current",
+          "state": "unverifiable",
           "reference": "lock_detector.reference.spice",
           "cited_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8",
-          "current_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8"
+          "current_reference_sha256": null
         }
       }
     },
@@ -1632,11 +1728,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/lvs.divider_chain.json",
+        "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/lvs.divider_chain.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
+        "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
         "input_verified": null,
         "exit_status": 0,
         "pointer": "/response",
@@ -1647,10 +1743,10 @@
           "cited_klt_version": "0.8.0"
         },
         "reference_drift": {
-          "state": "current",
+          "state": "unverifiable",
           "reference": "divider_chain.reference.spice",
-          "cited_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767",
-          "current_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767"
+          "cited_reference_sha256": "7b5a9b74d206e496d3546abdb11c1481d6b1a2992d663e2d0f99c6a196c4bd0b",
+          "current_reference_sha256": null
         }
       }
     },
@@ -1800,8 +1896,8 @@
         "command": null,
         "kind": "pex",
         "check_status": "pass",
-        "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-        "input_verified": true,
+        "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
+        "input_verified": null,
         "exit_status": 0,
         "pex_inputs": [
           {
@@ -1819,17 +1915,17 @@
           {
             "role": "testbenches[0].schematic_netlist",
             "path": "sim/sg13cmos5l-klt-pex-signoff/dut/pll_divider_chain.schematic.sp",
-            "sha256": "sha256:628499f3ebdd2279325efa4e52ace48f348346c8ea143b380426fe6318a94088",
+            "sha256": "sha256:de663b92f581609144233f0a6b61b3e294558032aa3ced49baf855b0efbc77b4",
             "status": "verified"
           },
           {
             "role": "reference_netlist",
             "path": "sim/sg13cmos5l-klt-pex-signoff/dut/pll_divider_chain.schematic.sp",
-            "sha256": "sha256:628499f3ebdd2279325efa4e52ace48f348346c8ea143b380426fe6318a94088",
+            "sha256": "sha256:de663b92f581609144233f0a6b61b3e294558032aa3ced49baf855b0efbc77b4",
             "status": "verified"
           }
         ],
-        "pex_layout_verified": true,
+        "pex_layout_verified": null,
         "body_bias": {
           "status": "biased",
           "unbiased_device_count": 0,
@@ -2005,7 +2101,7 @@
             }
           },
           {
-            "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/lvs.lock_detector.json",
+            "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/lvs.lock_detector.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
@@ -2020,10 +2116,10 @@
               "cited_klt_version": "0.8.0"
             },
             "reference_drift": {
-              "state": "current",
+              "state": "unverifiable",
               "reference": "lock_detector.reference.spice",
               "cited_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8",
-              "current_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8"
+              "current_reference_sha256": null
             }
           }
         ],
@@ -2059,12 +2155,12 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1-erc/erc.welltie-check.pll_divider_chain.json",
+        "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a-erc/erc.welltie-check.pll_divider_chain.json",
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-        "input_verified": true,
+        "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
+        "input_verified": null,
         "exit_status": 4,
         "deck_drift": {
           "state": "unverifiable",
@@ -2074,12 +2170,12 @@
         },
         "parts": [
           {
-            "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1-erc/erc.welltie-check.pll_divider_chain.json",
+            "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a-erc/erc.welltie-check.pll_divider_chain.json",
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-            "input_verified": true,
+            "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
+            "input_verified": null,
             "exit_status": 4,
             "deck_drift": {
               "state": "unverifiable",
@@ -2089,11 +2185,11 @@
             }
           },
           {
-            "file": "layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/lvs.divider_chain.json",
+            "file": "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a/lvs.divider_chain.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
+            "content_hash": "sha256:ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e",
             "input_verified": null,
             "exit_status": 0,
             "pointer": "/response",
@@ -2104,10 +2200,10 @@
               "cited_klt_version": "0.8.0"
             },
             "reference_drift": {
-              "state": "current",
+              "state": "unverifiable",
               "reference": "divider_chain.reference.spice",
-              "cited_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767",
-              "current_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767"
+              "cited_reference_sha256": "7b5a9b74d206e496d3546abdb11c1481d6b1a2992d663e2d0f99c6a196c4bd0b",
+              "current_reference_sha256": null
             }
           }
         ],

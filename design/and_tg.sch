@@ -11,7 +11,7 @@ sg13_hv_pmos), per spec/decision-records/DR-002-supply-device-flavor.md
 Connectivity is label-driven (lab_pin stubs on every device terminal),
 matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.
-Issue #735 (DR-020): every device in this cell is drawn at the 3.3 V minimum gate
+Issue #735 (DR-024): every device in this cell is drawn at the 3.3 V minimum gate
 length, 0.45 um NFET and 0.40 um PFET. L = 0.5 um figures quoted above are the
 sizing DR-019 landed with.
 }
