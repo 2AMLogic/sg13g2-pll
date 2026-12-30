@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 129/129 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 321/321 attestation checks passed (klt signoff --attest)",
   "source": "manifests/inventories/item-9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 129,
-    "passed_count": 129,
+    "check_count": 321,
+    "passed_count": 321,
     "checks": [
       {
         "check": "present",
@@ -321,6 +321,26 @@
       {
         "check": "present",
         "role": "source",
+        "path": "sim/sg13cmos5l-postlayout-pex-pvt/rerun325/pdk-probe/probe.out",
+        "passed": true,
+        "content_hash": "sha256:e82ca10ef4a4dbb048856489d05e51c1bf2d3ad3fb079ebea5d374e6173ab2c6",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13cmos5l-postlayout-pex-pvt/rerun325/pdk-probe/report.json",
+        "passed": true,
+        "content_hash": "sha256:c2e3b186afcf92a083e467d01f16cee2a8b4c7debde6897bc4a3d8e61b169076",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "sim/sg13g2-vco-kvco-table/corners/record002-inputs.csv",
         "passed": true,
         "content_hash": "sha256:3d0b3e26a9eaae795524aa4a7df9d4513aca5dd577bc3a0604e8e63f32e4bac9",
@@ -332,6 +352,16 @@
         "check": "present",
         "role": "source",
         "path": "sim/sg13g2-vco-kvco-table/corners/results-rerun.csv",
+        "passed": true,
+        "content_hash": "sha256:63e6f2a24897cf392cdb8789ed8b6839ee60d5754273c946599a96e6de3c7bad",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/corners/results.csv",
         "passed": true,
         "content_hash": "sha256:63e6f2a24897cf392cdb8789ed8b6839ee60d5754273c946599a96e6de3c7bad",
         "testbenches": [
@@ -371,9 +401,659 @@
       {
         "check": "present",
         "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/REPLAY-002.md",
+        "passed": true,
+        "content_hash": "sha256:1b8a2a1e58777958620c21a7b4a30dfdf25c66855cdb3ba84fa80c267c4840cd",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "sim/sg13g2-vco-kvco-table/testbench/gen_rerun.py",
         "passed": true,
         "content_hash": "sha256:5892e3da9a99cc8df0a276ccff13cfed526fbe5646b59855abdd253294127711",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out-probe/report.json",
+        "passed": true,
+        "content_hash": "sha256:dcbfb235633ff66ffb11e842e05a91f8078adacea14b3825ab0da1208393d09a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out-probe/typ_b00_v1p5/.klt-expanded-typ_b00_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:d75a197fd7fb935dc453476960f0e5721b0917ceecb92cfedc5c7f30053abc28",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out-probe/typ_b00_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:d22123e844cf9494295c4ae1e21741fbb33702135cfba38e779e5c9b12c4e929",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out-probe/typ_b00_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:6bab28efa61b0890ed274b82c3448a567cbe147c904a2920c4db56d3b1920ba5",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v0p3/.klt-expanded-fast_b00_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:4fe0a84ee625a4371a54d2874982b2bf4dbe69d7ecd68e33a56ea2b5182b9c8b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:0ed42d6657f5ff15f793571ffb36c05299ff916c3b62fc63f8daa10ba7f41640",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:558474c20d7d04b674ccd4464826442e0bc649b5dc98d2d00ab5d416140f21a6",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v0p9/.klt-expanded-fast_b00_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:df8b10e69d1eda934466a025636889f1ac9dfd6847e6fb65f0252a573095d48d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:8987ef6ed55a8dd9dba0c6a5889c3ace27e417e5992ded3758e97c8e8de242a0",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:b972287b25c031f85a889c47ba29788355b0cefa1a70e6a3c0ea68205a773512",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v1p5/.klt-expanded-fast_b00_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:23c0e54b89d57a49d2e435ece2ecc3f1f096f41659b1d9e82e8d1ed274a3bce4",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:785cd53a28c286571345958de7e6572bb41ee3ac4be2af76f95818eb281672b6",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:a779b84248c570c60e3270f16f22ef8d56a2b118c3653eb2a8f38e4fd26642ea",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v2p1/.klt-expanded-fast_b00_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:ae15a9e6b0693946d8bb57eb4e9b5701bace4beeaed9a55b2eae3ab5df170679",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:46923d221188ae20a94b3f93d3312f440efb971b6a97193380545303d0f647c7",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:0ce1e1722aa1a330771fb2495c25b805468981291e9a77c064b27a044d5ec439",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v2p7/.klt-expanded-fast_b00_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:f9ad91747f9e1144fb8ca720848dd72988faa64a9962d688ca9af6276e1ccd99",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:bedf37691a63113c157f5d2add357a3e246113f0147a74f860792595a78eaa0d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b00_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:65db9e09294c410cc27ad675b35b8ed1acb013c472eedd2aa1889e040c9b062a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v0p3/.klt-expanded-fast_b01_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:849d11bf2aa5e5cbcc1479e117d4637468221b40e1ce1d4556fe3a0c1aac8c6e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:93822b7abba9cd94f47139f6476bf9dec8725c4bdaa9d3ebcb5a6e2d5e83ea1c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:0cd67fb22bdbd63876bb863c48672f4848c7936d7f94630d8c5999b172c88e26",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v0p9/.klt-expanded-fast_b01_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:9b998e6fe513f48429d87991fe5665d053602abdc30db733385bb1c2e27ba970",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:368d5543c6d44502b48695b8be69ec8f15d5daa1c6057cb5c3e7d4f2f9b10ecd",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:4b8d5eef999e657c4384964e90324b2acf0b509b3ca68d1d53b5aedded11fbfb",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v1p5/.klt-expanded-fast_b01_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:4c4a1b8c5ba07830c2d155ccaebf62a3b0c5a677b1bae38c62350aec0d9cb66d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:519a48bc85a2552d650b1fc85b873d6e025e9e0124be91cb0951c7aa28496094",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:c748061a36173949a17b0da6723b7419f20ea58ac9aaf55881e8dc65c227a476",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v2p1/.klt-expanded-fast_b01_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:d864d18e29c7307e5be92d3ed4a7b03668fece33fdd55e49bbd72a69966ab13a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:24f83224ccd9c5f73a7b5262823a42f1622cd7118cae0ab621efc96cd58cb180",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:7110db2356ed656601a398e6ed3ca4f5f1b1aeca64f888a7336bd81128d47c75",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v2p7/.klt-expanded-fast_b01_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:b4303edc2a13198fd2b3300fec96f60b30567c00a51b64e222cc45ced069142c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:7bcabeabd3b2d113e9f61f3313dc2ebce8f8b9214c39e4950ee40a2d7d007998",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b01_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:9905f2570bbcd9826e682464c14e97eaaf6cca185137ade3d3917619694125fa",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v0p3/.klt-expanded-fast_b10_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:d8f1e0d28565c64aa89a771ee2b57d8542b72c1e8e7c81755b9bda7a5375c42d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:61cf29ebec01b005748132ba4e10b469315115a8840c67d4e9226d564f94a56c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:a62bec45f99d8bce2b782c91b5d776b5707f9ebe9f7f9ff035b76cb03962b5a9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v0p9/.klt-expanded-fast_b10_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:00b69dccbfbcdd85d7738f7338f6ac6f4f6b45bc8723a88b925f219315302d18",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:379ecb2f336f81b644107b9d2a5f01dc6c93c74d0c37bb972bf2c0e146fbdbdd",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:5b4858a705f1ce8043d5890a635a70ff918c29a7344e72d09ee11e84d2a356c8",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v1p5/.klt-expanded-fast_b10_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:04eda8c92d50508dd99e0f96881d0d8259fe81c088fd26e790742346d5d3832b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:488cb502ed233d0f6ff8ea3d21baf7b20fe4c944ed6b4d849f8a9b39e132ed80",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:41783dc2359ea3153545cc8cb15e96a6262ae6dbee9b9034a690499aaba4c2d9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v2p1/.klt-expanded-fast_b10_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:a7731060944241f416aab665046938546da082ddc218324dadf7b503ddcdd840",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:9afe7535627940dbeda4bd494585c5f7c54ecfc75d635d62368021a37c76481d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:45a8c66af00ee3154de690a4cba600b740d4ee11a9e9c62d74a78e9e542a29b8",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v2p7/.klt-expanded-fast_b10_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:bd66db772eb69622535a924002ddc8f104cc6fc607908e016cfc468327090a62",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:a37654e26c4f4dbcc0e95d35e9b96c9b23f871b5ef68ec33445f6ca6f3bd4286",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b10_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:21f395632adf63f8e83cffeee0e5410fc0c89fb5e606926b7def0d3c9b7ce88b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v0p3/.klt-expanded-fast_b11_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:6014c1189306c1827468a1f5f60724a2287a5e6a3123df98c63b6426a58df967",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:fe61a894acca27f11bb866e831c4d114d169d80efbd2364e6d529958a6ee4bf9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:0c7b73365fed58ed7e383903285dc1c092079f6242079446a0ea6f453ffc4c9f",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v0p9/.klt-expanded-fast_b11_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:9297a0e748d067d81601125040f51a8de52e3f6c605eab3915724d666a8c23e1",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:c239bb8a8758aa1074fffa647ab0c528ab4edd00805a1458d13e6516bb9abb9a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:5614c622ab3a0f237675c94d62b1750630dcc83a1601293d58f5201fce13a672",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v1p5/.klt-expanded-fast_b11_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:b3749122aa896dba63842842be157974fb02f0dea6440cefb6d2c3b10bad6542",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:c791848c15b0c52c0fa141c4191e1aa80bb03f7831b8a0fa2ff61a549c26e06e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:10837e65402df63a69ad265c856823bb9eb423527647f054ef07baf4b07a8fc1",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v2p1/.klt-expanded-fast_b11_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:deaacbba399ccecf907db293f7ee053627ee3035476614c016ad33fbeb259b1c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:52a0580c7c564c057507333186e795f736240b7e3be3f373dd1f255c3e4e73a7",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:c7894161b3c9eecaf85fd984efa8ee4c69b5519710cd3bfea5911fba15944668",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v2p7/.klt-expanded-fast_b11_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:cd64d5eea4ee83591f16e405376fe30a8cfd2417cbc22031131bde6d0035bff8",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:076193916bfba1bfe42742372e4ef77e29b3510c9636a491bfdf97cb570e6067",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/fast_b11_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:bba34c1fb851a7377315b3e2c1a18f32271a7bef9cf3959cfb33e7af266c0b9e",
         "testbenches": [
           "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
         ]
@@ -391,9 +1071,1249 @@
       {
         "check": "present",
         "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v0p3/.klt-expanded-slow_b00_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:174a45f4445ceb84250d3f8b6ad3addd475fba1ea766f99abd6468d24ba48e57",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:410245e6201c1dbe9139085100dccdb3cf2278757c062ab2094112e604fab4d8",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:2dd9b56d54fd47f3509a9d7749895557a28490d737c2e00eaff203c06be5ea56",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v0p9/.klt-expanded-slow_b00_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:f25ae1c63919b656db7f7e3718234255f6cf7f674ce3e784922ad6b7bdefbe0d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:e356714df64fbf58b05f267245723d36ab1aafe0f54447394d7700326eccaa43",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:3a23dfec938703dc6832536e4c134d3b9d7c89e9d5ac1a39372954c3af3aea4d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v1p5/.klt-expanded-slow_b00_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:e91a0d6ec09e98ac4ab4be7594e9077a00a7814a0feb28d3b94903f4102a2d33",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:4281c14cc150c93bd9dfb3f74bce776c85a09d3221b9ec63971a7f3e18ffa530",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:833936271955d5e13bc515f9c5cf819bcb244a83171a1cf1fac4aa6adc03df48",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v2p1/.klt-expanded-slow_b00_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:3a18c448db1ea0ad670b7cfd67d15b47ee604c0ade43f5f593e838cc1703685a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:53dce7a4d0e8e8517312d8db8ee612323bda889428d4f6e2ce1ffa1c29e1a8e8",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:9234b11ae23f245efe82e944b198e85ca834039be2c527ccbe9f87a104dad60a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v2p7/.klt-expanded-slow_b00_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:f049d8e6f88b99a5fa204795fd7cffffed68106d218203b447e97783058969e9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:3124cfbc991e7a96ffe8e51bb96310b315caf4081685df972cb4c18efe30e453",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b00_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:4c696ef96b227885443a89d33bc09b32f77e0694765b6d4cda5f037d6a80007e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v0p3/.klt-expanded-slow_b01_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:effb02bf7ab990aa2090119739d5f6082091fa202d6cbdb656a14f1b371472a9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:b25110832e76f9051659f78d904af920f6f2b82073fe3431ada2b5cf3430631e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:c9e56d91653187e77b5df9213953e2932b69ddfc68e624355fdb057df46b3318",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v0p9/.klt-expanded-slow_b01_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:25dfe5e13e1d9315a212ab29d2a7f39b199a46bd25e98d73343985f596c5683c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:785410c0e5e403d182892ad92eea85433205f182c79d1cac75acf2d180220542",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:822a509aef7faf2824efe943d51946a2d2dd397f179bb7d9ae5ed708ed93e4d4",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v1p5/.klt-expanded-slow_b01_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:a7dcb883fc3bfdbb54f629afcf2b437ccf5bc103e6d6fef6e9d90e85286f4dda",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:7d3e16336b44208c162a7cef3e2793c5696ed5f8c289f677b223563da04403d9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:3b1415cb4c79fe5e95e88a332c3086fe006b35f671ab5a811f9bbda97fdfc677",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v2p1/.klt-expanded-slow_b01_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:ac8964b57ab35dfa27cb621cfbf3a520eed401641af1e1b37a384963b4a17b01",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:dd998b7a39ce2a82914846f9c1be97b5fc644ed37ab8cf1ca27453188161f8db",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:14ec9fbcd83ca59a5edaec2d76b827e3f95eb198a6ddabaa1e2bcea7b3220857",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v2p7/.klt-expanded-slow_b01_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:feda8cbce27de958d4814b47922ddcf4d17d79e4c6f1cfd0c080b62d9a4c0a2b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:1185e8b12e10288e3d585b6323d6c44cab40163b0f80501d980c48bc0c106748",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b01_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:91941938909ddac319cf1fa9b3a3fe12ed3c917c5a576138e014244af800f059",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v0p3/.klt-expanded-slow_b10_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:00dc7e4bef3816c707a96e611eafd737d23ff7962b969f33d13c65770d509f54",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:08f6d47762c492b311d0104cc5b5f5a34a9e532c5625bb2f2eef552c0021e682",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:d8b13e4134a01e254816fc8fcf41b34ea724dc5c797295ccad18dc695d677cbe",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v0p9/.klt-expanded-slow_b10_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:b0e1f4b4c208784bd71a5e5296fa8c14cf204cd6dc613691641b15434d8099b4",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:377f1129ab95dc524788ff58a579b8a20471ef90de45328def9947d71f13ff4f",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:9c213c1728f4bd881b3309c57ba572583c20a068cb71c36b61494ea5d7a9efe4",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v1p5/.klt-expanded-slow_b10_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:436b3e30ad86fdf551f243384f31a1209e8786eccfff85d63f2b1312f468901f",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:30f983a9afab3fdd3032ca2e203b2fced96218d27d2aae8bf70b5ba4c728d80b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:89c9f72b1e0549b7e31a94f63082fd8aac0ed39806d7bc811b9ed6f9e92f7c83",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v2p1/.klt-expanded-slow_b10_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:ff01b9ecc8079e11647a4aa955cbe342bf7e6ca13571b236f4936e2573e5bcca",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:e77768cfb4df9b2f93c36af0bade831aa3c5e0452ef65821c5fbc7cde2bfdbcb",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:ed64187bb468fedfdb01689c61ff2295a786dec0dbfe7d217ff10d757d456d14",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v2p7/.klt-expanded-slow_b10_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:9e36de6781bd17bf385264eb5d1f821dcc27d6107ce942608adc189b385d9a52",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:d324a91a01224a83d111847c48bf91828ac621fb99b8cee4ca005c26baee2102",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b10_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:f9a169fc7a8b573201c2c6f43537258aa0bcf8b040c9dbf6273981a675965d0f",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v0p3/.klt-expanded-slow_b11_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:23b80588ad2467bc475b6cda153537d4653db9b7db4bce91c5ed6f313b62bd55",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:7e531a609947132e5a98ebc3ab287de4632fdddd466c9feb376df1ddff596267",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:2b972ad318dd0b085b09a8222ad54567053518f6a700012cb6f12f5f64f62e62",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v0p9/.klt-expanded-slow_b11_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:53e29ff631e74db9ec7f58c5f48b759f7f0e1886891b009fe4aaa511fb2d36fa",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:80dd09a8d84a6701af2b95840217be066ee519993baed3c728116b78e17d3daf",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:5655914eed68801bb4e699419564097438cee9999628476b0b1bb66c85292f73",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v1p5/.klt-expanded-slow_b11_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:1f7d2179390f8e10039a9c9ffa1663274de29a81372be83e229197ddee07e4b7",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:3236d27d1ba2ad64f76b0d9bd307352805e9e27eaf8e3c5fbbb230871d887da9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:fe0483f519dcb3f49cb62e1cefadaccae73d67ac2f17f330fa0321ab75fbbc26",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v2p1/.klt-expanded-slow_b11_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:cb25f1b75204d73c5839fbeb4220882b9001ff573286e3662abf9154e1739b9d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:49852d0d486995bd469b035716225aa69baf3bfae7b37ed4f7e29e8e3fe2962e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:07e35ed60ad6f5d90be29664d4db0482d40e79f274779778fb2ff479395d6488",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v2p7/.klt-expanded-slow_b11_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:8213cbcceb200450596210fb341e5c29bc5eb509663604f7a8dbd3067a4c9402",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:41fe76eca260d3c641139416e05f3f065dccbc872f3e7b017639e5f14b70fc22",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/slow_b11_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:9d34e9e2b9f5d8da9f70411b8cba0996ea7ae37e094f4cf09d569d49a361eb24",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v0p3/.klt-expanded-typ_b00_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:776c913e0796d1b3179e2a947997d3beee2e72f76cc3e7b6cdb7c5522a62ca2c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:241741f434c9487be32daddb8cc62097fbfe3da5d5f1753f4faf57483ef31c8b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:745c3dfa5e3c3bfc28ef56d491351554ace61d2a47a8c90013be11240913479e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v0p9/.klt-expanded-typ_b00_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:48cb62947b243d069bdb94880fb3a0f5f57fa34f4653a43b6997f82b683936f2",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:2761eefe5fbb5e8b5a19ff4c4733abe82cf583f449481cfc5980d4fed4b76a0f",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:b63b21005ec50a188d754f0c05c68bcbd4fa1a9328e59ee73a6d5afa303faf3a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v1p5/.klt-expanded-typ_b00_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:d75a197fd7fb935dc453476960f0e5721b0917ceecb92cfedc5c7f30053abc28",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:58f66c9d25609622e3970683a473fb545b167db6faa09b91eeb5e6a3b6f38f30",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:3bf7d21835a52ad0613c3b4a746a0089898ac72fa5038f781e6d403c13ab7e89",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v2p1/.klt-expanded-typ_b00_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:6b0a1f049a5c4cc5853d7b1afe7514be846b5ef4a2bffc3fa19fdb98289691b4",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:c4c0df864d26aafe73f00b81828d14b9d04772731966093175dcfd2396aa70ff",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:8070be845fc3a2ce0675c28e489163d3ec356b51a69a802b924eef792d4d51a9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v2p7/.klt-expanded-typ_b00_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:f54b916a764bac939bdda424c93de285506f069e29c5d7ad26d1066006340669",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:9bf2cbb0302ecb838b080249c4c604ce426334df7376d6c6ee8490b2e35e5ab4",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b00_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:41b5fa829c1fdca8c25328999afbe4c28ea39f2c1a10308541b9bbfb641fbe2c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v0p3/.klt-expanded-typ_b01_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:91e2393fdfff214238088ec06f6dededb4a790baf63278b70667cc353ef4fb79",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:9c07f077f7ab3a3ffea205f3248ae3adba6f2f07e3bcaa28caba7b03a9c1b7c3",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:4cbdf908189be04e067e0558874e325645762c81d50cb15308f2067d62df61b3",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v0p9/.klt-expanded-typ_b01_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:1d3b6fda0d8de58cf8559a977c6a30cca30422580532280bf2d7b4afd8413810",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:236df255317fe59d29ad2e9e270083691aeee6d2257bb71faf44f9e6f78d48da",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:2307ea16e178bcc276a4d7d9b4226cde3d870d1c33cfa6549243949ba46ce070",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v1p5/.klt-expanded-typ_b01_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:49421eb58ed8ef331157250a051e94213bf5d1f935d2b70235d5f5e0ef01e4d9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:4da82f9a72428f58bb953ca628c9c4972a3999abd9ee950d61cffe7a5d9278a7",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:b4772848afb3b8324badc33a4a5ee1d310829d459f4df30a5d3c944c283b16d9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v2p1/.klt-expanded-typ_b01_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:b49d1e17615d4648abe2fe7b4dd3ef11a6cb9e845eec7f5b3f1403efda6016ba",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:7933b756a4d93ce7d40db119fbee7679d8f13f87f8199a7eee8f9a99e043f28b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:bada2dc950d7044ea21813ce6114f7c9f21a46b523d757c764d8bd521ba0cd7a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v2p7/.klt-expanded-typ_b01_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:37a66c148c0bdaabb256ef84d5837e75f08d890ee50a44ccf0b02864b02fd91a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:b642f5de8bae56ed3edf16004f6aab32a75102e99d49acf7b35446c7234fb747",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b01_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:8aa1acf9b60bb404c31534aa2bf730a9340dcbc915167b8ed30271d1281b7b7d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v0p3/.klt-expanded-typ_b10_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:eecf425b230e95af33f99ef08678659309c71d81bc4060106ed3b6c98263aca5",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:fecbb997ad053d7dfb0e3c390d41f8989b7e9252cce66c22574a27df91238c11",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:94478977d8f4f8fdbc1a725f7601c7598a2e6395adc217fa7d72804577602d26",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v0p9/.klt-expanded-typ_b10_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:052e9e605908d0b314e7224ec25295ae179e9dc181b4ae1916f2c95af1c80449",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:a402d6560b2cd7462cb7c69635791abd3757aa87e8a10784a452460089205342",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:f4651f89a406061d9c99015fc45780709c0dc7b78d5f9620a14984635d01be9f",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v1p5/.klt-expanded-typ_b10_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:f77faaded6f44f38f9bf932d0aa9c7d3ce87b9820dbce1ee0262244f69f36d5b",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:56c2d3dedd9dc2db7387af7c639581bbc3ec4b646110854e492780ee285ffcc6",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:f890b5a155c2d405fe337bd048904214a7e2a069607ef64f0a0f83899a0f75f3",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v2p1/.klt-expanded-typ_b10_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:36193b9d305b702294c6bf84d1aa2f66b586efa3c2c3d3acbaee38992635d2b5",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:60e2cd1eeb2728a42c4f677f7f3f6b57903482b37fa616eca16a94c29b406e86",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:63e1e3ab58422e8565a106ad1de7eb000ad7574fc59857bd5404957b4f2d0026",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v2p7/.klt-expanded-typ_b10_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:d85e63d564b7668f7eab94f0fb13681b854fdc92585677b60518a87664f80026",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:254d427672aac326f5ed6e7d287e0c55ab18cfa154b990175d74f6f7b4984ecd",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b10_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:3dd03ee404d0d151e13cb7ed7b32b255bcb7dee06a06ae59f02be40fcc566f1e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v0p3/.klt-expanded-typ_b11_v0p3.sp",
+        "passed": true,
+        "content_hash": "sha256:868c811f3a7bfd19a57067ed5754a288b8638a101cdc653f824acbb72c787a2e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v0p3/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:632314d2200bbf882dbd3f612023af51467b351e7c037dae940f708f8adf223c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v0p3/unit.json",
+        "passed": true,
+        "content_hash": "sha256:f21be6a87590ef6093a0d4b0227d79689582143fabc0ac8336a1f0fdce8ba83a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v0p9/.klt-expanded-typ_b11_v0p9.sp",
+        "passed": true,
+        "content_hash": "sha256:362d186a10a7d4dd2e9fba175084a7075fda678d0122e20cecacfca659dc24b2",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v0p9/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:41e3172021e55f0b2f82495f607caa1e168c541461ab68a7fbb7504c7e2824f3",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v0p9/unit.json",
+        "passed": true,
+        "content_hash": "sha256:f7af50561b11b2793a4d8d187992d6b5eb66d3e2da90f89117037cee407a7f9c",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v1p5/.klt-expanded-typ_b11_v1p5.sp",
+        "passed": true,
+        "content_hash": "sha256:de919b8fff465fffe68f3e9791279c6bedfad00a637f71bd44de4e96daa9adc3",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v1p5/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:ef49837039d4333072e865dd12e9fd3a9163fbd5bb53b84f0779f0db23cd171e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v1p5/unit.json",
+        "passed": true,
+        "content_hash": "sha256:397bd80589bbc035ac2da1bac1879f9c7c4b8c7544b289505381508104baa6ab",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v2p1/.klt-expanded-typ_b11_v2p1.sp",
+        "passed": true,
+        "content_hash": "sha256:2210d61d2a9a572cbe63b77bd571482e748c1f4af5eee7f6080da533072d1c30",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v2p1/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:43df6cb40e0c7ab7c5dd7797ca35cde7958a13d692570e9eee7abb9e6024e83e",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v2p1/unit.json",
+        "passed": true,
+        "content_hash": "sha256:4474e20586e39617af3e7ed67e01ef4235dac8c119c41203a6807511b04a70c9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v2p7/.klt-expanded-typ_b11_v2p7.sp",
+        "passed": true,
+        "content_hash": "sha256:0d90e6a0c6c3841d0b015bd4747d230cdc306711b06159558a5e063ea20f772a",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v2p7/stdout.bin",
+        "passed": true,
+        "content_hash": "sha256:0e010f8defe05cb524c774b539b918c8db345bc353e63baa77090098a23ef5bf",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/typ_b11_v2p7/unit.json",
+        "passed": true,
+        "content_hash": "sha256:8d6b758ee6a4981aaab2097b2112209bbbe62c3de9ceaccf8128c2c1263ddceb",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/probe.request.json",
+        "passed": true,
+        "content_hash": "sha256:056eb9860c23cd2b3cb26468b4cc5e40faef8558614bc84c10968a21ed0d7e66",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/rerun.request.json",
+        "passed": true,
+        "content_hash": "sha256:d5429ae241a15faf31cc271ff3f55edc5395e77c4ecdf376303f130e02ea7808",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "sim/sg13g2-vco-kvco-table/testbench/tb_vco_kvco.sp.tmpl",
         "passed": true,
         "content_hash": "sha256:d3a354fed58dfcca5dca447e1cc77cb868b6a5f8117d524881867d99a1e58e54",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/tools/cold_start.py",
+        "passed": true,
+        "content_hash": "sha256:35b1b6a7119dc0d9b8e955eb8c4896014b4de6623264dc49b32c3878d71086e9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/tools/stage_pinned_pdk.py",
+        "passed": true,
+        "content_hash": "sha256:6654e4cd4468f97bcd1315ed36888fcc30ea791707c45cd967d20af4bb96bfed",
         "testbenches": [
           "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
         ]
@@ -1437,7 +3357,7 @@
         "value": "0.10.15"
       }
     ],
-    "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory, which also fails on drift from it. Each argv only parses the entry point; documented_argv gives the cold-start command. Re-attestation runs only the syntax checks."
+    "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory. Re-attestation hashes each entry point and its listed sources. Each argv checks entry-point syntax. The documented_argv gives the full cold-start command."
   },
   "provenance": {
     "klt_version": "0.10.15",
@@ -1451,7 +3371,7 @@
         "path": "manifests/inventories/item-9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:b3b1f2afa56d1ddf3719f4d09c689d668237892963ee20b8ec0f3115f6586610"
+      "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198"
     }
   }
 }

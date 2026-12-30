@@ -689,17 +689,20 @@ Each `documented_argv` runs the command from the
 CMOS5L `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`, SG13G2
 `5cccb161f7492697cfa52eb14dc03beb00bdca9e` and `klt 0.10.15`.
 
-The #237 entry binds the files the replay verifies:
-[RECORD-002](../sim/sg13g2-vco-kvco-table/records/RECORD-002-kvco-band-code-table-rerun.md),
+The #237 entry binds [RECORD-002](../sim/sg13g2-vco-kvco-table/records/RECORD-002-kvco-band-code-table-rerun.md),
 its [input recovery addendum](../sim/sg13g2-vco-kvco-table/records/ADDENDUM-002-worker-inputs.md),
-the input hash ledger, the rerun CSV, the frozen netlist snapshot, the deck
-generator and template, and the grid job report. Its inputs (a PDK Git
-checkout and a tree with rebuilt OSDI objects) are prepared as described in
-[`REPLAY-002.md`](../sim/sg13g2-vco-kvco-table/testbench/REPLAY-002.md).
+the input hash ledger and both historical result CSVs. It also binds the
+same-image hash probe's report and output, the archived probe and grid
+requests and reports, and each unit's metadata, worker-expanded deck and
+raw stdout (one probe unit and 60 grid units). The frozen netlist, deck
+generator and template, PDK staging helper and its imported module are
+hashed alongside the [replay instructions](../sim/sg13g2-vco-kvco-table/testbench/REPLAY-002.md)
+for preparing the external PDK checkout and rebuilt OSDIs.
 
 **Coverage gate.** [`check_testbench_coverage.py`](check_testbench_coverage.py)
 requires a valid association for each of the 37 grandfathered originals and
-rejects unknown pins, duplicate entry-point paths and inventory drift. It
+rejects unknown pins, duplicate entry-point paths, missing replay sources
+and inventory drift. It
 rejects a citation or met grade for item 9 while any original is unresolved
 or any replacement is listed as withheld (none is today). The
 per-row evidence audit is in

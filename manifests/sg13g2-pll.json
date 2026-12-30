@@ -90,11 +90,11 @@
     ],
     "9.analog": {
       "file": "manifests/inventories/item-9.envelope.json",
-      "content_hash": "sha256:b3b1f2afa56d1ddf3719f4d09c689d668237892963ee20b8ec0f3115f6586610"
+      "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198"
     },
     "9.digital": {
       "file": "manifests/inventories/item-9.envelope.json",
-      "content_hash": "sha256:b3b1f2afa56d1ddf3719f4d09c689d668237892963ee20b8ec0f3115f6586610"
+      "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198"
     },
     "10.analog": {
       "file": "manifests/inventories/item-10.envelope.json",
