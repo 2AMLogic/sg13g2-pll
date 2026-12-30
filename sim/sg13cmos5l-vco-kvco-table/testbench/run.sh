@@ -51,7 +51,8 @@ EOF
 # exact, unmodified export), not an edit to the design itself, and it makes
 # no claim whatsoever about XCDECAP's own MOM-cap sensitivity -- that claim
 # is already covered by the separate sg13cmos5l-vco-decap-momcap record.
-sed -e '/^XCDECAP/ s/^/*/' "$RECORD_DIR/netlist-snapshots/vco.spice" > "$WORK/vco_open.spice"
+DUT=vco_open.spice
+sed -e '/^XCDECAP/ s/^/*/' "$RECORD_DIR/netlist-snapshots/vco.spice" > "$WORK/$DUT"
 
 # 3 correlated PVT bundles, not the full 5(mos) x 3(res) x 3(temp) cross
 # product -- see ../corners/matrix.md for the explicit subset rationale.
@@ -62,55 +63,7 @@ BUNDLES=(
   "fast mos_ff res_bcs -40"
 )
 
-# (label, B0 volts, B1 volts) -- 2-bit band select, each bit either 0V or 3.3V
-BAND_CODES=(
-  "00 0.0 0.0"
-  "10 3.3 0.0"
-  "01 0.0 3.3"
-  "11 3.3 3.3"
-)
-
-VCTRL_POINTS=(0.3 0.9 1.5 2.1 2.7)
-
 echo "pvt_bundle,mos_corner,res_corner,temp_c,band_code,vctrl_v,period_s,freq_hz" > "$OUT_CSV"
 
-run_one() {
-  local mos_corner="$1" res_corner="$2" temp="$3" b0v="$4" b1v="$5" vctrl="$6"
-  local name="tb_${mos_corner}_${res_corner}_${temp}_${b0v}_${b1v}_${vctrl}.sp"
-  sed -e "s/@CORNER_MOS@/$mos_corner/" -e "s/@CORNER_RES@/$res_corner/" \
-      -e "s/@TEMP@/$temp/" -e "s/@VCTRL@/$vctrl/" \
-      -e "s/@B0V@/$b0v/" -e "s/@B1V@/$b1v/" \
-      -e "s|@PDK_ROOT@|$PDK_ROOT|" -e "s|@PDK@|$PDK|" \
-    "$HERE/tb_vco_kvco.sp.tmpl" > "$WORK/$name"
-  # Do not silently discard ngspice's stderr (issue #43): a fatal error (e.g.
-  # an unresolved .lib path) must be visible, not masked into a "no
-  # oscillation measured" NA result indistinguishable from real behavior.
-  local err="$WORK/${name}.err"
-  local out
-  if ! out="$(cd "$WORK" && ngspice -b "$name" 2>"$err")"; then
-    echo "ERROR: ngspice exited non-zero for $name:" >&2
-    cat "$err" >&2
-    return 1
-  fi
-  printf '%s\n' "$out" | grep -E '^per1 = ' | awk '{print $3}'
-}
-
-for bundle in "${BUNDLES[@]}"; do
-  read -r bname mos_corner res_corner temp <<< "$bundle"
-  for band in "${BAND_CODES[@]}"; do
-    read -r blabel b0v b1v <<< "$band"
-    for vctrl in "${VCTRL_POINTS[@]}"; do
-      period="$(run_one "$mos_corner" "$res_corner" "$temp" "$b0v" "$b1v" "$vctrl" || true)"
-      if [[ -z "$period" ]]; then
-        echo "WARNING: no oscillation measured at ${bname}/${blabel}/VCTRL=${vctrl} -- recording NA" >&2
-        echo "${bname},${mos_corner},${res_corner},${temp},${blabel},${vctrl},NA,NA" >> "$OUT_CSV"
-        continue
-      fi
-      freq="$(python3 -c "print(1.0/${period})")"
-      echo "${bname},${mos_corner},${res_corner},${temp},${blabel},${vctrl},${period},${freq}" >> "$OUT_CSV"
-      echo "${bname}/${blabel} VCTRL=${vctrl}: period=${period}s freq=${freq}Hz" >&2
-    done
-  done
-done
-
-echo "wrote $(wc -l < "$OUT_CSV") lines (incl. header) to $OUT_CSV" >&2
+# shellcheck source=../../tools/vco-kvco-sweep.sh
+source "$HERE/../../tools/vco-kvco-sweep.sh"
