@@ -22,9 +22,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 import replay_record_010 as r010  # noqa: E402
-from collect_maxfreq import CSV_COLS, comparison_verdict, do_merge  # noqa: E402
+from collect_maxfreq import CSV_COLS, do_merge  # noqa: E402
 from comparison_evidence import ComparisonInputs, batch_jobs, worker_evidence  # noqa: E402
-from frontends.swallow_evidence import first_departing_stages  # noqa: E402
 
 PHASES = ("coarse", "refine", "firstfail")
 MERGED = ("max-freq-by-corner.csv", "maxfreq.csv", "brackets.json")
@@ -33,8 +32,13 @@ MERGED = ("max-freq-by-corner.csv", "maxfreq.csv", "brackets.json")
 def read_rows(path):
     if not path.is_file():
         return {}
+    rows = {}
     with path.open(newline="") as stream:
-        return {row["unit"]: row for row in csv.DictReader(stream)}
+        for row in csv.DictReader(stream):
+            if row["unit"] in rows:
+                raise ValueError(f"{path}: duplicate unit {row['unit']}")
+            rows[row["unit"]] = row
+    return rows
 
 
 def verify_new_rows(archive, phase):
@@ -99,20 +103,8 @@ def replay(design, scratch, *, frontends=HERE / "frontends"):
         if (results / name).read_bytes() != (archive / "corners" / name).read_bytes():
             raise ValueError(f"{design}: replayed {name} differs from the archive")
 
-    stages = {}
-    for uid, row in read_rows(corners / "maxfreq-firstfail.csv").items():
-        if row["unit_status"] != "pass":
-            continue
-        art = json.loads((corners / f"edges_{uid}.json").read_bytes())
-        expected.verify("firstfail", uid, row["deck_sha256"], art.get("worker_inputs", {}))
-        if comparison_verdict(art, expected.units[uid]) != art["verdict"]:
-            raise ValueError(f"{design}/{uid}: verdict differs from archived crossings")
-        departing = first_departing_stages(art["stage_counts"], art["n_nominal"])
-        if departing != art["first_departing_stage_per_period"]:
-            raise ValueError(f"{design}/{uid}: first departing stage differs")
-        key = (art["mos_corner"], float(art["temp_c"]), float(art["vdd_v"]),
-               art["n_nominal"], art["fin_mhz"])
-        stages[key] = departing
+    stages = r010.first_failure_stages(
+        design, corners, expected, read_rows(corners / "maxfreq-firstfail.csv").values())
 
     for cell in json.loads((results / "brackets.json").read_text())["cells"]:
         first = cell["first_fail_mhz"]

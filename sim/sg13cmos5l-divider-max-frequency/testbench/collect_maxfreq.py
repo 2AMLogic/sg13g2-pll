@@ -380,6 +380,13 @@ def comparison_verdict(art, meta):
     if (art["periods"] != periods or art["scored_periods"] != scored
             or art["counts"] != counts or art["first_bad_period"] != first_bad):
         raise ValueError(f"{art['unit']}: period counts disagree with archived crossings")
+    # The stage classifier reads stage_counts, not the crossings recounted above.
+    # Only CK and FB can be recounted; the other stages are checked for shape.
+    stages = art.get("stage_counts")
+    if stages is not None and (set(stages) != set(STAGE_NODES)
+                               or any(len(v) != len(scored) for v in stages.values())
+                               or stages["ck"] != counts or stages["fb"] != [1] * len(scored)):
+        raise ValueError(f"{art['unit']}: stage counts disagree with the scored FB periods")
     return verdict_of(art["unit_status"], scored, art["n_nominal"], COMPARISON_PERIODS)
 
 
