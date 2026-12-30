@@ -17,6 +17,30 @@ contains measured bounds, matched delays and a reason for every gap. The last
 two columns preserve RECORD-003's provisional verdict and notes for the same
 frequency, PVT and sign.
 
+[RECORD-005](records/RECORD-005-hot-ss-50mhz-pfd.md) adds drive-verified 50 MHz
+runs at the two 125 °C, 3.0 V SS corners. Its
+[combined grid](corners/sustained-hot50/trips.csv) applies the RECORD-004 rule to
+both sets of traces and supersedes the RECORD-004 table. A second
+[grid](corners/sustained-hot50/trips_flat.csv) shows the opt-in `--flat-tail` rule.
+
+## Replay the hot-corner grids
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ gzip -dc corners/sustained-hot50/checkpoints.csv.gz | tail -n +2) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained-hot50/observations.csv
+cmp W/trips.csv corners/sustained-hot50/trips.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv --flat-tail
+cmp W/points.csv corners/sustained-hot50/observations_flat.csv
+cmp W/trips.csv corners/sustained-hot50/trips_flat.csv
+```
+
+The fleet kills a whole job at 3600 s. These runs used at most 10 decks per job
+(8 for the 100 µs runs), one 16-vCPU instance each. A 60 µs deck took up to about
+800 s and a 100 µs deck about 1000 s.
+
 ## Replay the sustained trajectories
 
 Run these commands from this bench directory. The checkpoint table records

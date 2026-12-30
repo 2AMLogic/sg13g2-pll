@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import csv
+import gzip
 import io
 import json
 import math
@@ -418,6 +419,25 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(self.observation(self.blocks(n=8))["settled"], 0)
         self.assertEqual(self.observation(self.blocks(tau_us=80))["settled"], 0)
 
+    def test_stationary_tail_settles_only_when_opted_in(self):
+        # 40 us is 140 cycles at 3.5 MHz. A trace that has stopped moving has
+        # no decay left to measure and sits too near the trip for the forecast.
+        def flat(rows):
+            return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5, flat_tail=True)))
+
+        def still(volts=1.85, **kw):
+            return self.blocks(voltage=lambda c: volts, **kw)
+
+        self.assertEqual(self.observation(still())["settled"], 0)
+        p = flat(still())
+        self.assertEqual((p["settled"], p["evidence"]), (1, "stationary for 40 us"))
+        self.assertEqual(flat(still(n=9))["settled"], 0)        # shorter than 40 us
+        moving = self.blocks(voltage=lambda c: 1.85 + 1e-6 * c)  # 0.14 mV over the tail
+        self.assertEqual(flat(moving)["settled"], 0)
+        self.assertEqual(flat(still(rail=lambda c: "T" if c == 150 else "O"))["settled"], 0)
+        switched = flat(still(rail=lambda c: "I" if 17 <= c <= 22 else "O"))
+        self.assertEqual((switched["settled"], switched["rail_switches"]), (0, 2))
+
     def test_one_bad_pulse_anywhere_disqualifies_the_run(self):
         rows = self.blocks()
         rows[0].update(bad_drive_cycles="1", signed_pulses_min="0")
@@ -461,6 +481,20 @@ class SustainedTrace(unittest.TestCase):
                     frac = row[f"{code}_{side}_frac"]
                     if frac != "NA":
                         self.assertIn((row["corner_tag"], row["fref_hz"], row["sign"], start, state, frac), edges)
+
+    def test_hot50_grids_replay_with_and_without_the_stationary_tail(self):
+        corners = t.HERE.parent / "corners"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = Path(tmp) / "checkpoints.csv"
+            with gzip.open(corners / "sustained-hot50/checkpoints.csv.gz", "rb") as new:
+                new.readline()
+                merged.write_bytes((corners / "sustained/checkpoints.csv").read_bytes() + new.read())
+            for flat, suffix in ((False, ""), (True, "_flat")):
+                points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+                sustained.replay(merged, points, trips, flat)
+                for out, name in ((points, "observations"), (trips, "trips")):
+                    self.assertEqual(out.read_bytes(),
+                                     (corners / f"sustained-hot50/{name}{suffix}.csv").read_bytes())
 
     def test_cold24_confirm_reverses_on_the_out_rail_between_checkpoints(self):
         source = t.HERE.parent / "corners/sustained"

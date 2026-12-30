@@ -7,6 +7,7 @@
   [ratio RECORD-002](../../sim/sg13g2-lock-detector-ratio/records/RECORD-002-delay-balance-pfd.md),
   [ratio RECORD-003](../../sim/sg13g2-lock-detector-ratio/records/RECORD-003-settling-rule-50mhz-near.md),
   [ratio RECORD-004](../../sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md),
+  [ratio RECORD-005](../../sim/sg13g2-lock-detector-ratio/records/RECORD-005-hot-ss-50mhz-pfd.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -30,21 +31,30 @@ Switching delay, compliance, ripple and feedback move both crossings.
 **Outcome remains open.** All 135 SG13G2 delay pairs clear both 2.5 ns
 floors. RECORD-004 tests the two PFD polarities cycle by cycle at
 `mos_ff_res_wcs_cap_wcs_m40_3p6V`, where the estimated 50 MHz release
-lies 44 ps below the ceiling. Its [strict grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv)
-gives the measured bounds and outstanding evidence for every operating point.
-The two 125 °C, 3.0 V lower-edge candidates still need equivalent traces at
-`mos_ss_res_wcs_cap_wcs_125_3V` for assertion and
-`mos_ss_res_bcs_cap_bcs_125_3V` for release.
-
+lies 44 ps below the ceiling. RECORD-005 adds 50 MHz traces at
+`mos_ss_res_wcs_cap_wcs_125_3V` and `mos_ss_res_bcs_cap_bcs_125_3V`, the
+estimated assertion and release minima. Its
+[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-hot50/trips.csv)
+gives the measured bounds and outstanding evidence for every operating point
+under the RECORD-004 settling rule.
 
 | MHz | Pass | Miss | Unresolved | Missing |
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 2 | 268 |
 | 24.4 | 0 | 0 | 2 | 268 |
-| 50 | 0 | 0 | 1 | 269 |
+| 50 | 0 | 0 | 4 | 266 |
 
-The smallest measured lower bound on separation is 29.7 ns at the cold
-corner, 3.5 MHz, with both signs. The missing coverage leaves carry-forward
+At the two hot corners the final LOCK rails of all 40 first-pass traces
+change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and
+0.2744 for release, inside both bands. These are screening observations where
+the settling rule does not accept the point. The rule also has a structural
+limit at 50 MHz: its projected-travel term is at least 100 mV, so a width that
+does not switch must sit that far from the threshold, plus ripple and guard.
+RECORD-005 gives an opt-in stationary-tail check and its grade changes. That
+check is not adopted by this record.
+
+The smallest measured lower bound on separation is 2.01 ns at
+`mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, FB leading, against 1.472 ns required. The missing coverage leaves carry-forward
 open. No verified requirement failure excludes the ratio candidate.
 
 The 3.5 MHz discharged-start trace at 0.18990 period supports the 40 µs
