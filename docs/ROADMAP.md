@@ -25,7 +25,7 @@ Tracker: #6.
 | 4 LVS clean | met | met | Six composed blocks match, including the DR-024 divider (314 devices, 160 nets). Chip-level top remains open (DR-004). |
 | 5 Corners vs ratified spec | unmet | unmet | `spec/target-spec.md` is DRAFT; no ratified table to grade against |
 | 6 Monte Carlo | unmet | unmet | analog: 1500-sample `cp` campaign cited, `undersized_sample`; digital: no statistical row, uncited |
-| 7 Post-layout | met | met | VCO-only RECORD-016 and compact DR-024 divider RECORD-019 provide nominal PEX. #735 tracks both extracted nine-corner matrices. |
+| 7 Post-layout | met | met | VCO-only RECORD-016 and compact DR-024 divider RECORD-019 provide nominal PEX. RECORD-017 measures both extracted nine-corner matrices on that layout, 612 of 612 units exact (#735). |
 | 8 Characterization report | unmet | unmet | `characterization/SUMMARY.md` exists, deliberately not cited |
 | 9 Testbenches shipped | met | met | attested envelope, `manifests/inventories/item-9.envelope.json`; `check_testbench_coverage.py`: 37 grandfathered records, 0 unresolved, 0 withheld (#218) |
 | 10 Repo hygiene | met | met | attested envelope |
@@ -48,7 +48,8 @@ Design facts that shape the plan, each from a committed record:
   N=64 on those earlier designs. RECORD-011 completes the schematic comparison brackets. The
   DR-024 schematic passes both nine-corner matrices (RECORD-014). On the compact layout,
   the four slow-corner codes that missed in RECORD-015 now count exactly (RECORD-016).
-  The full extracted matrices and their divider-domain power mean remain open in #735. R-3 still awaits
+  Both full extracted matrices then pass, 612 of 612 units, with a 36-unit endpoint mean of
+  1.841 mA and 6.092 mW on `VDD_DIV` (`sim/sg13cmos5l-divider-max-frequency` RECORD-017). R-3 still awaits
   a ruling on the k+1/k+2 capture of `FB` at 1562 MHz (DR-012).
 - **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
 - **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`
