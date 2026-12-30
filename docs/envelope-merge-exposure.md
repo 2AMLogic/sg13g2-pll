@@ -1,10 +1,10 @@
 # Item-10 envelope merge exposure (#550)
 
-Keep every item-10 hash and keep #550 open. The spec had 24 overlapping PR
-pairs in the measurement window, and one long-running spec PR needed three
-envelope repairs. The signoff workflow had more commits but no overlapping PR
-pairs. The remaining decision is how to handle concurrent edits to the same
-file without weakening its attestation.
+**Decision (#550, 2026-12-30): accept the recurring repair.** Item 10 keeps
+every hash and stays in the classic envelope format. PRs that edit the same
+attested file are not coordinated. A merge exercise on the pinned grader
+(below) found that the record format removes none of these conflicts for item
+10 and makes the same-file repair longer.
 
 ## Measurement
 
@@ -70,27 +70,65 @@ and a decision-record renumber. On Nov 22 and 23 the spec merged cleanly,
 and its hash alone conflicted. Each of those two repairs went back through
 review. [Nov 17 repair](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-6942888066) · [Nov 22 repair](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7085289992) · [Nov 23 repair](https://github.com/2AMLogic/sg13g2-pll/pull/304#issuecomment-7103442250)
 
+## Merge exercise on klt 0.10.15
+
+Run on 2026-12-30 from `ad8a0ea8`, with `klayout-tools==0.10.15` and
+`klayout==0.30.14`, in a scratch clone. The record-format tree was made from
+the same commit with `klt signoff --attest 10 --records
+manifests/inventories/item-10.records`; its grade changed no row's status or
+reason. Each branch made one edit, re-attested, regraded the tier report and
+committed. The branches were then merged.
+
+| Edits on the two branches | Classic (committed) | Record format |
+|---|---|---|
+| top of `spec/target-spec.md` / `LICENSE` | clean | clean |
+| `netlist.yml` / `signoff.yml` | clean | clean |
+| top / end of `spec/target-spec.md` | envelope conflicts | records file and tier report conflict |
+
+After every clean merge, `--attest 10 --check` passed and the merged tier
+report was byte-identical to a fresh grade.
+
+The same-file repairs differed:
+
+- **Classic:** review the merged spec, re-attest, stage the envelope. The tier
+  report does not change. `--check` then exited 0.
+- **Record format:** the conflicted tier report makes four audits fail, so
+  `--resolve` exits 3 until one side of the report is checked out. It then
+  exits 1, names `spec/target-spec.md` and writes nothing. After review,
+  `--resolve --accept-member spec/target-spec.md` exited 0, `--check` exited
+  0, and the tier report had to be regraded.
+
+In the record format the tier report lists each member's hash, so every edit
+to an attested file also changes that byte-compared report
+([klayout-tools#12305](https://github.com/2AMLogic/klayout-tools/issues/12305)).
+Classic envelopes leave it unchanged on such an edit.
+
 ## Decision and repair procedure
 
-The measured recurrence on the spec warrants keeping #550 open. A local
-`.gitattributes` merge driver needs a per-clone Git configuration and `klt`
-on each worker. GitHub's server-side merge would still encounter the conflict.
-A union driver can preserve two competing hashes. Removing mutable files
-would also remove the byte-level check on the spec and on gate-defining files
+The record format ([klayout-tools#5945](https://github.com/2AMLogic/klayout-tools/issues/5945),
+[#5946](https://github.com/2AMLogic/klayout-tools/issues/5946)) exists so that
+edits to different covered files merge. Item 10's classic envelope already did
+so in the two pairs above: a content edit changes only that file's entry. Two
+PRs editing the same file renew the same hash in either format, and that
+conflict is the check working. So item 10 is not migrated.
+
+PRs are not coordinated either. The repair is one command plus review, and a
+queue on `spec/target-spec.md` would delay PRs that may never conflict. The
+cost that remains is one more commit and re-review for the PR that merges
+second. Reconsider if the grader can merge same-file edits, or if conflicts
+appear between PRs that edit different attested files. The exercise did not
+cover adding or removing inventory entries, or the item-1 envelope.
+
+A local `.gitattributes` merge driver needs a per-clone Git configuration and
+`klt` on each worker, and GitHub's server-side merge would still encounter the
+conflict. A union driver can preserve two competing hashes. Removing mutable
+files would remove the byte-level check on the spec and on gate-defining files
 such as `signoff.yml` and `scripts/run_gates.py`.
 
-Deriving every hash at gate time would lose the committed value that CI
-checks. Upstream #5945 keeps one renewed record per changed file and
-proposes computing only the aggregate values at check time. Disjoint-file PRs can then merge independently.
-Two PRs editing the same file still renew the same record. The proposed
-`--resolve` in #5946 must flag that file and exit nonzero. After migration,
-exercise the same-file case here and use #550 to decide whether to coordinate
-those PRs or accept the recurring repair and re-review cost. [Record format](https://github.com/2AMLogic/klayout-tools/issues/5945) · [Resolver criteria](https://github.com/2AMLogic/klayout-tools/issues/5946)
-
-For today's format, first resolve the source and inventory to the intended
-merged contents. Review both sides even when Git merges the source cleanly.
-From the repo root, regenerate the envelope from those bytes and verify it
-with the CI pins before staging the resolution.
+To repair, first resolve the source and inventory to the intended merged
+contents. Review both sides even when Git merges the source cleanly. From the
+repo root, regenerate the envelope from those bytes and verify it with the CI
+pins before staging the resolution.
 
 ```sh
 inventory=manifests/inventories/item-10.json
@@ -102,8 +140,8 @@ attest() {
 attest -o "$envelope" && attest --check "$envelope" && git add -- "$envelope"
 ```
 
-In a scratch merge from `94bc08cf`, two branches edited opposite ends of
-both the spec and the workflow and renewed their envelopes. Git combined both
-source edits and conflicted only on the envelope. Regenerating it on the
+In an earlier scratch merge from `94bc08cf`, two branches edited opposite ends
+of both the spec and the workflow and renewed their envelopes. Git combined
+both source edits and conflicted only on the envelope. Regenerating it on the
 merged tree made the check pass. The item-1 envelope also binds design
 sources and netlists. Its PR overlap was outside this measurement.
