@@ -1,0 +1,60 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 1,
+  "passed": 1,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n75_mos_ss_27c_3v3_f1562_alln",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 135.815,
+      "engine_version": "47",
+      "deck": "n75_mos_ss_27c_3v3_f1562_alln.sp",
+      "deck_sha256": "db09f5732facafb22ebe3e1ea2cbaa50bd6a79c195c584ac998aaa0c13b6f3f8",
+      "stdout": "n75_mos_ss_27c_3v3_f1562_alln/stdout.bin",
+      "stderr": "n75_mos_ss_27c_3v3_f1562_alln/stderr.bin",
+      "stdout_sha256": "8be75de8706d8f5eb11b4ffa7b592d79e14a20157344caa25df414831636d922",
+      "stderr_sha256": "22aa2954ad07fb5b27a04a103daac5c42eda5d9e8d8986b592e8b984ed20ecb8",
+      "outputs": [],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "output_sha256": {},
+      "input_sha256": {},
+      "include_sha256": {
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "divider_chain.spice": "1cc7a6db3180fc3d84bf0b14dea2a6591579d9f17bd48a8972fb6908352638b8",
+        "osdi/psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+        "osdi/psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+        "osdi/mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+      }
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.10.15",
+    "max_workers": 1,
+    "ngspice_init": null,
+    "engine_host": "local"
+  }
+}

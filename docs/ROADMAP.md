@@ -13,21 +13,21 @@ generated label-state view. This file says what comes next and why.
 
 ## Where it stands
 
-Tier report: `tier: null`, **14 of 22 T1 items met** (11 items x analog and digital partition),
+Tier report: `tier: null`, **16 of 22 T1 items met** (11 items x analog and digital partition),
 graded by `klt signoff` 0.10.15 and byte-compared in CI (`.github/workflows/signoff.yml`).
 Tracker: #6.
 
 | T1 item | Analog | Digital | State behind it |
 |---|---|---|---|
 | 1 Design sources | met | met | attested envelope, `manifests/inventories/item-1.envelope.json` (70 schematics since #514's landing) |
-| 2 Layout | met | met | Six composed blocks in `20261230-122639-870e62d1`, including the DR-019 divider and DR-010 Amendment 1 charge pump |
+| 2 Layout | met | met | Six composed blocks in `20261230-184536-558d9e4a`, including the compact DR-024 divider and DR-010 Amendment 1 charge pump |
 | 3 DRC clean | met | met | curated `sg13cmos5l` deck; coverage gaps disclosed in `manifests/README.md` |
-| 4 LVS clean | met | met | Six composed blocks match, including the DR-019 divider (314 devices, 160 nets). Chip-level top remains open (DR-004). |
+| 4 LVS clean | met | met | Six composed blocks match, including the DR-024 divider (314 devices, 160 nets). Chip-level top remains open (DR-004). |
 | 5 Corners vs ratified spec | unmet | unmet | `spec/target-spec.md` is DRAFT; no ratified table to grade against |
 | 6 Monte Carlo | unmet | unmet | analog: 1500-sample `cp` campaign cited, `undersized_sample`; digital: no statistical row, uncited |
-| 7 Post-layout | met | met | VCO-only RECORD-016 and DR-019 divider RECORD-017 provide nominal PEX. #735 tracks extracted nine-corner divider counts. |
+| 7 Post-layout | met | met | VCO-only RECORD-016 and compact DR-024 divider RECORD-019 provide nominal PEX. #735 tracks both extracted nine-corner matrices. |
 | 8 Characterization report | unmet | unmet | `characterization/SUMMARY.md` exists, deliberately not cited |
-| 9 Testbenches shipped | unmet | unmet | `check_testbench_coverage.py`: 37 grandfathered records, 4 still unresolved |
+| 9 Testbenches shipped | met | met | attested envelope, `manifests/inventories/item-9.envelope.json`; `check_testbench_coverage.py`: 37 grandfathered records, 0 unresolved, 0 withheld (#218) |
 | 10 Repo hygiene | met | met | attested envelope |
 | 11 Power delivery | met | met | Supply ERC on the analog blocks and a same-GDS well-tie ERC/LVS pair on the divider. |
 
@@ -46,7 +46,9 @@ Design facts that shape the plan, each from a committed record:
   frequency from 640 to 1562 MHz at the 5 coarse corners the fleet admitted (`sim/sg13cmos5l-divider-max-frequency`
   RECORD-007). RECORD-001 and the DR-016 repair in RECORD-003 measured 880 to 1312 MHz for
   N=64 on those earlier designs. RECORD-011 completes the schematic comparison brackets. The
-  DR-019 redraw passes nominal PEX. Its extracted nine-corner sweep remains open in #735. R-3 still awaits
+  DR-024 schematic passes both nine-corner matrices (RECORD-014). On the compact layout,
+  the four slow-corner codes that missed in RECORD-015 now count exactly (RECORD-016).
+  The full extracted matrices and their divider-domain power mean remain open in #735. R-3 still awaits
   a ruling on the k+1/k+2 capture of `FB` at 1562 MHz (DR-012).
 - **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
 - **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`
@@ -57,8 +59,7 @@ Design facts that shape the plan, each from a committed record:
   records in PRs #332 and #335, not yet on `main`.
 - **Row 16** is open for the 50 MHz lock-detector work (DR-015, proposed; #296). The rework
   landed (`sim/sg13g2-lock-detector-window` RECORD-003); the full-PVT bench has not (#303).
-- **Item 9** is down to 4 unresolved records: `cp-icp-trim` RECORD-003/004 (#231) and
-  `loop-bandwidth-pm` RECORD-003/004 (#320).
+- **Item 9** is `met`: none of the 37 grandfathered records is unresolved or withheld (#218).
 - The spec has 18 rows: 4 measured, 3 proposed, 2 not specified, 9 open. Of the 20 decision
   records only DR-004 and DR-006 (lock-detector threshold) are ratified.
 
@@ -93,9 +94,6 @@ In progress or approved by label on the tracker:
   `fast` holds at 45.592 deg. Waits on PRs #332 and #335.
 - **Row 13 by sizing, then the `vco` layout redraw and PEX refresh** (#188 and PR #354, then
   #356).
-- **Finish item 9** (#231, #320, then #218 under #199 and #182): done when the coverage gate
-  prints zero unresolved records and item 9 is cited. #231 and #320 wait on the pin question
-  below.
 - **Seeded period-jitter and supply-ripple grids for rows 8 and 12** (#518). The
   method and per-point calibration are committed. The [broker fleet run](../sim/sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md)
   confirmed seed echo and exercised both grids on broker model bytes. Verify the
@@ -121,9 +119,8 @@ In progress or approved by label on the tracker:
 ## Blocked and waiting
 
 - **PDK pin re-stamp, #250.** `sim/README.md` pins `ihp-sg13cmos5l` at `607e18d4`; the
-  klayout-tools fetch script moved to IHP-Open-PDK `f7bca326`. #231 and #320 are parked on
-  #250 while #250 is parked on their campaigns (#212, #214, #218): a cycle that needs a
-  decision on which side moves first.
+  klayout-tools fetch script moved to IHP-Open-PDK `f7bca326`. #250 was parked on the item-9
+  campaigns (#212, #214, #218); with those integrated, the re-stamp no longer waits on them.
 - **Operator holds:** PR #332 (#203) and PR #354 (#188), both with CI failing. PR #335 (#330)
   is in review and carries a blocked label.
 - **Batch-fleet access:** #514's candidate runs wait on fleet-side fixes recorded on #514.
@@ -139,15 +136,12 @@ In progress or approved by label on the tracker:
 
 ## Open direction questions
 
-1. Which side of the #250 cycle moves first: re-stamp the SG13CMOS5L pin to `f7bca326` and
-   re-run evidence on it, or finish the item-9 reruns (#231, #320) on `607e18d4` and re-stamp
-   afterwards?
-2. Row 3 (R-3): is #514's redesign to 1562 MHz the only accepted outcome, or would a lower
+1. Row 3 (R-3): is #514's redesign to 1562 MHz the only accepted outcome, or would a lower
    top of band be ratified if the redesign leaves a residual?
-3. PRs #332 and #354 have been on an operator hold with CI failing since November: should
+2. PRs #332 and #354 have been on an operator hold with CI failing since November: should
    each be repaired and landed, superseded by new work, or closed?
-4. Is the SG13G2 (BiCMOS) target to be carried to the same T1 evidence as the SG13CMOS5L
+3. Is the SG13G2 (BiCMOS) target to be carried to the same T1 evidence as the SG13CMOS5L
    port, and are the deferred HBT options (DR-002, DR-009) to be exercised, or does it stay
    the thinner trail the README describes?
-5. Should the R-0 to R-13 rulings get a tracking issue and an order, given that ratification
+4. Should the R-0 to R-13 rulings get a tracking issue and an order, given that ratification
    gates items 5, 6 and 8 and nothing tracks it today?

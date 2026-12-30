@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Emit the DR-019 extracted campaign ledger, recounting each measured unit."""
+"""Recount local PEX diagnostics against their campaign decks and staged inputs."""
 
+import argparse
 import csv
 import gzip
 import hashlib
@@ -41,7 +42,13 @@ def recount(directory, meta, report, includes, deck_hash):
 
 
 def main():
-    directory = ARCHIVE / "compact"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--local-dir", type=Path, default=ARCHIVE / "compact",
+                        help="local reports and logs, one directory below the campaign manifests")
+    parser.add_argument("--dut", type=Path, default=DUT, help="raw extracted SPICE file")
+    args = parser.parse_args()
+    directory = args.local_dir
+    archive = directory.parent
     reports = {}
     for path in sorted(directory.glob("local-*.report.json")):
         report = json.loads(path.read_text())
@@ -49,15 +56,15 @@ def main():
         if uid in reports:
             raise ValueError(f"{uid}: duplicate diagnostic")
         reports[uid] = report
-    includes = read_staged_manifest(ARCHIVE / "staged_pdk.sha256.csv")
-    includes["divider_chain.spice"] = sha256(DUT)
-    if includes["divider_chain.spice"] != (ARCHIVE / "staged_dut.sha256").read_text().split()[0]:
+    includes = read_staged_manifest(archive / "staged_pdk.sha256.csv")
+    includes["divider_chain.spice"] = sha256(args.dut)
+    if includes["divider_chain.spice"] != (archive / "staged_dut.sha256").read_text().split()[0]:
         raise ValueError("divider extraction differs from the staged DUT")
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(("phase", "unit", "mos", "temp_c", "vdd_v", "n", "fin_mhz", "fleet_status",
                      "local_verdict", "counts", "vdd_div_draw_a", "vdd_div_power_w"))
     for phase in ("detail", "alln"):
-        with (ARCHIVE / f"{phase}.decks.sha256.csv").open(newline="") as f:
+        with (archive / f"{phase}.decks.sha256.csv").open(newline="") as f:
             digests = {row["id"]: row["deck_sha256"] for row in csv.DictReader(f)}
         for meta in frontend_units(phase, None):
             uid = meta["unit"]
@@ -72,8 +79,8 @@ def main():
                 meta.update(tstop_s=t["tstop"], t_settle_s=t["t_settle"], t_score_end_s=t["t_score_end"],
                             reltol="0.001", k_ck=t["k_ck"], k_fb=t["k_fb"])
                 art = recount(directory, meta, reports.pop(uid), includes, deck_hash)
-                measurements = [art["verdict"], " ".join(map(str, art["counts"])),
-                                art["vdd_div_draw_a"], art["vdd_div_power_w"]]
+                power = [art["vdd_div_draw_a"], art["vdd_div_power_w"]] if phase == "detail" else ["", ""]
+                measurements = [art["verdict"], " ".join(map(str, art["counts"])), *power]
             writer.writerow([phase, uid, meta["mos"], meta["temp"], meta["vdd"], meta["n_nominal"],
                              meta["fin_mhz"], "unmeasured", *measurements])
         if digests:

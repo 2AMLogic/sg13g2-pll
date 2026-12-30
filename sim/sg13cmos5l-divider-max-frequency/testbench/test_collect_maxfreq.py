@@ -963,6 +963,16 @@ class ExtractedDividerDeck(unittest.TestCase):
         self.assertEqual(Counter(r["local_verdict"] for r in rows),
                          {"unmeasured": 610, "exact": 1, "miscount": 1})
 
+    def test_record_016_recounts_the_compact_divider_diagnostics(self):
+        archive = BENCH / "corners/pex-dr024-compact"
+        raw = BENCH.parent / "sg13cmos5l-klt-pex-signoff/reports/refresh735/compact-lmin/pll_divider_chain.pex.spice"
+        result = run(HERE / "replay_record_012.py", "--local-dir", archive / "local", "--dut", raw)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, (archive / "results.csv").read_text())
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        self.assertEqual(Counter(row["local_verdict"] for row in rows),
+                         {"unmeasured": 606, "exact": 6})
+
     def test_raw_extraction_reaches_the_staged_deck_and_internal_probes(self):
         raw = BENCH.parent / "sg13cmos5l-klt-pex-signoff/reports/refresh735/pll_divider_chain.pex.spice"
         uid = "n64_mos_tt_27c_3v3_f1562_detail"

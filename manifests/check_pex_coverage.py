@@ -89,6 +89,7 @@ from check_drc_coverage import check_block as check_drc_block  # noqa: E402
 from check_lvs_coverage import check_block as check_lvs_block  # noqa: E402
 
 SIGNOFF = "sim/sg13cmos5l-klt-pex-signoff"
+DIVIDER_EXTRACTED_DUT = f"{SIGNOFF}/reports/refresh735/compact-lmin/pll_divider_chain.pex.spice"
 BLOCKS = ("pfd", "cp", "loop_filter", "vco", "divider_chain", "lock_detector")
 REQUESTS = {"pfd": ["pfd"], "cp": ["cp_up", "cp_dn"], "loop_filter": ["loop_filter"],
             "vco": ["vco"], "divider_chain": ["divider_chain"],
@@ -208,7 +209,7 @@ def check_report(root, record, block):
                              "provenance input hash {h} != sha256 of {name} {sha} "
                              "(report is stale or for another layout; re-run run-klt-pex.sh)")
     if block == "divider_chain":
-        raw = root / SIGNOFF / "reports/refresh735/lmin/pll_divider_chain.pex.spice"
+        raw = root / DIVIDER_EXTRACTED_DUT
         extracted = (d.get("extraction") or {}).get("netlist_sha256")
         if not raw.is_file() or sha256_file(raw) != f"sha256:{extracted}":
             errs.append(f"{block}: committed extracted DUT differs from extraction.netlist_sha256")

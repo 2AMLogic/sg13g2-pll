@@ -8,8 +8,9 @@
 
 ## Verdict, read off the committed report
 
-`tier: null` — **14 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
-`kind: "mixed-signal"`). Item 10 moved to `met` on both partitions (#266);
+`tier: null` — **16 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
+`kind: "mixed-signal"`). Item 9 is `met` on both partitions from a
+`klt signoff --attest 9` envelope (#218, see "Item 9"). Item 10 moved to `met` on both partitions (#266);
 item 1 went `unmet` on both at that pin bump and is `met` again from a
 `klt signoff --attest 1` envelope (#267, see "Items 1 and 2").
 The refreshed DR-019 divider supplies the digital LVS (4), nominal PEX (7)
@@ -56,11 +57,13 @@ cannot check on its own.
 ### The one artifact story every citation traces to
 
 Items 2, 3, 4, 7 and 11 on the digital partition use the DR-019 divider as re-sized by DR-024.
-Its GDS SHA-256 is `ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e` in six-block
-record `20261230-155727-357e023a`. The LVS reference and the
-schematic leg for nominal PEX both derive from the landed export.
-The extracted divider's nine-corner results, including its open misses at `mos_ss`, are in
-[RECORD-015](../sim/sg13cmos5l-divider-max-frequency/records/RECORD-015-dr024-extracted-campaign.md).
+Six-block record [20261230-184536-558d9e4a](../layout/sg13cmos5l-pll/reports/20261230-184536-558d9e4a/record.md)
+contains its 1 µm group-spacing layout, GDS SHA-256
+`bd41811103f555df14c0733dff683a96e1be0b3dea28ae7ea664c3e982b9ebfe`. LVS and
+nominal PEX both use references derived from the committed schematic. The four
+`mos_ss` codes that missed on the 6 µm layout in RECORD-015 now divide exactly.
+The full extracted matrices for this GDS remain open in #735.
+[Frequency diagnostics](../sim/sg13cmos5l-divider-max-frequency/records/RECORD-016-dr024-compact-extracted-divider.md)
 
 ### Item 3 — DRC clean: `met` (both partition rows), with the coverage disclosure the grader cannot check
 
@@ -343,7 +346,7 @@ and ties `vsubs` to 0 V.
 As of #519, `STALE_PENDING` was empty; #671's re-sizing listed `cp` again
 until #683's refresh retired the entry. #514 moved the divider export ahead of its layout.
 RECORD-017 brings the leg, extraction and GDS back into agreement and retires
-that entry; RECORD-018 rebinds them after DR-024. The gate re-flattens the schematic and verifies the committed
+that entry. RECORD-018 rebinds them after DR-024, and RECORD-019 measures the compact DR-024 layout. The gate re-flattens the schematic and verifies the committed
 raw DUT against the nominal envelope's extraction digest. The archived nominal
 envelope measures divide-by-64 periods at one corner. The matched
 comparison (RECORD-010 section 10) establishes the sizing result at
@@ -598,7 +601,6 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
 | 6 (digital) | `no_evidence` | Deliberate. `divider_chain` has **no statistical spec row**, and nothing here fabricates one; see "Item 6" below for why the `not_applicable` outcome is not claimed either. |
 | 8 (both rows) | `no_evidence` | `characterization/SUMMARY.md` now exists (generated and CI-checked, #171), but it is **deliberately not cited**. See "Item 8 decision (#171)" below. |
-| 9 (both rows) | `no_evidence` | The SG13G2 VCO replacement on row 37 awaits evidence of the worker's loaded PDK inputs (#237, #218). |
 
 ## Item 6 — statistical claims: `6.analog` cited and `unmet`, `6.digital` uncited (#178)
 
@@ -676,30 +678,45 @@ has no statistical row.
 
 ## Item 9 — testbenches shipped
 
-Both rows stay unmet and uncited while #237's replacement lacks actual PDK
-input evidence. CI checks the prepared [inventory](inventories/item-9.json)
-against its [envelope](inventories/item-9.envelope.json).
+Both rows are `met`. They cite one envelope,
+[`item-9.envelope.json`](inventories/item-9.envelope.json), produced by
+`klt signoff --attest 9` from [`item-9.json`](inventories/item-9.json) and
+pinned to the inventory's SHA-256. CI re-attests it.
 
-The inventory lists the 37 entry points over the 26 benches with `records/`,
-including the #231 and #320 replacement generators and their rerun records.
+The inventory lists the 38 entry points over the 26 benches with `records/`,
+including the replay generators for #231 and #320 with their rerun records,
+and the #237 offline replay of the SG13G2 VCO fleet run.
 Each `documented_argv` runs the command from the
 [bench index](../sim/README.md#cold-start) under Bash. The pins are
 CMOS5L `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`, SG13G2
 `5cccb161f7492697cfa52eb14dc03beb00bdca9e` and `klt 0.10.15`.
 
+The #237 entry binds [RECORD-002](../sim/sg13g2-vco-kvco-table/records/RECORD-002-kvco-band-code-table-rerun.md),
+its [input recovery addendum](../sim/sg13g2-vco-kvco-table/records/ADDENDUM-002-worker-inputs.md),
+the input hash ledger and both historical result CSVs. It also binds the
+same-image hash probe's report and output, the archived probe and grid
+requests and reports, and each unit's metadata, worker-expanded deck and
+raw stdout (one probe unit and 60 grid units). The frozen netlist, deck
+generator and template, PDK staging helper and its imported module are
+hashed alongside the [replay instructions](../sim/sg13g2-vco-kvco-table/testbench/REPLAY-002.md)
+for preparing the external PDK checkout and rebuilt OSDIs.
+
 **Coverage gate.** [`check_testbench_coverage.py`](check_testbench_coverage.py)
 requires a valid association for each of the 37 grandfathered originals and
-rejects unknown pins, duplicate entry-point paths and inventory drift. It
-rejects a citation or met grade for item 9 while row 37 is withheld. The
+rejects unknown pins, duplicate entry-point paths, missing replay sources
+and inventory drift. It
+rejects a citation or met grade for item 9 while any original is unresolved
+or any replacement is listed as withheld (none is today). The
 per-row evidence audit is in
 [`sim/provenance-migration.md`](../sim/provenance-migration.md#integration-audit-218-2026-12-30).
 
-CI parses the documented Bash commands and entry points offline. The
-envelope hashes the listed entry points and linked #231/#320 rerun records.
-The audit records historical input evidence and result scope independently
-of the cold-start pins.
+Attestation and CI parse the documented Bash commands and entry points
+offline. They do not execute the replay or a simulation. The envelope hashes
+the listed entry points and linked replay sources. The audit records
+historical input evidence and result scope independently of the cold-start
+pins, including the runs that did not reproduce or covered part of a grid.
 
-After changing the bench index, a pin or an entry point:
+After changing the bench index, a pin, an entry point or a linked source:
 
 ```bash
 python3 -B manifests/check_testbench_coverage.py --write-inventory
@@ -707,7 +724,7 @@ klt signoff --attest 9 --inventory manifests/inventories/item-9.json \
   -o manifests/inventories/item-9.envelope.json
 ```
 
-Once the missing provenance is verified, cite the envelope with the
+Then update both item-9 `content_hash` pins in the manifest to the
 inventory's SHA-256 and regenerate the tier report.
 
 ## Item 10 — repo hygiene: both rows `met`, from a `klt signoff --attest 10` envelope (#266)

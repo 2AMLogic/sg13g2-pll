@@ -40,8 +40,9 @@ The item-9 attestation inventory (``manifests/inventories/item-9.json``) must
 agree with the Cold start section whenever it exists or the manifest cites
 item 9: one testbench per index row, the invocation as a runnable
 ``documented_argv``, the offline entry-point syntax check as ``argv``, and
-both PDK pins. The reviewed #231 and #320 replays must stay indexed with
-their replacement records. ``--write-inventory`` regenerates the inventory.
+both PDK pins. The reviewed #231, #320 and #237 replays must stay indexed with
+their replacement records and the repository inputs to the #237 replay.
+``--write-inventory`` regenerates the inventory.
 
 Provenance addenda (append-only migration of a grandfathered record). A
 committed record is never edited. Instead a new file
@@ -168,7 +169,26 @@ INDEX_HEADER = "| Bench | Entry point | Invocation |\n| --- | --- | --- |"
 INDEX_ROW_RE = re.compile(
     r"\|\s*`(sg13[a-z0-9-]+)`[^|]*\|\s*`([\w./-]+\.(?:sh|py))`\s*\|\s*`([^`]+)`\s*\|")
 TOOL_PINS = {"klt": "0.10.15"}  # .github/workflows/signoff.yml's grading build
-REPLAY_RECORDS = {
+RECORD002_BENCH = "sg13g2-vco-kvco-table"
+RECORD002_RERUN = f"{RECORD002_BENCH}/testbench/rerun"
+IMAGE_PROBE = "sg13cmos5l-postlayout-pex-pvt/rerun325/pdk-probe"
+
+
+def record002_unit_sources():
+    """Files read for the credited probe and 60-point grid, even if one is lost."""
+    grid = (f"{bundle}_b{band}_v{voltage}"
+            for bundle in ("typ", "slow", "fast")
+            for band in ("00", "10", "01", "11")
+            for voltage in ("0p3", "0p9", "1p5", "2p1", "2p7"))
+    for output, units in (("out-probe", ("typ_b00_v1p5",)), ("out", grid)):
+        for unit in units:
+            directory = f"{RECORD002_RERUN}/{output}/{unit}"
+            yield f"{directory}/unit.json"
+            yield f"{directory}/.klt-expanded-{unit}.sp"
+            yield f"{directory}/stdout.bin"
+
+
+REPLAY_SOURCES = {
     "sg13cmos5l-cp-icp-trim/testbench/gen_finetrim_rerun231.py": (
         "sg13cmos5l-cp-icp-trim/records/RECORD-011-issue83-finetrim-icp-rerun.md",
         "sg13cmos5l-cp-icp-trim/records/RECORD-012-issue79-finetrim-icp-rerun.md",
@@ -177,11 +197,31 @@ REPLAY_RECORDS = {
         "sg13cmos5l-loop-bandwidth-pm/records/RECORD-014-issue83-close-gap-rerun.md",
         "sg13cmos5l-loop-bandwidth-pm/records/RECORD-015-issue79-close-gap-rerun.md",
     ),
+    f"{RECORD002_BENCH}/testbench/replay_record002.py": (
+        f"{RECORD002_BENCH}/records/RECORD-002-kvco-band-code-table-rerun.md",
+        f"{RECORD002_BENCH}/records/ADDENDUM-002-worker-inputs.md",
+        f"{RECORD002_BENCH}/corners/record002-inputs.csv",
+        f"{RECORD002_BENCH}/corners/results.csv",
+        f"{RECORD002_BENCH}/corners/results-rerun.csv",
+        f"{RECORD002_BENCH}/netlist-snapshots/vco.spice",
+        f"{RECORD002_BENCH}/testbench/REPLAY-002.md",
+        f"{RECORD002_BENCH}/testbench/gen_rerun.py",
+        f"{RECORD002_BENCH}/testbench/tb_vco_kvco.sp.tmpl",
+        "tools/stage_pinned_pdk.py",
+        "tools/cold_start.py",
+        f"{IMAGE_PROBE}/report.json",
+        f"{IMAGE_PROBE}/probe.out",
+        f"{RECORD002_RERUN}/probe.request.json",
+        f"{RECORD002_RERUN}/rerun.request.json",
+        f"{RECORD002_RERUN}/out-probe/report.json",
+        f"{RECORD002_RERUN}/out/report.json",
+        *record002_unit_sources(),
+    ),
 }
-WITHHELD_REPLACEMENTS = {
-    "sg13g2-vco-kvco-table/records/RECORD-001-kvco-band-code-table.md":
-        "#237: the fleet report identifies model and OSDI paths but lacks their revisions or hashes",
-}
+# Replacements with a valid association whose evidence is not yet audited:
+# original record (relative to sim/) -> reason. Item 9 stays uncited while any
+# entry is present.
+WITHHELD_REPLACEMENTS = {}
 
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
 TREE_NAMES = "|".join(TREES)
@@ -422,11 +462,14 @@ def check_index(sim, index, on_disk):
         errs.append(f"{slug}: bench has records/ but is not in the sim/README.md bench index")
     for slug in sorted(indexed - on_disk):
         errs.append(f"{slug}: listed in the sim/README.md bench index but no sim/{slug}/records/")
-    for path in sorted(REPLAY_RECORDS.keys() - index.keys()):
+    for path in sorted(REPLAY_SOURCES.keys() - index.keys()):
         errs.append(f"{path}: audited replay missing from the sim/README.md bench index")
     for path, command in index.items():
         entry = sim / path
         bench = sim / path.split("/", 1)[0]
+        for source in REPLAY_SOURCES.get(path, ()):
+            if not (sim / source).is_file():
+                errs.append(f"{path}: missing replay source {source}")
         if not entry.is_file() or not entry.resolve().is_relative_to(bench.resolve()):
             errs.append(f"{path}: entry point does not exist inside its bench")
         elif entry.suffix == ".sh" and not os.access(entry, os.X_OK):
@@ -454,8 +497,8 @@ def build_inventory(index, pins):
         path = f"sim/{entry}"
         bench = {"path": path, "cold_start": {
             "argv": syntax_check(path), "documented_argv": ["bash", "-ec", invocation]}}
-        if entry in REPLAY_RECORDS:
-            bench["sources"] = [f"sim/{record}" for record in REPLAY_RECORDS[entry]]
+        if entry in REPLAY_SOURCES:
+            bench["sources"] = [f"sim/{source}" for source in REPLAY_SOURCES[entry]]
         benches_.append(bench)
     return {
         "schema_version": 1,
@@ -464,9 +507,9 @@ def build_inventory(index, pins):
         "description": (
             "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from "
             "sim/README.md's Cold start section by manifests/check_testbench_coverage.py "
-            "--write-inventory, which also fails on drift from it. Each argv only parses "
-            "the entry point; documented_argv gives the cold-start command. "
-            "Re-attestation runs only the syntax checks."),
+            "--write-inventory. Re-attestation hashes each entry point and its listed "
+            "sources. Each argv checks entry-point syntax. The documented_argv gives "
+            "the full cold-start command."),
         "testbenches": benches_,
         "pins": {
             "pdk": {"name": "IHP-Open-PDK (two trees)",

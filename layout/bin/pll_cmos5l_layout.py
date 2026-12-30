@@ -671,7 +671,7 @@ class Verifier:
         other byte of `klt`'s response is committed unedited.
         """
         return text.replace(str(self.out_dir.resolve()), ".").replace(
-            str(self.out_dir), "."
+            str(self.out_dir.absolute()), "."
         )
 
     def _run(self, args: list[str]) -> dict[str, Any]:
@@ -869,9 +869,9 @@ OFF_ROW_GROUP_KINDS: dict[str, tuple[str, ...]] = {
     "vco": ("capacitor",),
 }
 
-#: Inter-group spacing overrides (um). `vco` splits into one group per
-#: (device type, schematic cell), and at 6 um the gaps dominate its width.
-GROUP_SPACING_OVERRIDES_UM: dict[str, float] = {"vco": 1.0}
+#: Both split-row floorplans place many small groups side by side. Keep
+#: their gaps short to limit the horizontal span of the stage connections.
+GROUP_SPACING_OVERRIDES_UM: dict[str, float] = {"vco": 1.0, "divider_chain": 1.0}
 
 
 def vco_net_weight(net: str) -> float:
@@ -1279,7 +1279,7 @@ def build_block(
         row_groups = [g for g in drawn_groups if g["kind"] not in off_row_kinds]
         ordered_groups = row_groups
         spacing = GROUP_SPACING_UM
-        if strategy == "fixed_row":
+        if strategy in ("fixed_row", "cell_locality"):
             spacing = GROUP_SPACING_OVERRIDES_UM.get(block["name"], spacing)
         if strategy in ("locality", "cell_locality", "fixed_row"):
             sizes_for_plan = [
