@@ -15,6 +15,7 @@ TEMPERATURE = {"fast": -40, "typ": 27, "slow": 125}
 # The historical DUT of RECORD-003/004, as named in a report's netlist closure.
 DUT_PATH = "sim/sg13cmos5l-loop-bandwidth-pm/netlist-snapshots/loop_filter_resized.spice"
 DUT_SHA256 = "5c8293087b5867fbeec32552a57ce54aa4e5a1b3572e7da86cacc874f921843a"
+CAP_CARD = "cap_cmomi.lib"
 
 
 def input_hashes(report):
@@ -30,10 +31,27 @@ def input_hashes(report):
     if staged_hashes != {m["name"]: m["sha256"] for m in remote["runner_model_inputs"]}:
         raise ValueError("staged model digests differ from runner digests")
     sources = {m["name"]: m["source_sha256"] for m in staged}
-    # The MOM card and historical DUT are included by the deck.
-    includes = sorted(m["sha256"] for m in env["netlist_closure"]
-                      if m["path"] != report["netlist"]["path"])
-    return sources, staged_hashes, includes
+    return sources, staged_hashes
+
+
+def include_hashes(report, cap_sha256):
+    closure = report["environment"]["netlist_closure"]
+    # Agreement between probe and grid cannot catch a shared wrong snapshot.
+    if [entry.get("sha256") for entry in closure if entry.get("path") == DUT_PATH] != [DUT_SHA256]:
+        raise ValueError("batch DUT differs from the frozen resized loop filter")
+
+    includes = [entry for entry in closure if entry.get("path") != report["netlist"]["path"]]
+    # klt records a repo-relative path for files inside the checkout and can
+    # redact the path for external files. Both forms carry the staged digest.
+    cap_cards = [entry for entry in includes if entry.get("sha256") == cap_sha256
+                 and (not entry.get("path") or Path(entry["path"]).name == CAP_CARD)]
+    if len(cap_cards) != 1:
+        raise ValueError(f"expected one staged {CAP_CARD} with the manifest SHA-256 in the batch closure")
+
+    hashes = [entry.get("sha256") for entry in includes]
+    if not all(hashes):
+        raise ValueError("batch netlist closure contains an unhashed include")
+    return sorted(hashes)
 
 
 def batch_inputs(report, campaign):
@@ -45,17 +63,14 @@ def batch_inputs(report, campaign):
     deck = BENCH / f"testbench/tb_loop_ac_{campaign}.sp"
     if hashlib.sha256(deck.read_bytes()).hexdigest() != env["netlist_sha256"]:
         raise ValueError("batch netlist differs from the rendered historical deck")
-    # Agreement between probe and grid cannot catch a shared wrong snapshot.
-    if [m["sha256"] for m in env["netlist_closure"] if m["path"] == DUT_PATH] != [DUT_SHA256]:
-        raise ValueError("batch DUT differs from the frozen resized loop filter")
-    sources, staged, includes = input_hashes(report)
-    if campaign == "rerun320_pinned":
-        with (deck.parent / "staged_pdk_rerun320_pinned.sha256.csv").open() as manifest:
-            expected = {Path(row["staged_name"]).name: row["sha256"]
-                        for row in csv.DictReader(manifest)}
-        cap_card, = [m for m in env["netlist_closure"] if m["scope"] == "external"]
-        if {**sources, "cap_cmomi.lib": cap_card["sha256"]} != expected:
-            raise ValueError("batch sources differ from the pinned manifest")
+    with (deck.parent / "staged_pdk_rerun320_pinned.sha256.csv").open(newline="") as manifest:
+        expected = {Path(row["staged_name"]).name: row["sha256"]
+                    for row in csv.DictReader(manifest)}
+    # The broker and cold-start campaigns used the same MOM card.
+    includes = include_hashes(report, expected.pop(CAP_CARD))
+    sources, staged = input_hashes(report)
+    if campaign == "rerun320_pinned" and sources != expected:
+        raise ValueError("batch sources differ from the pinned manifest")
     return sources, staged, includes
 
 

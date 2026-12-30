@@ -2594,7 +2594,7 @@ the min/max.
 - **Conditions**: Band 00 at 4.5 MHz. Mid interval at 3.75 uA on slow/125 C. Low interval at 11 uA on fast/-40 C, typ/27 C and slow/125 C. Cold-start resistor cards (SG13G2 5cccb161) and MOM card (CMOS5L f7bca326), identified by staged model hashes.
 - **Method**: ngspice-47 AC sweep on the batch fleet. Crossover and phase margin measured at unity gain.
 - **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-015-issue79-close-gap-rerun.md` (sha256 `104d0f9dacfcc848ebd8503c4edaaf0e3f1077ca92a1823efc35607351beb89d`)
-- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-014-issue83-close-gap-rerun.md` (sha256 `6d765b111f542fef69d0462c4c069a6db6f5722bd91d8d185d5bbaf308bfad68`)
+- **Record**: `sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-014-issue83-close-gap-rerun.md` (sha256 `d46fde6ecbcd5666e043f34391974286d161e15046d494aa7aeabb097dc02cfd`)
 - **Table `issue83`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue83_finetrim_rerun320_pinned.csv` (sha256 `7263093ba523e367c178c5cb490b72a543605e3f4f791f9543538095b9856842`)
 - **Table `issue79`**: `sim/sg13cmos5l-loop-bandwidth-pm/corners/results_resized_issue79_finetrim_rerun320_pinned.csv` (sha256 `eaa49f42f6b6ae4fa3bdb71e61c0667e8cda41430002f25aa85aa642cddfe60e`)
 - **Note**: All four historical points meet both limits on the pinned models and reproduce the original figures. Fast PM at 11 uA is 45.592 deg (floor 45 deg). A broker-model comparison (RECORD-015) fails fast PM and slow crossover.

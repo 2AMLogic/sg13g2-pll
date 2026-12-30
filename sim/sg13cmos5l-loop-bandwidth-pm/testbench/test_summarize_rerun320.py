@@ -44,6 +44,36 @@ class TestBatchInputs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "frozen resized loop filter"):
             grid_measurements(self.grid, probe)
 
+    def test_pinned_probe_accepts_repo_relative_capacitor_card(self):
+        probe = json.loads((REPORTS / "sim.rerun320_pinned_probe.json").read_text())
+        grid = json.loads((REPORTS / "sim.rerun320_pinned_bundles.batch.json").read_text())
+        cap_card, = (entry for entry in probe["environment"]["netlist_closure"]
+                     if entry["scope"] == "external")
+        cap_card.update(scope="repo", path="pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cap_cmomi.lib")
+        self.assertEqual(len(grid_measurements(grid, probe, "rerun320_pinned")), 36)
+
+    def test_probe_requires_staged_capacitor_card(self):
+        for campaign in ("rerun320", "rerun320_pinned"):
+            probe = json.loads((REPORTS / f"sim.{campaign}_probe.json").read_text())
+            closure = probe["environment"]["netlist_closure"]
+            cap_card, = (entry for entry in closure if entry["scope"] == "external")
+            other_entries = [entry for entry in closure if entry != cap_card]
+            cases = {
+                "missing": [],
+                "worker-resolved": [{
+                    "target": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cap_cmomi.lib",
+                    "unhashed_reason": "env_var",
+                    "sha256": None,
+                }],
+                "wrong digest": [{**cap_card, "sha256": "0" * 64}],
+                "wrong name": [{**cap_card, "scope": "repo", "path": "pdk/other.lib"}],
+            }
+            for name, entries in cases.items():
+                with self.subTest(campaign=campaign, case=name):
+                    probe["environment"]["netlist_closure"] = other_entries + entries
+                    with self.assertRaisesRegex(ValueError, "expected one staged cap_cmomi"):
+                        probe_inputs(probe, campaign)
+
 
 if __name__ == "__main__":
     unittest.main()

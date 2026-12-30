@@ -71,9 +71,10 @@ against the [#319 library hashes](../corners/staged_pdk_rerun319.sha256.csv).
 It records the three locally compiled OSDI hashes alongside them. The probe
 check verifies those eight inputs before grid submission. The reducer checks
 the source and staged hashes by name across both jobs and checks the staged
-hashes against each worker. The CSVs use the suffix `_rerun320_pinned.csv`. Both checks also require
-the frozen resized filter, by path and SHA-256, in each report's netlist
-closure. To verify the committed CSVs offline, run from `testbench/`:
+hashes against each worker. Each report's netlist closure must contain the
+frozen filter by path and digest and the MOM card with its manifest digest.
+The CSVs use the suffix `_rerun320_pinned.csv`. To verify them offline, run
+from `testbench/`:
 
 ```sh
 python3 summarize_rerun320.py --pinned --check \
@@ -81,17 +82,26 @@ python3 summarize_rerun320.py --pinned --check \
     --report ../reports/sim.rerun320_pinned_bundles.batch.json
 ```
 
-To repeat the measurement, use a scratch checkout:
+To repeat the measurement, use a scratch checkout. Set `PDK_ROOT` to an
+absolute path for generation. The generated deck and requests carry the
+absolute model paths. Unset `PDK_ROOT` for each `klt sim` invocation so klt
+stages the MOM card from the deck include. An exported `PDK_ROOT` makes klt
+leave that include for the worker to resolve.
+
+For an offline staging check, add `--dry-run --format json` to each klt
+command. Check `staged_includes` for both `cap_cmomi.lib` and
+`loop_filter_resized.spice` with the MOM card's manifest digest and the frozen
+filter digest above.
 
 ```sh
 set -e
 cd sim/sg13cmos5l-loop-bandwidth-pm/testbench
-python3 gen_rerun320_requests.py --pinned
+PDK_ROOT="$PDK_ROOT" python3 gen_rerun320_requests.py --pinned
 out=$(mktemp -d)
-klt sim rerun320_pinned_probe.request.json --backend batch --wait-for-capacity 600 \
+env -u PDK_ROOT klt sim rerun320_pinned_probe.request.json --backend batch --wait-for-capacity 600 \
     -o "$out/probe" --report-out "$out/probe.json"
 python3 summarize_rerun320.py --pinned --probe "$out/probe.json"
-klt sim rerun320_pinned_bundles.request.json --backend batch --wait-for-capacity 600 \
+env -u PDK_ROOT klt sim rerun320_pinned_bundles.request.json --backend batch --wait-for-capacity 600 \
     -o "$out/grid" --report-out "$out/grid.json"
 python3 summarize_rerun320.py --pinned --probe "$out/probe.json" --report "$out/grid.json"
 ```
@@ -147,19 +157,21 @@ python3 "$tb/summarize_rerun320.py" --check
 ```
 
 To repeat the batch measurement, use a scratch checkout and set `PDK_ROOT`
-to the parent of the matching broker installation. The original request
-paths use `/home/ubuntu/share/pdk`. The generator checks the model hashes
-with `--verify-models`. The archived deck retains its pre-publication number
-in a comment so its hash matches both reports.
+to the absolute path of the parent of the matching broker installation. The
+original request paths use `/home/ubuntu/share/pdk`. The generator checks the
+model hashes with `--verify-models`. The archived deck retains its
+pre-publication number in a comment so its hash matches both reports. Use the
+same dry-run staging check as for the pinned campaign. Both campaigns used
+the same MOM card.
 
 ```sh
 set -e
 cd sim/sg13cmos5l-loop-bandwidth-pm/testbench
-python3 gen_rerun320_requests.py --verify-models
+PDK_ROOT="$PDK_ROOT" python3 gen_rerun320_requests.py --verify-models
 out=$(mktemp -d)
-klt sim rerun320_probe.request.json --backend batch --wait-for-capacity 600 \
+env -u PDK_ROOT klt sim rerun320_probe.request.json --backend batch --wait-for-capacity 600 \
     -o "$out/probe" --report-out "$out/probe.json"
-klt sim rerun320_bundles.request.json --backend batch --wait-for-capacity 600 \
+env -u PDK_ROOT klt sim rerun320_bundles.request.json --backend batch --wait-for-capacity 600 \
     -o "$out/grid" --report-out "$out/grid.json"
 python3 summarize_rerun320.py --probe "$out/probe.json" --report "$out/grid.json" --check
 ```
