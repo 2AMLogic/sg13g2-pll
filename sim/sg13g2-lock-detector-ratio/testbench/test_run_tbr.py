@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import csv
+import gzip
 import io
 import json
 import math
@@ -418,6 +419,42 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(self.observation(self.blocks(n=8))["settled"], 0)
         self.assertEqual(self.observation(self.blocks(tau_us=80))["settled"], 0)
 
+    def test_flat_tail_is_noted_but_never_settles(self):
+        # 40 us is 140 cycles at 3.5 MHz. A trace that has stopped moving has
+        # no decay left to measure and sits too near the trip for the forecast.
+        def flat(rows):
+            return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5, flat_tail=True)))
+
+        def still(volts=1.85, **kw):
+            return self.blocks(voltage=lambda c: volts, **kw)
+
+        self.assertEqual(self.observation(still())["settled"], 0)
+        note = "; flat 40 us tail (screen only)"
+        p = flat(still())
+        self.assertEqual((p["settled"], p["confirmed_for_us"]), (0, "NA"))
+        self.assertTrue(p["evidence"].endswith(note))
+        self.assertNotIn(note, flat(still(n=9))["evidence"])     # shorter than 40 us
+        moving = self.blocks(voltage=lambda c: 1.85 + 1e-6 * c)  # 0.14 mV over the tail
+        self.assertNotIn(note, flat(moving)["evidence"])
+        self.assertNotIn(note, flat(still(rail=lambda c: "T" if c == 150 else "O"))["evidence"])
+        switched = flat(still(rail=lambda c: "I" if 17 <= c <= 22 else "O"))
+        self.assertEqual((switched["settled"], switched["rail_switches"]), (0, 2))
+
+    def test_flat_tail_that_later_crosses_cannot_bound_a_trip(self):
+        # A 40 us relaxation that is flat within 0.1 mV at 64 us, 6 uV short
+        # of the 1.9 V threshold, and crosses it at 70 us.
+        def volts(c):
+            return 1.90004 - .00004 * math.exp((70 - c / 3.5) / 40)
+
+        def rail(c):
+            return "I" if volts(c) >= 1.9 else "O"
+
+        early, late = (dict(zip(sustained.POINT, sustained.point(
+            self.blocks(n=n, voltage=volts, rail=rail), 3.3, VTH, 3e-5, flat_tail=True))) for n in (16, 30))
+        self.assertEqual((early["state"], early["settled"]), ("OUT", 0))
+        self.assertIn("flat 40 us tail", early["evidence"])
+        self.assertEqual(late["state"], "IN")
+
     def test_one_bad_pulse_anywhere_disqualifies_the_run(self):
         rows = self.blocks()
         rows[0].update(bad_drive_cycles="1", signed_pulses_min="0")
@@ -461,6 +498,23 @@ class SustainedTrace(unittest.TestCase):
                     frac = row[f"{code}_{side}_frac"]
                     if frac != "NA":
                         self.assertIn((row["corner_tag"], row["fref_hz"], row["sign"], start, state, frac), edges)
+
+    def test_hot50_grids_replay_and_the_flat_tail_screen_grades_nothing(self):
+        corners = t.HERE.parent / "corners"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = Path(tmp) / "checkpoints.csv"
+            with gzip.open(corners / "sustained-hot50/checkpoints.csv.gz", "rb") as new:
+                new.readline()
+                merged.write_bytes((corners / "sustained/checkpoints.csv").read_bytes() + new.read())
+            points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+            sustained.replay(merged, points, trips)
+            for out, name in ((points, "observations"), (trips, "trips")):
+                self.assertEqual(out.read_bytes(), (corners / f"sustained-hot50/{name}.csv").read_bytes())
+            graded = trips.read_text()
+            sustained.replay(merged, points, trips, True)
+            self.assertEqual(points.read_bytes(), (corners / "sustained-hot50/observations_flat.csv").read_bytes())
+            screened = trips.read_text().replace("; flat 40 us tail (screen only)", "")
+            self.assertEqual(screened, graded)
 
     def test_cold24_confirm_reverses_on_the_out_rail_between_checkpoints(self):
         source = t.HERE.parent / "corners/sustained"
