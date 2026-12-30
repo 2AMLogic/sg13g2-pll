@@ -6859,12 +6859,12 @@
     {
      "id": "grid",
      "path": "sim/sg13g2-lock-detector-ratio/corners/trips_pfd_bounded.csv",
-     "sha256": "9d57de43fe6b6c7c712f780935cf307da0689fc39cb72cca777387ebbbacf170"
+     "sha256": "54b4b15b5c2861841e3b6833378113bfefd60e53d72abca66a42132ba524069d"
     },
     {
      "id": "saved_grid",
      "path": "sim/sg13g2-lock-detector-ratio/corners/trips_saved_bounded.csv",
-     "sha256": "4b17eef79905812b1de41b4198598052b8985b4b9db64185cb9756297b6cdb83"
+     "sha256": "be0c9c47f19b8172f115e354a6c1c9593406026a1acb93a8119cfbe51fe68930"
     },
     {
      "id": "near50",
@@ -6880,6 +6880,16 @@
      "id": "err_retry",
      "path": "sim/sg13g2-lock-detector-ratio/corners/balance_estimate_err_retry3.csv",
      "sha256": "8e98999679099d2310290f8b66382c67a809a9ce4de26c6bde43474ba0ec3514"
+    },
+    {
+     "id": "imax",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/discharge_imax.csv",
+     "sha256": "414f7e0721d3276891c662a4934ee5e6dab08904d24a5feebc967f6932a35443"
+    },
+    {
+     "id": "drive",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/pfd_drive_check.csv",
+     "sha256": "12eb39279a6cdeedfd13bf740d9e2ecfbefa916ac6a9733e69ed440deb1e4d58"
     }
    ],
    "metrics": [
@@ -6913,13 +6923,13 @@
     }
    ],
    "notes": [
-    "The combined grid has 260 unresolved and 550 missing rows, with zero passes or measured misses. DR-021 remains open. The settling-time bound still needs verification at cold, high-resistance corners."
+    "The combined grid has 262 unresolved and 548 missing rows, with zero passes or measured misses. Six saved PFD observations with a flipped pulse are excluded; the drive of the other saved observations is unchecked. DR-021 remains open. The settling-time bound still needs verification at cold, high-resistance corners."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "db17d93e8445b5e507ef7225e04d2a3cccd94b89cdc2aba27a223f6c2798fb9a"
+   "record_sha256": "1cfda0b92d92903f75ecc263278d241f24d8962f6fb19865d4e4da09f1b5df97"
   },
   {
    "id": "g2-divider-repair",

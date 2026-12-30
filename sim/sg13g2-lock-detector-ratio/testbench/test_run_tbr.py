@@ -27,7 +27,7 @@ VTH = (1.9, 1.3)          # rising, falling
 
 
 def state_of(g, rule="bounded"):
-    return t.copy_state(g, "x", 3.3, VTH, 0.2, 50e6, rule)
+    return t.copy_state(g, "x", 3.3, VTH, 0.2, 50e6, rule, 4e-5)
 
 
 def graded(rows, delay=DELAY):
@@ -109,9 +109,49 @@ class Grading(unittest.TestCase):
         frac, fref, fall = 0.15510, 50e6, 1.3
         v2 = fall + 0.171200
         travel = t.DRIFT_RES * t.TAU_MAX * fref / 2
-        self.assertGreater(v2 - fall, travel + 25 * t.I_UNIT_MAX * frac / fref / 6e-12 + t.GUARD)
+        i_max = 37.5e-6
+        self.assertGreater(v2 - fall, travel + i_max * frac / fref / 6e-12 + t.GUARD)
         g = {"x_lock_min": 0.0, "x_lock_max": 0.01, "x_vwin1": v2, "x_vwin2": v2}
-        self.assertEqual(t.copy_state(g, "x", 3.0, (1.9, fall), frac, fref), ("IN", 0))
+        self.assertEqual(t.copy_state(g, "x", 3.0, (1.9, fall), frac, fref, i_max=i_max), ("IN", 0))
+
+    def test_ripple_uses_the_measured_corner_current(self):
+        # fs/bcs 125 C 3.6 V: 46.758 uA at VWIN = 1.632 V; 37.5 uA (25 x 1.5) accepted this point
+        tag = "mos_fs_res_bcs_cap_bcs_125_3p6V"
+        imax = t.load_imax()
+        self.assertEqual(set(imax), {t.d.tag_of(c) for c in t.corners()})
+        self.assertGreaterEqual(imax[tag], 46.758e-6)
+        g = {"x_lock_min": 0.0, "x_lock_max": 0.01, "x_vwin1": 1.5, "x_vwin2": 1.5}
+        frac, fref, fall = 0.2617, 50e6, 1.5 - 0.19377
+        self.assertEqual(t.copy_state(g, "x", 3.6, (1.9, fall), frac, fref, i_max=37.5e-6), ("IN", 1))
+        self.assertEqual(t.copy_state(g, "x", 3.6, (1.9, fall), frac, fref, i_max=imax[tag]), ("IN", 0))
+
+    def test_flipped_pfd_pulse_cannot_bound_a_trip(self):
+        rows = self.ladder()
+        for k, r in enumerate(rows):
+            r[t.RAW.index("unit_id")] = str(k)
+        drive = {(str(k), "pos"): float(r[t.RAW.index("tau_frac")]) for k, r in enumerate(rows)}
+        def grade(drv):
+            return next(dict(zip(t.TRIPS, r)) for r in t.grade_trips(rows, DELAY, drive=drv)
+                        if r[0] == TAG and r[7] == "pos")
+        self.assertEqual(grade(drive)["verdict"], "pass")
+        g = grade({**drive, ("1", "pos"): 1 - 0.18})
+        self.assertEqual((g["a_hi_frac"], g["verdict"]), ("NA", "unresolved"))
+        self.assertIn("PFD drive failed", g["note"])
+        g = grade({})
+        self.assertEqual(g["verdict"], "unresolved")
+        self.assertIn("PFD drive unchecked", g["note"])
+
+    def test_pfd_deck_measures_the_delivered_pulse(self):
+        net = t.SNAPSHOT.read_text()
+        cor = next(iter(t.corners()))
+        self.assertIn("meas tran na_err avg v(xna.err)", t.ladder_deck(cor, 0.2, 50e6, net, "a", 2e-6, "pfd"))
+        self.assertNotIn("na_err", t.ladder_deck(cor, 0.2, 50e6, net, "a", 2e-6))
+
+    def test_ns_edges_keep_the_grading_precision(self):
+        row_ = ["NA"] * len(t.TRIPS)
+        row_[t.TRIPS.index("fref_hz")] = "5e+07"
+        row_[t.TRIPS.index("a_hi_frac")] = "0.18201"
+        self.assertEqual(t.bracket_ns(row_)[1], "3.6402")
 
     def test_committed_50mhz_widths_come_from_the_placement_estimates(self):
         corners = t.HERE.parent / "corners"

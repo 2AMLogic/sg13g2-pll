@@ -29,15 +29,17 @@ Switching delay, compliance, ripple and feedback move both crossings.
 **Outcome: neither "carry forward" nor "return to #296" is supported yet**
 (RECORD-003). All 135 delay pairs clear both 2.5 ns floors. No PFD-driven row
 is a settled miss. No row is a pass, because brackets are wider than 1% of
-T_ref or a side is unobserved. Coverage is incomplete: missing rows number 51
-at 3.5 MHz, 266 at 24.4 MHz and 233 at 50 MHz, of 270 each. The extreme corners
+T_ref or a side is unobserved. Coverage is incomplete: missing rows number 48
+at 3.5 MHz, 266 at 24.4 MHz and 231 at 50 MHz, of 270 each. The extreme corners
 are not confirmed. Aborts and fleet gaps alone do not reject the candidate, so
 keep #296 open. Current-balance estimates cover 135/135 corners; the thinnest
 estimated margin is the 0.37 release ceiling at 50 MHz. The returned 50 MHz PFD
 points put release below the estimate where they settle. Grading now uses the
 bounded settling rule in RECORD-003, which was defined after RECORD-002 had
 shown the previous rule's defect; its relaxation-time bound rests on one
-single-corner probe.
+single-corner probe. Six saved PFD observations had the complementary pulse
+width and are excluded; the remaining saved ones have not had their drive
+checked, so their brackets are provisional.
 
 Carrying forward needs zero measured misses and zero missing PFD rows, settled
 confirmation at the extremes and an explicit unresolved list. Returning to #296

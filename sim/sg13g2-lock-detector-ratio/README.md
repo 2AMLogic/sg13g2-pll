@@ -58,6 +58,16 @@ python3 "$B" points W/p50_next.csv 50e6 --seconds 14e-6 \
   --est corners/balance_estimate_err_{partial,remaining,retry3}.csv
 ```
 
+The bounded rule reads two further tables: the per-corner maximum discharge
+current and the PFD drive check. PFD decks built now measure ERR duty
+themselves, and `ladder-reduce` applies it. To regenerate either table:
+
+```bash
+python3 "$B" imax-build W/imax netlist-snapshots/lock_detector_ratio.spice
+python3 "$B" imax-reduce W/imax W/discharge_imax.csv      # after the fleet run
+python3 "$B" drive-reduce W/drive.csv W/slow W/fast       # PFD work directories
+```
+
 ## Fleet follow-up
 
 Use the PDK tree and OSDI builds in the record. Run each shard in its own work
