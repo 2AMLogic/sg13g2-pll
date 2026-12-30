@@ -21,7 +21,7 @@ each of pfd, cp, loop_filter, vco, lock_detector, divider_chain:
 It also verifies each live item-3 command binds to the record's content: the
 command's GDS exists, its sha256 equals the citation's content_hash and the
 record's GDS hash for that block (the immutable record path may differ), the
-deck matches that sibling report's deck, and 3.analog runs on the stream
+deck matches the deck that sibling report names (required), and 3.analog runs on the stream
 2.analog attests. Stdlib only.
 Exit 0 = pass, 1 = fail.
 
@@ -129,8 +129,8 @@ def check_item3(ev, record, key, blocks):
         sib_deck = json.loads((record / f"drc.pll_{block}.json").read_text())["response"]["deck"]
     except (OSError, ValueError, KeyError, TypeError):
         sib_deck = None
-    # An unreadable sibling report is already reported by check_block.
-    if deck is None or (sib_deck is not None and deck != sib_deck):
+    # Fail closed: a sibling report naming no deck cannot vouch for the command.
+    if not deck or deck != sib_deck:
         errs.append(f"manifest: {key} deck {deck!r} != sibling {block} report deck {sib_deck!r}")
     return errs
 

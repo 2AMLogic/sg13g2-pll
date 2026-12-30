@@ -173,6 +173,22 @@ class Cov(unittest.TestCase):
         bad["evidence"]["3"] = bad["evidence"]["3.digital"]
         self.assertTrue(errs(bad))
 
+    def test_sibling_deck_identity_required(self):
+        for key, b in (("3.analog", "lock_detector"), ("3.digital", DIGITAL)):
+            for name, fn in (("absent", lambda r: r.pop("deck")),
+                             ("empty", lambda r: r.update(deck="")),
+                             ("null", lambda r: r.update(deck=None)),
+                             ("other", lambda r: r.update(deck="other"))):
+                with self.subTest(key=key, deck=name):
+                    self.setUp()
+                    self.edit(b, lambda d: (fn(d["response"]),
+                                            d["response"]["provenance"].pop("deck", None)))
+                    err = io.StringIO()
+                    with contextlib.redirect_stderr(err):
+                        rc = chk.main(["--record", str(self.tmp)])
+                    self.assertEqual(rc, 1)
+                    self.assertIn(f"{key} deck", err.getvalue())
+
     def test_record_citations_must_resolve_into_the_record(self):
         # 4.digital rejoins 2.analog/2.digital/4.analog since #519: a digital
         # LVS sample left in another record directory fails the DRC gate too.

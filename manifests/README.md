@@ -118,24 +118,29 @@ klt 0.10.15 grades item 2 `layout_stream_mismatch` otherwise (#756).
   GDS hash equals both the citation's `content_hash` and the record's GDS for
   that block, and that `3.analog` runs on the stream `2.analog` attests. A new layout revision therefore needs fresh matching
   DRC evidence; historical records are never edited.
-- **Coverage gaps, quoted from the divider's committed envelope** (the lock
-  detector's are in its `drc.pll_lock_detector.json`) (item 3 requires these
-  disclosed, never hidden behind "clean"):
-  - `layers_in_stream_without_rules`:
-    `6/0` Cont, `7/0` nSD, `8/2` Metal1.pin, `14/0` pSD, `30/2`
-    Metal3.pin, `31/0` NWell, `31/2` NWell.pin, `44/0` ThickGateOx —
-    marker/pin/implant layers the curated `sg13cmos5l` deck has **no rule
-    for** (the deck's DRC scope is `Activ/GatPoly/Metal1/Via1/Metal2/Vian/
-    Metal3/TopVia1/TopMetal1` geometry: deck scope `5.5 Activ`, `5.8
-    GatPoly`, `5.16 Metal1`, `5.19 Via1`, `5.17 Metaln`, `5.20 Vian`,
-    `5.21 TopVia1`, `5.22 TopMetal1`).
-  - `rules_skipped`: `metal3.enclosing.via3.1`,
-    `metal4.{enclosing.topvia1.1,space.1,width.1}`,
-    `topmetal1.{enclosing.topvia1.1,space.1,width.1}`,
-    `topvia1.{space.1,width.1}`, `via3.{space.1,width.1}` — deck rules
-    with **no drawn geometry at those levels in this stream**, so the deck
-    itself skips them. The block routes supplies/signal on Metal1–Metal3
-    only.
+- **Coverage gaps, quoted from the two live citations** in
+  [`sg13g2-pll.tier-report.json`](sg13g2-pll.tier-report.json) (klt 0.10.15;
+  item 3 requires these disclosed, never hidden behind "clean"). "Clean"
+  means clean against the rules the curated `sg13cmos5l` starter deck has,
+  and nothing more.
+  - `deck_scope`, the same for both rows: `5.1 NWell`, `5.5 Activ`,
+    `5.8 GatPoly`, `5.16 Metal1`, `5.17 Metaln`, `5.19 Via1`, `5.20 Vian`,
+    `5.21 TopVia1`, `5.22 TopMetal1`, and the curated `Via1`, `Via2` and
+    `Via3` upper-landing containment checks.
+  - `layers_in_stream_without_rules` (drawn layers the deck has no rule for):
+    - `3.analog` (`pll_lock_detector.gds`): `8/2` Metal1.pin, `28/0`, `30/2`
+      Metal3.pin, `31/2` NWell.pin, `63/0`, `99/39`, `111/0`, `128/0`,
+      `160/0`.
+    - `3.digital` (`pll_divider_chain.gds`): `8/2` Metal1.pin, `30/2`
+      Metal3.pin, `31/2` NWell.pin.
+  - `rules_skipped` (deck rules the run did not apply):
+    - `3.analog`: `metal4.enclosing.topvia1.1`,
+      `topmetal1.{enclosing.topvia1.1,space.1,width.1}`,
+      `topvia1.{space.1,width.1}`.
+    - `3.digital`: `metal3.enclosing.via3.1`,
+      `metal4.{enclosing.topvia1.1,enclosing.via3.1,space.1,width.1}`,
+      `topmetal1.{enclosing.topvia1.1,space.1,width.1}`,
+      `topvia1.{space.1,width.1}`, `via3.{space.1,width.1}`.
 
 ### Items 1 and 2 — design sources and layout: both `met`; item 1 from a `klt signoff --attest 1` envelope (#267)
 
