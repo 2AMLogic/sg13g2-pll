@@ -9,6 +9,33 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #786**: fix: redraw the DR-019 divider and bind its extracted evidence
+- **PR #781**: Supersede the historical loop-bandwidth fine-trim grids
+- **PR #782**: sim: supersede cp fine-trim Icp RECORD-003/004 with pinned-PDK reruns (#231)
+- **Issue #756** (closed): signoff: bump the klt pin from 0.8.0 to a release with --records/--resolve and re-grade
+- **PR #774**: signoff: bump the klt pin to 0.10.15 and re-grade the T1 report
+- **PR #780**: sim: complete comparison divider frequency bounds (RECORD-011)
+- **Issue #759** (closed): Re-floorplan the SG13CMOS5L pll_vco with the decoupling capacitor in place
+- **PR #779**: sim: complete the 135-condition grid on the ring-first pll_vco (#759)
+- **PR #777**: sim: partial frequency brackets for the five divider comparison front ends (#514)
+- **PR #778**: layout: ring-first pll_vco row reaches 0.850 PEX/schematic; PVT grid partial (#759)
+- **PR #776**: lock_detector ratio: bounded settling rule and partial PFD evidence (part of #762)
+- **PR #761**: layout: re-floorplan SG13CMOS5L pll_vco with XCDECAP above the routing channel
+- **Issue #764** (closed): sg13cmos5l cp: up/down mismatch and compliance degrade at the two highest trim codes
+- **PR #772**: spec: record high-code cp mismatch and compliance as characterization (DR-023)
+
+### 2026-12-29
+
+- **PR #773**: sim: lock_detector ratio candidate delay pairs and partial PFD ladder (part of #762)
+- **PR #767**: feat(sim): verify divider sweep inputs and replay comparison history
+- **Issue #763** (closed): SG13CMOS5L loop filter and trim ladder miss PM >= 45 deg / f_c < f_ref/10 at 18 of 45 operating points (extracted filter, assumed cap spread)
+- **PR #769**: Compare SG13CMOS5L loop-filter trims on the extracted-VCO grid
+- **PR #766**: sim: partial ratio-current lock_detector candidate and bench (part of #762)
+- **PR #765**: sim: joint R1/C1 retune for row 6a at band 00, 4.5 MHz (RECORD-012, DR-020)
+- **PR #741**: sim: archive four divider coarse runs and the sized endpoint screen (#514)
+
 ### 2026-12-28
 
 - **PR #639**: sim: measure the lock detector's trips over full PVT at 3.5, 24.4 and 50 MHz for both phase-error signs
