@@ -42,10 +42,19 @@ python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/bounded.csv \
 cmp W/bounded.csv corners/trips_pfd_bounded.csv
 ```
 
-To place near-estimate widths, then build with `ladder-build ... --points`:
+The committed 50 MHz near-estimate widths were placed from the `partial` and
+`remaining` estimates only (a corner without one borrows `mos_tt`):
 
 ```bash
 python3 "$B" points W/p50.csv 50e6 --seconds 14e-6 \
+  --est corners/balance_estimate_err_{partial,remaining}.csv
+```
+
+For follow-up points, add the later `retry3` estimates, which move the widths at
+three corners. Then build with `ladder-build ... --points`:
+
+```bash
+python3 "$B" points W/p50_next.csv 50e6 --seconds 14e-6 \
   --est corners/balance_estimate_err_{partial,remaining,retry3}.csv
 ```
 

@@ -351,7 +351,9 @@ def cmd_ladder_build(a):
 DRIFT_RES = 1e-4        # V: smallest window-to-window change taken as real
 TAU_MAX = 40e-6         # s: upper bound on the VWIN relaxation time constant (probe: 14 us)
 I_UNIT_MAX = 1.5e-6     # A: upper bound on one mirror unit; 25 units discharge for tau
-C_WIN = 6e-12           # F: XCW
+# F: lower bound on XCW (45u x 45u x 2). The modeled minimum is 5.4806 pF, at cap_bcs -40 C; the
+# nominal 6 pF understates the ripple there. Other loading on VWIN only adds capacitance.
+C_WIN_MIN = 5.48e-12
 GUARD = 0.05            # V
 ESTIMATES = [HERE.parent / "corners" / n
              for n in ("balance_estimate_err_partial.csv", "balance_estimate_err_remaining.csv",
@@ -387,7 +389,7 @@ def copy_state(g, c, vsup, vth=None, frac=None, fref=None, rule="bounded"):
         return state, 1
     margin = v2 - vth[1] if state == "IN" else vth[0] - v2
     travel = max(abs(drift), DRIFT_RES) * TAU_MAX * fref / 2
-    ripple = 25 * I_UNIT_MAX * (frac / fref) / C_WIN
+    ripple = 25 * I_UNIT_MAX * (frac / fref) / C_WIN_MIN
     return state, int(margin > travel + ripple + GUARD)
 
 
@@ -539,7 +541,8 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET):
         reach = 1 if ah is not None and dh is not None and max(ah, dh) <= T / 2 else (
             0 if (al or 0) >= T / 2 or (dl or 0) >= T / 2 else "unresolved")
         flags = (a_g, d_g, floor, hys, steady, reach)
-        if max_bracket is not None and any(lo is not None and hi is not None and (hi - lo) / T > max_bracket + 5e-5
+        # widths are recorded to 5 decimals of T_ref: compare at that precision
+        if max_bracket is not None and any(lo is not None and hi is not None and round((hi - lo) / T, 5) > max_bracket
                                            for lo, hi in br):
             note.append("bracket wider than %g T" % max_bracket)
         if "miss" in (a_g, d_g) or 0 in (floor, hys, steady, reach):

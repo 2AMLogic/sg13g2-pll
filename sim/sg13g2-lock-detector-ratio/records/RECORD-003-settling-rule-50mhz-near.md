@@ -13,7 +13,7 @@ ns, delay pair, steady flag, grade and reason.
 
 | MHz | Pass | Miss | Unresolved | Missing |
 |---:|---:|---:|---:|---:|
-| 3.5 | 0 | 0 | 221 | 49 |
+| 3.5 | 0 | 0 | 219 | 51 |
 | 24.4 | 0 | 0 | 4 | 266 |
 | 50 | 0 | 0 | 37 | 233 |
 
@@ -24,9 +24,9 @@ aside). A row can carry several causes:
 
 | MHz | Aborted | Drifting | Wider than 1% | 1% brackets obtained (assertion / release) |
 |---:|---:|---:|---:|---:|
-| 3.5 | 40 | 20 | 12 | 1 / 0 |
+| 3.5 | 40 | 22 | 12 | 1 / 0 |
 | 24.4 | 2 | 4 | 6 | 0 / 0 |
-| 50 | 8 | 136 | 165 | 9 / 3 |
+| 50 | 8 | 136 | 164 | 9 / 3 |
 
 ## Settling rule
 
@@ -40,12 +40,18 @@ the final window is **settled** when either
 - **(a)** VWIN is moving away from the Schmitt threshold that would flip it, by
   more than 0.1 mV between the two-period windows, or
 - **(b)** `max(|drift|, 0.1 mV) * 40 us / (2 T_ref)`, plus the ripple bound
-  `25 * 1.5 uA * tau / 6 pF`, plus 50 mV, is less than the distance from VWIN to
+  `25 * 1.5 uA * tau / 5.48 pF`, plus 50 mV, is less than the distance from VWIN to
   that threshold.
 
 Otherwise it is unresolved. A window with both rails (TOG) is unresolved, as
 before. Thresholds are the per-corner `vth_rising_v` / `vth_falling_v` measured
 by the balance decks.
+
+The 5.48 pF is a lower bound on XCW (`cap_cmim` 45 u x 45 u x 2) alone. A one-capacitor
+AC probe with the staged capacitor cards gives 5.480627 pF at `cap_bcs` -40 C, the
+smallest of the three temperatures (125 C: 5.483939 pF); `cap_typ` and the other
+non-statistical corner are larger. The nominal 6 pF would understate the ripple there.
+Other loading on VWIN only adds capacitance.
 
 The 40 us constant is about 3x the relaxation time seen in one local
 single-corner probe (`mos_tt_res_typ_cap_typ_27_3p3V`, 3.5 MHz, ideal pulses,
@@ -65,7 +71,8 @@ were fixed before the new fleet data came back.
 | Ambiguous late transition stays unresolved | `test_ambiguous_late_transition_is_unresolved` |
 
 The grader also now enforces the issue's 1% bracket limit: a row whose trip is
-bracketed wider than 0.01 `T_ref` can be a miss but not a pass.
+bracketed wider than 0.01 `T_ref`, compared at the 5-decimal width precision, can be
+a miss but not a pass.
 `replay --rule drift-sign` still reproduces `trips.csv` and
 `trips_pfd_delay.csv` byte for byte.
 
@@ -76,11 +83,11 @@ Completed copy rows that changed from unsettled to settled:
 
 | File | Completed rows | Unsettled to settled | Settled under both | Unsettled under both |
 |---|---:|---:|---:|---:|
-| `ladder_raw_pfd_3p5mhz_shard0.csv` | 494 | 469 | 10 | 15 |
+| `ladder_raw_pfd_3p5mhz_shard0.csv` | 494 | 467 | 10 | 17 |
 | `ladder_raw_pfd_extremes.csv` | 62 | 34 | 20 | 8 |
 
 No row went from settled to unsettled. Row verdicts changed only from missing to
-unresolved (218 at 3.5 MHz, 2 at 24.4 MHz, 3 at 50 MHz). No pass or miss
+unresolved (216 at 3.5 MHz, 2 at 24.4 MHz, 3 at 50 MHz). No pass or miss
 appeared. Many single-trip band grades became `pass`, on brackets too wide to
 count.
 
@@ -105,17 +112,20 @@ near-estimate grid, the 3.5 MHz shard 1/2 that RECORD-002 lacked, and the 24.4
 and 50 MHz extreme-corner jobs. The shared fleet's vCPU budget was full
 (`batch_no_capacity`); the queued jobs were cancelled at the session deadline.
 
-What the returned 50 MHz points show:
+What the returned 50 MHz points show. "Estimate" here is the value that placed the
+width: the `partial` and `remaining` balance files, with `mos_tt` borrowed at the three
+corners that had none. It is not the later `retry3` value for those corners. These
+inputs reproduce all 243 committed widths.
 
-- At the release estimate itself, 89 completed copies read settled OUT and 11
+- At the release estimate itself, 91 completed copies read settled OUT and 11
   read IN while still moving. Where OUT is settled, the PFD-driven release trip
   lies below the estimate, which moves away from the 0.37 ceiling.
 - No returned release upper bound exceeds 0.37 `T_ref`.
 - At the release estimate - 0.01, all 54 completed copies read IN, but only 3
   are settled; the other 51 were still moving at 14 us.
 - At assertion, every completed estimate - 0.01 copy reads IN and is settled. At
-  estimate + 0.01, 40 are settled OUT and 68 were still moving.
-- The 486 completed or aborted copy rows include 321 settled, 157 unsettled and
+  estimate + 0.01, 39 are settled OUT and 69 were still moving.
+- The 486 completed or aborted copy rows include 320 settled, 158 unsettled and
   8 aborted. A second round needs longer runs or widths farther from the trip
   on the slow side.
 

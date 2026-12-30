@@ -29,7 +29,7 @@ Switching delay, compliance, ripple and feedback move both crossings.
 **Outcome: neither "carry forward" nor "return to #296" is supported yet**
 (RECORD-003). All 135 delay pairs clear both 2.5 ns floors. No PFD-driven row
 is a settled miss. No row is a pass, because brackets are wider than 1% of
-T_ref or a side is unobserved. Coverage is incomplete: missing rows number 49
+T_ref or a side is unobserved. Coverage is incomplete: missing rows number 51
 at 3.5 MHz, 266 at 24.4 MHz and 233 at 50 MHz, of 270 each. The extreme corners
 are not confirmed. Aborts and fleet gaps alone do not reject the candidate, so
 keep #296 open. Current-balance estimates cover 135/135 corners; the thinnest

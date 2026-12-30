@@ -97,6 +97,33 @@ class Grading(unittest.TestCase):
         rows[2:] = [row(0.38, "charged", "IN"), row(0.42, "charged", "OUT")]
         self.assertEqual(graded(rows)["verdict"], "miss")
 
+    def test_bracket_limit_is_exact_at_recorded_precision(self):
+        self.assertEqual(graded(self.ladder(a_hi=0.18200))["verdict"], "pass")      # 0.01000 T wide
+        g = graded(self.ladder(a_hi=0.18201))                                       # 0.01001 T wide
+        self.assertEqual(g["verdict"], "unresolved")
+        self.assertIn("bracket wider", g["note"])
+
+    def test_ripple_uses_the_smallest_modeled_window_capacitance(self):
+        # margin 171.200 mV: travel plus ripple plus guard is 169.388 mV at 6 pF, 171.225 mV at cap_bcs -40 C
+        self.assertLessEqual(t.C_WIN_MIN, 5.480627e-12)
+        frac, fref, fall = 0.15510, 50e6, 1.3
+        v2 = fall + 0.171200
+        travel = t.DRIFT_RES * t.TAU_MAX * fref / 2
+        self.assertGreater(v2 - fall, travel + 25 * t.I_UNIT_MAX * frac / fref / 6e-12 + t.GUARD)
+        g = {"x_lock_min": 0.0, "x_lock_max": 0.01, "x_vwin1": v2, "x_vwin2": v2}
+        self.assertEqual(t.copy_state(g, "x", 3.0, (1.9, fall), frac, fref), ("IN", 0))
+
+    def test_committed_50mhz_widths_come_from_the_placement_estimates(self):
+        corners = t.HERE.parent / "corners"
+        est = t.load_est(*(corners / ("balance_estimate_err_%s.csv" % n) for n in ("partial", "remaining")))
+        placed = {(tag, start, "%.5f" % frac) for tag, start, frac, _, _ in
+                  t.near_points(est, 50e6, [-0.01, 0.0, 0.01], 14e-6)}
+        with (corners / "ladder_raw_pfd_50mhz_near.csv").open() as fh:
+            run = {(r["corner_tag"], "d" if r["start"] == "charged" else "a",
+                    r["tau_frac"]) for r in csv.DictReader(fh)}
+        self.assertEqual(len(run), 243)
+        self.assertLessEqual(run, placed)
+
     def test_longer_drifting_conflict_removes_old_bound_in_either_order(self):
         rows = self.ladder() + [row(0.18, "discharged", "IN", settled=0, stop="4e-5")]
         for runs in (rows, rows[::-1]):
