@@ -832,7 +832,8 @@ dirty: false, grading_ruleset_id: sha256:cbefc130…), KLayout 0.30.14
 ```
 
 The first published release with both `klt signoff --attest ... --records` and
-`--resolve` (#756), needed for mergeable item-10 records (#550).
+`--resolve` (#756). Item 10 stays in the classic envelope format; see
+[`../docs/envelope-merge-exposure.md`](../docs/envelope-merge-exposure.md) (#550).
 
 **Rows at the 0.8.0 to 0.10.15 bump**, by item and partition. "Pin only" is
 0.10.15 grading the 0.8.0-era evidence; "now" is the committed report.
