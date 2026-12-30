@@ -20,13 +20,7 @@
 * word, the saved-node list, an optional waveform-dump control block and
 * the emitted per-edge .meas lines.
 *
-* PDK provenance: the deck names the PINNED model files relative to itself
-* (`models/`, `osdi/`). `klt sim`'s deck-list preservation contract stages
-* those files from the submitting host -- the pinned
-* `ihp-sg13cmos5l 607e18d4...` checkout's bytes (staged by the generator,
-* which refuses to run without `--pinned-pdk`) -- so neither this deck nor
-* the record may cite `$PDK_ROOT` (that resolves on the worker to the
-* newer, unpinned fleet image). See ../records/RECORD-001.
+@PDK_PROVENANCE@
 *
 * Both clock inputs of `divider_chain` are driven from the same source
 * (`CKIN` = `CKIN_VCO` = `ck`): in the closed loop they are the same net,
@@ -71,7 +65,7 @@ Vp3 p3 0 dc @P3@
 Vp4 p4 0 dc @P4@
 Vp5 p5 0 dc @P5@
 
-Xdiv ck ck p0 p1 p2 p3 p4 p5 fb divout vdd 0 divider_chain
+@DUT_INSTANCE@
 
 .ic v(xdiv.xd0.xdffq.m)=0 v(xdiv.xd0.xdffq.s)=0 v(xdiv.xd0.xdffm.m)=0 v(xdiv.xd0.xdffm.s)=0
 .ic v(xdiv.xd1.xdffq.m)=0 v(xdiv.xd1.xdffq.s)=0 v(xdiv.xd1.xdffm.m)=0 v(xdiv.xd1.xdffm.s)=0

@@ -1,0 +1,2 @@
+phase,unit,mos_corner,temp_c,vdd_v,p_word,n_nominal,fin_mhz,tstep_ps,tstop_s,t_settle_s,t_score_end_s,reltol,verdict,scored_periods,counts,first_bad_period,unit_status,duration_s,engine_version,deck_sha256
+detail,n64_mos_tt_27c_3v3_f1562_detail,mos_tt,27,3.3,000000,64,1562,20.0,3.478e-07,8.194622279129321e-08,3.0729833546734953e-07,0.001,fb-stopped,0,,NA,pass,108.877,47,37e1c7ccb08209c08883eae5cce1835a5f866de49d82b2fb55b4a03c49d247c9

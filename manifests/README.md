@@ -8,13 +8,11 @@
 
 ## Verdict, read off the committed report
 
-`tier: null` — **11 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
+`tier: null` — **14 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
 `kind: "mixed-signal"`). Item 10 moved to `met` on both partitions (#266);
 item 1 went `unmet` on both at that pin bump and is `met` again from a
-`klt signoff --attest 1` envelope (#267, see "Items 1 and 2"). The digital
-rows for LVS (4), post-layout simulation (7) and power delivery (11) grade
-`unmet/no_evidence` pending #735's refresh for the TSPC divider. The
-grading command is
+`klt signoff --attest 1` envelope (#267, see "Items 1 and 2"). The refreshed DR-019 divider supplies the digital LVS (4), nominal PEX (7)
+and structural power-delivery (11) evidence. The grading command is
 
 ```
 klt signoff --manifest manifests/sg13g2-pll.json --format json
@@ -52,38 +50,16 @@ cannot check on its own.
   - No chip-level `pll_top`/pad-ring wrapper exists yet (DR-004) — all
   evidence below is per composed sub-block, and the manifest's citations
   name the digital partition's largest composed block, `pll_divider_chain`
-  (394 devices, 181 routed nets).
+  (314 devices, 160 routed nets).
 
 ### The one artifact story every citation traces to
 
-The extraction and DRC citations (items 2.digital and 3) pin the
-`pll_divider_chain` layout revision below. The LVS, PEX and ERC citations
-(items 4.digital, 7.digital and 11.digital) pinned the same revision until
-#514 landed the `tspc_mstg_xd2` front end under `design/` (DR-019): that
-export no longer matches this GDS, so `divider_chain` is `STALE_PENDING`
-under #735 and the manifest withholds the three keys until the redraw and
-its LVS, ERC and PEX refresh land. The revision the retained citations pin:
-
-```
-sha256:7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28
-  = sha256 of layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2/pll_divider_chain.gds
-```
-
-the #519 promotion's GDS (RECORD-010 section 9, RECORD-011), carried
-byte-identically through #683's charge-pump redraw and #356's VCO redraw:
-the registered
-modulus repair (#515) with XD0's twenty-four 1.25x devices (DR-017, DR-018)
-placed by matched width-variant chunks, the layout whose own full extraction
-passes the matched 640 MHz comparison 8 of 8 (RECORD-010 section 10: N=64 and
-N=127 at `mos_tt`, 27 C and 125 C, 3.3 V, five settled periods each, the hot
-N=127 point `127 127 127 127 127`). It supersedes the #113 record rebuild's
-GDS (`sha256:27149fd0…`, the divider before XD0 changed; still frozen
-unchanged in the older committed record directories
-`20260923-020931-a95a887-dirty`, `20261003-183059-dc5644a` and
-`20261010-012952-a4ca1b8`) and the pre-#121 revision (`sha256:8b57386f…`).
-Item 3 re-runs `klt drc` on it and checks the input hash. The
-analog LVS revisions appear under item 4. Item 7 identifies the VCO-only
-record used for the latest PEX measurement.
+Items 2, 3, 4, 7 and 11 on the digital partition use the DR-019 divider.
+Its GDS SHA-256 is `b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca` in six-block
+record `20261230-122639-870e62d1`. The LVS reference and the
+schematic leg for nominal PEX both derive from the landed export.
+The extracted divider's functional endpoint results are in
+[RECORD-012](../sim/sg13cmos5l-divider-max-frequency/records/RECORD-012-dr019-extracted-endpoints.md).
 
 ### Item 3 — DRC clean: `met` (both partition rows), with the coverage disclosure the grader cannot check
 
@@ -98,17 +74,16 @@ klt 0.10.15 grades item 2 `layout_stream_mismatch` otherwise (#756).
   (DR-004), so the claim the row carries is: *every composed sub-block is
   drawn and DRC-checkable at the pinned deck*. All six are DRC-clean today
   — one shared record directory holds the six committed per-block runs
-  (`layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2/drc.pll_{pfd,cp,
+  (`layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/drc.pll_{pfd,cp,
   vco,divider_chain,lock_detector,loop_filter}.json`, `status: clean`,
-  `violation_count` 0; the divider's is the #519 sized layout, whose 60
-  device groups and block were each drawn clean — RECORD-010 section 9) —
+  `violation_count` 0; all 46 divider groups and the composed block were drawn clean) —
   the mechanically graded citations are two of them, re-run live.
 - **Sibling-record check (`manifests/check_drc_coverage.py`).** The live
   commands re-run the lock detector and divider only, so the other four blocks
   are not re-graded. The item-10 inventory's DRC check (negative tests in
   `manifests/test_check_drc_coverage.py`, run on temporary copies) resolves the
   authoritative six-block record from the manifest's LVS/layout citations
-  (`20261225-163316-cc8284e2` since #356, still using the #519 divider GDS)
+  (`20261230-122639-870e62d1`)
   and requires for every block: wrapper
   `ok: true`, `returncode: 0`, `status: clean` with `violation_count` 0 and no
   listed violations, provenance input hash equal to the sha256 of the adjacent
@@ -237,13 +212,12 @@ envelope.
   or command-backed netlist-freshness check; see the friction issue filed
   at 2AMLogic/klayout-tools#2887.
 
-### Item 4 — LVS (analog `met`, digital `unmet/no_evidence`)
+### Item 4 — LVS (both partitions `met`)
 
 The analog row cites the `lock_detector` LVS wrapper in
-`layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2/` (#356).
+`layout/sg13cmos5l-pll/reports/20261230-122639-870e62d1/`.
 Its `"pointer": "/response"` selects the original
-`klt lvs` envelope. The same record preserves the sized divider's match.
-The digital row awaits LVS against the DR-019 schematic under #735.
+`klt lvs` envelope. The digital row cites the divider in that record, which matches 314/314 devices and 160/160 nets.
 
 **Re-pinned by #195, then by #519, then by #683.** #195's record was a full flow re-run
 that redrew `pll_cp` for DR-010 (#165); every 1/2/4 citation moved to it
@@ -269,8 +243,7 @@ carry no `klayout_version_mismatch` flag.
   moved the schematic ahead of the layout: 392/394, 177/181 on the old GDS)
   until #519 redrew the cell and re-ran LVS (#647, #650, #653, #655, #656,
   #661; RECORD-005 to RECORD-010). The current export includes the
-  `tspc_mstg_xd2` front end. While `divider_chain` is `STALE_PENDING`,
-  `check_lvs_coverage.py` requires the manifest to withhold digital LVS.
+  `tspc_mstg_xd2` front end. The redrawn divider has a fresh `4.digital` citation.
 - `4.analog` = `lvs.lock_detector.json`, pinned to
   `sha256:54bea524…afc` = sha256 of `pll_lock_detector.gds`. **Why
   `lock_detector`:** it is the block whose `SUB!` `PU`/`PD` split was the
@@ -286,7 +259,7 @@ carry no `klayout_version_mismatch` flag.
   sibling fails CI even though the grader never sees it.
 
 Archived matches to the reference used for each block (record
-`20261225-163316-cc8284e2`, 577 of 577 devices, 300 matched nets across the six,
+`20261230-122639-870e62d1`, 497 of 497 devices, 279 matched nets across the six,
 klt 0.8.0):
 
 | Block | Partition | `pll_<block>.gds` sha256 (= envelope input hash) |
@@ -296,7 +269,7 @@ klt 0.8.0):
 | `loop_filter` | analog | `8a3c9e3ee57f2b414133b9a4b0ff7a0cf3a8be889940cfaa3780587565debce3` |
 | `vco` | analog | `72577aed7432919c03b374bedae6c1b6e1a1a5ca90ced00cbec7244d2395dd30` (#356 redraw) |
 | `lock_detector` | analog (**cited**) | `54bea524f81541c7c3be3fdad14423acf47eb7a0972c07932701c3e691ac2afc` |
-| `divider_chain` | digital (archived match, citation withheld) | `7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28` (the #519 sized layout) |
+| `divider_chain` | digital (**cited**) | `b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca` (DR-019) |
 
 Disclosures that travel with these envelopes (not softened):
 
@@ -312,13 +285,12 @@ Disclosures that travel with these envelopes (not softened):
   and carries no such flag on any of its twelve envelopes; #683's
   (`20261222-020503-1db2f293`, KLayout 0.30.12) likewise.
 
-### Item 7 — post-layout verification (analog `met`, digital `unmet/no_evidence`)
+### Item 7 — post-layout verification (both partitions `met`)
 
 **What is cited.** Item 7 accepts only a `klt pex` envelope. The VCO envelope is bound
 to the GDS in the VCO-only record `20261230-024900-abed8d59-vco` (#759,
 [RECORD-016](../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md)).
-The other five envelopes use the six-block record `20261225-163316-cc8284e2`.
-Their GDS hashes match RECORD-012.
+The other five GDS hashes are verified against the six-block record `20261230-122639-870e62d1`. RECORD-017 refreshes the divider envelope.
 The envelopes use klt 0.8.0 / KLayout 0.30.12 / ngspice-47, one nominal
 corner each, `--backend local`,
 `sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh` with the committed requests.
@@ -338,7 +310,7 @@ matching LVS with zero violations and errors, both bound to that GDS.
 | Item | Citation | GDS sha256 (= `content_hash`) | Spec row measured (schematic -> extracted) |
 | --- | --- | --- | --- |
 | `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `34262859...5da8ef` | ring `clk_period_s` at `VCTRL`=1.65 V from 1.41402 ns to 1.66397 ns (**+17.677 %**) |
-| `7.digital` (withheld since #514's landing, `STALE_PENDING` #735; the envelope stays committed) | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `7a6e5b3e...0d28` | word 000000 divide period 640.005 ns -> 640.000 ns (-0.001 %, N = 64 both legs; sized leg vs its own extraction) |
+| `7.digital` (DR-019) | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `b3b06e8f…95ca` | word 000000 divide period 640.011 ns schematic, 640.000 ns extracted (100 MHz input) |
 
 The analog partition has five blocks but a manifest key takes **one**
 envelope (a list of envelopes with different hashes grades
@@ -368,14 +340,10 @@ retained netlist is byte-identical to R11's raw extraction
 and ties `vsubs` to 0 V.
 
 As of #519, `STALE_PENDING` was empty; #671's re-sizing listed `cp` again
-until #683's refresh retired the entry. #514's landing lists
-`divider_chain` again under #735: the export is the `tspc_mstg_xd2` chain
-(`sha256:38d700be…2d4c`), not the sized one this leg was flattened from,
-so `7.digital` is withheld until #735 redraws the cell and re-runs the PEX
-leg. The gate checks the export hash, the committed and recorded leg
-hashes, and the byte-equal re-flatten for every block not listed there.
-When restored, the digital citation must name `pex.divider_chain.json`
-and pin the refreshed divider's GDS hash. The archived nominal
+until #683's refresh retired the entry. #514 moved the divider export ahead of its layout.
+RECORD-017 brings the leg, extraction and GDS back into agreement and retires
+that entry. The gate re-flattens the schematic and verifies the committed
+raw DUT against the nominal envelope's extraction digest. The archived nominal
 envelope measures divide-by-64 periods at one corner. The matched
 comparison (RECORD-010 section 10) establishes the sizing result at
 640 MHz.
@@ -447,12 +415,12 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
   `pex-to-ngspice.py` (the installed `klt` emits unit-suffixed `X` cards), so
   these envelopes need none of that script's transforms.
 
-### Item 11 — structural power delivery (analog `met`, digital `unmet/no_evidence`)
+### Item 11 — structural power delivery (both partitions `met`)
 
-- **`11.digital` is withheld again since #514's landing** (`STALE_PENDING`
-  #735: the pair's LVS half describes the sized divider, not the landed
-  `tspc_mstg_xd2` export). The pair below is the one #519 promoted and the
-  one #735's refresh will replace.
+- **DR-019** grades `met` on the well-tie report from
+  `20261230-122639-870e62d1-erc` and the divider LVS wrapper in
+  the six-block record. The supply-spec and well-tie checks both report zero
+  findings. The checker binds both reports and LVS to the divider GDS hash.
 - **#519 restored `11.digital` for the sized divider.** From #515 the
   pair was withheld because its companion LVS
   used the schematic before the XD0 repair. The restored pair is on GDS
@@ -523,7 +491,7 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     (`0.6.0+ge6284fbe62e2`, KLayout 0.30.10) with `--deck sg13cmos5l`.
     The #683 and #356 records both carry #195's lock-detector report verbatim.
   - the `lvs` part is the item-4 envelope
-    `reports/20261225-163316-cc8284e2/lvs.lock_detector.json` (`/response`,
+    `reports/20261230-122639-870e62d1/lvs.lock_detector.json` (`/response`,
     `status: match`). Its `net_correspondence` pairs `VDD`→`VDD` and
     `VSS`→`VSS` (pin: true).
   - Both parts are pinned to `pll_lock_detector.gds`
@@ -625,7 +593,6 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 
 | Item | `reason` | The claim-compatible state behind it |
 | --- | --- | --- |
-| 4.digital, 7.digital, 11.digital | `no_evidence` | All three grade `unmet`. Their #519 passes applied to the DR-017/DR-018 sized chain in `pll_divider_chain.gds`. The DR-019 divider awaits redraw, LVS, PEX and ERC under #735. `2.digital` and `3` still pin the sized GDS and grade `met`. |
 | 5 (both rows) | `no_evidence` | No **ratified** spec table yet (prerequisite: draft + ratify through `spec/` per the two-key mechanism), so no corner campaign is gradeable "vs a ratified spec"; partial pre-layout PVT evidence exists as ngspice records, not `klt sim` envelopes. |
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
 | 6 (digital) | `no_evidence` | Deliberate. `divider_chain` has **no statistical spec row**, and nothing here fabricates one; see "Item 6" below for why the `not_applicable` outcome is not claimed either. |

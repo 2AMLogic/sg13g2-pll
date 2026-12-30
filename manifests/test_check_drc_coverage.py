@@ -31,7 +31,9 @@ class Cov(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         for b in chk.BLOCKS:
             shutil.copy(REC / f"drc.pll_{b}.json", self.tmp)
-            shutil.copy(REC / f"pll_{b}.gds", self.tmp)
+            # Store objects are read-only. The fault injection edits its own copy.
+            name = f"pll_{b}.gds"
+            shutil.copyfile(REC / name, self.tmp / name)
 
     def edit(self, b, fn):
         p = self.tmp / f"drc.pll_{b}.json"
