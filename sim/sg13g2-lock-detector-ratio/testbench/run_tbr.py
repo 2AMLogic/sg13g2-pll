@@ -331,7 +331,10 @@ def cmd_ladder_build(a):
         uid = "%s_%s_%s_f%05d" % (tag, FL[fref], start, round(frac * 1e5))
         if uid in meta:
             raise ValueError("duplicate point in one request: " + uid)
-        units.append((uid, ladder_deck(cor, frac, fref, net, start, tstop, a.stim)))
+        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim)
+        if a.trtol is not None:
+            deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
+        units.append((uid, deck))
         meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
                          windows=list(d.signl_windows(tstop, fref)))
     emit(a.work, units, meta, a.netlist, net, 1800, max_workers=16)
@@ -565,6 +568,17 @@ TRIPS = ["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "fref_hz", "sign
          "sep_limit_ns", "hys_ok", "steady", "reach", "method", "verdict", "note"]
 
 
+NS_COLS = ["a_lo_ns", "a_hi_ns", "d_lo_ns", "d_hi_ns"]
+
+
+def bracket_ns(trip):
+    """The four bracket edges of a TRIPS row in ns (the table stores fractions of T_ref)."""
+    row = dict(zip(TRIPS, trip))
+    period_ns = 1e9 / float(row["fref_hz"])
+    return ["NA" if row[k] == "NA" else "%.4g" % (float(row[k]) * period_ns)
+            for k in ("a_lo_frac", "a_hi_frac", "d_lo_frac", "d_hi_frac")]
+
+
 def load_delay(path, digest):
     if not path:
         return {}
@@ -630,7 +644,10 @@ def cmd_ladder_reduce(a):
         with open(a.retry_points, "w", newline="") as fh:
             csv.writer(fh, lineterminator="\n").writerows(retry_points(rows))
     trips = grade_trips(rows, delay, a.freq, None if rule == "drift-sign" else MAX_BRACKET)
-    r3.write_csv(a.out, TRIPS, trips)
+    if rule == "drift-sign":
+        r3.write_csv(a.out, TRIPS, trips)
+    else:
+        r3.write_csv(a.out, TRIPS + NS_COLS, [t + bracket_ns(t) for t in trips])
     print("%d copy rows: %s" % (len(rows), {s: sum(r[RAW.index("unit_status")] == s for r in rows) for s in ("ok", "aborted", "incomplete", "missing")}))
     for fref in sorted({float(t[6]) for t in trips}):
         sub = [t for t in trips if float(t[6]) == fref]
@@ -717,6 +734,7 @@ def main():
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")
+    p.add_argument("--trtol", type=float, help="tighter truncation-error factor for aborted decks")
     p.set_defaults(fn=cmd_ladder_build)
     for name in ("ladder-reduce", "replay"):
         parser = sp.add_parser(name)
