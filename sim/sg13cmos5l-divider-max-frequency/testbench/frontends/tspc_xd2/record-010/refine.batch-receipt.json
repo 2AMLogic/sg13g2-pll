@@ -1,0 +1,32 @@
+{
+  "allocation_confirmed": true,
+  "completed_at": "2026-12-30T04:09:29.591624+00:00",
+  "deck_inputs": {
+    "n127_mos_ss_27c_3v3_f1424_r": "10d23d9c85a1331de0979eb48e3fb6d1732a42398c7bff4b9ce277fe02ec3c43",
+    "n127_mos_ss_27c_3v3_f1440_r": "4b3be731e51ec055ceee9f6e6d942c8692b4a8e4cd28422b73b6911fb77a1b43",
+    "n127_mos_ss_27c_3v3_f1456_r": "f9124b0db84fe86d7871b580f226c1fd6d143c2796868328ebed908b20bd3ab7",
+    "n127_mos_tt_125c_3v3_f1296_r": "b42dd98d28e9a1565fa9d99bd15f336798069e188eac06c3c9081ea5193f71ac",
+    "n127_mos_tt_125c_3v3_f1312_r": "98903ff63ba20c78642bc8147feba7ad61dc1742c9108663a759965544488272",
+    "n127_mos_tt_125c_3v3_f1328_r": "75ee8db763dcadf076adafbbb8480e8c30ba52691f95d5ffb4bd900499ee0fd1",
+    "n127_mos_tt_27c_2v97_f1424_r": "4c0403589229de320896915e5c567e701ff815a0aafa235ee67a6bb9da1de886",
+    "n127_mos_tt_27c_2v97_f1440_r": "337166f813bca3b0b4ff4b3444175fcd6ef39178a2907412330d946b723babfe",
+    "n127_mos_tt_27c_2v97_f1456_r": "5a47ad70d42af1695d3511947f087f589b916911299c702fa512b091af059b2a"
+  },
+  "job_id": "klt-sim-1b63af0e293b",
+  "jobs_prefix": "jobs",
+  "launch_outcome_unknown": null,
+  "launch_started_at": "2026-12-30T03:53:17.515243+00:00",
+  "launch_state": "launched",
+  "launched_at": "2026-12-30T04:03:11.801654+00:00",
+  "location": {
+    "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+    "jobs_prefix": "jobs",
+    "profile": "batch-runner-submit",
+    "region": "us-east-1"
+  },
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "47b48372bed812b6b2ac328c3f2e4ad09e2fcb5c90c519abe57d033ef9238bf6",
+  "state": "done",
+  "unit_count": 9
+}

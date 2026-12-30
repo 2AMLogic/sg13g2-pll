@@ -85,6 +85,11 @@ the nominal corner.
 historical observations and gives their offline replay command. The historical
 endpoint and baseline rows have provisional worker attribution.
 
+[RECORD-010](../../records/RECORD-010-comparison-partial-brackets.md) holds the
+first common-closure increment: 864 of 1,440 coarse points and part of the
+refinements, under `<design>/record-010/`. Replay it with
+`python3 -IB testbench/replay_record_010.py`. No `firstfail` unit has run yet.
+
 ### Rendering and submitting the decks
 
 `gen_frontend_dut.py` renders each candidate netlist into
