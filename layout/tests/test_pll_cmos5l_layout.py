@@ -1267,23 +1267,28 @@ def test_locality_floorplan_never_worsens_a_single_group_block(vco_composed):
 # --- Weighted annealed floorplan and off-row capacitor (issue #759) ----------
 
 
-def test_weighted_anneal_keeps_connectivity_and_is_deterministic(vco_composed):
+def test_weighted_anneal_preserves_connectivity_and_ignores_terminal_order(vco_composed):
     _block, _builder, groups, geometries, sizes = vco_composed
     row = [g for g in groups if g["kind"] != "capacitor"]
     row_ids = {g["id"] for g in row}
-    args = (
-        row,
-        geometries,
-        [s for s in sizes if s[0] in row_ids],
-        1.0,
-        flow.collect_terminals,
-        flow.vco_net_weight,
-    )
-    one = cmos5l_floorplan.weighted_anneal_floorplan(*args, iterations=500)
-    two = cmos5l_floorplan.weighted_anneal_floorplan(*args, iterations=500)
-    assert one["group_order"] == two["group_order"]
-    assert one["member_slots"] == two["member_slots"]
-    assert sorted(one["group_order"]) == sorted(row_ids)
+    row_sizes = [s for s in sizes if s[0] in row_ids]
+
+    def reversed_terminals(*args):
+        terminals, notes = flow.collect_terminals(*args)
+        return terminals[::-1], notes
+
+    def floorplan(collect):
+        return cmos5l_floorplan.weighted_anneal_floorplan(
+            row, geometries, row_sizes, 1.0, collect, flow.vco_net_weight, iterations=500
+        )
+
+    # Reversing enumeration preserves every net span. A rounding difference
+    # in their weighted sum used to send the same seed down a different path.
+    forward = floorplan(flow.collect_terminals)
+    reverse = floorplan(reversed_terminals)
+    assert forward["group_order"] == reverse["group_order"]
+    assert forward["member_slots"] == reverse["member_slots"]
+    assert sorted(forward["group_order"]) == sorted(row_ids)
 
     def pins(grps):
         return Counter(
@@ -1293,10 +1298,10 @@ def test_weighted_anneal_keeps_connectivity_and_is_deterministic(vco_composed):
             for port, net in m["ports"].items()
         )
 
-    assert pins(one["ordered_groups"]) == pins(row)
-    weighted = one["anneal"]["weighted_span_um"]
+    assert pins(forward["ordered_groups"]) == pins(row)
+    weighted = forward["anneal"]["weighted_span_um"]
     assert weighted["best"] <= weighted["seed"]
-    assert one["track_order"][0].startswith("ring")
+    assert forward["track_order"][0].startswith("ring")
 
 
 def test_off_row_capacitor_sits_above_the_channel_on_clear_columns(vco_composed):

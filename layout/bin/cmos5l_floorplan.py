@@ -1421,7 +1421,9 @@ def weighted_anneal_floorplan(
         span: dict[str, list[float]] = {}
         for terminal in place(order, perms)[1]:
             span.setdefault(terminal.net, []).append(terminal.x_um)
-        return sum(weight_of(net) * (max(x) - min(x)) for net, x in span.items())
+        # Built-in float summation changed in Python 3.12. Rounding a cost
+        # differently can change which moves the seeded annealer accepts.
+        return math.fsum(weight_of(net) * (max(x) - min(x)) for net, x in span.items())
 
     order = [group["id"] for group in drawn_groups]
     perms = {g["id"]: list(range(len(g["members"]))) for g in drawn_groups}
