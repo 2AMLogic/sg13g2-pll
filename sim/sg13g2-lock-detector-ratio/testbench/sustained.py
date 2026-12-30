@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Reduce ladder-build --trace trajectories and replay their DR-015 trip grades."""
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run_tbr as bench  # noqa: E402
+
+
+# Each checkpoint includes every driven cycle since the previous checkpoint.
+# Four cycles are needed for RECORD-003's two VWIN averages.
+CHECKPOINT_S = 4e-6
+COLUMNS = [
+    "unit_id", "deck_sha256", "trace_sha256", "corner_tag", "fref_hz", "sign", "start", "tau_frac",
+    "tstop_s", "run_status", "first_cycle", "end_cycle", "bad_drive_cycles",
+    "err_duty_min", "err_duty_max", "signed_duty_min", "signed_duty_max",
+    "signed_pulses_min", "signed_pulses_max",
+    "vwin_prev_avg_v", "vwin_final_avg_v", "vwin_min_v", "vwin_max_v",
+    "lock_min_v", "lock_max_v", "lock_final_min_v", "lock_final_max_v",
+]
+DATA = COLUMNS[COLUMNS.index("first_cycle"):]
+IDENTITY = COLUMNS[:COLUMNS.index("first_cycle")]
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def periods(stream, copies, freq, expected_stop=None):
+    """Native solver samples split at exact clock boundaries, with linear interpolation."""
+    header = ["time"]
+    for c in copies:
+        header.extend([f"v(x{c}.err)", f"{c}_drive", f"v(x{c}.vwin)", f"v(lk_{c})"])
+    if stream.readline().split() != header:
+        raise ValueError("unexpected trace vectors")
+    points = []
+    end = 1
+    for line in stream:
+        row = list(map(float, line.split()))
+        if len(row) != len(header) or not all(map(math.isfinite, row)):
+            raise ValueError("invalid solver sample")
+        phase = row[0] * freq
+        # wrdata's decimal representation may put a clock edge just short of the integer.
+        row[0] = round(phase) if abs(phase - round(phase)) < 1e-10 else phase
+        if not points:
+            if row[0] != 0:
+                raise ValueError("trace does not start at zero")
+        else:
+            last = points[-1]
+            dt = row[0] - last[0]
+            if dt < 0 or dt > 0.05:
+                raise ValueError("non-monotone trace or time step exceeds the deck limit")
+            if row[0] >= end:
+                if row[0] == end:
+                    edge = row
+                else:
+                    weight = (end - last[0]) / dt
+                    edge = [end, *(a + weight * (b - a) for a, b in zip(last[1:], row[1:]))]
+                points.append(edge)
+                if end > 1:  # the first REF/FB edge occurs at T, after the initial idle period
+                    yield end - 1, points
+                end += 1
+                points = [edge]
+                if row[0] == edge[0]:
+                    continue
+        points.append(row)
+    if expected_stop is not None and (not points or points[-1][0] != expected_stop):
+        raise ValueError("successful trace does not end at the requested clock boundary")
+
+
+def cycle_stats(points, offset, supply, frac):
+    """Time-weighted ERR/VDD, signed (lead-lag)/VDD and VWIN, plus rail extrema."""
+    area = [0., 0., 0.]
+    pulses = 0
+    for left, right in zip(points, points[1:]):
+        half_dt = (right[0] - left[0]) / 2
+        for j in range(3):
+            i = offset + j
+            area[j] += half_dt * (left[i] + right[i])
+        pulses += left[offset + 1] < 0.5 <= right[offset + 1]
+    err, signed, vwin = area
+    err /= supply
+    ok = pulses == 1 and bench.drive_ok(err, frac) and bench.drive_ok(signed, frac)
+    return (err, signed, vwin, min(p[offset + 2] for p in points),
+            max(p[offset + 2] for p in points), min(p[offset + 3] for p in points),
+            max(p[offset + 3] for p in points), pulses, ok)
+
+
+def checkpoint(first, cycles):
+    err, signed, vwin, wmin, wmax, lmin, lmax, pulses, ok = zip(*cycles)
+    prev = sum(vwin[-4:-2]) / 2 if len(cycles) >= 4 else "NA"
+    final = sum(vwin[-2:]) / 2 if len(cycles) >= 4 else "NA"
+    values = [first, first + len(cycles), ok.count(False), min(err), max(err),
+              min(signed), max(signed), min(pulses), max(pulses), prev, final, min(wmin), max(wmax), min(lmin), max(lmax),
+              min(lmin[-2:]), max(lmax[-2:])]
+    return [repr(v) if isinstance(v, float) else v for v in values]
+
+
+def read_trace(path, copies, meta, completed=False):
+    freq, frac, supply = meta["fref"], meta["frac"], meta["corner"][4]
+    stride = max(4, round(freq * CHECKPOINT_S))
+    blocks = [[], []]
+    pending = [[], []]
+    first = 1
+    with path.open() as stream:
+        stop = round(meta["tstop"] * freq) if completed else None
+        for cycle, points in periods(stream, copies, freq, stop):
+            for i in range(2):
+                pending[i].append(cycle_stats(points, 1 + 4 * i, supply, frac))
+            # Leave at least four cycles in the final block of a complete run.
+            end = cycle + 1
+            remaining = round(meta["tstop"] * freq) - end
+            if len(pending[0]) == stride and remaining >= 4:
+                for i in range(2):
+                    blocks[i].append(checkpoint(first, pending[i]))
+                first, pending = end, [[], []]
+    for i in range(2):
+        if pending[i]:
+            blocks[i].append(checkpoint(first, pending[i]))
+    return blocks
+
+
+def collect(work, models):
+    work = Path(work)
+    meta = json.loads((work / "meta.json").read_text())
+    if json.loads((work / "dut.json").read_text())["sha256"] != sha(bench.SNAPSHOT):
+        raise ValueError("trace was built for a different detector")
+    bench.verify_results(work, meta)
+    for uid, m in sorted(meta.items()):
+        if m["stim"] != "pfd":
+            raise ValueError("expected PFD-driven traces")
+        unit = work / "out" / uid
+        tag = bench.d.tag_of(m["corner"])
+        freq, frac, start = m["fref"], m["frac"], m["start"]
+        if uid != f"{tag}_{bench.FL[freq]}_{start}_f{round(frac*1e5):05d}":
+            raise ValueError(f"{uid}: metadata identifying the operating point changed")
+        digest = sha(work / "pinned-request" / (uid + ".sp"))
+        identity = [tag, "%g" % freq, bench.STARTS[start][0], "%.5f" % frac, repr(m["tstop"])]
+        if not (unit / "unit.json").exists():
+            for sign in ("pos", "neg"):
+                yield [uid, digest, "NA", *identity[:2], sign, *identity[2:], "missing receipt",
+                       1, 1, *(["NA"] * (len(DATA) - 2))]
+            continue
+        receipt = json.loads((unit / "unit.json").read_text())
+        result, key = receipt["result"], receipt["key"]
+        if (result["id"] != uid or key["inputs"] or result["host_resolved"] or key["includes"] != models
+                or result["deck_sha256"] != digest or key["deck_sha256"] != digest):
+            raise ValueError(f"{uid}: deck or model receipt mismatch")
+        status = result["status"]
+        log = (unit / "stderr.bin").read_text(errors="replace").lower()
+        if "simulation(s) aborted" in log or "timestep too small" in log:
+            status = "aborted"
+        blocks = [[], []]
+        trace = unit / "trace.tsv"
+        trace_digest = receipt["output_sha256"].get("trace.tsv", "NA")
+        if trace.exists():
+            if sha(trace) != trace_digest:
+                raise ValueError(f"{uid}: trace digest mismatch")
+            blocks = read_trace(trace, bench.STARTS[m["start"]][1], m, completed=status == "pass")
+        # Keep interrupted traces for diagnosis, never as settled endpoints.
+        for sign, rows in zip(("pos", "neg"), blocks):
+            if status == "pass" and (not rows or rows[-1][1] != round(m["tstop"] * m["fref"])):
+                raise ValueError(f"{uid}: successful unit lacks the end of the trajectory")
+            for row in rows or [[1, 1] + ["NA"] * (len(DATA) - 2)]:
+                yield [uid, digest, trace_digest, *identity[:2], sign, *identity[2:], status, *row]
+
+
+POINT = IDENTITY + ["cycles_observed", "bad_drive_cycles", "state", "settled", "evidence",
+                    "bounded_final", "contradicted_calls", "max_effective_tau_us"]
+
+
+def decay_times(states, stops, mean, freq):
+    # Three equally spaced averages on a single clean rail give an effective
+    # decay time. Report only monotone decay above the 0.1 mV resolution.
+    taus = {}
+    for i in range(2, len(mean)):
+        dt = stops[i] - stops[i - 1]
+        old, new = mean[i - 1] - mean[i - 2], mean[i] - mean[i - 1]
+        if (states[i] != "TOG" and states[i - 2:i] == [states[i]] * 2
+                and stops[i - 1] - stops[i - 2] == dt and old * new > 0
+                and bench.DRIFT_RES < abs(new) < abs(old)):
+            taus[i] = -dt / freq / math.log(new / old)
+    return taus
+
+
+def point(blocks, vsup, thresholds, imax):
+    """Test an early settling call against its continuation under the same measured drive."""
+    first, last = blocks[0], blocks[-1]
+    freq, frac = float(first["fref_hz"]), float(first["tau_frac"])
+    identity = [first[col] for col in IDENTITY]
+    expected = round(float(first["tstop_s"]) * freq)
+    end = 1
+    bad = 0
+    states, away, bounded, mean, stops = [], [], [], [], []
+    for row in blocks:
+        if ([row[col] for col in IDENTITY] != identity or int(row["first_cycle"]) != end
+                or int(row["end_cycle"]) < end or int(row["end_cycle"]) > expected):
+            raise ValueError("inconsistent or discontinuous checkpoints for " + first["unit_id"])
+        count = int(row["end_cycle"]) - end
+        end += count
+        if count:
+            nbad = int(row["bad_drive_cycles"])
+            ranges_ok = all(bench.drive_ok(float(row[k]), frac) for k in
+                            ("err_duty_min", "err_duty_max", "signed_duty_min", "signed_duty_max"))
+            pulses_ok = row["signed_pulses_min"] == row["signed_pulses_max"] == "1"
+            if not (0 <= nbad <= count) or (nbad == 0) != (ranges_ok and pulses_ok):
+                raise ValueError("inconsistent PFD verification counts for " + first["unit_id"])
+            bad += nbad
+        if row["vwin_final_avg_v"] == "NA":
+            continue
+        v1, v2, low, high = (float(row[k]) for k in ("vwin_prev_avg_v", "vwin_final_avg_v",
+                                                     "lock_min_v", "lock_max_v"))
+        g = dict(x_vwin1=v1, x_vwin2=v2, x_lock_min=low, x_lock_max=high)
+        state, settled = bench.copy_state(g, "x", vsup, thresholds, frac, freq, i_max=imax)
+        states.append(state)
+        away.append((v2 - v1) if state == "IN" else (v1 - v2))
+        bounded.append(settled)
+        mean.append(v2)
+        stops.append(end)
+    state = states[-1] if states else "NA"
+    taus = decay_times(states, stops, mean, freq)
+    contradicted = sum(bool(call and any(other not in (initial, "TOG") for other in states[k+1:]))
+                       for k, (initial, call) in enumerate(zip(states, bounded)))
+    # Re-evaluate RECORD-003 on the two final cycles of the very same trace.
+    # Aborted prefixes cannot supply a final observation.
+    legacy = "NA"
+    if states and first["run_status"] == "pass" and last["vwin_final_avg_v"] != "NA":
+        g = {"x_vwin1": float(last["vwin_prev_avg_v"]), "x_vwin2": mean[-1],
+             "x_lock_min": float(last["lock_final_min_v"]), "x_lock_max": float(last["lock_final_max_v"])}
+        _, legacy = bench.copy_state(g, "x", vsup, thresholds, frac, freq, i_max=imax)
+    settled = 0
+    if first["run_status"] != "pass":
+        why = first["run_status"]
+    elif end != expected or last["vwin_final_avg_v"] == "NA":
+        raise ValueError("incomplete successful trace: " + first["unit_id"])
+    elif bad:
+        why = "wrong PFD drive"
+    elif state == "TOG":
+        why = "ambiguous late transition"
+    elif contradicted:
+        why = "earlier settled call contradicted"
+    elif not bounded[-1]:
+        why = "settling unconfirmed"
+    else:
+        why = "settling unconfirmed"
+        # A mixed earlier block is a possible crossing. Only the uninterrupted
+        # final rail can confirm a prediction, including when checking rule (a).
+        start = 1 + max((i for i, st in enumerate(states) if st != state), default=-1)
+        for i in range(start, len(states) - 1):
+            if away[i] > bench.DRIFT_RES and min(away[i:]) >= -bench.DRIFT_RES:
+                why, settled = "moving away, sustained rail", 1
+                break
+            if not bounded[i] or stops[-1] - stops[i] < round(bench.TAU_MAX * freq):
+                continue
+            # Require resolved decay on this rail of this copy. A slower measured
+            # decay invalidates the 40 us assumption anywhere on this rail.
+            tail_taus = [tau for j, tau in taus.items() if j >= start + 2]
+            if not tail_taus or max(tail_taus) > bench.TAU_MAX:
+                continue
+            # Compare the projected remaining travel with the observed approach
+            # to the flip at each later checkpoint on the same uninterrupted rail.
+            direction = -1 if state == "IN" else 1
+            projected = max(abs(away[i]), bench.DRIFT_RES) * bench.TAU_MAX * freq / 2
+            if max(direction * (v - mean[i]) for v in mean[i:]) <= projected:
+                why, settled = "bounded call confirmed over 40 us", 1
+                break
+    return identity + [end - 1, bad, state, settled, why, legacy, contradicted, "%.5g" % (max(taus.values()) * 1e6) if taus else "NA"]
+
+
+def replay(path, points_path, trips_path):
+    grid = {bench.d.tag_of(c): c for c in bench.corners()}
+    thresholds, imax = bench.load_thresholds(), bench.load_imax()
+    groups = defaultdict(dict)
+    with path.open() as fh:
+        reader = csv.DictReader(fh)
+        if reader.fieldnames != COLUMNS:
+            raise ValueError("unexpected sustained trace columns")
+        for row in reader:
+            group = groups[row["deck_sha256"], row["trace_sha256"], row["run_status"], row["sign"]]
+            if group.setdefault(int(row["first_cycle"]), row) != row:
+                raise ValueError("conflicting checkpoints for " + row["unit_id"])
+    raw, points = [], []
+    for group in groups.values():
+        blocks = [group[k] for k in sorted(group)]
+        last = blocks[-1]
+        tag = last["corner_tag"]
+        freq, frac = float(last["fref_hz"]), float(last["tau_frac"])
+        cor = grid[tag]
+        obs = point(blocks, cor[4], thresholds[tag], imax[tag])
+        points.append(obs)
+        p = dict(zip(POINT, obs))
+        status = p["run_status"]
+        if status == "pass":
+            status = "wrong PFD drive" if p["bad_drive_cycles"] else "ok"
+        raw.append([p["deck_sha256"], tag, *cor, freq, frac / freq * 1e9, frac, p["sign"], p["start"],
+                    last["vwin_prev_avg_v"], last["vwin_final_avg_v"], last["lock_min_v"], last["lock_max_v"],
+                    p["state"], p["settled"], p["tstop_s"], status, "pfd"])
+    bench.r3.write_csv(points_path, POINT, points)
+    delay = bench.load_delay(bench.HERE.parent / "corners/delay_candidate_135.csv", sha(bench.SNAPSHOT))
+    trips = bench.grade_trips(raw, delay, bench.FREFS, digits=5, repeated_tog_is_chatter=False)
+    # Keep the earlier observation history visible, without inserting an
+    # unchecked endpoint into a measured bracket or borrowing drive from a retry.
+    with (bench.HERE.parent / "corners/trips_pfd_bounded.csv").open() as fh:
+        previous = {(r["corner_tag"], float(r["fref_hz"]), r["sign"]): r for r in csv.DictReader(fh)}
+    out = []
+    for trip in trips:
+        old = previous[(trip[0], float(trip[6]), trip[7])]
+        fields = dict(zip(bench.TRIPS, trip))
+        reasons = [fields["note"].replace(": drifting", ": settling unconfirmed")] if fields["note"] else []
+        for prefix, start in (("a", "assertion"), ("d", "release")):
+            grade = fields[prefix + "_grade"]
+            if grade == "miss":
+                reasons.append(start + " outside DR-015 band")
+            elif grade == "unresolved":
+                if fields[prefix + "_hi_frac"] == "NA" or fields[prefix + "_lo_frac"] == "0.00000":
+                    reasons.append(start + " one-sided")
+                else:
+                    reasons.append(start + " straddles band edge")
+        # Zero is the historical grader's physical lower bound in the
+        # absence of an IN observation. Only measured edges appear here.
+        for prefix in ("a", "d"):
+            col = prefix + "_lo_frac"
+            if fields[col] == "0.00000":
+                trip[bench.TRIPS.index(col)] = "NA"
+                if prefix == "d":
+                    trip[bench.TRIPS.index("sep_lo_ns")] = "NA"
+        trip[-1] = "; ".join(reasons)
+        out.append(trip + bench.bracket_ns(trip) + [old["verdict"], old["note"]])
+    bench.r3.write_csv(trips_path, bench.TRIPS + bench.NS_COLS + ["record003_verdict", "record003_note"], out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subs = parser.add_subparsers(dest="cmd", required=True)
+    p = subs.add_parser("collect", help="verify engine receipts and reduce native trace.tsv files")
+    p.add_argument("out", type=Path)
+    p.add_argument("work", nargs="+", type=Path)
+    p = subs.add_parser("replay", help="grade the saved checkpoints without a simulator")
+    p.add_argument("trace", type=Path)
+    p.add_argument("points", type=Path)
+    p.add_argument("trips", type=Path)
+    args = parser.parse_args()
+    if args.cmd == "replay":
+        replay(args.trace, args.points, args.trips)
+        return
+    with (bench.HERE.parent / "corners/staged_pdk.sha256.csv").open() as fh:
+        models = {r["staged_name"]: r["sha256"] for r in csv.DictReader(fh)}
+    rows = [r for work in args.work for r in collect(work, models)]
+    bench.r3.write_csv(args.out, COLUMNS, rows)
+
+
+if __name__ == "__main__":
+    main()

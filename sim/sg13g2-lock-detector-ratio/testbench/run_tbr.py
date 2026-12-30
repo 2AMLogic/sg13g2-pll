@@ -236,9 +236,23 @@ def pfd_cells():
     return re.sub(r"\b(nand2_hv|inv_hv)\b", r"pfd_\1", pfd)
 
 
-def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False):
-    if trace and stim != "pfd":
-        raise ValueError("a sustained trace requires PFD drive")
+def pfd_clock(pin, vsup, period, offset, stop, pwl):
+    """Same 100 ps edges and quarter-period high time in either representation."""
+    source = f"V{pin} {pin} 0 "
+    if not pwl:
+        return [source + "pulse(0 %g %r 100p 100p %r %r)" % (vsup, period + offset, period / 4, period)]
+    lines = [source + "pwl(0 0"]
+    for cycle in range(1, round(stop / period) + 1):
+        rise = cycle * period + offset
+        fall = rise + 100e-12 + period / 4
+        lines.append(f"+ {rise!r} 0 {rise + 100e-12!r} {vsup:g} {fall!r} {vsup:g} {fall + 100e-12!r} 0")
+    lines[-1] += ")"
+    return lines
+
+
+def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False, pwl=False):
+    if (trace or pwl) and stim != "pfd":
+        raise ValueError("clock tracing or PWL stimulus requires PFD drive")
     v, T = cor[4], 1 / fref
     copies = STARTS[start][1]
     tau = frac * T
@@ -251,9 +265,9 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace
         if stim == "pfd":
             # pos: REF leads FB by tau; neg: FB leads REF. The PFD makes UP/DN.
             first, second = (c + "_ref", c + "_fb") if c[0] == "p" else (c + "_fb", c + "_ref")
-            L += ["V%s %s 0 pulse(0 %g %r 100p 100p %r %r)" % (first, first, v, T, T / 4, T),
-                  "V%s %s 0 pulse(0 %g %r 100p 100p %r %r)" % (second, second, v, T + tau, T / 4, T),
-                  "Xp%s %s_ref %s_fb %s_up %s_dn vdd 0 pfd" % (c, c, c, c, c),
+            L += pfd_clock(first, v, T, 0., tstop, pwl)
+            L += pfd_clock(second, v, T, tau, tstop, pwl)
+            L += ["Xp%s %s_ref %s_fb %s_up %s_dn vdd 0 pfd" % (c, c, c, c, c),
                   ".ic v(%s_up)=0 v(%s_dn)=0" % (c, c),
                   "X%s %s_up %s_dn lk_%s vdd 0 %s" % (c, c, c, c, DUT)]
             continue
@@ -281,7 +295,8 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace
             L.append(f"let {c}_drive = (v({c}_{lead}) - v({c}_{lag})) / {v}")
             vectors.extend([f"v(x{c}.err)", f"{c}_drive", f"v(x{c}.vwin)", f"v(lk_{c})"])
         L += ["set wr_singlescale", "set wr_vecnames", "set numdgt=14",
-              "wrdata trace.tsv " + " ".join(vectors)]
+              "wrdata trace.tsv " + " ".join(vectors),
+              f"if time[length(time)-1] < {tstop * (1 - 1e-10)!r}", "quit 1", "end", "quit 0"]
     L += [".endc", ".end"]
     return "\n".join(L) + "\n"
 
@@ -355,9 +370,11 @@ def cmd_ladder_build(a):
             raise ValueError("duplicate point in one request: " + uid)
         # RECORD-001/002 decks started at 0.7 V and VDD - 0.5 V
         v0 = (0.7 if start == "a" else round(cor[4] - 0.5, 3)) if a.legacy_starts else None
-        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace)
+        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace, pwl=a.pwl)
         if a.trtol is not None:
             deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
+        if a.gear:
+            deck = deck.replace(d.SOLVER, d.SOLVER + " method=gear maxord=2")
         units.append((uid, deck))
         meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
                          windows=list(d.signl_windows(tstop, fref)))
@@ -466,7 +483,7 @@ def collect(works, rule="bounded"):
     return rows
 
 
-def select_points(samples, note, history):
+def select_points(samples, note, history, repeated_tog_is_chatter=True):
     """Use the longest valid run at each width for both brackets and chatter.
 
     One rail-spanning final window looks the same for a single late crossing
@@ -492,7 +509,7 @@ def select_points(samples, note, history):
         latest = [r for r in valid if float(r["tstop_s"]) == longest]
         states = {r["state"] for r in latest}
         mixed_runs = {float(r["tstop_s"]) for r in valid if r["state"] == "TOG"}
-        chatter = "TOG" in states and len(mixed_runs) > 1
+        chatter = repeated_tog_is_chatter and "TOG" in states and len(mixed_runs) > 1
         if len({r["state"] for r in valid} - {"TOG"}) > 1:
             note.append("%s: conflicting states" % label)
         if len({(r["state"], int(r["settled"])) for r in latest}) > 1:
@@ -533,7 +550,8 @@ def delay_limit(dv, period):
 MAX_BRACKET = 0.01      # of T_ref: widest bracket that may count as a pass
 
 
-def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, digits=4):
+def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, digits=4,
+                repeated_tog_is_chatter=True):
     """Grade the consumer grid, including both signs of absent corners."""
     grid = {d.tag_of(c): c for c in corners()}
     groups = defaultdict(list)
@@ -569,7 +587,7 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, di
             mine = [r for r in copies if r["start"] == start]
             if not mine:
                 note.append("%s: missing" % start)
-            points = select_points(mine, note, history)
+            points = select_points(mine, note, history, repeated_tog_is_chatter)
             tog |= any(state == "TOG" for _, state in points)
             settled = [(frac * T, state) for frac, state in points if state != "TOG"]
             lo, hi = r3.ladder_bracket(settled)
@@ -876,6 +894,8 @@ def main():
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")
+    p.add_argument("--pwl", action="store_true", help="spell out each REF/FB edge for a PFD solver retry")
+    p.add_argument("--gear", action="store_true", help="use Gear integration of order at most two")
     p.add_argument("--trace", action="store_true", help="retain both native PFD trajectories in trace.tsv")
     p.add_argument("--legacy-starts", action="store_true", help="RECORD-001/002 VWIN start voltages")
     p.add_argument("--trtol", type=float, help="tighter truncation-error factor for aborted decks")

@@ -3,6 +3,7 @@ import argparse
 import contextlib
 import csv
 import io
+import math
 import sys
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_tbr as t  # noqa: E402
+import sustained  # noqa: E402
 
 TAG = min(map(t.d.tag_of, t.corners()))
 DELAY = {TAG: {"floor": "1", "t_bare_s": "4e-9", "t_loaded_s": "4e-9"}}
@@ -210,6 +212,19 @@ class Grading(unittest.TestCase):
                 self.assertNotIn("\nV%s_up " % c, deck)
             self.assertEqual(deck.count(".subckt inv_hv "), 1)
 
+    def test_explicit_clock_edges_match_the_pulse_source(self):
+        T, offset = 1 / 3.5e6, 0.3 / 3.5e6
+        lines = t.pfd_clock("fb", 3.6, T, offset, 4*T, True)
+        self.assertEqual(lines[0], "Vfb fb 0 pwl(0 0")
+        self.assertEqual(len(lines), 5)
+        for cycle, line in enumerate(lines[1:], 1):
+            data = list(map(float, line.strip("+) ").split()))
+            self.assertEqual(data[1::2], [0, 3.6, 3.6, 0])
+            rise, high, fall, low = data[::2]
+            for actual, expected in ((rise, cycle*T + offset), (high-rise, 100e-12),
+                                     (fall-high, T/4), (low-fall, 100e-12)):
+                self.assertAlmostEqual(actual, expected, delta=1e-20)
+
     def test_native_trace_uses_the_driven_pfd_polarity(self):
         net = t.SNAPSHOT.read_text()
         for start, (pos, neg) in ((s, v[1]) for s, v in t.STARTS.items()):
@@ -334,6 +349,77 @@ class Grading(unittest.TestCase):
         args = argparse.Namespace(delay=t.OLD.parent / "corners/fullpvt_delay.csv")
         with self.assertRaisesRegex(ValueError, "delay-reduce"):
             t.cmd_ladder_reduce(args)
+
+
+class SustainedTrace(unittest.TestCase):
+    def blocks(self, n=16, tau_us=12):
+        freq = 3.5e6
+        rows = []
+        for first in range(1, 14 * n, 14):
+            end = first + 14
+            def voltage(cycle):
+                return .95 - .32 * math.exp(-cycle / freq / (tau_us * 1e-6))
+            row = dict.fromkeys(sustained.COLUMNS, "0")
+            row.update(unit_id="u", deck_sha256="abc", corner_tag=TAG, start="discharged", fref_hz=str(freq),
+                       sign="pos", tau_frac="0.18", tstop_s=str((14*n + 1)/freq), run_status="pass",
+                       first_cycle=str(first), end_cycle=str(end), bad_drive_cycles="0",
+                       err_duty_min=".18", err_duty_max=".18", signed_duty_min=".18", signed_duty_max=".18",
+                       signed_pulses_min="1", signed_pulses_max="1", vwin_prev_avg_v=str(voltage(end - 2)),
+                       vwin_final_avg_v=str(voltage(end)), lock_min_v="3.25", lock_max_v="3.30",
+                       lock_final_min_v="3.25", lock_final_max_v="3.30")
+            rows.append(row)
+        return rows
+
+    @staticmethod
+    def observation(rows):
+        return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5)))
+
+    def test_bounds_need_observed_decay_and_continuation(self):
+        p = self.observation(self.blocks())
+        self.assertEqual(p["evidence"], "bounded call confirmed over 40 us")
+        self.assertAlmostEqual(float(p["max_effective_tau_us"]), 12.)
+        self.assertEqual(self.observation(self.blocks(n=8))["settled"], 0)
+        self.assertEqual(self.observation(self.blocks(tau_us=80))["settled"], 0)
+
+    def test_one_bad_pulse_anywhere_disqualifies_the_run(self):
+        rows = self.blocks()
+        rows[0].update(bad_drive_cycles="1", signed_pulses_min="0")
+        p = self.observation(rows)
+        self.assertEqual((p["evidence"], p["settled"]), ("wrong PFD drive", 0))
+        rows[0]["bad_drive_cycles"] = "0"
+        with self.assertRaisesRegex(ValueError, "inconsistent PFD"):
+            self.observation(rows)
+
+    def test_abort_or_late_transition_cannot_confirm_a_bound(self):
+        rows = self.blocks()
+        for r in rows:
+            r["run_status"] = "aborted"
+        self.assertEqual(self.observation(rows)["evidence"], "aborted")
+        for r in rows:
+            r["run_status"] = "pass"
+        rows[-1]["lock_min_v"] = "0.01"
+        self.assertEqual(self.observation(rows)["evidence"], "ambiguous late transition")
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            self.observation(rows[:-1])
+
+    def test_cycle_split_preserves_pulse_width_and_polarity(self):
+        # A mesh with samples on both sides of the period edge. One trapezoidal
+        # pulse of 0.20 T area, plus a wrong-polarity copy with identical ERR.
+        def trace():
+            lines = ["time v(xpa.err) pa_drive v(xpa.vwin) v(lk_pa) "
+                     "v(xna.err) na_drive v(xna.vwin) v(lk_na)"]
+            for t in [0] + [(i + .5) / 40 for i in range(80)] + [2]:
+                pulse = int(0.05 < t % 1 < 0.25)
+                lines.append(f"{t} {3*pulse} {pulse} 1 3 {3*pulse} {-pulse} 1 3")
+            return io.StringIO("\n".join(lines))
+        (cycle, rows), = sustained.periods(trace(), ("pa", "na"), 1, 2)
+        self.assertEqual((cycle, rows[0][0], rows[-1][0]), (1, 1, 2))
+        good, bad = (sustained.cycle_stats(rows, i, 3, .2) for i in (1, 5))
+        self.assertAlmostEqual(good[0], .2)
+        self.assertTrue(good[-1])
+        self.assertFalse(bad[-1])
+        with self.assertRaisesRegex(ValueError, "does not end"):
+            list(sustained.periods(trace(), ("pa", "na"), 1, 3))
 
 
 if __name__ == "__main__":
