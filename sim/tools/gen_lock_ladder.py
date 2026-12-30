@@ -156,7 +156,12 @@ def _fracs(args):
                          .format(name, ", ".join(sorted(LADDER_FRACS_SETS))))
 
 
-def gen(args):
+def render_ladder(args):
+    """Render one ladder deck from `gen`'s parsed options -> (deck text, taus).
+
+    `args` carries the `gen` subcommand's attributes in the types its parser
+    produces (strings, except `only_index`); `args.out` is not read.
+    """
     with open(args.template) as fh:
         tmpl = fh.read()
 
@@ -268,6 +273,11 @@ def gen(args):
             if not l.startswith("*") and re.search(r"@[A-Z_]+@", l)]
     if left:
         raise SystemExit("gen_ladder: unsubstituted placeholders: %s" % left)
+    return out, taus
+
+
+def gen(args):
+    out, taus = render_ladder(args)
     with open(args.out, "w") as fh:
         fh.write(out)
 

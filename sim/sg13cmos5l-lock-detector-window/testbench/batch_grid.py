@@ -33,7 +33,7 @@ literal `$PDK_ROOT/...` the runner expands against its own PDK image):
   reduce WORKDIR CORNERS_DIR [--nominal]
 
 Templates are resolved by ONE lookup, `template_path()`: `render` reads it
-and phase2 hands it to `gen_lock_ladder.py gen --template`, so a profile that
+and phase2 hands it to `gen_lock_ladder.render_ladder`, so a profile that
 substitutes archived copies of some templates (batch_grid_rerun328.py, issue
 #603) overrides that one function instead of swapping this module's directory.
 
@@ -96,7 +96,7 @@ def gen_mod():
 
 def template_path(tmpl):
     """The ONE lookup every template goes through: the renderer below and the
-    ladder-point generator (phase2's `gen_lock_ladder.py gen --template`)
+    ladder-point renderer (phase2's `gen_lock_ladder.render_ladder`)
     alike, so a profile substituting other copies of some templates overrides
     this function and nothing else (issue #603).  Default: this directory."""
     return HERE / tmpl
@@ -404,19 +404,13 @@ def phase2(work, nominal):
         units.append(("lad_%s_base" % tag, base, [dutf]))
         pt_tmpl = template_path("tb_lock_ladder_point.sp.tmpl")
         for k in range(nfr):
-            out = work / "phase2" / ("pt_%s_%d.tmp" % (tag, k))
-            out.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.check_call(
-                [sys.executable, "-I", str(TOOLS / "gen_lock_ladder.py"), "gen",
-                 "--template", str(pt_tmpl), "--out", str(out),
-                 "--dut", "dut_%s.spice" % var, "--fracs-set", LADDER_SET,
-                 "--corner-mos", mos, "--corner-res", res, "--temp", str(temp), "--vsup", vsup,
-                 "--tref", str(p["tref"]), "--trst", TRST, "--twin", p["tr"],
-                 "--tstep", str(p["tstep"]), "--tstop", str(p["tstop"]),
-                 "--tsettle", str(p["tsettle"]), "--pdk-root", "$PDK_ROOT", "--pdk", PDK,
-                 "--only-index", str(k)], stdout=subprocess.DEVNULL)
-            text = with_init(out.read_text(), osdi_cmomi=True)
-            out.unlink()
+            deck, _ = g.render_ladder(argparse.Namespace(
+                template=str(pt_tmpl), dut="dut_%s.spice" % var, fracs_set=LADDER_SET,
+                corner_mos=mos, corner_res=res, corner_cap=None, temp=str(temp), vsup=vsup,
+                tref=str(p["tref"]), trst=TRST, twin=p["tr"], tstep=str(p["tstep"]),
+                tstop=str(p["tstop"]), tsettle=str(p["tsettle"]), pdk_root="$PDK_ROOT", pdk=PDK,
+                only_index=k))
+            text = with_init(deck, osdi_cmomi=True)
             units.append(("lad_%s_pt%02d" % (tag, k), text, [dutf]))
     write_request(work / "phase2", units)
 

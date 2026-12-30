@@ -88,7 +88,6 @@ def write_request(phase_dir, units, timeout_s=3600, *, manifest=None):
         receipt = "input_hashes.json"
         (candidate / receipt).write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n")
 
-        # phase2 creates its directory for temporary ladder-point renders.
         if phase_dir.is_dir() and any(phase_dir.iterdir()):
             saved = phase_dir / receipt
             if input_hashes(phase_dir) != hashes or (saved.is_file() and json.loads(saved.read_text()) != hashes):
