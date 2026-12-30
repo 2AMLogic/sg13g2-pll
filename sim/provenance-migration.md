@@ -484,6 +484,23 @@ the committed CSVs.
 Today's CMOS5L pin is `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`. Reruns of the
 former-pin results on it stay tracked in #250.
 
+### Consumer review
+
+`characterization/sources.json`, `records_baseline.json` and the generated
+`SUMMARY.md` were checked against the replacements. No change was justified:
+
+- `cp-icp-finetrim` already reads rows 10–11's rerun CSVs, and
+  `loop-bw-pm-finetrim-rerun320` lists rows 24–25's pinned CSVs beside the
+  historical tables DR-007/DR-008 cite.
+- Where a rerun reproduced its original, the figure cited from the original
+  stands.
+- Where a rerun did not reproduce (the retained limitations above), it ran on
+  a non-pin or unobserved tree, a different engine or a new harness. It does
+  not by itself replace a figure.
+- Row 33's duty-cycle figures are still quoted from RECORD-001 by
+  `spec/target-spec.md` and the Chipalooza proposal. Changing a spec citation
+  needs a decision record.
+
 ## Pin verification (live, 2026-10-10, `loom-worker-1`)
 
 The commands below were run in a fresh temporary directory. Nothing was

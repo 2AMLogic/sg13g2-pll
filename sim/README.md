@@ -151,8 +151,16 @@ below for the current pin. For the recorded divider campaign, use the
 
 All 37 existing records (append-only, so not editable) stay grandfathered in
 `KNOWN_DEFECTS`, tracked by issue #182. Their per-record inventory and
-recovered/superseded dispositions are in `provenance-migration.md`. Item 9
-stays `unmet` until every record is resolved; it is not claimed met here.
+recovered/superseded dispositions are in `provenance-migration.md`. All 37 are
+resolved and item 9 is attested (#218). The list is retained: removing or
+breaking one original's addendum fails the gate. See
+[`manifests/README.md`](../manifests/README.md) for what the attestation does
+and does not cover.
+
+**Item 9 attestation.** [`manifests/inventories/item-9.json`](../manifests/inventories/item-9.json)
+is generated from this section (every bench index row and both pins). After
+changing either, or an entry point, run
+`check_testbench_coverage.py --write-inventory` and re-attest.
 
 ### Provenance addenda (append-only migration)
 
@@ -226,7 +234,7 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   instead of a DISCREPANCY; nothing else about the record changes. It must
   not carry `ADDENDUM-TOOL` or `ADDENDUM-RERUN`, it resolves no other defect
   (a marked record that cites no revision or no tool version still fails,
-  and still blocks item 9), and like a `note` it never
+  and so fails the gate), and like a `note` it never
   collides with a `recovered`/`superseded` addendum for the same record. It
   reruns nothing: the evidence stays as recorded until a rerun on the pin
   supersedes it (#250).
@@ -254,9 +262,8 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   fields on a `note`, forbidden `TOOL`/`RERUN` on an `old-revision` mark, an
   `old-revision` mark that names a tree's pin, a revision that is not a
   former pin, or a revision its record does not cite, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
-  resolved) until a human removes them; unresolved ones stay open.
-  Item 9 stays unmet and uncited while any record is unresolved or any pin is
-  `UNKNOWN`.
+  resolved) until a human removes them. An unresolved one, or an
+  `UNKNOWN` pin, fails the gate.
 
 **Install steps** (no host-wide tools; everything is user-space):
 
