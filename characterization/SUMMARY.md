@@ -99,7 +99,7 @@ the min/max.
 - **Method**: klt pex replay of one nominal corner; extracted/schematic frequency 0.850 against the > 0.78 target of #759. The 135-condition PVT grid (RECORD-004, completing RECORD-003) has an extracted common window of 526.96 to 855.94 MHz; divider compatibility pending #735
 - **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-002-ring-first-row-nominal-pex.md` (sha256 `66bbba1edeef81a75a8a33b24bffcd56807439d6976877e2155555833c6307e7`)
 - **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-003-ring-first-row-pvt-grid-partial.md` (sha256 `a8fcd590e8d51dca989137df52c34174fc1392246c393055d3cda4284941967a`)
-- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-004-ring-first-row-pvt-grid-complete.md` (sha256 `b1235529fb5f20fdedbf53b58db0fee3531c88d7e042e411d3f1b4217ce45bc6`)
+- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-004-ring-first-row-pvt-grid-complete.md` (sha256 `558885a584c154c660edf046e0dc6359e91de0afb8549c4b4fd99bd6b2501f9b`)
 - **Table `pex_vco_ring_first`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `3b1ff11879f8f562d1a0a5fd357d9adf2dd9d475bd2018f29e7ba73c708667e8`)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
