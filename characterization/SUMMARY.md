@@ -2472,6 +2472,30 @@ the min/max.
 | bare delay-chain rising delay (`t_bare_s`) | s | `delay` | - | 135 | 0 | 2.60264e-09 | 6.98106e-09 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V) |
 | PFD-driven loaded rising delay (`t_loaded_s`) | s | `delay` | - | 135 | 0 | 2.64306e-09 | 7.08899e-09 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V) |
 
+### g2-lock-detector-current-ratio-pfd-bounded
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Both phase-error signs at 3.5, 24.4 and 50 MHz. New PFD observations cover three of ten 50 MHz shards and three extreme corners at 3.5 MHz. Balance estimates now cover all 135 corners.
+- **Method**: Replay the saved PFD observations using the bounded settling rule, then include the new near-estimate observations. Grading uses the DR-015 trip bands and requires brackets within 1% of the reference period for a pass.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-003-settling-rule-50mhz-near.md` (sha256 `1cfda0b92d92903f75ecc263278d241f24d8962f6fb19865d4e4da09f1b5df97`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/trips_pfd_bounded.csv` (sha256 `54b4b15b5c2861841e3b6833378113bfefd60e53d72abca66a42132ba524069d`)
+- **Table `saved_grid`**: `sim/sg13g2-lock-detector-ratio/corners/trips_saved_bounded.csv` (sha256 `be0c9c47f19b8172f115e354a6c1c9593406026a1acb93a8119cfbe51fe68930`)
+- **Table `near50`**: `sim/sg13g2-lock-detector-ratio/corners/ladder_raw_pfd_50mhz_near.csv` (sha256 `7bd64be06ca4d31ce0f55a4593ccf39bf69b88cddb5ffc247a58b2737e203e71`)
+- **Table `extremes35`**: `sim/sg13g2-lock-detector-ratio/corners/ladder_raw_pfd_extremes_near_3p5mhz.csv` (sha256 `100450f3e948db4ac0f941827891873f3df43541ba88f8f8654b5165fec0f1a5`)
+- **Table `err_retry`**: `sim/sg13g2-lock-detector-ratio/corners/balance_estimate_err_retry3.csv` (sha256 `8e98999679099d2310290f8b66382c67a809a9ce4de26c6bde43474ba0ec3514`)
+- **Table `imax`**: `sim/sg13g2-lock-detector-ratio/corners/discharge_imax.csv` (sha256 `414f7e0721d3276891c662a4934ee5e6dab08904d24a5feebc967f6932a35443`)
+- **Table `drive`**: `sim/sg13g2-lock-detector-ratio/corners/pfd_drive_check.csv` (sha256 `12eb39279a6cdeedfd13bf740d9e2ecfbefa916ac6a9733e69ed440deb1e4d58`)
+- **Note**: The combined grid has 262 unresolved and 548 missing rows, with zero passes or measured misses. Six saved PFD observations with a flipped pulse are excluded; the drive of the other saved observations is unchecked. DR-021 remains open. The settling-time bound still needs verification at cold, high-resistance corners.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| upper edge of the 50 MHz PFD assertion bracket (`a_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 223 | 0.1448 | 0.1983 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
+| upper edge of the 50 MHz PFD release bracket (`d_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 121 | 0.257 | 0.37 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2

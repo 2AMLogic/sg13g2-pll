@@ -1,0 +1,20 @@
+{
+ "engine": "ngspice",
+ "engine_version": "47",
+ "klt_version": "0.10.9",
+ "remote": {
+  "job_id": "klt-sim-8e61688e7b25",
+  "instance_type": "c6i.4xlarge",
+  "elapsed_seconds": 2793,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev569+ge2573700e937",
+  "state": "done"
+ },
+ "units": {
+  "unit_count": 81,
+  "passed": 81,
+  "errored": 0,
+  "timed_out": 0,
+  "status": "pass"
+ }
+}

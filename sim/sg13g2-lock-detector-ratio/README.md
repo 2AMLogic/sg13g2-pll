@@ -4,7 +4,10 @@
 measurements. [RECORD-002](records/RECORD-002-delay-balance-pfd.md) adds the
 delay pairs, more estimates and a partial PFD-driven ladder
 ([combined grades](corners/trips_pfd_delay.csv)). [DR-021](../../spec/decision-records/DR-021-lock-detector-current-ratio.md)
-proposes the mechanism and leaves qualification open. The
+proposes the mechanism and leaves qualification open.
+[RECORD-003](records/RECORD-003-settling-rule-50mhz-near.md) replaces the
+settling rule and adds PFD points; its grades are
+[trips_pfd_bounded.csv](corners/trips_pfd_bounded.csv). The
 [810-row table](corners/trips.csv) covers the expected grid. Missing denotes
 an absent trip observation for at least one start. Estimates only place widths.
 
@@ -12,7 +15,8 @@ an absent trip observation for at least one start. Estimates only place widths.
 
 From this directory, regenerate the table and a headerless follow-up list.
 Replay recomputes settlement from the measurements in the original raw file.
-The historical settled bits used a 2 mV allowance. Their original pass tally
+The default rule is RECORD-003's `bounded`; `--rule drift-sign` reproduces the
+RECORD-001 and RECORD-002 tables. The historical settled bits used a 2 mV allowance. Their original pass tally
 also used the previous DUT's delay table.
 
 ```bash
@@ -20,7 +24,7 @@ B=testbench/run_tbr.py
 python3 -B testbench/test_run_tbr.py
 mkdir -p W
 python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/trips.csv \
-  --freq 3.5e6 24.4e6 50e6 --retry-points W/longer.csv
+  --freq 3.5e6 24.4e6 50e6 --rule drift-sign --retry-points W/longer.csv
 cmp W/trips.csv corners/trips.csv
 ```
 
@@ -29,9 +33,39 @@ the PFD raw files (PFD rows take precedence):
 
 ```bash
 python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/trips_pfd.csv \
+  --repeats corners/ladder_raw_pfd_3p5mhz_shard0.csv corners/ladder_raw_pfd_extremes.csv \
+  --freq 3.5e6 24.4e6 50e6 --delay corners/delay_candidate_135.csv --rule drift-sign
+cmp W/trips_pfd.csv corners/trips_pfd_delay.csv
+python3 -B "$B" replay corners/ladder_raw_3p5mhz.csv W/bounded.csv \
   --repeats corners/ladder_raw_pfd_*.csv --freq 3.5e6 24.4e6 50e6 \
   --delay corners/delay_candidate_135.csv
-cmp W/trips_pfd.csv corners/trips_pfd_delay.csv
+cmp W/bounded.csv corners/trips_pfd_bounded.csv
+```
+
+The committed 50 MHz near-estimate widths were placed from the `partial` and
+`remaining` estimates only (a corner without one borrows `mos_tt`):
+
+```bash
+python3 "$B" points W/p50.csv 50e6 --seconds 14e-6 \
+  --est corners/balance_estimate_err_{partial,remaining}.csv
+```
+
+For follow-up points, add the later `retry3` estimates, which move the widths at
+three corners. Then build with `ladder-build ... --points`:
+
+```bash
+python3 "$B" points W/p50_next.csv 50e6 --seconds 14e-6 \
+  --est corners/balance_estimate_err_{partial,remaining,retry3}.csv
+```
+
+The bounded rule reads two further tables: the per-corner maximum discharge
+current and the PFD drive check. PFD decks built now measure ERR duty
+themselves, and `ladder-reduce` applies it. To regenerate either table:
+
+```bash
+python3 "$B" imax-build W/imax netlist-snapshots/lock_detector_ratio.spice
+python3 "$B" imax-reduce W/imax W/discharge_imax.csv      # after the fleet run
+python3 "$B" drive-reduce W/drive.csv W/slow W/fast       # PFD work directories
 ```
 
 ## Fleet follow-up
