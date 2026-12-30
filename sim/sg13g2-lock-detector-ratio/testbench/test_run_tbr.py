@@ -245,7 +245,7 @@ class Grading(unittest.TestCase):
                 csv.writer(fh).writerows((tag, start, frac, 50e6, 2e-5) for start in ("a", "d")
                                          for tag in tags for frac in (.17, .18))
             args = argparse.Namespace(work=work, fref=50e6, netlist=t.SNAPSHOT, points=points,
-                                      shard="1/2", shard_by_corner=True, legacy_starts=False, timeout=3600,
+                                      shard="1/2", shard_by_corner=True, split_signs=False, legacy_starts=False, timeout=3600,
                                       stim="pfd", trace=True, trtol=1, gear=False, pwl=False)
             t.cmd_ladder_build(args)
             request = json.loads((work / "request/request.json").read_text())
@@ -254,6 +254,21 @@ class Grading(unittest.TestCase):
             self.assertEqual(len(units), 4)
             self.assertTrue(all(u["id"].startswith(tags[1] + "_") and u["outputs"] == ["trace.tsv"]
                                 for u in units))
+
+    def test_isolated_polarities_keep_the_same_driver_and_initial_condition(self):
+        cor = t.corners()[0]
+        for start, pair in t.STARTS.items():
+            both = t.ladder_deck(cor, .17, 50e6, t.SNAPSHOT.read_text(), start, 4e-6, "pfd", trace=True)
+            for sign, c, other in (("pos", *pair[1]), ("neg", *pair[1][::-1])):
+                deck = t.ladder_deck(cor, .17, 50e6, t.SNAPSHOT.read_text(), start, 4e-6, "pfd",
+                                     trace=True, sign=sign)
+                for line in both.splitlines():
+                    if line.startswith((f"V{c}_", f"Xp{c} ", f"X{c} ", f".ic v({c}_up)")):
+                        self.assertIn(line, deck.splitlines())
+                self.assertIn(f".ic v(x{c}.vwin)={t.start_v(start, cor[4]):g}\n", deck)
+                self.assertNotIn(f"Xp{other} ", deck)
+                self.assertNotIn(f"{other}_drive", deck)
+                self.assertEqual(t.point_copies(start, sign), [c])
 
     def test_result_must_come_from_the_request_deck(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
@@ -422,6 +437,13 @@ class SustainedTrace(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete"):
             self.observation(rows[:-1])
 
+    def test_remaining_travel_uses_only_the_same_rail(self):
+        # At 3.5 MHz a 1 mV two-period drift projects a further 70 mV.
+        ex = sustained.travel_excess(["IN", "IN", "TOG", "OUT"],
+                                     [2.45, 2.35, 0.8, 0.1], [-.001] * 4, 3.5e6)
+        self.assertEqual(set(ex), {0})
+        self.assertAlmostEqual(ex[0], .030)
+
     def test_nondecaying_resolved_tail_invalidates_the_time_bound(self):
         rows = self.blocks()
         end = float(rows[-2]["vwin_final_avg_v"]) + .005
@@ -443,7 +465,7 @@ class SustainedTrace(unittest.TestCase):
             points = work / "width.csv"
             points.write_text(f"{TAG},a,0.18,50000000,0.00002\n")
             args = argparse.Namespace(work=work, fref=50e6, netlist=t.SNAPSHOT, points=points, shard="0/1",
-                                      shard_by_corner=False, legacy_starts=False, stim="pfd", trace=True,
+                                      shard_by_corner=False, split_signs=False, legacy_starts=False, stim="pfd", trace=True,
                                       trtol=1, gear=False, pwl=False, timeout=1800)
             t.cmd_ladder_build(args)
             (work / "pinned-request").symlink_to(work / "request", target_is_directory=True)
@@ -477,6 +499,9 @@ class SustainedTrace(unittest.TestCase):
             return io.StringIO("\n".join(lines))
         (cycle, rows), = sustained.periods(trace(), ("pa", "na"), 1, 2)
         self.assertEqual((cycle, rows[0][0], rows[-1][0]), (1, 1, 2))
+        single = io.StringIO("\n".join(" ".join(line.split()[:5]) for line in trace()))
+        (cycle, isolated), = sustained.periods(single, ("pa",), 1, 2)
+        self.assertEqual(isolated, [sample[:5] for sample in rows])
         good, bad = (sustained.cycle_stats(rows, i, 3, .2) for i in (1, 5))
         self.assertAlmostEqual(good[0], .2)
         self.assertTrue(good[-1])

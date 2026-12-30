@@ -236,6 +236,16 @@ def pfd_cells():
     return re.sub(r"\b(nand2_hv|inv_hv)\b", r"pfd_\1", pfd)
 
 
+def point_copies(start, sign="both"):
+    copies = STARTS[start][1]
+    return {"both": copies, "pos": copies[:1], "neg": copies[1:]}[sign]
+
+
+def ladder_id(tag, freq, start, frac, sign):
+    point = f"{tag}_{FL[freq]}_{start}_f{round(frac * 1e5):05d}"
+    return point if sign == "both" else f"{point}_{sign}"
+
+
 def pfd_clock(pin, vsup, period, offset, stop, pwl):
     """Same 100 ps edges and quarter-period high time in either representation."""
     source = f"V{pin} {pin} 0 "
@@ -250,11 +260,11 @@ def pfd_clock(pin, vsup, period, offset, stop, pwl):
     return lines
 
 
-def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False, pwl=False):
+def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False, pwl=False, sign="both"):
     if (trace or pwl) and stim != "pfd":
         raise ValueError("clock tracing or PWL stimulus requires PFD drive")
     v, T = cor[4], 1 / fref
-    copies = STARTS[start][1]
+    copies = point_copies(start, sign)
     tau = frac * T
     L = d._header(cor, "settled ladder point, %s start" % STARTS[start][0], d.PDKV_BATCH, issue="#762")
     L += [net, "Vsub sub! 0 0", "Vdd vdd 0 dc %g" % v]
@@ -369,19 +379,22 @@ def cmd_ladder_build(a):
             continue
         cor = cor_of[tag]
         tstop = (int(seconds * fref) + 4) / fref
-        uid = "%s_%s_%s_f%05d" % (tag, FL[fref], start, round(frac * 1e5))
-        if uid in meta:
-            raise ValueError("duplicate point in one request: " + uid)
         # RECORD-001/002 decks started at 0.7 V and VDD - 0.5 V
         v0 = (0.7 if start == "a" else round(cor[4] - 0.5, 3)) if a.legacy_starts else None
-        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace, pwl=a.pwl)
-        if a.trtol is not None:
-            deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
-        if a.gear:
-            deck = deck.replace(d.SOLVER, d.SOLVER + " method=gear maxord=2")
-        units.append((uid, deck))
-        meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
-                         windows=list(d.signl_windows(tstop, fref)))
+        for sign in (("pos", "neg") if a.split_signs else ("both",)):
+            uid = ladder_id(tag, fref, start, frac, sign)
+            if uid in meta:
+                raise ValueError("duplicate point in one request: " + uid)
+            deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace, pwl=a.pwl, sign=sign)
+            if a.trtol is not None:
+                deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
+            if a.gear:
+                deck = deck.replace(d.SOLVER, d.SOLVER + " method=gear maxord=2")
+            units.append((uid, deck))
+            meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
+                             windows=list(d.signl_windows(tstop, fref)))
+            if sign != "both":
+                meta[uid]["sign"] = sign
     emit(a.work, units, meta, a.netlist, net, a.timeout, max_workers=16,
          outputs=("trace.tsv",) if a.trace else ())
 
@@ -473,7 +486,7 @@ def collect(works, rule="bounded"):
         verify_results(work, meta)
         for uid, m in meta.items():
             cor, fref = m["corner"], m["fref"]
-            copies = STARTS[m["start"]][1]
+            copies = point_copies(m["start"], m.get("sign", "both"))
             g = d.signl_measures(work, uid, *m["windows"], copies)
             for c in copies:
                 head = [uid, d.tag_of(cor), *cor, "%.6g" % fref, "%.6g" % (m["frac"] / fref * 1e9),
@@ -756,7 +769,7 @@ def drive_duties(work):
     verify_results(work, meta)
     out = {}
     for uid, m in meta.items():
-        copies = STARTS[m["start"]][1]
+        copies = point_copies(m["start"], m.get("sign", "both"))
         # the duty must come from the same attempt that signl_measures grades
         for run in (work / "out", work / "retry" / "out"):
             stdout = d.stdout_of(run, uid)
@@ -901,6 +914,7 @@ def main():
     p.add_argument("--timeout", type=int, default=1800, help="per-deck engine time limit in seconds")
     p.add_argument("--shard-by-corner", action="store_true",
                    help="keep all widths and both starts of each corner on the same shard")
+    p.add_argument("--split-signs", action="store_true", help="simulate each phase-error sign in its own deck")
     p.add_argument("--pwl", action="store_true", help="spell out each REF/FB edge for a PFD solver retry")
     p.add_argument("--gear", action="store_true", help="use Gear integration of order at most two")
     p.add_argument("--trace", action="store_true", help="retain both native PFD trajectories in trace.tsv")

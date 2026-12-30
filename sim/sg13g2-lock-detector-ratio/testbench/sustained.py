@@ -110,22 +110,22 @@ def checkpoint(first, cycles):
 def read_trace(path, copies, meta, completed=False):
     freq, frac, supply = meta["fref"], meta["frac"], meta["corner"][4]
     stride = max(4, round(freq * CHECKPOINT_S))
-    blocks = [[], []]
-    pending = [[], []]
+    blocks = [[] for _ in copies]
+    pending = [[] for _ in copies]
     first = 1
     with path.open() as stream:
         stop = round(meta["tstop"] * freq) if completed else None
         for cycle, points in periods(stream, copies, freq, stop):
-            for i in range(2):
+            for i in range(len(copies)):
                 pending[i].append(cycle_stats(points, 1 + 4 * i, supply, frac))
             # Leave at least four cycles in the final block of a complete run.
             end = cycle + 1
             remaining = round(meta["tstop"] * freq) - end
             if len(pending[0]) == stride and remaining >= 4:
-                for i in range(2):
+                for i in range(len(copies)):
                     blocks[i].append(checkpoint(first, pending[i]))
-                first, pending = end, [[], []]
-    for i in range(2):
+                first, pending = end, [[] for _ in copies]
+    for i in range(len(copies)):
         if pending[i]:
             blocks[i].append(checkpoint(first, pending[i]))
     return blocks
@@ -143,7 +143,10 @@ def collect(work, models):
         unit = work / "out" / uid
         tag = bench.d.tag_of(m["corner"])
         freq, frac, start = m["fref"], m["frac"], m["start"]
-        if uid != f"{tag}_{bench.FL[freq]}_{start}_f{round(frac*1e5):05d}":
+        polarity = m.get("sign", "both")
+        copies = bench.point_copies(start, polarity)
+        signs = ["pos" if c[0] == "p" else "neg" for c in copies]
+        if uid != bench.ladder_id(tag, freq, start, frac, polarity):
             raise ValueError(f"{uid}: metadata identifying the operating point changed")
         deck = work / "pinned-request" / (uid + ".sp")
         deck_text = deck.read_text()
@@ -152,7 +155,7 @@ def collect(work, models):
         digest = sha(deck)
         identity = [tag, "%g" % freq, bench.STARTS[start][0], "%.5f" % frac, repr(m["tstop"])]
         if not (unit / "unit.json").exists():
-            for sign in ("pos", "neg"):
+            for sign in signs:
                 yield [uid, digest, "NA", *identity[:2], sign, *identity[2:], "missing receipt",
                        1, 1, *(["NA"] * (len(DATA) - 2))]
             continue
@@ -170,15 +173,15 @@ def collect(work, models):
         log = (stdout + stderr).lower()
         if "simulation(s) aborted" in log or "timestep too small" in log:
             status = "aborted"
-        blocks = [[], []]
+        blocks = [[] for _ in copies]
         trace = unit / "trace.tsv"
         trace_digest = receipt["output_sha256"].get("trace.tsv", "NA")
         if trace.exists():
             if sha(trace) != trace_digest:
                 raise ValueError(f"{uid}: trace digest mismatch")
-            blocks = read_trace(trace, bench.STARTS[m["start"]][1], m, completed=status == "pass")
+            blocks = read_trace(trace, copies, m, completed=status == "pass")
         # Keep interrupted traces for diagnosis, never as settled endpoints.
-        for sign, rows in zip(("pos", "neg"), blocks):
+        for sign, rows in zip(signs, blocks):
             if status == "pass" and (not rows or rows[-1][1] != round(m["tstop"] * m["fref"])):
                 raise ValueError(f"{uid}: successful unit lacks the end of the trajectory")
             for row in rows or [[1, 1] + ["NA"] * (len(DATA) - 2)]:
@@ -186,7 +189,7 @@ def collect(work, models):
 
 
 POINT = IDENTITY + ["cycles_observed", "bad_drive_cycles", "state", "settled", "evidence",
-                    "bounded_final", "contradicted_calls", "max_effective_tau_us", "confirmed_for_us"]
+                    "bounded_final", "contradicted_calls", "max_effective_tau_us", "confirmed_for_us", "excess_travel_v"]
 
 
 def decay_times(states, stops, mean, freq):
@@ -202,6 +205,23 @@ def decay_times(states, stops, mean, freq):
                 and min(abs(old), abs(new)) > bench.DRIFT_RES):
             taus[i] = -dt / freq / math.log(new / old) if abs(new) < abs(old) else math.inf
     return taus
+
+
+def travel_excess(states, mean, away, freq):
+    """Measured approach minus the 40 us projection, on each uninterrupted rail."""
+    excess = {}
+    for i, state in enumerate(states[:-1]):
+        if state == "TOG" or states[i + 1] != state or away[i] > bench.DRIFT_RES:
+            continue
+        direction = -1 if state == "IN" else 1
+        largest = 0.
+        for j in range(i + 1, len(states)):
+            if states[j] != state:
+                break
+            largest = max(largest, direction * (mean[j] - mean[i]))
+        projected = max(abs(away[i]), bench.DRIFT_RES) * bench.TAU_MAX * freq / 2
+        excess[i] = largest - projected
+    return excess
 
 
 def point(blocks, vsup, thresholds, imax):
@@ -244,6 +264,7 @@ def point(blocks, vsup, thresholds, imax):
         stops.append(end)
     state = states[-1] if states else "NA"
     taus = decay_times(states, stops, mean, freq)
+    excess = travel_excess(states, mean, away, freq)
     # RECORD-003 makes its prediction on the last two cycles, even when the
     # wider checkpoint includes a transition. Compare like windows for reversals.
     contradicted = sum(call and any(s not in (st, "TOG") for s in window_states[k+1:])
@@ -269,6 +290,7 @@ def point(blocks, vsup, thresholds, imax):
         # final rail can confirm a prediction, including when checking rule (a).
         start = 1 + max((i for i, st in enumerate(states) if st != state), default=-1)
         tail_taus = [tau for j, tau in taus.items() if j >= start + 2]
+        tail_overshoot = any(v > 0 for j, v in excess.items() if j >= start)
         direction = 1 if state == "IN" else -1
         mean_steps = [direction * (b - a) for a, b in zip(mean, mean[1:])]
         for i in range(start, len(states) - 1):
@@ -276,24 +298,22 @@ def point(blocks, vsup, thresholds, imax):
                     and min(mean_steps[i:]) >= -bench.DRIFT_RES):
                 why, settled = "moving away, sustained rail", 1
                 break
-            if not bounded[i] or stops[-1] - stops[i] < round(bench.TAU_MAX * freq):
+            if i not in excess or not bounded[i] or stops[-1] - stops[i] < round(bench.TAU_MAX * freq):
                 continue
             # Require resolved decay on this rail of this copy. A slower measured
             # decay invalidates the 40 us assumption anywhere on this rail.
-            if not tail_taus or max(tail_taus) > bench.TAU_MAX:
+            if not tail_taus or max(tail_taus) > bench.TAU_MAX or tail_overshoot:
                 continue
-            # Compare the projected remaining travel with the observed approach
-            # to the flip at each later checkpoint on the same uninterrupted rail.
-            projected = max(abs(away[i]), bench.DRIFT_RES) * bench.TAU_MAX * freq / 2
-            if max(direction * (mean[i] - v) for v in mean[i:]) <= projected:
-                why, settled = "bounded call confirmed over 40 us", 1
-                break
+            why, settled = "bounded call confirmed over 40 us", 1
+            break
         if settled:
             confirmed_for = "%.6g" % ((stops[-1] - stops[i]) / freq * 1e6)
     max_tau = "%.5g" % (max(taus.values()) * 1e6) if taus else "NA"
     if max_tau == "inf":
         max_tau = "nondecaying"
-    return identity + [end - 1, bad if end > 1 else "NA", state, settled, why, legacy, contradicted, max_tau, confirmed_for]
+    excess_v = "%.6g" % max(0., max(excess.values())) if excess else "NA"
+    return identity + [end - 1, bad if end > 1 else "NA", state, settled, why, legacy, contradicted,
+                       max_tau, confirmed_for, excess_v]
 
 
 def replay(path, points_path, trips_path):
