@@ -857,7 +857,7 @@ class Verifier:
 DEFAULT_FLOORPLAN_STRATEGY = "single_row"
 
 FLOORPLAN_STRATEGIES: dict[str, str] = {
-    "vco": "weighted_anneal",
+    "vco": "fixed_row",
     "divider_chain": "cell_locality",
 }
 
@@ -889,8 +889,54 @@ def vco_net_weight(net: str) -> float:
     return 0.1
 
 
-#: Net weights of the blocks placed by `weighted_anneal`.
-ANNEAL_NET_WEIGHTS = {"vco": vco_net_weight}
+def _vco_row_order() -> tuple[str, ...]:
+    """The declared left-to-right `vco` row (issue #759).
+
+    The five stages' switching pairs abut in ring order, with the buffer's
+    first inverter next to `ring1`'s driver, so each ring net crosses as few
+    device groups as possible. The stage current sources (`XMPH`, `XMNT`)
+    flank that core, and the bias circuit takes the two ends of the row, which
+    keeps the current sources near the middle of the supply rails.
+    """
+
+    def stage(pattern: str, *indices: int) -> list[str]:
+        return [pattern.format(i) for i in indices]
+
+    header, tail = "vco_pfet_w10_l0p5_XS{}", "vco_nfet_w4_l0p5_XS{}"
+    pairs = [
+        name.format(i)
+        for i in range(1, 6)
+        for name in ("vco_nfet_w2_l0p28_XS{}", "vco_pfet_w5_l0p28_XS{}")
+    ]
+    return (
+        "vco_resrppd_w1_l60",
+        "vco_nfet_w4_l0p3_XBIAS",
+        "vco_resrppd_w1_l30",
+        "vco_nfet_w8_l1_XBIAS",
+        "vco_resrhigh_w0p5_l8",
+        "vco_nfet_w4_l0p5_XBUF2",
+        "vco_pfet_w10_l0p5_XBUF2",
+        *stage(tail, 1),
+        *stage(header, 1, 2),
+        *stage(tail, 2, 3),
+        *stage(header, 3),
+        "vco_nfet_w4_l0p5_XMBN1",
+        "vco_pfet_w8p5_l0p5_XMBP1",
+        *pairs,
+        *stage(header, 4),
+        *stage(tail, 4, 5),
+        *stage(header, 5),
+        "vco_nfet_w2_l1_XBIAS",
+        "vco_pfet_w3_l1_XBIAS",
+        "vco_pfet_w6_l1_XBIAS",
+        "vco_nfet_w4_l1_XBIAS",
+        "vco_pfet_w10_l1_XBIAS",
+    )
+
+
+#: Declared group order and net weights of the blocks placed by `fixed_row`.
+FIXED_ROW_ORDERS: dict[str, tuple[str, ...]] = {"vco": _vco_row_order()}
+FIXED_ROW_NET_WEIGHTS = {"vco": vco_net_weight}
 
 #: Largest placement group the cell split draws, in devices. A cell's
 #: members are cut into chunks of consecutive sub-blocks up to this size, so
@@ -1232,7 +1278,7 @@ def build_block(
         row_groups = [g for g in drawn_groups if g["kind"] not in off_row_kinds]
         ordered_groups = row_groups
         spacing = GROUP_SPACING_OVERRIDES_UM.get(block["name"], GROUP_SPACING_UM)
-        if strategy in ("locality", "cell_locality", "weighted_anneal"):
+        if strategy in ("locality", "cell_locality", "fixed_row"):
             sizes_for_plan = [
                 (g["id"], *group_size_um(g)) for g in row_groups
             ]
@@ -1246,14 +1292,15 @@ def build_block(
                     cell_weights=CELL_WEIGHTS[block["name"]],
                     net_weight_overrides=NET_WEIGHT_OVERRIDES[block["name"]],
                 )
-            elif strategy == "weighted_anneal":
-                floorplan = cmos5l_floorplan.weighted_anneal_floorplan(
+            elif strategy == "fixed_row":
+                floorplan = cmos5l_floorplan.fixed_row_floorplan(
                     row_groups,
                     geometries,
                     sizes_for_plan,
                     spacing,
                     collect=collect_terminals,
-                    weight_of=ANNEAL_NET_WEIGHTS[block["name"]],
+                    order=FIXED_ROW_ORDERS[block["name"]],
+                    weight_of=FIXED_ROW_NET_WEIGHTS[block["name"]],
                 )
             else:
                 floorplan = cmos5l_floorplan.locality_floorplan(
@@ -1288,7 +1335,7 @@ def build_block(
             )
         terminals, port_notes = collect_terminals(ordered_groups, geometries, origins)
         if off_row and floorplan is not None:
-            # Keep the annealer's row cost, but predict the actual route with
+            # Predict the actual route with
             # the capacitor's downward risers and any extra trunk span.
             floorplan.update(
                 cmos5l_floorplan.wire_metrics(channel_y0, terminals, floorplan["track_order"])
@@ -1331,8 +1378,8 @@ def build_block(
                 "track_order": floorplan["track_order"],
                 "passes": floorplan["passes"],
             }
-            if strategy == "weighted_anneal":
-                for key in ("net_weights", "track_order_source", "anneal"):
+            if strategy == "fixed_row":
+                for key in ("net_weights", "track_order_source"):
                     compose["floorplan"][key] = floorplan[key]
                 compose["cell_split_groups"] = block.get("cell_split_groups")
             if strategy == "cell_locality":
@@ -1478,7 +1525,7 @@ def main(argv: list[str] | None = None) -> int:
     cell_splits = {}
     for block in plan["blocks"]:
         strategy = FLOORPLAN_STRATEGIES.get(block["name"])
-        if strategy in ("cell_locality", "weighted_anneal"):
+        if strategy in ("cell_locality", "fixed_row"):
             lineage = cmos5l_floorplan.split_block_groups_by_cell(
                 block,
                 CELL_GROUP_MAX_DEVICES if strategy == "cell_locality" else None,
