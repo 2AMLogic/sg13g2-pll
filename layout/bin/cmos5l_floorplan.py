@@ -210,6 +210,7 @@ def _wire_cost(
     channel_y0_um: float,
     terminals: Sequence[Any],
     track_order: list[str],
+    reuse_tracks: bool = False,
 ) -> tuple[float, dict[str, float]]:
     """The router's own span + riser arithmetic over drawn terminals, with
     the tracks assigned in ``track_order``.
@@ -228,7 +229,7 @@ def _wire_cost(
     for terminal in terminals:
         by_net.setdefault(terminal.net, []).append(terminal)
 
-    track_index = {net: index for index, net in enumerate(track_order)}
+    track_index = route.track_indices(by_net, track_order, reuse_tracks)
 
     total = 0.0
     per_net: dict[str, float] = {}
@@ -1215,6 +1216,7 @@ def cell_locality_floorplan(
     *,
     cell_weights: dict[str, float],
     net_weight_overrides: dict[str, float],
+    reuse_tracks: bool = False,
     iterations: int = ANNEAL_ITERATIONS,
     seed: int = ANNEAL_SEED,
 ) -> FloorplanResult:
@@ -1320,7 +1322,7 @@ def cell_locality_floorplan(
     track_order = sorted(
         pins, key=lambda net: (ranks[net], -weights[net], -pins[net], net)
     )
-    total, per_net = _wire_cost(channel_y0, terminals, track_order)
+    total, per_net = _wire_cost(channel_y0, terminals, track_order, reuse_tracks)
 
     return {
         "strategy": "cell_locality",

@@ -1270,14 +1270,17 @@ def build_block(
     block_lvs: dict[str, Any] | None = None
 
     if drawn_groups:
-        strategy = FLOORPLAN_STRATEGIES.get(block["name"], DEFAULT_FLOORPLAN_STRATEGY)
+        strategy = block.get("floorplan_strategy") or FLOORPLAN_STRATEGIES.get(block["name"], DEFAULT_FLOORPLAN_STRATEGY)
         floorplan: dict[str, Any] | None = None
         track_order: list[str] | None = None
-        off_row_kinds = OFF_ROW_GROUP_KINDS.get(block["name"], ())
+        reuse_tracks = block["name"] == "divider_chain"
+        off_row_kinds = OFF_ROW_GROUP_KINDS.get(block["name"], ()) if strategy == "fixed_row" else ()
         off_row = [g for g in drawn_groups if g["kind"] in off_row_kinds]
         row_groups = [g for g in drawn_groups if g["kind"] not in off_row_kinds]
         ordered_groups = row_groups
-        spacing = GROUP_SPACING_OVERRIDES_UM.get(block["name"], GROUP_SPACING_UM)
+        spacing = GROUP_SPACING_UM
+        if strategy == "fixed_row":
+            spacing = GROUP_SPACING_OVERRIDES_UM.get(block["name"], spacing)
         if strategy in ("locality", "cell_locality", "fixed_row"):
             sizes_for_plan = [
                 (g["id"], *group_size_um(g)) for g in row_groups
@@ -1289,6 +1292,7 @@ def build_block(
                     sizes_for_plan,
                     spacing,
                     collect=collect_terminals,
+                    reuse_tracks=reuse_tracks,
                     cell_weights=CELL_WEIGHTS[block["name"]],
                     net_weight_overrides=NET_WEIGHT_OVERRIDES[block["name"]],
                 )
@@ -1347,6 +1351,7 @@ def build_block(
             channel_y0,
             incomplete_nets=undrawn_net_notes(block),
             track_order=track_order,
+            reuse_tracks=reuse_tracks,
         )
         gds_name = f"{block['cell_name']}.gds"
         dev.write_cell(builder, block["cell_name"], out_dir / gds_name)
@@ -1499,6 +1504,8 @@ def main(argv: list[str] | None = None) -> int:
         dest="blocks",
         help="build only this block (repeatable; default: every block)",
     )
+    ap.add_argument("--vco-floorplan", choices=("locality", "fixed_row"),
+                    help="select the VCO routing recipe when reproducing a mixed-block record")
     ap.add_argument("--klt", default="klt")
     ap.add_argument("--deck", default=DEFAULT_DECK)
     ap.add_argument("--pdk", default=DEFAULT_PDK)
@@ -1525,6 +1532,8 @@ def main(argv: list[str] | None = None) -> int:
     cell_splits = {}
     for block in plan["blocks"]:
         strategy = FLOORPLAN_STRATEGIES.get(block["name"])
+        if block["name"] == "vco" and args.vco_floorplan:
+            strategy = block["floorplan_strategy"] = args.vco_floorplan
         if strategy in ("cell_locality", "fixed_row"):
             lineage = cmos5l_floorplan.split_block_groups_by_cell(
                 block,
