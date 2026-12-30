@@ -88,7 +88,13 @@ endpoint and baseline rows have provisional worker attribution.
 [RECORD-010](../../records/RECORD-010-comparison-partial-brackets.md) holds the
 first common-closure increment: 864 of 1,440 coarse points and part of the
 refinements, under `<design>/record-010/`. Replay it with
-`python3 -IB testbench/replay_record_010.py`. No `firstfail` unit has run yet.
+`python3 -IB testbench/replay_record_010.py`.
+
+[RECORD-011](../../records/RECORD-011-comparison-complete-brackets.md) completes
+the sweep: all 1,440 coarse points, the 90 cell bounds and the first departing
+stage of every bracketed cell. Its `<design>/record-011/` holds only the new
+launches, and `python3 -IB testbench/replay_record_011.py` overlays them on
+`record-010/`. A follow-up run adds its own directory in the same way.
 
 ### Rendering and submitting the decks
 

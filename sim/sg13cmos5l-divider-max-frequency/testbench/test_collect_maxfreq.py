@@ -999,5 +999,16 @@ class SupplyCurrent(unittest.TestCase):
         self.assertNotIn("vdd_div_draw_a", art)
 
 
+import pathlib  # noqa: E402
+
+class Record011ReplayTest(unittest.TestCase):
+    def test_replay_matches_archived_cell_table(self):
+        here = pathlib.Path(__file__).resolve().parent
+        out = subprocess.check_output([sys.executable, "-IB", str(here / "replay_record_011.py")],
+                                      stderr=subprocess.DEVNULL)
+        table = here.parent / "corners/frontends/record-011-cells.csv"
+        self.assertEqual(out, table.read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()

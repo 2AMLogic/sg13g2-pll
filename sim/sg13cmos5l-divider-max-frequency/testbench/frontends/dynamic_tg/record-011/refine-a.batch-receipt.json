@@ -1,0 +1,29 @@
+{
+  "allocation_confirmed": true,
+  "completed_at": "2026-12-30T07:51:53.522322+00:00",
+  "deck_inputs": {
+    "n127_mos_ff_27c_3v3_f1552_r": "bdb594f5f75930cb77f7ec53d5dfb2fd9e6d1336299c0dda63fbff4504b28f11",
+    "n127_mos_sf_27c_3v3_f1424_r": "0488709932ac0204ab9be38cdddec6970aed8646f84a79ffeb2068e8e84be503",
+    "n127_mos_sf_27c_3v3_f1440_r": "a72a46935a043769c79d41e05a94b35b3b77b7a448c17cd38db91927dd57ca78",
+    "n127_mos_sf_27c_3v3_f1456_r": "b4bbc6ed5e0c175eae5ee3f991418b79793b5cfd575ceb3110b18da3f33f28f5",
+    "n127_mos_ss_27c_3v3_f1232_r": "e25a73a38827b129f19748d643e096db45c4f7c3d24ce72547f517af644afc97",
+    "n127_mos_ss_27c_3v3_f1248_r": "1122f8942315c30b68b3ecd8f7b188c63f1de533c39ac4c161efecb8b4e68a87",
+    "n127_mos_ss_27c_3v3_f1264_r": "d2370b88fde04ced63d629613622a4f01f59f57036f5649c76ea71a350116288",
+    "n127_mos_tt_27c_3v3_f1360_r": "c823086ca113b0a4dfcebccbaf2f423e939a89b179ec8333d0c88b8996667fa8",
+    "n127_mos_tt_27c_3v3_f1376_r": "c167b82f8562495b76b938e912242998ec4521a9a06b9897362bf62769d3b6bd",
+    "n127_mos_tt_27c_3v3_f1392_r": "15b8b194ab8065eb39da65aeecd5092f7d7d7a1ecd83706b78b2b985b9e8337e"
+  },
+  "job_id": "klt-sim-5e2b5bdf738c",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-30T07:43:16.670260+00:00",
+  "location": {
+    "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+    "jobs_prefix": "jobs",
+    "profile": "batch-runner-submit",
+    "region": "us-east-1"
+  },
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "b6011a917c48a4ed831677484d896c7a0933462da5e56467a38d1ec7a2364ece",
+  "state": "done"
+}

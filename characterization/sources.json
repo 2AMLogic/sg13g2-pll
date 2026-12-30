@@ -10348,16 +10348,19 @@
     "The retimed FB captures every settled DIVOUT edge at k+1 at 6 of 9 corners and at k+2 at mos_ss/27 C and mos_tt/125 C; at mos_tt/27 C/2.97 V the dynamic_tg N=127 falling edge captures at k+2 and every other edge at k+1.",
     "No candidate is carried forward: no design divides exactly for every N at 1562 MHz, so the all-code sweep and any schematic change stay open in #514. The 1.25x-AOI31 screen (dynamic_tg_sized) was refused by the fleet (batch_no_capacity) in this pass and is unscored.",
     "RECORD-009 replays the 180 comparison endpoints from RECORD-004/005 and eight baseline coarse observations at four distinct 640 MHz points. The archived jobs lack worker include hashes. These observations remain provisional and contribute no common-closure frequency bracket.",
-    "RECORD-010 adds 864 of the 1440 comparison coarse points with worker-verified DUT, model and OSDI hashes, plus 54 refinement points: of 90 design/corner/code cells, 28 are exact at all 16 frequencies, 17 are bracketed to 16 MHz, 7 have an unrefined boundary and 38 are incomplete. No per-stage first-failure diagnostic has run (issue #514)."
+    "RECORD-010 adds 864 of the 1440 comparison coarse points with worker-verified DUT, model and OSDI hashes, plus 54 refinement points: of 90 design/corner/code cells, 28 are exact at all 16 frequencies, 17 are bracketed to 16 MHz, 7 have an unrefined boundary and 38 are incomplete. No per-stage first-failure diagnostic has run (issue #514).",
+    "RECORD-011 completes the comparison sweep: all 1440 coarse points with worker-verified inputs. Of 90 design/corner/code cells, 51 are exact at all 16 coarse frequencies (640 to 1562 MHz) and 39 have a first failure bracketed to 16 MHz, with XD0 the first stage to depart in each. No comparison is attributed against the provisional tspc_mstg_xd2 observations (issue #514)."
    ],
    "record_sha256": "f08bfa6ffd41ea88803196293bc20dcde4d7098a262635aa75ea8cf18a72d12c",
    "extra_records": [
     "sim/sg13cmos5l-divider-max-frequency/records/RECORD-009-comparison-history.md",
-    "sim/sg13cmos5l-divider-max-frequency/records/RECORD-010-comparison-partial-brackets.md"
+    "sim/sg13cmos5l-divider-max-frequency/records/RECORD-010-comparison-partial-brackets.md",
+    "sim/sg13cmos5l-divider-max-frequency/records/RECORD-011-comparison-complete-brackets.md"
    ],
    "extra_records_sha256": [
     "b19b9d5ebcf84693300f508bffc41eb1a7146155e73e6155dee5c8fa2dc54507",
-    "ef2e177086d8a9e32a3a210ac22d470012181d07d7b29af2b4056676e46373ba"
+    "ef2e177086d8a9e32a3a210ac22d470012181d07d7b29af2b4056676e46373ba",
+    "7e0f2f920e573432e75a2835afbbe0b6e03037f73603e6e2f1db58eb182c020a"
    ]
   },
   {
