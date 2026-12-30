@@ -139,7 +139,7 @@ MOS_DECK = {"name": "sg13cmos5l",
 # well_requires_boxes / well_excludes_boxes (klayout-tools#2540), which the
 # grading build (e6284fbe62e2) predates -- and silently ignores as unknown
 # keys. #195 ran cp at klayout-tools 1eb3e4bfd0f5 for that reason; since #683
-# (the DR-010 Amendment 1 redraw) cp runs at the repo's pinned klt 0.8.0
+# (the DR-010 Amendment 1 redraw) cp runs at the then-pinned klt 0.8.0
 # release, which carries the box selectors and is the build behind the item-7
 # klt pex envelopes and the divider's ERC reads. Pinned by version AND
 # bundled-deck hash.

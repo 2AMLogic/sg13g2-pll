@@ -135,23 +135,43 @@ class Cov(unittest.TestCase):
         good = lambda mm: chk.check_manifest(self._write(mm), REC)  # noqa: E731
         self.assertEqual(good(m), [])
         bad = json.loads(json.dumps(m))
-        bad["evidence"]["3"]["content_hash"] = "sha256:" + "0" * 64
+        bad["evidence"]["3.digital"]["content_hash"] = "sha256:" + "0" * 64
         self.assertTrue(good(bad))
         bad = json.loads(json.dumps(m))
-        bad["evidence"]["3"]["command"][2] = str(self.tmp / "nope.gds")
+        bad["evidence"]["3.digital"]["command"][2] = str(self.tmp / "nope.gds")
         self.assertTrue(good(bad))
         bad = json.loads(json.dumps(m))
-        bad["evidence"]["3"]["command"][-1] = "json"
-        i = bad["evidence"]["3"]["command"].index("--deck")
-        bad["evidence"]["3"]["command"][i + 1] = "other"
+        bad["evidence"]["3.digital"]["command"][-1] = "json"
+        i = bad["evidence"]["3.digital"]["command"].index("--deck")
+        bad["evidence"]["3.digital"]["command"][i + 1] = "other"
         self.assertTrue(good(bad))
         # divider content differing from the record's divider GDS
         other = self.tmp / "pll_divider_chain.gds"
         other.write_bytes(b"x")
         bad = json.loads(json.dumps(m))
-        bad["evidence"]["3"]["command"][2] = str(other)
-        bad["evidence"]["3"]["content_hash"] = chk.sha256_file(other)
+        bad["evidence"]["3.digital"]["command"][2] = str(other)
+        bad["evidence"]["3.digital"]["content_hash"] = chk.sha256_file(other)
         self.assertTrue(good(bad))
+
+    def test_analog_citation_binding(self):
+        m = json.loads(MANIFEST.read_text())
+        errs = lambda mm: chk.check_manifest(self._write(mm), REC)  # noqa: E731
+        # the divider stream cited for the analog partition (the pre-#756 shape)
+        bad = json.loads(json.dumps(m))
+        bad["evidence"]["3.analog"] = bad["evidence"]["3.digital"]
+        self.assertTrue(errs(bad))
+        # another analog block than the stream 2.analog attests
+        bad = json.loads(json.dumps(m))
+        bad["evidence"]["3.analog"]["command"][2] = f"{REC}/pll_vco.gds"
+        bad["evidence"]["3.analog"]["content_hash"] = chk.sha256_file(Path(REC) / "pll_vco.gds")
+        self.assertTrue(any("2.analog attests" in e for e in errs(bad)))
+        for key in ("3.analog", "3.digital"):
+            bad = json.loads(json.dumps(m))
+            bad["evidence"].pop(key)
+            self.assertTrue(errs(bad), key)
+        bad = json.loads(json.dumps(m))
+        bad["evidence"]["3"] = bad["evidence"]["3.digital"]
+        self.assertTrue(errs(bad))
 
     def test_record_citations_must_resolve_into_the_record(self):
         # 4.digital rejoins 2.analog/2.digital/4.analog since #519: a digital

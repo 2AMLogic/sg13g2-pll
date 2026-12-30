@@ -4,11 +4,11 @@
   "evidence": {
     "1.analog": {
       "file": "manifests/inventories/item-1.envelope.json",
-      "content_hash": "sha256:b832518cc429b638acd79ebb4e0aa198ee8da94e5a65ea79cb70dd5764e0c056"
+      "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79"
     },
     "1.digital": {
       "file": "manifests/inventories/item-1.envelope.json",
-      "content_hash": "sha256:b832518cc429b638acd79ebb4e0aa198ee8da94e5a65ea79cb70dd5764e0c056"
+      "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79"
     },
     "2.analog": {
       "file": "layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2/extract.pll_lock_detector.json",
@@ -20,7 +20,19 @@
       "pointer": "/response",
       "content_hash": "sha256:7a6e5b3e85ba11c7324115fcbb60fec17e3c8803742ce12a896374874b0d0d28"
     },
-    "3": {
+    "3.analog": {
+      "command": [
+        "klt",
+        "drc",
+        "layout/sg13cmos5l-pll/reports/20261225-163316-cc8284e2/pll_lock_detector.gds",
+        "--deck",
+        "sg13cmos5l",
+        "--format",
+        "json"
+      ],
+      "content_hash": "sha256:54bea524f81541c7c3be3fdad14423acf47eb7a0972c07932701c3e691ac2afc"
+    },
+    "3.digital": {
       "command": [
         "klt",
         "drc",

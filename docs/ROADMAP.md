@@ -15,7 +15,7 @@ generated label-state view. This file says what comes next and why.
 ## Where it stands
 
 Tier report: `tier: null`, **11 of 22 T1 items met** (11 items x analog and digital partition),
-graded by `klt signoff` 0.8.0 and byte-compared in CI (`.github/workflows/signoff.yml`).
+graded by `klt signoff` 0.10.15 and byte-compared in CI (`.github/workflows/signoff.yml`).
 Tracker: #6.
 
 | T1 item | Analog | Digital | State behind it |

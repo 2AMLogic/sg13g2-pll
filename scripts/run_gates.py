@@ -19,7 +19,7 @@ The remaining scope line: python3 gates reach this list via the inventory,
 while a non-python3 gate is not inventoried -- this runner accepts only
 `python3` entries, so a bash gate has no inventoried path and is mirrored
 through TAIL, by hand, with a reason. `klt signoff --attest` can carry a
-non-python3 argv (measured at the CI pin, klayout-tools==0.8.0, issue
+non-python3 argv (measured with klayout-tools==0.8.0, then the CI pin, issue
 #486), so keeping the bash gate out is a scope choice (#483 option 1),
 not a tool limit. No parser of invocation text at all: each `argv`
 is taken verbatim as a token list, and the only
@@ -95,7 +95,7 @@ TAIL = (
                   "runner's python3 rule are python3-only, so it is kept "
                   "out of the inventory and mirrored here by hand -- a "
                   "scope choice (#483 option 1), not a klt limit: klt 0.8.0 "
-                  "attest can carry a non-python3 argv (measured at the CI "
+                  "attest can carry a non-python3 argv (measured at the then "
                   "pin, issue #486).",
     },
 )

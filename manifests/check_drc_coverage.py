@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Item 3 coverage gate: every composed block's committed DRC wrapper report.
 
-manifests/sg13g2-pll.json grades T1 item 3 from ONE live command (klt drc on
-the divider GDS). That sample must not conceal a missing, failed, violating or
+manifests/sg13g2-pll.json grades T1 item 3 from one live `klt drc` command per
+partition (3.analog on an analog block, 3.digital on the divider). Each sample must not conceal a missing, failed, violating or
 stale sibling, so this gate resolves the authoritative six-block layout record
 from the manifest's existing LVS/layout citations (the directory of the 4.analog
 citation, cross-checked against the other 1/2/4 citations) and requires, for
@@ -18,10 +18,11 @@ each of pfd, cp, loop_filter, vco, lock_detector, divider_chain:
     non-empty -- the curated starter deck is NOT required to be complete),
     nothing_checked is not true, and some layers/rules were checked.
 
-It also verifies the live item-3 divider command binds to the same divider
-content: the command's GDS exists, its sha256 equals the citation's
-content_hash and the record's divider GDS hash (the immutable record path may
-differ), and the deck matches the sibling reports' deck. Stdlib only.
+It also verifies each live item-3 command binds to the record's content: the
+command's GDS exists, its sha256 equals the citation's content_hash and the
+record's GDS hash for that block (the immutable record path may differ), the
+deck matches that sibling report's deck, and 3.analog runs on the stream
+2.analog attests. Stdlib only.
 Exit 0 = pass, 1 = fail.
 
 Usage: check_drc_coverage.py [--manifest PATH] [--record DIR]
@@ -90,29 +91,47 @@ def check_manifest(manifest_path, record, cites=True):
         c = ev.get(key)
         if not isinstance(c, dict) or Path(c.get("file", "")).parent != record:
             errs.append(f"manifest: {key} does not cite the record {record}")
-    c3 = ev.get("3")
+    if "3" in ev:
+        errs.append("manifest: item 3 must be cited per partition (3.analog, 3.digital)")
+    errs += check_item3(ev, record, "3.digital", (DIGITAL_BLOCK,))
+    errs += check_item3(ev, record, "3.analog", ANALOG_BLOCKS)
+    # klt grades item 2 `layout_stream_mismatch` if a physical report ran on
+    # another stream than the one item 2 attests.
+    a2, a3 = ev.get("2.analog"), ev.get("3.analog")
+    if isinstance(a2, dict) and isinstance(a3, dict) \
+            and a2.get("content_hash") != a3.get("content_hash"):
+        errs.append("manifest: 3.analog content_hash differs from the stream 2.analog attests")
+    return errs
+
+
+def check_item3(ev, record, key, blocks):
+    """One live item-3 command, bound to a record GDS of one of `blocks`."""
+    errs = []
+    c3 = ev.get(key)
     cmd = c3.get("command") if isinstance(c3, dict) else None
     if not (isinstance(cmd, list) and len(cmd) >= 3 and cmd[:2] == ["klt", "drc"]):
-        return errs + ["manifest: item 3 is not a 'klt drc <gds>' command citation"]
+        return [f"manifest: {key} is not a 'klt drc <gds>' command citation"]
     gds = Path(cmd[2])
-    if gds.name != f"pll_{DIGITAL_BLOCK}.gds":
-        errs.append(f"manifest: item 3 command targets {gds.name}, expected pll_{DIGITAL_BLOCK}.gds")
+    block = next((b for b in blocks if gds.name == f"pll_{b}.gds"), None)
+    if block is None:
+        want = " or ".join(f"pll_{b}.gds" for b in blocks)
+        return [f"manifest: {key} command targets {gds.name}, expected {want}"]
     if not gds.is_file():
-        return errs + [f"manifest: item 3 GDS {gds} does not exist"]
+        return [f"manifest: {key} GDS {gds} does not exist"]
     live = sha256_file(gds)
     if live != c3.get("content_hash"):
-        errs.append(f"manifest: item 3 content_hash {c3.get('content_hash')!r} != sha256 of {gds} ({live})")
-    sib = record / f"pll_{DIGITAL_BLOCK}.gds"
+        errs.append(f"manifest: {key} content_hash {c3.get('content_hash')!r} != sha256 of {gds} ({live})")
+    sib = record / f"pll_{block}.gds"
     if not sib.is_file() or sha256_file(sib) != live:
-        errs.append(f"manifest: item 3 divider content differs from the record's {sib}")
+        errs.append(f"manifest: {key} {block} content differs from the record's {sib}")
     deck = cmd[cmd.index("--deck") + 1] if "--deck" in cmd[:-1] else None
     try:
-        sib_deck = json.loads((record / f"drc.pll_{DIGITAL_BLOCK}.json").read_text())["response"]["deck"]
+        sib_deck = json.loads((record / f"drc.pll_{block}.json").read_text())["response"]["deck"]
     except (OSError, ValueError, KeyError, TypeError):
         sib_deck = None
     # An unreadable sibling report is already reported by check_block.
     if deck is None or (sib_deck is not None and deck != sib_deck):
-        errs.append(f"manifest: item 3 deck {deck!r} != sibling divider report deck {sib_deck!r}")
+        errs.append(f"manifest: {key} deck {deck!r} != sibling {block} report deck {sib_deck!r}")
     return errs
 
 
@@ -133,7 +152,7 @@ def main(argv=None):
         for e in errs:
             print("  " + e, file=sys.stderr)
         return 1
-    print(f"OK: {record}: {len(BLOCKS)} composed-block DRC reports clean, hash-bound to adjacent GDS; item-3 divider citation bound")
+    print(f"OK: {record}: {len(BLOCKS)} composed-block DRC reports clean, hash-bound to adjacent GDS; item-3 per-partition citations bound")
     return 0
 
 
