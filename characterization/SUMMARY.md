@@ -34,10 +34,11 @@ the min/max.
 
 - **PDK**: SG13CMOS5L
 - **Status**: current
-- **DUT revision**: VCO-only layout record 20261229-092856-fae7711e-vco (#759, GDS sha256 405d5a62...51039). The other blocks use the six-block record 20261225-163316-cc8284e2, including the #683 Amendment 1 charge pump and the DR-017/DR-018 sized divider. Schematic legs in sim/sg13cmos5l-klt-pex-signoff/dut/ are flattened from the corresponding design exports.
+- **DUT revision**: VCO-only layout record 20261230-024900-abed8d59-vco (#759, GDS sha256 34262859...5da8ef). The other blocks use the six-block record 20261225-163316-cc8284e2, including the #683 Amendment 1 charge pump and the DR-017/DR-018 sized divider. Schematic legs in sim/sg13cmos5l-klt-pex-signoff/dut/ are flattened from the corresponding design exports.
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
-- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. RECORD-015 re-ran the VCO on the checksummed cold-start PDK pair (CMOS5L f7bca326, SG13G2 5cccb161). The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP
+- **Conditions**: mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. RECORD-016 re-ran the VCO on the checksummed cold-start model libraries (CMOS5L f7bca326, SG13G2 5cccb161) with the worker's OSDI objects. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP
 - **Method**: klt pex envelopes (schema_version 2); one corner per block, nominal only. cp's two benches measure the output current and, beside it (#683), the dump node VDUMP, the held VOUT and the tracking offset VDUMP - VOUT on both legs: VDUMP is an internal node of the nine-pin DUT, read hierarchically as v(xdut.vdump), a post-analysis vector read that adds no element
+- **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md` (sha256 `94e010f7aca8cd1df8bbcde1ed54ca1a8cd6d4dedb7fcee2a757724688e6b56c`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md` (sha256 `2f4e2be1ecf440a26e907898cca6186abd701f6976e9a89b8dbf2d101b336bfe`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-014-vco-xbuf1-redraw-pex-refresh.md` (sha256 `25edfe202660880c242d096bd8705cdfe845db13f307ad3384a3b8457f56ef6a`)
 - **Record**: `sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md` (sha256 `26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba`)
@@ -49,7 +50,7 @@ the min/max.
 - **Table `pex_pfd`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.pfd.json` (sha256 `c9087b9c9c7532b9c60aa88423636bded8dfc2ad2d9d5be1ae877741be28fc11`)
 - **Table `pex_cp`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.cp.json` (sha256 `929009cfe6200a88127ab6a8702dbe44f7da95a244197fef9f35e148f63a4b15`)
 - **Table `pex_loop_filter`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.loop_filter.json` (sha256 `6bfde3403b244851f358b9fdd777bcf31ad812a3d790b2f0f134e78e98137c34`)
-- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `b682b75b37ed387f29099204f1319d526c8447966c00bb27d3a068339b402595`)
+- **Table `pex_vco`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `3b1ff11879f8f562d1a0a5fd357d9adf2dd9d475bd2018f29e7ba73c708667e8`)
 - **Table `pex_divider_chain`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.divider_chain.json` (sha256 `f7e1c44c15c29aa08415e08c8714066ff38bc9368fcd3536e5430e87ebf1e039`)
 - **Note**: Nominal PEX, one corner per block: this is NOT a PVT result.
 - **Note**: No request declares limits; `status: pass` in the envelopes means 'ran and compared', not 'met a spec'.
@@ -68,16 +69,16 @@ the min/max.
 | cp DR-010 tracking offset VDUMP - VOUT, dn bench, schematic leg (nominal 10 uA point; the PVT campaign is #672) (`schematic_value`) | V | `pex_cp` | spec_row=cp_dn.request.vtrack_dn_v | 1 | 0 | 0.071858 | 0.071858 | `spec_row`: cp_dn.request.vtrack_dn_v; `corner_id`: mos_tt/novdd/27C |
 | cp DR-010 tracking offset VDUMP - VOUT, dn bench, extracted leg (nominal 10 uA point; the PVT campaign is #672) (`extracted_value`) | V | `pex_cp` | spec_row=cp_dn.request.vtrack_dn_v | 1 | 0 | 0.0721897 | 0.0721897 | `spec_row`: cp_dn.request.vtrack_dn_v; `corner_id`: mos_tt/novdd/27C |
 | loop_filter extracted-vs-schematic delta (t63_nz_s row) (`delta_pct`) | % | `pex_loop_filter` | - | 1 | 0 | 29.682 | 29.682 | `spec_row`: t63_nz_s; `corner_id`: typ/novdd/27C |
-| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 47.061 | 47.061 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| vco extracted-vs-schematic delta (clk_period_s row) (`delta_pct`) | % | `pex_vco` | - | 1 | 0 | 17.677 | 17.677 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 | divider_chain extracted-vs-schematic delta (div_period_s, ck_period_s rows) (`delta_pct`) | % | `pex_divider_chain` | - | 2 | 0 | -0.001 | 0 | `spec_row`: ck_period_s, div_period_s; `corner_id`: mos_tt/novdd/27C |
-| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 2.07947e-09 | 2.07947e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+| vco extracted clk_period_s (`extracted_value`) | s | `pex_vco` | - | 1 | 0 | 1.66397e-09 | 1.66397e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 | vco schematic clk_period_s (`schematic_value`) | s | `pex_vco` | - | 1 | 0 | 1.41402e-09 | 1.41402e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 
 ### sg13cmos5l-vco-refloorplan-nominal
 
 - **PDK**: SG13CMOS5L
-- **Status**: current
-- **DUT revision**: VCO-only layout record layout/sg13cmos5l-pll/reports/20261229-092856-fae7711e-vco, GDS sha256 405d5a62...1039
+- **Status**: historical
+- **DUT revision**: VCO-only layout record layout/sg13cmos5l-pll/reports/20261229-092856-fae7711e-vco, GDS sha256 405d5a62...1039 (superseded by the 20261230-024900-abed8d59-vco row order; see klt-pex-nominal)
 - **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
 - **Conditions**: mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; cold-start CMOS5L (f7bca326) and SG13G2 (5cccb161), with checksummed model inputs; ngspice-47; klt 0.8.0; KLayout 0.30.14; --backend local
 - **Method**: klt pex replay of one nominal corner; extracted/schematic frequency 0.680 against the > 0.78 target of #759; PVT pending
@@ -87,6 +88,22 @@ the min/max.
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | re-floorplanned vco extracted clk_period_s (`extracted_value`) | s | `pex_vco_refloorplan` | - | 1 | 0 | 2.07947e-09 | 2.07947e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
+
+### sg13cmos5l-vco-ring-first-nominal
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: VCO-only layout record layout/sg13cmos5l-pll/reports/20261230-024900-abed8d59-vco, GDS sha256 34262859...5da8ef
+- **Context**: extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic
+- **Conditions**: mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; cold-start CMOS5L (f7bca326) and SG13G2 (5cccb161) model libraries, worker-installed OSDI objects; ngspice-47; klt 0.8.0; KLayout 0.30.12; --backend local
+- **Method**: klt pex replay of one nominal corner; extracted/schematic frequency 0.850 against the > 0.78 target of #759. The PVT grid (RECORD-003) is partial and no common window is established
+- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-002-ring-first-row-nominal-pex.md` (sha256 `66bbba1edeef81a75a8a33b24bffcd56807439d6976877e2155555833c6307e7`)
+- **Record**: `sim/sg13cmos5l-vco-refloorplan/records/RECORD-003-ring-first-row-pvt-grid-partial.md` (sha256 `a8fcd590e8d51dca989137df52c34174fc1392246c393055d3cda4284941967a`)
+- **Table `pex_vco_ring_first`**: `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` (sha256 `3b1ff11879f8f562d1a0a5fd357d9adf2dd9d475bd2018f29e7ba73c708667e8`)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ring-first-row vco extracted clk_period_s (`extracted_value`) | s | `pex_vco_ring_first` | - | 1 | 0 | 1.66397e-09 | 1.66397e-09 | `spec_row`: clk_period_s; `corner_id`: typ/novdd/27C |
 
 ### klt-pex-nominal-rerun-pinned
 

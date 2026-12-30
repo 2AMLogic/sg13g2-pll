@@ -107,12 +107,13 @@
    "section": "sg13cmos5l-nominal-pex",
    "pdk": "SG13CMOS5L",
    "status": "current",
-   "dut_revision": "VCO-only layout record 20261229-092856-fae7711e-vco (#759, GDS sha256 405d5a62...51039). The other blocks use the six-block record 20261225-163316-cc8284e2, including the #683 Amendment 1 charge pump and the DR-017/DR-018 sized divider. Schematic legs in sim/sg13cmos5l-klt-pex-signoff/dut/ are flattened from the corresponding design exports.",
+   "dut_revision": "VCO-only layout record 20261230-024900-abed8d59-vco (#759, GDS sha256 34262859...5da8ef). The other blocks use the six-block record 20261225-163316-cc8284e2, including the #683 Amendment 1 charge pump and the DR-017/DR-018 sized divider. Schematic legs in sim/sg13cmos5l-klt-pex-signoff/dut/ are flattened from the corresponding design exports.",
    "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
-   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. RECORD-015 re-ran the VCO on the checksummed cold-start PDK pair (CMOS5L f7bca326, SG13G2 5cccb161). The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP",
+   "conditions": "mos_tt (+res_typ/cap_typ where present), 27 C, 3.3 V; ngspice-47; klt 0.8.0 (PyPI release, layout/requirements.txt pin); KLayout 0.30.12; --backend local. Refreshed for #683 (RECORD-012): all six envelopes were re-run on the redrawn record; the five unchanged blocks came back byte-identical to the #519 promotion's envelopes (RECORD-011), and the cp envelope compares the Amendment 1 leg against the redrawn pll_cp. RECORD-016 re-ran the VCO on the checksummed cold-start model libraries (CMOS5L f7bca326, SG13G2 5cccb161) with the worker's OSDI objects. The cp benches hold VOUT at 1.65 V with Iref 10 uA, one leg steered to VOUT and the other to VDUMP",
    "method": "klt pex envelopes (schema_version 2); one corner per block, nominal only. cp's two benches measure the output current and, beside it (#683), the dump node VDUMP, the held VOUT and the tracking offset VDUMP - VOUT on both legs: VDUMP is an internal node of the nine-pin DUT, read hierarchically as v(xdut.vdump), a post-analysis vector read that adds no element",
-   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md",
+   "record": "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md",
    "extra_records": [
+    "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-014-vco-xbuf1-redraw-pex-refresh.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-012-amendment1-cp-redraw-pex-refresh-vdump.md",
     "sim/sg13cmos5l-klt-pex-signoff/records/RECORD-011-divider-promotion-nominal-envelopes-digital-signoff.md",
@@ -148,7 +149,7 @@
      "path": "sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json",
      "kind": "json",
      "rows_path": "delta",
-     "sha256": "b682b75b37ed387f29099204f1319d526c8447966c00bb27d3a068339b402595"
+     "sha256": "3b1ff11879f8f562d1a0a5fd357d9adf2dd9d475bd2018f29e7ba73c708667e8"
     },
     {
      "id": "pex_divider_chain",
@@ -294,8 +295,9 @@
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "2f4e2be1ecf440a26e907898cca6186abd701f6976e9a89b8dbf2d101b336bfe",
+   "record_sha256": "94e010f7aca8cd1df8bbcde1ed54ca1a8cd6d4dedb7fcee2a757724688e6b56c",
    "extra_records_sha256": [
+    "2f4e2be1ecf440a26e907898cca6186abd701f6976e9a89b8dbf2d101b336bfe",
     "25edfe202660880c242d096bd8705cdfe845db13f307ad3384a3b8457f56ef6a",
     "26aa7bb9c4eba42b40a45dc261a24852d526e6df5fc7e5ea52332536efab57ba",
     "691f31ffe450acba4ddd1dd00cdb340f04c15d0f95af752edc72694fc5c55ca8",
@@ -309,8 +311,8 @@
    "id": "sg13cmos5l-vco-refloorplan-nominal",
    "section": "sg13cmos5l-nominal-pex",
    "pdk": "SG13CMOS5L",
-   "status": "current",
-   "dut_revision": "VCO-only layout record layout/sg13cmos5l-pll/reports/20261229-092856-fae7711e-vco, GDS sha256 405d5a62...1039",
+   "status": "historical",
+   "dut_revision": "VCO-only layout record layout/sg13cmos5l-pll/reports/20261229-092856-fae7711e-vco, GDS sha256 405d5a62...1039 (superseded by the 20261230-024900-abed8d59-vco row order; see klt-pex-nominal)",
    "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
    "conditions": "mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; cold-start CMOS5L (f7bca326) and SG13G2 (5cccb161), with checksummed model inputs; ngspice-47; klt 0.8.0; KLayout 0.30.14; --backend local",
    "method": "klt pex replay of one nominal corner; extracted/schematic frequency 0.680 against the > 0.78 target of #759; PVT pending",
@@ -342,6 +344,48 @@
    "record_sha256": "07ccedb155c181948bacf2992a6e8521c1f7fb69be956b39a1d103b2054513a7",
    "extra_records_sha256": [],
    "title": "pll_vco re-floorplan (#759): nominal PEX"
+  },
+  {
+   "id": "sg13cmos5l-vco-ring-first-nominal",
+   "section": "sg13cmos5l-nominal-pex",
+   "pdk": "SG13CMOS5L",
+   "status": "current",
+   "dut_revision": "VCO-only layout record layout/sg13cmos5l-pll/reports/20261230-024900-abed8d59-vco, GDS sha256 34262859...5da8ef",
+   "context": "extracted (klt pex) vs schematic; `delta_pct` is extracted relative to schematic",
+   "conditions": "mos_tt, 27 C, 3.3 V, VCTRL 1.65 V, band 00; cold-start CMOS5L (f7bca326) and SG13G2 (5cccb161) model libraries, worker-installed OSDI objects; ngspice-47; klt 0.8.0; KLayout 0.30.12; --backend local",
+   "method": "klt pex replay of one nominal corner; extracted/schematic frequency 0.850 against the > 0.78 target of #759. The PVT grid (RECORD-003) is partial and no common window is established",
+   "record": "sim/sg13cmos5l-vco-refloorplan/records/RECORD-002-ring-first-row-nominal-pex.md",
+   "extra_records": [
+    "sim/sg13cmos5l-vco-refloorplan/records/RECORD-003-ring-first-row-pvt-grid-partial.md"
+   ],
+   "tables": [
+    {
+     "id": "pex_vco_ring_first",
+     "path": "sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json",
+     "kind": "json",
+     "rows_path": "delta",
+     "sha256": "3b1ff11879f8f562d1a0a5fd357d9adf2dd9d475bd2018f29e7ba73c708667e8"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "pex_vco_ring_first",
+     "column": "extracted_value",
+     "units": "s",
+     "quantity": "ring-first-row vco extracted clk_period_s",
+     "coverage_columns": [
+      "spec_row",
+      "corner_id"
+     ]
+    }
+   ],
+   "notes": [],
+   "gap_ids": [],
+   "record_sha256": "66bbba1edeef81a75a8a33b24bffcd56807439d6976877e2155555833c6307e7",
+   "title": "pll_vco re-floorplan (#759): nominal PEX",
+   "extra_records_sha256": [
+    "a8fcd590e8d51dca989137df52c34174fc1392246c393055d3cda4284941967a"
+   ]
   },
   {
    "id": "klt-pex-nominal-rerun-pinned",

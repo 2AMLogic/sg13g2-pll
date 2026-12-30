@@ -1,0 +1,16 @@
+{
+  "gds_sha256": "34262859ec52a5cbfe7fb3a7556e6b00cf8ccf0fb7bd72b1c3f27378585da8ef",
+  "point": "mos_tt/res_typ/cap_typ, 27 C, 3.3 V, VCTRL 1.65 V, B1:B0=00",
+  "bench": "sim/sg13cmos5l-klt-pex-signoff/dut/tb_vco.sp with tran 20p 22n and `save v(clk)`",
+  "tool": "ngspice-47, one local run each",
+  "schematic_period_s": 1.41402e-09,
+  "periods_s": {
+    "full_pex": 1.66397e-09,
+    "rail_R_set_to_1mohm": 1.66216e-09,
+    "all_series_R_set_to_1mohm": 1.65201e-09,
+    "signal_net_ground_C_set_to_1aF": 1.43231e-09,
+    "decap_instance_removed": 1.66271e-09,
+    "mom_cap_metal_excluded_from_parasitics": 1.66264e-09
+  },
+  "mom_cap_metal_excluded_tool": "klt 0.10.16.dev562+g112e1aafc092 extract --parasitics-exclude-mom-cap-metal (the pinned klt 0.8.0 has no such option)"
+}

@@ -1,7 +1,8 @@
 # sg13cmos5l-vco-refloorplan
 
 Post-layout check of the `pll_vco` re-floorplan of issue #759
-(layout record `layout/sg13cmos5l-pll/reports/20261229-092856-fae7711e-vco`).
+(current layout record `layout/sg13cmos5l-pll/reports/20261230-024900-abed8d59-vco`;
+RECORD-001 measured the earlier `20261229-092856-fae7711e-vco`).
 Results are in [records/](records/).
 
 ## Replay the nominal point
@@ -31,15 +32,12 @@ measurement and analysis settings come directly from `vco.request.json`.
 Set `PEX_WORK` to a scratch directory to retain the extracted netlist and
 simulator artifacts after the run.
 
-## Reproduce the original broker periods
+## Reproduce RECORD-001
 
-For this comparison, take both `ihp-sg13cmos5l` and `ihp-sg13g2` from the same
-[IHP-Open-PDK archive at `f7bca326`](https://codeload.github.com/IHP-GmbH/IHP-Open-PDK/tar.gz/f7bca32694fe3d58be0cc7d9df4b9f5db7161a14).
-Use the archive checksum in the cold-start instructions and extract the two
-subtrees as siblings in a separate `PDK_ROOT`. Repeat the compile and replay
-above, checking [`nominal-models-f7bca326.sha256`](reports/nominal-models-f7bca326.sha256).
-The [comparison envelope](reports/pex.vco.broker-comparison.json) contains
-the resulting 1.41962 ns schematic and 2.08881 ns extracted periods.
+The broker comparison and the `nominal-models-f7bca326.sha256` list belong to
+RECORD-001's GDS. To replay them, use the files at commit `e69861cf`; its
+[comparison envelope](reports/pex.vco.broker-comparison.json) holds the
+1.41962 ns schematic and 2.08881 ns extracted periods.
 
 ## Submit the 135-condition grid
 
@@ -47,12 +45,16 @@ the resulting 1.41962 ns schematic and 2.08881 ns extracted periods.
 PDK_ROOT=/path/to/parent/of/pdk/trees sim/sg13cmos5l-vco-refloorplan/testbench/run.sh WORKDIR
 ```
 
-The grid uses `klt` on PATH. Set `KLT` to an absolute client path to override
-either default. With klt 0.8.0 the 600-second capacity wait belongs in each
-request. The wrapper writes the batch report to `<workdir>/batch-set.json`
-when the client emits one and returns the client's exit status.
+The grid uses `klt` on PATH; set `KLT` to an absolute client path to override
+it. The fleet needs a klt that offers the `ihp-sg13cmos5l` family (0.8.0 does
+not); the committed run used 0.10.16.dev562. Requests name no `pdk_root`: the
+client stages the models and OSDI objects under `$PDK_ROOT` to the runner.
+`run.sh` waits 600 s for capacity per request. On a busy fleet, add
+`--wait-for-capacity <seconds>` to its `klt sim` call.
 
 `testbench/gen.py` writes the grid of the sibling reference bench
 (`2AMLogic/sg13cmos5l-pll` `sim/sg13cmos5l-vco-range` at `d399bc44`) for the
-netlists in `netlist-snapshots/`. All five requests pass the klt 0.8.0
-batch dry run. Fleet simulation and reduction are pending.
+netlists in `netlist-snapshots/34262859/`. `testbench/reduce.py --collect
+WORKDIR` copies the reports into `reports/grid-34262859/`, and `reduce.py`
+alone rebuilds `corners/grid-34262859/` from them. The committed grid is
+partial ([RECORD-003](records/RECORD-003-ring-first-row-pvt-grid-partial.md)).

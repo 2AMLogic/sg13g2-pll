@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SNAP = HERE.parent / "netlist-snapshots"
+SNAP = HERE.parent / "netlist-snapshots" / "34262859"  # GDS sha256 prefix
 
 VCTRL = [0.3, 0.9, 1.5, 2.1, 2.7]
 TEMPS = [-40, 27, 125]
@@ -135,7 +135,7 @@ def request(work, name, variants, process, temps, params, step="20p", timeout=60
     req = {
         "engine": "ngspice",
         "netlist": deck(work, name, variants),
-        "models": {"pdk": "ihp-sg13cmos5l", "pdk_root": str(root),
+        "models": {"pdk": "ihp-sg13cmos5l",
                    "lib": "libs.tech/ngspice/models/cornerMOShv.lib"},
         "corners": {"process": process, "temperature_c": temps, "params": params},
         "analysis": {"kind": "tran", "args": f"{step} 300n"},

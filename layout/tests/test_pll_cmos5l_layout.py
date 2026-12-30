@@ -1080,11 +1080,11 @@ def vco_composed(cmos5l_plan):
 
 def test_floorplan_strategies_are_opted_in_per_block():
     """Each floorplan pass is opted in per block name: `vco` (issue #759)
-    takes the weighted annealed pass, `divider_chain` (issue #519) the cell-locality
+    takes the declared-row pass, `divider_chain` (issue #519) the cell-locality
     pass, and every other block keeps the single-row composition its
     committed record and PEX evidence were produced from."""
     assert flow.FLOORPLAN_STRATEGIES == {
-        "vco": "weighted_anneal",
+        "vco": "fixed_row",
         "divider_chain": "cell_locality",
     }
     assert flow.DEFAULT_FLOORPLAN_STRATEGY == "single_row"
@@ -1264,44 +1264,67 @@ def test_locality_floorplan_never_worsens_a_single_group_block(vco_composed):
     assert result["wire_length_um"] <= result["baseline_wire_length_um"]
 
 
-# --- Weighted annealed floorplan and off-row capacitor (issue #759) ----------
+# --- Declared row floorplan and off-row capacitor (issue #759) ---------------
 
 
-def test_weighted_anneal_preserves_connectivity_and_ignores_terminal_order(vco_composed):
-    _block, _builder, groups, geometries, sizes = vco_composed
-    row = [g for g in groups if g["kind"] != "capacitor"]
-    row_ids = {g["id"] for g in row}
-    row_sizes = [s for s in sizes if s[0] in row_ids]
+@pytest.fixture
+def vco_row(cmos5l_plan):
+    """The drawn `vco` row groups after the per-cell split `main` applies."""
+    plan = copy.deepcopy(cmos5l_plan)
+    flow.promote_local_mom_caps(plan)
+    block = next(b for b in plan["blocks"] if b["name"] == "vco")
+    cmos5l_floorplan.split_block_groups_by_cell(block, None)
+    builder = dev.Builder()
+    row, geometries = [], {}
+    for group in block["groups"]:
+        if group.get("generator") is None or group["kind"] == "capacitor":
+            continue
+        draw = flow.draw_mos_group if group["kind"] == "mos_array" else flow.draw_res_group
+        geometries[group["id"]] = draw(builder, group)
+        row.append(group)
+    sizes = [(g["id"], *flow.group_size_um(g)) for g in row]
+    return row, geometries, sizes
 
-    def reversed_terminals(*args):
-        terminals, notes = flow.collect_terminals(*args)
-        return terminals[::-1], notes
 
-    def floorplan(collect):
-        return cmos5l_floorplan.weighted_anneal_floorplan(
-            row, geometries, row_sizes, 1.0, collect, flow.vco_net_weight, iterations=500
-        )
+def _fixed_row(vco_row, order):
+    row, geometries, sizes = vco_row
+    return cmos5l_floorplan.fixed_row_floorplan(
+        row, geometries, sizes, 1.0, flow.collect_terminals, order, flow.vco_net_weight
+    )
 
-    # Reversing enumeration preserves every net span. A rounding difference
-    # in their weighted sum used to send the same seed down a different path.
-    forward = floorplan(flow.collect_terminals)
-    reverse = floorplan(reversed_terminals)
-    assert forward["group_order"] == reverse["group_order"]
-    assert forward["member_slots"] == reverse["member_slots"]
-    assert sorted(forward["group_order"]) == sorted(row_ids)
 
-    def pins(grps):
-        return Counter(
-            (m["device"], port.split("_", 1)[1], net)
-            for g in grps
-            for m in g["members"]
-            for port, net in m["ports"].items()
-        )
+def test_fixed_row_places_the_declared_order_and_keeps_connectivity(vco_row):
+    row, _geometries, _sizes = vco_row
+    order = flow.FIXED_ROW_ORDERS["vco"]
+    result = _fixed_row(vco_row, order)
+    assert result["group_order"] == list(order)
+    assert [g["id"] for g in result["ordered_groups"]] == list(order)
+    assert result["track_order"][0].startswith("ring")
+    # The row is ordered for the ring nets, not for total wire.
+    ring = [f"ring{i}" for i in range(1, 6)]
+    assert sum(result["per_net_wire_length_um"][n] for n in ring) < sum(
+        result["baseline_per_net_wire_length_um"][n] for n in ring
+    )
+    for placed in result["ordered_groups"]:
+        assert placed is next(g for g in row if g["id"] == placed["id"])
 
-    assert pins(forward["ordered_groups"]) == pins(row)
-    weighted = forward["anneal"]["weighted_span_um"]
-    assert weighted["best"] <= weighted["seed"]
-    assert forward["track_order"][0].startswith("ring")
+
+def test_vco_row_keeps_the_ring_core_contiguous():
+    """The five switching pairs abut, stage by stage, in ring order."""
+    order = flow.FIXED_ROW_ORDERS["vco"]
+    start = order.index("vco_nfet_w2_l0p28_XS1")
+    assert list(order[start : start + 10]) == [
+        name.format(i)
+        for i in range(1, 6)
+        for name in ("vco_nfet_w2_l0p28_XS{}", "vco_pfet_w5_l0p28_XS{}")
+    ]
+    assert len(order) == len(set(order))
+
+
+@pytest.mark.parametrize("edit", [lambda o: o[1:], lambda o: o + o[:1]])
+def test_fixed_row_rejects_an_order_that_misses_or_repeats_a_group(vco_row, edit):
+    with pytest.raises(route.RouteError, match="does not name every group"):
+        _fixed_row(vco_row, edit(list(flow.FIXED_ROW_ORDERS["vco"])))
 
 
 def test_off_row_capacitor_sits_above_the_channel_on_clear_columns(vco_composed):
@@ -1348,7 +1371,7 @@ def test_off_row_net_requires_a_row_track(vco_composed):
 
 
 def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
-    """Exercise the production split, annealing budget and off-row placement."""
+    """Exercise the production split, declared row and off-row placement."""
     assert flow.main(["--block", "vco", "--out-dir", str(tmp_path), "--plan-only"]) == 0
     block, = json.loads((tmp_path / "plan.json").read_text())["blocks"]
     verifier = flow.Verifier("klt", flow.DEFAULT_DECK, flow.DEFAULT_PDK, None, tmp_path)
@@ -1364,8 +1387,8 @@ def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
     vco_gds = (tmp_path / compose["gds"]).read_bytes()
     assert measured_input == "sha256:" + hashlib.sha256(vco_gds).hexdigest()
     floorplan, routing = compose["floorplan"], compose["routing"]
-    assert floorplan["anneal"]["row_wire_length_um"] == 4304.79
-    assert floorplan["wire_length_um"] == routing["wire_length_um"] == 4396.19
+    assert floorplan["group_order"] == list(flow.FIXED_ROW_ORDERS["vco"])
+    assert floorplan["wire_length_um"] == routing["wire_length_um"] == 5553.87
     assert sum(floorplan["per_net_pin_count"].values()) == compose["terminal_count"] == 159
     assert floorplan["per_net_pin_count"] == {
         net["net"]: net["pin_count"] for net in routing["nets"]
