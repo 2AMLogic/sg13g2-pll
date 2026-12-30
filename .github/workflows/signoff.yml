@@ -155,8 +155,9 @@ jobs:
       # T1 item 9: the attestation envelope is produced by `klt signoff
       # --attest 9` from manifests/inventories/item-9.json, which the
       # testbench-coverage gate holds to sim/README.md's Cold start section.
-      # Re-attesting fails if a shipped entry point changes or no longer
-      # parses. It runs no simulation: documented_argv is recorded only.
+      # Re-attesting checks entry-point bytes and syntax and binds the #231
+      # and #320 replacement records. The envelope is uncited pending #237.
+      # This step runs only the offline syntax checks.
       - name: Re-attest T1 item 9 (shipped testbenches vs committed envelope)
         run: |
           PATH="$RUNNER_TEMP/klt-venv/bin:$PATH" \

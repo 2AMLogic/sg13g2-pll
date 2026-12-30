@@ -5,9 +5,9 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 16,
+  "t1_met_count": 14,
   "unmet_reason_counts": {
-    "no_evidence": 5,
+    "no_evidence": 7,
     "undersized_sample": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
@@ -1868,36 +1868,10 @@
       "partition": "analog",
       "text": "every claimed measurement's testbench committed, with a documented cold-start invocation a third party can run; pinned PDK revision.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "no_evidence",
       "graded_by_build": true,
-      "citation": {
-        "file": "manifests/inventories/item-9.envelope.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:628db977cdbd2ecb6a88bf00a1fae12d1e8d14f4768c5023c35cbd2b1c143076",
-        "input_verified": true,
-        "exit_status": 0,
-        "artifact_binding": {
-          "t1_item": 9,
-          "path": {
-            "path": "manifests/inventories/item-9.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:628db977cdbd2ecb6a88bf00a1fae12d1e8d14f4768c5023c35cbd2b1c143076",
-          "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 108/108 attestation checks passed (klt signoff --attest)",
-          "source": "manifests/inventories/item-9.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 108,
-            "passed_count": 108,
-            "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory, which also fails on drift from it. Each argv only parses the entry point; documented_argv is the invocation that reproduces the bench and is recorded, never executed. Pins are reproducibility targets, not a claim about what any historical record ran on."
-          }
-        }
-      }
+      "citation": null
     },
     {
       "tier": "T1",
@@ -1906,36 +1880,10 @@
       "partition": "digital",
       "text": "every claimed measurement's testbench committed, with a documented cold-start invocation a third party can run; pinned PDK revision.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "no_evidence",
       "graded_by_build": true,
-      "citation": {
-        "file": "manifests/inventories/item-9.envelope.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:628db977cdbd2ecb6a88bf00a1fae12d1e8d14f4768c5023c35cbd2b1c143076",
-        "input_verified": true,
-        "exit_status": 0,
-        "artifact_binding": {
-          "t1_item": 9,
-          "path": {
-            "path": "manifests/inventories/item-9.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:628db977cdbd2ecb6a88bf00a1fae12d1e8d14f4768c5023c35cbd2b1c143076",
-          "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 108/108 attestation checks passed (klt signoff --attest)",
-          "source": "manifests/inventories/item-9.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 108,
-            "passed_count": 108,
-            "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory, which also fails on drift from it. Each argv only parses the entry point; documented_argv is the invocation that reproduces the bench and is recorded, never executed. Pins are reproducibility targets, not a claim about what any historical record ran on."
-          }
-        }
-      }
+      "citation": null
     },
     {
       "tier": "T1",

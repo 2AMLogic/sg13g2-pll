@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory, which also fails on drift from it. Each argv only parses the entry point; documented_argv is the invocation that reproduces the bench and is recorded, never executed. Pins are reproducibility targets, not a claim about what any historical record ran on.",
+  "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory, which also fails on drift from it. Each argv only parses the entry point; documented_argv gives the cold-start command. Re-attestation runs only the syntax checks.",
   "testbenches": [
     {
       "path": "sim/sg13cmos5l-closed-loop-lock/testbench/run.sh",
@@ -13,7 +13,9 @@
           "sim/sg13cmos5l-closed-loop-lock/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-lock/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-lock/testbench/run.sh"
         ]
       }
     },
@@ -28,7 +30,9 @@
           "sim/sg13cmos5l-closed-loop-lock/testbench/gen_mismatch_gain_requests.py"
         ],
         "documented_argv": [
-          "`python3 -I sim/sg13cmos5l-closed-loop-lock/testbench/gen_mismatch_gain_requests.py --pinned-pdk $PINNED_PDK OUTDIR && klt sim --batch-set OUTDIR/dc/*/request.json --wait-for-capacity 600 && klt sim --batch-set OUTDIR/loop/*/request.json --wait-for-capacity 600` (then `testbench/mismatch_gain_post.py`; see `records/RECORD-014`)"
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -I sim/sg13cmos5l-closed-loop-lock/testbench/gen_mismatch_gain_requests.py --pinned-pdk \"${HISTORICAL_PDK_ROOT:?set the verified historical PDK parent}/ihp-sg13cmos5l\" \"$out\" && klt sim --batch-set \"$out\"/dc/*/request.json --wait-for-capacity 600 && klt sim --batch-set \"$out\"/loop/*/request.json --wait-for-capacity 600"
         ]
       }
     },
@@ -41,7 +45,9 @@
           "sim/sg13cmos5l-closed-loop-real-divider/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-real-divider/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-real-divider/testbench/run.sh"
         ]
       }
     },
@@ -54,9 +60,32 @@
           "sim/sg13cmos5l-cp-icp-trim/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-cp-icp-trim/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-cp-icp-trim/testbench/run.sh"
         ]
       }
+    },
+    {
+      "path": "sim/sg13cmos5l-cp-icp-trim/testbench/gen_finetrim_rerun231.py",
+      "cold_start": {
+        "argv": [
+          "python3",
+          "-B",
+          "-c",
+          "import ast,sys; ast.parse(open(sys.argv[1]).read())",
+          "sim/sg13cmos5l-cp-icp-trim/testbench/gen_finetrim_rerun231.py"
+        ],
+        "documented_argv": [
+          "bash",
+          "-ec",
+          "set -e; out=$(mktemp -d); python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_finetrim_rerun231.py --pinned-pdk \"$PDK_ROOT/ihp-sg13g2\"; for req in sim/sg13cmos5l-cp-icp-trim/testbench/finetrim_issue{83,79}_mos_*.rerun231.request.json; do name=$(basename \"$req\" .request.json); klt sim \"$req\" --backend batch --wait-for-capacity 600 -o \"$out/$name\" --report-out \"$out/$name.json\"; done"
+        ]
+      },
+      "sources": [
+        "sim/sg13cmos5l-cp-icp-trim/records/RECORD-011-issue83-finetrim-icp-rerun.md",
+        "sim/sg13cmos5l-cp-icp-trim/records/RECORD-012-issue79-finetrim-icp-rerun.md"
+      ]
     },
     {
       "path": "sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_pvt_pinned.py",
@@ -69,7 +98,9 @@
           "sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_pvt_pinned.py"
         ],
         "documented_argv": [
-          "`python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_pvt_pinned.py --pinned-pdk $PINNED_PDK && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.pinned.request.json --wait-for-capacity 600 (then `testbench/collect_otabuf_pvt.py`; see `records/RECORD-008`)"
+          "bash",
+          "-ec",
+          "python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_pvt_pinned.py --pinned-pdk \"$PDK_ROOT/ihp-sg13g2\" && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.pinned.request.json --wait-for-capacity 600"
         ]
       }
     },
@@ -84,7 +115,9 @@
           "sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_r2_pinned.py"
         ],
         "documented_argv": [
-          "`python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_r2_pinned.py --pinned-pdk $PINNED_PDK && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.r2.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.r2.pinned.request.json --wait-for-capacity 600 && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_control.pinned.request.json --backend batch --wait-for-capacity 600 (then `testbench/collect_otabuf_r2.py`; see `records/RECORD-009`)"
+          "bash",
+          "-ec",
+          "python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_r2_pinned.py --pinned-pdk \"$PDK_ROOT/ihp-sg13g2\" && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.r2.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.r2.pinned.request.json --wait-for-capacity 600 && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_control.pinned.request.json --backend batch --wait-for-capacity 600"
         ]
       }
     },
@@ -99,7 +132,9 @@
           "sim/sg13cmos5l-cp-icp-trim/testbench/gen_pulse_charge_r2.py"
         ],
         "documented_argv": [
-          "`python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_pulse_charge_r2.py --pinned-pdk $PINNED_PDK && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_ideal0.request.json --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_ideal0.request.json --wait-for-capacity 600 && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_matched.request.json --backend batch --wait-for-capacity 600 (the `matched` request is generated last, with `--offsets corners/pulse-r2/offsets.csv`, from the `actual` grid the first `testbench/collect_pulse_r2.py` pass collects; the final pass is `collect_pulse_r2.py --complete`; see `records/RECORD-010`)"
+          "bash",
+          "-ec",
+          "python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_pulse_charge_r2.py --pinned-pdk \"$PDK_ROOT/ihp-sg13g2\" && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_ideal0.request.json --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_ideal0.request.json --wait-for-capacity 600"
         ]
       }
     },
@@ -114,7 +149,9 @@
           "sim/sg13cmos5l-cp-icp-trim-mc/testbench/gen_requests.py"
         ],
         "documented_argv": [
-          "`cd sim/sg13cmos5l-cp-icp-trim-mc && python3 -I testbench/gen_requests.py --pinned-pdk $PINNED_PDK && klt sim testbench/mc.request.json --backend batch --wait-for-capacity 600 --report-out reports/sim.mc.json`"
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -I sim/sg13cmos5l-cp-icp-trim-mc/testbench/gen_requests.py --pinned-pdk \"$PDK_ROOT/ihp-sg13cmos5l\" && klt sim sim/sg13cmos5l-cp-icp-trim-mc/testbench/mc.request.json --backend batch --wait-for-capacity 600 --report-out \"$out/mc.json\""
         ]
       }
     },
@@ -127,7 +164,9 @@
           "sim/sg13cmos5l-divider-nrange-retiming/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-divider-nrange-retiming/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-divider-nrange-retiming/testbench/run.sh"
         ]
       }
     },
@@ -142,7 +181,9 @@
           "sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py"
         ],
         "documented_argv": [
-          "`python3 -I \"$tb/gen_maxfreq_requests.py\" --pinned-pdk \"$PINNED_PDK\" --expected-manifest \"$reference\" --outdir \"$out\" coarse && klt sim \"$out/coarse.request.json\" --backend batch --wait-for-capacity 600`"
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py --pinned-pdk \"$PDK_ROOT/ihp-sg13cmos5l\" --expected-manifest sim/sg13cmos5l-divider-max-frequency/testbench/maxfreq/staged_pdk.sha256.csv --outdir \"$out\" coarse && klt sim \"$out/coarse.request.json\" --backend batch --wait-for-capacity 600"
         ]
       }
     },
@@ -157,7 +198,9 @@
           "sim/sg13cmos5l-divider-retiming-sizing/testbench/gen_sizing_requests.py"
         ],
         "documented_argv": [
-          "`python3 -I sim/sg13cmos5l-divider-retiming-sizing/testbench/gen_sizing_requests.py setup b:b && klt sim <request> --backend batch --wait-for-capacity 600`"
+          "bash",
+          "-ec",
+          "python3 -I sim/sg13cmos5l-divider-retiming-sizing/testbench/gen_sizing_requests.py setup b:b && klt sim sim/sg13cmos5l-divider-retiming-sizing/testbench/setup_b-b.request.json --backend batch --wait-for-capacity 600"
         ]
       }
     },
@@ -170,7 +213,9 @@
           "sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh <block>`"
+          "bash",
+          "-ec",
+          "sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh vco"
         ]
       }
     },
@@ -183,7 +228,9 @@
           "sim/sg13cmos5l-lock-detector-window/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-lock-detector-window/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-lock-detector-window/testbench/run.sh"
         ]
       }
     },
@@ -196,7 +243,9 @@
           "sim/sg13cmos5l-lock-detector-window/testbench/run_batch.sh"
         ],
         "documented_argv": [
-          "`sim/sg13cmos5l-lock-detector-window/testbench/run_batch.sh` (full grid; `NOMINAL_ONLY=1` for one corner; see `testbench/BATCH.md`)"
+          "bash",
+          "-ec",
+          "sim/sg13cmos5l-lock-detector-window/testbench/run_batch.sh"
         ]
       }
     },
@@ -209,7 +258,9 @@
           "sim/sg13cmos5l-supply-range/testbench/run_batch.sh"
         ],
         "documented_argv": [
-          "`sim/sg13cmos5l-supply-range/testbench/run_batch.sh`"
+          "bash",
+          "-ec",
+          "sim/sg13cmos5l-supply-range/testbench/run_batch.sh"
         ]
       }
     },
@@ -222,7 +273,9 @@
           "sim/sg13cmos5l-pfd-input-threshold/testbench/run_batch.sh"
         ],
         "documented_argv": [
-          "`sim/sg13cmos5l-pfd-input-threshold/testbench/run_batch.sh`"
+          "bash",
+          "-ec",
+          "sim/sg13cmos5l-pfd-input-threshold/testbench/run_batch.sh"
         ]
       }
     },
@@ -235,9 +288,32 @@
           "sim/sg13cmos5l-loop-bandwidth-pm/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-bandwidth-pm/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-bandwidth-pm/testbench/run.sh"
         ]
       }
+    },
+    {
+      "path": "sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun320_requests.py",
+      "cold_start": {
+        "argv": [
+          "python3",
+          "-B",
+          "-c",
+          "import ast,sys; ast.parse(open(sys.argv[1]).read())",
+          "sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun320_requests.py"
+        ],
+        "documented_argv": [
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun320_requests.py --pinned && env -u PDK_ROOT klt sim sim/sg13cmos5l-loop-bandwidth-pm/testbench/rerun320_pinned_probe.request.json --backend batch --wait-for-capacity 600 -o \"$out/probe\" --report-out \"$out/probe.json\" && env -u PDK_ROOT klt sim sim/sg13cmos5l-loop-bandwidth-pm/testbench/rerun320_pinned_bundles.request.json --backend batch --wait-for-capacity 600 -o \"$out/grid\" --report-out \"$out/grid.json\" && python3 sim/sg13cmos5l-loop-bandwidth-pm/testbench/summarize_rerun320.py --pinned --probe \"$out/probe.json\" --report \"$out/grid.json\""
+        ]
+      },
+      "sources": [
+        "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-014-issue83-close-gap-rerun.md",
+        "sim/sg13cmos5l-loop-bandwidth-pm/records/RECORD-015-issue79-close-gap-rerun.md"
+      ]
     },
     {
       "path": "sim/sg13cmos5l-loop-filter-momcap/testbench/run.sh",
@@ -248,7 +324,9 @@
           "sim/sg13cmos5l-loop-filter-momcap/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-filter-momcap/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-filter-momcap/testbench/run.sh"
         ]
       }
     },
@@ -261,7 +339,9 @@
           "sim/sg13cmos5l-postlayout-pex-pvt/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-postlayout-pex-pvt/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-postlayout-pex-pvt/testbench/run.sh"
         ]
       }
     },
@@ -274,7 +354,9 @@
           "sim/sg13cmos5l-vco-decap-momcap/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-decap-momcap/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-decap-momcap/testbench/run.sh"
         ]
       }
     },
@@ -287,7 +369,9 @@
           "sim/sg13cmos5l-vco-duty-cycle/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-duty-cycle/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-duty-cycle/testbench/run.sh"
         ]
       }
     },
@@ -300,7 +384,9 @@
           "sim/sg13cmos5l-vco-output-levels/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-vco-output-levels/testbench/run.sh WORKDIR`"
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && sim/sg13cmos5l-vco-output-levels/testbench/run.sh \"$out\""
         ]
       }
     },
@@ -313,7 +399,9 @@
           "sim/sg13cmos5l-vco-period-jitter/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-period-jitter/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-period-jitter/testbench/run.sh"
         ]
       }
     },
@@ -326,7 +414,9 @@
           "sim/sg13cmos5l-vco-period-jitter/testbench/run_pvt.sh"
         ],
         "documented_argv": [
-          "In a fresh checkout, verify the staged model inputs against both cold-start trees. Run `PINNED_PDK=\"$PDK_ROOT/ihp-sg13cmos5l\" PDK_ROOT=\"$PDK_ROOT\" PDK=ihp-sg13cmos5l WORK=/path/to/scratch sim/sg13cmos5l-vco-period-jitter/testbench/run_pvt.sh` to recalibrate and submit. The [broker results](sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md) come from a different model closure."
+          "bash",
+          "-ec",
+          "PINNED_PDK=\"$PDK_ROOT/ihp-sg13cmos5l\" PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-period-jitter/testbench/run_pvt.sh"
         ]
       }
     },
@@ -339,7 +429,9 @@
           "sim/sg13cmos5l-vco-refloorplan/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-vco-refloorplan/testbench/run.sh WORKDIR`"
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && sim/sg13cmos5l-vco-refloorplan/testbench/run.sh \"$out\""
         ]
       }
     },
@@ -352,7 +444,9 @@
           "sim/sg13cmos5l-vco-kvco-table/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-kvco-table/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-kvco-table/testbench/run.sh"
         ]
       }
     },
@@ -365,7 +459,9 @@
           "sim/sg13g2-pfd-reset-parity/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-pfd-reset-parity/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13g2 sim/sg13g2-pfd-reset-parity/testbench/run.sh"
         ]
       }
     },
@@ -378,7 +474,9 @@
           "sim/sg13g2-divider-repair-reverification/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-divider-repair-reverification/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13g2 sim/sg13g2-divider-repair-reverification/testbench/run.sh"
         ]
       }
     },
@@ -391,7 +489,9 @@
           "sim/sg13g2-hbt-characterization/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-hbt-characterization/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13g2 sim/sg13g2-hbt-characterization/testbench/run.sh"
         ]
       }
     },
@@ -404,7 +504,9 @@
           "sim/sg13g2-lock-detector-window/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-lock-detector-window/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13g2 sim/sg13g2-lock-detector-window/testbench/run.sh"
         ]
       }
     },
@@ -419,7 +521,9 @@
           "sim/sg13g2-lock-detector-window/testbench/run_tb50.py"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT python3 sim/sg13g2-lock-detector-window/testbench/run_tb50.py char-build WORK full405` then `klt sim WORK/request/request.json --backend batch --wait-for-capacity 600 -o WORK/out` and the `*-reduce` subcommands (RECORD-003 \"Command\")"
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 sim/sg13g2-lock-detector-window/testbench/run_tb50.py model-regrade sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv \"$out/trip_model_50mhz.csv\" && cmp sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv \"$out/trip_model_50mhz.csv\""
         ]
       }
     },
@@ -434,7 +538,9 @@
           "sim/sg13g2-lock-detector-window/testbench/run_tb303.py"
         ],
         "documented_argv": [
-          "Follow [RECORD-004\u2019s replay and build commands](sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md) to extract the measured DUT from `4221ad54`, verify its hash, and run `delay-build`, `signl-build`, and the reducers."
+          "bash",
+          "-ec",
+          "set -e; out=$(mktemp -d); for mhz in 3p5 24p4 50; do raw=fullpvt_ladder_raw_${mhz}mhz.csv; trips=fullpvt_trips_${mhz}mhz.csv; python3 sim/sg13g2-lock-detector-window/testbench/run_tb303.py signl-regrade \"sim/sg13g2-lock-detector-window/corners/$raw\" \"$out/$raw\" \"$out/$trips\" --rc 700,45 --delay sim/sg13g2-lock-detector-window/corners/fullpvt_delay.csv; cmp \"sim/sg13g2-lock-detector-window/corners/$raw\" \"$out/$raw\"; cmp \"sim/sg13g2-lock-detector-window/corners/$trips\" \"$out/$trips\"; done"
         ]
       }
     },
@@ -449,7 +555,9 @@
           "sim/sg13g2-lock-detector-ratio/testbench/run_tbr.py"
         ],
         "documented_argv": [
-          "`python3 sim/sg13g2-lock-detector-ratio/testbench/run_tbr.py --help`"
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -B sim/sg13g2-lock-detector-ratio/testbench/run_tbr.py replay sim/sg13g2-lock-detector-ratio/corners/ladder_raw_3p5mhz.csv \"$out/bounded.csv\" --repeats sim/sg13g2-lock-detector-ratio/corners/ladder_raw_pfd_*.csv --freq 3.5e6 24.4e6 50e6 --delay sim/sg13g2-lock-detector-ratio/corners/delay_candidate_135.csv && cmp \"$out/bounded.csv\" sim/sg13g2-lock-detector-ratio/corners/trips_pfd_bounded.csv"
         ]
       }
     },
@@ -462,7 +570,9 @@
           "sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh"
         ],
         "documented_argv": [
-          "`PINNED_PDK=$PINNED_PDK sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh` (RECORD-012 uses the historical CMOS5L `607e18d4` and SG13G2 `5cccb161` closure; `--dry-run` validates phase0); settling checks: `PINNED_PDK=$PINNED_PDK python3 -I sim/sg13cmos5l-lock-detector-window/testbench/settle303.py build WORK` then `klt sim WORK/settle/request.json --backend batch --wait-for-capacity 600 -o WORK/settle/out` and `settle303.py reduce WORK OUT.csv` (RECORD-012)"
+          "bash",
+          "-ec",
+          "PINNED_PDK=\"${HISTORICAL_PDK_ROOT:?set the verified historical PDK parent}/ihp-sg13cmos5l\" sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh"
         ]
       }
     },
@@ -475,7 +585,9 @@
           "sim/sg13g2-vco-kvco-table/testbench/run.sh"
         ],
         "documented_argv": [
-          "`PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-vco-kvco-table/testbench/run.sh`"
+          "bash",
+          "-ec",
+          "PDK=ihp-sg13g2 sim/sg13g2-vco-kvco-table/testbench/run.sh"
         ]
       }
     }

@@ -7,7 +7,7 @@ revision. Nothing in klt can grade that, so this gate checks it directly.
 
 sim/README.md carries a "Cold start" section with (a) a pin block, one line
 per PDK tree, ``PDK-PIN <tree> <40-hex commit | UNKNOWN>``, and (b) a bench
-index table, one row per bench: ``| `slug` | `entry` | `invocation` |``.
+index table, one row per entry point: ``| `slug` | `entry` | `invocation` |``.
 The pin block is read through ``sim/tools/cold_start.py``, the one reader of
 that section, shared with the pinned-PDK staging helper
 (``stage_pinned_pdk.resolve_pinned_pdk``), whose opt-in checkout check used to
@@ -16,8 +16,9 @@ bench index table and the pin rules below stay this gate's own.
 
 For every sim/<slug>/ that has a records/ directory the gate requires:
   * the slug is in the index, and every indexed slug exists (both ways);
-  * the indexed entry point exists inside the bench and is executable;
-  * the invocation documents that entry point (contains its basename);
+  * each indexed entry point is shipped inside the bench, with execute
+    permission for shell scripts;
+  * each invocation is a Bash command that names the indexed entry point;
   * every records/RECORD-*.md cites a PDK revision (a paragraph naming the PDK
     ``revision``/``commit`` or a tree checkout with a >=12-hex SHA) and a
     tool version (ngspice-NN or klt X.Y). A cited revision that disagrees with the pin for
@@ -31,15 +32,16 @@ edited to add a revision. Those are grandfathered in KNOWN_DEFECTS (path ->
 follow-up issue); a record not listed there must pass, and a listed record
 that now passes is a stale entry. A listed record must also be resolved by an
 addendum (below): the list records why it is defective, it does not excuse it.
-An unresolved record or an UNKNOWN pin fails the gate whether or not item 9 is
-cited (issue #218).
+An unresolved association or an UNKNOWN pin fails the gate whether or not
+item 9 is cited (issue #218). A separately withheld replacement has a valid
+association but lacks audited evidence needed to cite or grade item 9.
 
 The item-9 attestation inventory (``manifests/inventories/item-9.json``) must
 agree with the Cold start section whenever it exists or the manifest cites
-item 9: one testbench per index row (annotated rows such as "(batch fleet)"
-included), that row's invocation cell as ``documented_argv``, the offline
-syntax check as ``argv``, and both PDK pins. ``--write-inventory`` regenerates
-it from the README; re-attest afterwards.
+item 9: one testbench per index row, the invocation as a runnable
+``documented_argv``, the offline entry-point syntax check as ``argv``, and
+both PDK pins. The reviewed #231 and #320 replays must stay indexed with
+their replacement records. ``--write-inventory`` regenerates the inventory.
 
 Provenance addenda (append-only migration of a grandfathered record). A
 committed record is never edited. Instead a new file
@@ -107,6 +109,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -161,15 +164,24 @@ KNOWN_DEFECTS = {p: FOLLOWUP for p in _GRANDFATHERED}
 
 REV_RE = re.compile(r"PDK[^\n]{0,60}?(?:revision|commit|rev)[^\n]{0,40}?\b([0-9a-f]{12,40})\b", re.I)
 TOOL_RE = re.compile(r"ngspice[- ]?\d+|\bklt \d+\.\d+", re.I)
-ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
-
-
-# Every row of the bench index, annotated ones included; ROW_RE above reads only
-# each bench's primary row.
-INVOCATION_ROW_RE = re.compile(
-    r"^\|[ \t]*`(sg13[^`]+)`[^|\n]*\|[ \t]*`([^`]+)`[^|\n]*\|[ \t]*(.*?)[ \t]*\|[ \t]*$", re.M)
+INDEX_HEADER = "| Bench | Entry point | Invocation |\n| --- | --- | --- |"
+INDEX_ROW_RE = re.compile(
+    r"\|\s*`(sg13[a-z0-9-]+)`[^|]*\|\s*`([\w./-]+\.(?:sh|py))`\s*\|\s*`([^`]+)`\s*\|")
 TOOL_PINS = {"klt": "0.10.15"}  # .github/workflows/signoff.yml's grading build
-
+REPLAY_RECORDS = {
+    "sg13cmos5l-cp-icp-trim/testbench/gen_finetrim_rerun231.py": (
+        "sg13cmos5l-cp-icp-trim/records/RECORD-011-issue83-finetrim-icp-rerun.md",
+        "sg13cmos5l-cp-icp-trim/records/RECORD-012-issue79-finetrim-icp-rerun.md",
+    ),
+    "sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun320_requests.py": (
+        "sg13cmos5l-loop-bandwidth-pm/records/RECORD-014-issue83-close-gap-rerun.md",
+        "sg13cmos5l-loop-bandwidth-pm/records/RECORD-015-issue79-close-gap-rerun.md",
+    ),
+}
+WITHHELD_REPLACEMENTS = {
+    "sg13g2-vco-kvco-table/records/RECORD-001-kvco-band-code-table.md":
+        "#237: the fleet report identifies model and OSDI paths but lacks their revisions or hashes",
+}
 
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
 TREE_NAMES = "|".join(TREES)
@@ -383,8 +395,48 @@ def parse_readme(sim):
         problem = (f'has {n} "## Cold start" headings, expected exactly one'
                    if n else 'has no "## Cold start" section')
         return None, None, [f"sim/README.md {problem}"]
-    return (cold_start.pins(text),
-            {m[0]: m[1:] for m in ROW_RE.findall(sect)}, [])
+    _, _, table = sect.partition(INDEX_HEADER)
+    index, errs = {}, []
+    for line in table.lstrip("\n").splitlines():
+        if not line.startswith("|"):
+            break
+        match = INDEX_ROW_RE.fullmatch(line)
+        if not match:
+            errs.append(f"sim/README.md: invalid bench index row: {line}")
+            continue
+        slug, entry, command = match.groups()
+        path = f"{slug}/{entry}"
+        if any(part in ("", ".", "..") for part in entry.split("/")):
+            errs.append(f"{path}: entry point must be relative to its bench")
+        elif path in index:
+            errs.append(f"{path}: duplicate bench index entry point")
+        else:
+            index[path] = command
+    return cold_start.pins(text), index, errs
+
+
+def check_index(sim, index, on_disk):
+    errs = []
+    indexed = {path.split("/", 1)[0] for path in index}
+    for slug in sorted(on_disk - indexed):
+        errs.append(f"{slug}: bench has records/ but is not in the sim/README.md bench index")
+    for slug in sorted(indexed - on_disk):
+        errs.append(f"{slug}: listed in the sim/README.md bench index but no sim/{slug}/records/")
+    for path in sorted(REPLAY_RECORDS.keys() - index.keys()):
+        errs.append(f"{path}: audited replay missing from the sim/README.md bench index")
+    for path, command in index.items():
+        entry = sim / path
+        bench = sim / path.split("/", 1)[0]
+        if not entry.is_file() or not entry.resolve().is_relative_to(bench.resolve()):
+            errs.append(f"{path}: entry point does not exist inside its bench")
+        elif entry.suffix == ".sh" and not os.access(entry, os.X_OK):
+            errs.append(f"{path}: entry point is not executable")
+        if not re.search(rf"(?<![\w.-])sim/{re.escape(path)}(?![\w./-])", command):
+            errs.append(f"{path}: invocation does not document entry point")
+        result = subprocess.run(["bash", "-n", "-c", command], capture_output=True, text=True)
+        if result.returncode:
+            errs.append(f"{path}: invalid Bash invocation: {result.stderr.strip()}")
+    return errs
 
 
 def syntax_check(path):
@@ -395,14 +447,16 @@ def syntax_check(path):
     return ["bash", "-n", path]
 
 
-def build_inventory(sim, pins):
+def build_inventory(index, pins):
     """The item-9 attestation inventory the Cold start section implies."""
-    sect = cold_start.section((sim / "README.md").read_text())
     benches_ = []
-    for slug, entry, invocation in INVOCATION_ROW_RE.findall(sect):
-        path = f"sim/{slug}/{entry}"
-        benches_.append({"path": path, "cold_start": {
-            "argv": syntax_check(path), "documented_argv": [invocation]}})
+    for entry, invocation in index.items():
+        path = f"sim/{entry}"
+        bench = {"path": path, "cold_start": {
+            "argv": syntax_check(path), "documented_argv": ["bash", "-ec", invocation]}}
+        if entry in REPLAY_RECORDS:
+            bench["sources"] = [f"sim/{record}" for record in REPLAY_RECORDS[entry]]
+        benches_.append(bench)
     return {
         "schema_version": 1,
         "kind": "t1-attestation-inventory",
@@ -411,9 +465,8 @@ def build_inventory(sim, pins):
             "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from "
             "sim/README.md's Cold start section by manifests/check_testbench_coverage.py "
             "--write-inventory, which also fails on drift from it. Each argv only parses "
-            "the entry point; documented_argv is the invocation that reproduces the "
-            "bench and is recorded, never executed. Pins are reproducibility targets, "
-            "not a claim about what any historical record ran on."),
+            "the entry point; documented_argv gives the cold-start command. "
+            "Re-attestation runs only the syntax checks."),
         "testbenches": benches_,
         "pins": {
             "pdk": {"name": "IHP-Open-PDK (two trees)",
@@ -423,23 +476,14 @@ def build_inventory(sim, pins):
     }
 
 
-def inventory_problems(path, sim, pins):
+def inventory_problems(path, index, pins):
     """Why the committed item-9 inventory does not match the Cold start section."""
     if not path.is_file():
         return [f"item-9 inventory {path} is missing"]
-    have, want = json.loads(path.read_text()), build_inventory(sim, pins)
-    errs = [f"{path}: '{k}' differs from the sim/README.md Cold start section "
+    have, want = json.loads(path.read_text()), build_inventory(index, pins)
+    return [f"{path}: '{key}' differs from the generated bench index and pins "
             "(--write-inventory, then re-attest)"
-            for k in ("t1_item", "pins") if have.get(k) != want[k]]
-    have_b = {b["path"]: b for b in have.get("testbenches", [])}
-    want_b = {b["path"]: b for b in want["testbenches"]}
-    for p in sorted(have_b.keys() | want_b.keys()):
-        if have_b.get(p) != want_b.get(p):
-            errs.append(f"{path}: testbench {p} differs from the sim/README.md bench index "
-                        "(--write-inventory, then re-attest)")
-        elif not (sim.parent / p).is_file():
-            errs.append(f"{path}: testbench {p} is not shipped")
-    return errs
+            for key in want if have.get(key) != want[key]]
 
 
 def join_citation_lines(text):
@@ -550,18 +594,20 @@ def main(argv=None):
     pins, index, e = parse_readme(sim)
     if e:
         return fail(e)
+    on_disk = benches(sim)
+    errs += check_index(sim, index, set(on_disk))
+    for tree in TREES:
+        if tree not in pins:
+            errs.append(f"{tree}: no PDK-PIN line in the Cold start section")
+        elif pins[tree] == "UNKNOWN":
+            errs.append(f"{tree}: PDK revision pin is UNKNOWN (no record establishes it)")
     inventory = Path(a.manifest).parent / "inventories" / "item-9.json"
     if a.write_inventory:
-        inventory.write_text(json.dumps(build_inventory(sim, pins), indent=2) + "\n")
+        if errs:
+            return fail(errs)
+        inventory.write_text(json.dumps(build_inventory(index, pins), indent=2) + "\n")
         print(f"wrote {inventory}")
         return 0
-    on_disk = benches(sim)
-    for s in on_disk:
-        if s not in index:
-            errs.append(f"{s}: bench has records/ but is not in the sim/README.md bench index")
-    for s in index:
-        if s not in on_disk:
-            errs.append(f"{s}: listed in the sim/README.md bench index but no sim/{s}/records/")
     assocs, marks, ae = load_associations(sim, on_disk)
     sound = {}
     for rel, mark in sorted(marks.items()):
@@ -572,15 +618,6 @@ def main(argv=None):
             sound[rel] = mark
     defects, old_records = {}, 0
     for s in on_disk:
-        if s in index:
-            entry, inv = index[s]
-            ep = sim / s / entry
-            if not ep.is_file():
-                errs.append(f"{s}: entry point {entry} does not exist")
-            elif not os.access(ep, os.X_OK):
-                errs.append(f"{s}: entry point {entry} is not executable")
-            if Path(entry).name not in inv:
-                errs.append(f"{s}: invocation {inv!r} does not document entry point {entry}")
         for rec in sorted((sim / s / "records").glob("RECORD-*.md")):
             rel = rec.relative_to(sim).as_posix()
             mark = sound.get(rel)
@@ -600,7 +637,8 @@ def main(argv=None):
     state, unresolved = {}, set()
     for rel, d in sorted(defects.items()):
         if resolve(rel, defects, assocs, sim, pins, state, errs, notes):
-            notes.append(f"resolved {rel} via {assocs[rel]['addendum']}")
+            if rel not in WITHHELD_REPLACEMENTS:
+                notes.append(f"resolved {rel} via {assocs[rel]['addendum']}")
         else:
             unresolved.add(rel)
             known = (f"unresolved grandfathered record (follow-up #{KNOWN_DEFECTS[rel]}): "
@@ -609,28 +647,28 @@ def main(argv=None):
     for rel in KNOWN_DEFECTS:
         if rel not in defects:
             errs.append(f"KNOWN_DEFECTS lists {rel} but it passes (stale entry)")
-    for tree in sorted({tree_of(s) for s in on_disk}):
-        if tree not in pins:
-            errs.append(f"{tree}: no PDK-PIN line in the Cold start section")
-        elif pins[tree] == "UNKNOWN":
-            errs.append(f"{tree}: PDK revision pin is UNKNOWN (no record establishes it)")
-
     ev = json.loads(Path(a.manifest).read_text()).get("evidence", {})
     items = json.loads(Path(a.tier_report).read_text()).get("items", [])
     met = [i for i in items if i.get("id") == 9 and i.get("status") == "met"]
     cited = [k for k in ev if k == "9" or k.startswith("9.")]
-    if met:
-        if unresolved:
-            errs.append("tier report grades item 9 met while records still lack a PDK revision")
-    elif cited and (unresolved or any(v == "UNKNOWN" for v in pins.values())):
+    if met and unresolved:
+        errs.append("tier report grades item 9 met while records still lack a PDK revision")
+    if cited and (unresolved or any(v == "UNKNOWN" for v in pins.values())):
         errs.append(f"manifest cites item 9 evidence {cited} while the gate still has open defects")
+    for rel, reason in WITHHELD_REPLACEMENTS.items():
+        msg = f"withheld replacement for {rel} ({reason})"
+        if cited or met:
+            errs.append(f"item 9 must stay uncited and unmet: {msg}")
+        else:
+            notes.append(msg)
     if cited or inventory.is_file():
-        errs += inventory_problems(inventory, sim, pins)
+        errs += inventory_problems(inventory, index, pins)
 
     if errs:
         return fail(errs, notes)
     print(f"OK: {len(on_disk)} benches indexed; {len(KNOWN_DEFECTS)} grandfathered records, "
-          f"{len(unresolved)} unresolved; {old_records} on a marked old revision")
+          f"{len(unresolved)} unresolved associations, {len(WITHHELD_REPLACEMENTS)} withheld "
+          f"replacement; {old_records} on a marked old revision")
     for n in notes:
         print("  " + n)
     return 0

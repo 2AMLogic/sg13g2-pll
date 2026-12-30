@@ -8,11 +8,10 @@
 
 ## Verdict, read off the committed report
 
-`tier: null` — **16 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
+`tier: null` — **14 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
 `kind: "mixed-signal"`). Item 10 moved to `met` on both partitions (#266);
 item 1 went `unmet` on both at that pin bump and is `met` again from a
-`klt signoff --attest 1` envelope (#267, see "Items 1 and 2"). Item 9 is `met`
-on both partitions from a `klt signoff --attest 9` envelope (#218, see "Item 9").
+`klt signoff --attest 1` envelope (#267, see "Items 1 and 2").
 The refreshed DR-019 divider supplies the digital LVS (4), nominal PEX (7)
 and structural power-delivery (11) evidence. The grading command is
 
@@ -599,6 +598,7 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
 | 6 (digital) | `no_evidence` | Deliberate. `divider_chain` has **no statistical spec row**, and nothing here fabricates one; see "Item 6" below for why the `not_applicable` outcome is not claimed either. |
 | 8 (both rows) | `no_evidence` | `characterization/SUMMARY.md` now exists (generated and CI-checked, #171), but it is **deliberately not cited**. See "Item 8 decision (#171)" below. |
+| 9 (both rows) | `no_evidence` | The SG13G2 VCO replacement on row 37 awaits evidence of the worker's loaded PDK inputs (#237, #218). |
 
 ## Item 6 — statistical claims: `6.analog` cited and `unmet`, `6.digital` uncited (#178)
 
@@ -674,34 +674,30 @@ draft would be the waiver this file refuses to write, so the row stays
 `no_evidence` and this paragraph is the statement that the digital partition
 has no statistical row.
 
-## Item 9 — testbenches shipped: both rows `met`, from a `klt signoff --attest 9` envelope (#218)
+## Item 9 — testbenches shipped
 
-| Row | Cites | Pinned to |
-| --- | --- | --- |
-| `9.analog`, `9.digital` | [`inventories/item-9.envelope.json`](inventories/item-9.envelope.json) | inventory [`inventories/item-9.json`](inventories/item-9.json), by hash |
+Both rows stay unmet and uncited while #237's replacement lacks actual PDK
+input evidence. CI checks the prepared [inventory](inventories/item-9.json)
+against its [envelope](inventories/item-9.envelope.json).
 
-**What it covers.** 35 entry points over the 26 benches with `records/`: one
-per row of the [bench index](../sim/README.md#cold-start), annotated rows
-included. Each carries that row's invocation as `documented_argv`. The pins are
+The inventory lists the 37 entry points over the 26 benches with `records/`,
+including the #231 and #320 replacement generators and their rerun records.
+Each `documented_argv` runs the command from the
+[bench index](../sim/README.md#cold-start) under Bash. The pins are
 CMOS5L `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`, SG13G2
 `5cccb161f7492697cfa52eb14dc03beb00bdca9e` and `klt 0.10.15`.
 
 **Coverage gate.** [`check_testbench_coverage.py`](check_testbench_coverage.py)
-keeps all 37 grandfathered originals listed and requires each to be resolved by
-an [addendum](../sim/README.md#provenance-addenda-append-only-migration). An
-unresolved original or an `UNKNOWN` pin fails it. It also fails when the
-inventory differs from the Cold start section. The per-row evidence audit is in
+requires a valid association for each of the 37 grandfathered originals and
+rejects unknown pins, duplicate entry-point paths and inventory drift. It
+rejects a citation or met grade for item 9 while row 37 is withheld. The
+per-row evidence audit is in
 [`sim/provenance-migration.md`](../sim/provenance-migration.md#integration-audit-218-2026-12-30).
 
-**What it does not check.**
-
-- No simulation runs. Each `argv` only parses its entry point (`bash -n` or
-  Python `ast.parse`); `documented_argv` is recorded, never executed.
-- Only the entry points are hashed into the envelope, not the templates,
-  decks or helpers they call.
-- It does not say that a historical measurement ran on today's pins, that a
-  fleet worker's PDK revision was observed, or that a rerun reproduced its
-  original. The audit table lists those limits row by row.
+CI parses the documented Bash commands and entry points offline. The
+envelope hashes the listed entry points and linked #231/#320 rerun records.
+The audit records historical input evidence and result scope independently
+of the cold-start pins.
 
 After changing the bench index, a pin or an entry point:
 
@@ -711,8 +707,8 @@ klt signoff --attest 9 --inventory manifests/inventories/item-9.json \
   -o manifests/inventories/item-9.envelope.json
 ```
 
-Then update the `9.*` `content_hash` in the manifest to the inventory's sha256
-and regenerate the tier report.
+Once the missing provenance is verified, cite the envelope with the
+inventory's SHA-256 and regenerate the tier report.
 
 ## Item 10 — repo hygiene: both rows `met`, from a `klt signoff --attest 10` envelope (#266)
 

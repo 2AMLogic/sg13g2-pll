@@ -7,8 +7,10 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -39,9 +41,10 @@ class CovBase(unittest.TestCase):
         shutil.copy("sim/README.md", self.sim / "README.md")
         _, index, errors = chk.parse_readme(self.sim)
         self.assertEqual(errors, [])
-        for slug, (entry, _) in index.items():
+        for path in index:
+            slug = path.split("/", 1)[0]
             (self.sim / slug / "records").mkdir(parents=True, exist_ok=True)
-            ep = self.sim / slug / entry
+            ep = self.sim / path
             ep.parent.mkdir(parents=True, exist_ok=True)
             ep.write_text("#!/bin/sh\n")
             ep.chmod(0o755)
@@ -155,6 +158,45 @@ class Cov(CovBase):
         self.assertEqual(rc, 1)
         self.assertIn("does not document entry point", err)
 
+    def test_missing_audited_replay_fails_with_primary_bench_still_shipped(self):
+        for entry in chk.REPLAY_RECORDS:
+            with self.subTest(entry=entry):
+                ep = self.sim / entry
+                ep.unlink()
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"{entry}: entry point does not exist", err)
+                ep.touch()
+
+    def test_audited_replay_cannot_disappear_from_index(self):
+        readme = self.sim / "README.md"
+        entry = "gen_finetrim_rerun231.py"
+        readme.write_text("".join(
+            row for row in readme.read_text().splitlines(keepends=True) if entry not in row
+        ))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{entry}: audited replay missing", err)
+
+    def test_duplicate_path_with_different_invocation_fails(self):
+        readme = self.sim / "README.md"
+        # The old path-keyed inventory comparison silently dropped this row.
+        entry = "sim/sg13cmos5l-lock-detector-window/testbench/run_batch.sh"
+        original = next(line for line in readme.read_text().splitlines() if f"`{entry}`" in line)
+        nominal = original.replace(f"`{entry}`", f"`NOMINAL_ONLY=1 {entry}`")
+        readme.write_text(readme.read_text().replace(original, f"{nominal}\n{original}"))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("run_batch.sh: duplicate bench index entry point", err)
+
+    def test_invalid_shell_invocation_fails(self):
+        readme = self.sim / "README.md"
+        readme.write_text(readme.read_text().replace(f"sim/{SLUG}/testbench/run.sh`",
+                                                     f"sim/{SLUG}/testbench/run.sh &&`"))
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("invalid Bash invocation", err)
+
     def test_missing_cold_start_fails(self):
         p = self.sim / "README.md"
         p.write_text(p.read_text().replace("## Cold start", "## Warm start"))
@@ -219,8 +261,7 @@ class Cov(CovBase):
         self.assertIn("grades item 9 met", err)
 
     def write_inventory(self):
-        self.man.write_text(json.dumps({"evidence": {"9.analog": {"file": "x"}}}))
-        (self.tmp / "inventories").mkdir()
+        (self.tmp / "inventories").mkdir(exist_ok=True)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(chk.main(["--sim", str(self.sim), "--manifest", str(self.man),
                                        "--write-inventory"]), 0)
@@ -231,17 +272,15 @@ class Cov(CovBase):
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
         self.assertIn("inventory", err)
+
+    def test_inventory_drift_fails_even_with_item9_uncited(self):
         inv = self.write_inventory()
         data = json.loads(inv.read_text())
-        # The fixture ships only primary entry points; add the annotated ones.
-        for bench in data["testbenches"]:
-            path = self.tmp / bench["path"]
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.touch()
         rc, err = self.run_main()
         self.assertEqual(rc, 0, err)
         for edit, expected in (
                 (lambda d: d["testbenches"].pop(), "bench index"),
+                (lambda d: d["testbenches"].insert(0, d["testbenches"][0]), "bench index"),
                 (lambda d: d["testbenches"][0]["cold_start"].update(documented_argv=["x"]),
                  "bench index"),
                 (lambda d: d["pins"]["pdk"].update(revision="x"), "'pins'")):
@@ -251,11 +290,33 @@ class Cov(CovBase):
             rc, err = self.run_main()
             self.assertEqual(rc, 1)
             self.assertIn(expected, err)
-        inv.write_text(json.dumps(data))
-        (self.tmp / data["testbenches"][-1]["path"]).unlink()
+
+    def test_documented_offline_replay_is_runnable(self):
+        data = json.loads(self.write_inventory().read_text())
+        replay = next(bench for bench in data["testbenches"] if bench["path"].endswith("run_tbr.py"))
+        argv = replay["cold_start"]["documented_argv"]
+        result = subprocess.run(argv, capture_output=True, text=True,
+                                env={**os.environ, "TMPDIR": str(self.tmp)})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        original = Path("sim/sg13g2-lock-detector-ratio/corners/trips_pfd_bounded.csv")
+        reduced, = self.tmp.glob("*/bounded.csv")
+        self.assertEqual(reduced.read_bytes(), original.read_bytes())
+
+    def test_withheld_replacement_blocks_citations_and_met_rows(self):
+        self.write_inventory()
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn("1 withheld replacement", out)
+        self.assertIn("#237", out)
+        self.man.write_text(json.dumps({"evidence": {"9.analog": {"file": "x"}}}))
         rc, err = self.run_main()
         self.assertEqual(rc, 1)
-        self.assertIn("is not shipped", err)
+        self.assertIn("item 9 must stay uncited and unmet", err)
+        self.man.write_text(json.dumps({"evidence": {}}))
+        self.set_tier("met")
+        rc, err = self.run_main()
+        self.assertEqual(rc, 1)
+        self.assertIn("item 9 must stay uncited and unmet", err)
 
     def test_manifest_citing_item9_with_open_defects_fails(self):
         self.drop_association(next(iter(chk.KNOWN_DEFECTS)))
