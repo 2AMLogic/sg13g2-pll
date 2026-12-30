@@ -23,14 +23,21 @@ def row(frac, start, state, settled=1, status="ok", stop="2e-5"):
     return [r[k] for k in t.RAW]
 
 
+VTH = (1.9, 1.3)          # rising, falling
+
+
+def state_of(g, rule="bounded"):
+    return t.copy_state(g, "x", 3.3, VTH, 0.2, 50e6, rule)
+
+
 def graded(rows, delay=DELAY):
     return next(dict(zip(t.TRIPS, r)) for r in t.grade_trips(rows, delay) if r[0] == TAG and r[7] == "pos")
 
 
 class Grading(unittest.TestCase):
     def ladder(self, a_hi=0.18, d_lo=0.27):
-        return [row(0.12, "discharged", "IN"), row(a_hi, "discharged", "OUT"),
-                row(d_lo, "charged", "IN"), row(0.355, "charged", "OUT")]
+        return [row(0.172, "discharged", "IN"), row(a_hi, "discharged", "OUT"),
+                row(d_lo, "charged", "IN"), row(d_lo + 0.008, "charged", "OUT")]
 
     def test_pass(self):
         self.assertEqual(graded(self.ladder())["verdict"], "pass")
@@ -56,17 +63,39 @@ class Grading(unittest.TestCase):
 
     def test_drift_toward_the_flip_is_not_settled(self):
         g = {"x_lock_min": 0.0, "x_lock_max": 0.01, "x_vwin1": 2.0, "x_vwin2": 1.9}
-        self.assertEqual(t.copy_state(g, "x", 3.3), ("IN", 0))
+        self.assertEqual(state_of(g), ("IN", 0))
         g.update(x_vwin2=2.1)
-        self.assertEqual(t.copy_state(g, "x", 3.3), ("IN", 1))
+        self.assertEqual(state_of(g), ("IN", 1))
 
-    def test_slow_approach_to_either_trip_needs_more_time(self):
+    def test_stable_rail_with_zero_drift_is_settled(self):
+        out = {"x_lock_min": 3.29, "x_lock_max": 3.3, "x_vwin1": 0.032, "x_vwin2": 0.032}
+        self.assertEqual(state_of(out), ("OUT", 1))
+        self.assertEqual(state_of(out, "drift-sign"), ("OUT", 0))
+        locked = {"x_lock_min": 0.0, "x_lock_max": 0.01, "x_vwin1": 2.9, "x_vwin2": 2.9}
+        self.assertEqual(state_of(locked), ("IN", 1))
+
+    def test_clean_rail_that_can_still_cross_is_not_settled(self):
+        # LOCK is clean, but VWIN creeps toward the rising threshold fast enough to reach it
         g = {"x_lock_min": 3.29, "x_lock_max": 3.3, "x_vwin1": 1.6, "x_vwin2": 1.601}
-        self.assertEqual(t.copy_state(g, "x", 3.3), ("OUT", 0))
-        g.update(x_vwin2=1.6)
-        self.assertEqual(t.copy_state(g, "x", 3.3), ("OUT", 0))
-        g.update(x_lock_min=0, x_lock_max=0.01, x_vwin2=1.599)
-        self.assertEqual(t.copy_state(g, "x", 3.3), ("IN", 0))
+        self.assertEqual(state_of(g), ("OUT", 0))
+        g = {"x_lock_min": 0.0, "x_lock_max": 0.01, "x_vwin1": 1.6, "x_vwin2": 1.599}
+        self.assertEqual(state_of(g), ("IN", 0))
+
+    def test_ambiguous_late_transition_is_unresolved(self):
+        # resting just short of the threshold: inside the travel bound plus ripple and guard
+        g = {"x_lock_min": 3.29, "x_lock_max": 3.3, "x_vwin1": 1.8, "x_vwin2": 1.8}
+        self.assertEqual(state_of(g), ("OUT", 0))
+        # both rails seen in one window
+        self.assertEqual(state_of(dict(g, x_lock_min=0.0)), ("TOG", 0))
+
+    def test_wide_bracket_cannot_pass_but_can_miss(self):
+        rows = self.ladder()
+        rows[0] = row(0.12, "discharged", "IN")
+        g = graded(rows)
+        self.assertEqual(g["verdict"], "unresolved")
+        self.assertIn("bracket wider", g["note"])
+        rows[2:] = [row(0.38, "charged", "IN"), row(0.42, "charged", "OUT")]
+        self.assertEqual(graded(rows)["verdict"], "miss")
 
     def test_longer_drifting_conflict_removes_old_bound_in_either_order(self):
         rows = self.ladder() + [row(0.18, "discharged", "IN", settled=0, stop="4e-5")]
@@ -88,8 +117,8 @@ class Grading(unittest.TestCase):
 
     def test_longer_stable_run_resolves_transient_and_keeps_history(self):
         rows = self.ladder()
-        rows[0] = row(0.12, "discharged", "TOG", settled=0, stop="1e-5")
-        g = graded(rows + [row(0.12, "discharged", "IN", stop="4e-5")])
+        rows[0] = row(0.172, "discharged", "TOG", settled=0, stop="1e-5")
+        g = graded(rows + [row(0.172, "discharged", "IN", stop="4e-5")])
         self.assertEqual((g["steady"], g["verdict"]), (1, "pass"))
         self.assertIn("earlier TOG resolved", g["note"])
 
@@ -183,8 +212,8 @@ class Grading(unittest.TestCase):
         rows = self.ladder()
         for r in rows:
             r[6] = 3.3
-            r[12:16] = (1.5, 1.6, 0, 0.01) if r[16] == "IN" else (1.6, 1.599, 3.29, 3.3)
-        rows[1][13] = 1.601
+            r[12:16] = (2.5, 2.6, 0, 0.01) if r[16] == "IN" else (0.5, 0.4, 3.29, 3.3)
+        rows[1][12:14] = (1.6, 1.601)
         with tempfile.TemporaryDirectory() as folder:
             raw, out = Path(folder) / "raw.csv", Path(folder) / "trips.csv"
             t.r3.write_csv(raw, t.RAW, rows)
