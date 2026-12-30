@@ -12,6 +12,9 @@ BENCH = Path(__file__).resolve().parent.parent
 REPORTS = BENCH / "reports"
 CORNERS = BENCH / "corners"
 TEMPERATURE = {"fast": -40, "typ": 27, "slow": 125}
+# The historical DUT of RECORD-003/004, as named in a report's netlist closure.
+DUT_PATH = "sim/sg13cmos5l-loop-bandwidth-pm/netlist-snapshots/loop_filter_resized.spice"
+DUT_SHA256 = "5c8293087b5867fbeec32552a57ce54aa4e5a1b3572e7da86cacc874f921843a"
 
 
 def input_hashes(report):
@@ -42,6 +45,9 @@ def batch_inputs(report, campaign):
     deck = BENCH / f"testbench/tb_loop_ac_{campaign}.sp"
     if hashlib.sha256(deck.read_bytes()).hexdigest() != env["netlist_sha256"]:
         raise ValueError("batch netlist differs from the rendered historical deck")
+    # Agreement between probe and grid cannot catch a shared wrong snapshot.
+    if [m["sha256"] for m in env["netlist_closure"] if m["path"] == DUT_PATH] != [DUT_SHA256]:
+        raise ValueError("batch DUT differs from the frozen resized loop filter")
     sources, staged, includes = input_hashes(report)
     if campaign == "rerun320_pinned":
         with (deck.parent / "staged_pdk_rerun320_pinned.sha256.csv").open() as manifest:

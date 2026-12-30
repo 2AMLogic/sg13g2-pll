@@ -1,8 +1,9 @@
 """Offline provenance checks for the #320 probe and grid."""
+import hashlib
 import json
 import unittest
 
-from summarize_rerun320 import REPORTS, grid_measurements
+from summarize_rerun320 import DUT_PATH, REPORTS, grid_measurements, probe_inputs
 
 
 class TestBatchInputs(unittest.TestCase):
@@ -30,6 +31,18 @@ class TestBatchInputs(unittest.TestCase):
             library["sha256"] = "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
         with self.assertRaisesRegex(ValueError, "grid inputs differ from the single-corner probe"):
             grid_measurements(self.grid)
+
+    def test_shared_wrong_filter_is_rejected(self):
+        probe = json.loads((REPORTS / "sim.rerun320_probe.json").read_text())
+        for report in (probe, self.grid):
+            dut, = (m for m in report["environment"]["netlist_closure"] if m["path"] == DUT_PATH)
+            # The bench's earlier, pre-resize netlist-snapshots/loop_filter.spice.
+            dut["sha256"] = hashlib.sha256(
+                (REPORTS.parent / "netlist-snapshots/loop_filter.spice").read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "frozen resized loop filter"):
+            probe_inputs(probe, "rerun320")
+        with self.assertRaisesRegex(ValueError, "frozen resized loop filter"):
+            grid_measurements(self.grid, probe)
 
 
 if __name__ == "__main__":
