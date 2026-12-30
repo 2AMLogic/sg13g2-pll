@@ -506,12 +506,13 @@ def collect(works, rule="bounded"):
 
 
 def select_points(samples, note, history, repeated_tog_is_chatter=True):
-    """Use the longest valid run at each width for both brackets and chatter.
+    """Select the longest valid endpoint at each width and retain demonstrated chatter.
 
     One rail-spanning final window looks the same for a single late crossing
-    and for chatter. Chatter is established by mixed windows at two different
-    durations. A longer settled run resolves an earlier mixed window, which
-    stays in `history`; entries in `note` block a pass."""
+    and for chatter. The historical tables infer chatter from mixed windows
+    at two durations. Sustained trajectories report witnessed switching
+    directly. A longer settled run can resolve an ambiguous earlier window,
+    which stays in `history`; entries in `note` block a pass."""
     by_width = defaultdict(list)
     for sample in samples:
         by_width[float(sample["tau_frac"])].append(sample)
@@ -523,6 +524,12 @@ def select_points(samples, note, history, repeated_tog_is_chatter=True):
             runs = [r for r in runs if r.get("drive") != "failed"]
             if not runs:
                 continue
+        # A trace with two observed rail changes under verified constant drive
+        # establishes chatter even if its last window happens to be clean.
+        if any(r["unit_status"] == "ok" and r["state"] == "CHATTER" for r in runs):
+            note.append("%s: repeated LOCK switching" % label)
+            selected.append((width, "TOG"))
+            continue
         valid = [r for r in runs if r["unit_status"] == "ok" and r["state"] in ("IN", "OUT", "TOG")]
         if not valid:
             note.append("%s: %s" % (label, runs[-1]["unit_status"]))
@@ -538,14 +545,19 @@ def select_points(samples, note, history, repeated_tog_is_chatter=True):
             note.append("%s: conflicting repeats at equal duration" % label)
             if chatter:
                 selected.append((width, "TOG"))
+            elif "TOG" in states and not repeated_tog_is_chatter:
+                selected.append((width, "ambiguous"))
             continue
         r = latest[0]
         if r["state"] == "TOG":
             if chatter:
                 note.append("%s: TOG" % label)
                 selected.append((width, "TOG"))
-            else:
+            elif repeated_tog_is_chatter:
                 note.append("%s: TOG in one window, needs a longer run" % label)
+            else:
+                note.append("%s: ambiguous LOCK history" % label)
+                selected.append((width, "ambiguous"))
             continue
         if not int(r["settled"]):
             note.append("%s: drifting" % label)
@@ -598,7 +610,7 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, di
         copies = groups[fref, tag, sign]
         T = 1 / fref
         br, note, history = [], [], []
-        tog = False
+        tog = ambiguous = False
         # Only PFD-driven observations qualify; ideal pulses are a screen.
         pfd = [r for r in copies if r["stim"] == "pfd"]
         if pfd:
@@ -611,7 +623,8 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, di
                 note.append("%s: missing" % start)
             points = select_points(mine, note, history, repeated_tog_is_chatter)
             tog |= any(state == "TOG" for _, state in points)
-            settled = [(frac * T, state) for frac, state in points if state != "TOG"]
+            ambiguous |= any(state == "ambiguous" for _, state in points)
+            settled = [(frac * T, state) for frac, state in points if state in ("IN", "OUT")]
             lo, hi = r3.ladder_bracket(settled)
             if hi is not None and lo is not None and lo >= hi:
                 note.append("%s: non-monotonic" % start)
@@ -622,7 +635,8 @@ def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, di
         d_g = r3.band_grade(dl, dh, T, *r3.BAND[2:]) if (dl, dh) != (None, None) else "missing"
         # ladder_bracket uses zero as a physical bound in the absence of an IN point.
         # A steady-flag grade needs actual observations on both sides of each trip.
-        steady = 0 if tog else (1 if al and dl and ah is not None and dh is not None else "unresolved")
+        four_edges = al and dl and ah is not None and dh is not None
+        steady = 0 if tog else (1 if four_edges and not ambiguous else "unresolved")
         dv = delay.get(tag, {})
         bare, loaded = (dv.get(k, "NA") for k in ("t_bare_s", "t_loaded_s"))
         floor, limit = delay_limit(dv, T)

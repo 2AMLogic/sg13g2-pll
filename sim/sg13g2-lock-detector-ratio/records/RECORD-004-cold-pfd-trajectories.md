@@ -3,15 +3,16 @@
 ## Qualification result
 
 DR-021 remains proposed. The 810-row SG13G2 grid contains 0 passes,
-0 measured misses, 6 unresolved rows and 804 missing rows. Only the
+0 measured misses, 5 unresolved rows and 805 missing rows. Only the
 predicted upper-edge corner has new drive-verified trajectories. The
 other 134 corners account for 804 rows without a cycle-verified, sustained observation.
+A measured cold-corner row also grades missing when neither endpoint of a trip is confirmed.
 
 | MHz | Pass | Miss | Unresolved | Missing |
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 2 | 268 |
 | 24.4 | 0 | 0 | 2 | 268 |
-| 50 | 0 | 0 | 2 | 268 |
+| 50 | 0 | 0 | 1 | 269 |
 
 Measured bounds at `mos_ff_res_wcs_cap_wcs_m40_3p6V` follow. An absent
 endpoint is written as `NA`. The separation is the measured lower release
@@ -22,8 +23,8 @@ edge minus the measured upper assertion edge.
 | 3.5 | neg | 0.17990 – 0.18990 | 0.29385 – 0.30385 | 29.7 | 7.857 |
 | 3.5 | pos | 0.17990 – 0.18990 | 0.29385 – 0.30990 | 29.7 | 7.857 |
 | 24.4 | neg | 0.16440 – NA | NA – 0.35500 | NA | 1.127 |
-| 24.4 | pos | 0.16440 – 0.21500 | NA – 0.35500 | NA | 1.127 |
-| 50 | neg | 0.16830 – 0.19830 | NA – 0.37000 | NA | 0.7949 |
+| 24.4 | pos | 0.16440 – NA | NA – 0.35500 | NA | 1.127 |
+| 50 | neg | 0.16830 – 0.19830 | NA – NA | NA | 0.7949 |
 | 50 | pos | NA – 0.19830 | NA – 0.35780 | NA | 0.7949 |
 
 The smallest established lower bound on separation is 29.7 ns at
@@ -31,11 +32,12 @@ The smallest established lower bound on separation is 29.7 ns at
 
 The 18 requests contain 59 decks. The engine completed
 38, reported errors on 20 and timed out on 1. Across 84 copy observations,
-29 meet the drive and settling checks. They contain 23,885 checked cycles.
+27 meet the drive and settling checks. They contain 21,513 checked cycles.
 The most negative signed level among those cycles was -0.02821 of supply.
-All 46 complete, drive-verified copies with a comparable forecast
-stayed within the projected remaining travel during the observed interval.
-Later windows contradicted 0 earlier rail predictions on those completed runs.
+Of the 49 completed, drive-verified copies, 40 had comparable per-cycle
+travel projections. Each stayed within its projection during the observed
+continuation. No completed copy contradicted an earlier settled rail call
+or switched twice between confirmed rails.
 
 ## Operating point
 
@@ -67,21 +69,25 @@ and release in 0.18–0.37. Each bracket may span at most 0.01 period. Both
 rising delays must be at least 2.5 ns. The required separation is
 `max(0.25 × t_bare, 0.25 × t_loaded, 0.0275 × T_ref)`. The overall
 verdict also requires a steady, reachable flag. A `steady` value of 1 requires clean rails at all
-four measured edges. Other unresolved near-trip observations appear in
-the same row’s note.
+four measured edges. Two changes between confirmed LOCK rails at one fixed
+width give `steady=0` and a measured miss. A single ambiguous late crossing
+leaves steady unresolved. The row note identifies the width and start.
 
 At 50 MHz, isolated PFDs driven at the 0.37000-period release ceiling
 (7.400 ns) each received 1,003 consecutive correctly signed pulses.
 Integrated signed duty ranged from 0.36987 to 0.37051 and the detector's
-ERR duty from 0.37761 to 0.37833. Both charged starts released. Across
+ERR duty from 0.37761 to 0.37833. Both outputs switched high. Across
 their final checkpoints LOCK stayed between 3.59865 and 3.60266 V.
-These measurements replace the unchecked upper bound at this width.
+REF leading confirmed the OUT rail. With FB leading, the VWIN means
+fell by 2.651 mV at boundary 601, then rose by 0.116 mV at boundary
+1000 (20.000 µs). That reversal exceeds the 0.1 mV resolution and the
+20.080 µs run is too short to confirm the 40 µs projection.
 
 At 50 MHz and release width 0.35780, the shorter 20.080 µs attempt
 ended with the REF-leading copy OUT and the FB-leading copy IN. The
 32.080 µs repeat established an upper release bound of 7.156 ns for REF
 leading. FB leading still held LOCK low with insufficient final VWIN
-margin, so its verified upper bound remains 7.400 ns. At assertion width
+margin. The FB-leading release upper bound remains open. At assertion width
 0.19830, both polarities received 3,603 correct pulses in 72.080 µs. Both
 held LOCK high for 56.060 µs after the qualifying checkpoint, with
 effective decay at most 6.59 µs on the observed rails.
@@ -105,14 +111,15 @@ runs aborted, including the FB-leading charged run at 32.463 µs.
 
 At 24.4 MHz the 24.139 µs runs at assertion width 0.21500 held both
 outputs high. Their bounded final windows lacked confirming continuation.
-In the 56.148 µs REF-leading repeat, all 1,369 cycles had the correct
-pulse. At 52.254 µs its two VWIN means fell by 0.110 mV, away from the
-rising threshold. The mean fell another 1.066 mV during the following
-3.893 µs with LOCK high. This supplies a measured assertion upper edge
-using the sustained movement-away criterion. FB leading also held OUT on
-1,369 correct pulses. Its resolved same-direction VWIN changes included
-a nondecaying segment and its motion did not establish a sustained move
-away. The FB-leading upper assertion edge remains open.
+In the 56.148 µs REF-leading repeat all 1,369 driven cycles had the
+correct pulse. At exclusive cycle boundary 1275 (52.254 µs) the two
+successive two-period VWIN means fell by 0.110 mV, away from the rising
+threshold. They rose by 0.214 mV at boundary 1283 and by 0.229 mV at
+1357. LOCK stayed high through both reversals. Each rise exceeds the
+0.1 mV drift resolution, although the mean at the final checkpoint was
+1.066 mV below the mean at 1275. FB leading also held OUT for 1,369
+correct pulses, with a nondecaying segment. The upper assertion edge
+remains open for both signs.
 
 At 3.5 MHz and release width 0.30440, both copies reached the OUT rail
 before a timestep failure in the detector's WIDE chain at 37.146 µs. The
@@ -157,23 +164,37 @@ final two and final four periods. The transition bands and delay-dependent separ
 The 30% and 70% rail tests and the two settling tests come from
 [RECORD-003](RECORD-003-settling-rule-50mhz-near.md).
 
+The extended checkpoints contain hash-matched native waveforms reduced to
+cycle histories for 32 decks, including all 37 completed copies that
+pass the final-window test. In the 9 completed copies with only the
+original block summaries, LOCK stayed on one rail in every block and the
+final VWIN margin was insufficient. Their extrema establish the rail for
+every cycle. A missing per-cycle VWIN series is marked `NA` and cannot
+confirm drift or a travel projection. Interrupted runs supply no endpoint.
+
 This record checks a settling prediction against the later part of the
 same trace. The final block must satisfy the bounded rule and hold a rail.
-An earlier two-period call followed by a later two-period window on the
-opposite rail counts as contradicted, even if the first block included a
-transition before its final window. A mixed final block stays unresolved.
+For a native waveform the collector retains the mean VWIN and the rail of LOCK for each driven
+cycle. Replay joins these sequences across checkpoint boundaries. A dwell
+requires two consecutive whole cycles on one rail. Any later opposite
+dwell contradicts an earlier settled checkpoint call, including a dwell
+entirely inside a block. `rail_switches` counts changes between confirmed
+dwells over the trajectory. A mixed cycle alone establishes neither rail.
+A mixed final block stays unresolved unless repeated switching is established.
 An uninterrupted final rail supports an endpoint under either check below.
 
 - VWIN moves away from the threshold by more than the 0.1 mV drift
-  resolution at an earlier checkpoint and shows no resolved drift back
-  toward it through the last checkpoint. If a transition occurs early in
-  a block, both two-period VWIN averages must be on the final rail, as
+  resolution at an earlier checkpoint. Replay compares adjacent
+  two-period averages at every subsequent cycle boundary, including
+  windows spanning two blocks. Both these comparisons and the slower
+  checkpoint-to-checkpoint changes must show no resolved drift back. If a
+  transition occurs early in a block, both two-period VWIN averages must be on the final rail, as
   verified by the LOCK extrema over those four cycles. Every full block
   after that call must stay on the same rail.
 - The bounded rule accepts an earlier checkpoint and the same rail holds
   for at least another 40 µs. The subsequent approach of the two-period
-  means to the flipping threshold must stay within the projected remaining
-  travel from that call. A projection overshoot anywhere on that final
+  means toward the flipping threshold must stay within the projected
+  remaining travel from that call at every cycle boundary. A projection overshoot anywhere on that final
   rail disqualifies this test. Three equally spaced final means on the same rail
   give a local effective decay time `−Δt / log(ΔV₂ / ΔV₁)` when the
   successive changes have the same sign and shrink above the 0.1 mV
@@ -187,7 +208,7 @@ diagnostic over the observed clean rails. `confirmed_for_us` is the time
 from the qualifying earlier checkpoint to the observed stop.
 `excess_travel_v` gives the largest observed excess above the projected
 remaining approach, clipped at zero, across the uninterrupted rails.
-`NA` denotes a trajectory without a comparable pair of checkpoints. An aborted
+`NA` denotes a trajectory without comparable cycle evidence. An aborted
 prefix can show relaxation or a pulse error, but supplies no trip edge.
 
 ## Cold-corner relaxation
@@ -197,7 +218,7 @@ At 32.286 µs the VWIN means were 1.58390 and 1.58410 V. The margins to
 the rising threshold of 2.021 V were 436.9–437.1 mV. The 40 µs projection
 allowed 164.2–164.4 mV of further approach, plus 210.0 mV of conservative
 ripple and the 50 mV guard. During the following 48.857 µs the measured
-means advanced only 55.9–56.1 mV. Every resolved decay on those rails
+means advanced only 55.9–56.0 mV. Every resolved decay on those rails
 was at most 14.46 µs. Both copies qualify as assertion upper bounds.
 
 At release width 0.29200, both 2.2 V starts held LOCK low. At the same
@@ -256,15 +277,15 @@ the reason and preserves each run separately.
 | 24.4 | charged | 0.30780 | 24.139 | neg |
 | 24.4 | discharged | 0.19940 | 64.139 | pos |
 | 24.4 | discharged | 0.21500 | 24.139 | both |
-| 24.4 | discharged | 0.21500 | 56.148 | neg |
+| 24.4 | discharged | 0.21500 | 56.148 | both |
+| 50 | charged | 0.37000 | 20.080 | neg |
 | 50 | discharged | 0.16830 | 32.080 | pos |
 
-The endpoint changes leave the overall verdict unchanged on all 810 rows.
-Three component band grades move from pass to unresolved on these same
-traces. At 24.4 MHz with FB leading, both assertion and release lose a
-measured edge. The separation, steady-flag and reachability checks at
-that point also become unresolved. At 50 MHz with REF leading, assertion
-loses its measured lower edge. All other component grades are unchanged.
+At 24.4 MHz both signs lose the 0.21500 assertion upper edge. With FB
+leading, release also loses a measured edge. At 50 MHz with REF leading,
+assertion loses its measured lower edge. With FB leading at 50 MHz, the
+release upper edge is also unconfirmed. The grid reports the resulting
+separation, steady-flag and reachability grades for each sign.
 
 ## Remaining measurements
 

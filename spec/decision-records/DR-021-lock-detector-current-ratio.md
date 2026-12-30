@@ -41,7 +41,7 @@ The two 125 °C, 3.0 V lower-edge candidates still need equivalent traces at
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 2 | 268 |
 | 24.4 | 0 | 0 | 2 | 268 |
-| 50 | 0 | 0 | 2 | 268 |
+| 50 | 0 | 0 | 1 | 269 |
 
 The smallest measured lower bound on separation is 29.7 ns at the cold
 corner, 3.5 MHz, with both signs. The missing coverage leaves carry-forward
@@ -53,8 +53,11 @@ local effective decay times up to 105.4 µs. Both signs held LOCK low for
 353 driven cycles, but the bounded rule alone cannot qualify this width.
 At 3.5 MHz both assertion brackets span exactly 0.01000 period. The
 FB-leading release bracket also meets that width at 0.29385–0.30385.
-Other near-trip widths still lack confirmed rail stability. At 50 MHz
-both signs released by 0.37000 period on verified pulses.
+Other near-trip widths still lack confirmed rail stability. At 50 MHz,
+the REF-leading release upper bound is 0.35780 period. The FB-leading
+flag switched high at 0.37000, but subsequent reverse drift leaves that
+edge open. At 24.4 MHz the 0.21500-period REF-leading assertion trial
+also reversed drift while LOCK stayed high.
 
 RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a

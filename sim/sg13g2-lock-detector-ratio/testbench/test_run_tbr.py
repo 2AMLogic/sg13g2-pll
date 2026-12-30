@@ -387,22 +387,23 @@ class Grading(unittest.TestCase):
 
 
 class SustainedTrace(unittest.TestCase):
-    def blocks(self, n=16, tau_us=12):
-        freq = 3.5e6
-        rows = []
-        for first in range(1, 14 * n, 14):
-            end = first + 14
+    def blocks(self, n=16, tau_us=12, voltage=None, rail=None, width=.18, start="discharged"):
+        freq, stride = 3.5e6, 14
+        if voltage is None:
             def voltage(cycle):
                 return .95 - .32 * math.exp(-cycle / freq / (tau_us * 1e-6))
-            row = dict.fromkeys(sustained.COLUMNS, "0")
-            row.update(unit_id="u", deck_sha256="abc", corner_tag=TAG, start="discharged", fref_hz=str(freq),
-                       sign="pos", tau_frac="0.18", tstop_s=str((14*n + 1)/freq), run_status="pass",
-                       first_cycle=str(first), end_cycle=str(end), bad_drive_cycles="0",
-                       err_duty_min=".18", err_duty_max=".18", signed_duty_min=".18", signed_duty_max=".18",
-                       signed_pulses_min="1", signed_pulses_max="1", vwin_prev_avg_v=str(voltage(end - 2)),
-                       vwin_final_avg_v=str(voltage(end)), lock_min_v="3.25", lock_max_v="3.30",
-                       lock_final_min_v="3.25", lock_final_max_v="3.30",
-                       lock_last4_min_v="3.25", lock_last4_max_v="3.30")
+        levels = {"I": (.00, .01), "O": (3.25, 3.30), "T": (.01, 3.30)}
+        rows = []
+        for first in range(1, stride * n, stride):
+            cycles = []
+            for c in range(first, first + stride):
+                v = voltage(c)
+                lo, hi = levels[rail(c) if rail else "O"]
+                cycles.append((width, width, v, v-.01, v+.01, lo, hi, 1, 0., True))
+            row = dict(zip(sustained.DATA, map(str, sustained.checkpoint(first, cycles, 3.3))))
+            row.update(unit_id="u", deck_sha256=f"{width}-{n}", trace_sha256="trace", corner_tag=TAG,
+                       start=start, fref_hz=str(freq), sign="pos", tau_frac=str(width),
+                       tstop_s=str((stride*n + 1)/freq), run_status="pass")
             rows.append(row)
         return rows
 
@@ -433,7 +434,7 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(self.observation(rows)["evidence"], "aborted")
         for r in rows:
             r["run_status"] = "pass"
-        rows[-1]["lock_min_v"] = "0.01"
+        rows = self.blocks(rail=lambda c: "T" if c == 224 else "O")
         self.assertEqual(self.observation(rows)["evidence"], "ambiguous late transition")
         with self.assertRaisesRegex(ValueError, "incomplete"):
             self.observation(rows[:-1])
@@ -461,36 +462,129 @@ class SustainedTrace(unittest.TestCase):
                     if frac != "NA":
                         self.assertIn((row["corner_tag"], row["fref_hz"], row["sign"], start, state, frac), edges)
 
+    def test_cold24_confirm_reverses_on_the_out_rail_between_checkpoints(self):
+        source = t.HERE.parent / "corners/sustained"
+        with (source / "checkpoints.csv").open() as f:
+            rows = [r for r in csv.DictReader(f)
+                    if r["trace_sha256"] == "fbafc5eacbcccf5825c8576c0eacb1fb5ecac87ab24a8708eb8763d4018bd875"]
+        volts, rails = sustained.cycle_history(rows, 3.6)
+        for stop, expected_mv in ((1275, -.110), (1283, .214), (1357, .229)):
+            # Driven cycle 1 is volts[0], and stop is exclusive.
+            four = volts[stop-5:stop-1]
+            self.assertEqual(rails[stop-5:stop-1], "OOOO")
+            self.assertAlmostEqual(500 * (sum(four[2:]) - sum(four[:2])), expected_mv, places=3)
+        tag = rows[0]["corner_tag"]
+        obs = dict(zip(sustained.POINT, sustained.point(rows, 3.6, t.load_thresholds()[tag], t.load_imax()[tag])))
+        self.assertEqual((obs["bounded_final"], obs["settled"]), (1, 0))
+        with (source / "trips.csv").open() as f:
+            row = next(r for r in csv.DictReader(f) if r["corner_tag"] == tag
+                       and float(r["fref_hz"]) == 24.4e6 and r["sign"] == "pos")
+        self.assertEqual((row["a_lo_frac"], row["a_hi_frac"], row["a_grade"]), ("0.16440", "NA", "unresolved"))
+
+    def test_cold50_fb_leading_release_at_the_ceiling_lacks_confirmation(self):
+        source = t.HERE.parent / "corners/sustained"
+        with (source / "checkpoints.csv").open() as f:
+            rows = [r for r in csv.DictReader(f) if r["unit_id"].endswith("50M_d_f37000_neg")]
+        volts, rails = sustained.cycle_history(rows, 3.6)
+        four = volts[995:999]  # four cycles ending at exclusive boundary 1000
+        self.assertEqual(rails[995:999], "OOOO")
+        self.assertAlmostEqual(500 * (sum(four[2:]) - sum(four[:2])), .116, places=3)
+        with (source / "trips.csv").open() as f:
+            row = next(r for r in csv.DictReader(f) if r["corner_tag"] == rows[0]["corner_tag"]
+                       and float(r["fref_hz"]) == 50e6 and r["sign"] == "neg")
+        self.assertEqual((row["d_hi_frac"], row["d_grade"], row["verdict"]), ("NA", "missing", "missing"))
+
+    def test_block_summaries_alone_cannot_confirm_a_forecast(self):
+        rows = self.blocks()
+        for row in rows:
+            del row["cycle_vwin_avg_v"], row["cycle_lock_rails"]
+        obs = self.observation(rows)
+        self.assertEqual((obs["settled"], obs["rail_switches"]), (0, 0))
+        self.assertEqual(obs["evidence"], "per-cycle continuation unavailable")
+        rows[0]["lock_min_v"] = "0.01"
+        self.assertEqual(self.observation(rows)["rail_switches"], "NA")
+
     def test_remaining_travel_uses_only_the_same_rail(self):
         # At 3.5 MHz a 1 mV two-period drift projects a further 70 mV.
-        ex = sustained.travel_excess(["IN", "IN", "TOG", "OUT"],
-                                     [2.45, 2.35, 0.8, 0.1], [-.001] * 4, 3.5e6)
+        rails = "IIIITOO"
+        pairs = [2.45, 2.35, 2.42, .8, .5, .1]
+        calls = [sustained.CheckpointCall(stop, state, state, state, mean, -.001, 1)
+                 for stop, state, mean in [(3, "IN", 2.45), (5, "IN", 2.42), (6, "TOG", .8), (8, "OUT", .1)]]
+        ex = sustained.travel_excess(calls, 3.5e6, pairs, rails)
         self.assertEqual(set(ex), {0})
         self.assertAlmostEqual(ex[0], .030)
 
     def test_post_transition_drift_requires_four_clean_cycles_and_a_clean_continuation(self):
-        rows = self.blocks(n=3)
-        rows[0].update(lock_min_v="0.01", vwin_prev_avg_v="1.05", vwin_final_avg_v="1.04")
-        for row in rows[1:]:
-            row.update(vwin_prev_avg_v="1.03", vwin_final_avg_v="1.03")
-        self.assertEqual(self.observation(rows)["evidence"], "moving away, sustained rail")
-        rows[0]["lock_last4_min_v"] = "0.01"
-        self.assertEqual(self.observation(rows)["settled"], 0)
+        def rows(transition):
+            return self.blocks(n=3, voltage=lambda c: 1.05 - .001 * min(c, 14),
+                               rail=lambda c: "T" if c == transition else "O")
+        self.assertEqual(self.observation(rows(4))["evidence"], "moving away, sustained rail")
+        self.assertEqual(self.observation(rows(12))["settled"], 0)
 
     def test_nondecaying_resolved_tail_invalidates_the_time_bound(self):
-        rows = self.blocks()
-        end = float(rows[-2]["vwin_final_avg_v"]) + .005
-        rows[-1].update(vwin_prev_avg_v=str(end - .0002), vwin_final_avg_v=str(end))
-        p = self.observation(rows)
+        def voltage(c):
+            return .95 - .32 * math.exp(-c / 42) + (.005 if c > 210 else 0)
+        p = self.observation(self.blocks(voltage=voltage))
         self.assertEqual((p["settled"], p["max_effective_tau_us"]), (0, "nondecaying"))
 
     def test_short_window_prediction_is_checked_even_inside_a_mixed_block(self):
-        rows = self.blocks()
-        rows[0].update(lock_min_v="0.01", lock_final_min_v="0.01", lock_final_max_v="0.02",
-                       vwin_prev_avg_v="2.4", vwin_final_avg_v="2.5")
-        p = self.observation(rows)
+        p = self.observation(self.blocks(rail=lambda c: "T" if c < 13 else "I" if c < 15 else "O"))
         self.assertEqual((p["contradicted_calls"], p["settled"]), (1, 0))
         self.assertEqual(p["evidence"], "earlier settled call contradicted")
+
+    def test_opposite_rail_dwell_inside_or_across_checkpoints(self):
+        for first, last in [(17, 22), (23, 28), (28, 29)]:
+            with self.subTest(first=first):
+                p = self.observation(self.blocks(n=4, voltage=lambda c: 1.2 - .002*c,
+                                                 rail=lambda c: "I" if first <= c <= last else "O"))
+                self.assertGreater(p["contradicted_calls"], 0)
+                self.assertEqual((p["rail_switches"], p["settled"]), (2, 0))
+
+    def test_reverse_drift_between_checkpoints_and_across_their_boundary(self):
+        # Two falling windows at the first checkpoint support an OUT call.
+        # A later two-cycle rise must veto it even if the final mean falls.
+        def voltage(c):
+            return 1.2 - .001 * min(c, 14)
+        for peak in (16, 23, 29):
+            rows = self.blocks(n=3, voltage=lambda c: voltage(c) + (.001 if c in (peak, peak+1) else 0))
+            self.assertEqual(self.observation(rows)["settled"], 0)
+        self.assertEqual(self.observation(self.blocks(n=3, voltage=voltage))["settled"], 1)
+
+    def test_repeated_rail_switching_reaches_the_trip_grade(self):
+        def ladder(width, start, state):
+            delta = .001 if state == "I" else -.001
+            return self.blocks(n=3, width=width, start=start, voltage=lambda c: 1.5 + delta*c,
+                               rail=lambda c: state)
+
+        brackets = (ladder(.18, "discharged", "I") + ladder(.19, "discharged", "O")
+                    + ladder(.29, "charged", "I") + ladder(.30, "charged", "O"))
+        def grade(extra):
+            with tempfile.TemporaryDirectory() as tmp:
+                source, obs, grid = (Path(tmp) / f for f in ("checkpoints", "points", "trips"))
+                with source.open("w", newline="") as fh:
+                    writer = csv.DictWriter(fh, sustained.COLUMNS)
+                    writer.writeheader()
+                    writer.writerows(brackets + extra)
+                sustained.replay(source, obs, grid)
+                with grid.open() as fh:
+                    return next(r for r in csv.DictReader(fh) if r["method"] == "PFD_LADDER")
+
+        self.assertEqual(grade([])["steady"], "1")
+        repeated, single = [], []
+        for n in (10, 20):
+            repeated.extend(self.blocks(n=n, width=.187, rail=lambda c: "IO"[((c-1)//4) % 2]))
+            single.extend(self.blocks(n=n, width=.187, rail=lambda c: "O" if c < 14*n else "T"))
+        g = grade(repeated)
+        self.assertEqual((g["steady"], g["verdict"]), ("0", "miss"))
+        self.assertIn("repeated LOCK switching", g["note"])
+        g = grade(single)
+        self.assertEqual((g["steady"], g["verdict"]), ("unresolved", "unresolved"))
+        # A clean final checkpoint cannot erase switching under the same drive.
+        early_switches = self.blocks(n=10, width=.187, rail=lambda c: "I" if 17 <= c <= 22 else "O")
+        self.assertEqual(grade(early_switches)["steady"], "0")
+        for row in early_switches:
+            row["run_status"] = "aborted"
+        self.assertEqual(grade(early_switches)["steady"], "1")
 
     def test_collector_binds_model_and_waveform_receipts(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):

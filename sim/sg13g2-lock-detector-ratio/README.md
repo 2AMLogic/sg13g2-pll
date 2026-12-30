@@ -22,6 +22,14 @@ frequency, PVT and sign.
 Run these commands from this bench directory. The checkpoint table records
 both signs, including incomplete trajectories. Each block contains the extrema
 of all its per-cycle drive measurements and the count of cycles that failed.
+The collector also writes each cycle’s time-weighted VWIN mean and LOCK rail
+(`I` for low, `O` for high, `T` for mixed), in cycle order. Replay tests
+every overlapping four-cycle drift window and every two-cycle rail dwell,
+including those crossing block boundaries. Two confirmed rail changes under
+verified constant drive fail the steady-flag grade. Older block summaries
+can establish every cycle’s rail when the whole block stayed low or high.
+They carry no per-cycle VWIN confirmation. RECORD-004 gives the coverage
+of the extended columns and marks unavailable measurements `NA`.
 Replay checks coverage through the scheduled stop before grading a completed
 run. Separate deck and waveform hashes identify repeats at the same width.
 

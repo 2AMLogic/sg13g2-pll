@@ -2508,18 +2508,18 @@ the min/max.
 - **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: Both phase-error signs at the predicted upper-edge SG13G2 corner, mos_ff/res_wcs/cap_wcs at -40 C and 3.6 V. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
-- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Compare bounded settling calls with their sustained continuation and grade the measured endpoints using the matched rising delays.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md` (sha256 `b696756be0b3bb24c9060d576133ba6576ab2693496c93c6418bb7a03efc9d3b`)
-- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv` (sha256 `75d3eb813021eeeec092bd40bb1722b1a896d3c999e74387865e4a9ebb62ce43`)
-- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/observations.csv` (sha256 `2ab335c28e10f625f4022e86c3ce6a54c29b69c41ad616a648a797d01a92d772`)
-- **Table `checkpoints`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/checkpoints.csv` (sha256 `af65f5f46b05ddabdb8dd6bff677c5f69c271c23c542aae38d71944004c5cb31`)
-- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 6 unresolved rows and 804 missing rows. RECORD-003 retains the earlier provisional grades. DR-021 remains proposed.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md` (sha256 `84e157e0499c352fb1bbb47ce3d3b0d04e5e3d73558050371d90503a2bf80e2c`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv` (sha256 `2e64061fcbaf4b5602396e2937db860da324fbf9165504dd2aa152dbcb199caa`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/observations.csv` (sha256 `06f47fea8840f5bae0f616e77c801d1bff8c506fb5f80315b7386e5ba5f865cf`)
+- **Table `checkpoints`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/checkpoints.csv` (sha256 `0d12654b96bdbe8ab4bb125453527358906f56c601c4c63333717cf8a7b95394`)
+- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 5 unresolved rows and 805 missing rows. RECORD-003 retains the earlier provisional grades. DR-021 remains proposed.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 6 | 4 | 29.7 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
-| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 29 | 0 | 3.89344 | 72.8571 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 27 | 0 | 4.06 | 72.8571 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
 ### g2-divider-repair
 
