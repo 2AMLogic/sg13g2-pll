@@ -1001,7 +1001,12 @@ The build drew all 45 devices, passed block DRC and matched LVS.
 `34262859ec52a5cbfe7fb3a7556e6b00cf8ccf0fb7bd72b1c3f27378585da8ef`.
 Analog T1 item 7 cites the [PEX measurement on this GDS](../../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md).
 `reports/LATEST` names the six-block record used for the other blocks.
-The DR-019 divider redraw is in [20261230-122639-870e62d1](reports/20261230-122639-870e62d1/record.md). The DR-024 minimum-length redraw, which `reports/LATEST` now names, is in [20261230-155727-357e023a](reports/20261230-155727-357e023a/record.md); it was built with `--vco-floorplan locality`. The extracted nine-corner qualification remains open in #735.
+The DR-019 redraw is in [20261230-122639-870e62d1](reports/20261230-122639-870e62d1/record.md)
+and the first DR-024 redraw in [20261230-155727-357e023a](reports/20261230-155727-357e023a/record.md).
+`reports/LATEST` names [20261230-184536-558d9e4a](reports/20261230-184536-558d9e4a/record.md).
+It uses 1 µm between the divider's 46 groups and `--vco-floorplan locality` for the six-block
+record. The four slow-corner miscounts are recovered. #735 tracks the full extracted matrices.
+[Timing evidence](../../sim/sg13cmos5l-divider-max-frequency/records/RECORD-016-dr024-compact-extracted-divider.md)
 
 | Compose metric | `20261225-163316-cc8284e2` | `20261229-092856-fae7711e-vco` | this record |
 |---|---:|---:|---:|

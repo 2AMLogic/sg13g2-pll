@@ -1,0 +1,4839 @@
+{
+  "cell_name": "pll_divider_chain",
+  "gds": "pll_divider_chain.gds",
+  "strategy": "cell_locality",
+  "spacing_um": 1.0,
+  "placements": {
+    "divider_chain_nfet_w2_l0p45_XD0_2": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD0_2": {
+      "x": 29.36,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD0_0": {
+      "x": 72.76,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD0_0": {
+      "x": 102.24,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD0_1": {
+      "x": 119.72,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD0_1": {
+      "x": 149.08,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD1_2": {
+      "x": 192.48,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD1_2": {
+      "x": 235.88,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD1_1": {
+      "x": 265.24,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD1_1": {
+      "x": 298.56,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD1_0": {
+      "x": 348.92,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD1_0": {
+      "x": 366.4,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD2_2": {
+      "x": 395.88,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD2_2": {
+      "x": 425.24,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD2_1": {
+      "x": 468.64,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD2_1": {
+      "x": 501.96,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p45_XD2_0": {
+      "x": 552.32,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p4_XD2_0": {
+      "x": 569.8,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD3_3": {
+      "x": 599.28,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD3_3": {
+      "x": 677.48,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD3_1": {
+      "x": 722.68,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD3_1": {
+      "x": 767.88,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD3_0": {
+      "x": 846.08,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD3_0": {
+      "x": 889.48,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD3_2": {
+      "x": 914.88,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD3_2": {
+      "x": 928.4,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD4_3": {
+      "x": 950.92,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD4_3": {
+      "x": 996.12,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD4_1": {
+      "x": 1074.32,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD4_1": {
+      "x": 1152.52,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD4_0": {
+      "x": 1197.72,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD4_0": {
+      "x": 1223.12,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD4_2": {
+      "x": 1266.52,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD4_2": {
+      "x": 1280.04,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD5_3": {
+      "x": 1302.56,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD5_3": {
+      "x": 1380.76,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD5_1": {
+      "x": 1425.96,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD5_1": {
+      "x": 1471.16,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD5_0": {
+      "x": 1549.36,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD5_0": {
+      "x": 1592.76,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XD5_2": {
+      "x": 1618.16,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XD5_2": {
+      "x": 1640.68,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XFRT_0": {
+      "x": 1654.2,
+      "y": 0.0
+    },
+    "divider_chain_nfet_w2_l0p5_XFRT_1": {
+      "x": 1687.52,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XFRT_0": {
+      "x": 1701.04,
+      "y": 0.0
+    },
+    "divider_chain_pfet_w5_l0p5_XFRT_1": {
+      "x": 1758.36,
+      "y": 0.0
+    }
+  },
+  "terminal_count": 988,
+  "unrouted_ports": [],
+  "routing": {
+    "style": "per-net Metal3 track over per-terminal Metal2 risers",
+    "riser_layer": "Metal2.drawing (10/0)",
+    "trunk_layer": "Metal3.drawing (30/0)",
+    "label_layer": "Metal3.pin (30/2)",
+    "wire_width_um": 0.3,
+    "track_pitch_um": 0.6,
+    "channel_y0_um": 6.72,
+    "net_count": 160,
+    "routed_net_count": 160,
+    "wire_length_um": 21917.38,
+    "nets": [
+      {
+        "net": "ck1",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          26.11,
+          306.39
+        ],
+        "pin_count": 14,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U6_D",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U3_G",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U3_G",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U1_D",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U5_D",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U0_G",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U4_G",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U3_G",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U5_G",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U0_G",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U0_G",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 330.355
+      },
+      {
+        "net": "XD0.dmodout",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          18.19,
+          38.07
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U4_D",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U5_D",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U6_S",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 40.61
+      },
+      {
+        "net": "XD0.dq",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          95.99,
+          149.95
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD0_0.U3_D",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U3_D",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U5_G",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 73.725
+      },
+      {
+        "net": "CKIN",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          4.83,
+          163.87
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U2_G",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U1_G",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U5_G",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U2_G",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U1_G",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U2_G"
+        ],
+        "routed": true,
+        "route_length_um": 197.82
+      },
+      {
+        "net": "XD0.XDFFM.M",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          0.87,
+          44.15
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U0_G",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U4_S",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U1_D",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U2_G"
+        ],
+        "routed": true,
+        "route_length_um": 65.095
+      },
+      {
+        "net": "XD0.XDFFM.S",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          9.67,
+          58.07
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U2_S",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 72.615
+      },
+      {
+        "net": "XD0.XDFFQ.S",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          136.43,
+          170.83
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_1.U4_G",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U6_D",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U2_D",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U3_G"
+        ],
+        "routed": true,
+        "route_length_um": 55.225
+      },
+      {
+        "net": "net1",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          14.23,
+          103.11
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U4_D",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U0_G",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 114.505
+      },
+      {
+        "net": "XD0.XDFFQ.M",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          141.87,
+          158.39
+        ],
+        "pin_count": 3,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_1.U5_D",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U6_G",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 33.685
+      },
+      {
+        "net": "P0",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          24.63,
+          177.79
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U6_G",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U0_G",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 189.385
+      },
+      {
+        "net": "VDD_DIV",
+        "track": 7,
+        "trunk_y_um": 10.92,
+        "trunk_x_um": [
+          29.61,
+          1767.07
+        ],
+        "pin_count": 139,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD0_2.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U4_S",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U5_S",
+          "divider_chain_pfet_w5_l0p4_XD0_0.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U1_S",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD0_1.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U3_S",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U4_S",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U5_S",
+          "divider_chain_pfet_w5_l0p4_XD1_2.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U1_S",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U3_S",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U5_S",
+          "divider_chain_pfet_w5_l0p4_XD1_1.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U1_S",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U3_S",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U4_S",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U5_S",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U6_S",
+          "divider_chain_pfet_w5_l0p4_XD1_0.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U1_S",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U3_S",
+          "divider_chain_pfet_w5_l0p4_XD2_2.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U1_S",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U3_S",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U4_S",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U5_S",
+          "divider_chain_pfet_w5_l0p4_XD2_1.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U3_S",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U4_S",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U5_S",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U6_S",
+          "divider_chain_pfet_w5_l0p4_XD2_0.nwell_tap",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U1_S",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U7_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U8_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U6_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U8_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U9_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U10_S",
+          "divider_chain_pfet_w5_l0p5_XD3_0.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U5_S",
+          "divider_chain_pfet_w5_l0p5_XD3_2.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U5_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U8_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U9_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U10_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U7_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U8_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U10_S",
+          "divider_chain_pfet_w5_l0p5_XD4_0.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U5_S",
+          "divider_chain_pfet_w5_l0p5_XD4_2.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U8_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U9_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U5_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U8_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U9_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U10_S",
+          "divider_chain_pfet_w5_l0p5_XD5_0.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U2_S",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U3_S",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U4_G",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD5_2.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U0_S",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U1_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U0_S",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U2_S",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U4_S",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U6_S",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U7_S",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.nwell_tap",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U0_S",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 2924.99
+      },
+      {
+        "net": "VSS",
+        "track": 8,
+        "trunk_y_um": 11.52,
+        "trunk_x_um": [
+          0.25,
+          1693.23
+        ],
+        "pin_count": 125,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U1_S",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U3_S",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U5_S",
+          "divider_chain_nfet_w2_l0p45_XD0_0.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U3_S",
+          "divider_chain_nfet_w2_l0p45_XD0_1.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U1_S",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U3_S",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U4_S",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U5_S",
+          "divider_chain_nfet_w2_l0p45_XD1_2.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U1_S",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U3_S",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U4_S",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U6_S",
+          "divider_chain_nfet_w2_l0p45_XD1_1.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U2_S",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U4_S",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U6_S",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U7_S",
+          "divider_chain_nfet_w2_l0p45_XD1_0.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U1_S",
+          "divider_chain_nfet_w2_l0p45_XD2_2.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U2_S",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U4_S",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U5_S",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U6_S",
+          "divider_chain_nfet_w2_l0p45_XD2_1.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U2_S",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U4_S",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U6_S",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U7_S",
+          "divider_chain_nfet_w2_l0p45_XD2_0.substrate_tap",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U0_S",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U7_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U8_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U9_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U10_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U7_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U8_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U10_S",
+          "divider_chain_nfet_w2_l0p5_XD3_0.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD3_2.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD3_2.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD3_2.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U7_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U8_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U8_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U9_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U10_S",
+          "divider_chain_nfet_w2_l0p5_XD4_0.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD4_2.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD4_2.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD4_2.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U7_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U8_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U9_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U10_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U7_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U9_S",
+          "divider_chain_nfet_w2_l0p5_XD5_0.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD5_2.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U0_S",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U2_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U1_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U2_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U4_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U6_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U7_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.substrate_tap",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U0_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 2840.97
+      },
+      {
+        "net": "mod0",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          87.55,
+          367.27
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD0_0.U2_G",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U2_G",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U6_D",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U1_G",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 333.04
+      },
+      {
+        "net": "XD0.XDFFM.CKB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          6.31,
+          66.51
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U4_G",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U5_D"
+        ],
+        "routed": true,
+        "route_length_um": 95.425
+      },
+      {
+        "net": "XD0.XDFFQ.QB",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          124.55,
+          184.75
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_1.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U2_D",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U5_G"
+        ],
+        "routed": true,
+        "route_length_um": 85.825
+      },
+      {
+        "net": "XD0.XSW.PU",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          75.11,
+          95.39
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD0_0.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U1_D",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U2_D",
+          "divider_chain_pfet_w5_l0p4_XD0_0.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 36.38
+      },
+      {
+        "net": "XD0.pb",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          20.67,
+          179.27
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U5_G",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U0_G",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U4_D"
+        ],
+        "routed": true,
+        "route_length_um": 196.225
+      },
+      {
+        "net": "XD0.XDFFQ.MP",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          151.43,
+          157.79
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD0_1.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD0_1.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 14.88
+      },
+      {
+        "net": "XD0.XDFFQ.QN",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          129.39,
+          137.91
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_1.U2_S",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U4_D"
+        ],
+        "routed": true,
+        "route_length_um": 20.59
+      },
+      {
+        "net": "XD0.XDFFQ.SN",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          133.95,
+          145.23
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_1.U3_D",
+          "divider_chain_nfet_w2_l0p45_XD0_1.U6_S"
+        ],
+        "routed": true,
+        "route_length_um": 31.75
+      },
+      {
+        "net": "XD0.XSW.N1",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          108.55,
+          111.91
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_0.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 14.23
+      },
+      {
+        "net": "XD0.XSW.N2",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          104.59,
+          107.95
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_0.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD0_0.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 14.23
+      },
+      {
+        "net": "XD0.XDFFM.MB",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          2.35,
+          51.99
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD0_2.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD0_2.U2_D",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U2_D",
+          "divider_chain_pfet_w5_l0p4_XD0_2.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 89.64
+      },
+      {
+        "net": "ck2",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          291.35,
+          509.79
+        ],
+        "pin_count": 14,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U6_D",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U7_G",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U4_D",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U5_G",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U0_G",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U2_G",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U0_G",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U0_G",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U3_G",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U0_G",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U0_G",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 276.94
+      },
+      {
+        "net": "mod1",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          285.91,
+          577.63
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U5_G",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U6_G",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U3_G",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U4_D",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U5_D",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U1_G",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 329.535
+      },
+      {
+        "net": "XD1.dq",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          281.95,
+          382.67
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U4_G",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U2_G",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 126.485
+      },
+      {
+        "net": "XD1.nm",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          228.15,
+          342.67
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_2.U5_G",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U0_G",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U5_D",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U5_D",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U6_D"
+        ],
+        "routed": true,
+        "route_length_um": 143.335
+      },
+      {
+        "net": "XD1.XDFFM.QB",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          201.79,
+          260.51
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_2.U1_D",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U2_G",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U5_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U6_G"
+        ],
+        "routed": true,
+        "route_length_um": 74.745
+      },
+      {
+        "net": "XD1.XDFFM.S",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          194.83,
+          252.59
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_2.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 76.185
+      },
+      {
+        "net": "XD1.XDFFQ.QB",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          279.47,
+          327.27
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U3_D",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U6_G",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 73.425
+      },
+      {
+        "net": "XD1.XDFFQ.S",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          271.55,
+          320.31
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U2_G",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U1_D",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U3_G"
+        ],
+        "routed": true,
+        "route_length_um": 76.785
+      },
+      {
+        "net": "XD1.XSW.PU",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          368.75,
+          389.63
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_0.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U1_D",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U3_D"
+        ],
+        "routed": true,
+        "route_length_um": 34.58
+      },
+      {
+        "net": "XD1.dmodout",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          214.23,
+          240.71
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_2.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U5_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 47.305
+      },
+      {
+        "net": "XD1.XDFFM.M",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          222.67,
+          244.67
+        ],
+        "pin_count": 3,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_2.U4_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U2_G"
+        ],
+        "routed": true,
+        "route_length_um": 40.965
+      },
+      {
+        "net": "XD1.XDFFQ.M",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          270.07,
+          300.91
+        ],
+        "pin_count": 3,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U4_D",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 58.805
+      },
+      {
+        "net": "P1",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          357.71,
+          374.23
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_0.U2_G",
+          "divider_chain_pfet_w5_l0p4_XD1_0.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 28.615
+      },
+      {
+        "net": "XD1.XDFFM.MP",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          215.71,
+          222.07
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_2.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD1_2.U4_S"
+        ],
+        "routed": true,
+        "route_length_um": 18.48
+      },
+      {
+        "net": "XD1.XDFFM.QN",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          254.07,
+          257.43
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_2.U4_D",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U5_S"
+        ],
+        "routed": true,
+        "route_length_um": 13.03
+      },
+      {
+        "net": "XD1.XDFFM.SN",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          245.55,
+          250.11
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_2.U2_S",
+          "divider_chain_nfet_w2_l0p45_XD1_2.U3_D"
+        ],
+        "routed": true,
+        "route_length_um": 15.43
+      },
+      {
+        "net": "XD1.XDFFQ.MP",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          300.31,
+          314.83
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD1_1.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD1_1.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 35.04
+      },
+      {
+        "net": "XD1.XDFFQ.QN",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          275.51,
+          278.87
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 11.83
+      },
+      {
+        "net": "XD1.XDFFQ.SN",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          267.59,
+          270.95
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 11.83
+      },
+      {
+        "net": "XD1.XN2.mid1",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          286.79,
+          295.31
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_1.U5_S",
+          "divider_chain_nfet_w2_l0p45_XD1_1.U7_D"
+        ],
+        "routed": true,
+        "route_length_um": 28.99
+      },
+      {
+        "net": "XD1.XSW.N1",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          359.19,
+          362.55
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_0.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 10.63
+      },
+      {
+        "net": "XD1.XSW.N2",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          355.23,
+          358.59
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD1_0.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD1_0.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 16.63
+      },
+      {
+        "net": "ck3",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          494.75,
+          768.75
+        ],
+        "pin_count": 10,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U6_D",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U7_G",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U4_D",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U5_G",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U0_G",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U8_G",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 309.36
+      },
+      {
+        "net": "mod2",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          489.31,
+          890.35
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U5_G",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U6_G",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U3_G",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U10_D",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 443.43
+      },
+      {
+        "net": "XD2.dq",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          485.35,
+          586.07
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U4_G",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U3_G",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 129.485
+      },
+      {
+        "net": "XD2.nm",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          420.51,
+          546.07
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_2.U6_G",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U2_G",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U5_D",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U5_D",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U6_D"
+        ],
+        "routed": true,
+        "route_length_um": 157.375
+      },
+      {
+        "net": "XD2.XDFFM.QB",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          410.11,
+          460.91
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_2.U3_D",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U4_G",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U4_D",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U5_G"
+        ],
+        "routed": true,
+        "route_length_um": 64.425
+      },
+      {
+        "net": "XD2.XDFFM.S",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          402.19,
+          453.95
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_2.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U2_G",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U3_D",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 72.585
+      },
+      {
+        "net": "XD2.XDFFQ.QB",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          482.87,
+          530.67
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U3_D",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U6_G",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U2_D",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 75.825
+      },
+      {
+        "net": "XD2.XDFFQ.S",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          474.95,
+          516.75
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U2_G",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U2_G"
+        ],
+        "routed": true,
+        "route_length_um": 77.025
+      },
+      {
+        "net": "XD2.XSW.PU",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          572.15,
+          593.03
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD2_0.U0_D",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U1_D",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U2_S",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U3_D"
+        ],
+        "routed": true,
+        "route_length_um": 36.98
+      },
+      {
+        "net": "XD2.dmodout",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          416.55,
+          441.51
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_2.U5_G",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U6_D",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U1_G",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 48.185
+      },
+      {
+        "net": "XD2.XDFFM.M",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          400.71,
+          427.59
+        ],
+        "pin_count": 3,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_2.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U5_D",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 47.645
+      },
+      {
+        "net": "XD2.XDFFQ.M",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          473.47,
+          511.27
+        ],
+        "pin_count": 3,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U1_G",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U4_D",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 65.765
+      },
+      {
+        "net": "P2",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          561.11,
+          570.67
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_0.U2_G",
+          "divider_chain_pfet_w5_l0p4_XD2_0.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 18.055
+      },
+      {
+        "net": "XD2.XDFFM.MP",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          426.99,
+          434.55
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD2_2.U0_S",
+          "divider_chain_pfet_w5_l0p4_XD2_2.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 25.68
+      },
+      {
+        "net": "XD2.XDFFM.QN",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          406.15,
+          409.51
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_2.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 10.63
+      },
+      {
+        "net": "XD2.XDFFM.SN",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          398.23,
+          401.59
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_2.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD2_2.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 10.63
+      },
+      {
+        "net": "XD2.XDFFQ.MP",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          510.67,
+          525.19
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p4_XD2_1.U1_S",
+          "divider_chain_pfet_w5_l0p4_XD2_1.U3_D"
+        ],
+        "routed": true,
+        "route_length_um": 23.04
+      },
+      {
+        "net": "XD2.XDFFQ.QN",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          478.91,
+          482.27
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 10.63
+      },
+      {
+        "net": "XD2.XDFFQ.SN",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          470.99,
+          474.35
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U0_D",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 10.63
+      },
+      {
+        "net": "XD2.XN2.mid1",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          490.19,
+          498.71
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_1.U5_S",
+          "divider_chain_nfet_w2_l0p45_XD2_1.U7_D"
+        ],
+        "routed": true,
+        "route_length_um": 28.99
+      },
+      {
+        "net": "XD2.XSW.N1",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          562.59,
+          565.95
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_0.U2_D",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 16.63
+      },
+      {
+        "net": "XD2.XSW.N2",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          558.63,
+          561.99
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p45_XD2_0.U1_D",
+          "divider_chain_nfet_w2_l0p45_XD2_0.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 16.63
+      },
+      {
+        "net": "ck4",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          764.63,
+          1153.39
+        ],
+        "pin_count": 10,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U10_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U10_D",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD3_2.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U1_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U9_G",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 429.82
+      },
+      {
+        "net": "XD3.XDFFM.CLKB",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          615.55,
+          711.51
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U6_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U9_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U3_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U6_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U8_D"
+        ],
+        "routed": true,
+        "route_length_um": 128.6
+      },
+      {
+        "net": "XD3.XDFFM.M",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          642.79,
+          699.03
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U6_S",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U7_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U9_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U10_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U4_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U5_S"
+        ],
+        "routed": true,
+        "route_length_um": 94.72
+      },
+      {
+        "net": "XD3.XDFFQ.CLKB",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          725.03,
+          810.51
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U1_G",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U4_G",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U9_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U5_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U6_G"
+        ],
+        "routed": true,
+        "route_length_um": 122.92
+      },
+      {
+        "net": "XD3.XDFFQ.M",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          744.83,
+          804.43
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U5_D",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U6_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U7_G",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U9_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U5_S"
+        ],
+        "routed": true,
+        "route_length_um": 107.68
+      },
+      {
+        "net": "mod3",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          874.79,
+          1223.99
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_0.U4_G",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD3_2.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U10_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 377.04
+      },
+      {
+        "net": "XD3.XDFFM.CKBB",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          622.51,
+          694.19
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U3_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U5_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U10_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 106.7
+      },
+      {
+        "net": "XD3.XDFFM.S",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          607.11,
+          713.99
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U6_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U9_G"
+        ],
+        "routed": true,
+        "route_length_um": 146.54
+      },
+      {
+        "net": "XD3.XDFFM.SB",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          600.15,
+          717.95
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U4_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U7_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U9_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U10_G"
+        ],
+        "routed": true,
+        "route_length_um": 160.02
+      },
+      {
+        "net": "XD3.XDFFQ.CKBB",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          740.87,
+          817.47
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U4_D",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U6_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U4_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U6_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U7_G"
+        ],
+        "routed": true,
+        "route_length_um": 115.22
+      },
+      {
+        "net": "XD3.XDFFQ.S",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          728.39,
+          824.43
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U5_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U7_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U8_G"
+        ],
+        "routed": true,
+        "route_length_um": 139.3
+      },
+      {
+        "net": "XD3.XDFFQ.SB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          732.95,
+          838.35
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U3_G",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U10_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U8_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U9_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U10_G"
+        ],
+        "routed": true,
+        "route_length_um": 158.42
+      },
+      {
+        "net": "XD3.nt",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          862.35,
+          902.23
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_0.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U5_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U3_G"
+        ],
+        "routed": true,
+        "route_length_um": 66.66
+      },
+      {
+        "net": "XD3.dq",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          760.67,
+          911.63
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U9_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U4_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U5_D"
+        ],
+        "routed": true,
+        "route_length_um": 197.45
+      },
+      {
+        "net": "XD3.nm",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          921.19,
+          944.67
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_2.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD3_2.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 45.97
+      },
+      {
+        "net": "XD3.XDFFM.MB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          650.35,
+          682.31
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U7_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U8_G",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 66.96
+      },
+      {
+        "net": "XD3.XDFFM.MFB",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          657.31,
+          687.75
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U8_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U9_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 67.84
+      },
+      {
+        "net": "XD3.XDFFM.SFB",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          629.47,
+          707.55
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD3_3.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U7_D"
+        ],
+        "routed": true,
+        "route_length_um": 117.88
+      },
+      {
+        "net": "XD3.XDFFQ.MB",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          752.75,
+          791.11
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U7_D",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U8_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U3_D"
+        ],
+        "routed": true,
+        "route_length_um": 78.16
+      },
+      {
+        "net": "XD3.XDFFQ.MFB",
+        "track": 12,
+        "trunk_y_um": 13.92,
+        "trunk_x_um": [
+          748.79,
+          783.55
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U8_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 76.96
+      },
+      {
+        "net": "XD3.XDFFQ.SFB",
+        "track": 13,
+        "trunk_y_um": 14.52,
+        "trunk_x_um": [
+          728.99,
+          832.87
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_1.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD3_1.U3_D",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U7_S",
+          "divider_chain_pfet_w5_l0p5_XD3_1.U9_D"
+        ],
+        "routed": true,
+        "route_length_um": 148.48
+      },
+      {
+        "net": "XD3.dmodout",
+        "track": 14,
+        "trunk_y_um": 15.12,
+        "trunk_x_um": [
+          670.63,
+          930.75
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_3.U10_S",
+          "divider_chain_nfet_w2_l0p5_XD3_3.U5_D",
+          "divider_chain_nfet_w2_l0p5_XD3_2.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD3_2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 307.12
+      },
+      {
+        "net": "XD3.t1",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          853.91,
+          906.19
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_0.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 75.28
+      },
+      {
+        "net": "P3",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          881.75,
+          894.31
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_0.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 25.78
+      },
+      {
+        "net": "XD3.XN2.mid1",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          917.23,
+          920.59
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_2.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD3_2.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 14.18
+      },
+      {
+        "net": "XD3.XN3.mid1",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          895.79,
+          899.15
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_0.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 14.18
+      },
+      {
+        "net": "XD3.XN3.mid2",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          891.83,
+          895.19
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD3_0.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD3_0.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 17.78
+      },
+      {
+        "net": "XD3.XNOR.midp",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          848.43,
+          854.79
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD3_0.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD3_0.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 13.58
+      },
+      {
+        "net": "ck5",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          1146.27,
+          1472.03
+        ],
+        "pin_count": 10,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U10_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U10_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD4_2.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U1_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U8_G",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 372.82
+      },
+      {
+        "net": "XD4.XDFFM.CLKB",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          961.19,
+          1061.11
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U4_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U10_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U5_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U7_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U9_D"
+        ],
+        "routed": true,
+        "route_length_um": 137.36
+      },
+      {
+        "net": "XD4.XDFFM.M",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          977.03,
+          1046.59
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U7_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U9_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U10_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U6_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U7_S"
+        ],
+        "routed": true,
+        "route_length_um": 112.84
+      },
+      {
+        "net": "XD4.XDFFQ.CLKB",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          1076.67,
+          1181.11
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U4_G",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U4_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U6_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U7_G"
+        ],
+        "routed": true,
+        "route_length_um": 146.68
+      },
+      {
+        "net": "XD4.XDFFQ.M",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          1083.63,
+          1178.03
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U5_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U9_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U1_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U5_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U6_S"
+        ],
+        "routed": true,
+        "route_length_um": 142.48
+      },
+      {
+        "net": "mod4",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          1210.47,
+          1593.63
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_0.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD4_2.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U10_D",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 415.8
+      },
+      {
+        "net": "XD4.XDFFM.CKBB",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          973.07,
+          1038.75
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U5_D",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U6_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U9_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U4_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U6_G"
+        ],
+        "routed": true,
+        "route_length_um": 100.7
+      },
+      {
+        "net": "XD4.XDFFM.S",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          955.75,
+          1052.67
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U1_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U4_S",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U6_S",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U7_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U8_G"
+        ],
+        "routed": true,
+        "route_length_um": 136.58
+      },
+      {
+        "net": "XD4.XDFFM.SB",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          951.79,
+          1066.59
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U8_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U10_G"
+        ],
+        "routed": true,
+        "route_length_um": 157.02
+      },
+      {
+        "net": "XD4.XDFFQ.CKBB",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          1104.51,
+          1173.19
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U6_G",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U9_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U3_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U4_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U5_G"
+        ],
+        "routed": true,
+        "route_length_um": 107.3
+      },
+      {
+        "net": "XD4.XDFFQ.S",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          1111.47,
+          1189.03
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U6_D",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U7_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U7_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U9_G"
+        ],
+        "routed": true,
+        "route_length_um": 120.82
+      },
+      {
+        "net": "XD4.XDFFQ.SB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          1125.39,
+          1192.99
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U7_D",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U8_G",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U10_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U8_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U9_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U10_G"
+        ],
+        "routed": true,
+        "route_length_um": 120.62
+      },
+      {
+        "net": "XD4.nt",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          1211.95,
+          1244.87
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_0.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U4_G",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U3_G"
+        ],
+        "routed": true,
+        "route_length_um": 63.3
+      },
+      {
+        "net": "XD4.dq",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          1138.71,
+          1253.31
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U9_S",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U4_D"
+        ],
+        "routed": true,
+        "route_length_um": 161.09
+      },
+      {
+        "net": "XD4.nm",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          1272.83,
+          1296.31
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_2.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD4_2.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 39.97
+      },
+      {
+        "net": "XD4.XDFFM.MB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          980.99,
+          1012.39
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U7_D",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U8_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 66.4
+      },
+      {
+        "net": "XD4.XDFFM.MFB",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          984.95,
+          1004.83
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U8_D",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U9_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 57.28
+      },
+      {
+        "net": "XD4.XDFFM.SFB",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          965.15,
+          1025.71
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD4_3.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U3_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U4_S"
+        ],
+        "routed": true,
+        "route_length_um": 100.36
+      },
+      {
+        "net": "XD4.XDFFQ.MB",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          1090.59,
+          1161.31
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U3_G",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U2_G"
+        ],
+        "routed": true,
+        "route_length_um": 110.52
+      },
+      {
+        "net": "XD4.XDFFQ.MFB",
+        "track": 12,
+        "trunk_y_um": 13.92,
+        "trunk_x_um": [
+          1083.03,
+          1166.75
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U1_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U3_D"
+        ],
+        "routed": true,
+        "route_length_um": 125.92
+      },
+      {
+        "net": "XD4.XDFFQ.SFB",
+        "track": 13,
+        "trunk_y_um": 14.52,
+        "trunk_x_um": [
+          1117.83,
+          1186.55
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_1.U6_S",
+          "divider_chain_pfet_w5_l0p5_XD4_1.U8_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U7_D",
+          "divider_chain_nfet_w2_l0p5_XD4_1.U8_D"
+        ],
+        "routed": true,
+        "route_length_um": 113.32
+      },
+      {
+        "net": "XD4.dmodout",
+        "track": 14,
+        "trunk_y_um": 15.12,
+        "trunk_x_um": [
+          992.87,
+          1282.39
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_3.U10_D",
+          "divider_chain_pfet_w5_l0p5_XD4_3.U6_S",
+          "divider_chain_nfet_w2_l0p5_XD4_2.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD4_2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 336.52
+      },
+      {
+        "net": "XD4.t1",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          1215.91,
+          1251.83
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_0.U4_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U5_G",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U3_D",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 58.92
+      },
+      {
+        "net": "P4",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          1206.51,
+          1230.95
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_0.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 37.66
+      },
+      {
+        "net": "XD4.XN2.mid1",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          1268.87,
+          1272.23
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_2.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD4_2.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 14.18
+      },
+      {
+        "net": "XD4.XN3.mid1",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          1207.99,
+          1211.35
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_0.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 15.38
+      },
+      {
+        "net": "XD4.XN3.mid2",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          1204.03,
+          1207.39
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD4_0.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD4_0.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 11.78
+      },
+      {
+        "net": "XD4.XNOR.midp",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          1252.71,
+          1260.27
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD4_0.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD4_0.U5_D"
+        ],
+        "routed": true,
+        "route_length_um": 14.78
+      },
+      {
+        "net": "DIVOUT",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          1448.11,
+          1709.75
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U10_D",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U5_G",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U2_G",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U0_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 289.48
+      },
+      {
+        "net": "XD5.XDFFM.CLKB",
+        "track": 0,
+        "trunk_y_um": 6.72,
+        "trunk_x_um": [
+          1311.87,
+          1414.79
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U4_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U6_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U7_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U4_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U6_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U8_D"
+        ],
+        "routed": true,
+        "route_length_um": 130.76
+      },
+      {
+        "net": "XD5.XDFFM.M",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          1346.07,
+          1398.35
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U6_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U7_D",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U8_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U10_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U2_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U4_S"
+        ],
+        "routed": true,
+        "route_length_um": 95.56
+      },
+      {
+        "net": "XD5.XDFFQ.CLKB",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          1428.31,
+          1506.83
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U3_G",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U4_G",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U10_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U4_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U5_G"
+        ],
+        "routed": true,
+        "route_length_um": 120.76
+      },
+      {
+        "net": "XD5.XDFFQ.M",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          1452.07,
+          1515.27
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U7_G",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U8_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U10_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U3_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U4_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U6_D"
+        ],
+        "routed": true,
+        "route_length_um": 111.28
+      },
+      {
+        "net": "XD5.XDFFM.CKBB",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          1332.75,
+          1402.91
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U5_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U10_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U3_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U5_D"
+        ],
+        "routed": true,
+        "route_length_um": 105.18
+      },
+      {
+        "net": "XD5.XDFFM.S",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          1317.35,
+          1409.35
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U2_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U6_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U7_G"
+        ],
+        "routed": true,
+        "route_length_um": 131.66
+      },
+      {
+        "net": "XD5.XDFFM.SB",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          1303.43,
+          1421.23
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U0_G",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U3_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U7_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U9_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U10_G"
+        ],
+        "routed": true,
+        "route_length_um": 160.02
+      },
+      {
+        "net": "XD5.XDFFQ.CKBB",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          1444.15,
+          1520.75
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U4_D",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U6_G",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U8_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U5_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U6_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U7_G"
+        ],
+        "routed": true,
+        "route_length_um": 115.22
+      },
+      {
+        "net": "XD5.XDFFQ.S",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          1430.79,
+          1534.67
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U1_G",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U3_S",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U6_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U7_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U9_G"
+        ],
+        "routed": true,
+        "route_length_um": 147.14
+      },
+      {
+        "net": "XD5.XDFFQ.SB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          1432.27,
+          1541.63
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U5_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U8_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U9_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U10_G"
+        ],
+        "routed": true,
+        "route_length_um": 162.38
+      },
+      {
+        "net": "XD5.nt",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          1565.63,
+          1605.51
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_0.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U3_G",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U5_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U3_G"
+        ],
+        "routed": true,
+        "route_length_um": 66.66
+      },
+      {
+        "net": "XD5.dq",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          1467.91,
+          1614.91
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U10_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U6_S",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U4_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U5_D"
+        ],
+        "routed": true,
+        "route_length_um": 193.49
+      },
+      {
+        "net": "XD5.nm",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          1620.51,
+          1646.99
+        ],
+        "pin_count": 5,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_2.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U2_G",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U0_G",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U1_D"
+        ],
+        "routed": true,
+        "route_length_um": 45.97
+      },
+      {
+        "net": "XD5.XDFFM.MB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          1360.59,
+          1385.59
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U8_D",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U9_G",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 60.0
+      },
+      {
+        "net": "XD5.XDFFM.MFB",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          1353.03,
+          1391.03
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U7_S",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U9_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 75.4
+      },
+      {
+        "net": "XD5.XDFFM.SFB",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          1325.79,
+          1418.75
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U3_D",
+          "divider_chain_pfet_w5_l0p5_XD5_3.U5_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U6_D",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U9_D"
+        ],
+        "routed": true,
+        "route_length_um": 132.76
+      },
+      {
+        "net": "XD5.XDFFQ.MB",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          1456.03,
+          1485.95
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U7_D",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U9_G",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U1_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U2_G"
+        ],
+        "routed": true,
+        "route_length_um": 69.72
+      },
+      {
+        "net": "XD5.XDFFQ.MFB",
+        "track": 12,
+        "trunk_y_um": 13.92,
+        "trunk_x_um": [
+          1459.99,
+          1493.79
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U8_D",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U9_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U2_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 76.0
+      },
+      {
+        "net": "XD5.XDFFQ.SFB",
+        "track": 13,
+        "trunk_y_um": 14.52,
+        "trunk_x_um": [
+          1436.23,
+          1529.19
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_1.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD5_1.U3_D",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U7_S",
+          "divider_chain_pfet_w5_l0p5_XD5_1.U8_D"
+        ],
+        "routed": true,
+        "route_length_um": 137.56
+      },
+      {
+        "net": "XD5.dmodout",
+        "track": 14,
+        "trunk_y_um": 15.12,
+        "trunk_x_um": [
+          1373.91,
+          1643.03
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_3.U10_S",
+          "divider_chain_nfet_w2_l0p5_XD5_3.U4_D",
+          "divider_chain_pfet_w5_l0p5_XD5_2.U2_D",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 316.12
+      },
+      {
+        "net": "XD5.t1",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          1557.19,
+          1609.47
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_0.U1_G",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U3_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U4_G"
+        ],
+        "routed": true,
+        "route_length_um": 72.88
+      },
+      {
+        "net": "P5",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          1585.03,
+          1597.59
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_0.U5_G",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 24.58
+      },
+      {
+        "net": "XD5.XN2.mid1",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          1646.39,
+          1650.95
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_2.U1_S",
+          "divider_chain_nfet_w2_l0p5_XD5_2.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 14.18
+      },
+      {
+        "net": "XD5.XN3.mid1",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          1599.07,
+          1602.43
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_0.U1_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 11.78
+      },
+      {
+        "net": "XD5.XN3.mid2",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          1595.11,
+          1598.47
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XD5_0.U0_D",
+          "divider_chain_nfet_w2_l0p5_XD5_0.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 16.58
+      },
+      {
+        "net": "XD5.XNOR.midp",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          1551.71,
+          1558.07
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_pfet_w5_l0p5_XD5_0.U0_D",
+          "divider_chain_pfet_w5_l0p5_XD5_0.U1_S"
+        ],
+        "routed": true,
+        "route_length_um": 15.98
+      },
+      {
+        "net": "XFRT.CLKB",
+        "track": 1,
+        "trunk_y_um": 7.32,
+        "trunk_x_um": [
+          1655.07,
+          1743.67
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U0_G",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U2_G",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U7_D",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U2_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U0_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U3_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U5_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U6_G"
+        ],
+        "routed": true,
+        "route_length_um": 121.24
+      },
+      {
+        "net": "XFRT.M",
+        "track": 2,
+        "trunk_y_um": 7.92,
+        "trunk_x_um": [
+          1655.95,
+          1737.59
+        ],
+        "pin_count": 8,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U0_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U1_G",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U3_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U5_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U1_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U3_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U4_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U5_S"
+        ],
+        "routed": true,
+        "route_length_um": 120.12
+      },
+      {
+        "net": "XFRT.CKBB",
+        "track": 3,
+        "trunk_y_um": 8.52,
+        "trunk_x_um": [
+          1664.47,
+          1773.15
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U2_D",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U3_G",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U5_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U1_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U6_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U2_G"
+        ],
+        "routed": true,
+        "route_length_um": 140.1
+      },
+      {
+        "net": "XFRT.S",
+        "track": 4,
+        "trunk_y_um": 9.12,
+        "trunk_x_um": [
+          1675.75,
+          1774.63
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U5_S",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U6_G",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U2_S",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U5_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U7_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U2_D"
+        ],
+        "routed": true,
+        "route_length_um": 134.94
+      },
+      {
+        "net": "XFRT.SB",
+        "track": 5,
+        "trunk_y_um": 9.72,
+        "trunk_x_um": [
+          1680.31,
+          1766.19
+        ],
+        "pin_count": 6,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U6_D",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U0_G",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U1_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U7_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U0_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U1_G"
+        ],
+        "routed": true,
+        "route_length_um": 124.5
+      },
+      {
+        "net": "XFRT.MB",
+        "track": 6,
+        "trunk_y_um": 10.32,
+        "trunk_x_um": [
+          1660.51,
+          1731.23
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U1_D",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U4_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U2_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U4_D"
+        ],
+        "routed": true,
+        "route_length_um": 98.52
+      },
+      {
+        "net": "XFRT.MFB",
+        "track": 9,
+        "trunk_y_um": 12.12,
+        "trunk_x_um": [
+          1668.43,
+          1723.67
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U3_D",
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U4_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U2_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U3_S"
+        ],
+        "routed": true,
+        "route_length_um": 90.24
+      },
+      {
+        "net": "XFRT.SFB",
+        "track": 10,
+        "trunk_y_um": 12.72,
+        "trunk_x_um": [
+          1693.83,
+          1774.03
+        ],
+        "pin_count": 4,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U1_D",
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U2_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U1_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U2_S"
+        ],
+        "routed": true,
+        "route_length_um": 117.6
+      },
+      {
+        "net": "CKIN_VCO",
+        "track": 11,
+        "trunk_y_um": 13.32,
+        "trunk_x_um": [
+          1682.79,
+          1701.91
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_0.U7_G",
+          "divider_chain_pfet_w5_l0p5_XFRT_0.U0_G"
+        ],
+        "routed": true,
+        "route_length_um": 39.54
+      },
+      {
+        "net": "FB",
+        "track": 12,
+        "trunk_y_um": 13.92,
+        "trunk_x_um": [
+          1689.87,
+          1760.71
+        ],
+        "pin_count": 2,
+        "pins": [
+          "divider_chain_nfet_w2_l0p5_XFRT_1.U0_D",
+          "divider_chain_pfet_w5_l0p5_XFRT_1.U0_D"
+        ],
+        "routed": true,
+        "route_length_um": 91.42
+      }
+    ],
+    "incomplete_nets": [],
+    "track_order_source": "floorplan with disjoint trunk spans sharing tracks"
+  },
+  "floorplan": {
+    "pass": "cmos5l_floorplan.cell_locality_floorplan",
+    "baseline_wire_length_um": 61837.54,
+    "baseline_per_net_wire_length_um": {
+      "CKIN": 137.3,
+      "CKIN_VCO": 41.74,
+      "DIVOUT": 421.36,
+      "FB": 29.3,
+      "P0": 142.025,
+      "P1": 36.775,
+      "P2": 37.975,
+      "P3": 44.02,
+      "P4": 45.22,
+      "P5": 46.42,
+      "VDD_DIV": 3194.03,
+      "VSS": 3127.25,
+      "XD0.XDFFM.CKB": 90.225,
+      "XD0.XDFFM.M": 83.295,
+      "XD0.XDFFM.MB": 87.96,
+      "XD0.XDFFM.S": 94.095,
+      "XD0.XDFFQ.M": 75.085,
+      "XD0.XDFFQ.MP": 34.08,
+      "XD0.XDFFQ.QB": 100.665,
+      "XD0.XDFFQ.QN": 34.63,
+      "XD0.XDFFQ.S": 106.425,
+      "XD0.XDFFQ.SN": 37.03,
+      "XD0.XSW.N1": 38.23,
+      "XD0.XSW.N2": 39.43,
+      "XD0.XSW.PU": 92.78,
+      "XD0.dmodout": 136.01,
+      "XD0.dq": 169.605,
+      "XD0.pb": 155.305,
+      "XD1.XDFFM.M": 99.685,
+      "XD1.XDFFM.MP": 48.48,
+      "XD1.XDFFM.QB": 132.465,
+      "XD1.XDFFM.QN": 49.03,
+      "XD1.XDFFM.S": 138.225,
+      "XD1.XDFFM.SN": 51.43,
+      "XD1.XDFFQ.M": 111.445,
+      "XD1.XDFFQ.MP": 55.68,
+      "XD1.XDFFQ.QB": 147.825,
+      "XD1.XDFFQ.QN": 56.23,
+      "XD1.XDFFQ.S": 153.585,
+      "XD1.XDFFQ.SN": 58.63,
+      "XD1.XN2.mid1": 59.83,
+      "XD1.XSW.N1": 61.03,
+      "XD1.XSW.N2": 62.23,
+      "XD1.XSW.PU": 138.38,
+      "XD1.dmodout": 154.065,
+      "XD1.dq": 230.565,
+      "XD1.nm": 242.615,
+      "XD2.XDFFM.M": 133.885,
+      "XD2.XDFFM.MP": 71.28,
+      "XD2.XDFFM.QB": 178.065,
+      "XD2.XDFFM.QN": 71.83,
+      "XD2.XDFFM.S": 183.825,
+      "XD2.XDFFM.SN": 74.23,
+      "XD2.XDFFQ.M": 145.645,
+      "XD2.XDFFQ.MP": 78.48,
+      "XD2.XDFFQ.QB": 193.425,
+      "XD2.XDFFQ.QN": 79.03,
+      "XD2.XDFFQ.S": 199.185,
+      "XD2.XDFFQ.SN": 81.43,
+      "XD2.XN2.mid1": 82.63,
+      "XD2.XSW.N1": 83.83,
+      "XD2.XSW.N2": 85.03,
+      "XD2.XSW.PU": 183.98,
+      "XD2.dmodout": 199.665,
+      "XD2.dq": 287.565,
+      "XD2.nm": 299.615,
+      "XD3.XDFFM.CKBB": 360.62,
+      "XD3.XDFFM.CLKB": 434.92,
+      "XD3.XDFFM.M": 434.32,
+      "XD3.XDFFM.MB": 238.68,
+      "XD3.XDFFM.MFB": 244.96,
+      "XD3.XDFFM.S": 361.94,
+      "XD3.XDFFM.SB": 365.42,
+      "XD3.XDFFM.SFB": 264.16,
+      "XD3.XDFFQ.CKBB": 389.42,
+      "XD3.XDFFQ.CLKB": 473.32,
+      "XD3.XDFFQ.M": 472.72,
+      "XD3.XDFFQ.MB": 257.88,
+      "XD3.XDFFQ.MFB": 264.16,
+      "XD3.XDFFQ.S": 390.74,
+      "XD3.XDFFQ.SB": 394.22,
+      "XD3.XDFFQ.SFB": 283.36,
+      "XD3.XN2.mid1": 110.18,
+      "XD3.XN3.mid1": 111.38,
+      "XD3.XN3.mid2": 112.58,
+      "XD3.XNOR.midp": 115.58,
+      "XD3.dmodout": 306.44,
+      "XD3.dq": 388.97,
+      "XD3.nm": 306.45,
+      "XD3.nt": 384.78,
+      "XD3.t1": 276.24,
+      "XD4.XDFFM.CKBB": 450.62,
+      "XD4.XDFFM.CLKB": 554.92,
+      "XD4.XDFFM.M": 554.32,
+      "XD4.XDFFM.MB": 298.68,
+      "XD4.XDFFM.MFB": 304.96,
+      "XD4.XDFFM.S": 451.94,
+      "XD4.XDFFM.SB": 455.42,
+      "XD4.XDFFM.SFB": 324.16,
+      "XD4.XDFFQ.CKBB": 479.42,
+      "XD4.XDFFQ.CLKB": 593.32,
+      "XD4.XDFFQ.M": 592.72,
+      "XD4.XDFFQ.MB": 317.88,
+      "XD4.XDFFQ.MFB": 324.16,
+      "XD4.XDFFQ.S": 480.74,
+      "XD4.XDFFQ.SB": 484.22,
+      "XD4.XDFFQ.SFB": 343.36,
+      "XD4.XN2.mid1": 140.18,
+      "XD4.XN3.mid1": 141.38,
+      "XD4.XN3.mid2": 142.58,
+      "XD4.XNOR.midp": 145.58,
+      "XD4.dmodout": 366.44,
+      "XD4.dq": 463.97,
+      "XD4.nm": 381.45,
+      "XD4.nt": 474.78,
+      "XD4.t1": 336.24,
+      "XD5.XDFFM.CKBB": 540.62,
+      "XD5.XDFFM.CLKB": 674.92,
+      "XD5.XDFFM.M": 674.32,
+      "XD5.XDFFM.MB": 358.68,
+      "XD5.XDFFM.MFB": 364.96,
+      "XD5.XDFFM.S": 541.94,
+      "XD5.XDFFM.SB": 545.42,
+      "XD5.XDFFM.SFB": 384.16,
+      "XD5.XDFFQ.CKBB": 569.42,
+      "XD5.XDFFQ.CLKB": 713.32,
+      "XD5.XDFFQ.M": 712.72,
+      "XD5.XDFFQ.MB": 377.88,
+      "XD5.XDFFQ.MFB": 384.16,
+      "XD5.XDFFQ.S": 570.74,
+      "XD5.XDFFQ.SB": 574.22,
+      "XD5.XDFFQ.SFB": 403.36,
+      "XD5.XN2.mid1": 170.18,
+      "XD5.XN3.mid1": 171.38,
+      "XD5.XN3.mid2": 172.58,
+      "XD5.XNOR.midp": 175.58,
+      "XD5.dmodout": 426.44,
+      "XD5.dq": 538.97,
+      "XD5.nm": 456.45,
+      "XD5.nt": 564.78,
+      "XD5.t1": 396.24,
+      "XFRT.CKBB": 633.9,
+      "XFRT.CLKB": 802.56,
+      "XFRT.M": 782.44,
+      "XFRT.MB": 406.8,
+      "XFRT.MFB": 413.08,
+      "XFRT.S": 635.22,
+      "XFRT.SB": 638.7,
+      "XFRT.SFB": 388.48,
+      "ck1": 1675.035,
+      "ck2": 1694.38,
+      "ck3": 1418.2,
+      "ck4": 1556.3,
+      "ck5": 1562.3,
+      "mod0": 960.12,
+      "mod1": 1167.935,
+      "mod2": 1320.75,
+      "mod3": 1477.6,
+      "mod4": 1482.4,
+      "net1": 568.705
+    },
+    "single_row_optimal_tracks_wire_length_um": 46079.74,
+    "wire_length_um": 21917.38,
+    "per_net_wire_length_um": {
+      "CKIN": 197.82,
+      "CKIN_VCO": 39.54,
+      "DIVOUT": 289.48,
+      "FB": 91.42,
+      "P0": 189.385,
+      "P1": 28.615,
+      "P2": 18.055,
+      "P3": 25.78,
+      "P4": 37.66,
+      "P5": 24.58,
+      "VDD_DIV": 2924.99,
+      "VSS": 2840.97,
+      "XD0.XDFFM.CKB": 95.425,
+      "XD0.XDFFM.M": 65.095,
+      "XD0.XDFFM.MB": 89.64,
+      "XD0.XDFFM.S": 72.615,
+      "XD0.XDFFQ.M": 33.685,
+      "XD0.XDFFQ.MP": 14.88,
+      "XD0.XDFFQ.QB": 85.825,
+      "XD0.XDFFQ.QN": 20.59,
+      "XD0.XDFFQ.S": 55.225,
+      "XD0.XDFFQ.SN": 31.75,
+      "XD0.XSW.N1": 14.23,
+      "XD0.XSW.N2": 14.23,
+      "XD0.XSW.PU": 36.38,
+      "XD0.dmodout": 40.61,
+      "XD0.dq": 73.725,
+      "XD0.pb": 196.225,
+      "XD1.XDFFM.M": 40.965,
+      "XD1.XDFFM.MP": 18.48,
+      "XD1.XDFFM.QB": 74.745,
+      "XD1.XDFFM.QN": 13.03,
+      "XD1.XDFFM.S": 76.185,
+      "XD1.XDFFM.SN": 15.43,
+      "XD1.XDFFQ.M": 58.805,
+      "XD1.XDFFQ.MP": 35.04,
+      "XD1.XDFFQ.QB": 73.425,
+      "XD1.XDFFQ.QN": 11.83,
+      "XD1.XDFFQ.S": 76.785,
+      "XD1.XDFFQ.SN": 11.83,
+      "XD1.XN2.mid1": 28.99,
+      "XD1.XSW.N1": 10.63,
+      "XD1.XSW.N2": 16.63,
+      "XD1.XSW.PU": 34.58,
+      "XD1.dmodout": 47.305,
+      "XD1.dq": 126.485,
+      "XD1.nm": 143.335,
+      "XD2.XDFFM.M": 47.645,
+      "XD2.XDFFM.MP": 25.68,
+      "XD2.XDFFM.QB": 64.425,
+      "XD2.XDFFM.QN": 10.63,
+      "XD2.XDFFM.S": 72.585,
+      "XD2.XDFFM.SN": 10.63,
+      "XD2.XDFFQ.M": 65.765,
+      "XD2.XDFFQ.MP": 23.04,
+      "XD2.XDFFQ.QB": 75.825,
+      "XD2.XDFFQ.QN": 10.63,
+      "XD2.XDFFQ.S": 77.025,
+      "XD2.XDFFQ.SN": 10.63,
+      "XD2.XN2.mid1": 28.99,
+      "XD2.XSW.N1": 16.63,
+      "XD2.XSW.N2": 16.63,
+      "XD2.XSW.PU": 36.98,
+      "XD2.dmodout": 48.185,
+      "XD2.dq": 129.485,
+      "XD2.nm": 157.375,
+      "XD3.XDFFM.CKBB": 106.7,
+      "XD3.XDFFM.CLKB": 128.6,
+      "XD3.XDFFM.M": 94.72,
+      "XD3.XDFFM.MB": 66.96,
+      "XD3.XDFFM.MFB": 67.84,
+      "XD3.XDFFM.S": 146.54,
+      "XD3.XDFFM.SB": 160.02,
+      "XD3.XDFFM.SFB": 117.88,
+      "XD3.XDFFQ.CKBB": 115.22,
+      "XD3.XDFFQ.CLKB": 122.92,
+      "XD3.XDFFQ.M": 107.68,
+      "XD3.XDFFQ.MB": 78.16,
+      "XD3.XDFFQ.MFB": 76.96,
+      "XD3.XDFFQ.S": 139.3,
+      "XD3.XDFFQ.SB": 158.42,
+      "XD3.XDFFQ.SFB": 148.48,
+      "XD3.XN2.mid1": 14.18,
+      "XD3.XN3.mid1": 14.18,
+      "XD3.XN3.mid2": 17.78,
+      "XD3.XNOR.midp": 13.58,
+      "XD3.dmodout": 307.12,
+      "XD3.dq": 197.45,
+      "XD3.nm": 45.97,
+      "XD3.nt": 66.66,
+      "XD3.t1": 75.28,
+      "XD4.XDFFM.CKBB": 100.7,
+      "XD4.XDFFM.CLKB": 137.36,
+      "XD4.XDFFM.M": 112.84,
+      "XD4.XDFFM.MB": 66.4,
+      "XD4.XDFFM.MFB": 57.28,
+      "XD4.XDFFM.S": 136.58,
+      "XD4.XDFFM.SB": 157.02,
+      "XD4.XDFFM.SFB": 100.36,
+      "XD4.XDFFQ.CKBB": 107.3,
+      "XD4.XDFFQ.CLKB": 146.68,
+      "XD4.XDFFQ.M": 142.48,
+      "XD4.XDFFQ.MB": 110.52,
+      "XD4.XDFFQ.MFB": 125.92,
+      "XD4.XDFFQ.S": 120.82,
+      "XD4.XDFFQ.SB": 120.62,
+      "XD4.XDFFQ.SFB": 113.32,
+      "XD4.XN2.mid1": 14.18,
+      "XD4.XN3.mid1": 15.38,
+      "XD4.XN3.mid2": 11.78,
+      "XD4.XNOR.midp": 14.78,
+      "XD4.dmodout": 336.52,
+      "XD4.dq": 161.09,
+      "XD4.nm": 39.97,
+      "XD4.nt": 63.3,
+      "XD4.t1": 58.92,
+      "XD5.XDFFM.CKBB": 105.18,
+      "XD5.XDFFM.CLKB": 130.76,
+      "XD5.XDFFM.M": 95.56,
+      "XD5.XDFFM.MB": 60.0,
+      "XD5.XDFFM.MFB": 75.4,
+      "XD5.XDFFM.S": 131.66,
+      "XD5.XDFFM.SB": 160.02,
+      "XD5.XDFFM.SFB": 132.76,
+      "XD5.XDFFQ.CKBB": 115.22,
+      "XD5.XDFFQ.CLKB": 120.76,
+      "XD5.XDFFQ.M": 111.28,
+      "XD5.XDFFQ.MB": 69.72,
+      "XD5.XDFFQ.MFB": 76.0,
+      "XD5.XDFFQ.S": 147.14,
+      "XD5.XDFFQ.SB": 162.38,
+      "XD5.XDFFQ.SFB": 137.56,
+      "XD5.XN2.mid1": 14.18,
+      "XD5.XN3.mid1": 11.78,
+      "XD5.XN3.mid2": 16.58,
+      "XD5.XNOR.midp": 15.98,
+      "XD5.dmodout": 316.12,
+      "XD5.dq": 193.49,
+      "XD5.nm": 45.97,
+      "XD5.nt": 66.66,
+      "XD5.t1": 72.88,
+      "XFRT.CKBB": 140.1,
+      "XFRT.CLKB": 121.24,
+      "XFRT.M": 120.12,
+      "XFRT.MB": 98.52,
+      "XFRT.MFB": 90.24,
+      "XFRT.S": 134.94,
+      "XFRT.SB": 124.5,
+      "XFRT.SFB": 117.6,
+      "ck1": 330.355,
+      "ck2": 276.94,
+      "ck3": 309.36,
+      "ck4": 429.82,
+      "ck5": 372.82,
+      "mod0": 333.04,
+      "mod1": 329.535,
+      "mod2": 443.43,
+      "mod3": 377.04,
+      "mod4": 415.8,
+      "net1": 114.505
+    },
+    "per_net_pin_count": {
+      "CKIN": 8,
+      "CKIN_VCO": 2,
+      "DIVOUT": 8,
+      "FB": 2,
+      "P0": 5,
+      "P1": 2,
+      "P2": 2,
+      "P3": 2,
+      "P4": 2,
+      "P5": 2,
+      "VDD_DIV": 139,
+      "VSS": 125,
+      "XD0.XDFFM.CKB": 4,
+      "XD0.XDFFM.M": 4,
+      "XD0.XDFFM.MB": 4,
+      "XD0.XDFFM.S": 4,
+      "XD0.XDFFQ.M": 3,
+      "XD0.XDFFQ.MP": 2,
+      "XD0.XDFFQ.QB": 4,
+      "XD0.XDFFQ.QN": 2,
+      "XD0.XDFFQ.S": 4,
+      "XD0.XDFFQ.SN": 2,
+      "XD0.XSW.N1": 2,
+      "XD0.XSW.N2": 2,
+      "XD0.XSW.PU": 4,
+      "XD0.dmodout": 5,
+      "XD0.dq": 5,
+      "XD0.pb": 4,
+      "XD1.XDFFM.M": 3,
+      "XD1.XDFFM.MP": 2,
+      "XD1.XDFFM.QB": 4,
+      "XD1.XDFFM.QN": 2,
+      "XD1.XDFFM.S": 4,
+      "XD1.XDFFM.SN": 2,
+      "XD1.XDFFQ.M": 3,
+      "XD1.XDFFQ.MP": 2,
+      "XD1.XDFFQ.QB": 4,
+      "XD1.XDFFQ.QN": 2,
+      "XD1.XDFFQ.S": 4,
+      "XD1.XDFFQ.SN": 2,
+      "XD1.XN2.mid1": 2,
+      "XD1.XSW.N1": 2,
+      "XD1.XSW.N2": 2,
+      "XD1.XSW.PU": 4,
+      "XD1.dmodout": 4,
+      "XD1.dq": 5,
+      "XD1.nm": 5,
+      "XD2.XDFFM.M": 3,
+      "XD2.XDFFM.MP": 2,
+      "XD2.XDFFM.QB": 4,
+      "XD2.XDFFM.QN": 2,
+      "XD2.XDFFM.S": 4,
+      "XD2.XDFFM.SN": 2,
+      "XD2.XDFFQ.M": 3,
+      "XD2.XDFFQ.MP": 2,
+      "XD2.XDFFQ.QB": 4,
+      "XD2.XDFFQ.QN": 2,
+      "XD2.XDFFQ.S": 4,
+      "XD2.XDFFQ.SN": 2,
+      "XD2.XN2.mid1": 2,
+      "XD2.XSW.N1": 2,
+      "XD2.XSW.N2": 2,
+      "XD2.XSW.PU": 4,
+      "XD2.dmodout": 4,
+      "XD2.dq": 5,
+      "XD2.nm": 5,
+      "XD3.XDFFM.CKBB": 6,
+      "XD3.XDFFM.CLKB": 8,
+      "XD3.XDFFM.M": 8,
+      "XD3.XDFFM.MB": 4,
+      "XD3.XDFFM.MFB": 4,
+      "XD3.XDFFM.S": 6,
+      "XD3.XDFFM.SB": 6,
+      "XD3.XDFFM.SFB": 4,
+      "XD3.XDFFQ.CKBB": 6,
+      "XD3.XDFFQ.CLKB": 8,
+      "XD3.XDFFQ.M": 8,
+      "XD3.XDFFQ.MB": 4,
+      "XD3.XDFFQ.MFB": 4,
+      "XD3.XDFFQ.S": 6,
+      "XD3.XDFFQ.SB": 6,
+      "XD3.XDFFQ.SFB": 4,
+      "XD3.XN2.mid1": 2,
+      "XD3.XN3.mid1": 2,
+      "XD3.XN3.mid2": 2,
+      "XD3.XNOR.midp": 2,
+      "XD3.dmodout": 4,
+      "XD3.dq": 5,
+      "XD3.nm": 5,
+      "XD3.nt": 6,
+      "XD3.t1": 4,
+      "XD4.XDFFM.CKBB": 6,
+      "XD4.XDFFM.CLKB": 8,
+      "XD4.XDFFM.M": 8,
+      "XD4.XDFFM.MB": 4,
+      "XD4.XDFFM.MFB": 4,
+      "XD4.XDFFM.S": 6,
+      "XD4.XDFFM.SB": 6,
+      "XD4.XDFFM.SFB": 4,
+      "XD4.XDFFQ.CKBB": 6,
+      "XD4.XDFFQ.CLKB": 8,
+      "XD4.XDFFQ.M": 8,
+      "XD4.XDFFQ.MB": 4,
+      "XD4.XDFFQ.MFB": 4,
+      "XD4.XDFFQ.S": 6,
+      "XD4.XDFFQ.SB": 6,
+      "XD4.XDFFQ.SFB": 4,
+      "XD4.XN2.mid1": 2,
+      "XD4.XN3.mid1": 2,
+      "XD4.XN3.mid2": 2,
+      "XD4.XNOR.midp": 2,
+      "XD4.dmodout": 4,
+      "XD4.dq": 5,
+      "XD4.nm": 5,
+      "XD4.nt": 6,
+      "XD4.t1": 4,
+      "XD5.XDFFM.CKBB": 6,
+      "XD5.XDFFM.CLKB": 8,
+      "XD5.XDFFM.M": 8,
+      "XD5.XDFFM.MB": 4,
+      "XD5.XDFFM.MFB": 4,
+      "XD5.XDFFM.S": 6,
+      "XD5.XDFFM.SB": 6,
+      "XD5.XDFFM.SFB": 4,
+      "XD5.XDFFQ.CKBB": 6,
+      "XD5.XDFFQ.CLKB": 8,
+      "XD5.XDFFQ.M": 8,
+      "XD5.XDFFQ.MB": 4,
+      "XD5.XDFFQ.MFB": 4,
+      "XD5.XDFFQ.S": 6,
+      "XD5.XDFFQ.SB": 6,
+      "XD5.XDFFQ.SFB": 4,
+      "XD5.XN2.mid1": 2,
+      "XD5.XN3.mid1": 2,
+      "XD5.XN3.mid2": 2,
+      "XD5.XNOR.midp": 2,
+      "XD5.dmodout": 4,
+      "XD5.dq": 5,
+      "XD5.nm": 5,
+      "XD5.nt": 6,
+      "XD5.t1": 4,
+      "XFRT.CKBB": 6,
+      "XFRT.CLKB": 8,
+      "XFRT.M": 8,
+      "XFRT.MB": 4,
+      "XFRT.MFB": 4,
+      "XFRT.S": 6,
+      "XFRT.SB": 6,
+      "XFRT.SFB": 4,
+      "ck1": 14,
+      "ck2": 14,
+      "ck3": 10,
+      "ck4": 10,
+      "ck5": 10,
+      "mod0": 6,
+      "mod1": 8,
+      "mod2": 8,
+      "mod3": 8,
+      "mod4": 8,
+      "net1": 4
+    },
+    "group_order": [
+      "divider_chain_nfet_w2_l0p45_XD0_2",
+      "divider_chain_pfet_w5_l0p4_XD0_2",
+      "divider_chain_pfet_w5_l0p4_XD0_0",
+      "divider_chain_nfet_w2_l0p45_XD0_0",
+      "divider_chain_nfet_w2_l0p45_XD0_1",
+      "divider_chain_pfet_w5_l0p4_XD0_1",
+      "divider_chain_pfet_w5_l0p4_XD1_2",
+      "divider_chain_nfet_w2_l0p45_XD1_2",
+      "divider_chain_nfet_w2_l0p45_XD1_1",
+      "divider_chain_pfet_w5_l0p4_XD1_1",
+      "divider_chain_nfet_w2_l0p45_XD1_0",
+      "divider_chain_pfet_w5_l0p4_XD1_0",
+      "divider_chain_nfet_w2_l0p45_XD2_2",
+      "divider_chain_pfet_w5_l0p4_XD2_2",
+      "divider_chain_nfet_w2_l0p45_XD2_1",
+      "divider_chain_pfet_w5_l0p4_XD2_1",
+      "divider_chain_nfet_w2_l0p45_XD2_0",
+      "divider_chain_pfet_w5_l0p4_XD2_0",
+      "divider_chain_pfet_w5_l0p5_XD3_3",
+      "divider_chain_nfet_w2_l0p5_XD3_3",
+      "divider_chain_nfet_w2_l0p5_XD3_1",
+      "divider_chain_pfet_w5_l0p5_XD3_1",
+      "divider_chain_pfet_w5_l0p5_XD3_0",
+      "divider_chain_nfet_w2_l0p5_XD3_0",
+      "divider_chain_nfet_w2_l0p5_XD3_2",
+      "divider_chain_pfet_w5_l0p5_XD3_2",
+      "divider_chain_nfet_w2_l0p5_XD4_3",
+      "divider_chain_pfet_w5_l0p5_XD4_3",
+      "divider_chain_pfet_w5_l0p5_XD4_1",
+      "divider_chain_nfet_w2_l0p5_XD4_1",
+      "divider_chain_nfet_w2_l0p5_XD4_0",
+      "divider_chain_pfet_w5_l0p5_XD4_0",
+      "divider_chain_nfet_w2_l0p5_XD4_2",
+      "divider_chain_pfet_w5_l0p5_XD4_2",
+      "divider_chain_pfet_w5_l0p5_XD5_3",
+      "divider_chain_nfet_w2_l0p5_XD5_3",
+      "divider_chain_nfet_w2_l0p5_XD5_1",
+      "divider_chain_pfet_w5_l0p5_XD5_1",
+      "divider_chain_pfet_w5_l0p5_XD5_0",
+      "divider_chain_nfet_w2_l0p5_XD5_0",
+      "divider_chain_pfet_w5_l0p5_XD5_2",
+      "divider_chain_nfet_w2_l0p5_XD5_2",
+      "divider_chain_nfet_w2_l0p5_XFRT_0",
+      "divider_chain_nfet_w2_l0p5_XFRT_1",
+      "divider_chain_pfet_w5_l0p5_XFRT_0",
+      "divider_chain_pfet_w5_l0p5_XFRT_1"
+    ],
+    "member_slots": {
+      "divider_chain_nfet_w2_l0p45_XD0_2": [
+        "XD0.XDFFM.XIM.XMN",
+        "XD0.XDFFM.XICK.XMN",
+        "XD0.XDFFM.XSLAVE.XMN",
+        "XD0.XDFFM.XIQ.XMN",
+        "XD0.XDFFM.XMASTER.XMN",
+        "XD0.XLAND.XMN",
+        "XD0.XLAND.XTG.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD0_2": [
+        "XD0.XLAND.XTG.XMP",
+        "XD0.XDFFM.XMASTER.XMP",
+        "XD0.XDFFM.XIM.XMP",
+        "XD0.XDFFM.XSLAVE.XMP",
+        "XD0.XDFFM.XIQ.XMP",
+        "XD0.XDFFM.XICK.XMP"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD0_0": [
+        "XD0.XSW.XMPO",
+        "XD0.XSW.XMPP",
+        "XD0.XSW.XMPM",
+        "XD0.XSW.XMPQ"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD0_0": [
+        "XD0.XSW.XMN3",
+        "XD0.XSW.XMN2",
+        "XD0.XSW.XMN1",
+        "XD0.XSW.XMNQ"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD0_1": [
+        "XD0.XPB.XMN",
+        "XD0.XDFFQ.XIQ.XMN",
+        "XD0.XDFFQ.XMN4",
+        "XD0.XDFFQ.XMN3",
+        "XD0.XDFFQ.XMN5",
+        "XD0.XDFFQ.XMN1",
+        "XD0.XDFFQ.XMN2"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD0_1": [
+        "XD0.XDFFQ.XMP1",
+        "XD0.XDFFQ.XMP2",
+        "XD0.XDFFQ.XMP3",
+        "XD0.XDFFQ.XMP4",
+        "XD0.XPB.XMP",
+        "XD0.XDFFQ.XIQ.XMP"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD1_2": [
+        "XD1.XDFFM.XMP3",
+        "XD1.XDFFM.XMP4",
+        "XD1.XDFFM.XIQ.XMP",
+        "XD1.XDFFM.XMP1",
+        "XD1.XDFFM.XMP2",
+        "XD1.XI2.XMP"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD1_2": [
+        "XD1.XI2.XMN",
+        "XD1.XDFFM.XMN1",
+        "XD1.XDFFM.XMN2",
+        "XD1.XDFFM.XMN3",
+        "XD1.XDFFM.XMN5",
+        "XD1.XDFFM.XMN4",
+        "XD1.XDFFM.XIQ.XMN"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD1_1": [
+        "XD1.XDFFQ.XMN3",
+        "XD1.XDFFQ.XMN2",
+        "XD1.XDFFQ.XMN5",
+        "XD1.XDFFQ.XMN4",
+        "XD1.XDFFQ.XMN1",
+        "XD1.XN2.XMN1",
+        "XD1.XDFFQ.XIQ.XMN",
+        "XD1.XN2.XMN2"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD1_1": [
+        "XD1.XDFFQ.XMP2",
+        "XD1.XDFFQ.XMP3",
+        "XD1.XDFFQ.XMP1",
+        "XD1.XDFFQ.XMP4",
+        "XD1.XDFFQ.XIQ.XMP",
+        "XD1.XN2.XMP2",
+        "XD1.XN2.XMP1"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD1_0": [
+        "XD1.XSW.XMNQ",
+        "XD1.XSW.XMN3",
+        "XD1.XSW.XMN2",
+        "XD1.XSW.XMN1"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD1_0": [
+        "XD1.XSW.XMPO",
+        "XD1.XSW.XMPP",
+        "XD1.XSW.XMPQ",
+        "XD1.XSW.XMPM"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD2_2": [
+        "XD2.XDFFM.XMN3",
+        "XD2.XDFFM.XMN2",
+        "XD2.XDFFM.XMN5",
+        "XD2.XDFFM.XMN4",
+        "XD2.XDFFM.XIQ.XMN",
+        "XD2.XDFFM.XMN1",
+        "XD2.XI2.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD2_2": [
+        "XD2.XDFFM.XMP2",
+        "XD2.XDFFM.XMP1",
+        "XD2.XI2.XMP",
+        "XD2.XDFFM.XMP3",
+        "XD2.XDFFM.XMP4",
+        "XD2.XDFFM.XIQ.XMP"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD2_1": [
+        "XD2.XDFFQ.XMN3",
+        "XD2.XDFFQ.XMN2",
+        "XD2.XDFFQ.XMN5",
+        "XD2.XDFFQ.XMN4",
+        "XD2.XDFFQ.XMN1",
+        "XD2.XN2.XMN1",
+        "XD2.XDFFQ.XIQ.XMN",
+        "XD2.XN2.XMN2"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD2_1": [
+        "XD2.XDFFQ.XMP3",
+        "XD2.XDFFQ.XMP2",
+        "XD2.XDFFQ.XMP4",
+        "XD2.XDFFQ.XMP1",
+        "XD2.XDFFQ.XIQ.XMP",
+        "XD2.XN2.XMP2",
+        "XD2.XN2.XMP1"
+      ],
+      "divider_chain_nfet_w2_l0p45_XD2_0": [
+        "XD2.XSW.XMNQ",
+        "XD2.XSW.XMN3",
+        "XD2.XSW.XMN2",
+        "XD2.XSW.XMN1"
+      ],
+      "divider_chain_pfet_w5_l0p4_XD2_0": [
+        "XD2.XSW.XMPP",
+        "XD2.XSW.XMPO",
+        "XD2.XSW.XMPQ",
+        "XD2.XSW.XMPM"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD3_3": [
+        "XD3.XDFFM.XBQ.XMP",
+        "XD3.XDFFM.XIS.XMP",
+        "XD3.XDFFM.XICLK.XMP",
+        "XD3.XDFFM.XICKBB.XMP",
+        "XD3.XDFFM.XISF.XMP",
+        "XD3.XDFFM.XTGFBS.XMP",
+        "XD3.XDFFM.XTG2.XMP",
+        "XD3.XDFFM.XIM.XMP",
+        "XD3.XDFFM.XIMF.XMP",
+        "XD3.XDFFM.XTGFBM.XMP",
+        "XD3.XDFFM.XTG1.XMP"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD3_3": [
+        "XD3.XDFFM.XIM.XMN",
+        "XD3.XDFFM.XIMF.XMN",
+        "XD3.XDFFM.XTGFBM.XMN",
+        "XD3.XDFFM.XICKBB.XMN",
+        "XD3.XDFFM.XTG2.XMN",
+        "XD3.XDFFM.XTG1.XMN",
+        "XD3.XDFFM.XTGFBS.XMN",
+        "XD3.XDFFM.XISF.XMN",
+        "XD3.XDFFM.XICLK.XMN",
+        "XD3.XDFFM.XIS.XMN",
+        "XD3.XDFFM.XBQ.XMN"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD3_1": [
+        "XD3.XDFFQ.XICLK.XMN",
+        "XD3.XDFFQ.XTGFBS.XMN",
+        "XD3.XDFFQ.XIS.XMN",
+        "XD3.XDFFQ.XISF.XMN",
+        "XD3.XDFFQ.XICKBB.XMN",
+        "XD3.XDFFQ.XTG2.XMN",
+        "XD3.XDFFQ.XTGFBM.XMN",
+        "XD3.XDFFQ.XIM.XMN",
+        "XD3.XDFFQ.XIMF.XMN",
+        "XD3.XDFFQ.XTG1.XMN",
+        "XD3.XDFFQ.XBQ.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD3_1": [
+        "XD3.XDFFQ.XICLK.XMP",
+        "XD3.XDFFQ.XIMF.XMP",
+        "XD3.XDFFQ.XTGFBM.XMP",
+        "XD3.XDFFQ.XIM.XMP",
+        "XD3.XDFFQ.XTG1.XMP",
+        "XD3.XDFFQ.XTG2.XMP",
+        "XD3.XDFFQ.XICKBB.XMP",
+        "XD3.XDFFQ.XTGFBS.XMP",
+        "XD3.XDFFQ.XIS.XMP",
+        "XD3.XDFFQ.XISF.XMP",
+        "XD3.XDFFQ.XBQ.XMP"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD3_0": [
+        "XD3.XNOR.XMP1",
+        "XD3.XNOR.XMP2",
+        "XD3.XN3.XMP3",
+        "XD3.XI1.XMP",
+        "XD3.XN3.XMP1",
+        "XD3.XN3.XMP2"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD3_0": [
+        "XD3.XN3.XMN3",
+        "XD3.XN3.XMN2",
+        "XD3.XN3.XMN1",
+        "XD3.XI1.XMN",
+        "XD3.XNOR.XMN2",
+        "XD3.XNOR.XMN1"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD3_2": [
+        "XD3.XN2.XMN2",
+        "XD3.XN2.XMN1",
+        "XD3.XI2.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD3_2": [
+        "XD3.XI2.XMP",
+        "XD3.XN2.XMP2",
+        "XD3.XN2.XMP1"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD4_3": [
+        "XD4.XDFFM.XBQ.XMN",
+        "XD4.XDFFM.XIS.XMN",
+        "XD4.XDFFM.XICLK.XMN",
+        "XD4.XDFFM.XISF.XMN",
+        "XD4.XDFFM.XTGFBS.XMN",
+        "XD4.XDFFM.XICKBB.XMN",
+        "XD4.XDFFM.XTG2.XMN",
+        "XD4.XDFFM.XIM.XMN",
+        "XD4.XDFFM.XIMF.XMN",
+        "XD4.XDFFM.XTGFBM.XMN",
+        "XD4.XDFFM.XTG1.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD4_3": [
+        "XD4.XDFFM.XIMF.XMP",
+        "XD4.XDFFM.XTGFBM.XMP",
+        "XD4.XDFFM.XIM.XMP",
+        "XD4.XDFFM.XISF.XMP",
+        "XD4.XDFFM.XTGFBS.XMP",
+        "XD4.XDFFM.XICKBB.XMP",
+        "XD4.XDFFM.XTG1.XMP",
+        "XD4.XDFFM.XTG2.XMP",
+        "XD4.XDFFM.XIS.XMP",
+        "XD4.XDFFM.XICLK.XMP",
+        "XD4.XDFFM.XBQ.XMP"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD4_1": [
+        "XD4.XDFFQ.XICLK.XMP",
+        "XD4.XDFFQ.XTGFBM.XMP",
+        "XD4.XDFFQ.XIM.XMP",
+        "XD4.XDFFQ.XIMF.XMP",
+        "XD4.XDFFQ.XICKBB.XMP",
+        "XD4.XDFFQ.XTG2.XMP",
+        "XD4.XDFFQ.XTGFBS.XMP",
+        "XD4.XDFFQ.XIS.XMP",
+        "XD4.XDFFQ.XISF.XMP",
+        "XD4.XDFFQ.XTG1.XMP",
+        "XD4.XDFFQ.XBQ.XMP"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD4_1": [
+        "XD4.XDFFQ.XICLK.XMN",
+        "XD4.XDFFQ.XIM.XMN",
+        "XD4.XDFFQ.XIMF.XMN",
+        "XD4.XDFFQ.XTGFBM.XMN",
+        "XD4.XDFFQ.XICKBB.XMN",
+        "XD4.XDFFQ.XTG2.XMN",
+        "XD4.XDFFQ.XTG1.XMN",
+        "XD4.XDFFQ.XTGFBS.XMN",
+        "XD4.XDFFQ.XISF.XMN",
+        "XD4.XDFFQ.XIS.XMN",
+        "XD4.XDFFQ.XBQ.XMN"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD4_0": [
+        "XD4.XNOR.XMN1",
+        "XD4.XN3.XMN3",
+        "XD4.XN3.XMN2",
+        "XD4.XN3.XMN1",
+        "XD4.XI1.XMN",
+        "XD4.XNOR.XMN2"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD4_0": [
+        "XD4.XN3.XMP3",
+        "XD4.XN3.XMP2",
+        "XD4.XN3.XMP1",
+        "XD4.XI1.XMP",
+        "XD4.XNOR.XMP2",
+        "XD4.XNOR.XMP1"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD4_2": [
+        "XD4.XN2.XMN2",
+        "XD4.XN2.XMN1",
+        "XD4.XI2.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD4_2": [
+        "XD4.XI2.XMP",
+        "XD4.XN2.XMP2",
+        "XD4.XN2.XMP1"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD5_3": [
+        "XD5.XDFFM.XBQ.XMP",
+        "XD5.XDFFM.XICLK.XMP",
+        "XD5.XDFFM.XIS.XMP",
+        "XD5.XDFFM.XISF.XMP",
+        "XD5.XDFFM.XICKBB.XMP",
+        "XD5.XDFFM.XTGFBS.XMP",
+        "XD5.XDFFM.XTG2.XMP",
+        "XD5.XDFFM.XTGFBM.XMP",
+        "XD5.XDFFM.XIM.XMP",
+        "XD5.XDFFM.XIMF.XMP",
+        "XD5.XDFFM.XTG1.XMP"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD5_3": [
+        "XD5.XDFFM.XIM.XMN",
+        "XD5.XDFFM.XIMF.XMN",
+        "XD5.XDFFM.XTGFBM.XMN",
+        "XD5.XDFFM.XTG2.XMN",
+        "XD5.XDFFM.XTG1.XMN",
+        "XD5.XDFFM.XICKBB.XMN",
+        "XD5.XDFFM.XTGFBS.XMN",
+        "XD5.XDFFM.XIS.XMN",
+        "XD5.XDFFM.XICLK.XMN",
+        "XD5.XDFFM.XISF.XMN",
+        "XD5.XDFFM.XBQ.XMN"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD5_1": [
+        "XD5.XDFFQ.XICLK.XMN",
+        "XD5.XDFFQ.XIS.XMN",
+        "XD5.XDFFQ.XISF.XMN",
+        "XD5.XDFFQ.XTGFBS.XMN",
+        "XD5.XDFFQ.XICKBB.XMN",
+        "XD5.XDFFQ.XBQ.XMN",
+        "XD5.XDFFQ.XTG2.XMN",
+        "XD5.XDFFQ.XIM.XMN",
+        "XD5.XDFFQ.XTGFBM.XMN",
+        "XD5.XDFFQ.XIMF.XMN",
+        "XD5.XDFFQ.XTG1.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD5_1": [
+        "XD5.XDFFQ.XICLK.XMP",
+        "XD5.XDFFQ.XIM.XMP",
+        "XD5.XDFFQ.XIMF.XMP",
+        "XD5.XDFFQ.XTGFBM.XMP",
+        "XD5.XDFFQ.XTG2.XMP",
+        "XD5.XDFFQ.XICKBB.XMP",
+        "XD5.XDFFQ.XTG1.XMP",
+        "XD5.XDFFQ.XTGFBS.XMP",
+        "XD5.XDFFQ.XISF.XMP",
+        "XD5.XDFFQ.XIS.XMP",
+        "XD5.XDFFQ.XBQ.XMP"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD5_0": [
+        "XD5.XNOR.XMP1",
+        "XD5.XNOR.XMP2",
+        "XD5.XN3.XMP3",
+        "XD5.XI1.XMP",
+        "XD5.XN3.XMP1",
+        "XD5.XN3.XMP2"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD5_0": [
+        "XD5.XN3.XMN3",
+        "XD5.XN3.XMN2",
+        "XD5.XN3.XMN1",
+        "XD5.XI1.XMN",
+        "XD5.XNOR.XMN2",
+        "XD5.XNOR.XMN1"
+      ],
+      "divider_chain_pfet_w5_l0p5_XD5_2": [
+        "XD5.XN2.XMP2",
+        "XD5.XN2.XMP1",
+        "XD5.XI2.XMP"
+      ],
+      "divider_chain_nfet_w2_l0p5_XD5_2": [
+        "XD5.XI2.XMN",
+        "XD5.XN2.XMN1",
+        "XD5.XN2.XMN2"
+      ],
+      "divider_chain_nfet_w2_l0p5_XFRT_0": [
+        "XFRT.XTG1.XMN",
+        "XFRT.XIM.XMN",
+        "XFRT.XICKBB.XMN",
+        "XFRT.XTGFBM.XMN",
+        "XFRT.XIMF.XMN",
+        "XFRT.XTG2.XMN",
+        "XFRT.XIS.XMN",
+        "XFRT.XICLK.XMN"
+      ],
+      "divider_chain_nfet_w2_l0p5_XFRT_1": [
+        "XFRT.XBQ.XMN",
+        "XFRT.XISF.XMN",
+        "XFRT.XTGFBS.XMN"
+      ],
+      "divider_chain_pfet_w5_l0p5_XFRT_0": [
+        "XFRT.XICLK.XMP",
+        "XFRT.XTG1.XMP",
+        "XFRT.XIMF.XMP",
+        "XFRT.XTGFBM.XMP",
+        "XFRT.XIM.XMP",
+        "XFRT.XTG2.XMP",
+        "XFRT.XICKBB.XMP",
+        "XFRT.XIS.XMP"
+      ],
+      "divider_chain_pfet_w5_l0p5_XFRT_1": [
+        "XFRT.XBQ.XMP",
+        "XFRT.XISF.XMP",
+        "XFRT.XTGFBS.XMP"
+      ]
+    },
+    "track_order": [
+      "ck1",
+      "XD0.dmodout",
+      "XD0.dq",
+      "CKIN",
+      "XD0.XDFFM.M",
+      "XD0.XDFFM.S",
+      "XD0.XDFFQ.S",
+      "net1",
+      "XD0.XDFFQ.M",
+      "P0",
+      "VDD_DIV",
+      "VSS",
+      "mod0",
+      "XD0.XDFFM.CKB",
+      "XD0.XDFFQ.QB",
+      "XD0.XSW.PU",
+      "XD0.pb",
+      "XD0.XDFFQ.MP",
+      "XD0.XDFFQ.QN",
+      "XD0.XDFFQ.SN",
+      "XD0.XSW.N1",
+      "XD0.XSW.N2",
+      "XD0.XDFFM.MB",
+      "ck2",
+      "mod1",
+      "XD1.dq",
+      "XD1.nm",
+      "XD1.XDFFM.QB",
+      "XD1.XDFFM.S",
+      "XD1.XDFFQ.QB",
+      "XD1.XDFFQ.S",
+      "XD1.XSW.PU",
+      "XD1.dmodout",
+      "XD1.XDFFM.M",
+      "XD1.XDFFQ.M",
+      "P1",
+      "XD1.XDFFM.MP",
+      "XD1.XDFFM.QN",
+      "XD1.XDFFM.SN",
+      "XD1.XDFFQ.MP",
+      "XD1.XDFFQ.QN",
+      "XD1.XDFFQ.SN",
+      "XD1.XN2.mid1",
+      "XD1.XSW.N1",
+      "XD1.XSW.N2",
+      "ck3",
+      "mod2",
+      "XD2.dq",
+      "XD2.nm",
+      "XD2.XDFFM.QB",
+      "XD2.XDFFM.S",
+      "XD2.XDFFQ.QB",
+      "XD2.XDFFQ.S",
+      "XD2.XSW.PU",
+      "XD2.dmodout",
+      "XD2.XDFFM.M",
+      "XD2.XDFFQ.M",
+      "P2",
+      "XD2.XDFFM.MP",
+      "XD2.XDFFM.QN",
+      "XD2.XDFFM.SN",
+      "XD2.XDFFQ.MP",
+      "XD2.XDFFQ.QN",
+      "XD2.XDFFQ.SN",
+      "XD2.XN2.mid1",
+      "XD2.XSW.N1",
+      "XD2.XSW.N2",
+      "ck4",
+      "XD3.XDFFM.CLKB",
+      "XD3.XDFFM.M",
+      "XD3.XDFFQ.CLKB",
+      "XD3.XDFFQ.M",
+      "mod3",
+      "XD3.XDFFM.CKBB",
+      "XD3.XDFFM.S",
+      "XD3.XDFFM.SB",
+      "XD3.XDFFQ.CKBB",
+      "XD3.XDFFQ.S",
+      "XD3.XDFFQ.SB",
+      "XD3.nt",
+      "XD3.dq",
+      "XD3.nm",
+      "XD3.XDFFM.MB",
+      "XD3.XDFFM.MFB",
+      "XD3.XDFFM.SFB",
+      "XD3.XDFFQ.MB",
+      "XD3.XDFFQ.MFB",
+      "XD3.XDFFQ.SFB",
+      "XD3.dmodout",
+      "XD3.t1",
+      "P3",
+      "XD3.XN2.mid1",
+      "XD3.XN3.mid1",
+      "XD3.XN3.mid2",
+      "XD3.XNOR.midp",
+      "ck5",
+      "XD4.XDFFM.CLKB",
+      "XD4.XDFFM.M",
+      "XD4.XDFFQ.CLKB",
+      "XD4.XDFFQ.M",
+      "mod4",
+      "XD4.XDFFM.CKBB",
+      "XD4.XDFFM.S",
+      "XD4.XDFFM.SB",
+      "XD4.XDFFQ.CKBB",
+      "XD4.XDFFQ.S",
+      "XD4.XDFFQ.SB",
+      "XD4.nt",
+      "XD4.dq",
+      "XD4.nm",
+      "XD4.XDFFM.MB",
+      "XD4.XDFFM.MFB",
+      "XD4.XDFFM.SFB",
+      "XD4.XDFFQ.MB",
+      "XD4.XDFFQ.MFB",
+      "XD4.XDFFQ.SFB",
+      "XD4.dmodout",
+      "XD4.t1",
+      "P4",
+      "XD4.XN2.mid1",
+      "XD4.XN3.mid1",
+      "XD4.XN3.mid2",
+      "XD4.XNOR.midp",
+      "DIVOUT",
+      "XD5.XDFFM.CLKB",
+      "XD5.XDFFM.M",
+      "XD5.XDFFQ.CLKB",
+      "XD5.XDFFQ.M",
+      "XD5.XDFFM.CKBB",
+      "XD5.XDFFM.S",
+      "XD5.XDFFM.SB",
+      "XD5.XDFFQ.CKBB",
+      "XD5.XDFFQ.S",
+      "XD5.XDFFQ.SB",
+      "XD5.nt",
+      "XD5.dq",
+      "XD5.nm",
+      "XD5.XDFFM.MB",
+      "XD5.XDFFM.MFB",
+      "XD5.XDFFM.SFB",
+      "XD5.XDFFQ.MB",
+      "XD5.XDFFQ.MFB",
+      "XD5.XDFFQ.SFB",
+      "XD5.dmodout",
+      "XD5.t1",
+      "P5",
+      "XD5.XN2.mid1",
+      "XD5.XN3.mid1",
+      "XD5.XN3.mid2",
+      "XD5.XNOR.midp",
+      "XFRT.CLKB",
+      "XFRT.M",
+      "XFRT.CKBB",
+      "XFRT.S",
+      "XFRT.SB",
+      "XFRT.MB",
+      "XFRT.MFB",
+      "XFRT.SFB",
+      "CKIN_VCO",
+      "FB"
+    ],
+    "passes": 3,
+    "cells": [
+      "XD0",
+      "XD1",
+      "XD2",
+      "XD3",
+      "XD4",
+      "XD5",
+      "XFRT"
+    ],
+    "cell_weights": {
+      "XD0": 4.0
+    },
+    "net_weight_overrides": {
+      "ck1": 8.0,
+      "ck2": 4.0,
+      "ck3": 4.0,
+      "ck4": 4.0,
+      "ck5": 4.0,
+      "XD0.XDFFQ.CLKB": 4.0,
+      "XD0.XDFFQ.CKBB": 4.0,
+      "XD0.XDFFQ.M": 4.0,
+      "XD0.XDFFQ.S": 4.0,
+      "XD0.XDFFQ.SB": 4.0,
+      "XD0.XDFFM.CLKB": 4.0,
+      "XD0.XDFFM.CKBB": 4.0,
+      "XD0.XDFFM.M": 4.0,
+      "XD0.XDFFM.S": 4.0,
+      "XD0.XDFFM.SB": 4.0,
+      "XD0.dq": 8.0,
+      "XD0.dmodout": 8.0,
+      "XD0.nm": 8.0,
+      "XD0.nt": 4.0,
+      "XD0.t1": 4.0,
+      "XD0.XDFFQ.MB": 0.25,
+      "XD0.XDFFQ.MFB": 0.25,
+      "XD0.XDFFQ.SFB": 0.25,
+      "XD0.XDFFM.MB": 0.25,
+      "XD0.XDFFM.MFB": 0.25,
+      "XD0.XDFFM.SFB": 0.25,
+      "net1": 4.0,
+      "CKIN": 4.0,
+      "P0": 2.0
+    },
+    "net_weights": {
+      "CKIN": 16.0,
+      "CKIN_VCO": 1.0,
+      "DIVOUT": 1.0,
+      "FB": 1.0,
+      "P0": 8.0,
+      "P1": 1.0,
+      "P2": 1.0,
+      "P3": 1.0,
+      "P4": 1.0,
+      "P5": 1.0,
+      "VDD_DIV": 4.0,
+      "VSS": 4.0,
+      "XD0.XDFFM.CKB": 4.0,
+      "XD0.XDFFM.CKBB": 4.0,
+      "XD0.XDFFM.CLKB": 4.0,
+      "XD0.XDFFM.M": 16.0,
+      "XD0.XDFFM.MB": 1.0,
+      "XD0.XDFFM.MFB": 0.25,
+      "XD0.XDFFM.S": 16.0,
+      "XD0.XDFFM.SB": 4.0,
+      "XD0.XDFFM.SFB": 0.25,
+      "XD0.XDFFQ.CKBB": 4.0,
+      "XD0.XDFFQ.CLKB": 4.0,
+      "XD0.XDFFQ.M": 16.0,
+      "XD0.XDFFQ.MB": 0.25,
+      "XD0.XDFFQ.MFB": 0.25,
+      "XD0.XDFFQ.MP": 4.0,
+      "XD0.XDFFQ.QB": 4.0,
+      "XD0.XDFFQ.QN": 4.0,
+      "XD0.XDFFQ.S": 16.0,
+      "XD0.XDFFQ.SB": 4.0,
+      "XD0.XDFFQ.SFB": 0.25,
+      "XD0.XDFFQ.SN": 4.0,
+      "XD0.XSW.N1": 4.0,
+      "XD0.XSW.N2": 4.0,
+      "XD0.XSW.PU": 4.0,
+      "XD0.dmodout": 32.0,
+      "XD0.dq": 32.0,
+      "XD0.nm": 8.0,
+      "XD0.nt": 4.0,
+      "XD0.pb": 4.0,
+      "XD0.t1": 4.0,
+      "XD1.XDFFM.M": 1.0,
+      "XD1.XDFFM.MP": 1.0,
+      "XD1.XDFFM.QB": 1.0,
+      "XD1.XDFFM.QN": 1.0,
+      "XD1.XDFFM.S": 1.0,
+      "XD1.XDFFM.SN": 1.0,
+      "XD1.XDFFQ.M": 1.0,
+      "XD1.XDFFQ.MP": 1.0,
+      "XD1.XDFFQ.QB": 1.0,
+      "XD1.XDFFQ.QN": 1.0,
+      "XD1.XDFFQ.S": 1.0,
+      "XD1.XDFFQ.SN": 1.0,
+      "XD1.XN2.mid1": 1.0,
+      "XD1.XSW.N1": 1.0,
+      "XD1.XSW.N2": 1.0,
+      "XD1.XSW.PU": 1.0,
+      "XD1.dmodout": 1.0,
+      "XD1.dq": 1.0,
+      "XD1.nm": 1.0,
+      "XD2.XDFFM.M": 1.0,
+      "XD2.XDFFM.MP": 1.0,
+      "XD2.XDFFM.QB": 1.0,
+      "XD2.XDFFM.QN": 1.0,
+      "XD2.XDFFM.S": 1.0,
+      "XD2.XDFFM.SN": 1.0,
+      "XD2.XDFFQ.M": 1.0,
+      "XD2.XDFFQ.MP": 1.0,
+      "XD2.XDFFQ.QB": 1.0,
+      "XD2.XDFFQ.QN": 1.0,
+      "XD2.XDFFQ.S": 1.0,
+      "XD2.XDFFQ.SN": 1.0,
+      "XD2.XN2.mid1": 1.0,
+      "XD2.XSW.N1": 1.0,
+      "XD2.XSW.N2": 1.0,
+      "XD2.XSW.PU": 1.0,
+      "XD2.dmodout": 1.0,
+      "XD2.dq": 1.0,
+      "XD2.nm": 1.0,
+      "XD3.XDFFM.CKBB": 1.0,
+      "XD3.XDFFM.CLKB": 1.0,
+      "XD3.XDFFM.M": 1.0,
+      "XD3.XDFFM.MB": 1.0,
+      "XD3.XDFFM.MFB": 1.0,
+      "XD3.XDFFM.S": 1.0,
+      "XD3.XDFFM.SB": 1.0,
+      "XD3.XDFFM.SFB": 1.0,
+      "XD3.XDFFQ.CKBB": 1.0,
+      "XD3.XDFFQ.CLKB": 1.0,
+      "XD3.XDFFQ.M": 1.0,
+      "XD3.XDFFQ.MB": 1.0,
+      "XD3.XDFFQ.MFB": 1.0,
+      "XD3.XDFFQ.S": 1.0,
+      "XD3.XDFFQ.SB": 1.0,
+      "XD3.XDFFQ.SFB": 1.0,
+      "XD3.XN2.mid1": 1.0,
+      "XD3.XN3.mid1": 1.0,
+      "XD3.XN3.mid2": 1.0,
+      "XD3.XNOR.midp": 1.0,
+      "XD3.dmodout": 1.0,
+      "XD3.dq": 1.0,
+      "XD3.nm": 1.0,
+      "XD3.nt": 1.0,
+      "XD3.t1": 1.0,
+      "XD4.XDFFM.CKBB": 1.0,
+      "XD4.XDFFM.CLKB": 1.0,
+      "XD4.XDFFM.M": 1.0,
+      "XD4.XDFFM.MB": 1.0,
+      "XD4.XDFFM.MFB": 1.0,
+      "XD4.XDFFM.S": 1.0,
+      "XD4.XDFFM.SB": 1.0,
+      "XD4.XDFFM.SFB": 1.0,
+      "XD4.XDFFQ.CKBB": 1.0,
+      "XD4.XDFFQ.CLKB": 1.0,
+      "XD4.XDFFQ.M": 1.0,
+      "XD4.XDFFQ.MB": 1.0,
+      "XD4.XDFFQ.MFB": 1.0,
+      "XD4.XDFFQ.S": 1.0,
+      "XD4.XDFFQ.SB": 1.0,
+      "XD4.XDFFQ.SFB": 1.0,
+      "XD4.XN2.mid1": 1.0,
+      "XD4.XN3.mid1": 1.0,
+      "XD4.XN3.mid2": 1.0,
+      "XD4.XNOR.midp": 1.0,
+      "XD4.dmodout": 1.0,
+      "XD4.dq": 1.0,
+      "XD4.nm": 1.0,
+      "XD4.nt": 1.0,
+      "XD4.t1": 1.0,
+      "XD5.XDFFM.CKBB": 1.0,
+      "XD5.XDFFM.CLKB": 1.0,
+      "XD5.XDFFM.M": 1.0,
+      "XD5.XDFFM.MB": 1.0,
+      "XD5.XDFFM.MFB": 1.0,
+      "XD5.XDFFM.S": 1.0,
+      "XD5.XDFFM.SB": 1.0,
+      "XD5.XDFFM.SFB": 1.0,
+      "XD5.XDFFQ.CKBB": 1.0,
+      "XD5.XDFFQ.CLKB": 1.0,
+      "XD5.XDFFQ.M": 1.0,
+      "XD5.XDFFQ.MB": 1.0,
+      "XD5.XDFFQ.MFB": 1.0,
+      "XD5.XDFFQ.S": 1.0,
+      "XD5.XDFFQ.SB": 1.0,
+      "XD5.XDFFQ.SFB": 1.0,
+      "XD5.XN2.mid1": 1.0,
+      "XD5.XN3.mid1": 1.0,
+      "XD5.XN3.mid2": 1.0,
+      "XD5.XNOR.midp": 1.0,
+      "XD5.dmodout": 1.0,
+      "XD5.dq": 1.0,
+      "XD5.nm": 1.0,
+      "XD5.nt": 1.0,
+      "XD5.t1": 1.0,
+      "XFRT.CKBB": 1.0,
+      "XFRT.CLKB": 1.0,
+      "XFRT.M": 1.0,
+      "XFRT.MB": 1.0,
+      "XFRT.MFB": 1.0,
+      "XFRT.S": 1.0,
+      "XFRT.SB": 1.0,
+      "XFRT.SFB": 1.0,
+      "ck1": 32.0,
+      "ck2": 4.0,
+      "ck3": 4.0,
+      "ck4": 4.0,
+      "ck5": 4.0,
+      "mod0": 4.0,
+      "mod1": 1.0,
+      "mod2": 1.0,
+      "mod3": 1.0,
+      "mod4": 1.0,
+      "net1": 16.0
+    },
+    "track_order_source": "cell rank, then descending net weight, then descending pin count",
+    "anneal": {
+      "iterations": 1500000,
+      "seed": 1592591641,
+      "slot_moves_per_round": 375000,
+      "order_rounds": 3,
+      "order_moves_per_round": 375000,
+      "order_window": 8,
+      "order_t0_um": 2000.0,
+      "weighted_span_um": {
+        "seed": 74644.64,
+        "annealed": 48726.84,
+        "descended": 48706.08
+      }
+    }
+  },
+  "cell_split_groups": {
+    "divider_chain_nfet_w2_l0p45": [
+      "divider_chain_nfet_w2_l0p45_XD0_0",
+      "divider_chain_nfet_w2_l0p45_XD0_1",
+      "divider_chain_nfet_w2_l0p45_XD0_2",
+      "divider_chain_nfet_w2_l0p45_XD1_0",
+      "divider_chain_nfet_w2_l0p45_XD1_1",
+      "divider_chain_nfet_w2_l0p45_XD1_2",
+      "divider_chain_nfet_w2_l0p45_XD2_0",
+      "divider_chain_nfet_w2_l0p45_XD2_1",
+      "divider_chain_nfet_w2_l0p45_XD2_2"
+    ],
+    "divider_chain_nfet_w2_l0p5": [
+      "divider_chain_nfet_w2_l0p5_XD3_0",
+      "divider_chain_nfet_w2_l0p5_XD3_1",
+      "divider_chain_nfet_w2_l0p5_XD3_2",
+      "divider_chain_nfet_w2_l0p5_XD3_3",
+      "divider_chain_nfet_w2_l0p5_XD4_0",
+      "divider_chain_nfet_w2_l0p5_XD4_1",
+      "divider_chain_nfet_w2_l0p5_XD4_2",
+      "divider_chain_nfet_w2_l0p5_XD4_3",
+      "divider_chain_nfet_w2_l0p5_XD5_0",
+      "divider_chain_nfet_w2_l0p5_XD5_1",
+      "divider_chain_nfet_w2_l0p5_XD5_2",
+      "divider_chain_nfet_w2_l0p5_XD5_3",
+      "divider_chain_nfet_w2_l0p5_XFRT_0",
+      "divider_chain_nfet_w2_l0p5_XFRT_1"
+    ],
+    "divider_chain_pfet_w5_l0p4": [
+      "divider_chain_pfet_w5_l0p4_XD0_0",
+      "divider_chain_pfet_w5_l0p4_XD0_1",
+      "divider_chain_pfet_w5_l0p4_XD0_2",
+      "divider_chain_pfet_w5_l0p4_XD1_0",
+      "divider_chain_pfet_w5_l0p4_XD1_1",
+      "divider_chain_pfet_w5_l0p4_XD1_2",
+      "divider_chain_pfet_w5_l0p4_XD2_0",
+      "divider_chain_pfet_w5_l0p4_XD2_1",
+      "divider_chain_pfet_w5_l0p4_XD2_2"
+    ],
+    "divider_chain_pfet_w5_l0p5": [
+      "divider_chain_pfet_w5_l0p5_XD3_0",
+      "divider_chain_pfet_w5_l0p5_XD3_1",
+      "divider_chain_pfet_w5_l0p5_XD3_2",
+      "divider_chain_pfet_w5_l0p5_XD3_3",
+      "divider_chain_pfet_w5_l0p5_XD4_0",
+      "divider_chain_pfet_w5_l0p5_XD4_1",
+      "divider_chain_pfet_w5_l0p5_XD4_2",
+      "divider_chain_pfet_w5_l0p5_XD4_3",
+      "divider_chain_pfet_w5_l0p5_XD5_0",
+      "divider_chain_pfet_w5_l0p5_XD5_1",
+      "divider_chain_pfet_w5_l0p5_XD5_2",
+      "divider_chain_pfet_w5_l0p5_XD5_3",
+      "divider_chain_pfet_w5_l0p5_XFRT_0",
+      "divider_chain_pfet_w5_l0p5_XFRT_1"
+    ]
+  }
+}

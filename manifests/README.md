@@ -56,11 +56,13 @@ cannot check on its own.
 ### The one artifact story every citation traces to
 
 Items 2, 3, 4, 7 and 11 on the digital partition use the DR-019 divider as re-sized by DR-024.
-Its GDS SHA-256 is `ecdad0416394ded2e1817037e970ca95034bb73bcea4dfe8152ceaa2a1ee034e` in six-block
-record `20261230-155727-357e023a`. The LVS reference and the
-schematic leg for nominal PEX both derive from the landed export.
-The extracted divider's nine-corner results, including its open misses at `mos_ss`, are in
-[RECORD-015](../sim/sg13cmos5l-divider-max-frequency/records/RECORD-015-dr024-extracted-campaign.md).
+Six-block record [20261230-184536-558d9e4a](../layout/sg13cmos5l-pll/reports/20261230-184536-558d9e4a/record.md)
+contains its 1 µm group-spacing layout, GDS SHA-256
+`bd41811103f555df14c0733dff683a96e1be0b3dea28ae7ea664c3e982b9ebfe`. LVS and
+nominal PEX both use references derived from the committed schematic. The four
+`mos_ss` codes that missed on the 6 µm layout in RECORD-015 now divide exactly.
+The full extracted matrices for this GDS remain open in #735.
+[Frequency diagnostics](../sim/sg13cmos5l-divider-max-frequency/records/RECORD-016-dr024-compact-extracted-divider.md)
 
 ### Item 3 — DRC clean: `met` (both partition rows), with the coverage disclosure the grader cannot check
 
@@ -343,7 +345,7 @@ and ties `vsubs` to 0 V.
 As of #519, `STALE_PENDING` was empty; #671's re-sizing listed `cp` again
 until #683's refresh retired the entry. #514 moved the divider export ahead of its layout.
 RECORD-017 brings the leg, extraction and GDS back into agreement and retires
-that entry; RECORD-018 rebinds them after DR-024. The gate re-flattens the schematic and verifies the committed
+that entry. RECORD-018 rebinds them after DR-024, and RECORD-019 measures the compact DR-024 layout. The gate re-flattens the schematic and verifies the committed
 raw DUT against the nominal envelope's extraction digest. The archived nominal
 envelope measures divide-by-64 periods at one corner. The matched
 comparison (RECORD-010 section 10) establishes the sizing result at

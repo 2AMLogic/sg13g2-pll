@@ -108,7 +108,7 @@ from _common import (  # noqa: E402
 
 DEFAULT_ERC_RECORD = "layout/sg13cmos5l-pll/reports/20261008-230856-cd95c87"
 # The last verified divider ERC pair is also available when a citation is withheld.
-DEFAULT_DIGITAL_ERC_RECORD = "layout/sg13cmos5l-pll/reports/20261230-155727-357e023a-erc"
+DEFAULT_DIGITAL_ERC_RECORD = "layout/sg13cmos5l-pll/reports/20261230-184536-558d9e4a-erc"
 DEFAULT_SPECS = "layout/sg13cmos5l-pll"
 DEFAULT_NETLISTS = "design/sg13cmos5l/netlist"
 
