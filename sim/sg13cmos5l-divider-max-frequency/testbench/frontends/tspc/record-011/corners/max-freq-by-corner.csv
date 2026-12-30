@@ -1,0 +1,19 @@
+mos_corner,temp_c,vdd_v,n_nominal,p_word,last_exact_fin_mhz,first_fail_fin_mhz,resolution_mhz,bound
+mos_ff,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_ff,27,3.3,127,111111,1536,1552,16,exact at 1536 MHz and miscounts at 1552 MHz
+mos_fs,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_fs,27,3.3,127,111111,1392,1408,16,exact at 1392 MHz and miscounts at 1408 MHz
+mos_sf,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_sf,27,3.3,127,111111,1408,1424,16,exact at 1408 MHz and miscounts at 1424 MHz
+mos_ss,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_ss,27,3.3,127,111111,1248,1264,16,exact at 1248 MHz and miscounts at 1264 MHz
+mos_tt,-40,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,-40,3.3,127,111111,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,27,2.97,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,27,2.97,127,111111,1264,1280,16,exact at 1264 MHz and miscounts at 1280 MHz
+mos_tt,27,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,27,3.3,127,111111,1408,1424,16,exact at 1408 MHz and miscounts at 1424 MHz
+mos_tt,27,3.63,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,27,3.63,127,111111,1520,1536,16,exact at 1520 MHz and miscounts at 1536 MHz
+mos_tt,125,3.3,64,000000,1562,NA,64,exact at every swept frequency (up to 1562 MHz)
+mos_tt,125,3.3,127,111111,1120,1136,16,exact at 1120 MHz and miscounts at 1136 MHz

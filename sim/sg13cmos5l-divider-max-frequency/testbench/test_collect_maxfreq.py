@@ -29,6 +29,7 @@ from gen_maxfreq_requests import frontend_units  # noqa: E402
 from maxfreq_grid import comparison_refinements  # noqa: E402
 from replay_record_008 import replay_job  # noqa: E402
 from replay_record_010 import replay as replay_record_010  # noqa: E402
+from replay_record_011 import replay as replay_record_011  # noqa: E402
 from test_stage_pinned_pdk import make_synthetic_pdk  # noqa: E402
 # Archived sweep -> (committed corners directory, committed generator directory).
 SWEEPS = {
@@ -997,6 +998,71 @@ class SupplyCurrent(unittest.TestCase):
         (self.res / self.uid / "stdout.bin").write_text(self.stdout + self.meas)
         art = self.collector.collect_unit(self.res, {"id": self.uid, "status": "pass"}, manifest)
         self.assertNotIn("vdd_div_draw_a", art)
+
+
+import pathlib  # noqa: E402
+
+class Record011ReplayTest(unittest.TestCase):
+    def test_replay_matches_archived_cell_table(self):
+        here = pathlib.Path(__file__).resolve().parent
+        out = subprocess.check_output([sys.executable, "-IB", str(here / "replay_record_011.py")],
+                                      stderr=subprocess.DEVNULL)
+        table = here.parent / "corners/frontends/record-011-cells.csv"
+        self.assertEqual(out, table.read_bytes())
+
+    def test_replay_rejects_contradictory_inputs(self):
+        design, uid = "dynamic_tg_xd2", "n64_mos_tt_125c_3v3_f1472_firstfail"
+
+        def edit_json(path, change):
+            data = json.loads(path.read_bytes())
+            change(data)
+            path.write_text(json.dumps(data))
+
+        def other_deck(archive):
+            # The N=127 diagnostic's deck, in the worker report and artifact only.
+            other = "04b4a7a1249a7279db077cd1d912e3ff4bc259f5f6ff873ebd3c0c7d45684060"
+            edit_json(archive / "corners" / f"edges_{uid}.json",
+                      lambda art: art.update(deck_sha256=other))
+            for path in archive.glob("firstfail-*.report.json"):
+                edit_json(path, lambda report: [u.update(deck_sha256=other)
+                                                for u in report["units"] if u["id"] == uid])
+
+        def exact_row(archive):
+            path = archive / "corners/maxfreq-firstfail.csv"
+            with path.open(newline="") as f:
+                rows = list(csv.DictReader(f))
+            row, = [r for r in rows if r["unit"] == uid]
+            row.update(verdict="exact", counts="64 64 64 64 64", first_bad_period="NA")
+            write_rows(path, rows)
+
+        def stage(node, values):
+            return lambda archive: edit_json(
+                archive / "corners" / f"edges_{uid}.json",
+                lambda art: art["stage_counts"].update({node: values}))
+
+        def duplicate(archive):
+            path = archive / "corners/maxfreq-coarse.csv"
+            with path.open(newline="") as f:
+                rows = list(csv.DictReader(f))
+            unit = "n127_mos_tt_125c_3v3_f1152"
+            row, = [r for r in rows if r["unit"] == unit]
+            write_rows(path, [{**row, "verdict": "miscount"}, *rows])
+
+        for name, mutate, message in (
+                ("deck hash", other_deck, "row disagrees with archived edge evidence"),
+                ("exact row", exact_row, "row disagrees with archived edge evidence"),
+                ("CK stage", stage("ck", [66] * 5), "stage counts disagree"),
+                ("FB stage", stage("fb", [2] * 5), "stage counts disagree"),
+                ("short stage", stage("ck3", [8] * 4), "stage counts disagree"),
+                ("duplicate row", duplicate, "duplicate unit")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                frontends = Path(tmp) / "frontends"
+                for record in ("record-010", "record-011"):
+                    shutil.copytree(HERE / "frontends" / design / record,
+                                    frontends / design / record)
+                mutate(frontends / design / "record-011")
+                with self.assertRaisesRegex(ValueError, message):
+                    list(replay_record_011(design, Path(tmp) / "scratch", frontends=frontends))
 
 
 if __name__ == "__main__":

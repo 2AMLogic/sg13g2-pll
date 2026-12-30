@@ -22,7 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
-from collect_maxfreq import comparison_verdict, do_merge  # noqa: E402
+from collect_maxfreq import do_merge, verify_comparison_row  # noqa: E402
 from comparison_evidence import ComparisonInputs, batch_jobs, shard_jobs, worker_evidence  # noqa: E402
 from frontends.swallow_evidence import first_departing_stages  # noqa: E402
 
@@ -64,6 +64,24 @@ def verify_archive_jobs(design, archive, phase, table):
                 raise ValueError(f"{uid}: collected result disagrees with the batch report")
 
 
+def first_failure_stages(design, corners, expected, rows):
+    """Verify each first-failure row like a bound row; key its departing stages."""
+    stages = {}
+    for row in rows:
+        verify_comparison_row(expected, corners, row, "firstfail")
+        if row["unit_status"] != "pass":
+            continue
+        uid = row["unit"]
+        art = json.loads((corners / f"edges_{uid}.json").read_bytes())
+        departing = first_departing_stages(art["stage_counts"], art["n_nominal"])
+        if departing != art["first_departing_stage_per_period"]:
+            raise ValueError(f"{design}/{uid}: first departing stage differs")
+        key = (art["mos_corner"], float(art["temp_c"]), float(art["vdd_v"]),
+               art["n_nominal"], art["fin_mhz"])
+        stages[key] = departing
+    return stages
+
+
 def replay(design, scratch, *, frontends=HERE / "frontends"):
     archive = frontends / design / "record-010"
     corners = archive / "corners"
@@ -85,18 +103,7 @@ def replay(design, scratch, *, frontends=HERE / "frontends"):
     path = corners / "maxfreq-firstfail.csv"
     if path.is_file():
         with path.open(newline="") as stream:
-            for row in csv.DictReader(stream):
-                uid = row["unit"]
-                art = json.loads((corners / f"edges_{uid}.json").read_text())
-                expected.verify("firstfail", uid, row["deck_sha256"], art.get("worker_inputs", {}))
-                if comparison_verdict(art, expected.units[uid]) != art["verdict"]:
-                    raise ValueError(f"{design}/{uid}: verdict differs from archived crossings")
-                departing = first_departing_stages(art["stage_counts"], art["n_nominal"])
-                if departing != art["first_departing_stage_per_period"]:
-                    raise ValueError(f"{design}/{uid}: first departing stage differs")
-                key = (art["mos_corner"], float(art["temp_c"]), float(art["vdd_v"]),
-                       art["n_nominal"], art["fin_mhz"])
-                stages[key] = departing
+            stages = first_failure_stages(design, corners, expected, csv.DictReader(stream))
 
     cells = json.loads((results / "brackets.json").read_text())["cells"]
     for cell in cells:

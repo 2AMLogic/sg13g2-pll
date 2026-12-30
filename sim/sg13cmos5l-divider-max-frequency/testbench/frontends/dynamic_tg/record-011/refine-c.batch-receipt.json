@@ -1,0 +1,25 @@
+{
+  "allocation_confirmed": true,
+  "completed_at": "2026-12-30T07:59:17.969035+00:00",
+  "deck_inputs": {
+    "n127_mos_tt_27c_2v97_f1232_r": "7c862eb146d5d25be3acd7e8ee14cfc02d0a7b5f87d91a9dbee8a3f36028503f",
+    "n127_mos_tt_27c_2v97_f1248_r": "4507a43f7346642206f6e559fab1ce98316345e3a593717e12e93b1959ecf439",
+    "n127_mos_tt_27c_2v97_f1264_r": "6eef1bb24b5efcb8064990ff55c5601d9269e1b825add737cdbf65a4fb4d15bd",
+    "n127_mos_tt_27c_3v63_f1488_r": "a9b96071cacef7f87ab6d9d4a3850b79e623a11d01bae4c543aa7de11dfb9a23",
+    "n127_mos_tt_27c_3v63_f1504_r": "218d9341f4441a05d230063132db43ea039791e11e40a45a2239fd2e918b74ee",
+    "n127_mos_tt_27c_3v63_f1520_r": "f9c103530f7e3ea1a58c1cdf91e33e120f6a4e0b837071aebcdce6396c183ff0"
+  },
+  "job_id": "klt-sim-d8b74b0b5ad5",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-30T07:54:12.718975+00:00",
+  "location": {
+    "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+    "jobs_prefix": "jobs",
+    "profile": "batch-runner-submit",
+    "region": "us-east-1"
+  },
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "6dd00fddf49f5af10527b85f64be5b6d377a9b3701693796a2c2f11967dad724",
+  "state": "done"
+}

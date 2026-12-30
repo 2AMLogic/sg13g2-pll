@@ -1703,6 +1703,7 @@ the min/max.
 - **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-004-divider-xd0-structural-candidates.md` (sha256 `f08bfa6ffd41ea88803196293bc20dcde4d7098a262635aa75ea8cf18a72d12c`)
 - **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-009-comparison-history.md` (sha256 `b19b9d5ebcf84693300f508bffc41eb1a7146155e73e6155dee5c8fa2dc54507`)
 - **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-010-comparison-partial-brackets.md` (sha256 `ef2e177086d8a9e32a3a210ac22d470012181d07d7b29af2b4056676e46373ba`)
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-011-comparison-complete-brackets.md` (sha256 `7e0f2f920e573432e75a2835afbbe0b6e03037f73603e6e2f1db58eb182c020a`)
 - **Table `committed-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/committed/corners/maxfreq-detail.csv` (sha256 `d9cc356ac22766bec817db99815d082825ceaeabf1fb3930e21d93cb567152cd`)
 - **Table `dynamic-tg-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/dynamic_tg/corners/maxfreq-detail.csv` (sha256 `242ce13d689672f45f0c06de889d732f430a152926a93e8a47702d550619aaac`)
 - **Table `tspc-per-unit`**: `sim/sg13cmos5l-divider-max-frequency/testbench/frontends/tspc/corners/maxfreq-detail.csv` (sha256 `72f94c6ed4d7f20f8f9e51edd58588a468a2d22766c26353ab5c1a1bfc01cabe`)
@@ -1714,6 +1715,7 @@ the min/max.
 - **Note**: No candidate is carried forward: no design divides exactly for every N at 1562 MHz, so the all-code sweep and any schematic change stay open in #514. The 1.25x-AOI31 screen (dynamic_tg_sized) was refused by the fleet (batch_no_capacity) in this pass and is unscored.
 - **Note**: RECORD-009 replays the 180 comparison endpoints from RECORD-004/005 and eight baseline coarse observations at four distinct 640 MHz points. The archived jobs lack worker include hashes. These observations remain provisional and contribute no common-closure frequency bracket.
 - **Note**: RECORD-010 adds 864 of the 1440 comparison coarse points with worker-verified DUT, model and OSDI hashes, plus 54 refinement points: of 90 design/corner/code cells, 28 are exact at all 16 frequencies, 17 are bracketed to 16 MHz, 7 have an unrefined boundary and 38 are incomplete. No per-stage first-failure diagnostic has run (issue #514).
+- **Note**: RECORD-011 completes the comparison sweep: all 1440 coarse points with worker-verified inputs. Of 90 design/corner/code cells, 51 are exact at all 16 coarse frequencies (640 to 1562 MHz) and 39 have a first failure bracketed to 16 MHz, with XD0 the first stage to depart in each. No comparison is attributed against the provisional tspc_mstg_xd2 observations (issue #514).
 - **Gaps**: No ratified spec table (none filed), Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); the front end landed for 1562 MHz at every N (schematic), extraction and the retiming ruling remain (#515 (repair landed), #514 (remaining candidate brackets, DR-019 proposed), #735 (layout/LVS/PEX refresh))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
