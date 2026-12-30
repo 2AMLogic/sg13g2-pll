@@ -2509,7 +2509,7 @@ the min/max.
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: Both phase-error signs at the predicted upper-edge SG13G2 corner, mos_ff/res_wcs/cap_wcs at -40 C and 3.6 V. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
 - **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Compare bounded settling calls with their sustained continuation and grade the measured endpoints using the matched rising delays.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md` (sha256 `0f8118fa6da76433137f77ea15d2c682703c59e64d8ae4e630fac36ebc48ff9b`)
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md` (sha256 `b696756be0b3bb24c9060d576133ba6576ab2693496c93c6418bb7a03efc9d3b`)
 - **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv` (sha256 `75d3eb813021eeeec092bd40bb1722b1a896d3c999e74387865e4a9ebb62ce43`)
 - **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/observations.csv` (sha256 `2ab335c28e10f625f4022e86c3ce6a54c29b69c41ad616a648a797d01a92d772`)
 - **Table `checkpoints`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/checkpoints.csv` (sha256 `af65f5f46b05ddabdb8dd6bff677c5f69c271c23c542aae38d71944004c5cb31`)

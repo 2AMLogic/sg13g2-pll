@@ -260,6 +260,11 @@ the reason and preserves each run separately.
 | 50 | discharged | 0.16830 | 32.080 | pos |
 
 The endpoint changes leave the overall verdict unchanged on all 810 rows.
+Three component band grades move from pass to unresolved on these same
+traces. At 24.4 MHz with FB leading, both assertion and release lose a
+measured edge. The separation, steady-flag and reachability checks at
+that point also become unresolved. At 50 MHz with REF leading, assertion
+loses its measured lower edge. All other component grades are unchanged.
 
 ## Remaining measurements
 
