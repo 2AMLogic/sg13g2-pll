@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -170,13 +171,16 @@ class Cov(CovBase):
 
     def test_audited_replay_cannot_disappear_from_index(self):
         readme = self.sim / "README.md"
-        entry = "gen_finetrim_rerun231.py"
-        readme.write_text("".join(
-            row for row in readme.read_text().splitlines(keepends=True) if entry not in row
-        ))
-        rc, err = self.run_main()
-        self.assertEqual(rc, 1)
-        self.assertIn(f"{entry}: audited replay missing", err)
+        original = readme.read_text()
+        for entry in chk.REPLAY_RECORDS:
+            with self.subTest(entry=entry):
+                name = entry.rsplit("/", 1)[1]
+                readme.write_text("".join(
+                    row for row in original.splitlines(keepends=True)
+                    if not (row.startswith("|") and name in row)))
+                rc, err = self.run_main()
+                self.assertEqual(rc, 1)
+                self.assertIn(f"{entry}: audited replay missing", err)
 
     def test_duplicate_path_with_different_invocation_fails(self):
         readme = self.sim / "README.md"
@@ -302,12 +306,22 @@ class Cov(CovBase):
         reduced, = self.tmp.glob("*/bounded.csv")
         self.assertEqual(reduced.read_bytes(), original.read_bytes())
 
+    def test_live_tree_has_nothing_unresolved_or_withheld(self):
+        rc, out, err = self.run_capture()
+        self.assertEqual(rc, 0, err)
+        self.assertIn("37 grandfathered records, 0 unresolved associations, "
+                      "0 withheld replacement", out)
+
     def test_withheld_replacement_blocks_citations_and_met_rows(self):
+        patch = mock.patch.dict(chk.WITHHELD_REPLACEMENTS,
+                                {next(iter(chk.KNOWN_DEFECTS)): "unaudited evidence"})
+        patch.start()
+        self.addCleanup(patch.stop)
         self.write_inventory()
         rc, out, err = self.run_capture()
         self.assertEqual(rc, 0, err)
         self.assertIn("1 withheld replacement", out)
-        self.assertIn("#237", out)
+        self.assertIn("unaudited evidence", out)
         self.man.write_text(json.dumps({"evidence": {"9.analog": {"file": "x"}}}))
         rc, err = self.run_main()
         self.assertEqual(rc, 1)

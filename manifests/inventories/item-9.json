@@ -590,6 +590,33 @@
           "PDK=ihp-sg13g2 sim/sg13g2-vco-kvco-table/testbench/run.sh"
         ]
       }
+    },
+    {
+      "path": "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py",
+      "cold_start": {
+        "argv": [
+          "python3",
+          "-B",
+          "-c",
+          "import ast,sys; ast.parse(open(sys.argv[1]).read())",
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ],
+        "documented_argv": [
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -I sim/sg13g2-vco-kvco-table/testbench/replay_record002.py \"${PIN_REPO:?set an IHP-Open-PDK Git checkout containing the pin}\" \"${REPLAY_PDK:?set the ihp-sg13g2 tree prepared per REPLAY-002.md}\" \"$out/replay\""
+        ]
+      },
+      "sources": [
+        "sim/sg13g2-vco-kvco-table/records/RECORD-002-kvco-band-code-table-rerun.md",
+        "sim/sg13g2-vco-kvco-table/records/ADDENDUM-002-worker-inputs.md",
+        "sim/sg13g2-vco-kvco-table/corners/record002-inputs.csv",
+        "sim/sg13g2-vco-kvco-table/corners/results-rerun.csv",
+        "sim/sg13g2-vco-kvco-table/netlist-snapshots/vco.spice",
+        "sim/sg13g2-vco-kvco-table/testbench/gen_rerun.py",
+        "sim/sg13g2-vco-kvco-table/testbench/tb_vco_kvco.sp.tmpl",
+        "sim/sg13g2-vco-kvco-table/testbench/rerun/out/report.json"
+      ]
     }
   ],
   "pins": {

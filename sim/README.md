@@ -154,8 +154,10 @@ All 37 existing records (append-only, so not editable) stay grandfathered in
 `KNOWN_DEFECTS`, tracked by issue #182. Their per-record inventory and
 recovered/superseded associations are in
 [`provenance-migration.md`](provenance-migration.md). Removing or breaking
-one of these associations fails the gate. Both item 9 rows stay unmet and
-uncited while #237's SG13G2 VCO replacement awaits actual PDK input evidence.
+one of these associations fails the gate. All 37 are resolved and none is
+withheld, so both item 9 rows cite the attestation envelope (#218). The
+grade covers shipped testbenches and cold-start commands. It does not widen
+the scope of any historical result.
 
 **Item 9 inventory.** The generator reads every bench index row and both
 pins from this section. After changing the index, a pin or an entry point,
@@ -348,6 +350,7 @@ each command as an argument vector to `bash -ec`.
 | `sg13g2-lock-detector-ratio` | `testbench/run_tbr.py` | `out=$(mktemp -d) && python3 -B sim/sg13g2-lock-detector-ratio/testbench/run_tbr.py replay sim/sg13g2-lock-detector-ratio/corners/ladder_raw_3p5mhz.csv "$out/bounded.csv" --repeats sim/sg13g2-lock-detector-ratio/corners/ladder_raw_pfd_*.csv --freq 3.5e6 24.4e6 50e6 --delay sim/sg13g2-lock-detector-ratio/corners/delay_candidate_135.csv && cmp "$out/bounded.csv" sim/sg13g2-lock-detector-ratio/corners/trips_pfd_bounded.csv` |
 | `sg13cmos5l-lock-detector-window` (pinned models, #303) | `testbench/run_pinned303.sh` | `PINNED_PDK="${HISTORICAL_PDK_ROOT:?set the verified historical PDK parent}/ihp-sg13cmos5l" sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh` |
 | `sg13g2-vco-kvco-table` | `testbench/run.sh` | `PDK=ihp-sg13g2 sim/sg13g2-vco-kvco-table/testbench/run.sh` |
+| `sg13g2-vco-kvco-table` (#237, offline replay of the credited fleet run) | `testbench/replay_record002.py` | `out=$(mktemp -d) && python3 -I sim/sg13g2-vco-kvco-table/testbench/replay_record002.py "${PIN_REPO:?set an IHP-Open-PDK Git checkout containing the pin}" "${REPLAY_PDK:?set the ihp-sg13g2 tree prepared per REPLAY-002.md}" "$out/replay"` |
 
 **Historical PDK closure.** Point `HISTORICAL_PDK_ROOT` at the parent of the
 historical CMOS5L checkout and its pinned SG13G2 sibling for the

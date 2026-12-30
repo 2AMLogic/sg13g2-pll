@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 118/118 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 129/129 attestation checks passed (klt signoff --attest)",
   "source": "manifests/inventories/item-9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 118,
-    "passed_count": 118,
+    "check_count": 129,
+    "passed_count": 129,
     "checks": [
       {
         "check": "present",
@@ -267,6 +267,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py",
+        "passed": true,
+        "content_hash": "sha256:5e25937ec18c3d2c2df64a668917f31ec082774e8e73d44936ea0190a6a4b4ef"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "sim/sg13g2-vco-kvco-table/testbench/run.sh",
         "passed": true,
         "content_hash": "sha256:5d961aa08b05d2283580fbd98a5b203701343d66d4b048256d484851c142ac33"
@@ -309,6 +316,86 @@
         "content_hash": "sha256:104d0f9dacfcc848ebd8503c4edaaf0e3f1077ca92a1823efc35607351beb89d",
         "testbenches": [
           "sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun320_requests.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/corners/record002-inputs.csv",
+        "passed": true,
+        "content_hash": "sha256:3d0b3e26a9eaae795524aa4a7df9d4513aca5dd577bc3a0604e8e63f32e4bac9",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/corners/results-rerun.csv",
+        "passed": true,
+        "content_hash": "sha256:63e6f2a24897cf392cdb8789ed8b6839ee60d5754273c946599a96e6de3c7bad",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/netlist-snapshots/vco.spice",
+        "passed": true,
+        "content_hash": "sha256:aab0e8f990bc051d8fa32b666ae782dbf7578c0b4e39417869cec3592bdf4955",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/records/ADDENDUM-002-worker-inputs.md",
+        "passed": true,
+        "content_hash": "sha256:79577e733bcdf9cff468bca7c195c5fa8f87123132ecb9ec42d8b8d852dd57eb",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/records/RECORD-002-kvco-band-code-table-rerun.md",
+        "passed": true,
+        "content_hash": "sha256:93b3574f97550f986c1157bfe2365c78b01360c382ffb9673c9c0c6a030dc729",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/gen_rerun.py",
+        "passed": true,
+        "content_hash": "sha256:5892e3da9a99cc8df0a276ccff13cfed526fbe5646b59855abdd253294127711",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/rerun/out/report.json",
+        "passed": true,
+        "content_hash": "sha256:73774c8cc66be8159f044b3b2e111c3e58055c6cc6e308f8e3212b73b8a6de9d",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "sim/sg13g2-vco-kvco-table/testbench/tb_vco_kvco.sp.tmpl",
+        "passed": true,
+        "content_hash": "sha256:d3a354fed58dfcca5dca447e1cc77cb868b6a5f8117d524881867d99a1e58e54",
+        "testbenches": [
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
         ]
       },
       {
@@ -1022,6 +1109,27 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py",
+        "argv": [
+          "python3",
+          "-B",
+          "-c",
+          "import ast,sys; ast.parse(open(sys.argv[1]).read())",
+          "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "reproduces": "validates",
+        "documented_argv": [
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -I sim/sg13g2-vco-kvco-table/testbench/replay_record002.py \"${PIN_REPO:?set an IHP-Open-PDK Git checkout containing the pin}\" \"${REPLAY_PDK:?set the ihp-sg13g2 tree prepared per REPLAY-002.md}\" \"$out/replay\""
+        ]
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "sim/sg13g2-vco-kvco-table/testbench/run.sh",
         "argv": [
           "bash",
@@ -1293,6 +1401,13 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "sim/sg13g2-vco-kvco-table/testbench/replay_record002.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "sim/sg13g2-vco-kvco-table/testbench/run.sh",
         "declared": 0,
         "passed": true
@@ -1336,7 +1451,7 @@
         "path": "manifests/inventories/item-9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:d3ae2c27b79d12e9fcb0011321f40edaef972abfb704eb0fccfe0e78cfc7115c"
+      "content_hash": "sha256:b3b1f2afa56d1ddf3719f4d09c689d668237892963ee20b8ec0f3115f6586610"
     }
   }
 }

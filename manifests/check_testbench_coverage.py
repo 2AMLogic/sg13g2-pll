@@ -40,8 +40,8 @@ The item-9 attestation inventory (``manifests/inventories/item-9.json``) must
 agree with the Cold start section whenever it exists or the manifest cites
 item 9: one testbench per index row, the invocation as a runnable
 ``documented_argv``, the offline entry-point syntax check as ``argv``, and
-both PDK pins. The reviewed #231 and #320 replays must stay indexed with
-their replacement records. ``--write-inventory`` regenerates the inventory.
+both PDK pins. The reviewed #231, #320 and #237 replays must stay indexed with
+their replacement records (and, for #237, the evidence they verify). ``--write-inventory`` regenerates the inventory.
 
 Provenance addenda (append-only migration of a grandfathered record). A
 committed record is never edited. Instead a new file
@@ -177,11 +177,21 @@ REPLAY_RECORDS = {
         "sg13cmos5l-loop-bandwidth-pm/records/RECORD-014-issue83-close-gap-rerun.md",
         "sg13cmos5l-loop-bandwidth-pm/records/RECORD-015-issue79-close-gap-rerun.md",
     ),
+    "sg13g2-vco-kvco-table/testbench/replay_record002.py": (
+        "sg13g2-vco-kvco-table/records/RECORD-002-kvco-band-code-table-rerun.md",
+        "sg13g2-vco-kvco-table/records/ADDENDUM-002-worker-inputs.md",
+        "sg13g2-vco-kvco-table/corners/record002-inputs.csv",
+        "sg13g2-vco-kvco-table/corners/results-rerun.csv",
+        "sg13g2-vco-kvco-table/netlist-snapshots/vco.spice",
+        "sg13g2-vco-kvco-table/testbench/gen_rerun.py",
+        "sg13g2-vco-kvco-table/testbench/tb_vco_kvco.sp.tmpl",
+        "sg13g2-vco-kvco-table/testbench/rerun/out/report.json",
+    ),
 }
-WITHHELD_REPLACEMENTS = {
-    "sg13g2-vco-kvco-table/records/RECORD-001-kvco-band-code-table.md":
-        "#237: the fleet report identifies model and OSDI paths but lacks their revisions or hashes",
-}
+# Replacements with a valid association whose evidence is not yet audited:
+# original record (relative to sim/) -> reason. Item 9 stays uncited while any
+# entry is present.
+WITHHELD_REPLACEMENTS = {}
 
 TREES = ("ihp-sg13g2", "ihp-sg13cmos5l")
 TREE_NAMES = "|".join(TREES)
