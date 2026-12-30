@@ -397,7 +397,9 @@ def verify_comparison_row(comparison, corners, row, phase):
         raise ValueError(f"{uid}: comparison row disagrees with archived edge evidence")
 
 
-def do_merge(res, corners, manifestdir=None, comparison=None):
+def do_merge(res, corners, manifestdir=None, comparison=None, *, output_corners=None):
+    """Merge the phase tables, optionally writing the result outside the source archive."""
+    output_corners = output_corners or corners
     cells = defaultdict(list)
     refined_cells = set()
     measured_coarse = defaultdict(set)
@@ -477,14 +479,16 @@ def do_merge(res, corners, manifestdir=None, comparison=None):
                    "last_exact_mhz": le, "first_fail_mhz": ff}
         if recovered:
             bracket["recovered_exact_mhz"] = recovered
+        pending_refine = comparison_refinements(exact, fail, missing) if comparison else []
         if ff is not None:
-            missing_lower = sorted(f for f in missing if f < ff)
+            # A comparison transition needs its lower points even before a request is issued.
+            missing_lower = sorted(f for f in missing.union(pending_refine) if f < ff)
             if missing_lower:
                 bracket.update(first_fail_mhz=None, observed_fail_mhz=ff,
                                missing_lower_mhz=missing_lower)
         if comparison:
             bracket["missing_coarse_mhz"] = sorted(set(COARSE_MHZ) - measured_coarse[key])
-            bracket["refine_mhz"] = comparison_refinements(exact, fail, missing)
+            bracket["refine_mhz"] = pending_refine
             if bracket.get("missing_lower_mhz"):
                 bound = f"failure observed at {g(ff)} MHz with lower measurements missing"
                 ff = res_mhz = None
@@ -496,13 +500,13 @@ def do_merge(res, corners, manifestdir=None, comparison=None):
             g(le) if le is not None else "NA", g(ff) if ff is not None else "NA",
             g(res_mhz) if res_mhz is not None else "NA", bound]))
         brackets["cells"].append(bracket)
-    (corners / "maxfreq.csv").write_text("\n".join(allrows and
+    (output_corners / "maxfreq.csv").write_text("\n".join(allrows and
                                                    [",".join(allrows[0].keys())] +
                                                    [",".join(r.values()) for r in allrows]) + "\n")
-    (corners / "max-freq-by-corner.csv").write_text("\n".join(lines) + "\n")
+    (output_corners / "max-freq-by-corner.csv").write_text("\n".join(lines) + "\n")
     (res / "brackets.json").write_text(json.dumps(brackets, indent=1) + "\n")
-    print(f"merged {len(allrows)} rows -> corners/maxfreq.csv, "
-          f"corners/max-freq-by-corner.csv, {res / 'brackets.json'}", file=sys.stderr)
+    print(f"merged {len(allrows)} rows -> {output_corners / 'maxfreq.csv'}, "
+          f"{output_corners / 'max-freq-by-corner.csv'}, {res / 'brackets.json'}", file=sys.stderr)
 
 
 def comparison_inputs(manifestdir, pdk_manifest):

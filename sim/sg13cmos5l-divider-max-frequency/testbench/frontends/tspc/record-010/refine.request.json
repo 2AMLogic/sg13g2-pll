@@ -1,0 +1,49 @@
+{
+  "engine": "ngspice",
+  "backend": "batch",
+  "decks": [
+    {
+      "id": "n127_mos_tt_27c_2v97_f1232_r",
+      "deck": "decks/n127_mos_tt_27c_2v97_f1232_r.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "n127_mos_tt_27c_2v97_f1248_r",
+      "deck": "decks/n127_mos_tt_27c_2v97_f1248_r.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "n127_mos_tt_27c_2v97_f1264_r",
+      "deck": "decks/n127_mos_tt_27c_2v97_f1264_r.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "n127_mos_tt_27c_3v63_f1488_r",
+      "deck": "decks/n127_mos_tt_27c_3v63_f1488_r.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "n127_mos_tt_27c_3v63_f1504_r",
+      "deck": "decks/n127_mos_tt_27c_3v63_f1504_r.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "n127_mos_tt_27c_3v63_f1520_r",
+      "deck": "decks/n127_mos_tt_27c_3v63_f1520_r.sp",
+      "timeout_s": 900
+    }
+  ],
+  "options": {
+    "timeout_s": 900,
+    "max_workers": 8
+  },
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "batch": {
+    "capacity_wait_s": 600,
+    "max_units_per_job": 72,
+    "max_concurrent_jobs": 4,
+    "job_timeout_s": 3000
+  }
+}
