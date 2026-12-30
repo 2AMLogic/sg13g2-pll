@@ -46,7 +46,16 @@ for bundle in "${BUNDLES[@]}"; do
         echo "${corner_fields},${blabel},${vctrl},NA,NA" >> "$OUT_CSV"
         continue
       fi
-      freq="$(python3 -c 'import sys; print(1.0 / float(sys.argv[1]))' "$period")"
+      freq="$(python3 - "$period" <<'PYTHON'
+import math
+import sys
+
+period = float(sys.argv[1])
+if not math.isfinite(period):
+    sys.exit(f"ERROR: non-finite period from ngspice: {sys.argv[1]}")
+print(1.0 / period)
+PYTHON
+      )"
       echo "${corner_fields},${blabel},${vctrl},${period},${freq}" >> "$OUT_CSV"
       echo "${bname}/${blabel} VCTRL=${vctrl}: period=${period}s freq=${freq}Hz" >&2
     done
