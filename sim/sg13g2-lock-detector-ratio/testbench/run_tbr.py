@@ -150,12 +150,17 @@ def verify_results(work, uids):
                 raise ValueError("%s: saved output in %s was not produced by the request deck" % (uid, out))
 
 
-def emit(work, units, meta, netlist, text, timeout, max_workers=16):
+def emit(work, units, meta, netlist, text, timeout, max_workers=16, outputs=()):
     old = [n for n in ("out", "retry") if (Path(work) / n).exists()]
     if old:
         raise ValueError("%s holds earlier results (%s); build into a new directory" % (work, ", ".join(old)))
     units = [(uid, stamp(deck)) for uid, deck in units]
     p = d.write_request(work, units, timeout, max_workers=max_workers)
+    if outputs:
+        request = json.loads(p.read_text())
+        for unit in request["decks"]:
+            unit["outputs"] = list(outputs)
+        p.write_text(d.json_dumps(request))
     r3.write_dut(work, netlist, text)
     (Path(work) / "meta.json").write_text(json.dumps(meta) + "\n")
     print("%d decks -> %s" % (len(units), p))
@@ -231,7 +236,9 @@ def pfd_cells():
     return re.sub(r"\b(nand2_hv|inv_hv)\b", r"pfd_\1", pfd)
 
 
-def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
+def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False):
+    if trace and stim != "pfd":
+        raise ValueError("a sustained trace requires PFD drive")
     v, T = cor[4], 1 / fref
     copies = STARTS[start][1]
     tau = frac * T
@@ -258,7 +265,8 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
     t1, t2, t3 = d.signl_windows(tstop, fref)
     L += [d.SOLVER, ".tran %r %r" % (T / 25, tstop), ".control",
           "save " + " ".join(["lk_%s" % c for c in copies] + ["x%s.vwin" % c for c in copies]
-                   + (["x%s.err" % c for c in copies] if stim == "pfd" else [])), "run"]
+                   + (["x%s.err" % c for c in copies] if stim == "pfd" else [])
+                   + ([f"{c}_{pin}" for c in copies for pin in ("up", "dn")] if trace else [])), "run"]
     for c in copies:
         L += ["meas tran %s_vwin1 avg v(x%s.vwin) from=%r to=%r" % (c, c, t1, t2),
               "meas tran %s_vwin2 avg v(x%s.vwin) from=%r to=%r" % (c, c, t2, t3),
@@ -266,6 +274,14 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
               "meas tran %s_lock_max max v(lk_%s) from=%r to=%r" % (c, c, t2, t3)]
         if stim == "pfd":
             L.append("meas tran %s_err avg v(x%s.err) from=%r to=%r" % (c, c, t1, t3))
+    if trace:
+        vectors = []
+        for c in copies:
+            lead, lag = ("up", "dn") if c[0] == "p" else ("dn", "up")
+            L.append(f"let {c}_drive = (v({c}_{lead}) - v({c}_{lag})) / {v}")
+            vectors.extend([f"v(x{c}.err)", f"{c}_drive", f"v(x{c}.vwin)", f"v(lk_{c})"])
+        L += ["set wr_singlescale", "set wr_vecnames", "set numdgt=14",
+              "wrdata trace.tsv " + " ".join(vectors)]
     L += [".endc", ".end"]
     return "\n".join(L) + "\n"
 
@@ -339,13 +355,14 @@ def cmd_ladder_build(a):
             raise ValueError("duplicate point in one request: " + uid)
         # RECORD-001/002 decks started at 0.7 V and VDD - 0.5 V
         v0 = (0.7 if start == "a" else round(cor[4] - 0.5, 3)) if a.legacy_starts else None
-        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0)
+        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace)
         if a.trtol is not None:
             deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
         units.append((uid, deck))
         meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
                          windows=list(d.signl_windows(tstop, fref)))
-    emit(a.work, units, meta, a.netlist, net, 1800, max_workers=16)
+    emit(a.work, units, meta, a.netlist, net, 1800, max_workers=16,
+         outputs=("trace.tsv",) if a.trace else ())
 
 
 # ------------------------------------------------------------ settling rule
@@ -859,6 +876,7 @@ def main():
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")
+    p.add_argument("--trace", action="store_true", help="retain both native PFD trajectories in trace.tsv")
     p.add_argument("--legacy-starts", action="store_true", help="RECORD-001/002 VWIN start voltages")
     p.add_argument("--trtol", type=float, help="tighter truncation-error factor for aborted decks")
     p.set_defaults(fn=cmd_ladder_build)

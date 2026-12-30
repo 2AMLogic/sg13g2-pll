@@ -210,6 +210,16 @@ class Grading(unittest.TestCase):
                 self.assertNotIn("\nV%s_up " % c, deck)
             self.assertEqual(deck.count(".subckt inv_hv "), 1)
 
+    def test_native_trace_uses_the_driven_pfd_polarity(self):
+        net = t.SNAPSHOT.read_text()
+        for start, (pos, neg) in ((s, v[1]) for s, v in t.STARTS.items()):
+            deck = t.ladder_deck(t.corners()[0], 0.2, 3.5e6, net, start, 10e-6, "pfd", trace=True)
+            self.assertIn(f"let {pos}_drive = (v({pos}_up) - v({pos}_dn))", deck)
+            self.assertIn(f"let {neg}_drive = (v({neg}_dn) - v({neg}_up))", deck)
+            self.assertIn(f"wrdata trace.tsv v(x{pos}.err) {pos}_drive", deck)
+        with self.assertRaisesRegex(ValueError, "requires PFD"):
+            t.ladder_deck(t.corners()[0], 0.2, 3.5e6, net, "a", 10e-6, trace=True)
+
     def test_result_must_come_from_the_request_deck(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             work = Path(tmp)
