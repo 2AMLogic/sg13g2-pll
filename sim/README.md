@@ -87,8 +87,9 @@ criterion on both runs because the divider miscounts.
 
 ## Cold start
 
-How a third party reproduces any recorded result, and the PDK revision the
-repo is pinned to. Checked by `manifests/check_testbench_coverage.py` (T1
+Cold-start commands and the PDK revisions this repo pins. For the inputs
+and scope of a historical measurement, use its record. Checked by
+`manifests/check_testbench_coverage.py` (T1
 item 9, issue #179); every bench with a `records/` directory must be indexed
 below and vice versa.
 
@@ -151,8 +152,15 @@ below for the current pin. For the recorded divider campaign, use the
 
 All 37 existing records (append-only, so not editable) stay grandfathered in
 `KNOWN_DEFECTS`, tracked by issue #182. Their per-record inventory and
-recovered/superseded dispositions are in `provenance-migration.md`. Item 9
-stays `unmet` until every record is resolved; it is not claimed met here.
+recovered/superseded associations are in
+[`provenance-migration.md`](provenance-migration.md). Removing or breaking
+one of these associations fails the gate. Both item 9 rows stay unmet and
+uncited while #237's SG13G2 VCO replacement awaits actual PDK input evidence.
+
+**Item 9 inventory.** The generator reads every bench index row and both
+pins from this section. After changing the index, a pin or an entry point,
+regenerate and check the envelope as described in
+[`manifests/README.md`](../manifests/README.md#item-9--testbenches-shipped).
 
 ### Provenance addenda (append-only migration)
 
@@ -226,7 +234,7 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   instead of a DISCREPANCY; nothing else about the record changes. It must
   not carry `ADDENDUM-TOOL` or `ADDENDUM-RERUN`, it resolves no other defect
   (a marked record that cites no revision or no tool version still fails,
-  and still blocks item 9), and like a `note` it never
+  and so fails the gate), and like a `note` it never
   collides with a `recovered`/`superseded` addendum for the same record. It
   reruns nothing: the evidence stays as recorded until a rerun on the pin
   supersedes it (#250).
@@ -254,14 +262,13 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
   fields on a `note`, forbidden `TOOL`/`RERUN` on an `old-revision` mark, an
   `old-revision` mark that names a tree's pin, a revision that is not a
   former pin, or a revision its record does not cite, and an unresolved rerun. Resolved `KNOWN_DEFECTS` entries are retained (reported as
-  resolved) until a human removes them; unresolved ones stay open.
-  Item 9 stays unmet and uncited while any record is unresolved or any pin is
-  `UNKNOWN`.
+  resolved) until a human removes them. An unresolved one, or an
+  `UNKNOWN` pin, fails the gate.
 
 **Install steps** (no host-wide tools; everything is user-space):
 
 1. Export `PDK_ROOT` as the parent directory where you will install the two
-   sibling PDK trees.
+   sibling PDK trees. Use an absolute path.
    `ihp-sg13cmos5l` is the `ihp-sg13cmos5l/` subtree of
    `https://github.com/IHP-GmbH/IHP-Open-PDK` (the split
    `IHP-GmbH/ihp-sg13cmos5l` repository is archived). Install pin, fetched as
@@ -292,59 +299,60 @@ ADDENDUM-EVIDENCE: <where the record cites that former pin>
    For decks that load OSDI objects from `ihp-sg13g2`, run
    `(cd "$PDK_ROOT/ihp-sg13g2/libs.tech/verilog-a" && ./openvaf-compile-va.sh)`
    to populate that tree's own `libs.tech/ngspice/osdi/` directory.
-4. Set `export PDK=ihp-sg13cmos5l` (or `ihp-sg13g2`) and run the bench's
-   entry point from the project root.
+4. Run the selected command below from the project root. Use a scratch
+   checkout for reruns that generate job inputs or results inside the bench.
 
 On a shared worker, multi-corner grids go through `klt sim` to the batch
 fleet rather than hand-launched ngspice loops.
 
-**Bench index** (slug, entry point, invocation):
+**Bench index** (slug, entry point, invocation). Keep one row per entry
+point, with the complete Bash command in one code span. The inventory records
+each command as an argument vector to `bash -ec`.
 
 | Bench | Entry point | Invocation |
 | --- | --- | --- |
-| `sg13cmos5l-closed-loop-lock` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-lock/testbench/run.sh` |
-| `sg13cmos5l-closed-loop-lock` (mismatch-gain grid, batch fleet) | `testbench/gen_mismatch_gain_requests.py` | `python3 -I sim/sg13cmos5l-closed-loop-lock/testbench/gen_mismatch_gain_requests.py --pinned-pdk $PINNED_PDK OUTDIR && klt sim --batch-set OUTDIR/dc/*/request.json --wait-for-capacity 600 && klt sim --batch-set OUTDIR/loop/*/request.json --wait-for-capacity 600` (then `testbench/mismatch_gain_post.py`; see `records/RECORD-014`) |
-| `sg13cmos5l-closed-loop-real-divider` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-real-divider/testbench/run.sh` |
-| `sg13cmos5l-cp-icp-trim` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-cp-icp-trim/testbench/run.sh` |
-| `sg13cmos5l-cp-icp-trim` (DR-010 dump-buffer PVT / supply / AC grids, batch fleet, pinned closure) | `testbench/gen_otabuf_pvt_pinned.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_pvt_pinned.py --pinned-pdk $PINNED_PDK && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.pinned.request.json --wait-for-capacity 600 (then `testbench/collect_otabuf_pvt.py`; see `records/RECORD-008`) |
-| `sg13cmos5l-cp-icp-trim` (DR-010 Amendment 1 dump-buffer PVT / supply / AC grids and the follower control, batch fleet, pinned closure) | `testbench/gen_otabuf_r2_pinned.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_r2_pinned.py --pinned-pdk $PINNED_PDK && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.r2.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.r2.pinned.request.json --wait-for-capacity 600 && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_control.pinned.request.json --backend batch --wait-for-capacity 600 (then `testbench/collect_otabuf_r2.py`; see `records/RECORD-009`) |
-| `sg13cmos5l-cp-icp-trim` (DR-010 Amendment 1 charge per switching pulse, RECORD-006's method, batch fleet, pinned closure) | `testbench/gen_pulse_charge_r2.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_pulse_charge_r2.py --pinned-pdk $PINNED_PDK && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_ideal0.request.json --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_ideal0.request.json --wait-for-capacity 600 && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_matched.request.json --backend batch --wait-for-capacity 600 (the `matched` request is generated last, with `--offsets corners/pulse-r2/offsets.csv`, from the `actual` grid the first `testbench/collect_pulse_r2.py` pass collects; the final pass is `collect_pulse_r2.py --complete`; see `records/RECORD-010`) |
-| `sg13cmos5l-cp-icp-trim-mc` | `testbench/gen_requests.py` | `cd sim/sg13cmos5l-cp-icp-trim-mc && python3 -I testbench/gen_requests.py --pinned-pdk $PINNED_PDK && klt sim testbench/mc.request.json --backend batch --wait-for-capacity 600 --report-out reports/sim.mc.json` |
-| `sg13cmos5l-divider-nrange-retiming` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-divider-nrange-retiming/testbench/run.sh` |
-| `sg13cmos5l-divider-max-frequency` | `testbench/gen_maxfreq_requests.py` | `python3 -I "$tb/gen_maxfreq_requests.py" --pinned-pdk "$PINNED_PDK" --expected-manifest "$reference" --outdir "$out" coarse && klt sim "$out/coarse.request.json" --backend batch --wait-for-capacity 600` |
-| `sg13cmos5l-divider-retiming-sizing` | `testbench/gen_sizing_requests.py` | `python3 -I sim/sg13cmos5l-divider-retiming-sizing/testbench/gen_sizing_requests.py setup b:b && klt sim <request> --backend batch --wait-for-capacity 600` |
-| `sg13cmos5l-klt-pex-signoff` | `run-klt-pex.sh` | `PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh <block>` |
-| `sg13cmos5l-lock-detector-window` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-lock-detector-window/testbench/run.sh` |
-| `sg13cmos5l-lock-detector-window` (batch fleet) | `testbench/run_batch.sh` | `sim/sg13cmos5l-lock-detector-window/testbench/run_batch.sh` (full grid; `NOMINAL_ONLY=1` for one corner; see `testbench/BATCH.md`) |
+| `sg13cmos5l-closed-loop-lock` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-lock/testbench/run.sh` |
+| `sg13cmos5l-closed-loop-lock` (mismatch-gain grid, batch fleet) | `testbench/gen_mismatch_gain_requests.py` | `out=$(mktemp -d) && python3 -I sim/sg13cmos5l-closed-loop-lock/testbench/gen_mismatch_gain_requests.py --pinned-pdk "${HISTORICAL_PDK_ROOT:?set the verified historical PDK parent}/ihp-sg13cmos5l" "$out" && klt sim --batch-set "$out"/dc/*/request.json --wait-for-capacity 600 && klt sim --batch-set "$out"/loop/*/request.json --wait-for-capacity 600` |
+| `sg13cmos5l-closed-loop-real-divider` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-closed-loop-real-divider/testbench/run.sh` |
+| `sg13cmos5l-cp-icp-trim` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-cp-icp-trim/testbench/run.sh` |
+| `sg13cmos5l-cp-icp-trim` (#231 fine-trim replacements, batch fleet) | `testbench/gen_finetrim_rerun231.py` | `set -e; out=$(mktemp -d); python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_finetrim_rerun231.py --pinned-pdk "$PDK_ROOT/ihp-sg13g2"; for req in sim/sg13cmos5l-cp-icp-trim/testbench/finetrim_issue{83,79}_mos_*.rerun231.request.json; do name=$(basename "$req" .request.json); klt sim "$req" --backend batch --wait-for-capacity 600 -o "$out/$name" --report-out "$out/$name.json"; done` |
+| `sg13cmos5l-cp-icp-trim` (DR-010 dump-buffer PVT / supply / AC grids, batch fleet, pinned closure) | `testbench/gen_otabuf_pvt_pinned.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_pvt_pinned.py --pinned-pdk "$PDK_ROOT/ihp-sg13g2" && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.pinned.request.json --wait-for-capacity 600` |
+| `sg13cmos5l-cp-icp-trim` (DR-010 Amendment 1 dump-buffer PVT / supply / AC grids and the follower control, batch fleet, pinned closure) | `testbench/gen_otabuf_r2_pinned.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_otabuf_r2_pinned.py --pinned-pdk "$PDK_ROOT/ihp-sg13g2" && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_probe.r2.pinned.request.json --backend batch --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_supply.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_cin_pvt.r2.pinned.request.json sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_lg_pvt.r2.pinned.request.json --wait-for-capacity 600 && klt sim sim/sg13cmos5l-cp-icp-trim/testbench/otabuf_control.pinned.request.json --backend batch --wait-for-capacity 600` |
+| `sg13cmos5l-cp-icp-trim` (DR-010 Amendment 1 charge per switching pulse, RECORD-006's method, batch fleet, phase A) | `testbench/gen_pulse_charge_r2.py` | `python3 -I sim/sg13cmos5l-cp-icp-trim/testbench/gen_pulse_charge_r2.py --pinned-pdk "$PDK_ROOT/ihp-sg13g2" && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_probe_ideal0.request.json --wait-for-capacity 600 && klt sim --batch-set sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_actual.request.json sim/sg13cmos5l-cp-icp-trim/testbench/pulse_r2_ideal0.request.json --wait-for-capacity 600` |
+| `sg13cmos5l-cp-icp-trim-mc` | `testbench/gen_requests.py` | `out=$(mktemp -d) && python3 -I sim/sg13cmos5l-cp-icp-trim-mc/testbench/gen_requests.py --pinned-pdk "$PDK_ROOT/ihp-sg13cmos5l" && klt sim sim/sg13cmos5l-cp-icp-trim-mc/testbench/mc.request.json --backend batch --wait-for-capacity 600 --report-out "$out/mc.json"` |
+| `sg13cmos5l-divider-nrange-retiming` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-divider-nrange-retiming/testbench/run.sh` |
+| `sg13cmos5l-divider-max-frequency` | `testbench/gen_maxfreq_requests.py` | `out=$(mktemp -d) && python3 -I sim/sg13cmos5l-divider-max-frequency/testbench/gen_maxfreq_requests.py --pinned-pdk "$PDK_ROOT/ihp-sg13cmos5l" --expected-manifest sim/sg13cmos5l-divider-max-frequency/testbench/maxfreq/staged_pdk.sha256.csv --outdir "$out" coarse && klt sim "$out/coarse.request.json" --backend batch --wait-for-capacity 600` |
+| `sg13cmos5l-divider-retiming-sizing` | `testbench/gen_sizing_requests.py` | `python3 -I sim/sg13cmos5l-divider-retiming-sizing/testbench/gen_sizing_requests.py setup b:b && klt sim sim/sg13cmos5l-divider-retiming-sizing/testbench/setup_b-b.request.json --backend batch --wait-for-capacity 600` |
+| `sg13cmos5l-klt-pex-signoff` | `run-klt-pex.sh` | `sim/sg13cmos5l-klt-pex-signoff/run-klt-pex.sh vco` |
+| `sg13cmos5l-lock-detector-window` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-lock-detector-window/testbench/run.sh` |
+| `sg13cmos5l-lock-detector-window` (batch fleet) | `testbench/run_batch.sh` | `sim/sg13cmos5l-lock-detector-window/testbench/run_batch.sh` |
 | `sg13cmos5l-supply-range` | `testbench/run_batch.sh` | `sim/sg13cmos5l-supply-range/testbench/run_batch.sh` |
 | `sg13cmos5l-pfd-input-threshold` | `testbench/run_batch.sh` | `sim/sg13cmos5l-pfd-input-threshold/testbench/run_batch.sh` |
-| `sg13cmos5l-loop-bandwidth-pm` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-bandwidth-pm/testbench/run.sh` |
-| `sg13cmos5l-loop-filter-momcap` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-filter-momcap/testbench/run.sh` |
-| `sg13cmos5l-postlayout-pex-pvt` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-postlayout-pex-pvt/testbench/run.sh` |
-| `sg13cmos5l-vco-decap-momcap` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-decap-momcap/testbench/run.sh` |
-| `sg13cmos5l-vco-duty-cycle` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-duty-cycle/testbench/run.sh` |
-| `sg13cmos5l-vco-output-levels` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-vco-output-levels/testbench/run.sh WORKDIR` |
-| `sg13cmos5l-vco-period-jitter` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-period-jitter/testbench/run.sh` |
-| `sg13cmos5l-vco-period-jitter` (seeded PVT and supply ripple) | `testbench/run_pvt.sh` | In a fresh checkout, verify the staged model inputs against both cold-start trees. Run `PINNED_PDK="$PDK_ROOT/ihp-sg13cmos5l" PDK_ROOT="$PDK_ROOT" PDK=ihp-sg13cmos5l WORK=/path/to/scratch sim/sg13cmos5l-vco-period-jitter/testbench/run_pvt.sh` to recalibrate and submit. The [broker results](sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md) come from a different model closure. |
-| `sg13cmos5l-vco-refloorplan` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT sim/sg13cmos5l-vco-refloorplan/testbench/run.sh WORKDIR` |
-| `sg13cmos5l-vco-kvco-table` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-kvco-table/testbench/run.sh` |
-| `sg13g2-pfd-reset-parity` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-pfd-reset-parity/testbench/run.sh` |
-| `sg13g2-divider-repair-reverification` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-divider-repair-reverification/testbench/run.sh` |
-| `sg13g2-hbt-characterization` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-hbt-characterization/testbench/run.sh` |
-| `sg13g2-lock-detector-window` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-lock-detector-window/testbench/run.sh` |
-| `sg13g2-lock-detector-window` (#302, 50 MHz) | `testbench/run_tb50.py` (batch only) | `PDK_ROOT=$PDK_ROOT python3 sim/sg13g2-lock-detector-window/testbench/run_tb50.py char-build WORK full405` then `klt sim WORK/request/request.json --backend batch --wait-for-capacity 600 -o WORK/out` and the `*-reduce` subcommands (RECORD-003 "Command") |
-| `sg13g2-lock-detector-window` (#303, full PVT, both signs, 3.5/24.4/50 MHz) | `testbench/run_tb303.py` (batch only) | Follow [RECORD-004’s replay and build commands](sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md) to extract the measured DUT from `4221ad54`, verify its hash, and run `delay-build`, `signl-build`, and the reducers. |
-| `sg13g2-lock-detector-ratio` | `testbench/run_tbr.py` | `python3 sim/sg13g2-lock-detector-ratio/testbench/run_tbr.py --help` |
-| `sg13cmos5l-lock-detector-window` (pinned models, #303) | `testbench/run_pinned303.sh` | `PINNED_PDK=$PINNED_PDK sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh` (RECORD-012 uses the historical CMOS5L `607e18d4` and SG13G2 `5cccb161` closure; `--dry-run` validates phase0); settling checks: `PINNED_PDK=$PINNED_PDK python3 -I sim/sg13cmos5l-lock-detector-window/testbench/settle303.py build WORK` then `klt sim WORK/settle/request.json --backend batch --wait-for-capacity 600 -o WORK/settle/out` and `settle303.py reduce WORK OUT.csv` (RECORD-012) |
-| `sg13g2-vco-kvco-table` | `testbench/run.sh` | `PDK_ROOT=$PDK_ROOT PDK=ihp-sg13g2 sim/sg13g2-vco-kvco-table/testbench/run.sh` |
+| `sg13cmos5l-loop-bandwidth-pm` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-bandwidth-pm/testbench/run.sh` |
+| `sg13cmos5l-loop-bandwidth-pm` (#320 pinned replacements, batch fleet) | `testbench/gen_rerun320_requests.py` | `out=$(mktemp -d) && python3 sim/sg13cmos5l-loop-bandwidth-pm/testbench/gen_rerun320_requests.py --pinned && env -u PDK_ROOT klt sim sim/sg13cmos5l-loop-bandwidth-pm/testbench/rerun320_pinned_probe.request.json --backend batch --wait-for-capacity 600 -o "$out/probe" --report-out "$out/probe.json" && env -u PDK_ROOT klt sim sim/sg13cmos5l-loop-bandwidth-pm/testbench/rerun320_pinned_bundles.request.json --backend batch --wait-for-capacity 600 -o "$out/grid" --report-out "$out/grid.json" && python3 sim/sg13cmos5l-loop-bandwidth-pm/testbench/summarize_rerun320.py --pinned --probe "$out/probe.json" --report "$out/grid.json"` |
+| `sg13cmos5l-loop-filter-momcap` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-loop-filter-momcap/testbench/run.sh` |
+| `sg13cmos5l-postlayout-pex-pvt` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-postlayout-pex-pvt/testbench/run.sh` |
+| `sg13cmos5l-vco-decap-momcap` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-decap-momcap/testbench/run.sh` |
+| `sg13cmos5l-vco-duty-cycle` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-duty-cycle/testbench/run.sh` |
+| `sg13cmos5l-vco-output-levels` | `testbench/run.sh` | `out=$(mktemp -d) && sim/sg13cmos5l-vco-output-levels/testbench/run.sh "$out"` |
+| `sg13cmos5l-vco-period-jitter` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-period-jitter/testbench/run.sh` |
+| `sg13cmos5l-vco-period-jitter` (seeded PVT and supply ripple) | `testbench/run_pvt.sh` | `PINNED_PDK="$PDK_ROOT/ihp-sg13cmos5l" PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-period-jitter/testbench/run_pvt.sh` |
+| `sg13cmos5l-vco-refloorplan` | `testbench/run.sh` | `out=$(mktemp -d) && sim/sg13cmos5l-vco-refloorplan/testbench/run.sh "$out"` |
+| `sg13cmos5l-vco-kvco-table` | `testbench/run.sh` | `PDK=ihp-sg13cmos5l sim/sg13cmos5l-vco-kvco-table/testbench/run.sh` |
+| `sg13g2-pfd-reset-parity` | `testbench/run.sh` | `PDK=ihp-sg13g2 sim/sg13g2-pfd-reset-parity/testbench/run.sh` |
+| `sg13g2-divider-repair-reverification` | `testbench/run.sh` | `PDK=ihp-sg13g2 sim/sg13g2-divider-repair-reverification/testbench/run.sh` |
+| `sg13g2-hbt-characterization` | `testbench/run.sh` | `PDK=ihp-sg13g2 sim/sg13g2-hbt-characterization/testbench/run.sh` |
+| `sg13g2-lock-detector-window` | `testbench/run.sh` | `PDK=ihp-sg13g2 sim/sg13g2-lock-detector-window/testbench/run.sh` |
+| `sg13g2-lock-detector-window` (#302, 50 MHz, offline regrade) | `testbench/run_tb50.py` | `out=$(mktemp -d) && python3 sim/sg13g2-lock-detector-window/testbench/run_tb50.py model-regrade sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv "$out/trip_model_50mhz.csv" && cmp sim/sg13g2-lock-detector-window/corners/trip_model_50mhz.csv "$out/trip_model_50mhz.csv"` |
+| `sg13g2-lock-detector-window` (#303, full PVT, offline regrade) | `testbench/run_tb303.py` | `set -e; out=$(mktemp -d); for mhz in 3p5 24p4 50; do raw=fullpvt_ladder_raw_${mhz}mhz.csv; trips=fullpvt_trips_${mhz}mhz.csv; python3 sim/sg13g2-lock-detector-window/testbench/run_tb303.py signl-regrade "sim/sg13g2-lock-detector-window/corners/$raw" "$out/$raw" "$out/$trips" --rc 700,45 --delay sim/sg13g2-lock-detector-window/corners/fullpvt_delay.csv; cmp "sim/sg13g2-lock-detector-window/corners/$raw" "$out/$raw"; cmp "sim/sg13g2-lock-detector-window/corners/$trips" "$out/$trips"; done` |
+| `sg13g2-lock-detector-ratio` | `testbench/run_tbr.py` | `out=$(mktemp -d) && python3 -B sim/sg13g2-lock-detector-ratio/testbench/run_tbr.py replay sim/sg13g2-lock-detector-ratio/corners/ladder_raw_3p5mhz.csv "$out/bounded.csv" --repeats sim/sg13g2-lock-detector-ratio/corners/ladder_raw_pfd_*.csv --freq 3.5e6 24.4e6 50e6 --delay sim/sg13g2-lock-detector-ratio/corners/delay_candidate_135.csv && cmp "$out/bounded.csv" sim/sg13g2-lock-detector-ratio/corners/trips_pfd_bounded.csv` |
+| `sg13cmos5l-lock-detector-window` (pinned models, #303) | `testbench/run_pinned303.sh` | `PINNED_PDK="${HISTORICAL_PDK_ROOT:?set the verified historical PDK parent}/ihp-sg13cmos5l" sim/sg13cmos5l-lock-detector-window/testbench/run_pinned303.sh` |
+| `sg13g2-vco-kvco-table` | `testbench/run.sh` | `PDK=ihp-sg13g2 sim/sg13g2-vco-kvco-table/testbench/run.sh` |
 
-**`sg13cmos5l-cp-icp-trim-mc` takes `$PINNED_PDK`, not `$PDK_ROOT`.** (So
-does `sg13cmos5l-closed-loop-lock`'s `gen_mismatch_gain_requests.py`, for a
-different reason: it ships the pinned model bytes with each batch job via
-`options.stage_model_inputs` rather than resolving them on the fleet image.)
-
-To reproduce the recorded Monte Carlo campaign, set `$PINNED_PDK` to the
-historical `ihp-sg13cmos5l` checkout at
+**Historical PDK closure.** Point `HISTORICAL_PDK_ROOT` at the parent of the
+historical CMOS5L checkout and its pinned SG13G2 sibling for the
+mismatch-gain fleet replay and the CMOS5L lock-detector #303 replay. For the
+recorded Monte Carlo campaign, the generator took the CMOS5L checkout at
 `607e18d4bd9214a52575c194b4181ef449f9252f` beside `ihp-sg13g2` at
 `5cccb161...`. The generator reads the HV MOS mismatch defaults through
 the CMOS5L model symlinks. With the cold-start pair (`ihp-sg13cmos5l`
@@ -369,6 +377,28 @@ mismatch, including in the three locally built OSDI objects. See
 DR-010 Amendment 1 re-run of the same grids on the re-sized buffer,
 `records/RECORD-009`) takes the same `$PINNED_PDK` for the same reason and
 reuses that verification.
+
+The batch command for the CMOS5L lock-detector window runs the full grid.
+Set `NOMINAL_ONLY=1` before the same invocation for a one-corner probe.
+See [BATCH.md](sg13cmos5l-lock-detector-window/testbench/BATCH.md).
+For the pinned #303 run and its settling checks, see
+[RECORD-012](sg13cmos5l-lock-detector-window/records/RECORD-012-pinned-rerun-and-settling-checks.md).
+
+The mismatch-gain and dump-buffer PVT commands submit the jobs. For their
+post-processing and saved report arguments, see
+[mismatch-gain RECORD-014](sg13cmos5l-closed-loop-lock/records/RECORD-014-cp-mismatch-phase-error-gain.md)
+and the charge-pump [records](sg13cmos5l-cp-icp-trim/records/).
+The DR-010 pulse command runs phase A. Follow the collector and matched
+control steps under “Command” in
+[RECORD-010](sg13cmos5l-cp-icp-trim/records/RECORD-010-issue672-charge-per-pulse-amendment1-pvt.md#command).
+The SG13G2 lock-detector commands above regrade committed data offline.
+The measurement and request-building procedures are in
+[RECORD-003](sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md),
+[RECORD-004](sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
+and the [ratio bench README](sg13g2-lock-detector-ratio/README.md).
+The seeded jitter replay checks staged inputs against the cold-start trees.
+The [broker results](sg13cmos5l-vco-period-jitter/corners/fleet_r3/README.md)
+used a different model closure.
 
 **Records that cite `607e18d4...`.** `manifests/check_testbench_coverage.py`
 lists each record that cites the former CMOS5L pin and the `old-revision`

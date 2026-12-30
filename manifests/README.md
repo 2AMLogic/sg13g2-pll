@@ -11,7 +11,8 @@
 `tier: null` — **14 of 22 T1 items `met`** (22 = 11 items × 2 partitions,
 `kind: "mixed-signal"`). Item 10 moved to `met` on both partitions (#266);
 item 1 went `unmet` on both at that pin bump and is `met` again from a
-`klt signoff --attest 1` envelope (#267, see "Items 1 and 2"). The refreshed DR-019 divider supplies the digital LVS (4), nominal PEX (7)
+`klt signoff --attest 1` envelope (#267, see "Items 1 and 2").
+The refreshed DR-019 divider supplies the digital LVS (4), nominal PEX (7)
 and structural power-delivery (11) evidence. The grading command is
 
 ```
@@ -597,7 +598,7 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
 | 6 (analog) | `undersized_sample` | A real Monte Carlo campaign is cited (1500 samples, #178) and `klt yield`'s own sample-size verdict is `insufficient`, which the grader treats as disqualifying. See "Item 6" below. |
 | 6 (digital) | `no_evidence` | Deliberate. `divider_chain` has **no statistical spec row**, and nothing here fabricates one; see "Item 6" below for why the `not_applicable` outcome is not claimed either. |
 | 8 (both rows) | `no_evidence` | `characterization/SUMMARY.md` now exists (generated and CI-checked, #171), but it is **deliberately not cited**. See "Item 8 decision (#171)" below. |
-| 9 (both rows) | `no_evidence` | Item 9 stays uncited while provenance is unresolved. The #199 campaign owns the `klt signoff --attest 9` attestation. [`check_testbench_coverage.py`](check_testbench_coverage.py) checks the [cold-start index and PDK pins](../sim/README.md#cold-start), each bench's executable entry point, and each record's PDK revision and tool version. A validated [append-only addendum](../sim/README.md#provenance-addenda-append-only-migration) resolves a grandfathered record by recovering its provenance or citing a superseding rerun (#182, #198). The gate prints grandfathered and unresolved totals on each run. See the [per-record dispositions](../sim/provenance-migration.md). |
+| 9 (both rows) | `no_evidence` | The SG13G2 VCO replacement on row 37 awaits evidence of the worker's loaded PDK inputs (#237, #218). |
 
 ## Item 6 — statistical claims: `6.analog` cited and `unmet`, `6.digital` uncited (#178)
 
@@ -672,6 +673,42 @@ two-key ratification under `ratification/`. Claiming the outcome against a
 draft would be the waiver this file refuses to write, so the row stays
 `no_evidence` and this paragraph is the statement that the digital partition
 has no statistical row.
+
+## Item 9 — testbenches shipped
+
+Both rows stay unmet and uncited while #237's replacement lacks actual PDK
+input evidence. CI checks the prepared [inventory](inventories/item-9.json)
+against its [envelope](inventories/item-9.envelope.json).
+
+The inventory lists the 37 entry points over the 26 benches with `records/`,
+including the #231 and #320 replacement generators and their rerun records.
+Each `documented_argv` runs the command from the
+[bench index](../sim/README.md#cold-start) under Bash. The pins are
+CMOS5L `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`, SG13G2
+`5cccb161f7492697cfa52eb14dc03beb00bdca9e` and `klt 0.10.15`.
+
+**Coverage gate.** [`check_testbench_coverage.py`](check_testbench_coverage.py)
+requires a valid association for each of the 37 grandfathered originals and
+rejects unknown pins, duplicate entry-point paths and inventory drift. It
+rejects a citation or met grade for item 9 while row 37 is withheld. The
+per-row evidence audit is in
+[`sim/provenance-migration.md`](../sim/provenance-migration.md#integration-audit-218-2026-12-30).
+
+CI parses the documented Bash commands and entry points offline. The
+envelope hashes the listed entry points and linked #231/#320 rerun records.
+The audit records historical input evidence and result scope independently
+of the cold-start pins.
+
+After changing the bench index, a pin or an entry point:
+
+```bash
+python3 -B manifests/check_testbench_coverage.py --write-inventory
+klt signoff --attest 9 --inventory manifests/inventories/item-9.json \
+  -o manifests/inventories/item-9.envelope.json
+```
+
+Once the missing provenance is verified, cite the envelope with the
+inventory's SHA-256 and regenerate the tier report.
 
 ## Item 10 — repo hygiene: both rows `met`, from a `klt signoff --attest 10` envelope (#266)
 
@@ -905,6 +942,8 @@ process's working directory — no manifest-relative anchoring):
   --check manifests/inventories/item-10.envelope.json   # exit 0 = still attests
 /tmp/klt-venv/bin/klt signoff --attest 1 --inventory manifests/inventories/item-1.json \
   --check manifests/inventories/item-1.envelope.json    # exit 0 = still attests
+/tmp/klt-venv/bin/klt signoff --attest 9 --inventory manifests/inventories/item-9.json \
+  --check manifests/inventories/item-9.envelope.json    # exit 0 = still attests
 ```
 
 Regenerate the item-1 envelope likewise (`--attest 1`, `-o …/item-1.envelope.json`) after a design change. Regenerate the item-10 envelope with the same command plus
@@ -925,7 +964,7 @@ with the PR base to enforce the append-only rule.
 
 The `grade` job installs the pinned grader, reruns the command-backed DRC
 citation and checks each file-backed envelope against its pinned `content_hash`.
-It re-attests items 10 and 1, running every inventoried gate again for item 10,
+It re-attests items 10, 1 and 9, running every inventoried gate again for item 10,
 and byte-compares the fresh tier report with the committed one.
 
 - **Exit 0 or 3 from `klt signoff`** = graded (3: this block has unmet
