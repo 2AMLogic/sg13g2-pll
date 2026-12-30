@@ -121,71 +121,11 @@ def expected_units(req):
 
 
 def reconcile(gid, req_rel, req, r):
-    """RECORD-008's reconciliation (`collect_otabuf_pvt.reconcile`), for an
-    explicit unit list: every unit and measurement row the request defines
-    against the rows the report carries, and the header totals against the
-    rows counted."""
-    units = expected_units(req)
-    declared = [m["name"] for m in req["measurements"]]
-    rollup = [m["name"] for m in r["measurements"]]
-    rows = r["corners"]
-    ids = [c["corner_id"] for c in rows]
-    missing, twice, undeclared, identity, unknown, graded, failed = [], [], [], [], [], [], []
-    invalid_values = []
-    for c in rows:
-        cid = c["corner_id"]
-        names = [m["name"] for m in c["measurements"]]
-        invalid_values.extend(f"{cid}:{m['name']}" for m in c["measurements"]
-                              if not base.is_num(m.get("value")))
-        missing += [f"{cid}:{n}" for n in declared if n not in names]
-        twice += [f"{cid}:{n}" for n in base.repeated(names)]
-        undeclared += [f"{cid}:{n}" for n in sorted(set(names) - set(declared))]
-        if cid in units:
-            u = units[cid]
-            got = (c["process"], c["temperature_c"], c["supply_v"])
-            want = (u["process"], u["temperature_c"], u["supply_v"])
-            if got != want:
-                identity.append(cid)
-        got = {m["status"] for m in c["measurements"]}
-        if c["status"] not in base.HEADER_COUNTS.values():
-            unknown.append(cid)
-        elif (c["status"] == "pass" and got - {"pass"}) or (c["status"] == "fail" and "fail" not in got):
-            graded.append(cid)
-        if c["status"] != "pass":
-            failed.append(cid)
-    header = {"corner_count": r["corner_count"], **{k: r[k] for k in base.HEADER_COUNTS}}
-    counted = {"corner_count": len(rows),
-               **{k: sum(1 for c in rows if c["status"] == s) for k, s in base.HEADER_COUNTS.items()}}
-    report_netlist = pathlib.PurePosixPath(r["netlist"]["path"]).name
-    entry = {
-        "request": req_rel, "request_netlist": req["netlist"], "report_netlist": report_netlist,
-        "units_expected": len(units), "units_collected": len(rows),
-        "units_missing": [u for u in units if u not in ids],
-        "units_duplicated": base.repeated(ids),
-        "units_unexpected": sorted(set(ids) - set(units)),
-        "units_identity_differs_from_request": identity,
-        "measurements_declared": len(declared),
-        "measurements_declared_twice": base.repeated(declared),
-        "measurements_rollup_differs_from_request": sorted(set(rollup) ^ set(declared)) + base.repeated(rollup),
-        "measurement_rows_expected": len(units) * len(declared),
-        "measurement_rows_collected": sum(len(c["measurements"]) for c in rows),
-        "measurement_rows_missing": missing,
-        "measurement_values_invalid": invalid_values,
-        "measurement_rows_duplicated": twice,
-        "measurement_rows_undeclared": undeclared,
-        "header_totals": header, "counted_totals": counted,
-        "units_status_unknown": unknown,
-        "units_status_differs_from_measurements": graded,
-        "units_not_passed": failed,
-    }
-    problems = [f"{gid}: {key}: {', '.join(val)}" for key, val in entry.items()
-                if isinstance(val, list) and val]
-    if header != counted:
-        problems.append(f"{gid}: report header totals {header} != rows collected {counted}")
-    if report_netlist != req["netlist"]:
-        problems.append(f"{gid}: report is of {report_netlist}, {req_rel} names {req['netlist']}")
-    entry["ok"] = not problems
-    return entry, problems
+    """RECORD-008's reconciliation (`collect_otabuf_pvt.reconcile_units`), for an
+    explicit unit list, where every value must be finite and every unit pass."""
+    units = {cid: (u["process"], u["supply_v"], u["temperature_c"])
+             for cid, u in expected_units(req).items()}
+    return base.reconcile_units(gid, req_rel, req, r, units, require_pass=True)
 
 
 def fleet_blocks(rep):
