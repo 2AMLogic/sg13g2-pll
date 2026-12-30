@@ -1543,7 +1543,7 @@
         "kind": "drc",
         "check_status": "clean",
         "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-        "input_verified": null,
+        "input_verified": true,
         "exit_status": 0,
         "coverage": {
           "layers_in_stream_without_rules": [
@@ -1614,10 +1614,10 @@
           "cited_klt_version": "0.8.0"
         },
         "reference_drift": {
-          "state": "unverifiable",
+          "state": "current",
           "reference": "lock_detector.reference.spice",
           "cited_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8",
-          "current_reference_sha256": null
+          "current_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8"
         }
       }
     },
@@ -1647,10 +1647,10 @@
           "cited_klt_version": "0.8.0"
         },
         "reference_drift": {
-          "state": "unverifiable",
+          "state": "current",
           "reference": "divider_chain.reference.spice",
           "cited_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767",
-          "current_reference_sha256": null
+          "current_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767"
         }
       }
     },
@@ -1801,7 +1801,7 @@
         "kind": "pex",
         "check_status": "pass",
         "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-        "input_verified": null,
+        "input_verified": true,
         "exit_status": 0,
         "pex_inputs": [
           {
@@ -1829,7 +1829,7 @@
             "status": "verified"
           }
         ],
-        "pex_layout_verified": null,
+        "pex_layout_verified": true,
         "body_bias": {
           "status": "biased",
           "unbiased_device_count": 0,
@@ -2020,10 +2020,10 @@
               "cited_klt_version": "0.8.0"
             },
             "reference_drift": {
-              "state": "unverifiable",
+              "state": "current",
               "reference": "lock_detector.reference.spice",
               "cited_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8",
-              "current_reference_sha256": null
+              "current_reference_sha256": "6ab48601e9ec796f30992ddcbd53df1a4dfa4cd06a1ba4de0bcc5a1bc95688a8"
             }
           }
         ],
@@ -2064,7 +2064,7 @@
         "kind": "erc",
         "check_status": "not_checked",
         "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-        "input_verified": null,
+        "input_verified": true,
         "exit_status": 4,
         "deck_drift": {
           "state": "unverifiable",
@@ -2079,7 +2079,7 @@
             "kind": "erc",
             "check_status": "not_checked",
             "content_hash": "sha256:b3b06e8f0053de86fd7ad38f0d6524c1c02bf98564cef242df06509f78c895ca",
-            "input_verified": null,
+            "input_verified": true,
             "exit_status": 4,
             "deck_drift": {
               "state": "unverifiable",
@@ -2104,10 +2104,10 @@
               "cited_klt_version": "0.8.0"
             },
             "reference_drift": {
-              "state": "unverifiable",
+              "state": "current",
               "reference": "divider_chain.reference.spice",
               "cited_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767",
-              "current_reference_sha256": null
+              "current_reference_sha256": "fa8ce05913b9800c3857ee9872d2b97e5c5faf8e59c5becd31f0d34c1b5a1767"
             }
           }
         ],
