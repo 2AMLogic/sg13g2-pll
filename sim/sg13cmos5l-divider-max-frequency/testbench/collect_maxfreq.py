@@ -206,6 +206,8 @@ def collect_unit(res, rep_unit, m, min_periods=SCORE_PERIODS):
         if rep_unit.get("status") == "pass" and not avg:
             raise ValueError(f"{uid}: successful unit lacks i_vdd_avg")
         art["vdd_div_draw_a"] = -float(avg[1]) if avg else None
+        if m.get("pex"):
+            art["vdd_div_power_w"] = m["vdd"] * art["vdd_div_draw_a"] if avg else None
     if m.get("stage_counts"):
         art["stage_counts"] = stage_counts(ok, bad, scored, nodes)
         art["divout_ratio"] = divout_ratio(clk, edges(ok, "tdvo", m["k_fb"]),
@@ -279,6 +281,8 @@ def csv_row(art):
 def do_collect(res, report, phase, corners, manifestdir, comparison=None):
     man = comparison.units if comparison else json.loads((manifestdir / "manifest.json").read_text())
     units = [u for u in report["units"] if man[u["id"]]["phase"] == phase]
+    if report.get("backend") == "batch" and not comparison and any(man[u["id"]].get("pex") for u in units):
+        raise ValueError("collect extracted sweep units with --comparison-pdk to verify worker inputs")
     if comparison and len(units) != len(report["units"]):
         raise ValueError(f"comparison report contains units outside {phase}")
     evidence = comparison.verify_job(report, res, phase) if comparison else {}
@@ -313,7 +317,8 @@ def do_collect(res, report, phase, corners, manifestdir, comparison=None):
             comparison.verify_retained(phase, u, previous)
             comparison_verdict(previous, m)
             continue
-        art = collect_unit(res, u, m, COMPARISON_PERIODS if comparison else SCORE_PERIODS)
+        required = COMPARISON_PERIODS if comparison or m.get("pex") else SCORE_PERIODS
+        art = collect_unit(res, u, m, required)
         if uid in evidence:
             art["worker_inputs"] = evidence[uid]
             if phase == "firstfail":

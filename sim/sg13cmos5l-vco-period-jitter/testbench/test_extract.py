@@ -265,10 +265,15 @@ output.write_text(json.dumps(result))
 '''
 
 
-def _write_stub_klt(path, stdout=None, fail_suffix=None, fail_batch=False,
+def _write_stub_klt(test, stdout=None, fail_suffix=None, fail_batch=False,
                     reference_pid=None, density=None):
     """`reference_pid` is the one operating point whose noise deck prints the
     configured `density` unscaled (the others are scaled, see _STUB_KLT)."""
+    # The redaction tests deliberately put the run under /tmp. On a noexec
+    # mount a bare "klt" lookup there can silently select the real CLI.
+    bindir = tempfile.TemporaryDirectory(prefix=".klt-test-", dir=HERE.parent)
+    test.addCleanup(bindir.cleanup)
+    path = pathlib.Path(bindir.name) / "klt"
     path.write_text(f"#!{sys.executable}\n" + _STUB_KLT)
     path.with_name(path.name + ".json").write_text(json.dumps(
         {"stdout": stdout or {}, "fail_suffix": fail_suffix, "fail_batch": fail_batch,
@@ -1614,7 +1619,7 @@ class RunPvtTests(unittest.TestCase):
             root = pathlib.Path(tmp)
             bench = _checkout(root)
             pdk = _make_stub_pdk(root / "pdk")
-            klt = _write_stub_klt(root / "klt")
+            klt = _write_stub_klt(self)
             proc = _run_driver(root, bench, "run_pvt.sh", klt, pdk,
                                "--skip-cal", "--skip-probe-local")
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -1634,7 +1639,7 @@ class RunPvtTests(unittest.TestCase):
             pdk = _make_stub_pdk(root / "pdk")
             # the reference point keeps RECORD-001's sigma (the _make_cal_logs
             # table's flat density), which calset's cross-check reads there
-            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout(),
+            klt = _write_stub_klt(self, stdout=_deck_stdout(),
                                   reference_pid="typ_b00_v1p5",
                                   density="3.400000000000000e-09")
             proc = _run_driver(root, bench, "run_pvt.sh", klt, pdk, "--skip-probe-local")
@@ -1667,7 +1672,7 @@ class RunPvtTests(unittest.TestCase):
             _write_reference_calibration(corners, ExtractCalsetTests.SIGMA)
             pdk = _make_stub_pdk(root / "pdk")
             # the bias-only pass has no noise deck; the full pass fails on one
-            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout(),
+            klt = _write_stub_klt(self, stdout=_deck_stdout(),
                                   fail_suffix="__noise")
             proc = _run_driver(root, bench, "run_pvt.sh", klt, pdk, "--skip-probe-local")
             self.assertEqual(proc.returncode, 1)
@@ -1688,7 +1693,7 @@ class RunTests(unittest.TestCase):
             corners = bench.parent / "corners"
             pdk = _make_stub_pdk(root / "pdk")
             # bias and cal extract for real; no ring unit produced a stdout
-            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout())
+            klt = _write_stub_klt(self, stdout=_deck_stdout())
             proc = _run_driver(root, bench, "run.sh", klt, pdk)
             self.assertEqual(proc.returncode, 1)
             self.assertIn("ring_s42_t10p did not run", proc.stderr)
@@ -1710,7 +1715,7 @@ class RunTests(unittest.TestCase):
             corners = bench.parent / "corners"
             (bench / "extract.py").write_text(_STUB_EXTRACT)
             pdk = _make_stub_pdk(root / "pdk")
-            klt = _write_stub_klt(root / "klt", stdout=_deck_stdout())
+            klt = _write_stub_klt(self, stdout=_deck_stdout())
             proc = _run_driver(root, bench, "run.sh", klt, pdk)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             for phase, name in (("main", "local_report.json"),
@@ -1732,7 +1737,7 @@ class RunTests(unittest.TestCase):
                 corners = bench.parent / "corners"
                 (bench / "extract.py").write_text(_STUB_EXTRACT)
                 pdk = _make_stub_pdk(root / "pdk")
-                klt = _write_stub_klt(root / "klt", stdout=_deck_stdout(),
+                klt = _write_stub_klt(self, stdout=_deck_stdout(),
                                       fail_batch=fail_batch)
                 env = {"SKIP_SEEDGAP_PROBE": "1"} if skip else None
                 proc = _run_driver(root, bench, "run.sh", klt, pdk, env=env)

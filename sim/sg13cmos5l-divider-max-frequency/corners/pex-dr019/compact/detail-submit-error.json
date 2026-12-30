@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "--submit-only: shard 0 (job klt-sim-b1c098a4153e): pending (AWS credential resolution failed during aws s3 cp (21 input(s)) (exit 255): configured AWS profile was not found. Check your profile selection and AWS config.)\nshard 1 (job klt-sim-6ff06738a7ec): pending (AWS credential resolution failed during aws s3 cp (20 input(s)) (exit 255): configured AWS profile was not found. Check your profile selection and AWS config.)\nshard 2 (job klt-sim-841f40edff8d): pending (AWS credential resolution failed during aws s3 cp (20 input(s)) (exit 255): configured AWS profile was not found. Check your profile selection and AWS config.)\nshard 3 (job klt-sim-fa03460c6a0d): pending (AWS credential resolution failed during aws s3 cp (20 input(s)) (exit 255): configured AWS profile was not found. Check your profile selection and AWS config.)\nshard 4 (job klt-sim-b3ae3ce1d995): pending (AWS credential resolution failed during aws s3 cp (20 input(s)) (exit 255): configured AWS profile was not found. Check your profile selection and AWS config.)\nShard map '/workspace/cache/builder-735.a3a912f3/fleet-compact/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.",
+    "code": "batch_launch_credentials"
+  }
+}

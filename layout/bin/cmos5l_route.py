@@ -56,7 +56,7 @@ unmodified. Both tool gaps stay filed upstream either way.
   contributes a gate, source and drain column at fixed offsets inside its own
   footprint, and off-row groups use clear columns), so two risers can never
   occupy the same x.
-* Every net gets one horizontal **Metal3 trunk** on its own y track, in a
+* Every net gets one horizontal **Metal3 trunk** on a y track, in a
   channel above the signal row. A trunk spans its own net's leftmost to
   rightmost riser and drops a `Via2` onto each.
 * Net names are written on the trunk, on `Metal3.pin` (30/2) -- the layer the
@@ -64,7 +64,8 @@ unmodified. Both tool gaps stay filed upstream either way.
 
 That is not a good floorplan and does not pretend to be one: it is the
 routing style whose *correctness* is structural rather than searched. Risers
-never share a column, trunks never share a track, and the only riser/trunk
+never share a column, trunks sharing a track have disjoint spans separated
+by at least one routing pitch between centerline endpoints, and the only riser/trunk
 crossings are between different layers, so the router cannot draw a short --
 which is the property that makes an LVS result off it mean something. Wire
 length is bad and the channel is tall; both are floorplan problems, and the
@@ -84,7 +85,7 @@ which `pll_layout.build_plan` derives from the committed schematic netlist.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Sequence
 
 import cmos5l_devices as dev
 
@@ -176,6 +177,30 @@ def check_riser_columns(terminals: list[Terminal]) -> None:
             )
 
 
+def track_indices(
+    by_net: dict[str, list[Terminal]], net_order: Sequence[str], reuse_tracks: bool
+) -> dict[str, int]:
+    """Assign priority-ordered trunks to tracks, leaving one pitch between endpoints."""
+    if not reuse_tracks:
+        return {net: index for index, net in enumerate(net_order)}
+
+    occupied: list[list[tuple[float, float]]] = []
+    indices = {}
+    for net in net_order:
+        xs = [pin.x_um for pin in by_net[net]]
+        left, right = min(xs), max(xs)
+        for index, spans in enumerate(occupied):
+            if all(left - hi >= dev.ROUTE_PITCH_UM or lo - right >= dev.ROUTE_PITCH_UM
+                   for lo, hi in spans):
+                break
+        else:
+            index = len(occupied)
+            occupied.append([])
+        occupied[index].append((left, right))
+        indices[net] = index
+    return indices
+
+
 def route(
     builder: dev.Builder,
     cell: Any,
@@ -183,6 +208,7 @@ def route(
     channel_y0_um: float,
     incomplete_nets: list[dict[str, Any]] | None = None,
     track_order: list[str] | None = None,
+    reuse_tracks: bool = False,
 ) -> RouteResult:
     """Draw every net's risers, trunk, vias and label into `cell`.
 
@@ -216,14 +242,14 @@ def route(
                 f"but the drawn nets are {sorted(by_net)!r}"
             )
         net_order = list(track_order)
-        source = "floorplan"
+        source = "floorplan with disjoint trunk spans sharing tracks" if reuse_tracks else "floorplan"
 
     result = RouteResult(
         channel_y0_um=channel_y0_um,
         incomplete_nets=list(incomplete_nets or []),
         track_order_source=source,
     )
-    for index, net in enumerate(net_order):
+    for net, index in track_indices(by_net, net_order, reuse_tracks).items():
         pins = sorted(by_net[net], key=lambda t: t.x_um)
         trunk_y = channel_y0_um + index * dev.ROUTE_PITCH_UM
         length = 0.0

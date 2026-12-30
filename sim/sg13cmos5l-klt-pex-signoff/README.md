@@ -3,8 +3,8 @@
 The nominal `klt pex` envelopes cover six routed blocks (T1 item 7, #152).
 For the re-floorplanned VCO, [RECORD-016](records/RECORD-016-ring-first-row-vco-nominal-pex.md)
 binds analog item 7 to layout record `20261230-024900-abed8d59-vco`. The
-other five envelopes use `20261225-163316-cc8284e2`, the full record named
-by the manifest's `4.analog` citation.
+other five envelopes are bound by GDS hash to `20261230-122639-870e62d1`, the full record named
+by the manifest's `4.analog` citation. [RECORD-017](records/RECORD-017-dr019-divider-nominal-pex.md) records the DR-019 divider refresh.
 This slug is separate from `../sg13cmos5l-postlayout-pex-pvt/` (ngspice PVT
 campaign) because item 7 accepts only a `klt pex` JSON envelope, which that
 campaign never produced.
@@ -46,7 +46,7 @@ the testbench's positional `Xdut` line on both legs, and the pinned klt 0.8.0
 orders the extracted `.SUBCKT` alphabetically, so any other order trips its
 `pin_order_mismatch` pre-flight.
 
-**`divider_chain` is fresh again (#519, RECORD-011).** From #515 until #519's
+**Earlier sized divider (#519, RECORD-011).** From #515 until #519's
 promotion its evidence was **stale-pending**: the design export carried the
 XD0 repair (then the DR-017/DR-018 sizing) while the gated envelope and leg
 described the pre-repair layout, so the block sat in `STALE_PENDING` and the

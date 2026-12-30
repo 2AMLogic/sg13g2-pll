@@ -1,0 +1,64 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 1,
+  "passed": 1,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "n64_mos_tt_27c_3v3_f1562_detail",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 108.877,
+      "engine_version": "47",
+      "deck": "n64_mos_tt_27c_3v3_f1562_detail.sp",
+      "deck_sha256": "37e1c7ccb08209c08883eae5cce1835a5f866de49d82b2fb55b4a03c49d247c9",
+      "stdout": "n64_mos_tt_27c_3v3_f1562_detail/stdout.bin",
+      "stderr": "n64_mos_tt_27c_3v3_f1562_detail/stderr.bin",
+      "stdout_sha256": "00c36424fd68444c3c3e0307665f2ebbc7f1125490f0beb84129cbe1ab9a545d",
+      "stderr_sha256": "f45e569b692a63284d962cbf7baca50f2af9d60ee3a2081da74565517bd0fbb2",
+      "outputs": [
+        "waves.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "output_sha256": {
+        "waves.txt": "b96e65e76021a067f3f90bdab309a56f7f70205c3f585231f5d5004211c09e94"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "divider_chain.spice": "3d11b5a6804fab8accf00261cd6984021daf0c10627a061ff6b72ead7e6ddf96",
+        "osdi/psp103.osdi": "8be0ccccce6ed11dcaf53b99396e7ce3f10dbf7255c79b7d4aad0d8fc7e9b317",
+        "osdi/psp103_nqs.osdi": "444c4731ba6e269b31c35f152528a34155438c63f7b9f67604df730070fcdf2b",
+        "osdi/mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+      }
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.10.15",
+    "max_workers": 1,
+    "ngspice_init": null,
+    "engine_host": "local"
+  }
+}

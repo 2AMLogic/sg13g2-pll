@@ -34,25 +34,6 @@ class Pex(unittest.TestCase):
         (self.root / "manifests").mkdir()
         shutil.copy(REPO / MANIFEST, self.root / MANIFEST)
         shutil.copytree(REPO / "design/sg13cmos5l/netlist", self.root / "design/sg13cmos5l/netlist")
-        # The fixture is the FRESH pre-#514 state the divider's leg-provenance
-        # describes: the export the leg was flattened from (the DR-017/DR-018
-        # chain, frozen byte-identical as this snapshot) and the manifest's
-        # 7.digital citation. Since #514's landing the committed tree is the
-        # STALE_PENDING state (the tspc_mstg_xd2 export, no 7.digital, #735),
-        # which main() checks on the real tree; these tests exercise the gate's
-        # own logic on the fresh state and inject staleness themselves.
-        shutil.copyfile(
-            REPO / "sim/sg13cmos5l-divider-max-frequency/netlist-snapshots/divider_chain_swallow_sized.spice",
-            self.root / "design/sg13cmos5l/netlist/divider_chain.spice")
-        chk.STALE_PENDING.clear()
-        mf = self.root / MANIFEST
-        m = json.loads(mf.read_text())
-        if "7.digital" not in m["evidence"]:
-            pex = json.loads((REPO / S / "reports" / "pex.divider_chain.json").read_text())
-            m["evidence"]["7.digital"] = {
-                "file": f"{S}/reports/pex.divider_chain.json",
-                "content_hash": pex["provenance"]["input"]["content_hash"]}
-            mf.write_text(json.dumps(m))
         rec = self.root / REC
         rec.mkdir(parents=True)
         # Mirror the record tree as record_store.py deduplicates it (#646): the
@@ -216,14 +197,7 @@ class Pex(unittest.TestCase):
         src.write_text(txt.replace("w=2u", "w=3u", 1))
 
     def test_stale_pending_state(self):
-        # #514 landed the tspc_mstg_xd2 front end ahead of pll_divider_chain.gds
-        # (the DR-017/DR-018 sized chain), so divider_chain is STALE_PENDING
-        # under #735 until its redraw, LVS, ERC and PEX refresh. The entry is
-        # real: the committed export must differ from the one the leg was
-        # flattened from, or the gate fails on the real tree as a stale entry.
-        # #683 retired cp's entry (#671's re-sizing) as #519 and #195 retired
-        # theirs; every other block is held to the freshness checks.
-        self.assertEqual(ORIG_STALE, {"divider_chain": "#735"})
+        self.assertEqual(ORIG_STALE, {})
         committed = (REPO / "design/sg13cmos5l/netlist/divider_chain.spice").read_bytes()
         frozen = (REPO / "sim/sg13cmos5l-divider-max-frequency/netlist-snapshots"
                   / "divider_chain_swallow_sized.spice").read_bytes()
@@ -338,6 +312,13 @@ class Pex(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         self.edit(mp, lambda d: d["evidence"]["7"].update(content_hash=d["evidence"]["7.digital"]["content_hash"]))
         self.fails("manifest: 7 pinned to", "vco GDS is")
+
+    def test_divider_extracted_dut_binding(self):
+        raw = self.root / S / "reports/refresh735/pll_divider_chain.pex.spice"
+        raw.write_bytes(raw.read_bytes() + b"\n")
+        self.fails("divider_chain: committed extracted DUT differs")
+        raw.unlink()
+        self.fails("divider_chain: committed extracted DUT differs")
 
     def test_pre_promotion_divider_report_has_stale_leg_hashes(self):
         candidate = self.root / S / "reports/refresh519/candidate-20261221-034901-49a4c45a"

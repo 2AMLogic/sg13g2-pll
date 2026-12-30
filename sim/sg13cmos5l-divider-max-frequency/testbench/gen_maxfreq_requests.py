@@ -4,12 +4,16 @@ requests that run against the **pinned** `ihp-sg13cmos5l` tree.
 
     python3 -I gen_maxfreq_requests.py --pinned-pdk DIR [--expected-manifest CSV] [--outdir DIR] PHASE
         [--units UID[,UID...]] [--brackets FILE] [--first-fail-mhz F --neighbor-mhz F]
-        [--timeout-s S] [--dut-snapshot FILE] [--ic-map FILE]
+        [--timeout-s S] [--dut-snapshot FILE] [--ic-map FILE | --pex]
 
 A DUT snapshot that is not the schematic hierarchy (a flattened or PEX
 netlist renamed to `divider_chain`) names its latch states differently from
 the `.ic` lines the template carries: `--ic-map FILE` (JSON {template node:
 DUT node}) renames exactly those 26 nodes, and nothing else in the deck.
+
+For a raw nominal klt extraction, use --pex --dut-snapshot FILE with detail
+or alln. The original extraction is staged verbatim. The bench drives the
+extracted pin order, grounds vsubs, and probes the flat internal node names.
 
 PHASE is one of:
 
@@ -118,6 +122,18 @@ PDK = "ihp-sg13cmos5l"
 OSDI = ["psp103", "psp103_nqs", "mosvar"]
 DUT = "divider_chain.spice"
 TMPL = "tb_div_maxfreq.sp.tmpl"
+# Keep the original model provenance on historical schematic deck replays.
+SCHEMATIC_PDK_PROVENANCE = """* PDK provenance: the deck names the PINNED model files relative to itself
+* (`models/`, `osdi/`). `klt sim`'s deck-list preservation contract stages
+* those files from the submitting host -- the pinned
+* `ihp-sg13cmos5l 607e18d4...` checkout's bytes (staged by the generator,
+* which refuses to run without `--pinned-pdk`) -- so neither this deck nor
+* the record may cite `$PDK_ROOT` (that resolves on the worker to the
+* newer, unpinned fleet image). See ../records/RECORD-001."""
+PEX_PDK_PROVENANCE = "* PDK provenance: see staged_pdk.sha256.csv beside the request."
+PEX_PORTS = "CKIN CKIN_VCO DIVOUT FB P0 P1 P2 P3 P4 P5 VDD_DIV VSS"
+SCHEMATIC_INSTANCE = "Xdiv ck ck p0 p1 p2 p3 p4 p5 fb divout vdd 0 divider_chain"
+PEX_INSTANCE = "Vsubstrate vsubs 0 0\nXdiv ck ck divout fb p0 p1 p2 p3 p4 p5 vdd 0 pll_divider_chain"
 RELTOL = "0.001"
 
 # ---- campaign geometry (stated in RECORD-001; do not edit independently) -----
@@ -303,11 +319,13 @@ def render_deck(meta, t, ic_map=None):
     # template: a second occurrence -- e.g. mentioned in this header comment
     # -- would splice live deck syntax into a comment (the wave-deck failure
     # this guard replaced; the 2026-11-15 controls run).
-    for token in ("@POST@", "@MEAS@", "@TRAN@"):
+    for token in ("@POST@", "@MEAS@", "@TRAN@", "@DUT_INSTANCE@", "@PDK_PROVENANCE@"):
         if text.count(token) != 1:
             raise SystemExit(f"{TMPL}: {token} occurs {text.count(token)} times; "
                              "multi-line tokens must occur exactly once")
     for token, value in (
+            ("@PDK_PROVENANCE@", PEX_PDK_PROVENANCE if meta.get("pex") else SCHEMATIC_PDK_PROVENANCE),
+            ("@DUT_INSTANCE@", PEX_INSTANCE if meta.get("pex") else SCHEMATIC_INSTANCE),
             ("@CORNER_MOS@", mos), ("@TEMP@", temp), ("@VDD@", vdd),
             ("@VDD50@", num(0.5 * vdd)), ("@TPER@", g(t["tper"])), ("@CH@", g(t["ch"])),
             ("@TEDGE@", t["edge"]),
@@ -326,6 +344,10 @@ def render_deck(meta, t, ic_map=None):
                              "once and start its transient from the control block")
     elif "wrdata" in re.sub(r"(?m)^\*.*$", "", text):
         raise SystemExit(f"{meta['unit']}: non-wave deck rendered a wrdata line")
+    if meta.get("pex"):
+        # Keep the instance prefix. klt flattens the hierarchy below it,
+        # including the latch nodes in .ic and the XFRT waveform probes.
+        text = re.sub(r"\bxdiv\.([\w.]+)", lambda m: "xdiv." + m[1].replace(".", "_"), text)
     return text
 
 
@@ -579,7 +601,10 @@ def main():
                     help="controls: extra resolution-control points at half the "
                          "sweep timestep (comma-separated MHz), e.g. the nominal "
                          "cell's exact/fail boundary pair")
-    ap.add_argument("--ic-map", default=None,
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--pex", action="store_true",
+                      help="drive the raw pll_divider_chain PEX interface (detail or alln)")
+    mode.add_argument("--ic-map", default=None,
                     help="JSON {template .ic node: DUT node} renaming the latch "
                          "initial-condition nodes for a --dut-snapshot whose states "
                          "sit under another hierarchy (e.g. a PEX netlist renamed "
@@ -598,6 +623,14 @@ def main():
     args = ap.parse_args()
     if args.phase in ("detail", "alln", "firstfail", "mech") and not args.dut_snapshot:
         ap.error("pass --dut-snapshot for the candidate or sized comparator")
+    if args.pex:
+        if args.phase not in ("detail", "alln"):
+            ap.error("--pex requires detail or alln")
+        extraction = (REPO / args.dut_snapshot).read_text()
+        headers = [line.upper().split() for line in extraction.splitlines()
+                   if line.upper().startswith(".SUBCKT ")]
+        if headers != [[".SUBCKT", "PLL_DIVIDER_CHAIN", *PEX_PORTS.split()]]:
+            ap.error("unexpected extracted divider subcircuit or pin order")
     if args.phase == "firstfail" and not args.brackets:
         ap.error("firstfail needs --brackets FILE from the candidate sweep")
 
@@ -635,6 +668,9 @@ def main():
 
     if args.phase in ("detail", "alln", "firstfail", "mech"):
         metas = frontend_units(args.phase, args.brackets)
+        if args.pex:
+            for meta in metas:
+                meta["pex"] = True
         emit_phase(out, decks_dir, args.phase, filt(metas), "batch", args.timeout_s, max_upj, 6,
                    job_timeout_s=args.job_timeout_s, max_workers=args.max_workers)
         return

@@ -7,30 +7,29 @@ toward T1 sim-validated on the klayout-tools design-evidence ladder: all 22 grad
 in the committed tier report (#6), which needs a ratified `spec/target-spec.md` with every row
 closed or ruled on. The same evidence backs the Chipalooza Challenge #6 entry on SG13CMOS5L (#16).
 
-Status as of 2026-12-21, `main` @ `560315bd`. Verified against that tree and the tracker as
-read the same day. The verdict of record stays in [`manifests/README.md`](../manifests/README.md)
+Tracker snapshot from 2026-12-21 at `560315bd`. Divider and T1 evidence updated 2026-12-30. The verdict of record stays in [`manifests/README.md`](../manifests/README.md)
 and the [tier report](../manifests/sg13g2-pll.tier-report.json); `WORK_PLAN.md` stays the
 generated label-state view. This file says what comes next and why.
 
 ## Where it stands
 
-Tier report: `tier: null`, **11 of 22 T1 items met** (11 items x analog and digital partition),
+Tier report: `tier: null`, **14 of 22 T1 items met** (11 items x analog and digital partition),
 graded by `klt signoff` 0.10.15 and byte-compared in CI (`.github/workflows/signoff.yml`).
 Tracker: #6.
 
 | T1 item | Analog | Digital | State behind it |
 |---|---|---|---|
 | 1 Design sources | met | met | attested envelope, `manifests/inventories/item-1.envelope.json` (70 schematics since #514's landing) |
-| 2 Layout | met | met | SG13CMOS5L record `20261222-020503-1db2f293`, six composed blocks, sized divider (#519), DR-010 Amendment 1 `cp` redraw (#683) |
+| 2 Layout | met | met | Six composed blocks in `20261230-122639-870e62d1`, including the DR-019 divider and DR-010 Amendment 1 charge pump |
 | 3 DRC clean | met | met | curated `sg13cmos5l` deck; coverage gaps disclosed in `manifests/README.md` |
-| 4 LVS clean | met | unmet | analog: same record; no chip-level top exists (DR-004). digital: withheld since #514 landed the `tspc_mstg_xd2` front end ahead of `pll_divider_chain.gds` (`STALE_PENDING`, redraw and LVS under #735) |
+| 4 LVS clean | met | met | Six composed blocks match, including the DR-019 divider (314 devices, 160 nets). Chip-level top remains open (DR-004). |
 | 5 Corners vs ratified spec | unmet | unmet | `spec/target-spec.md` is DRAFT; no ratified table to grade against |
 | 6 Monte Carlo | unmet | unmet | analog: 1500-sample `cp` campaign cited, `undersized_sample`; digital: no statistical row, uncited |
-| 7 Post-layout | met | unmet | analog: `sim/sg13cmos5l-klt-pex-signoff`; the cp bench observes `VDUMP` tracking at the nominal point (#683), its PVT campaign is #672. digital: the divider's PEX leg describes the sized chain, not the landed one; refresh under #735 |
+| 7 Post-layout | met | met | VCO-only RECORD-016 and DR-019 divider RECORD-017 provide nominal PEX. #735 tracks extracted nine-corner divider counts. |
 | 8 Characterization report | unmet | unmet | `characterization/SUMMARY.md` exists, deliberately not cited |
 | 9 Testbenches shipped | unmet | unmet | `check_testbench_coverage.py`: 37 grandfathered records, 4 still unresolved |
 | 10 Repo hygiene | met | met | attested envelope |
-| 11 Power delivery | met | unmet | analog: `klt erc` supply-spec records. digital: the divider's `[erc, lvs]` pair describes the sized chain's GDS; refresh under #735 |
+| 11 Power delivery | met | met | Supply ERC on the analog blocks and a same-GDS well-tie ERC/LVS pair on the divider. |
 
 Design facts that shape the plan, each from a committed record:
 
@@ -46,8 +45,8 @@ Design facts that shape the plan, each from a committed record:
   all nine corners at 1562.0 MHz (576 of 576 units) and for N=64 and N=127 at every swept
   frequency from 640 to 1562 MHz at the 5 coarse corners the fleet admitted (`sim/sg13cmos5l-divider-max-frequency`
   RECORD-007). RECORD-001 and the DR-016 repair in RECORD-003 measured 880 to 1312 MHz for
-  N=64 on those earlier designs. Issue #514 tracks the remaining candidate brackets. The
-  extracted nine-corner sweep follows the redraw, LVS, ERC and PEX in #735. R-3 still awaits
+  N=64 on those earlier designs. RECORD-011 completes the schematic comparison brackets. The
+  DR-019 redraw passes nominal PEX. Its extracted nine-corner sweep remains open in #735. R-3 still awaits
   a ruling on the k+1/k+2 capture of `FB` at 1562 MHz (DR-012).
 - **Row 13 duty cycle** misses 45 to 55 % at -40 C (R-8; PR #354).
 - **Row 6a at `fast` depends on which PDK tree is read.** With no `cp` on VCTRL, DR-008 `fast`

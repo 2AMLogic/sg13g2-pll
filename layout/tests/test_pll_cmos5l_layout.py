@@ -1719,12 +1719,22 @@ def test_cell_locality_floorplan_keeps_the_sized_devices_with_their_cells(
         assert per_net[net] < baseline[net] / 1.4, net
 
 
-def test_cell_locality_floorplan_prediction_matches_the_router(divider_split):
+def test_track_reuse_requires_clearance_from_every_trunk():
+    spans = {"left": [0, 3], "right": [6, 8], "gap": [4, 5],
+             "close": [5.5], "cross": [2, 7], "touch": [8]}
+    pins = {net: [route.Terminal(net, x, 0, net) for x in xs] for net, xs in spans.items()}
+    assert route.track_indices(pins, list(pins), True) == {
+        "left": 0, "right": 0, "gap": 0, "close": 1, "cross": 2, "touch": 1,
+    }
+
+
+@pytest.mark.parametrize("reuse_tracks", [False, True])
+def test_cell_locality_floorplan_prediction_matches_the_router(divider_split, reuse_tracks):
     """The reported wire length is what `route()` draws from the returned
     order and track order: same terminals, same span + riser arithmetic."""
     block, builder, groups, geometries, sizes, lineage = divider_split
-    result = _cell_floorplan(groups, geometries, sizes)
-    cell = builder.open_cell("pll_divider_chain_cell_probe")
+    result = _cell_floorplan(groups, geometries, sizes, reuse_tracks=reuse_tracks)
+    cell = builder.open_cell(f"pll_divider_chain_cell_probe_{reuse_tracks}")
     origins = flow.single_row_pack(
         [(g["id"], *flow.group_size_um(g)) for g in result["ordered_groups"]],
         flow.GROUP_SPACING_UM,
@@ -1738,7 +1748,7 @@ def test_cell_locality_floorplan_prediction_matches_the_router(divider_split):
     )
     channel_y0 = max(h for _id, _w, h in sizes) + route.CHANNEL_GAP_UM
     drawn = route.route(
-        builder, cell, terminals, channel_y0, track_order=result["track_order"]
+        builder, cell, terminals, channel_y0, track_order=result["track_order"], reuse_tracks=reuse_tracks
     )
     assert drawn.wire_length_um == pytest.approx(result["wire_length_um"], abs=1e-6)
     # every riser column still unique: the structural no-short invariant

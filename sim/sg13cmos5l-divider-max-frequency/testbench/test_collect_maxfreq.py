@@ -953,6 +953,41 @@ class UnitCollectionNeedsManifest(unittest.TestCase):
             self.assertEqual(list(corners.iterdir()), [])
 
 
+class ExtractedDividerDeck(unittest.TestCase):
+    def test_record_012_replays_measured_and_unmeasured_units(self):
+        result = run(HERE / "replay_record_012.py")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, (BENCH / "corners/pex-dr019/results.csv").read_text())
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        self.assertEqual(Counter(r["phase"] for r in rows), {"detail": 36, "alln": 576})
+        self.assertEqual(Counter(r["local_verdict"] for r in rows),
+                         {"unmeasured": 610, "exact": 1, "miscount": 1})
+
+    def test_raw_extraction_reaches_the_staged_deck_and_internal_probes(self):
+        raw = BENCH.parent / "sg13cmos5l-klt-pex-signoff/reports/refresh735/pll_divider_chain.pex.spice"
+        uid = "n64_mos_tt_27c_3v3_f1562_detail"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = ("detail", "--pinned-pdk", make_synthetic_pdk(root), "--outdir", root / "request",
+                    "--units", uid, "--pex", "--dut-snapshot")
+            generate = HERE / "gen_maxfreq_requests.py"
+            result = run(generate, *args, raw)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            decks = root / "request" / "decks"
+            self.assertEqual((decks / "divider_chain.spice").read_bytes(), raw.read_bytes())
+            text = (decks / f"{uid}.sp").read_text()
+            self.assertIn("Xdiv ck ck divout fb p0 p1 p2 p3 p4 p5 vdd 0 pll_divider_chain", text)
+            self.assertIn("Vsubstrate vsubs 0 0", text)
+            self.assertIn("v(xdiv.xd0_xdffq_m)", text)
+            self.assertIn("v(xdiv.xfrt_m)", text)
+            self.assertNotIn("xdiv.xd0.", text)
+            wrong = root / "swapped.spice"
+            wrong.write_text(raw.read_text().replace("DIVOUT FB P0", "FB DIVOUT P0"))
+            result = run(generate, *args, wrong)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("pin order", result.stderr)
+
+
 class SupplyCurrent(unittest.TestCase):
     """A `supply_current` unit carries the sign-corrected mean VDD_DIV current."""
 
@@ -979,6 +1014,25 @@ class SupplyCurrent(unittest.TestCase):
         (self.res / self.uid / "stdout.bin").write_text(stdout)
         return self.collector.collect_unit(self.res, {"id": self.uid, "status": status},
                                            self.manifest)
+
+    def test_four_exact_extracted_periods_are_incomplete(self):
+        self.manifest.update(pex=True, k_ck=17, k_fb=5, tstop_s=16e-9, t_score_end_s=16e-9)
+        (self.res / "manifest.json").write_text(json.dumps({self.uid: self.manifest}))
+        (self.res / self.uid / "stdout.bin").write_text(
+            self.stdout + "tck_17 = 1.6e-8\ntfb_5 = 1.6e-8\n" + self.meas)
+        report = {"backend": "local", "units": [{"id": self.uid, "status": "pass"}]}
+        self.collector.do_collect(self.res, report, "detail", self.res, self.res)
+        art = json.loads((self.res / f"edges_{self.uid}.json").read_text())
+        self.assertEqual(art["counts"], [4, 4, 4, 4])
+        self.assertEqual(art["verdict"], "insufficient-periods")
+        report["backend"] = "batch"
+        with self.assertRaisesRegex(ValueError, "verify worker inputs"):
+            self.collector.do_collect(self.res, report, "detail", self.res, self.res)
+
+    def test_extracted_power_uses_the_measured_current_and_supply_voltage(self):
+        self.manifest.update(pex=True, vdd=2.97)
+        art = self.collect(self.stdout + self.meas)
+        self.assertAlmostEqual(art["vdd_div_power_w"], 2.97 * 2.62849e-3)
 
     def test_passing_unit_reports_the_sign_corrected_current(self):
         art = self.collect(self.stdout + self.meas)

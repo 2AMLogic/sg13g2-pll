@@ -1,0 +1,294 @@
+{
+  "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+  "deck_slices": [
+    [
+      "n64_mos_tt_27c_3v3_f0640_detail",
+      "n64_mos_tt_27c_3v3_f1562_detail",
+      "n127_mos_tt_27c_3v3_f0640_detail",
+      "n127_mos_tt_27c_3v3_f1562_detail",
+      "n64_mos_ss_27c_3v3_f0640_detail",
+      "n64_mos_ss_27c_3v3_f1562_detail",
+      "n127_mos_ss_27c_3v3_f0640_detail",
+      "n127_mos_ss_27c_3v3_f1562_detail"
+    ],
+    [
+      "n64_mos_ff_27c_3v3_f0640_detail",
+      "n64_mos_ff_27c_3v3_f1562_detail",
+      "n127_mos_ff_27c_3v3_f0640_detail",
+      "n127_mos_ff_27c_3v3_f1562_detail",
+      "n64_mos_sf_27c_3v3_f0640_detail",
+      "n64_mos_sf_27c_3v3_f1562_detail",
+      "n127_mos_sf_27c_3v3_f0640_detail"
+    ],
+    [
+      "n127_mos_sf_27c_3v3_f1562_detail",
+      "n64_mos_fs_27c_3v3_f0640_detail",
+      "n64_mos_fs_27c_3v3_f1562_detail",
+      "n127_mos_fs_27c_3v3_f0640_detail",
+      "n127_mos_fs_27c_3v3_f1562_detail",
+      "n64_mos_tt_m40c_3v3_f0640_detail",
+      "n64_mos_tt_m40c_3v3_f1562_detail"
+    ],
+    [
+      "n127_mos_tt_m40c_3v3_f0640_detail",
+      "n127_mos_tt_m40c_3v3_f1562_detail",
+      "n64_mos_tt_125c_3v3_f0640_detail",
+      "n64_mos_tt_125c_3v3_f1562_detail",
+      "n127_mos_tt_125c_3v3_f0640_detail",
+      "n127_mos_tt_125c_3v3_f1562_detail",
+      "n64_mos_tt_27c_2v97_f0640_detail"
+    ],
+    [
+      "n64_mos_tt_27c_2v97_f1562_detail",
+      "n127_mos_tt_27c_2v97_f0640_detail",
+      "n127_mos_tt_27c_2v97_f1562_detail",
+      "n64_mos_tt_27c_3v63_f0640_detail",
+      "n64_mos_tt_27c_3v63_f1562_detail",
+      "n127_mos_tt_27c_3v63_f0640_detail",
+      "n127_mos_tt_27c_3v63_f1562_detail"
+    ]
+  ],
+  "fingerprint": "a769bbae3405bddff4b5a171a6994e2250f954e54c32ca8a9e5bc0930f6398a3",
+  "fingerprint_keys_ngspice_init": true,
+  "fingerprint_scheme": 1,
+  "hosts": 5,
+  "jobs_prefix": "jobs",
+  "mode": "decks",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "backend": "65329cc8b768",
+    "batch.job_timeout_s": "8b34042b7a96",
+    "batch.max_units_per_job": "2c624232cdd2",
+    "decks": "3683336232f0",
+    "engine": "82d75290f9eb",
+    "models": "3b9dea01583d",
+    "options.max_workers": "2c624232cdd2",
+    "options.timeout_s": "a176eeb31e60"
+  },
+  "request_sha256": "a769bbae3405bddff4b5a171a6994e2250f954e54c32ca8a9e5bc0930f6398a3",
+  "schema_version": 1,
+  "shards": [
+    {
+      "collected_at": null,
+      "deck_inputs": {
+        "n127_mos_ss_27c_3v3_f0640_detail": "674f4c04828c33fa4fb6694d81241b00c238b0d408559a9e9b0ae1247deb00cf",
+        "n127_mos_ss_27c_3v3_f1562_detail": "f15a9c20baf12597e1aa957cc9910e40c0e0aed0ec3aa2682aeeb5e2f2d6194c",
+        "n127_mos_tt_27c_3v3_f0640_detail": "7815a2f2dd0f4671251d25d62a980298f5690e90311b7cca8ce577914a2b4594",
+        "n127_mos_tt_27c_3v3_f1562_detail": "35412fc2fdc88780f6038032a809bdc8b343ce6cdd758ac2809cdc4f1719e036",
+        "n64_mos_ss_27c_3v3_f0640_detail": "d7ab27ef633bf0758c16298be95e7e634b2193488877a24f847c48c4fba702c2",
+        "n64_mos_ss_27c_3v3_f1562_detail": "20ff5236a6acf1e7b9248fa1d3453af0f81723588ffb37d79a9f129e07eecf4e",
+        "n64_mos_tt_27c_3v3_f0640_detail": "3219b3972838ae206b4d4bafab95f8af9cd956061ba1d17cd08fa3c5894c46fa",
+        "n64_mos_tt_27c_3v3_f1562_detail": "f56a48c20943d64c1f23699d91058ca060fe4fade9d51e44201277b7a2010e00"
+      },
+      "index": 0,
+      "inputs_sha256": "1be778a69ae098b41ad78abd3dc665bae51191d5b6894125794442929aecc082",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3600.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 8,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 3000.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 8
+      },
+      "job_id": "klt-sim-b1c098a4153e",
+      "launch_started_at": null,
+      "launched_at": null,
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "6f2cf5ac6442fdeb8a113ae19e87b5c6315303b36b677a318e324a9f344867e2",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "deck_inputs": {
+        "n127_mos_ff_27c_3v3_f0640_detail": "6bed2475b2483cce8a37e15e89af4f6d09bb2aa8fa437881889b807424c09460",
+        "n127_mos_ff_27c_3v3_f1562_detail": "b774f85e19c92bf4122c0bd8c78463c39108da52f76ac0279fd58c78e716bc83",
+        "n127_mos_sf_27c_3v3_f0640_detail": "62e8bc2084631ab0a6b4a6aa0592e3091d21dd7d5540396d995d9be11c2940cd",
+        "n64_mos_ff_27c_3v3_f0640_detail": "fa6b75706c782fbfd634e4484c7e11587787f8f3355b99d0995cb3d813c73bab",
+        "n64_mos_ff_27c_3v3_f1562_detail": "e9091cfbc879f8c0d13189aeba531af1a1b8f784df08d81d2e3c5155b6973d01",
+        "n64_mos_sf_27c_3v3_f0640_detail": "70e748e4e3d976e1bd08f26dbc8c5d85ad154622c46ba47be2e1f09d9680e122",
+        "n64_mos_sf_27c_3v3_f1562_detail": "969a8dea71cb9c959e215a285bcc6b2c94064244ad96ef3259792feff4727000"
+      },
+      "index": 1,
+      "inputs_sha256": "97a85cd09c94b469de14d3c2628eaf70838818a7c48db395c1eb2980643c9a25",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3600.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 3000.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-6ff06738a7ec",
+      "launch_started_at": null,
+      "launched_at": null,
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "ed82e56e46668f49318b2f1486f6c39ae33967874fb8122e0e1115aa2a48c1c7",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "deck_inputs": {
+        "n127_mos_fs_27c_3v3_f0640_detail": "9b9b717118a6b3226831ac0791eb4fe181d8f7a7700e58cc1ac38fa298692ff6",
+        "n127_mos_fs_27c_3v3_f1562_detail": "dc3c0adc1ae68d836f98ffb1cf56e4906d217585fee44464250c265a94fb14c0",
+        "n127_mos_sf_27c_3v3_f1562_detail": "0a05434023a24274f022b1ddf2950118155affb0e59dfcd1a2d3f2d12b03e29d",
+        "n64_mos_fs_27c_3v3_f0640_detail": "cb86a9af9062432df514125c87a46256aa0a1f750ed24d248860dc46c5f8da38",
+        "n64_mos_fs_27c_3v3_f1562_detail": "e96ddd7fd4bd6381a3e81d97b3b6947821cb452c3c73bf10c929c0a89ecf65fa",
+        "n64_mos_tt_m40c_3v3_f0640_detail": "9e6bedf6bf9f21e98c8f04f1159f861c6bb6504b5a07e3399e315db84c24f83c",
+        "n64_mos_tt_m40c_3v3_f1562_detail": "5500087af54859b6f46a287f3a3f3c3eda862285cd13cc0750789ccc60f20ee7"
+      },
+      "index": 2,
+      "inputs_sha256": "1b78750c63f48b92c28d10a35e317595331215af690e34c10077775867fb12f7",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3600.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 3000.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-841f40edff8d",
+      "launch_started_at": null,
+      "launched_at": null,
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "c232c4a6b6a6e2d916c34a2b261993ce0533cf76cc9f9f9fb00c904abf601f9a",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "deck_inputs": {
+        "n127_mos_tt_125c_3v3_f0640_detail": "74470159ea0a7ba96e4ce8612a4aca37d3096ed793831e929fe590fb7249c537",
+        "n127_mos_tt_125c_3v3_f1562_detail": "453601026a2d727e55731ac182e980de86e4f3c6969b708e6f9616f4faf265e1",
+        "n127_mos_tt_m40c_3v3_f0640_detail": "4f523cc085485a20e5405dc8353c8d526eb2f3ab132a119a8953aaaf0acf8abd",
+        "n127_mos_tt_m40c_3v3_f1562_detail": "b614882d1931d26370871753b809bcf8317dde1296cd7fd8a450f3f369c03cdf",
+        "n64_mos_tt_125c_3v3_f0640_detail": "e16a7f3f79eaf367c7d49560d597e71830d68ac87f0f5bb496c9db34d23b8060",
+        "n64_mos_tt_125c_3v3_f1562_detail": "7a0b0f594c62756381688c2068043ba4e340b287039dda441422246d0c78d26f",
+        "n64_mos_tt_27c_2v97_f0640_detail": "10eed58aad05c12cbaf29e1441ce0d7f5a13e6832d8751963ccfa7ed71e384b2"
+      },
+      "index": 3,
+      "inputs_sha256": "06114304e457efd24786145bde6fd011013a9047d1ee9948b0e39ee5cff3ae59",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3600.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 3000.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-fa03460c6a0d",
+      "launch_started_at": null,
+      "launched_at": null,
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "69ef69707e94b67e500485a2a4aa9b9f59141257cef8e9d0e0fb4c46fa2383ca",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "deck_inputs": {
+        "n127_mos_tt_27c_2v97_f0640_detail": "4d887048191c7afd09f46016e1e7bc39d21be23338150c6fa254096e6fa6f3f5",
+        "n127_mos_tt_27c_2v97_f1562_detail": "2bf1779ffdaaa0ee8f38132b0f576af697e6a928bccbd376f1a0176f4c3d8169",
+        "n127_mos_tt_27c_3v63_f0640_detail": "4106746675af77115bb4b306dccff2806134bd395d243e44f602a6f6794b025d",
+        "n127_mos_tt_27c_3v63_f1562_detail": "bd57b1f65c4ea32533df9dfcc86ea4b71973a75113bc7843bd5983346ab93087",
+        "n64_mos_tt_27c_2v97_f1562_detail": "1c54c19bf67e2f22fae188673a0313415576b02aa6127d7d57079ea827b8a048",
+        "n64_mos_tt_27c_3v63_f0640_detail": "a6e48ac69a1446ed73261cf422a459a2bb3d39a3268f45f6459602e3bebc1a5c",
+        "n64_mos_tt_27c_3v63_f1562_detail": "77079e21292fda2044f9f09439d46238766e9b54f5c65c438b41cdb80f927ccf"
+      },
+      "index": 4,
+      "inputs_sha256": "3baa817b8e0fdcfb00fa43bc465fcccf44f868b9faf422cbe477cca99052c235",
+      "interrupted_at": null,
+      "job_ceiling": {
+        "basis": "caller_job_timeout",
+        "check": "warn",
+        "effective_hosts": 1,
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 3600.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 7,
+        "overhead_s": 0.0,
+        "per_unit_timeout_s": 3000.0,
+        "recommended_hosts": 1,
+        "split": false,
+        "unit_count": 7
+      },
+      "job_id": "klt-sim-b3ae3ce1d995",
+      "launch_started_at": null,
+      "launched_at": null,
+      "location": {
+        "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+        "jobs_prefix": "jobs",
+        "profile": "batch-runner-submit",
+        "region": "us-east-1"
+      },
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "b579cb09694a8de668175cf41afdefab62b0e71aec94d69bcfce9763d517db18",
+      "unstarted_waited_at": null
+    }
+  ]
+}

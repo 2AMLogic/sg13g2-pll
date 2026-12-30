@@ -50,8 +50,7 @@ its committed PEX snapshot predated the #136 substrate-split re-route).
 
 STALE_PENDING names a block whose design export has deliberately moved ahead
 of its layout/PEX evidence, with the open follow-up that refreshes it (the
-same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). It
-currently lists divider_chain pending #735. For
+same documented-unmet pattern as check_erc_coverage.py's KNOWN_DEFECTS). For
 such a block every report check and the leg-integrity check (committed leg ==
 the leg the PEX run used) still apply; the export and a fresh re-flatten must
 genuinely DIFFER from the provenance (the staleness is real), and once the
@@ -212,6 +211,11 @@ def check_report(root, record, block):
     errs += check_hash_bound(d, gds, block,
                              "provenance input hash {h} != sha256 of {name} {sha} "
                              "(report is stale or for another layout; re-run run-klt-pex.sh)")
+    if block == "divider_chain":
+        raw = root / SIGNOFF / "reports/refresh735/pll_divider_chain.pex.spice"
+        extracted = (d.get("extraction") or {}).get("netlist_sha256")
+        if not raw.is_file() or sha256_file(raw) != f"sha256:{extracted}":
+            errs.append(f"{block}: committed extracted DUT differs from extraction.netlist_sha256")
     legp = f"{SIGNOFF}/dut/pll_{block}.schematic.sp"
     leg = root / legp
     leg_hash = sha256_file(leg) if leg.is_file() else None
