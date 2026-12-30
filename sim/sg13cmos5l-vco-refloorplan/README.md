@@ -62,7 +62,9 @@ python3 sim/sg13cmos5l-vco-refloorplan/testbench/topup.py WORKDIR
 python3 sim/sg13cmos5l-vco-refloorplan/testbench/reduce.py --collect WORKDIR
 ```
 
-Use a fresh `WORKDIR` for each round.
+Use a fresh `WORKDIR` for each round. `reduce.py` stops on a report whose DUT,
+model or OSDI hashes are not those of its arm and of the committed campaign
+(`testbench/model-inputs.json`).
 
 `testbench/gen.py` writes the grid of the sibling reference bench
 (`2AMLogic/sg13cmos5l-pll` `sim/sg13cmos5l-vco-range` at `d399bc44`) for the

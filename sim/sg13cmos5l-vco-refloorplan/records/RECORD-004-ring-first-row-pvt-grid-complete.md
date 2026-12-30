@@ -16,9 +16,14 @@ unsettled. This completes the grid of
 - **PDK**: `ihp-sg13cmos5l` `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`,
   `ihp-sg13g2` release 0.3.0 (`5cccb161f7492697cfa52eb14dc03beb00bdca9e`).
   All grid reports record the same staged model and OSDI SHA-256 values.
-- **Tools**: ngspice 47 on the fleet (backend `batch`). Client klt
-  0.10.16.dev562+g112e1aafc092 for the first submission,
-  0.10.17.dev176+gc5ec5c2239c1 for the top-up.
+- **Tools**: ngspice 47 on the fleet (backend `batch`). Client klt for the
+  first submission is 0.10.16.dev562+g112e1aafc092 as stated in RECORD-003 (and
+  recorded in `attr.sim.json.gz`), but the provenance of its four grid reports
+  (`main_*`, `fill_*`) names 0.10.17.dev127+g6e1caf0e336e. The `topup*`
+  reports name 0.10.17.dev176+gc5ec5c2239c1.
+- **Input check**: `reduce.py` refuses a grid or top-up report whose recorded
+  DUT netlist is not its arm's snapshot, or whose staged model and OSDI hashes
+  differ from [`model-inputs.json`](../testbench/model-inputs.json).
 - **Differences from the reference inputs** (`2AMLogic/sg13cmos5l-pll` at
   `d399bc44`): the netlists are this repository's; the OSDI objects are those
   of [RECORD-002](RECORD-002-ring-first-row-nominal-pex.md), where `psp103`
@@ -31,11 +36,14 @@ unsettled. This completes the grid of
 
 ## How it was completed
 
-The 16 shards without a result in RECORD-003 had never started on the fleet.
-`testbench/topup.py` wrote requests for exactly their units (1005 `sch`, 603
+RECORD-003 had no collected result for 16 shards (1608 units). The original
+reports list 12 of them as `unlaunched` and four (402 units, including
+`klt-sim-436df7308c62` in `main_sch`) as `unknown`; no terminal fleet state is
+recorded here for those four, so they may have started.
+`testbench/topup.py` wrote requests for exactly the 1608 units (1005 `sch`, 603
 `ext`), with `gen.py`'s decks, netlists, measurements and options. Their
-reports are `topup*` in the evidence directory. No unit that had a result was
-run again or replaced.
+reports are `topup*` in the evidence directory. No unit that had a collected
+result was run again or replaced.
 
 ## Common window (MHz)
 

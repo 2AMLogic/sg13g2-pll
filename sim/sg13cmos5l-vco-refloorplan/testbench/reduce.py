@@ -6,6 +6,8 @@
 
 Units the first submission did not return are filled from the `topup*`
 reports; the partial reduction of RECORD-003 stays in corners/grid-34262859/.
+A report whose recorded DUT, model or OSDI hashes are not those of its arm and
+of this campaign (`model-inputs.json`) stops the reduction.
 
 The swing and period-agreement rules and the three readings of a common window
 are those of the sibling reference bench, 2AMLogic/sg13cmos5l-pll
@@ -17,15 +19,19 @@ not, or the unit is missing). No simulation.
 """
 import csv
 import gzip
+import hashlib
 import json
 import shutil
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import gen
+
 BENCH = Path(__file__).resolve().parent.parent
 REPORTS = BENCH / "reports/grid-34262859"
 OUT = BENCH / "corners/grid-34262859-complete"
+MODEL_INPUTS = BENCH / "testbench/model-inputs.json"
 ARMS = ("sch", "ext")
 BANDS = ("00", "01", "10", "11")
 PAIRED = {"tt": "typ", "ss": "wcs", "ff": "bcs", "sf": "typ", "fs": "typ"}
@@ -83,13 +89,40 @@ def judge(values, unit, vdd):
     return "ok", freq
 
 
-def report_units(name):
+def check_inputs(name, arm, environment):
+    """Refuse a report that did not simulate this arm with the campaign's inputs.
+
+    Corner coordinates alone cannot tell the arms, or two PDK installations,
+    apart. The deck (`netlist_sha256`) differs between requests; every other
+    entry of the netlist closure is the DUT.
+    """
+    dut = hashlib.sha256((gen.SNAP / f"{gen.ARMS[arm]}.spice").read_bytes()).hexdigest()
+    models = json.loads(MODEL_INPUTS.read_text())
+    deck = environment.get("netlist_sha256")
+    recorded = {
+        "DUT netlist": ([c["sha256"] for c in environment.get("netlist_closure", [])
+                         if c["sha256"] != deck], [dut]),
+        "staged model/OSDI inputs": (
+            {m["name"]: m["sha256"] for m in environment.get("staged_model_inputs", [])},
+            models),
+        "preloaded OSDI objects": (
+            {m["name"]: m["sha256"] for m in environment.get("osdi_preload", [])},
+            {k: v for k, v in models.items() if k.endswith(".osdi")}),
+    }
+    wrong = [what for what, (got, want) in recorded.items() if got != want]
+    if wrong:
+        raise ValueError(f"{name}: not the {arm} arm's inputs: {', '.join(wrong)}")
+
+
+def report_units(name, arm):
     """{point key: unit} of one collected report (empty if there is none)."""
     path = REPORTS / f"{name}.sim.json.gz"
     if not path.is_file():
         return {}
+    report = json.loads(gzip.decompress(path.read_bytes()))
+    check_inputs(name, arm, report.get("environment", {}))
     return {point_key(u["process"], u["temperature_c"], u["params"]): u
-            for u in json.loads(gzip.decompress(path.read_bytes()))["corners"]}
+            for u in report["corners"]}
 
 
 def measured(unit):
@@ -106,10 +139,10 @@ def load():
     for arm in ARMS:
         for kind in ("main", "fill"):
             name = f"{kind}_{arm}"
-            units = {key: (name, unit) for key, unit in report_units(name).items()}
+            units = {key: (name, unit) for key, unit in report_units(name, arm).items()}
             for path in sorted(REPORTS.glob(f"topup*_{name}.sim.json.gz")):
                 top = path.name.removesuffix(".sim.json.gz")
-                for key, unit in report_units(top).items():
+                for key, unit in report_units(top, arm).items():
                     old = units.get(key, (None, None))[1]
                     if judge(measured(old), old, key[2])[0] == "incomplete":
                         units[key] = (top, unit)
