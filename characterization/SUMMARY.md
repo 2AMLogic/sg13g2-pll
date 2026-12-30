@@ -675,19 +675,22 @@ the min/max.
 - **DUT revision**: netlist-snapshots/cp.spice (post-DR-006 cascode-bias replica), instantiated verbatim; not the #165 charge-sharing correction
 - **Context**: schematic, not extracted
 - **Conditions**: issue #83: mos_ss/125 C/3.3 V, 3.75 uA code. issue #79: mos_ff/-40 C, mos_tt/27 C, mos_ss/125 C, 3.3 V, 11 uA code
-- **Method**: DC delivered current at VOUT = 1.65 V
-- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-004-issue79-finetrim-icp.md` (sha256 `03110e5c6dd4763fbf1d3feb48e094171ff5d3d017c5636b3c54c01d191bcd73`)
+- **Method**: Single-point DC delivered current at VOUT = 1.65 V
+- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-012-issue79-finetrim-icp-rerun.md` (sha256 `a82d65ba0707c4239789f80596bcdd5056d18dccfb541115582d6c405d9892f5`)
+- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-011-issue83-finetrim-icp-rerun.md` (sha256 `f5c010e87ab6da624765aae40f10d401b9f94d89a53899d3415ac6a01542609d`)
 - **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-003-issue83-finetrim-icp.md` (sha256 `482d9e84eba0c6ad27f27dda98c7615f58f9292f7a6247b6da4fb6c9a74f2ba6`)
+- **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-004-issue79-finetrim-icp.md` (sha256 `03110e5c6dd4763fbf1d3feb48e094171ff5d3d017c5636b3c54c01d191bcd73`)
 - **Record**: `sim/sg13cmos5l-cp-icp-trim/records/RECORD-002-cascode-bias-mismatch-remeasure.md` (sha256 `744be48ecd826030234e3cf6f7de54aae92f57c4ae9e85bf4c686fbcb4b3ed7b`)
-- **Table `issue83`**: `sim/sg13cmos5l-cp-icp-trim/corners/results_issue83_finetrim.csv` (sha256 `4f71051104fd05406a03faf2d22f857beb0483ba574eaa90e52c8b2796b07554`)
-- **Table `issue79`**: `sim/sg13cmos5l-cp-icp-trim/corners/results_issue79_finetrim.csv` (sha256 `6a7da118ad5c13edc7258f5dc1bb1d9291662ef3c66da5ae0dbe13fdf69d6eec`)
+- **Table `issue83`**: `sim/sg13cmos5l-cp-icp-trim/corners/results_issue83_finetrim_rerun231.csv` (sha256 `da059397481b13c021d3182dc481df1ea04f444aa22824287933157e0b57d1b4`)
+- **Table `issue79`**: `sim/sg13cmos5l-cp-icp-trim/corners/results_issue79_finetrim_rerun231.csv` (sha256 `44d51180e64dc70cea54ea092c703201de0c1fbb7e3d0f87f388eaaa0d76e817`)
+- **Note**: The extrema come from the pinned-PDK reruns in RECORD-011 and RECORD-012. RECORD-003 and RECORD-004 document the original sweeps.
 - **Note**: Targeted points, not the full six-code campaign (that campaign is in cp-icp-trim RECORD-001/002, outside this first-version selection).
 - **Note**: cp-icp-trim RECORD-002 is cited as historical context only: it is the full six-code Icp trim and mismatch re-measurement on the post-DR-006 (cascode-bias replica) cp, the same pre-#165 cp these targeted points use. Its tables are not selected here, so it contributes no extremum; it does not cover the #165 tracking dump buffer cp (see cp-tracking-dumpbuf-dc) and does not repair provenance (#199). cp-icp-trim RECORD-001 (pre-DR-006 cp) stays uncited.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Icp UP/DN (3.75 uA code) (`icp_a`) | A | `issue83` | - | 3 | 0 | -3.75882e-06 | 3.75048e-06 | `mos_corner`: mos_ss; `temp_c`: 125; `vdd_v`: 3.3; `iref_a`: 3.75u; `state`: both, dn, up |
+| Icp UP/DN (3.75 uA code) (`icp_a`) | A | `issue83` | - | 3 | 0 | -3.75881e-06 | 3.75048e-06 | `mos_corner`: mos_ss; `temp_c`: 125; `vdd_v`: 3.3; `iref_a`: 3.75u; `state`: both, dn, up |
 | Icp UP/DN (11 uA code) (`icp_a`) | A | `issue79` | - | 9 | 0 | -1.10224e-05 | 1.10008e-05 | `mos_corner`: mos_ff, mos_ss, mos_tt; `temp_c`: -40, 27, 125; `vdd_v`: 3.3; `iref_a`: 11u; `state`: both, dn, up |
 
 ### divider-repair-reverification
