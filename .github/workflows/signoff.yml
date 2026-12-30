@@ -3,12 +3,9 @@ name: klt signoff (block tier report)
 # The graded-T1-state gate for manifests/sg13g2-pll.json (issue #104).
 #
 # Re-runs `klt signoff --manifest` at a pinned upstream release
-# (klayout-tools==0.8.0 from PyPI, klayout 0.30.12 -- the version 0.8.0
-# itself resolves; a release containing the `klt signoff --attest` producer,
-# klayout-tools#2844, which item 10 needs, and still accepting the RFC 6901
-# "pointer" bindings, klayout-tools#2376, that the item-4 citations use to
-# reach the klt envelope under /response of the LVS wrapper reports; see
-# manifests/README.md), then byte-compares the fresh report against
+# (klayout-tools==0.10.15 from PyPI, klayout 0.30.14 -- the engine 0.10.15
+# was tested against; the first release with both `klt signoff --attest
+# --records` and `--resolve`, issue #756; see manifests/README.md), then byte-compares the fresh report against
 # manifests/sg13g2-pll.tier-report.json — the verdict of record the
 # gap-to-T1 tracker (issue #6) points at.
 #
@@ -101,13 +98,13 @@ jobs:
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/klt-venv"
-          # klayout is pinned to the version klayout-tools 0.8.0 itself
-          # resolves (0.30.12) so the engine that produced the committed
+          # klayout is pinned to the version klayout-tools 0.10.15 was
+          # tested against (0.30.14) so the engine that produced the committed
           # report is the engine that re-grades it -- the byte-compare below
           # must not drift on a dependency floor resolving to a newer wheel.
-          "$RUNNER_TEMP/klt-venv/bin/pip" install --quiet "klayout==0.30.12" "klayout-tools==0.8.0"
+          "$RUNNER_TEMP/klt-venv/bin/pip" install --quiet "klayout==0.30.14" "klayout-tools==0.10.15"
           "$RUNNER_TEMP/klt-venv/bin/klt" --version
-          test "$("$RUNNER_TEMP/klt-venv/bin/klt" --version)" = "klt 0.8.0"
+          test "$("$RUNNER_TEMP/klt-venv/bin/klt" --version)" = "klt 0.10.15"
 
       - name: Re-run the block grade (command-backed citations re-run live)
         run: |
