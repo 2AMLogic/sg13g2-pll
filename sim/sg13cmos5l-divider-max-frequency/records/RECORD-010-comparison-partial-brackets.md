@@ -119,4 +119,10 @@ the archived bounds and brackets byte for byte.
   from the `ihp-sg13g2` v0.3.0 installation that the former CMOS5L tree linked to. The worker image's
   own installed tree is `f7bca326`; the decks do not read its models. The CMOS5L revision is the
   former pin (ADDENDUM-010).
-- **Tools:** ngspice-47 on the workers, runner klt 0.10.0, client klt 0.10.16.dev580+g6ee8a0b20c5a.
+- The workers ran ngspice-47 with runner klt 0.10.0. The seven archived reports identify their
+  clients in `client_klt_version`. The client version for the missing `committed/coarse` report is unknown.
+
+| Client klt version | Archived reports (design/phase) |
+|---|---|
+| `0.10.16.dev580+g6ee8a0b20c5a` | `committed/refine`, `dynamic_tg/coarse`, `tspc/refine`, `tspc_xd2/coarse`, `tspc_xd2/refine` |
+| `0.10.17.dev176+gc5ec5c2239c1` | `dynamic_tg_xd2/coarse`, `tspc/coarse` |

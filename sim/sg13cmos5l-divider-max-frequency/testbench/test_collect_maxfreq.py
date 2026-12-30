@@ -718,6 +718,31 @@ class ComparisonEvidence(unittest.TestCase):
                           "committed": 18})
 
 
+class PartialComparisonArchive(unittest.TestCase):
+    def test_record_010_client_versions_match_archived_reports(self):
+        record = BENCH / "records/RECORD-010-comparison-partial-brackets.md"
+        provenance = record.read_text().split("## Provenance", 1)[1]
+        documented = []
+        for line in provenance.splitlines():
+            if line.startswith("| `"):
+                version, reports = line.strip("|").split("|")
+                documented.extend((report.strip(" `"), version.strip(" `"))
+                                  for report in reports.split(","))
+
+        archived = []
+        paths = list((HERE / "frontends").glob("*/record-010/*.report.json"))
+        self.assertEqual(len(paths), 7)
+        for path in paths:
+            report = f"{path.parent.parent.name}/{path.name.removesuffix('.report.json')}"
+            remote = json.loads(path.read_bytes())["environment"]["remote"]
+            if "shards" in remote:
+                clients = {shard["remote"]["client_klt_version"] for shard in remote["shards"]}
+            else:
+                clients = {remote["client_klt_version"]}
+            archived.extend((report, client) for client in clients)
+        self.assertCountEqual(documented, archived)
+
+
 class AllCodeArchive(unittest.TestCase):
     def test_offline_replay_matches_the_committed_table(self):
         archived = HERE / "frontends/tspc_mstg_xd2/corners-record-007/maxfreq-alln.csv"
