@@ -528,35 +528,66 @@ class SustainedTrace(unittest.TestCase):
                              for r in in_band)
                 self.assertIn(f"| RECORD-{number} | {trip} | {len(in_band)} | {narrow} |", record)
 
-    def test_hot_wcs_ref_leading_assertion_is_one_sided_per_setting(self):
+    def test_hot_wcs_ref_leading_assertion_by_setting_and_duration(self):
         corners = t.HERE.parent / "corners"
         tag = "mos_ss_res_wcs_cap_wcs_125_3V"
 
         def target(row):
             return row["corner_tag"] == tag and float(row["fref_hz"]) == 50e6 and row["sign"] == "pos"
 
+        trap, gear = "sustained-hot50", "sustained-hot-gear"
+        checkpoints = {}
+        for campaign in (trap, gear):
+            with gzip.open(corners / campaign / "checkpoints.csv.gz", "rt", newline="") as archive:
+                checkpoints[campaign] = [r for r in csv.DictReader(archive)
+                                         if target(r) and r["start"] == "discharged"]
+
         with tempfile.TemporaryDirectory() as tmp:
             source, points, trips = (Path(tmp) / name for name in ("checkpoints.csv", "points.csv", "trips.csv"))
+
+            def replay(rows):
+                with source.open("w", newline="") as fh:
+                    writer = csv.DictWriter(fh, sustained.COLUMNS)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                sustained.replay(source, points, trips)
+                with trips.open() as fh:
+                    return next(r for r in csv.DictReader(fh) if target(r))
+
             for campaign, bounds, rail in (
-                ("sustained-hot50", ("NA", "0.13980"), ("OUT", "0")),
-                ("sustained-hot-gear", ("0.13480", "NA"), ("IN", "1")),
+                (trap, ("NA", "0.13980"), ("OUT", "0")),
+                (gear, ("0.13480", "NA"), ("IN", "1")),
             ):
                 with self.subTest(campaign=campaign):
-                    with gzip.open(corners / campaign / "checkpoints.csv.gz", "rt", newline="") as archive:
-                        with source.open("w", newline="") as fh:
-                            writer = csv.DictWriter(fh, sustained.COLUMNS)
-                            writer.writeheader()
-                            writer.writerows(r for r in csv.DictReader(archive)
-                                             if target(r) and r["start"] == "discharged")
-                    sustained.replay(source, points, trips)
-                    with trips.open() as fh:
-                        bracket = next(r for r in csv.DictReader(fh) if target(r))
+                    bracket = replay(checkpoints[campaign])
                     self.assertEqual((bracket["a_lo_frac"], bracket["a_hi_frac"], bracket["a_grade"]),
                                      (*bounds, "unresolved"))
                     with points.open() as fh:
                         selected = next(r for r in csv.DictReader(fh)
                                         if r["tau_frac"] == "0.13480" and float(r["tstop_s"]) == 6.008e-5)
                     self.assertEqual((selected["state"], selected["settled"]), rail)
+
+            # Only a tie at the longest duration excludes a width for conflicting repeats.
+            conflict = "conflicting states"
+            margin = "final VWIN margin insufficient"
+            for omitted, reasons in (
+                (None, [conflict, margin]),
+                ((gear, 6.008e-5), [margin]),
+                ((trap, 6.008e-5), [conflict, margin]),
+                ((trap, 0.00010008), [conflict, "conflicting repeats at equal duration"]),
+            ):
+                with self.subTest(omitted=omitted):
+                    included = []
+                    for campaign, rows in checkpoints.items():
+                        for row in rows:
+                            attempt = (campaign, float(row["tstop_s"]))
+                            if row["tau_frac"] != "0.13480" or attempt != omitted:
+                                included.append(row)
+                    bracket = replay(included)
+                    self.assertEqual((bracket["a_lo_frac"], bracket["a_hi_frac"]), ("0.12990", "0.13980"))
+                    prefix = "discharged 0.13480: "
+                    self.assertEqual([note for note in bracket["note"].split("; ") if note.startswith(prefix)],
+                                     [prefix + reason for reason in reasons])
 
         with (corners / "sustained-hot-gear/trips.csv").open() as fh:
             combined = next(r for r in csv.DictReader(fh) if target(r))

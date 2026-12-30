@@ -116,11 +116,17 @@ settings settle at the same width.
 
 At hot `res_wcs`, 50 MHz, REF leading, replaying TRAP/PULSE alone gives the
 settled assertion bounds `[NA, 0.13980]`, and replaying GEAR/PWL/`trtol=1`
-alone gives `[0.13480, NA]`. In the combined replay, the two 60 µs attempts
-at 0.13480 end on opposite rails, so the grader excludes that width as a
-conflicting repeat. The combined bracket uses the GEAR IN edge at 0.12990
-and the TRAP OUT edge at 0.13980. It spans 0.990% of `T_ref` inside the
-DR-015 band. The row remains unresolved.
+alone gives `[0.13480, NA]`. At 0.13480 the two 60 µs attempts end on
+opposite rails. The combined replay records this disagreement and selects
+the longer, drive-verified 100 µs TRAP run. It ends OUT with insufficient
+VWIN margin, so the grader excludes that width from the bracket.
+
+Omitting the 60 µs GEAR run removes the rail disagreement and leaves the
+margin failure. Omitting the 100 µs TRAP run leaves the two 60 µs attempts
+as the longest runs, so the grader excludes the width for conflicting
+repeats at equal duration. All three replays use the GEAR IN edge at 0.12990
+and the TRAP OUT edge at 0.13980. The bracket spans 0.990% of `T_ref` inside
+the DR-015 band. The row remains unresolved.
 
 The rail difference at 0.13480 measures sensitivity of the observed endpoint
 to the run settings. Quantifying a shift in the settled trip requires
