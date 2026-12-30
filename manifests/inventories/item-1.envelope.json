@@ -778,19 +778,601 @@
         "exit_status": 0,
         "passed": true
       }
-    ]
+    ],
+    "description": "T1 item 1 (design sources) for sg13g2-pll (#267): the committed xschem schematics and the 12 SPICE netlists exported from them. Each netlist's check is manifests/check_netlist_stamp.py, an xschem-free digest stamp (signoff.yml installs no xschem); the xschem regeneration gate is netlist.yml."
   },
   "provenance": {
-    "klt_version": "0.8.0",
-    "klayout_version": null,
+    "klt_version": "0.10.15",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools==0.10.15",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
-      "path": {
-        "path": "manifests/inventories/item-1.json",
-        "scope": "repo"
-      },
-      "content_hash": "sha256:b832518cc429b638acd79ebb4e0aa198ee8da94e5a65ea79cb70dd5764e0c056"
+      "paths": [
+        {
+          "path": {
+            "path": "design/and_tg.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a3101a5fd50c70bcab05feefd8c92830753152c431c158235bdae9a7c55bcec9"
+        },
+        {
+          "path": {
+            "path": "design/cp.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7c87b60e6928c6a2eb305e85821ce3f8726548e562f70023e602e08e6845ddb5"
+        },
+        {
+          "path": {
+            "path": "design/cp_dumpbuf.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:6228a831f3fe045294e3617c200916a68e5ac2672f75469dae2ead468dee0451"
+        },
+        {
+          "path": {
+            "path": "design/cp_leg_n.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:c869a2658c7ce4d57a7247a503dc9542e4ddc18b5ecaa6113af0bb66fd10b2d8"
+        },
+        {
+          "path": {
+            "path": "design/cp_leg_p.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:5f351e235d58cf1d91da86d8e2560bc64bfccb4d0fb918b2c72d959759881a5c"
+        },
+        {
+          "path": {
+            "path": "design/delaywin_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a8d67f7b1847ee170efb45bced8a9a033205831ccf342d991e579abaef4f8d72"
+        },
+        {
+          "path": {
+            "path": "design/dff_dynamic_tg.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:81a0819e1b3716c8450c864023315c257f22775410ba5e7e445f9c7924b134be"
+        },
+        {
+          "path": {
+            "path": "design/dff_tg_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:81df47990458f60ff6073bc4bc1f04aebfb08a65cbc04f1cbc2be5b30c5ab04b"
+        },
+        {
+          "path": {
+            "path": "design/dff_tg_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:00fe768da82101c45733c30cc21dd8be574922677170d66eb397b0451584d80e"
+        },
+        {
+          "path": {
+            "path": "design/dff_tspc.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:9f5fcdc02af1a6e65970f1cfc566612d9c90b267bd9b775e3e5ca2ff966909d8"
+        },
+        {
+          "path": {
+            "path": "design/div23_cell.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:2f51152571cafd5afb2ae877a39a3373903e190123a74c97a3ea36e458e654cd"
+        },
+        {
+          "path": {
+            "path": "design/div23_cell_fast.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:72073bddc0685beeb821b09b24e99611df34ce5d27ca798459380fcc2c035afe"
+        },
+        {
+          "path": {
+            "path": "design/div23_cell_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab"
+        },
+        {
+          "path": {
+            "path": "design/divider_chain.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:fcf2b8453e6300ef1f88aed620d16f03ee75e6088ebf87167ecd753bb9ed0e97"
+        },
+        {
+          "path": {
+            "path": "design/edgedet.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:ebb49a2ae24fa33b1fd2363d316bb93f7d9f00e687903e59ec88dacffa82c79f"
+        },
+        {
+          "path": {
+            "path": "design/inv1p25x_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:58e2fa31de7dcbd01d850fb96a51c25dbdc298b023b18284c681ce7b41a610c3"
+        },
+        {
+          "path": {
+            "path": "design/inv2x_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:1347b87e212d8b2b5da92ad08dcdd844cee73d9bb95d799d3f55edfde1ea5fa7"
+        },
+        {
+          "path": {
+            "path": "design/inv_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:bd62c12aaac492a4f7eeade395fc1204a9f5d7857ef1417811a12f752592023f"
+        },
+        {
+          "path": {
+            "path": "design/lock_detector.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:6e5715a821383fcb81cd9685d60cc261c613cf5922c92b01bb61229033daad21"
+        },
+        {
+          "path": {
+            "path": "design/loop_filter.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7308eb6e036edb500db7e1df1dd8debba271d68c3d79d586b77daf16921a14f1"
+        },
+        {
+          "path": {
+            "path": "design/nand2_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7a17cf6dd3b9b8e43e52327dcec4cd61690af4ef84b32f28ca276b5a7b655172"
+        },
+        {
+          "path": {
+            "path": "design/nand2_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:83fc13bd95e582f0a0185603b98164ab4af7bf2cd77ac4a9318e3ba826670754"
+        },
+        {
+          "path": {
+            "path": "design/nand3_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:9d54c35ba671aa2d72b3a06d9ed4bf8b9f3457aee995dbb52c4e95145e58253a"
+        },
+        {
+          "path": {
+            "path": "design/nand3_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:70f4944b0720085de86263f3003acf5d295406d8c642e93c227f7bc922ae6aab"
+        },
+        {
+          "path": {
+            "path": "design/netlist/cp.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:fae22c5b17ba8fcd0da05cfd21e81afc9620b7abff5822d19f8c58357ca5ad70"
+        },
+        {
+          "path": {
+            "path": "design/netlist/divider_chain.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7254ae5f173a39c2cb8ee160a41b6cf4000989a4f29a5e7fda819085b31b4a94"
+        },
+        {
+          "path": {
+            "path": "design/netlist/lock_detector.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:80dc8dc951d39f49e3341b2ff6afbfe226b5429f4394cd43b116687d83c6e807"
+        },
+        {
+          "path": {
+            "path": "design/netlist/loop_filter.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0cfada0b4c37599aac0b0ed7feb559eafb32096e0a728a1114d4689e191ef8b8"
+        },
+        {
+          "path": {
+            "path": "design/netlist/pfd.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8b5ae8e272b9607baceee735f7fbf8d83c5d02d48c061bf0d1b6ef5c137bd888"
+        },
+        {
+          "path": {
+            "path": "design/netlist/vco.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:f1b9be3ce51e1f2bd45f460b93a8730d3902fb132a748f8eaa6109d996b2a129"
+        },
+        {
+          "path": {
+            "path": "design/nor2_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:27cacafbfca85efae70eae2a2219bd704b2478e5840f32c04a2770addf5a4ffa"
+        },
+        {
+          "path": {
+            "path": "design/nor2_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:4a1b07c3202119329a98e66ada7417ba5cb9b9e879495dd88887971dbf35f699"
+        },
+        {
+          "path": {
+            "path": "design/pfd.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:9c212101ff94af71384f9970ebb829cb6d132c7e652829cae456185d86a91d5a"
+        },
+        {
+          "path": {
+            "path": "design/schmitt_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:353693a373f4040d036f8319b2847f3cc2d31189730d86c09a9c0f3cf418804b"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/and_tg.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:35dc45a943606100077ef2f2456c2fef6e7e53461e917cd150e9bde311af6465"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/cp.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:35bf4696b602435021118682726a2cc799c8e537872080f10d17eeffafa89cac"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/cp_dumpbuf.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:79d0436bf4df480ba6a1589208d9c1d3e5966c405d095624b3d94ef6e12af934"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/cp_leg_n.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:1ff0958afebbe96e7ac7190aaebf197f530b08638f7a1e87f181f43c0ab0a106"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/cp_leg_p.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:6c2049a2b41872e840415f7386162d1ea361209b74f542ffd8191b088f2bf1ac"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/delaywin_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7db30f3031bcf2c53aea3dbce63a86546f50637d903d137ed63361254e4d3fcf"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/dff_dynamic_tg.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:4a15029b91cda8aad5726ad0fa40741aafe51c5db61d9ce08e24a4833cac004c"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/dff_tg_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:c73daada1dc4367bb163bd10cfdcc3464c33c97a860d816155185003584b0cc6"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/dff_tg_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:9b5de29b1203ac1605b61ed2c8843a96ec72ffc5217bbe02ae2d3474516ce76d"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/dff_tspc.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:ac2676016a41073339f7193d46c9fa9adcdbd4efcf76095de5ddd3b796a15e48"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/div23_cell.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:1a42064b6bf67419b97de6e542aaccb0bae1f8577f5743a50112987ff28231f8"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/div23_cell_fast.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:7a404f792e14fb082a146e31a6ebfcc5d85a0a3dc6147f43ff57c4436376aa6e"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/div23_cell_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/divider_chain.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:5eb58cc1eac83aea6c25b1bb79a58763a9c71eb3e012aa09fc33bbe5fe29a9e1"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/edgedet.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:ac11ef1a19332668e7e0f30915e7f4d6d1a3e6666899332abd49f1ac77912f3a"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/inv1p25x_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0930289353bb49041c81263fcb17f48a7880fc4cfe29ca5a6ecde404201c35b0"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/inv2x_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0b93e4639c8102105b4a6259f3bd4a47738092c1b72fa220aadb096b5738dd3f"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/inv_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:de71d6fed884437bedfde92a306d5d15636df27a8b4687f592404dfaa399c1bb"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/lock_detector.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:476bf4cab834d543d9994923720dce753221cb1468e57d76bd816e95564c34be"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/loop_filter.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:ffb6f6422498819aeb59e448442b66646af7f84c945849a778a50d3f39bc75c5"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/nand2_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:370a3745f45bed18991356f95031a53f633b3151215cf33643db4e1969d0b7bd"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/nand2_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:d1c3a92a886310086ecf899f36408212aec0c1b0976ad8e8ed9137c6f2d527f2"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/nand3_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:54116fd05c0ac3c265363e8f9655b6b72385da2b01e7e57ce45890f89273a04a"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/nand3_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:cb7892e5f3befd48b4dd341c78dc0803632ab2a45cd743898c53cf97e1f5afe8"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/netlist/cp.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:f2f1e8887861508d3aea27f2830a7bc86dc708ee0d63b8d0e5161fd8d5e45a75"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/netlist/divider_chain.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:38d700beef5fe89011d398b9cf34fd32a25e2c93d65fe20843bad01cd9e92d4c"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/netlist/lock_detector.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0730a067c2a37041a1814be8d31177986da1d0b0c5583f8ca0b04986e27cc1a9"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/netlist/loop_filter.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:0a3f551bffdbc76388011d873b85f159ad066489b09970600495e255edd6724d"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/netlist/pfd.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:c4a848e83ceeb1f8440609b629575b4266bf72eb1c3f2a308882ed7a99597587"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/netlist/vco.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:cbca345d40c5be4b8c8686451c53304600b29fbde6b0349c8d306e11092435c8"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/nor2_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:eaf5b137e2a10541cba31725f9237c853b3e08d368236d45dbeae514e0b42c19"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/nor2_hv_first.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:dd0c20bc782d25350f47be94af457eaefe3c84a3a4df90563a1ec991c8b271f9"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/pfd.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:dbe8733d677c01fde127d8953d04cbac2e84495a7b4c2094af41c15f29bf8425"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/schmitt_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:974c3f5900fe5ce88a7cd1e127e21bcf93faf95b0debeff625a4efbce59d6a1a"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/srlatch.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:9c08ce8abf5a2fa19ef3fbbd16d7ecd88a7ab1ab35b9c61a19f1efadc60c906b"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/swallow_aoi31.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:fb5aef0c768c24eecee0252e4ed5d879e7554a140b490ffabc0467f5bd598ce2"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/tgate_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:666b91e4c60beda5c943fb0b5514702fada90d36c5c67e85c4f61e2ccf4607a3"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/vco.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8536d84f89ead174da356302d11b682d8b85c56937b62e5c1a7c028f517fffb2"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/vco_bias.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a35b5d9da51396c051f97d5cbf2dc97367e7db37fdf616ffb32529efacc30e15"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/vco_stage.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a4de1313208033847dcc5f008b77b70579577d8e515f07c7bb6cec9ee49f25da"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/xor2_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:fe3c2bdc7111b40dbd3c729b7193f0cf5b7f13c82b9aab1988df6c6c5bd1673a"
+        },
+        {
+          "path": {
+            "path": "design/srlatch.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:84817826b6ae7777ec976b8f1879fab15e4713f11ad6415eadc3f48c075a25d3"
+        },
+        {
+          "path": {
+            "path": "design/swallow_aoi31.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:74df8aa8cd45ada83155aca5ed844c1fc9e3dab50db946e7ec582718ec9d80b9"
+        },
+        {
+          "path": {
+            "path": "design/tgate_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:b2df3bb6a974b0454a302cd2b667f7fff816ebbe98d1ced4bc1b198b05490480"
+        },
+        {
+          "path": {
+            "path": "design/vco.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:4b57eb14abbe99d8e351f1104f81947bdab2dca4773a18f02da36b7014ac61f0"
+        },
+        {
+          "path": {
+            "path": "design/vco_bias.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:32b774c6d46890864760ad3edd462cc34f2a98946c944014b3f0a341ee5d093c"
+        },
+        {
+          "path": {
+            "path": "design/vco_stage.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:b503d29cb0d9fc6a8991de6bbc591c065b102bf321f84614f4ce86b9b6e9775c"
+        },
+        {
+          "path": {
+            "path": "design/xor2_hv.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:6abbc19f67575528e8218663e9334abea6f16d2150246e8c7b8cc186160af81f"
+        },
+        {
+          "path": {
+            "path": "manifests/inventories/item-1.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:b832518cc429b638acd79ebb4e0aa198ee8da94e5a65ea79cb70dd5764e0c056"
+        }
+      ],
+      "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79"
     }
   }
 }

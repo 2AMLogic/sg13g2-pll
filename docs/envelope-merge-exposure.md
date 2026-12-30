@@ -96,7 +96,7 @@ with the CI pins before staging the resolution.
 inventory=manifests/inventories/item-10.json
 envelope=manifests/inventories/item-10.envelope.json
 attest() {
-    uvx --from klayout-tools==0.8.0 --with klayout==0.30.12 \
+    uvx --from klayout-tools==0.10.15 --with klayout==0.30.14 \
         klt signoff --attest 10 --inventory "$inventory" "$@"
 }
 attest -o "$envelope" && attest --check "$envelope" && git add -- "$envelope"

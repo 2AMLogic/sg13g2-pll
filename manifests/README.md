@@ -87,12 +87,14 @@ record used for the latest PEX measurement.
 
 ### Item 3 — DRC clean: `met` (both partition rows), with the coverage disclosure the grader cannot check
 
-The manifest's `"3"` entry is command-backed: `klt drc` runs live on
-`pll_divider_chain.gds` with the curated `sg13cmos5l` deck, so CI re-grades
-against the artifact as committed, not against a file's say-so.
+The manifest's `"3.analog"` and `"3.digital"` entries are command-backed:
+`klt drc` runs live with the curated `sg13cmos5l` deck on
+`pll_lock_detector.gds` (analog) and `pll_divider_chain.gds` (digital), so CI
+re-grades against the artifacts as committed, not against a file's say-so.
+The analog sample is the stream `2.analog`, `4.analog` and `11.analog` cite;
+klt 0.10.15 grades item 2 `layout_stream_mismatch` otherwise (#756).
 
-- **Scope disclosure.** Item 3 is kind-independent, so one `met` citation
-  renders **both** partition rows. The block has **no chip-level top GDS**
+- **Scope disclosure.** Each partition row samples one block. The block has **no chip-level top GDS**
   (DR-004), so the claim the row carries is: *every composed sub-block is
   drawn and DRC-checkable at the pinned deck*. All six are DRC-clean today
   — one shared record directory holds the six committed per-block runs
@@ -100,10 +102,10 @@ against the artifact as committed, not against a file's say-so.
   vco,divider_chain,lock_detector,loop_filter}.json`, `status: clean`,
   `violation_count` 0; the divider's is the #519 sized layout, whose 60
   device groups and block were each drawn clean — RECORD-010 section 9) —
-  the mechanically graded citation is one of them, re-run live.
+  the mechanically graded citations are two of them, re-run live.
 - **Sibling-record check (`manifests/check_drc_coverage.py`).** The live
-  command re-runs the divider only, so the other five blocks are not
-  re-graded. The item-10 inventory's DRC check (negative tests in
+  commands re-run the lock detector and divider only, so the other four blocks
+  are not re-graded. The item-10 inventory's DRC check (negative tests in
   `manifests/test_check_drc_coverage.py`, run on temporary copies) resolves the
   authoritative six-block record from the manifest's LVS/layout citations
   (`20261225-163316-cc8284e2` since #356, still using the #519 divider GDS)
@@ -113,27 +115,33 @@ against the artifact as committed, not against a file's say-so.
   `pll_<block>.gds`, and a `coverage` object that still carries the
   `rules_skipped` and `layers_in_stream_without_rules` disclosures (they may
   be non-empty; the starter deck is not required to be complete, and this is
-  not a foundry-signoff claim). It also verifies the live item-3 command's
-  divider GDS hash equals both the citation's `content_hash` and the record's
-  divider GDS. A new layout revision therefore needs fresh matching
+  not a foundry-signoff claim). It also verifies each live item-3 command's
+  GDS hash equals both the citation's `content_hash` and the record's GDS for
+  that block, and that `3.analog` runs on the stream `2.analog` attests. A new layout revision therefore needs fresh matching
   DRC evidence; historical records are never edited.
-- **Coverage gaps, quoted from the cited envelope** (item 3 requires these
-  disclosed, never hidden behind "clean"):
-  - `layers_in_stream_without_rules`:
-    `6/0` Cont, `7/0` nSD, `8/2` Metal1.pin, `14/0` pSD, `30/2`
-    Metal3.pin, `31/0` NWell, `31/2` NWell.pin, `44/0` ThickGateOx —
-    marker/pin/implant layers the curated `sg13cmos5l` deck has **no rule
-    for** (the deck's DRC scope is `Activ/GatPoly/Metal1/Via1/Metal2/Vian/
-    Metal3/TopVia1/TopMetal1` geometry: deck scope `5.5 Activ`, `5.8
-    GatPoly`, `5.16 Metal1`, `5.19 Via1`, `5.17 Metaln`, `5.20 Vian`,
-    `5.21 TopVia1`, `5.22 TopMetal1`).
-  - `rules_skipped`: `metal3.enclosing.via3.1`,
-    `metal4.{enclosing.topvia1.1,space.1,width.1}`,
-    `topmetal1.{enclosing.topvia1.1,space.1,width.1}`,
-    `topvia1.{space.1,width.1}`, `via3.{space.1,width.1}` — deck rules
-    with **no drawn geometry at those levels in this stream**, so the deck
-    itself skips them. The block routes supplies/signal on Metal1–Metal3
-    only.
+- **Coverage gaps, quoted from the two live citations** in
+  [`sg13g2-pll.tier-report.json`](sg13g2-pll.tier-report.json) (klt 0.10.15;
+  item 3 requires these disclosed, never hidden behind "clean"). "Clean"
+  means clean against the rules the curated `sg13cmos5l` starter deck has,
+  and nothing more.
+  - `deck_scope`, the same for both rows: `5.1 NWell`, `5.5 Activ`,
+    `5.8 GatPoly`, `5.16 Metal1`, `5.17 Metaln`, `5.19 Via1`, `5.20 Vian`,
+    `5.21 TopVia1`, `5.22 TopMetal1`, and the curated `Via1`, `Via2` and
+    `Via3` upper-landing containment checks.
+  - `layers_in_stream_without_rules` (drawn layers the deck has no rule for):
+    - `3.analog` (`pll_lock_detector.gds`): `8/2` Metal1.pin, `28/0`, `30/2`
+      Metal3.pin, `31/2` NWell.pin, `63/0`, `99/39`, `111/0`, `128/0`,
+      `160/0`.
+    - `3.digital` (`pll_divider_chain.gds`): `8/2` Metal1.pin, `30/2`
+      Metal3.pin, `31/2` NWell.pin.
+  - `rules_skipped` (deck rules the run did not apply):
+    - `3.analog`: `metal4.enclosing.topvia1.1`,
+      `topmetal1.{enclosing.topvia1.1,space.1,width.1}`,
+      `topvia1.{space.1,width.1}`.
+    - `3.digital`: `metal3.enclosing.via3.1`,
+      `metal4.{enclosing.topvia1.1,enclosing.via3.1,space.1,width.1}`,
+      `topmetal1.{enclosing.topvia1.1,space.1,width.1}`,
+      `topvia1.{space.1,width.1}`, `via3.{space.1,width.1}`.
 
 ### Items 1 and 2 — design sources and layout: both `met`; item 1 from a `klt signoff --attest 1` envelope (#267)
 
@@ -147,8 +155,10 @@ inventory [`inventories/item-1.json`](inventories/item-1.json). Its `sources`
 list contains 70 schematics, 35 per PDK tree including the five cells added
 for DR-019. Its `derived` list contains 12 netlists, 6 per tree. The
 envelope hashes every source and netlist, so a drifted schematic or netlist fails
-`klt signoff --attest 1 --check` in `signoff.yml`. Item 2 still accepts native
-citations and is unchanged.
+`klt signoff --attest 1 --check` in `signoff.yml`. Since klt 0.9.0 the envelope
+also lists them in `provenance.input.paths`, which the grader requires; the
+manifest pins that list's rollup hash (not the inventory file's hash). Item 2
+still accepts native citations and is unchanged.
 
 **Disclosed gap: no xschem in `signoff.yml`.** Each derived netlist's freshness
 `check` is the offline [`check_netlist_stamp.py`](check_netlist_stamp.py): it
@@ -580,7 +590,7 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     still drawn). This needs the box selectors of klayout-tools#2540, which
     postdate the grading build. #195 produced cp's ERC report with
     `klt 0.6.0+g1eb3e4bfd0f5` for that reason; **since #683 it is produced by
-    the repo's pinned `klt 0.8.0`**, which carries the selectors (pinned per
+    the then-pinned `klt 0.8.0`**, which carries the selectors (pinned per
     block with its bundled deck hash in `check_erc_coverage.py`'s
     `BLOCK_BUILD`), never by `e6284fbe62e2`. The boxes moved with the redraw
     (the PSRC pair is now `cp_pfet_w9_l0p5`), and the #683 record keeps three
@@ -591,7 +601,7 @@ inferred, not the pin). Re-extraction and the `klt pex` run are filed as
     one `erc.missing_tie` on the PSRC well. Well-to-well spacing was not
     checked by the curated deck at the grading build (klayout-tools#3012 —
     closed 2026-10-16 via PR #3570, present at this repo's
-    `klayout-tools==0.8.0` pin, where the deck now also checks the
+    `klayout-tools==0.8.0` pin of that date, where the deck now also checks the
     different-net `NW.b1` itself as net-aware `nwell.space.2`,
     klayout-tools#3572). A caller-side
     probe measures it at 7.36 um against `NW.b1` = 1.80 um.
@@ -850,28 +860,47 @@ The grade is meaningful only tied to the build that produced it — the
 committed `build` block of [`sg13g2-pll.tier-report.json`](sg13g2-pll.tier-report.json):
 
 ```
-klt 0.8.0  (klayout-tools==0.8.0 from PyPI, tag v0.8.0 = c572046be644,
-dirty: false, grading_ruleset_id: sha256:46c446d8…)
+klt 0.10.15  (klayout-tools==0.10.15 from PyPI, tag v0.10.15 = 1b91a1d15f44,
+dirty: false, grading_ruleset_id: sha256:cbefc130…), KLayout 0.30.14
 ```
 
-a release containing the `klt signoff --attest` producer (klayout-tools#2844,
-needed for item 10) and still accepting the RFC 6901 `"pointer"` bindings
-(klayout-tools#2376) that the item-4 citations use. The #266 bump moved from
-`e6284fbe62e2` (klt 0.6.0, KLayout 0.30.10) to `44cc42323184` (KLayout
-0.30.12, from that commit's `uv.lock`).
+The first published release with both `klt signoff --attest ... --records` and
+`--resolve` (#756), needed for mergeable item-10 records (#550).
 
-**Rows that moved at the #266 bump** (committed report before and after,
-row by row on id, partition, status, reason): `10.analog` and `10.digital`
-`unmet/no_evidence` to `met` (the goal); `1.analog` and `1.digital` `met` to
-`unmet/wrong_kind` (a consequence of the tool, not of any artifact change:
-classified at `67e684ed`, the merge of klayout-tools#2844, and the grade does
-not move at `67e684ed~1`, which has no producer; no commit that has the
-`--attest` producer keeps item 1 `met` on a native citation). Every other row
-is identical, including the `1`/`2`/`3`/`4`/`7`/`11` rows that stay `met` and
-`5`/`6`/`8`/`9` that stay `unmet/no_evidence`; T2-T4 stay
-`tier_not_supported`. Top-level fields that moved: `build` and
-`source_doc_content_hash` (the checklist doc changed upstream; the 22-item
-denominator is unchanged).
+**Rows at the 0.8.0 to 0.10.15 bump**, by item and partition. "Pin only" is
+0.10.15 grading the 0.8.0-era evidence; "now" is the committed report.
+
+| Item | Partition | 0.8.0 base | Pin only | Now |
+| --- | --- | --- | --- | --- |
+| 1 | analog, digital | met | unmet `provenance_narrower_than_attested` | met |
+| 2 | analog | met | unmet `layout_stream_mismatch` | met |
+| 2 | digital | met | met | met |
+| 3 | analog, digital | met | met | met |
+| 4 | analog | met | met | met |
+| 4 | digital | unmet `no_evidence` | same | same |
+| 5 | analog, digital | unmet `no_evidence` | same | same |
+| 6 | analog | unmet `undersized_sample` | same | same |
+| 6 | digital | unmet `no_evidence` | same | same |
+| 7 | analog | met | met | met |
+| 7 | digital | unmet `no_evidence` | same | same |
+| 8 | analog, digital | unmet `no_evidence` | same | same |
+| 9 | analog, digital | unmet `no_evidence` | same | same |
+| 10 | analog, digital | met | met | met |
+| 11 | analog | met | met | met |
+| 11 | digital | unmet `no_evidence` | same | same |
+
+- **Item 1:** the envelope bound only the inventory file
+  (`provenance.input.path`); klt 0.9.0 requires every attested member in
+  `provenance.input.paths` (klayout-tools#4764). Regenerated: 94/94 checks, all
+  70 sources and 12 netlists bound.
+- **Item 2 analog:** `2.analog` attests the lock detector stream, but the
+  single `3` citation ran DRC on the divider. That was a citation defect, not
+  the divider staleness #735 tracks. `3.analog` now runs on the lock detector
+  (clean).
+
+The total stays 11 of 22, `tier: null`; T2-T4 stay `tier_not_supported`. The
+report gains `unmet_reason_counts`, and the checklist text and
+`source_doc_content_hash` changed upstream.
 
 The previous pins' history: `b15edf5e3a2e` (klt 0.5.0) had no `pointer`
 support, so it could not grade the item-4 citations; the PyPI `0.5.0`
@@ -888,14 +917,14 @@ only changes are `4.analog` and `4.digital` going `unmet/no_evidence` to
 extra ERC tie reasons, which do not affect these rows.
 
 Install the grader from the pinned PyPI release (a release build reports a
-bare `klt 0.8.0`; a `git+https://…@<commit>` build reports a dev version that
-does not satisfy `==0.8.0`, klayout-tools#2823):
+bare `klt 0.10.15`; a `git+https://…@<commit>` build reports a dev version that
+does not satisfy `==0.10.15`, klayout-tools#2823):
 
 ```bash
 python3 -m venv /tmp/klt-venv
-# klayout pinned to the version klayout-tools 0.8.0 itself resolves
-/tmp/klt-venv/bin/pip install -q "klayout==0.30.12" "klayout-tools==0.8.0"
-/tmp/klt-venv/bin/klt --version   # klt 0.8.0
+# klayout pinned to the version klayout-tools 0.10.15 was tested against
+/tmp/klt-venv/bin/pip install -q "klayout==0.30.14" "klayout-tools==0.10.15"
+/tmp/klt-venv/bin/klt --version   # klt 0.10.15
 ```
 
 and the committed report is reproduced with the grade re-run from the
