@@ -11,20 +11,23 @@ sg13_hv_pmos), per spec/decision-records/DR-002-supply-device-flavor.md
 Connectivity is label-driven (lab_pin stubs on every device terminal),
 matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.
+Issue #735 (DR-024): every device in this cell is drawn at the 3.3 V minimum gate
+length, 0.45 um NFET and 0.40 um PFET. L = 0.5 um figures quoted above are the
+sizing DR-019 landed with.
 }
 G {}
 K {}
 V {}
 S {}
 E {}
-C {tgate_hv.sym} 0 0 0 0 {name=XTG}
+C {tgate_hv_lmin.sym} 0 0 0 0 {name=XTG}
 C {lab_pin.sym} -40 -40 0 0 {name=l1 lab=Q}
 C {lab_pin.sym} 40 0 0 0 {name=l2 lab=Y}
 C {lab_pin.sym} -40 0 0 0 {name=l3 lab=P}
 C {lab_pin.sym} -40 40 0 0 {name=l4 lab=PB}
 C {lab_pin.sym} -20 -120 0 0 {name=l5 lab=VDD}
 C {lab_pin.sym} 20 120 0 0 {name=l6 lab=VSS}
-C {sg13g2_pr/sg13_hv_nmos.sym} 200 100 0 0 {name=MN model=sg13_hv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_nmos.sym} 200 100 0 0 {name=MN model=sg13_hv_nmos w=2u l=0.45u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 220 70 0 0 {name=l7 lab=Y}
 C {lab_pin.sym} 180 100 0 0 {name=l8 lab=PB}
 C {lab_pin.sym} 220 130 0 0 {name=l9 lab=VSS}

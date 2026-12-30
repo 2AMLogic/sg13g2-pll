@@ -1001,7 +1001,7 @@ The build drew all 45 devices, passed block DRC and matched LVS.
 `34262859ec52a5cbfe7fb3a7556e6b00cf8ccf0fb7bd72b1c3f27378585da8ef`.
 Analog T1 item 7 cites the [PEX measurement on this GDS](../../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md).
 `reports/LATEST` names the six-block record used for the other blocks.
-The DR-019 divider redraw is in [20261230-122639-870e62d1](reports/20261230-122639-870e62d1/record.md). The extracted nine-corner qualification remains open in #735.
+The DR-019 divider redraw is in [20261230-122639-870e62d1](reports/20261230-122639-870e62d1/record.md). The DR-024 minimum-length redraw, which `reports/LATEST` now names, is in [20261230-155727-357e023a](reports/20261230-155727-357e023a/record.md); it was built with `--vco-floorplan locality`. The extracted nine-corner qualification remains open in #735.
 
 | Compose metric | `20261225-163316-cc8284e2` | `20261229-092856-fae7711e-vco` | this record |
 |---|---:|---:|---:|

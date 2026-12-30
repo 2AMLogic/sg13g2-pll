@@ -15,58 +15,61 @@ sg13_hv_pmos), per spec/decision-records/DR-002-supply-device-flavor.md
 Connectivity is label-driven (lab_pin stubs on every device terminal),
 matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.
+Issue #735 (DR-024): every device in this cell is drawn at the 3.3 V minimum gate
+length, 0.45 um NFET and 0.40 um PFET. L = 0.5 um figures quoted above are the
+sizing DR-019 landed with.
 }
 G {}
 K {}
 V {}
 S {}
 E {}
-C {sg13g2_pr/sg13_hv_pmos.sym} 0 -100 0 0 {name=MP1 model=sg13_hv_pmos w=5u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_pmos.sym} 0 -100 0 0 {name=MP1 model=sg13_hv_pmos w=5u l=0.4u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 20 -70 0 0 {name=l1 lab=MP}
 C {lab_pin.sym} -20 -100 0 0 {name=l2 lab=D}
 C {lab_pin.sym} 20 -130 0 0 {name=l3 lab=VDD}
 C {lab_pin.sym} 20 -100 0 0 {name=l4 lab=VDD}
-C {sg13g2_pr/sg13_hv_pmos.sym} 150 -100 0 0 {name=MP2 model=sg13_hv_pmos w=5u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_pmos.sym} 150 -100 0 0 {name=MP2 model=sg13_hv_pmos w=5u l=0.4u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 170 -70 0 0 {name=l5 lab=M}
 C {lab_pin.sym} 130 -100 0 0 {name=l6 lab=CK}
 C {lab_pin.sym} 170 -130 0 0 {name=l7 lab=MP}
 C {lab_pin.sym} 170 -100 0 0 {name=l8 lab=VDD}
-C {sg13g2_pr/sg13_hv_nmos.sym} 0 100 0 0 {name=MN1 model=sg13_hv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_nmos.sym} 0 100 0 0 {name=MN1 model=sg13_hv_nmos w=2u l=0.45u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 20 70 0 0 {name=l9 lab=M}
 C {lab_pin.sym} -20 100 0 0 {name=l10 lab=D}
 C {lab_pin.sym} 20 130 0 0 {name=l11 lab=VSS}
 C {lab_pin.sym} 20 100 0 0 {name=l12 lab=VSS}
-C {sg13g2_pr/sg13_hv_pmos.sym} 300 -100 0 0 {name=MP3 model=sg13_hv_pmos w=5u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_pmos.sym} 300 -100 0 0 {name=MP3 model=sg13_hv_pmos w=5u l=0.4u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 320 -70 0 0 {name=l13 lab=S}
 C {lab_pin.sym} 280 -100 0 0 {name=l14 lab=CK}
 C {lab_pin.sym} 320 -130 0 0 {name=l15 lab=VDD}
 C {lab_pin.sym} 320 -100 0 0 {name=l16 lab=VDD}
-C {sg13g2_pr/sg13_hv_nmos.sym} 150 100 0 0 {name=MN2 model=sg13_hv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_nmos.sym} 150 100 0 0 {name=MN2 model=sg13_hv_nmos w=2u l=0.45u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 170 70 0 0 {name=l17 lab=S}
 C {lab_pin.sym} 130 100 0 0 {name=l18 lab=M}
 C {lab_pin.sym} 170 130 0 0 {name=l19 lab=SN}
 C {lab_pin.sym} 170 100 0 0 {name=l20 lab=VSS}
-C {sg13g2_pr/sg13_hv_nmos.sym} 300 100 0 0 {name=MN3 model=sg13_hv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_nmos.sym} 300 100 0 0 {name=MN3 model=sg13_hv_nmos w=2u l=0.45u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 320 70 0 0 {name=l21 lab=SN}
 C {lab_pin.sym} 280 100 0 0 {name=l22 lab=CK}
 C {lab_pin.sym} 320 130 0 0 {name=l23 lab=VSS}
 C {lab_pin.sym} 320 100 0 0 {name=l24 lab=VSS}
-C {sg13g2_pr/sg13_hv_pmos.sym} 450 -100 0 0 {name=MP4 model=sg13_hv_pmos w=5u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_pmos.sym} 450 -100 0 0 {name=MP4 model=sg13_hv_pmos w=5u l=0.4u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 470 -70 0 0 {name=l25 lab=QB}
 C {lab_pin.sym} 430 -100 0 0 {name=l26 lab=S}
 C {lab_pin.sym} 470 -130 0 0 {name=l27 lab=VDD}
 C {lab_pin.sym} 470 -100 0 0 {name=l28 lab=VDD}
-C {sg13g2_pr/sg13_hv_nmos.sym} 450 100 0 0 {name=MN4 model=sg13_hv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_nmos.sym} 450 100 0 0 {name=MN4 model=sg13_hv_nmos w=2u l=0.45u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 470 70 0 0 {name=l29 lab=QB}
 C {lab_pin.sym} 430 100 0 0 {name=l30 lab=CK}
 C {lab_pin.sym} 470 130 0 0 {name=l31 lab=QN}
 C {lab_pin.sym} 470 100 0 0 {name=l32 lab=VSS}
-C {sg13g2_pr/sg13_hv_nmos.sym} 600 100 0 0 {name=MN5 model=sg13_hv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_hv_nmos.sym} 600 100 0 0 {name=MN5 model=sg13_hv_nmos w=2u l=0.45u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 620 70 0 0 {name=l33 lab=QN}
 C {lab_pin.sym} 580 100 0 0 {name=l34 lab=S}
 C {lab_pin.sym} 620 130 0 0 {name=l35 lab=VSS}
 C {lab_pin.sym} 620 100 0 0 {name=l36 lab=VSS}
-C {inv_hv.sym} 800 0 0 0 {name=XIQ}
+C {inv_hv_lmin.sym} 800 0 0 0 {name=XIQ}
 C {lab_pin.sym} 760 0 0 0 {name=l37 lab=QB}
 C {lab_pin.sym} 840 0 0 0 {name=l38 lab=Q}
 C {lab_pin.sym} 780 -40 0 0 {name=l39 lab=VDD}

@@ -10,37 +10,40 @@ sg13_hv_pmos), per spec/decision-records/DR-002-supply-device-flavor.md
 Connectivity is label-driven (lab_pin stubs on every device terminal),
 matching the gf180-pll/sky130-pll fleet convention documented in
 design/README.md.
+Issue #735 (DR-024): every device in this cell is drawn at the 3.3 V minimum gate
+length, 0.45 um NFET and 0.40 um PFET. L = 0.5 um figures quoted above are the
+sizing DR-019 landed with.
 }
 G {}
 K {}
 V {}
 S {}
 E {}
-C {inv_hv.sym} 0 0 0 0 {name=XICK}
+C {inv_hv_lmin.sym} 0 0 0 0 {name=XICK}
 C {lab_pin.sym} -40 0 0 0 {name=l1 lab=CK}
 C {lab_pin.sym} 40 0 0 0 {name=l2 lab=CKB}
 C {lab_pin.sym} -20 -40 0 0 {name=l3 lab=VDD}
 C {lab_pin.sym} 20 40 0 0 {name=l4 lab=VSS}
-C {tgate_hv.sym} 200 0 0 0 {name=XMASTER}
+C {tgate_hv_lmin.sym} 200 0 0 0 {name=XMASTER}
 C {lab_pin.sym} 160 -40 0 0 {name=l5 lab=D}
 C {lab_pin.sym} 240 0 0 0 {name=l6 lab=M}
 C {lab_pin.sym} 160 0 0 0 {name=l7 lab=CKB}
 C {lab_pin.sym} 160 40 0 0 {name=l8 lab=CK}
 C {lab_pin.sym} 180 -120 0 0 {name=l9 lab=VDD}
 C {lab_pin.sym} 220 120 0 0 {name=l10 lab=VSS}
-C {inv_hv.sym} 400 0 0 0 {name=XIM}
+C {inv_hv_lmin.sym} 400 0 0 0 {name=XIM}
 C {lab_pin.sym} 360 0 0 0 {name=l11 lab=M}
 C {lab_pin.sym} 440 0 0 0 {name=l12 lab=MB}
 C {lab_pin.sym} 380 -40 0 0 {name=l13 lab=VDD}
 C {lab_pin.sym} 420 40 0 0 {name=l14 lab=VSS}
-C {tgate_hv.sym} 600 0 0 0 {name=XSLAVE}
+C {tgate_hv_lmin.sym} 600 0 0 0 {name=XSLAVE}
 C {lab_pin.sym} 560 -40 0 0 {name=l15 lab=MB}
 C {lab_pin.sym} 640 0 0 0 {name=l16 lab=S}
 C {lab_pin.sym} 560 0 0 0 {name=l17 lab=CK}
 C {lab_pin.sym} 560 40 0 0 {name=l18 lab=CKB}
 C {lab_pin.sym} 580 -120 0 0 {name=l19 lab=VDD}
 C {lab_pin.sym} 620 120 0 0 {name=l20 lab=VSS}
-C {inv_hv.sym} 800 0 0 0 {name=XIQ}
+C {inv_hv_lmin.sym} 800 0 0 0 {name=XIQ}
 C {lab_pin.sym} 760 0 0 0 {name=l21 lab=S}
 C {lab_pin.sym} 840 0 0 0 {name=l22 lab=Q}
 C {lab_pin.sym} 780 -40 0 0 {name=l23 lab=VDD}

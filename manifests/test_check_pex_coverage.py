@@ -314,7 +314,7 @@ class Pex(unittest.TestCase):
         self.fails("manifest: 7 pinned to", "vco GDS is")
 
     def test_divider_extracted_dut_binding(self):
-        raw = self.root / S / "reports/refresh735/pll_divider_chain.pex.spice"
+        raw = self.root / S / "reports/refresh735/lmin/pll_divider_chain.pex.spice"
         raw.write_bytes(raw.read_bytes() + b"\n")
         self.fails("divider_chain: committed extracted DUT differs")
         raw.unlink()

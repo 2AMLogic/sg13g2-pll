@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 1,
-  "summary": "T1 item 1 (Design sources): 94/94 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 1 (Design sources): 100/100 attestation checks passed (klt signoff --attest)",
   "source": "manifests/inventories/item-1.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 94,
-    "passed_count": 94,
+    "check_count": 100,
+    "passed_count": 100,
     "checks": [
       {
         "check": "present",
         "role": "source",
         "path": "design/and_tg.sch",
         "passed": true,
-        "content_hash": "sha256:a3101a5fd50c70bcab05feefd8c92830753152c431c158235bdae9a7c55bcec9"
+        "content_hash": "sha256:59f863b923b89e0ee732ba16be7c49823dc65eba9f381ca1018d06a592268650"
       },
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "source",
         "path": "design/dff_dynamic_tg.sch",
         "passed": true,
-        "content_hash": "sha256:81a0819e1b3716c8450c864023315c257f22775410ba5e7e445f9c7924b134be"
+        "content_hash": "sha256:a0fe89978b279f3acd1e7ad3dbe0ca4788b501281cc32aa34e4ca4cb293e0f2a"
       },
       {
         "check": "present",
@@ -80,7 +80,7 @@
         "role": "source",
         "path": "design/dff_tspc.sch",
         "passed": true,
-        "content_hash": "sha256:9f5fcdc02af1a6e65970f1cfc566612d9c90b267bd9b775e3e5ca2ff966909d8"
+        "content_hash": "sha256:a2ee167c3dca09c045aec3cce37f2d62ece6492a3e4551c33d6217fc651d55ce"
       },
       {
         "check": "present",
@@ -94,14 +94,14 @@
         "role": "source",
         "path": "design/div23_cell_fast.sch",
         "passed": true,
-        "content_hash": "sha256:72073bddc0685beeb821b09b24e99611df34ce5d27ca798459380fcc2c035afe"
+        "content_hash": "sha256:151c8a6d50c028011af39aa45a3084cb517c2f8bbf3c246096b9a511101695f0"
       },
       {
         "check": "present",
         "role": "source",
         "path": "design/div23_cell_first.sch",
         "passed": true,
-        "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab"
+        "content_hash": "sha256:95db4e6a2403e3acab0fee0b45e83ad223b8849026eef0eced58985c4eac94db"
       },
       {
         "check": "present",
@@ -141,6 +141,13 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/inv_hv_lmin.sch",
+        "passed": true,
+        "content_hash": "sha256:5241d19fbaf13cfa728214f86b36b5148c6f27f962102402c239e33b4c97772a"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/lock_detector.sch",
         "passed": true,
         "content_hash": "sha256:6e5715a821383fcb81cd9685d60cc261c613cf5922c92b01bb61229033daad21"
@@ -165,6 +172,13 @@
         "path": "design/nand2_hv_first.sch",
         "passed": true,
         "content_hash": "sha256:83fc13bd95e582f0a0185603b98164ab4af7bf2cd77ac4a9318e3ba826670754"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand2_hv_lmin.sch",
+        "passed": true,
+        "content_hash": "sha256:6a105c53641e94362d061e3d9b90c13cbebf80b1babc9ddd7694d5db8d544bf1"
       },
       {
         "check": "present",
@@ -213,7 +227,7 @@
         "role": "source",
         "path": "design/sg13cmos5l/and_tg.sch",
         "passed": true,
-        "content_hash": "sha256:35dc45a943606100077ef2f2456c2fef6e7e53461e917cd150e9bde311af6465"
+        "content_hash": "sha256:42915ecb9bb6d32367f321187213c563e229ee9a13287aba30df9a779eb40377"
       },
       {
         "check": "present",
@@ -255,7 +269,7 @@
         "role": "source",
         "path": "design/sg13cmos5l/dff_dynamic_tg.sch",
         "passed": true,
-        "content_hash": "sha256:4a15029b91cda8aad5726ad0fa40741aafe51c5db61d9ce08e24a4833cac004c"
+        "content_hash": "sha256:63cfe33adb5f36f7784da078f42d628feb524408507b0e945ce15a1887c8fc6c"
       },
       {
         "check": "present",
@@ -276,7 +290,7 @@
         "role": "source",
         "path": "design/sg13cmos5l/dff_tspc.sch",
         "passed": true,
-        "content_hash": "sha256:ac2676016a41073339f7193d46c9fa9adcdbd4efcf76095de5ddd3b796a15e48"
+        "content_hash": "sha256:8a5a39ff5d0bcd3b3d300f85750cf1050467c88b082336b858296ecded15f01d"
       },
       {
         "check": "present",
@@ -290,14 +304,14 @@
         "role": "source",
         "path": "design/sg13cmos5l/div23_cell_fast.sch",
         "passed": true,
-        "content_hash": "sha256:7a404f792e14fb082a146e31a6ebfcc5d85a0a3dc6147f43ff57c4436376aa6e"
+        "content_hash": "sha256:dad61f3e47e179d41966fbd6aececb5d3cd8a66539429114b83fc42e9aeb9d21"
       },
       {
         "check": "present",
         "role": "source",
         "path": "design/sg13cmos5l/div23_cell_first.sch",
         "passed": true,
-        "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab"
+        "content_hash": "sha256:95db4e6a2403e3acab0fee0b45e83ad223b8849026eef0eced58985c4eac94db"
       },
       {
         "check": "present",
@@ -337,6 +351,13 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/sg13cmos5l/inv_hv_lmin.sch",
+        "passed": true,
+        "content_hash": "sha256:cfae9853e962429654d71fd1e606c92ccb325b5fc6145352114af9352e22999e"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/sg13cmos5l/lock_detector.sch",
         "passed": true,
         "content_hash": "sha256:476bf4cab834d543d9994923720dce753221cb1468e57d76bd816e95564c34be"
@@ -361,6 +382,13 @@
         "path": "design/sg13cmos5l/nand2_hv_first.sch",
         "passed": true,
         "content_hash": "sha256:d1c3a92a886310086ecf899f36408212aec0c1b0976ad8e8ed9137c6f2d527f2"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/sg13cmos5l/nand2_hv_lmin.sch",
+        "passed": true,
+        "content_hash": "sha256:5f816ec80d8a03e013fda4289e1bc8fc740b2c64739fbd6845d93d0f9228857c"
       },
       {
         "check": "present",
@@ -416,7 +444,7 @@
         "role": "source",
         "path": "design/sg13cmos5l/swallow_aoi31.sch",
         "passed": true,
-        "content_hash": "sha256:fb5aef0c768c24eecee0252e4ed5d879e7554a140b490ffabc0467f5bd598ce2"
+        "content_hash": "sha256:0ed78e8a5b18e6707a17556a30fccf75d6f4f5c836fe1d90c97019481dbfc5f0"
       },
       {
         "check": "present",
@@ -424,6 +452,13 @@
         "path": "design/sg13cmos5l/tgate_hv.sch",
         "passed": true,
         "content_hash": "sha256:666b91e4c60beda5c943fb0b5514702fada90d36c5c67e85c4f61e2ccf4607a3"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/sg13cmos5l/tgate_hv_lmin.sch",
+        "passed": true,
+        "content_hash": "sha256:701e484ca625f1a4165eb79b3c338a909163d2742f943354b8ab029b846e0f14"
       },
       {
         "check": "present",
@@ -465,7 +500,7 @@
         "role": "source",
         "path": "design/swallow_aoi31.sch",
         "passed": true,
-        "content_hash": "sha256:74df8aa8cd45ada83155aca5ed844c1fc9e3dab50db946e7ec582718ec9d80b9"
+        "content_hash": "sha256:d2ac88fea16559e14291fade19579d25a15cbce3744425aa24d8180a021752da"
       },
       {
         "check": "present",
@@ -473,6 +508,13 @@
         "path": "design/tgate_hv.sch",
         "passed": true,
         "content_hash": "sha256:b2df3bb6a974b0454a302cd2b667f7fff816ebbe98d1ced4bc1b198b05490480"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/tgate_hv_lmin.sch",
+        "passed": true,
+        "content_hash": "sha256:6a5bcc1d3e81ce3401ab62b2ac6833618ae8cbe8ce78c7a487b11e4a0a061e3d"
       },
       {
         "check": "present",
@@ -514,7 +556,7 @@
         "role": "derived",
         "path": "design/netlist/divider_chain.spice",
         "passed": true,
-        "content_hash": "sha256:7254ae5f173a39c2cb8ee160a41b6cf4000989a4f29a5e7fda819085b31b4a94"
+        "content_hash": "sha256:fee0b8135230a92d3bb31884a75ee15fdb907038944466f332c2bc3c1519e676"
       },
       {
         "check": "present",
@@ -556,7 +598,7 @@
         "role": "derived",
         "path": "design/sg13cmos5l/netlist/divider_chain.spice",
         "passed": true,
-        "content_hash": "sha256:38d700beef5fe89011d398b9cf34fd32a25e2c93d65fe20843bad01cd9e92d4c"
+        "content_hash": "sha256:6eddf71df79b0530137065495168d319a4d5b73da5c944e58c998bc1efe0050e"
       },
       {
         "check": "present",
@@ -795,7 +837,7 @@
             "path": "design/and_tg.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:a3101a5fd50c70bcab05feefd8c92830753152c431c158235bdae9a7c55bcec9"
+          "content_hash": "sha256:59f863b923b89e0ee732ba16be7c49823dc65eba9f381ca1018d06a592268650"
         },
         {
           "path": {
@@ -837,7 +879,7 @@
             "path": "design/dff_dynamic_tg.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:81a0819e1b3716c8450c864023315c257f22775410ba5e7e445f9c7924b134be"
+          "content_hash": "sha256:a0fe89978b279f3acd1e7ad3dbe0ca4788b501281cc32aa34e4ca4cb293e0f2a"
         },
         {
           "path": {
@@ -858,7 +900,7 @@
             "path": "design/dff_tspc.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:9f5fcdc02af1a6e65970f1cfc566612d9c90b267bd9b775e3e5ca2ff966909d8"
+          "content_hash": "sha256:a2ee167c3dca09c045aec3cce37f2d62ece6492a3e4551c33d6217fc651d55ce"
         },
         {
           "path": {
@@ -872,14 +914,14 @@
             "path": "design/div23_cell_fast.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:72073bddc0685beeb821b09b24e99611df34ce5d27ca798459380fcc2c035afe"
+          "content_hash": "sha256:151c8a6d50c028011af39aa45a3084cb517c2f8bbf3c246096b9a511101695f0"
         },
         {
           "path": {
             "path": "design/div23_cell_first.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab"
+          "content_hash": "sha256:95db4e6a2403e3acab0fee0b45e83ad223b8849026eef0eced58985c4eac94db"
         },
         {
           "path": {
@@ -918,6 +960,13 @@
         },
         {
           "path": {
+            "path": "design/inv_hv_lmin.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:5241d19fbaf13cfa728214f86b36b5148c6f27f962102402c239e33b4c97772a"
+        },
+        {
+          "path": {
             "path": "design/lock_detector.sch",
             "scope": "repo"
           },
@@ -946,6 +995,13 @@
         },
         {
           "path": {
+            "path": "design/nand2_hv_lmin.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:6a105c53641e94362d061e3d9b90c13cbebf80b1babc9ddd7694d5db8d544bf1"
+        },
+        {
+          "path": {
             "path": "design/nand3_hv.sch",
             "scope": "repo"
           },
@@ -970,7 +1026,7 @@
             "path": "design/netlist/divider_chain.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:7254ae5f173a39c2cb8ee160a41b6cf4000989a4f29a5e7fda819085b31b4a94"
+          "content_hash": "sha256:fee0b8135230a92d3bb31884a75ee15fdb907038944466f332c2bc3c1519e676"
         },
         {
           "path": {
@@ -1033,7 +1089,7 @@
             "path": "design/sg13cmos5l/and_tg.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:35dc45a943606100077ef2f2456c2fef6e7e53461e917cd150e9bde311af6465"
+          "content_hash": "sha256:42915ecb9bb6d32367f321187213c563e229ee9a13287aba30df9a779eb40377"
         },
         {
           "path": {
@@ -1075,7 +1131,7 @@
             "path": "design/sg13cmos5l/dff_dynamic_tg.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:4a15029b91cda8aad5726ad0fa40741aafe51c5db61d9ce08e24a4833cac004c"
+          "content_hash": "sha256:63cfe33adb5f36f7784da078f42d628feb524408507b0e945ce15a1887c8fc6c"
         },
         {
           "path": {
@@ -1096,7 +1152,7 @@
             "path": "design/sg13cmos5l/dff_tspc.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:ac2676016a41073339f7193d46c9fa9adcdbd4efcf76095de5ddd3b796a15e48"
+          "content_hash": "sha256:8a5a39ff5d0bcd3b3d300f85750cf1050467c88b082336b858296ecded15f01d"
         },
         {
           "path": {
@@ -1110,14 +1166,14 @@
             "path": "design/sg13cmos5l/div23_cell_fast.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:7a404f792e14fb082a146e31a6ebfcc5d85a0a3dc6147f43ff57c4436376aa6e"
+          "content_hash": "sha256:dad61f3e47e179d41966fbd6aececb5d3cd8a66539429114b83fc42e9aeb9d21"
         },
         {
           "path": {
             "path": "design/sg13cmos5l/div23_cell_first.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:a35ece09e4cabd52c7d4f6805237fd2fdf868b8276709c9c847ef8a7b5a105ab"
+          "content_hash": "sha256:95db4e6a2403e3acab0fee0b45e83ad223b8849026eef0eced58985c4eac94db"
         },
         {
           "path": {
@@ -1156,6 +1212,13 @@
         },
         {
           "path": {
+            "path": "design/sg13cmos5l/inv_hv_lmin.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:cfae9853e962429654d71fd1e606c92ccb325b5fc6145352114af9352e22999e"
+        },
+        {
+          "path": {
             "path": "design/sg13cmos5l/lock_detector.sch",
             "scope": "repo"
           },
@@ -1184,6 +1247,13 @@
         },
         {
           "path": {
+            "path": "design/sg13cmos5l/nand2_hv_lmin.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:5f816ec80d8a03e013fda4289e1bc8fc740b2c64739fbd6845d93d0f9228857c"
+        },
+        {
+          "path": {
             "path": "design/sg13cmos5l/nand3_hv.sch",
             "scope": "repo"
           },
@@ -1208,7 +1278,7 @@
             "path": "design/sg13cmos5l/netlist/divider_chain.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:38d700beef5fe89011d398b9cf34fd32a25e2c93d65fe20843bad01cd9e92d4c"
+          "content_hash": "sha256:6eddf71df79b0530137065495168d319a4d5b73da5c944e58c998bc1efe0050e"
         },
         {
           "path": {
@@ -1278,7 +1348,7 @@
             "path": "design/sg13cmos5l/swallow_aoi31.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:fb5aef0c768c24eecee0252e4ed5d879e7554a140b490ffabc0467f5bd598ce2"
+          "content_hash": "sha256:0ed78e8a5b18e6707a17556a30fccf75d6f4f5c836fe1d90c97019481dbfc5f0"
         },
         {
           "path": {
@@ -1286,6 +1356,13 @@
             "scope": "repo"
           },
           "content_hash": "sha256:666b91e4c60beda5c943fb0b5514702fada90d36c5c67e85c4f61e2ccf4607a3"
+        },
+        {
+          "path": {
+            "path": "design/sg13cmos5l/tgate_hv_lmin.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:701e484ca625f1a4165eb79b3c338a909163d2742f943354b8ab029b846e0f14"
         },
         {
           "path": {
@@ -1327,7 +1404,7 @@
             "path": "design/swallow_aoi31.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:74df8aa8cd45ada83155aca5ed844c1fc9e3dab50db946e7ec582718ec9d80b9"
+          "content_hash": "sha256:d2ac88fea16559e14291fade19579d25a15cbce3744425aa24d8180a021752da"
         },
         {
           "path": {
@@ -1335,6 +1412,13 @@
             "scope": "repo"
           },
           "content_hash": "sha256:b2df3bb6a974b0454a302cd2b667f7fff816ebbe98d1ced4bc1b198b05490480"
+        },
+        {
+          "path": {
+            "path": "design/tgate_hv_lmin.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:6a5bcc1d3e81ce3401ab62b2ac6833618ae8cbe8ce78c7a487b11e4a0a061e3d"
         },
         {
           "path": {
@@ -1369,10 +1453,10 @@
             "path": "manifests/inventories/item-1.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:b832518cc429b638acd79ebb4e0aa198ee8da94e5a65ea79cb70dd5764e0c056"
+          "content_hash": "sha256:469a1f3fbcc4844d244aacf52d21c3f4c2fc08feaf257c3a548ab6c73b11d7fb"
         }
       ],
-      "content_hash": "sha256:0bc6f92d48fc59f32fb177096c7d3adad666c10e3b758bc6b847a3053af35a79"
+      "content_hash": "sha256:28f1fe221f2c10e0d32291907a596e697796a85c3485305346f579fc060645bf"
     }
   }
 }
