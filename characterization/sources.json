@@ -11931,12 +11931,19 @@
     }
    ],
    "notes": [
-    "At N=64 and 3.3 V, all five periods contained 64 input edges. At N=127 and 2.97 V, both complete periods contained 253 input edges. The first departing stage was XD0. No batch shard launched."
+    "At N=64 and 3.3 V, all five periods contained 64 input edges. At N=127 and 2.97 V, both complete periods contained 253 input edges. The first departing stage was XD0. No batch shard launched.",
+    "RECORD-013 probes the N=127, 2.97 V miss by editing the extracted netlist. It halves all capacitance and still counts 128. Some XD0 3x-width variants count 127 with all capacitance kept. No layout or schematic changed, so it is diagnosis and contributes no extremum."
    ],
    "gap_ids": [
     "divider-hot-corner-odd-n-off-by-one"
    ],
-   "record_sha256": "40c34f50c2dfd15154f2977204ea3b41f0acc69f3ae3a9acb63c59aaa59ea5b6"
+   "record_sha256": "40c34f50c2dfd15154f2977204ea3b41f0acc69f3ae3a9acb63c59aaa59ea5b6",
+   "extra_records": [
+    "sim/sg13cmos5l-divider-max-frequency/records/RECORD-013-dr019-extracted-sensitivity.md"
+   ],
+   "extra_records_sha256": [
+    "453262f908a79b4530e56824e1efca35fb5fe90c7158e0398861c2f66c7386cc"
+   ]
   }
  ]
 }
