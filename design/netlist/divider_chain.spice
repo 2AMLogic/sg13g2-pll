@@ -36,7 +36,7 @@ XFRT DIVOUT CKIN_VCO FB VDD_DIV VSS dff_tg_hv
 *.iopin VSS
 XSW MODIN P MODOUT Q dq VDD VSS swallow_aoi31
 XDFFQ dq CKIN Q VDD VSS dff_tspc
-XPB P pb VDD VSS inv_hv
+XPB P pb VDD VSS inv_hv_lmin
 XLAND Q P pb dmodout VDD VSS and_tg
 XDFFM dmodout CKIN MODOUT VDD VSS dff_dynamic_tg
 .ends
@@ -55,8 +55,8 @@ XDFFM dmodout CKIN MODOUT VDD VSS dff_dynamic_tg
 *.iopin VSS
 XSW MODIN P MODOUT Q dq VDD VSS swallow_aoi31
 XDFFQ dq CKIN Q VDD VSS dff_tspc
-XN2 MODIN Q nm VDD VSS nand2_hv
-XI2 nm dmodout VDD VSS inv_hv
+XN2 MODIN Q nm VDD VSS nand2_hv_lmin
+XI2 nm dmodout VDD VSS inv_hv_lmin
 XDFFM dmodout CKIN MODOUT VDD VSS dff_tspc
 .ends
 
@@ -116,14 +116,14 @@ XBQ SB Q VDD VSS inv_hv
 *.opin DQ
 *.iopin VDD
 *.iopin VSS
-XMPQ DQ Q PU VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMPM PU MODIN VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMPP PU P VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMPO PU MODOUT VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMNQ DQ Q VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMN1 DQ MODIN N1 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMN2 N1 P N2 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMN3 N2 MODOUT VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMPQ DQ Q PU VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMPM PU MODIN VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMPP PU P VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMPO PU MODOUT VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMNQ DQ Q VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMN1 DQ MODIN N1 VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMN2 N1 P N2 VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMN3 N2 MODOUT VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
 .ends
 
 
@@ -136,29 +136,29 @@ XMN3 N2 MODOUT VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 *.opin Q
 *.iopin VDD
 *.iopin VSS
-XMP1 MP D VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMP2 M CK MP VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMN1 M D VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMP3 S CK VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMN2 S M SN VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMN3 SN CK VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMP4 QB S VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMN4 QB CK QN VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMN5 QN S VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XIQ QB Q VDD VSS inv_hv
+XMP1 MP D VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMP2 M CK MP VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMN1 M D VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMP3 S CK VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMN2 S M SN VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMN3 SN CK VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMP4 QB S VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMN4 QB CK QN VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMN5 QN S VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XIQ QB Q VDD VSS inv_hv_lmin
 .ends
 
 
-* expanding   symbol:  inv_hv.sym # of pins=4
-** sym_path: design/inv_hv.sym
-** sch_path: design/inv_hv.sch
-.subckt inv_hv A Y VDD VSS
+* expanding   symbol:  inv_hv_lmin.sym # of pins=4
+** sym_path: design/inv_hv_lmin.sym
+** sch_path: design/inv_hv_lmin.sch
+.subckt inv_hv_lmin A Y VDD VSS
 *.ipin A
 *.opin Y
 *.iopin VDD
 *.iopin VSS
-XMP Y A VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMN Y A VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMP Y A VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMN Y A VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
 .ends
 
 
@@ -172,8 +172,8 @@ XMN Y A VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 *.opin Y
 *.iopin VDD
 *.iopin VSS
-XTG Q P PB Y VDD VSS tgate_hv
-XMN Y PB VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XTG Q P PB Y VDD VSS tgate_hv_lmin
+XMN Y PB VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
 .ends
 
 
@@ -186,27 +186,27 @@ XMN Y PB VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 *.opin Q
 *.iopin VDD
 *.iopin VSS
-XICK CK CKB VDD VSS inv_hv
-XMASTER D CKB CK M VDD VSS tgate_hv
-XIM M MB VDD VSS inv_hv
-XSLAVE MB CK CKB S VDD VSS tgate_hv
-XIQ S Q VDD VSS inv_hv
+XICK CK CKB VDD VSS inv_hv_lmin
+XMASTER D CKB CK M VDD VSS tgate_hv_lmin
+XIM M MB VDD VSS inv_hv_lmin
+XSLAVE MB CK CKB S VDD VSS tgate_hv_lmin
+XIQ S Q VDD VSS inv_hv_lmin
 .ends
 
 
-* expanding   symbol:  nand2_hv.sym # of pins=5
-** sym_path: design/nand2_hv.sym
-** sch_path: design/nand2_hv.sch
-.subckt nand2_hv A1 A2 Y VDD VSS
+* expanding   symbol:  nand2_hv_lmin.sym # of pins=5
+** sym_path: design/nand2_hv_lmin.sym
+** sch_path: design/nand2_hv_lmin.sch
+.subckt nand2_hv_lmin A1 A2 Y VDD VSS
 *.opin Y
 *.ipin A1
 *.ipin A2
 *.iopin VDD
 *.iopin VSS
-XMP1 Y A1 VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMP2 Y A2 VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
-XMN1 Y A1 mid1 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
-XMN2 mid1 A2 VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMP1 Y A1 VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMP2 Y A2 VDD VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
+XMN1 Y A1 mid1 VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMN2 mid1 A2 VSS VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
 .ends
 
 
@@ -229,6 +229,19 @@ XMN3 mid2 A3 VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 .ends
 
 
+* expanding   symbol:  inv_hv.sym # of pins=4
+** sym_path: design/inv_hv.sym
+** sch_path: design/inv_hv.sch
+.subckt inv_hv A Y VDD VSS
+*.ipin A
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XMP Y A VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMN Y A VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+.ends
+
+
 * expanding   symbol:  nor2_hv.sym # of pins=5
 ** sym_path: design/nor2_hv.sym
 ** sch_path: design/nor2_hv.sch
@@ -245,6 +258,22 @@ XMN2 Y B VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 .ends
 
 
+* expanding   symbol:  nand2_hv.sym # of pins=5
+** sym_path: design/nand2_hv.sym
+** sch_path: design/nand2_hv.sch
+.subckt nand2_hv A1 A2 Y VDD VSS
+*.opin Y
+*.ipin A1
+*.ipin A2
+*.iopin VDD
+*.iopin VSS
+XMP1 Y A1 VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMP2 Y A2 VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMN1 Y A1 mid1 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMN2 mid1 A2 VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+.ends
+
+
 * expanding   symbol:  tgate_hv.sym # of pins=6
 ** sym_path: design/tgate_hv.sym
 ** sch_path: design/tgate_hv.sch
@@ -257,5 +286,20 @@ XMN2 Y B VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 *.iopin VSS
 XMN A NG Y VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
 XMP Y PG A VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  tgate_hv_lmin.sym # of pins=6
+** sym_path: design/tgate_hv_lmin.sym
+** sch_path: design/tgate_hv_lmin.sch
+.subckt tgate_hv_lmin A NG PG Y VDD VSS
+*.ipin A
+*.opin Y
+*.ipin NG
+*.ipin PG
+*.iopin VDD
+*.iopin VSS
+XMN A NG Y VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMP Y PG A VDD sg13_hv_pmos w=5u l=0.4u ng=1 m=1
 .ends
 
