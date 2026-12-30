@@ -2504,6 +2504,26 @@ the min/max.
 | upper edge of the 50 MHz PFD assertion bracket (`a_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 223 | 0.1448 | 0.1983 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
 | upper edge of the 50 MHz PFD release bracket (`d_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 121 | 0.257 | 0.37 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
 
+### g2-lock-detector-current-ratio-pfd-sustained
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Both phase-error signs at the predicted upper-edge SG13G2 corner, mos_ff/res_wcs/cap_wcs at -40 C and 3.6 V. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md` (sha256 `84e157e0499c352fb1bbb47ce3d3b0d04e5e3d73558050371d90503a2bf80e2c`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv` (sha256 `2e64061fcbaf4b5602396e2937db860da324fbf9165504dd2aa152dbcb199caa`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/observations.csv` (sha256 `06f47fea8840f5bae0f616e77c801d1bff8c506fb5f80315b7386e5ba5f865cf`)
+- **Table `checkpoints`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/checkpoints.csv` (sha256 `0d12654b96bdbe8ab4bb125453527358906f56c601c4c63333717cf8a7b95394`)
+- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 5 unresolved rows and 805 missing rows. RECORD-003 retains the earlier provisional grades. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 6 | 4 | 29.7 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 27 | 0 | 4.06 | 72.8571 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2

@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 2,
+  "passed": 0,
+  "errored": 2,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f34280",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 503.734,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f34280.sp",
+      "deck_sha256": "462464ec015b25cbb89faa1e058028042c88604d11a8e07c204244f3b89f0bf8",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f34280/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f34280/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 8.2819e-06, timestep = 2.04918e-21: trouble with node \"xppb.xed_up.d3\"\nrun simulation(s) aborted"
+        }
+      ]
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f17440",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 166.722,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f17440.sp",
+      "deck_sha256": "3b08ea1c270c62bcbcc69aeb41e01098585c5536726412df7f6eba4a16158bf7",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f17440/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_24p4M_a_f17440/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 1.31469e-06, timestep = 2.04918e-21: trouble with node \"xppa.xed_up.d3\"\nrun simulation(s) aborted"
+        }
+      ]
+    }
+  ],
+  "outdir": "/workspace/cache/builder-762.50c8baef/cold24_edges/out",
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "max_workers": 1,
+    "engine_host": "local"
+  }
+}

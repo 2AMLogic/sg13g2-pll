@@ -1,0 +1,123 @@
+{
+  "schema_version": 3,
+  "mode": "decks",
+  "backend": "local",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 5,
+  "passed": 4,
+  "errored": 1,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18990",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 432.678,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18990.sp",
+      "deck_sha256": "ae64fdb82c60b8b7f1653ca547d2b9344b817df9919de5d98aecb4d4314dec7b",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18990/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f18990/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29440",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 478.823,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29440.sp",
+      "deck_sha256": "1782d4699634a6a6d794cee769a81b0193eb84ba73725c4bff703d18375af54c",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29440/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29440/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29200",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 504.692,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29200.sp",
+      "deck_sha256": "e449181169acafa97f3db78d87767b4e03c6e96b0d15e0a202f3c2c0c24ceab5",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29200/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f29200/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17990",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 621.247,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17990.sp",
+      "deck_sha256": "db40c1e9590c3e8ef7de1949ea22263e74a53f8c21453bd4abf313ae55344287",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17990/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_a_f17990/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": []
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30440",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 321.18,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30440.sp",
+      "deck_sha256": "dc0ffa2b2318bcf6fa714a437b27fd41ceb6a93d49da3bba3e10db9ea79fd5b1",
+      "stdout": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30440/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_m40_3p6V_3p5M_d_f30440/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 3.71462e-05, timestep = 1.42857e-20: trouble with node \"xpb.wide\"\nrun simulation(s) aborted"
+        }
+      ]
+    }
+  ],
+  "outdir": "/workspace/cache/builder-762.50c8baef/cold35_refine/out",
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "max_workers": 1,
+    "engine_host": "local"
+  }
+}
