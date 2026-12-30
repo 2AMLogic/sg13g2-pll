@@ -653,8 +653,10 @@ the min/max.
 - **Conditions**: 1562 MHz, mos_tt, 27 C. N=64 at 3.3 V and N=127 at 2.97 V. Fleet coverage remains open under #735.
 - **Method**: Recount CKIN rising edges per settled FB period from the archived ngspice-47 measurements. Mean divider power is the supply voltage times the measured mean source current drawn in the scoring window.
 - **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-012-dr019-extracted-endpoints.md` (sha256 `40c34f50c2dfd15154f2977204ea3b41f0acc69f3ae3a9acb63c59aaa59ea5b6`)
+- **Record**: `sim/sg13cmos5l-divider-max-frequency/records/RECORD-013-dr019-extracted-sensitivity.md` (sha256 `453262f908a79b4530e56824e1efca35fb5fe90c7158e0398861c2f66c7386cc`)
 - **Table `endpoint_status`**: `sim/sg13cmos5l-divider-max-frequency/corners/pex-dr019/results.csv` (sha256 `8c9e756c767519e7fbfcf366d25699e572706f4502d2cdef6cfc63565155f5e3`)
 - **Note**: At N=64 and 3.3 V, all five periods contained 64 input edges. At N=127 and 2.97 V, both complete periods contained 253 input edges. The first departing stage was XD0. No batch shard launched.
+- **Note**: RECORD-013 probes the N=127, 2.97 V miss by editing the extracted netlist. It halves all capacitance and still counts 128. Some XD0 3x-width variants count 127 with all capacitance kept. No layout or schematic changed, so it is diagnosis and contributes no extremum.
 - **Gaps**: Divider N range: XD0's weight-1 swallow was lost from 640 MHz at 125 C (repaired); the front end landed for 1562 MHz at every N (schematic), extraction and the retiming ruling remain (#515 (repair landed), #514 (remaining candidate brackets, DR-019 proposed), #735 (layout/LVS/PEX refresh))
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
