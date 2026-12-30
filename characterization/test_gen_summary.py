@@ -123,6 +123,23 @@ class Tree(unittest.TestCase):
         self.assertTrue(g.check(self.src, self.tmp, self.summary))
 
 
+class FineTrimEvidence(unittest.TestCase):
+    def test_current_summary_uses_pinned_rerun_tables(self):
+        src = g.load_sources()
+        dataset = next(d for d in src["datasets"] if d["id"] == "cp-icp-finetrim")
+        tables = {table["id"]: table["path"] for table in dataset["tables"]}
+        for issue in ("issue83", "issue79"):
+            with self.subTest(issue=issue):
+                self.assertEqual(
+                    tables[issue],
+                    f"sim/sg13cmos5l-cp-icp-trim/corners/results_{issue}_finetrim_rerun231.csv",
+                )
+
+        summary = g.render({**src, "datasets": [dataset]})
+        row = next(line for line in summary.splitlines() if "| `issue83` |" in line)
+        self.assertIn("| -3.75881e-06 |", row)
+
+
 class LockDetectorRatioEvidence(unittest.TestCase):
     def test_bounded_replay_cites_its_grids_and_new_inputs(self):
         bench = "sim/sg13g2-lock-detector-ratio"
