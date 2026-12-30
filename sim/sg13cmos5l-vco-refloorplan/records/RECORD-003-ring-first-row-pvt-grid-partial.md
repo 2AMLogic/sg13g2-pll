@@ -12,6 +12,8 @@ fleet was at its shared vCPU limit and many shards never ran.
 - **Tools and models**: klt 0.10.16.dev562+g112e1aafc092 (client), ngspice 47
   on the fleet. Models and OSDI objects were staged from the RECORD-002
   installation; each report records their SHA-256.
+- **PDK**: `ihp-sg13cmos5l` `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`,
+  `ihp-sg13g2` release 0.3.0 (`5cccb161f7492697cfa52eb14dc03beb00bdca9e`).
 - **Evidence**: [requests and reports](../reports/grid-34262859/),
   [shard job ids](../reports/grid-34262859/jobs.json),
   [per-point results](../corners/grid-34262859/results.csv),
