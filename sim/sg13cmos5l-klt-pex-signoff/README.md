@@ -1,8 +1,8 @@
 # sg13cmos5l-klt-pex-signoff
 
 The nominal `klt pex` envelopes cover six routed blocks (T1 item 7, #152).
-For the re-floorplanned VCO, [RECORD-015](records/RECORD-015-refloorplanned-vco-nominal-pex.md)
-binds analog item 7 to layout record `20261229-092856-fae7711e-vco`. The
+For the re-floorplanned VCO, [RECORD-016](records/RECORD-016-ring-first-row-vco-nominal-pex.md)
+binds analog item 7 to layout record `20261230-024900-abed8d59-vco`. The
 other five envelopes use `20261225-163316-cc8284e2`, the full record named
 by the manifest's `4.analog` citation.
 This slug is separate from `../sg13cmos5l-postlayout-pex-pvt/` (ngspice PVT

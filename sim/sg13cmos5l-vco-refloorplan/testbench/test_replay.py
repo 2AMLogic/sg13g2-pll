@@ -66,7 +66,8 @@ exit "$STATUS"
                     self.assertEqual(request["batch"]["capacity_wait_s"], 600)
                     self.assertTrue((work / request["netlist"]).is_file())
                     models = request["models"]
-                    self.assertEqual(models["pdk_root"], client_pdk)
+                    # The batch runner reads its own PDK install; no host path.
+                    self.assertNotIn("pdk_root", models)
                     libraries = {models["lib"]}
                     for bundle in request["corners"]["process"]:
                         libraries.update(
@@ -76,7 +77,7 @@ exit "$STATUS"
                     self.assertEqual({Path(path).name for path in libraries},
                                      {"cornerMOShv.lib", "cornerRES.lib", "cornerCAP.lib"})
                     for path in libraries:
-                        library = work / models["pdk_root"] / models["pdk"] / path
+                        library = Path(client_pdk) / models["pdk"] / path
                         self.assertEqual(library.read_text(), library.name)
                     for path in request["options"]["osdi_preload"]:
                         self.assertEqual(Path(path).parent, self.model_dir / "osdi")

@@ -1,0 +1,169 @@
+* extracted by klt extract --deck sg13cmos5l
+
+* cell pll_vco
+* pin B0
+* pin B1
+* pin CLK
+* pin GND_VCO
+* pin VBN
+* pin VBP
+* pin VCTRL
+* pin VDD_VCO
+* pin XBIAS_VFIX
+* pin XBIAS_dega
+* pin XBIAS_degb
+* pin XBIAS_n2s
+* pin XBIAS_nb0
+* pin XBIAS_nb1
+* pin XBIAS_vb1
+* pin XBIAS_vb2
+* pin XBIAS_vfixmid
+* pin XS1_nh
+* pin XS1_nt
+* pin XS2_nh
+* pin XS2_nt
+* pin XS3_nh
+* pin XS3_nt
+* pin XS4_nh
+* pin XS4_nt
+* pin XS5_nh
+* pin XS5_nt
+* pin bufmid
+* pin ring1
+* pin ring2
+* pin ring3
+* pin ring4
+* pin ring5
+.SUBCKT pll_vco B0 B1 CLK GND_VCO VBN VBP VCTRL VDD_VCO XBIAS_VFIX XBIAS_dega
++ XBIAS_degb XBIAS_n2s XBIAS_nb0 XBIAS_nb1 XBIAS_vb1 XBIAS_vb2 XBIAS_vfixmid
++ XS1_nh XS1_nt XS2_nh XS2_nt XS3_nh XS3_nt XS4_nh XS4_nt XS5_nh XS5_nt bufmid
++ ring1 ring2 ring3 ring4 ring5
+* device instance $1 r0 *1 66.5,3.01 nfet
+X$1 XBIAS_degb B0 XBIAS_nb0 GND_VCO sg13_hv_nmos L=0.3U W=4U AS=1.6P AD=1.6P
++ PS=8.8U PD=8.8U
+* device instance $2 r0 *1 72.46,3.01 nfet
+X$2 XBIAS_degb B1 XBIAS_nb1 GND_VCO sg13_hv_nmos L=0.3U W=4U AS=1.6P AD=1.6P
++ PS=8.8U PD=8.8U
+* device instance $3 r0 *1 114.66,3.36 nfet
+X$3 XBIAS_vb2 XBIAS_vb2 XBIAS_n2s GND_VCO sg13_hv_nmos L=1U W=8U AS=3.2P
++ AD=3.2P PS=16.8U PD=16.8U
+* device instance $4 r0 *1 134.26,3.11 nfet
+X$4 CLK bufmid GND_VCO GND_VCO sg13_hv_nmos L=0.5U W=4U AS=1.6P AD=1.6P PS=8.8U
++ PD=8.8U
+* device instance $5 r0 *1 155.46,3.11 nfet
+X$5 XS1_nt VBN GND_VCO GND_VCO sg13_hv_nmos L=0.5U W=4U AS=1.6P AD=1.6P PS=8.8U
++ PD=8.8U
+* device instance $6 r0 *1 190.26,3.11 nfet
+X$6 XS2_nt VBN GND_VCO GND_VCO sg13_hv_nmos L=0.5U W=4U AS=1.6P AD=1.6P PS=8.8U
++ PD=8.8U
+* device instance $7 r0 *1 197.86,3.11 nfet
+X$7 XS3_nt VBN GND_VCO GND_VCO sg13_hv_nmos L=0.5U W=4U AS=1.6P AD=1.6P PS=8.8U
++ PD=8.8U
+* device instance $8 r0 *1 219.06,3.11 nfet
+X$8 bufmid ring1 GND_VCO GND_VCO sg13_hv_nmos L=0.5U W=4U AS=1.6P AD=1.6P
++ PS=8.8U PD=8.8U
+* device instance $9 r0 *1 237.76,3 nfet
+X$9 ring1 ring5 XS1_nt GND_VCO sg13_hv_nmos L=0.28U W=2U AS=0.8P AD=0.8P
++ PS=4.8U PD=4.8U
+* device instance $10 r0 *1 251.96,3 nfet
+X$10 ring2 ring1 XS2_nt GND_VCO sg13_hv_nmos L=0.28U W=2U AS=0.8P AD=0.8P
++ PS=4.8U PD=4.8U
+* device instance $11 r0 *1 266.16,3 nfet
+X$11 ring3 ring2 XS3_nt GND_VCO sg13_hv_nmos L=0.28U W=2U AS=0.8P AD=0.8P
++ PS=4.8U PD=4.8U
+* device instance $12 r0 *1 280.36,3 nfet
+X$12 ring4 ring3 XS4_nt GND_VCO sg13_hv_nmos L=0.28U W=2U AS=0.8P AD=0.8P
++ PS=4.8U PD=4.8U
+* device instance $13 r0 *1 294.56,3 nfet
+X$13 ring5 ring4 XS5_nt GND_VCO sg13_hv_nmos L=0.28U W=2U AS=0.8P AD=0.8P
++ PS=4.8U PD=4.8U
+* device instance $14 r0 *1 323.36,3.11 nfet
+X$14 XS4_nt VBN GND_VCO GND_VCO sg13_hv_nmos L=0.5U W=4U AS=1.6P AD=1.6P
++ PS=8.8U PD=8.8U
+* device instance $15 r0 *1 330.96,3.11 nfet
+X$15 XS5_nt VBN GND_VCO GND_VCO sg13_hv_nmos L=0.5U W=4U AS=1.6P AD=1.6P
++ PS=8.8U PD=8.8U
+* device instance $16 r0 *1 351.16,3.36 nfet
+X$16 XBIAS_vb1 XBIAS_vb2 GND_VCO GND_VCO sg13_hv_nmos L=1U W=2U AS=0.8P AD=0.8P
++ PS=4.8U PD=4.8U
+* device instance $17 r0 *1 355.12,3.36 nfet
+X$17 XBIAS_VFIX XBIAS_VFIX XBIAS_vfixmid GND_VCO sg13_hv_nmos L=1U W=2U AS=0.8P
++ AD=0.8P PS=4.8U PD=4.8U
+* device instance $18 r0 *1 359.08,3.36 nfet
+X$18 XBIAS_vfixmid XBIAS_vfixmid GND_VCO GND_VCO sg13_hv_nmos L=1U W=2U AS=0.8P
++ AD=0.8P PS=4.8U PD=4.8U
+* device instance $19 r0 *1 389.84,3.36 nfet
+X$19 VBP XBIAS_VFIX XBIAS_dega GND_VCO sg13_hv_nmos L=1U W=4U AS=1.6P AD=1.6P
++ PS=8.8U PD=8.8U
+* device instance $20 r0 *1 395.8,3.36 nfet
+X$20 VBP VCTRL XBIAS_degb GND_VCO sg13_hv_nmos L=1U W=4U AS=1.6P AD=1.6P
++ PS=8.8U PD=8.8U
+* device instance $21 r0 *1 401.76,3.36 nfet
+X$21 VBN VBN GND_VCO GND_VCO sg13_hv_nmos L=1U W=4U AS=1.6P AD=1.6P PS=8.8U
++ PD=8.8U
+* device instance $22 r0 *1 144.86,3.11 pfet
+X$22 CLK bufmid VDD_VCO VDD_VCO sg13_hv_pmos L=0.5U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $23 r0 *1 166.06,3.11 pfet
+X$23 XS1_nh VBP VDD_VCO VDD_VCO sg13_hv_pmos L=0.5U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $24 r0 *1 179.66,3.11 pfet
+X$24 XS2_nh VBP VDD_VCO VDD_VCO sg13_hv_pmos L=0.5U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $25 r0 *1 208.46,3.11 pfet
+X$25 XS3_nh VBP VDD_VCO VDD_VCO sg13_hv_pmos L=0.5U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $26 r0 *1 228.91,3.11 pfet
+X$26 bufmid ring1 VDD_VCO VDD_VCO sg13_hv_pmos L=0.5U W=8.5U AS=3.4P AD=3.4P
++ PS=17.8U PD=17.8U
+* device instance $27 r0 *1 244.86,3 pfet
+X$27 ring1 ring5 XS1_nh VDD_VCO sg13_hv_pmos L=0.28U W=5U AS=2P AD=2P PS=10.8U
++ PD=10.8U
+* device instance $28 r0 *1 259.06,3 pfet
+X$28 ring2 ring1 XS2_nh VDD_VCO sg13_hv_pmos L=0.28U W=5U AS=2P AD=2P PS=10.8U
++ PD=10.8U
+* device instance $29 r0 *1 273.26,3 pfet
+X$29 ring3 ring2 XS3_nh VDD_VCO sg13_hv_pmos L=0.28U W=5U AS=2P AD=2P PS=10.8U
++ PD=10.8U
+* device instance $30 r0 *1 287.46,3 pfet
+X$30 ring4 ring3 XS4_nh VDD_VCO sg13_hv_pmos L=0.28U W=5U AS=2P AD=2P PS=10.8U
++ PD=10.8U
+* device instance $31 r0 *1 301.66,3 pfet
+X$31 ring5 ring4 XS5_nh VDD_VCO sg13_hv_pmos L=0.28U W=5U AS=2P AD=2P PS=10.8U
++ PD=10.8U
+* device instance $32 r0 *1 312.76,3.11 pfet
+X$32 XS4_nh VBP VDD_VCO VDD_VCO sg13_hv_pmos L=0.5U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $33 r0 *1 341.56,3.11 pfet
+X$33 XS5_nh VBP VDD_VCO VDD_VCO sg13_hv_pmos L=0.5U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $34 r0 *1 365.18,3.36 pfet
+X$34 XBIAS_VFIX XBIAS_vb1 VDD_VCO VDD_VCO sg13_hv_pmos L=1U W=3U AS=1.2P
++ AD=1.2P PS=6.8U PD=6.8U
+* device instance $35 r0 *1 373.28,3.36 pfet
+X$35 XBIAS_vb1 XBIAS_vb1 VDD_VCO VDD_VCO sg13_hv_pmos L=1U W=6U AS=2.4P AD=2.4P
++ PS=12.8U PD=12.8U
+* device instance $36 r0 *1 381.24,3.36 pfet
+X$36 XBIAS_vb2 XBIAS_vb1 VDD_VCO VDD_VCO sg13_hv_pmos L=1U W=6U AS=2.4P AD=2.4P
++ PS=12.8U PD=12.8U
+* device instance $37 r0 *1 412.36,3.36 pfet
+X$37 VBP VBP VDD_VCO VDD_VCO sg13_hv_pmos L=1U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $38 r0 *1 424.32,3.36 pfet
+X$38 VBN VBP VDD_VCO VDD_VCO sg13_hv_pmos L=1U W=10U AS=4P AD=4P PS=20.8U
++ PD=20.8U
+* device instance $39 r0 *1 211.4,28.6 cap_cmomi
+X$39 VDD_VCO GND_VCO cap_cmomi W=70U L=70U MMIN=1 MMAX=4 FEED=double
+* device instance $40 r0 *1 30.5,0.7 rppd
+X$40 XBIAS_dega GND_VCO GND_VCO rppd r=15576.9582505 L=60U W=1U
+* device instance $41 r0 *1 92.26,0.7 rppd
+X$41 XBIAS_n2s GND_VCO GND_VCO rppd r=7823.47912525 L=30U W=1U
+* device instance $42 r0 *1 31.1,2.7 rppd
+X$42 XBIAS_degb GND_VCO GND_VCO rppd r=15576.9582505 L=60U W=1U
+* device instance $43 r0 *1 92.86,2.7 rppd
+X$43 XBIAS_nb1 GND_VCO GND_VCO rppd r=7823.47912525 L=30U W=1U
+* device instance $44 r0 *1 31.7,4.7 rppd
+X$44 XBIAS_nb0 GND_VCO GND_VCO rppd r=15576.9582505 L=60U W=1U
+* device instance $45 r0 *1 125.46,0.45 rhigh
+X$45 VDD_VCO XBIAS_vb2 GND_VCO rhigh r=23972.173913 L=8U W=0.5U
+.ENDS pll_vco

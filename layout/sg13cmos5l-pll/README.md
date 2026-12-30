@@ -992,31 +992,34 @@ first and filed there — generic tool-gap description only, no design content.
 
 ## `pll_vco` re-floorplan with `XCDECAP` above the channel (#759)
 
-[`reports/20261229-092856-fae7711e-vco/`](reports/20261229-092856-fae7711e-vco/record.md)
-is a **VCO-only** record from source revision
-`fae7711e7fbc876334088f333326cc9c06db8a70`. To reproduce it, run
+[`reports/20261230-024900-abed8d59-vco/`](reports/20261230-024900-abed8d59-vco/record.md)
+is a **VCO-only** record from source revision `abed8d59`. To reproduce it, run
 `BLOCK=vco layout/bin/run-pll-cmos5l-layout-flow.sh` at that revision with
 klt 0.8.0 and the [cold-start PDK pair](../../sim/README.md#cold-start).
 The build drew all 45 devices, passed block DRC and matched LVS.
 `pll_vco.gds` has SHA-256
-`405d5a62a705c92daebdd787b46a7b1bef756fd105761c791e98e49b9f351039`.
-Analog T1 item 7 cites the [PEX measurement on this GDS](../../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md).
+`34262859ec52a5cbfe7fb3a7556e6b00cf8ccf0fb7bd72b1c3f27378585da8ef`.
+Analog T1 item 7 cites the [PEX measurement on this GDS](../../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md).
 `reports/LATEST` names the six-block record used for the other blocks.
 The divider redraw is tracked in #735.
 
-| Compose metric | `20261225-163316-cc8284e2` | this record |
-|---|---:|---:|
-| First signal track above the row (um) | 72.0 | 7.4 |
-| Total routed wire (um) | 13020.60 | 4396.19 |
-| `ring1` routed wire (um) | 526.22 | 75.08 |
+| Compose metric | `20261225-163316-cc8284e2` | `20261229-092856-fae7711e-vco` | this record |
+|---|---:|---:|---:|
+| First signal track above the row (um) | 72.0 | 7.4 | 7.4 |
+| Total routed wire (um) | 13020.60 | 4396.19 | 5553.87 |
+| `ring1` routed wire (um) | 526.22 | 75.08 | 64.86 |
+| `ring2` routed wire (um) | | 140.66 | 37.50 |
+| Extracted / schematic frequency, one nominal corner | 0.393 | 0.680 | 0.850 |
 
 `XCDECAP` sits above the top routing track, at the same size and on the same
 two nets; the other groups are split per (type, schematic cell), placed 1 um
-apart and ordered by `cmos5l_floorplan.weighted_anneal_floorplan`. The search
-and its baselines cover the row. In `compose.vco.json`, `anneal.row_wire_length_um`
-is 4304.79 um. The final floorplan and router both count 159 terminals and
-4396.19 um, including 91.40 um of downward risers to the supply tracks.
-Post-layout results and their limits are documented in
+apart in the order `pll_cmos5l_layout.FIXED_ROW_ORDERS["vco"]` declares and
+laid out by `cmos5l_floorplan.fixed_row_floorplan`. The five switching pairs
+abut in ring order, the stage current sources flank them and the bias circuit
+takes the row ends. Total wire is longer than in the previous record because
+the supply, bias and stage-internal nets now cover more of the row; the ring
+nets, which set the frequency, are shorter. Post-layout results and their
+limits are in
 [`sim/sg13cmos5l-vco-refloorplan`](../../sim/sg13cmos5l-vco-refloorplan/).
 
 ## Directory layout

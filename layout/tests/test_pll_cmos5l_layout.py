@@ -1371,7 +1371,7 @@ def test_off_row_net_requires_a_row_track(vco_composed):
 
 
 def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
-    """Exercise the production split, annealing budget and off-row placement."""
+    """Exercise the production split, declared row and off-row placement."""
     assert flow.main(["--block", "vco", "--out-dir", str(tmp_path), "--plan-only"]) == 0
     block, = json.loads((tmp_path / "plan.json").read_text())["blocks"]
     verifier = flow.Verifier("klt", flow.DEFAULT_DECK, flow.DEFAULT_PDK, None, tmp_path)
@@ -1387,8 +1387,8 @@ def test_split_vco_floorplan_predicts_the_full_route(tmp_path, monkeypatch):
     vco_gds = (tmp_path / compose["gds"]).read_bytes()
     assert measured_input == "sha256:" + hashlib.sha256(vco_gds).hexdigest()
     floorplan, routing = compose["floorplan"], compose["routing"]
-    assert floorplan["anneal"]["row_wire_length_um"] == 4304.79
-    assert floorplan["wire_length_um"] == routing["wire_length_um"] == 4396.19
+    assert floorplan["group_order"] == list(flow.FIXED_ROW_ORDERS["vco"])
+    assert floorplan["wire_length_um"] == routing["wire_length_um"] == 5553.87
     assert sum(floorplan["per_net_pin_count"].values()) == compose["terminal_count"] == 159
     assert floorplan["per_net_pin_count"] == {
         net["net"]: net["pin_count"] for net in routing["nets"]

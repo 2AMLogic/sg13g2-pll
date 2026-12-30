@@ -305,8 +305,8 @@ Disclosures that travel with these envelopes (not softened):
 ### Item 7 — post-layout verification (analog `met`, digital `unmet/no_evidence`)
 
 **What is cited.** Item 7 accepts only a `klt pex` envelope. The VCO envelope is bound
-to the GDS in the VCO-only record `20261229-092856-fae7711e-vco` (#759,
-[RECORD-015](../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-015-refloorplanned-vco-nominal-pex.md)).
+to the GDS in the VCO-only record `20261230-024900-abed8d59-vco` (#759,
+[RECORD-016](../sim/sg13cmos5l-klt-pex-signoff/records/RECORD-016-ring-first-row-vco-nominal-pex.md)).
 The other five envelopes use the six-block record `20261225-163316-cc8284e2`.
 Their GDS hashes match RECORD-012.
 The envelopes use klt 0.8.0 / KLayout 0.30.12 / ngspice-47, one nominal
@@ -327,7 +327,7 @@ matching LVS with zero violations and errors, both bound to that GDS.
 
 | Item | Citation | GDS sha256 (= `content_hash`) | Spec row measured (schematic -> extracted) |
 | --- | --- | --- | --- |
-| `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `405d5a62...51039` | ring `clk_period_s` at `VCTRL`=1.65 V from 1.41402 ns to 2.07947 ns (**+47.061 %**) |
+| `7.analog` | `sim/sg13cmos5l-klt-pex-signoff/reports/pex.vco.json` | `pll_vco.gds` `34262859...5da8ef` | ring `clk_period_s` at `VCTRL`=1.65 V from 1.41402 ns to 1.66397 ns (**+17.677 %**) |
 | `7.digital` (withheld since #514's landing, `STALE_PENDING` #735; the envelope stays committed) | `.../pex.divider_chain.json` | `pll_divider_chain.gds` `7a6e5b3e...0d28` | word 000000 divide period 640.005 ns -> 640.000 ns (-0.001 %, N = 64 both legs; sized leg vs its own extraction) |
 
 The analog partition has five blocks but a manifest key takes **one**
