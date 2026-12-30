@@ -21,18 +21,19 @@ edge minus the measured upper assertion edge.
 |---:|---|---|---|---:|---:|
 | 3.5 | neg | 0.17990 – 0.18990 | 0.29385 – 0.30385 | 29.7 | 7.857 |
 | 3.5 | pos | 0.17990 – 0.18990 | 0.29385 – 0.30990 | 29.7 | 7.857 |
-| 24.4 | both | 0.16440 – NA | NA – 0.35500 | NA | 1.127 |
+| 24.4 | neg | 0.16440 – NA | NA – 0.35500 | NA | 1.127 |
+| 24.4 | pos | 0.16440 – 0.21500 | NA – 0.35500 | NA | 1.127 |
 | 50 | neg | 0.16830 – 0.19830 | NA – 0.37000 | NA | 0.7949 |
 | 50 | pos | NA – 0.19830 | NA – 0.35780 | NA | 0.7949 |
 
 The smallest established lower bound on separation is 29.7 ns at
 3.5 MHz with both signs. The required separation there is 7.857 ns.
 
-The 17 requests contain 57 decks. The engine completed
-36, reported errors on 20 and timed out on 1. Across 82 copy observations,
-28 meet the drive and settling checks. They contain 22,516 checked cycles.
+The 18 requests contain 59 decks. The engine completed
+38, reported errors on 20 and timed out on 1. Across 84 copy observations,
+29 meet the drive and settling checks. They contain 23,885 checked cycles.
 The most negative signed level among those cycles was -0.02821 of supply.
-All 44 complete, drive-verified copies with a comparable forecast
+All 46 complete, drive-verified copies with a comparable forecast
 stayed within the projected remaining travel during the observed interval.
 Later windows contradicted 0 earlier rail predictions on those completed runs.
 
@@ -101,6 +102,17 @@ was between −0.788 and +0.189 mV, while the successive VWIN means rose
 from 3.12496 to 3.14644 V. The uninterrupted IN rail continued another
 20.041 µs. At 0.19440 discharged and 0.31780 charged, all four isolated
 runs aborted, including the FB-leading charged run at 32.463 µs.
+
+At 24.4 MHz the 24.139 µs runs at assertion width 0.21500 held both
+outputs high. Their bounded final windows lacked confirming continuation.
+In the 56.148 µs REF-leading repeat, all 1,369 cycles had the correct
+pulse. At 52.254 µs its two VWIN means fell by 0.110 mV, away from the
+rising threshold. The mean fell another 1.066 mV during the following
+3.893 µs with LOCK high. This supplies a measured assertion upper edge
+using the sustained movement-away criterion. FB leading also held OUT on
+1,369 correct pulses. Its resolved same-direction VWIN changes included
+a nondecaying segment and its motion did not establish a sustained move
+away. The FB-leading upper assertion edge remains open.
 
 At 3.5 MHz and release width 0.30440, both copies reached the OUT rail
 before a timestep failure in the detector's WIDE chain at 37.146 µs. The
@@ -244,6 +256,7 @@ the reason and preserves each run separately.
 | 24.4 | charged | 0.30780 | 24.139 | neg |
 | 24.4 | discharged | 0.19940 | 64.139 | pos |
 | 24.4 | discharged | 0.21500 | 24.139 | both |
+| 24.4 | discharged | 0.21500 | 56.148 | neg |
 | 50 | discharged | 0.16830 | 32.080 | pos |
 
 The endpoint changes leave the overall verdict unchanged on all 810 rows.
@@ -316,6 +329,7 @@ to contribute a trip edge.
 | [cold24_inner](../corners/sustained/reports/cold24_inner.json) | 24.4 | 32, 72 | PULSE | TRAP, default trtol | one per sign | 2 / 4 / 0 |
 | [cold24_outer](../corners/sustained/reports/cold24_outer.json) | 24.4 | 24 | PULSE | TRAP, default trtol | one per sign | 3 / 1 / 0 |
 | [cold24_assert](../corners/sustained/reports/cold24_assert.json) | 24.4 | 64 | PULSE | TRAP, default trtol | one per sign | 1 / 1 / 0 |
+| [cold24_confirm](../corners/sustained/reports/cold24_confirm.json) | 24.4 | 56 | PULSE | TRAP, default trtol | one per sign | 2 / 0 / 0 |
 | [cold50_release](../corners/sustained/reports/cold50_release.json) | 50 | 24 | PULSE | TRAP, trtol 1 | paired | 0 / 1 / 1 |
 | [cold50_edges](../corners/sustained/reports/cold50_edges.json) | 50 | 16 | PWL | Gear 2, trtol 1 | paired | 1 / 1 / 0 |
 | [cold50_split](../corners/sustained/reports/cold50_split.json) | 50 | 20 | PULSE | TRAP, default trtol | one per sign | 2 / 0 / 0 |
@@ -323,4 +337,4 @@ to contribute a trip edge.
 | [cold50_late](../corners/sustained/reports/cold50_late.json) | 50 | 32 | PULSE | TRAP, default trtol | one per sign | 4 / 0 / 0 |
 
 The [request and receipt archive](../corners/sustained/requests-and-receipts.tar.gz)
-has SHA-256 `dda530051c12892fe5b3bace4f43c38b12fb315b90914cbe0d2a937ea3ecdd8b`.
+has SHA-256 `a1683fcb94afeefbbcd276fc4915491c2fe810d75728c3ca769c93904377702a`.

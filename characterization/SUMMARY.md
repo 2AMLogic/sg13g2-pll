@@ -2509,17 +2509,17 @@ the min/max.
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: Both phase-error signs at the predicted upper-edge SG13G2 corner, mos_ff/res_wcs/cap_wcs at -40 C and 3.6 V. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
 - **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Compare bounded settling calls with their sustained continuation and grade the measured endpoints using the matched rising delays.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md` (sha256 `9c94feaeb96030cdd9de9098be1b15cf60dc0eecfa7591ca1b9347d682f78372`)
-- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv` (sha256 `28a4a71f88d1d69246f2a6e635d2ee270c523ff47a29dcde52c168e83537bc44`)
-- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/observations.csv` (sha256 `4000e26af3b4fcf1d783d126483f261b5c1741fe10c620f134dbc9f3ee7b5cd2`)
-- **Table `checkpoints`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/checkpoints.csv` (sha256 `d497a7bc9f9964318b9585fbfba4bda8eeb7331af35d2f2484a4d0849020f6a5`)
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md` (sha256 `0f8118fa6da76433137f77ea15d2c682703c59e64d8ae4e630fac36ebc48ff9b`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/trips.csv` (sha256 `75d3eb813021eeeec092bd40bb1722b1a896d3c999e74387865e4a9ebb62ce43`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/observations.csv` (sha256 `2ab335c28e10f625f4022e86c3ce6a54c29b69c41ad616a648a797d01a92d772`)
+- **Table `checkpoints`**: `sim/sg13g2-lock-detector-ratio/corners/sustained/checkpoints.csv` (sha256 `af65f5f46b05ddabdb8dd6bff677c5f69c271c23c542aae38d71944004c5cb31`)
 - **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 6 unresolved rows and 804 missing rows. RECORD-003 retains the earlier provisional grades. DR-021 remains proposed.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 6 | 4 | 29.7 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
-| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 28 | 0 | 4.06 | 72.8571 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 29 | 0 | 3.89344 | 72.8571 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
 ### g2-divider-repair
 
