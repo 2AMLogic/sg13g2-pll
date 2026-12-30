@@ -1007,9 +1007,6 @@ class _SpanModel:
             for net in self._touched
         )
 
-    def set_perm(self, gid: str, perm: Sequence[int]) -> None:
-        self.perms[gid] = list(perm)
-
     def reorder(self, order: Sequence[int]) -> float:
         """Re-place the groups in `order` (a permutation of the current
         one); return the weighted cost delta. :meth:`unreorder` restores the
@@ -1106,9 +1103,8 @@ def _anneal_order(
     seed: int,
     t0: float = ORDER_ANNEAL_T0_UM,
     t1: float = ANNEAL_T1_UM,
-) -> float:
-    """Simulated annealing over the group order, in place; returns the final
-    weighted cost. Deterministic: fixed iteration count and RNG seed.
+) -> None:
+    """Anneal the group order in place with a fixed iteration count and RNG seed.
 
     Three move families, all evaluated incrementally through
     :meth:`_SpanModel.reorder`: a swap of two groups within
@@ -1119,7 +1115,6 @@ def _anneal_order(
     """
     rng = random.Random(seed)
     count = len(order)
-    current = model.cost()
     for iteration in range(iterations):
         temperature = t0 * (t1 / t0) ** (iteration / iterations)
         i = rng.randrange(count)
@@ -1139,10 +1134,6 @@ def _anneal_order(
             model.unreorder()
         else:
             order[:] = candidate
-            current += delta
-    model.place(order)
-    model.rebuild()
-    return model.cost()
 
 
 def _weighted_descent(
@@ -1297,9 +1288,7 @@ def cell_locality_floorplan(
     move_round = int(slot_round * ORDER_MOVE_FRACTION / (1 - ORDER_MOVE_FRACTION))
     weighted_annealed = _anneal_members(model, order, slot_round, seed)
     for round_index in range(ORDER_ANNEAL_ROUNDS):
-        weighted_annealed = _anneal_order(
-            model, order, move_round, seed + 1 + round_index
-        )
+        _anneal_order(model, order, move_round, seed + 1 + round_index)
         weighted_annealed = _anneal_members(
             model, order, slot_round, seed + 101 + round_index
         )
