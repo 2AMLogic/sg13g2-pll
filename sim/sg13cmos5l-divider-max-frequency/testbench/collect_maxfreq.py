@@ -91,7 +91,7 @@ def edges(meas, prefix, kmax):
     return [meas.get(f"{prefix}_{k}") for k in range(1, kmax + 1)]
 
 
-def bucket(clk, fb, n, t_settle, t_score_end):
+def bucket(clk, fb, t_settle, t_score_end):
     """Per-FB-period CKIN edge counts + the scored subset (window)."""
     fbv = [t for t in fb if t is not None]
     periods = []
@@ -178,7 +178,7 @@ def collect_unit(res, rep_unit, m, min_periods=SCORE_PERIODS):
     status = rep_unit.get("status", "pass")
     if status == "pass":
         validate_scoring_edges(stdout, so, bad, clk, fb, m)
-    periods, scored = bucket(clk, fb, m["n_nominal"], m["t_settle_s"], m["t_score_end_s"])
+    periods, scored = bucket(clk, fb, m["t_settle_s"], m["t_score_end_s"])
     v = verdict_of(status, scored, m["n_nominal"], min_periods)
     nodes = STAGE_NODES if m.get("stage_counts") else ["ck", "fb"]
     art = {
@@ -246,7 +246,7 @@ def divout_ratio(clk, dvo, t_settle, t_score_end):
     RECORD-003: a DIVOUT period over a clock period) read off the SAME
     trace: per DIVOUT period inside the window, its CKIN edge count and its
     length in mean-CKIN-period units."""
-    _, scored = bucket(clk, dvo, None, t_settle, t_score_end)
+    _, scored = bucket(clk, dvo, t_settle, t_score_end)
     ck = [x for x in clk if x is not None]
     if len(ck) < 2 or not scored:
         return []
@@ -379,7 +379,7 @@ def comparison_verdict(art, meta):
     if art["unit_status"] == "pass":
         validate_clock_window(clk, meta, art["unit"])
         measured_rises(fb, "FB", art["unit"])
-    periods, scored = bucket(clk, fb, art["n_nominal"], art["t_settle_s"], art["t_score_end_s"])
+    periods, scored = bucket(clk, fb, art["t_settle_s"], art["t_score_end_s"])
     counts = [p["count"] for p in scored]
     first_bad = next((p["j"] for p in scored if p["count"] != art["n_nominal"]), None)
     if (art["periods"] != periods or art["scored_periods"] != scored

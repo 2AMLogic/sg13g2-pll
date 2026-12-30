@@ -45,7 +45,7 @@ def main():
         if art["unit"] != uid or art["phase"] != "alln":
             raise ValueError(f"{path}: expected archived all-code unit {uid}")
         _, scored = bucket(art["clk_edge_times_s"], art["fb_edge_times_s"],
-                           art["n_nominal"], art["t_settle_s"], art["t_score_end_s"])
+                           art["t_settle_s"], art["t_score_end_s"])
         verdict = verdict_of(art["unit_status"], scored, art["n_nominal"])
         if verdict != "exact" or len(scored) != 5:
             raise ValueError(f"{uid}: expected five exact periods, got {len(scored)} and {verdict}")

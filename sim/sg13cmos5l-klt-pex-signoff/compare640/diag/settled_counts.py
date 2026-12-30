@@ -43,7 +43,7 @@ def score(log, meta):
     n = meta["n_nominal"]
     clk = collector.edges(ok, "tck", meta["k_ck"])
     fb = collector.edges(ok, "tfb", meta["k_fb"])
-    periods, scored = collector.bucket(clk, fb, n, meta["t_settle_s"], meta["t_score_end_s"])
+    periods, scored = collector.bucket(clk, fb, meta["t_settle_s"], meta["t_score_end_s"])
     # the deck's last CKIN edge measured: the transient ran to its stop (the
     # cards for edges past the stop time fail on every unit, passing or not)
     ran = f"tck_{meta['k_ck']}" in ok

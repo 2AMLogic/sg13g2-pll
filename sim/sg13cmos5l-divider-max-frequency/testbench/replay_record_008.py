@@ -46,7 +46,7 @@ def replay_job(inputs, archive, name, phase):
                 uid, phase, unit["deck_sha256"], unit["status"], unit["duration_s"]):
             raise ValueError(f"{path}: edge artifact disagrees with the job report")
         n = art["n_nominal"]
-        _, scored = bucket(art["clk_edge_times_s"], art["fb_edge_times_s"], n,
+        _, scored = bucket(art["clk_edge_times_s"], art["fb_edge_times_s"],
                            art["t_settle_s"], art["t_score_end_s"])
         verdict = verdict_of(unit["status"], scored, n)
         if len(scored) != PERIODS_PER_UNIT or verdict not in {"exact", "miscount"}:

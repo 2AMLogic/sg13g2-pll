@@ -145,7 +145,7 @@ def score_leg(root, leg):
         measurements, _ = collector.parse_stdout(log)
         clk = collector.edges(measurements, "tck", m["k_ck"])
         fb = collector.edges(measurements, "tfb", m["k_fb"])
-        _, scored = collector.bucket(clk, fb, n, m["t_settle_s"], m["t_score_end_s"])
+        _, scored = collector.bucket(clk, fb, m["t_settle_s"], m["t_score_end_s"])
         counts = [period["count"] for period in scored]
         verdict = collector.verdict_of(unit.get("status"), scored, n)
         csv_counts = [int(c) for c in r["counts"].split()] if r["counts"] not in ("", "NA") else []
