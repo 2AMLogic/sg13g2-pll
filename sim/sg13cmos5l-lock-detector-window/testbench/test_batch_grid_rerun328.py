@@ -11,7 +11,7 @@ decks from.  Nothing is simulated and no measurement is claimed.
 
 The load-bearing property (issue #603): `batch_grid_rerun328.py` must route
 BOTH deck-generation paths -- the renderer (`batch_grid.render`) and the
-ladder-point generator (`gen_lock_ladder.py gen --template`) -- through ONE
+ladder-point renderer (`gen_lock_ladder.render_ladder`) -- through ONE
 template lookup.  Before the fix the profile swapped `batch_grid.HERE` only
 for the duration of `render`, so its 162 initial point decks silently picked
 up HEAD's `itl4=5000 gmin=1e-11` (#66) -- the solver settings RECORD-010

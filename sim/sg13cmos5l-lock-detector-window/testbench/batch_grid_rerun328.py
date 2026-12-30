@@ -40,10 +40,10 @@ _orig_template_path = bg.template_path
 def _template_path(tmpl):
     """The 07e1866 copy when the profile archived one, the standard lookup otherwise.
 
-    Both deck paths -- `render` and phase2's `gen_lock_ladder.py gen
-    --template` -- resolve their template here (issue #603), so a corner's
-    recovery and point decks cannot disagree on solver options: the initial
-    decks carry RECORD-002's, and itl4/gmin appear only in the retry2 tier.
+    Both deck paths -- `render` and phase2's
+    `gen_lock_ladder.render_ladder` -- resolve their template here (issue
+    #603), so a corner's recovery and point decks cannot disagree on solver
+    options: the initial decks carry RECORD-002's, and itl4/gmin appear only in the retry2 tier.
     """
     archived = OVERRIDE / tmpl
     return archived if archived.exists() else _orig_template_path(tmpl)
