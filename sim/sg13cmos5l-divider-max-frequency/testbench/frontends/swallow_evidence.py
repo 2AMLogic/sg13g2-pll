@@ -20,10 +20,12 @@ With a waves dump it also prints each stage output's clk->Q: its rise after
 the preceding rise of its own clock (CK for ck1, ck1 for ck2, ...). FIN_MHZ
 defaults to the 1562 MHz band top and only labels the CK period.
 """
-import csv
-import gzip
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I: no script dir
+from waveform_timing import after, crossings, load_waves  # noqa: E402
 
 STAGES = ["ck", "ck1", "ck2", "ck3", "ck4", "ck5"]
 NAMES = {"ck1": "XD0", "ck2": "XD1", "ck3": "XD2", "ck4": "XD3", "ck5": "XD4"}
@@ -63,33 +65,6 @@ def first_departing_stages(stage_counts, n):
     return departures
 
 
-def load_waves(path):
-    with gzip.open(path, "rt") as fh:
-        rd = csv.reader(fh)
-        names = [h[:-2].replace(")", "").replace("v(", "") for h in next(rd)]
-        rows = [r for r in rd if len(r) == len(names)]
-    return dict(zip(names, [[float(r[i]) for r in rows] for i in range(len(names))]))
-
-
-def rises(t, y, lvl):
-    out = []
-    for i in range(len(t) - 1):
-        if y[i] < lvl <= y[i + 1]:
-            out.append(t[i] + (lvl - y[i]) / (y[i + 1] - y[i]) * (t[i + 1] - t[i]))
-    return out
-
-
-def clk_to_q(edge, clock):
-    """ps from the last clock rise at or before each rise, sorted"""
-    out, j = [], 0
-    for x in edge:
-        while j + 1 < len(clock) and clock[j + 1] <= x:
-            j += 1
-        if clock and clock[j] <= x:
-            out.append((x - clock[j]) * 1e12)
-    return sorted(out)
-
-
 def report(art, waves=None, fmhz=1562.0):
     """The printed lines for one collected unit."""
     sc = art["stage_counts"]
@@ -101,12 +76,13 @@ def report(art, waves=None, fmhz=1562.0):
         t = waves["t"]
         full = max(waves["ck"]) - min(waves["ck"])
         lvl = min(waves["ck"]) + full / 2.0
-        edge = {nm: rises(t, waves[nm], lvl) for nm in ("ck",) + tuple(CLOCK) if nm in waves}
+        edge = {nm: crossings(t, waves[nm], lvl, rising=True)
+                for nm in ("ck",) + tuple(CLOCK) if nm in waves}
         lines.append(f"  T = {1.0 / (fmhz * 1e6) * 1e12:.1f} ps; clk->Q of each stage output after "
                      "its clock (min/med/max ps)")
         for nm, stage in NAMES.items():
             if nm in edge and CLOCK[nm] in edge and edge[nm]:
-                q = clk_to_q(edge[nm], edge[CLOCK[nm]])
+                q = sorted(after(edge[CLOCK[nm]], edge[nm]))
                 lines.append(f"    {stage} output {nm}: {q[0]:.0f}/{q[len(q) // 2]:.0f}/{q[-1]:.0f}")
     return lines
 
