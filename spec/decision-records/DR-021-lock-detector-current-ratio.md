@@ -5,6 +5,7 @@
 - **Decided by**: pending #296, proposed under #762
 - **Evidence**: [ratio RECORD-001](../../sim/sg13g2-lock-detector-ratio/records/RECORD-001-ratio-current-screen.md),
   [ratio RECORD-002](../../sim/sg13g2-lock-detector-ratio/records/RECORD-002-delay-balance-pfd.md),
+  [ratio RECORD-003](../../sim/sg13g2-lock-detector-ratio/records/RECORD-003-settling-rule-50mhz-near.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -25,14 +26,25 @@ charges the capacitor. Active-low LOCK adds three units while locked.
 At balance the error duty approaches the charge/discharge current ratio.
 Switching delay, compliance, ripple and feedback move both crossings.
 
-**Qualification is open: neither "the candidate qualifies" nor "no screened
-candidate can" is established** (RECORD-002). All 135 delay pairs clear both
-2.5 ns floors. No PFD-driven row is a settled miss or a pass, and most of the
-grid is missing. Keep #296 open. The thinnest estimated margin is the 0.37
-release ceiling at 50 MHz, 0.0022 period (132 of 135 corners). Two things
-block a verdict: unfinished PFD coverage (including aborts on the high-extreme
-cold ff corner), and a settling rule that a node resting at its rail cannot
-satisfy. That rule must be redefined before regrading, not tuned to results.
+**Outcome: neither "carry forward" nor "return to #296" is supported yet**
+(RECORD-003). All 135 delay pairs clear both 2.5 ns floors. No PFD-driven row
+is a settled miss. No row is a pass, because brackets are wider than 1% of
+T_ref or a side is unobserved. Coverage is incomplete: missing rows number 48
+at 3.5 MHz, 266 at 24.4 MHz and 231 at 50 MHz, of 270 each. The extreme corners
+are not confirmed. Aborts and fleet gaps alone do not reject the candidate, so
+keep #296 open. Current-balance estimates cover 135/135 corners; the thinnest
+estimated margin is the 0.37 release ceiling at 50 MHz. The returned 50 MHz PFD
+points put release below the estimate where they settle. Grading now uses the
+bounded settling rule in RECORD-003, which was defined after RECORD-002 had
+shown the previous rule's defect; its relaxation-time bound rests on one
+single-corner probe. Six saved PFD observations had the complementary pulse
+width and are excluded; the remaining saved ones have not had their drive
+checked, so their brackets are provisional.
+
+Carrying forward needs zero measured misses and zero missing PFD rows, settled
+confirmation at the extremes and an explicit unresolved list. Returning to #296
+needs a named binding requirement that the screened candidates fail, with
+evidence identifying the condition.
 
 Relation to earlier records: DR-006 accepts that the committed detector's trip
 depends on f_ref because it is an absolute delay window. This mechanism

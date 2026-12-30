@@ -1,0 +1,10 @@
+corner_tag,mos,res,cap,temp_c,vsup_v,fref_hz,drive,method,vth_rising_v,vth_falling_v,a_frac_est,d_frac_est
+mos_fs_res_typ_cap_typ_m40_3p6V,mos_fs,res_typ,cap_typ,-40,3.6,3.5e+06,ERR,ESTIMATE,2.0152,1.3988,0.1787,0.3002
+mos_fs_res_typ_cap_typ_m40_3p6V,mos_fs,res_typ,cap_typ,-40,3.6,2.44e+07,ERR,ESTIMATE,2.0152,1.3988,0.1734,0.3274
+mos_fs_res_typ_cap_typ_m40_3p6V,mos_fs,res_typ,cap_typ,-40,3.6,5e+07,ERR,ESTIMATE,2.0152,1.3988,0.1695,0.3460
+mos_fs_res_wcs_cap_wcs_27_3p3V,mos_fs,res_wcs,cap_wcs,27,3.3,3.5e+06,ERR,ESTIMATE,1.8597,1.294,0.1761,0.2956
+mos_fs_res_wcs_cap_wcs_27_3p3V,mos_fs,res_wcs,cap_wcs,27,3.3,2.44e+07,ERR,ESTIMATE,1.8597,1.294,0.1643,0.3129
+mos_fs_res_wcs_cap_wcs_27_3p3V,mos_fs,res_wcs,cap_wcs,27,3.3,5e+07,ERR,ESTIMATE,1.8597,1.294,0.1566,0.3215
+mos_sf_res_wcs_cap_wcs_m40_3V,mos_sf,res_wcs,cap_wcs,-40,3.0,3.5e+06,ERR,ESTIMATE,1.7654,1.2183,0.1738,0.2975
+mos_sf_res_wcs_cap_wcs_m40_3V,mos_sf,res_wcs,cap_wcs,-40,3.0,2.44e+07,ERR,ESTIMATE,1.7654,1.2183,0.1565,0.3162
+mos_sf_res_wcs_cap_wcs_m40_3V,mos_sf,res_wcs,cap_wcs,-40,3.0,5e+07,ERR,ESTIMATE,1.7654,1.2183,0.1462,0.3263

@@ -11,6 +11,9 @@ stage-models <work> <pinned ihp-sg13g2>` then
   bal-reduce    <work> <out.csv>
   ladder-build  <work> <fref> <netlist> (--est CSV | --points CSV) [--shard i/n]
   ladder-reduce <raw.csv> <trips.csv> <work> [<work> ...] --delay <delay.csv>   SETTLED grades
+  imax-build    <work> <netlist>                 DC maximum XMSA current, 135 corners
+  imax-reduce   <work> <out.csv>
+  drive-reduce  <out.csv> <work> [<work> ...]    ERR duty of PFD-driven decks
   delay-build   <work> <netlist>
   delay-reduce  <work> <delay.csv>
   replay        <raw.csv> <trips.csv> [--delay <delay.csv>] [--freq ...]
@@ -162,8 +165,13 @@ def cmd_bal_build(a):
     net = Path(a.netlist).read_text()
     units, meta = [], {}
     for cor in corners():
+        if a.only and d.tag_of(cor) not in a.only:
+            continue
         uid = d.tag_of(cor) + "_" + a.drive.lower()
-        units.append((uid, bal_deck(cor, net, a.drive)))
+        deck = bal_deck(cor, net, a.drive)
+        if a.trtol is not None:
+            deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
+        units.append((uid, deck))
         meta[uid] = dict(corner=list(cor), drive=a.drive)
     emit(a.work, units, meta, a.netlist, net, 3600)
 
@@ -204,13 +212,17 @@ def cmd_bal_reduce(a):
 
 # ------------------------------------------------------------ settled ladder
 STARTS = {"a": ("discharged", ["pa", "na"]), "d": ("charged", ["pb", "nb"])}
-V_UNLOCKED = 0.7            # V, discharged-side start
-V_LOCKED_BELOW_VDD = 0.5    # V, charged-side start is VDD minus this
+# VWIN at t = 0. Both values are outside the narrowed Schmitt's hysteresis band at every
+# corner of the committed balance estimates (falling 1.17..1.50 V, rising 1.70..2.06 V),
+# so the DC operating point has one Schmitt state. RECORD-001/002 decks used 0.7 V and
+# VDD - 0.5 V; the shorter travel only changes how long a point takes to settle.
+V_UNLOCKED = 1.0            # V, discharged-side start
+V_LOCKED = 2.2              # V, charged-side start
 
 
 def start_v(start, vsup):
-    """VWIN at t = 0: clear of both Schmitt trips on the unlocked / locked side (not at the rail)."""
-    return V_UNLOCKED if start == "a" else vsup - V_LOCKED_BELOW_VDD
+    """VWIN at t = 0: clear of both Schmitt trips on the unlocked / locked side."""
+    return V_UNLOCKED if start == "a" else V_LOCKED
 
 
 def pfd_cells():
@@ -219,7 +231,7 @@ def pfd_cells():
     return re.sub(r"\b(nand2_hv|inv_hv)\b", r"pfd_\1", pfd)
 
 
-def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal"):
+def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None):
     v, T = cor[4], 1 / fref
     copies = STARTS[start][1]
     tau = frac * T
@@ -241,16 +253,19 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal"):
         L += ["V%s %s 0 pulse(0 %g %r 100p 100p %r %r)" % (lead, lead, v, T, tau + 0.5e-9, T),
               "V%s %s 0 pulse(0 %g %r 100p 100p 0.5n %r)" % (lag, lag, v, T + tau, T),
               "X%s %s_up %s_dn lk_%s vdd 0 %s" % (c, c, c, c, DUT)]
-    v0 = start_v(start, v)
+    v0 = start_v(start, v) if v0 is None else v0
     L.append(".ic " + " ".join("v(x%s.vwin)=%g" % (c, v0) for c in copies))
     t1, t2, t3 = d.signl_windows(tstop, fref)
     L += [d.SOLVER, ".tran %r %r" % (T / 25, tstop), ".control",
-          "save " + " ".join(["lk_%s" % c for c in copies] + ["x%s.vwin" % c for c in copies]), "run"]
+          "save " + " ".join(["lk_%s" % c for c in copies] + ["x%s.vwin" % c for c in copies]
+                   + (["x%s.err" % c for c in copies] if stim == "pfd" else [])), "run"]
     for c in copies:
         L += ["meas tran %s_vwin1 avg v(x%s.vwin) from=%r to=%r" % (c, c, t1, t2),
               "meas tran %s_vwin2 avg v(x%s.vwin) from=%r to=%r" % (c, c, t2, t3),
               "meas tran %s_lock_min min v(lk_%s) from=%r to=%r" % (c, c, t2, t3),
               "meas tran %s_lock_max max v(lk_%s) from=%r to=%r" % (c, c, t2, t3)]
+        if stim == "pfd":
+            L.append("meas tran %s_err avg v(x%s.err) from=%r to=%r" % (c, c, t1, t3))
     L += [".endc", ".end"]
     return "\n".join(L) + "\n"
 
@@ -263,12 +278,14 @@ A_LO, D_HI_MAX, MARGIN = 0.118, 0.370, 0.020
 RUN_S = 20e-6               # s: transient length of every first-pass point
 
 
-def load_est(path):
+def load_est(*paths):
     """(corner_tag, f_ref) -> (a, d) estimate. A corner with no estimate takes the mos_tt corner
     at the same res/cap/temperature/supply."""
-    with open(path, newline="") as fh:
-        est = {(r["corner_tag"], float(r["fref_hz"])): (float(r["a_frac_est"]), float(r["d_frac_est"]))
-               for r in csv.DictReader(fh)}
+    est = {}
+    for path in paths:
+        with open(path, newline="") as fh:
+            est.update({(r["corner_tag"], float(r["fref_hz"])): (float(r["a_frac_est"]), float(r["d_frac_est"]))
+                        for r in csv.DictReader(fh)})
     for cor in corners():
         for fref in FREFS:
             key = (d.tag_of(cor), fref)
@@ -285,6 +302,20 @@ def first_pass(est, fref):
         for start, frac in (("a", A_LO), ("a", a + MARGIN), ("d", dd - MARGIN), ("d", min(dd + MARGIN, D_HI_MAX))):
             out.append((tag, start, round(frac, 4), RUN_S))
     return out
+
+
+def near_points(est, fref, offsets, seconds):
+    """Widths at the estimate plus each offset, both starts, all 135 corners."""
+    return [(d.tag_of(cor), start, round(est[(d.tag_of(cor), fref)][start == "d"] + off, 4), "%g" % fref, seconds)
+            for cor in corners() for start in ("a", "d") for off in offsets]
+
+
+def cmd_points(a):
+    est = load_est(*a.est)
+    rows = near_points(est, a.fref, a.offsets, a.seconds)
+    with open(a.out, "w", newline="") as fh:
+        csv.writer(fh, lineterminator="\n").writerows(rows)
+    print("%d points" % len(rows))
 
 
 def cmd_ladder_build(a):
@@ -306,19 +337,90 @@ def cmd_ladder_build(a):
         uid = "%s_%s_%s_f%05d" % (tag, FL[fref], start, round(frac * 1e5))
         if uid in meta:
             raise ValueError("duplicate point in one request: " + uid)
-        units.append((uid, ladder_deck(cor, frac, fref, net, start, tstop, a.stim)))
+        # RECORD-001/002 decks started at 0.7 V and VDD - 0.5 V
+        v0 = (0.7 if start == "a" else round(cor[4] - 0.5, 3)) if a.legacy_starts else None
+        deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0)
+        if a.trtol is not None:
+            deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
+        units.append((uid, deck))
         meta[uid] = dict(corner=list(cor), fref=fref, frac=frac, start=start, tstop=tstop, stim=a.stim,
                          windows=list(d.signl_windows(tstop, fref)))
-    emit(a.work, units, meta, a.netlist, net, 900, max_workers=16)
+    emit(a.work, units, meta, a.netlist, net, 1800, max_workers=16)
 
 
-def copy_state(g, c, vsup):
+# ------------------------------------------------------------ settling rule
+# Under a constant error duty, VWIN relaxes monotonically to one equilibrium (the net
+# current falls as VWIN rises). A copy with a clean LOCK rail is settled when it cannot
+# later cross the Schmitt threshold that would flip it:
+#   (a) VWIN is moving away from that threshold by more than the print resolution, or
+#   (b) the furthest it can still travel, max(|drift|, DRIFT_RES) * TAU_MAX / (2 T_ref),
+#       plus the ripple and a guard, is less than its distance to the threshold.
+# Constants come from the circuit and one relaxation probe (RECORD-003), not from grades.
+DRIFT_RES = 1e-4        # V: smallest window-to-window change taken as real
+TAU_MAX = 40e-6         # s: upper bound on the VWIN relaxation time constant (probe: 14 us)
+# A: XMSA current at each corner with ERR high and VWIN clamped at VDD, the highest VWIN
+# can reach and so the largest discharge current (imax-build / imax-reduce).
+IMAX = HERE.parent / "corners" / "discharge_imax.csv"
+# Observed ERR duty of saved PFD observations that were checked; see drive_ok.
+DRIVE_CHECK = HERE.parent / "corners" / "pfd_drive_check.csv"
+DUTY_TOL = 0.05         # of T_ref: a flipped PFD gives 1 - frac, at least 0.26 away
+# F: lower bound on XCW (45u x 45u x 2). The modeled minimum is 5.4806 pF, at cap_bcs -40 C; the
+# nominal 6 pF understates the ripple there. Other loading on VWIN only adds capacitance.
+C_WIN_MIN = 5.48e-12
+GUARD = 0.05            # V
+ESTIMATES = [HERE.parent / "corners" / n
+             for n in ("balance_estimate_err_partial.csv", "balance_estimate_err_remaining.csv",
+                       "balance_estimate_err_retry3.csv")]
+RULES = ("bounded", "drift-sign")
+
+
+def load_thresholds(paths=ESTIMATES):
+    """corner tag -> (rising, falling) Schmitt input thresholds measured by the balance decks.
+    A corner with no measurement takes the mos_tt corner at the same res/cap/temperature/supply."""
+    vth = {}
+    for path in paths:
+        with open(path, newline="") as fh:
+            vth.update({r["corner_tag"]: (float(r["vth_rising_v"]), float(r["vth_falling_v"]))
+                        for r in csv.DictReader(fh)})
+    for cor in corners():
+        vth.setdefault(d.tag_of(cor), vth.get(d.tag_of(("mos_tt", *cor[1:]))))
+    return vth
+
+
+def load_imax(path=IMAX):
+    """corner tag -> maximum discharge current in A. Every corner is measured: no borrowing."""
+    with open(path, newline="") as fh:
+        return {r["corner_tag"]: float(r["i_max_a"]) for r in csv.DictReader(fh)}
+
+
+def load_drive(path=DRIVE_CHECK):
+    """(unit_id, sign) -> observed ERR duty."""
+    with open(path, newline="") as fh:
+        return {(r["unit_id"], r["sign"]): float(r["err_duty"]) for r in csv.DictReader(fh)}
+
+
+def drive_ok(duty, frac):
+    """Did the PFD deliver the requested width? A cycle slip leaves the complementary pulse."""
+    return abs(duty - frac) <= DUTY_TOL
+
+
+def copy_state(g, c, vsup, vth=None, frac=None, fref=None, rule="bounded", i_max=None):
+    """-> (IN | OUT | TOG, settled). rule "drift-sign" is the one RECORD-001/002 were graded by."""
     state = d.signl_copy_state(g, c, vsup)
-    drift = g[c + "_vwin2"] - g[c + "_vwin1"]
-    # Even 1 mV in two periods is 25 mV/us at 50 MHz. A rail alone gives
-    # no bound on time to a late flip. Equal printed averages hide small drift.
-    settled = (state == "IN" and drift > 0) or (state == "OUT" and drift < 0)
-    return state, int(settled)
+    v2 = g[c + "_vwin2"]
+    drift = v2 - g[c + "_vwin1"]
+    if state not in ("IN", "OUT"):
+        return state, 0
+    # IN (LOCK low) holds VWIN high and flips when it falls to the lower threshold; OUT the reverse.
+    away = drift if state == "IN" else -drift
+    if rule == "drift-sign":
+        return state, int(away > 0)
+    if away > DRIFT_RES:
+        return state, 1
+    margin = v2 - vth[1] if state == "IN" else vth[0] - v2
+    travel = max(abs(drift), DRIFT_RES) * TAU_MAX * fref / 2
+    ripple = i_max * (frac / fref) / C_WIN_MIN
+    return state, int(margin > travel + ripple + GUARD)
 
 
 RAW = ["unit_id", "corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "fref_hz", "tau_ns", "tau_frac",
@@ -326,8 +428,8 @@ RAW = ["unit_id", "corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "fref_h
        "tstop_s", "unit_status", "stim"]
 
 
-def collect(works):
-    rows = []
+def collect(works, rule="bounded"):
+    rows, vth, imax = [], load_thresholds(), load_imax()
     for work in map(Path, works):
         meta = json.loads((work / "meta.json").read_text())
         verify_results(work, meta)
@@ -341,7 +443,7 @@ def collect(works):
                 if g is None:
                     rows.append(head + ["NA"] * 4 + ["NA", 0, "%.6g" % m["tstop"], d.unit_status(work, uid), m["stim"]])
                     continue
-                state, settled = copy_state(g, c, cor[4])
+                state, settled = copy_state(g, c, cor[4], vth[d.tag_of(cor)], m["frac"], fref, rule, imax[d.tag_of(cor)])
                 rows.append(head + [repr(g[c + k]) for k in ("_vwin1", "_vwin2", "_lock_min", "_lock_max")]
                             + [state, settled, "%.6g" % m["tstop"], "ok", m["stim"]])
     return rows
@@ -360,6 +462,11 @@ def select_points(samples, note, history):
     selected = []
     for width, runs in sorted(by_width.items()):
         label = "%s %.5f" % (runs[0]["start"], width)
+        if any(r.get("drive") == "failed" for r in runs):
+            note.append("%s: PFD drive failed, excluded" % label)
+            runs = [r for r in runs if r.get("drive") != "failed"]
+            if not runs:
+                continue
         valid = [r for r in runs if r["unit_status"] == "ok" and r["state"] in ("IN", "OUT", "TOG")]
         if not valid:
             note.append("%s: %s" % (label, runs[-1]["unit_status"]))
@@ -406,13 +513,20 @@ def delay_limit(dv, period):
     return int(dv["floor"]), max(0.25 * max(times), 0.0275 * period)
 
 
-def grade_trips(rows, delay, freqs=None):
+MAX_BRACKET = 0.01      # of T_ref: widest bracket that may count as a pass
+
+
+def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, digits=4):
     """Grade the consumer grid, including both signs of absent corners."""
     grid = {d.tag_of(c): c for c in corners()}
     groups = defaultdict(list)
     for row in rows:
         r = dict(zip(RAW, row))
         tag, sign = r["corner_tag"], r["sign"]
+        if drive is not None and r["stim"] == "pfd" and r["unit_status"] == "ok":
+            duty = drive.get((r["unit_id"], sign))
+            r["drive"] = "unchecked" if duty is None else (
+                "ok" if drive_ok(duty, float(r["tau_frac"])) else "failed")
         if tag not in grid or sign not in ("pos", "neg"):
             raise ValueError("unexpected corner/sign: %s/%s" % (tag, sign))
         groups[float(r["fref_hz"]), tag, sign].append(r)
@@ -466,6 +580,10 @@ def grade_trips(rows, delay, freqs=None):
         reach = 1 if ah is not None and dh is not None and max(ah, dh) <= T / 2 else (
             0 if (al or 0) >= T / 2 or (dl or 0) >= T / 2 else "unresolved")
         flags = (a_g, d_g, floor, hys, steady, reach)
+        # widths are recorded to 5 decimals of T_ref: compare at that precision
+        if max_bracket is not None and any(lo is not None and hi is not None and round((hi - lo) / T, 5) > max_bracket
+                                           for lo, hi in br):
+            note.append("bracket wider than %g T" % max_bracket)
         if "miss" in (a_g, d_g) or 0 in (floor, hys, steady, reach):
             verdict = "miss"
         elif "missing" in (a_g, d_g):
@@ -474,11 +592,15 @@ def grade_trips(rows, delay, freqs=None):
             verdict = "unresolved"
         else:
             verdict = "pass"
+        if any(r.get("drive") == "unchecked" for r in pfd):
+            history.append("PFD drive unchecked")
+            if verdict in ("pass", "miss"):
+                verdict = "unresolved"
         if copies and not pfd:
             history.append("ideal-pulse screen, PFD confirmation outstanding")
             if floor != 0 and verdict in ("pass", "miss"):
                 verdict = "unresolved"
-        f = lambda x: "NA" if x is None else "%.4f" % (x / T)
+        f = lambda x: "NA" if x is None else "%.*f" % (digits, x / T)
         out.append([tag, *grid[tag], "%.6g" % fref, sign, f(al), f(ah), f(dl), f(dh), a_g, d_g,
                     bare, loaded, floor, "NA" if lo_sep is None else "%.4g" % (lo_sep * 1e9),
                     "NA" if limit is None else "%.4g" % (limit * 1e9), hys, steady, reach,
@@ -490,6 +612,17 @@ def grade_trips(rows, delay, freqs=None):
 TRIPS = ["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "fref_hz", "sign", "a_lo_frac", "a_hi_frac",
          "d_lo_frac", "d_hi_frac", "a_grade", "d_grade", "t_bare_s", "t_loaded_s", "floor", "sep_lo_ns",
          "sep_limit_ns", "hys_ok", "steady", "reach", "method", "verdict", "note"]
+
+
+NS_COLS = ["a_lo_ns", "a_hi_ns", "d_lo_ns", "d_hi_ns"]
+
+
+def bracket_ns(trip):
+    """The four bracket edges of a TRIPS row in ns (the table stores fractions of T_ref)."""
+    row = dict(zip(TRIPS, trip))
+    period_ns = 1e9 / float(row["fref_hz"])
+    return ["NA" if row[k] == "NA" else "%.6g" % (float(row[k]) * period_ns)
+            for k in ("a_lo_frac", "a_hi_frac", "d_lo_frac", "d_hi_frac")]
 
 
 def load_delay(path, digest):
@@ -504,19 +637,21 @@ def load_delay(path, digest):
     return delay
 
 
-def replay(path):
+def replay(path, rule="bounded"):
     """Revisit saved measures with the current rule, ignoring historical settled bits."""
     with open(path, newline="") as fh:
         reader = csv.DictReader(fh)
         # Files without a stim column predate the PFD-driven decks: ideal pulses.
         if reader.fieldnames not in (RAW, RAW[:-1]):
             raise ValueError("unexpected ladder columns")
-        rows = []
+        rows, vth, imax = [], load_thresholds(), load_imax()
         for sample in reader:
             if sample["unit_status"] == "ok":
                 g = {"x_vwin1": float(sample["vwin_prev_avg_v"]), "x_vwin2": float(sample["vwin_final_avg_v"]),
                      "x_lock_min": float(sample["lock_min_v"]), "x_lock_max": float(sample["lock_max_v"])}
-                sample["state"], sample["settled"] = copy_state(g, "x", float(sample["vsup_v"]))
+                sample["state"], sample["settled"] = copy_state(
+                    g, "x", float(sample["vsup_v"]), vth[sample["corner_tag"]], float(sample["tau_frac"]),
+                    float(sample["fref_hz"]), rule, imax[sample["corner_tag"]])
             sample.setdefault("stim", "ideal")
             rows.append([sample[k] for k in RAW])
     return rows
@@ -525,6 +660,7 @@ def replay(path):
 def retry_points(rows):
     """Double duration for widths whose longest observation needs confirmation, sharing the signs."""
     by_point = defaultdict(list)
+    drive = load_drive()
     for row in rows:
         r = dict(zip(RAW, row))
         key = (r["corner_tag"], r["start"], r["tau_frac"], r["fref_hz"], r["stim"])
@@ -533,34 +669,116 @@ def retry_points(rows):
         longest = max(float(r["tstop_s"]) for r in runs)
         last = [r for r in runs if float(r["tstop_s"]) == longest]
         if {r["sign"] for r in last} != {"pos", "neg"} or any(
-                r["unit_status"] != "ok" or not int(r["settled"]) for r in last):
+                r["unit_status"] != "ok" or not int(r["settled"])
+                or not drive_ok(drive.get((r["unit_id"], r["sign"]), float(frac)), float(frac)) for r in last):
             yield tag, {"discharged": "a", "charged": "d"}[start], frac, ref, 2 * longest
 
 
 def cmd_ladder_reduce(a):
     digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
     delay = load_delay(a.delay, digest)
+    rule = getattr(a, "rule", "bounded")
     if a.cmd == "replay":
-        rows = replay(a.raw)
+        rows = replay(a.raw, rule)
         for path in a.repeats:
-            rows.extend(replay(path))
+            rows.extend(replay(path, rule))
     else:
         for work in a.work:
             if json.loads((Path(work) / "dut.json").read_text())["sha256"] != digest:
                 raise ValueError("ladder DUT differs from " + SNAPSHOT.name)
-        rows = sorted(collect(a.work), key=lambda r: (float(r[7]), r[1], r[11], float(r[9]), r[10]))
+        rows = sorted(collect(a.work, rule), key=lambda r: (float(r[7]), r[1], r[11], float(r[9]), r[10]))
         r3.write_csv(a.raw, RAW, rows)
     if a.retry_points:
         with open(a.retry_points, "w", newline="") as fh:
             csv.writer(fh, lineterminator="\n").writerows(retry_points(rows))
-    trips = grade_trips(rows, delay, a.freq)
-    r3.write_csv(a.out, TRIPS, trips)
+    if rule == "drift-sign":
+        trips = grade_trips(rows, delay, a.freq, None)
+    else:
+        drive = load_drive()
+        for work in getattr(a, "work", None) or []:
+            drive.update(drive_duties(work))
+        trips = grade_trips(rows, delay, a.freq, drive=drive, digits=5)
+    if rule == "drift-sign":
+        r3.write_csv(a.out, TRIPS, trips)
+    else:
+        r3.write_csv(a.out, TRIPS + NS_COLS, [t + bracket_ns(t) for t in trips])
     print("%d copy rows: %s" % (len(rows), {s: sum(r[RAW.index("unit_status")] == s for r in rows) for s in ("ok", "aborted", "incomplete", "missing")}))
     for fref in sorted({float(t[6]) for t in trips}):
         sub = [t for t in trips if float(t[6]) == fref]
         v = [t[TRIPS.index("verdict")] for t in sub]
         print("  %g Hz: %d rows pass/miss/unresolved/missing %s" % (
             fref, len(sub), "/".join(str(v.count(x)) for x in ("pass", "miss", "unresolved", "missing"))))
+
+
+def drive_duties(work):
+    """(unit_id, sign) -> ERR duty (fraction of VDD) for every PFD deck that measured it."""
+    work = Path(work)
+    meta = json.loads((work / "meta.json").read_text())
+    verify_results(work, meta)
+    out = {}
+    for uid, m in meta.items():
+        copies = STARTS[m["start"]][1]
+        # the duty must come from the same attempt that signl_measures grades
+        for run in (work / "out", work / "retry" / "out"):
+            stdout = d.stdout_of(run, uid)
+            if stdout is None:
+                continue
+            errors = "".join(p.read_text(errors="replace") for p in (run / uid).glob("stderr.*"))
+            if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+                continue
+            if d.signl_parse(stdout, *m["windows"], copies) is None:
+                continue
+            for c in copies:
+                found = re.findall(r"^%s_err\s*=\s*([-+0-9.eE]+)" % c, stdout, re.M)
+                if len(found) == 1:
+                    out[uid, "pos" if c[0] == "p" else "neg"] = float(found[0]) / m["corner"][4]
+            break
+    return out
+
+
+def cmd_drive_reduce(a):
+    rows = []
+    for work in a.work:
+        meta = json.loads((Path(work) / "meta.json").read_text())
+        for (uid, sign), duty in sorted(drive_duties(work).items()):
+            m = meta[uid]
+            rows.append([uid, sign, "%.5f" % m["frac"], "%.4f" % duty, int(drive_ok(duty, m["frac"]))])
+    r3.write_csv(a.out, ["unit_id", "sign", "tau_frac", "err_duty", "ok"], rows)
+    print("%d copies, %d failed" % (len(rows), sum(not r[-1] for r in rows)))
+
+
+def imax_deck(cor, net):
+    """DC: ERR high, VWIN at VDD, a zero-volt sense source in XMSA's drain."""
+    v = cor[4]
+    old = "XMSA VWIN ERR tail"
+    if net.count(old) != 1:
+        raise ValueError("cannot find the discharge switch")
+    L = d._header(cor, "maximum discharge current", d.PDKV_BATCH, issue="#762")
+    L += [net.replace(old, "Vsns VWIN sns 0\nXMSA sns ERR tail"), "Vsub sub! 0 0", "Vdd vdd 0 dc %g" % v,
+          "Vup up 0 dc %g" % v, "Vdn dn 0 dc 0", "Xd up dn lk vdd 0 " + DUT, "Vh xd.vwin 0 dc %g" % v,
+          d.SOLVER, ".control", "op", "print i(v.xd.vsns)", ".endc", ".end"]
+    return "\n".join(L) + "\n"
+
+
+def cmd_imax_build(a):
+    net = Path(a.netlist).read_text()
+    units = [(d.tag_of(c), imax_deck(c, net)) for c in corners()]
+    emit(a.work, units, {d.tag_of(c): list(c) for c in corners()}, a.netlist, net, 600)
+
+
+def cmd_imax_reduce(a):
+    work = Path(a.work)
+    meta = json.loads((work / "meta.json").read_text())
+    verify_results(work, meta)
+    rows = []
+    for uid, cor in sorted(meta.items()):
+        found = re.findall(r"^i\(v\.xd\.vsns\)\s*=\s*([-+0-9.eE]+)", d.stdout_of(work / "out", uid) or "", re.M)
+        if len(found) != 1 or not float(found[0]) > 0:
+            raise ValueError("no current for " + uid)
+        rows.append([uid, *cor, "%.6g" % float(found[0])])
+    r3.write_csv(a.out, ["corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "i_max_a"], rows)
+    i = [float(r[-1]) for r in rows]
+    print("%d corners, %.4g .. %.4g A" % (len(rows), min(i), max(i)))
 
 
 def delay_deck(cor, net):
@@ -617,11 +835,20 @@ def main():
     p.add_argument("work")
     p.add_argument("netlist")
     p.add_argument("--drive", default="ERR", choices=["ERR", "WIDE"])
+    p.add_argument("--only", nargs="+", help="corner tags to build (retry of aborted estimates)")
+    p.add_argument("--trtol", type=float, help="tighter truncation-error factor for aborted decks")
     p.set_defaults(fn=cmd_bal_build)
     p = sp.add_parser("bal-reduce")
     p.add_argument("work")
     p.add_argument("out")
     p.set_defaults(fn=cmd_bal_reduce)
+    p = sp.add_parser("points")
+    p.add_argument("out")
+    p.add_argument("fref", type=float, choices=FREFS)
+    p.add_argument("--est", nargs="+", required=True, help="bal-reduce CSVs that place the points")
+    p.add_argument("--offsets", type=float, nargs="+", default=[-0.01, 0.0, 0.01])
+    p.add_argument("--seconds", type=float, default=RUN_S)
+    p.set_defaults(fn=cmd_points)
     p = sp.add_parser("ladder-build")
     p.add_argument("work")
     p.add_argument("fref")
@@ -632,6 +859,8 @@ def main():
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")
+    p.add_argument("--legacy-starts", action="store_true", help="RECORD-001/002 VWIN start voltages")
+    p.add_argument("--trtol", type=float, help="tighter truncation-error factor for aborted decks")
     p.set_defaults(fn=cmd_ladder_build)
     for name in ("ladder-reduce", "replay"):
         parser = sp.add_parser(name)
@@ -642,9 +871,23 @@ def main():
         else:
             parser.add_argument("--repeats", nargs="+", default=[], help="additional ladder raw CSVs")
         parser.add_argument("--retry-points", help="write longer follow-up points for ladder-build")
+        parser.add_argument("--rule", default="bounded", choices=RULES,
+                            help="settling rule; drift-sign reproduces the RECORD-001/002 tables")
         parser.add_argument("--delay", help="delay-reduce CSV measured on this DUT")
         parser.add_argument("--freq", type=float, nargs="+", choices=FREFS, help="expected frequencies in Hz")
         parser.set_defaults(fn=cmd_ladder_reduce)
+    p = sp.add_parser("imax-build")
+    p.add_argument("work")
+    p.add_argument("netlist")
+    p.set_defaults(fn=cmd_imax_build)
+    p = sp.add_parser("imax-reduce")
+    p.add_argument("work")
+    p.add_argument("out")
+    p.set_defaults(fn=cmd_imax_reduce)
+    p = sp.add_parser("drive-reduce")
+    p.add_argument("out")
+    p.add_argument("work", nargs="+")
+    p.set_defaults(fn=cmd_drive_reduce)
     p = sp.add_parser("delay-build")
     p.add_argument("work")
     p.add_argument("netlist")
