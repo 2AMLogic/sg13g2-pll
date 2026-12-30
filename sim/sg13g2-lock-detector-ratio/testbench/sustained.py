@@ -349,10 +349,10 @@ def stationary(volts, rails, freq):
     """Did VWIN stop moving, at print resolution, for the whole last TAU_MAX?
 
     Every per-cycle VWIN mean of that tail lies within DRIFT_RES and LOCK holds
-    one rail: an observed periodic steady state under constant drive. A
-    relaxation of time constant tau that moved at most d over a span H has at
-    most d / (exp(H / tau) - 1) left to travel, so this leaves under 0.6 d for
-    tau <= TAU_MAX."""
+    one rail. This is a screening observation only and never settles a copy: a
+    relaxation of time constant TAU_MAX that moved d over a span TAU_MAX still
+    has 0.58 d to travel, which can exceed the remaining margin to the flipping
+    threshold."""
     horizon = round(bench.TAU_MAX * freq)
     if volts is None or rails is None or len(volts) < horizon:
         return False
@@ -433,11 +433,10 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False):
         if call_stop is not None:
             settled = 1
             confirmed_for = "%.6g" % ((end - call_stop) / freq * 1e6)
-    # Opt-in fallback. It never overrides a failed run, wrong drive or observed switching.
+    # Screening note only: flatness never promotes a trip endpoint.
     if (flat_tail and not settled and first["run_status"] == "pass" and not bad and state != "TOG"
             and switches is not None and switches < 2 and not contradicted and stationary(volts, rails, freq)):
-        settled, why = 1, "stationary for 40 us"
-        confirmed_for = "%.6g" % (bench.TAU_MAX * 1e6)
+        why += "; flat 40 us tail (screen only)"
     max_tau = "%.5g" % (max(taus.values()) * 1e6) if taus else "NA"
     if max_tau == "inf":
         max_tau = "nondecaying"
@@ -558,7 +557,7 @@ def main():
     p.add_argument("points", type=Path)
     p.add_argument("trips", type=Path)
     p.add_argument("--flat-tail", action="store_true",
-                   help="also settle a rail whose VWIN is stationary over the last 40 us (RECORD-005)")
+                   help="annotate unsettled copies whose VWIN is flat over the last 40 us; grades no trip")
     args = parser.parse_args()
     if args.cmd == "replay":
         replay(args.trace, args.points, args.trips, args.flat_tail)

@@ -20,8 +20,9 @@ frequency, PVT and sign.
 [RECORD-005](records/RECORD-005-hot-ss-50mhz-pfd.md) adds drive-verified 50 MHz
 runs at the two 125 °C, 3.0 V SS corners. Its
 [combined grid](corners/sustained-hot50/trips.csv) applies the RECORD-004 rule to
-both sets of traces and supersedes the RECORD-004 table. A second
-[grid](corners/sustained-hot50/trips_flat.csv) shows the opt-in `--flat-tail` rule.
+both sets of traces and supersedes the RECORD-004 table. A
+[screening table](corners/sustained-hot50/observations_flat.csv) notes flat tails;
+it grades no trip.
 
 ## Replay the hot-corner grids
 
@@ -34,12 +35,46 @@ cmp W/points.csv corners/sustained-hot50/observations.csv
 cmp W/trips.csv corners/sustained-hot50/trips.csv
 python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv --flat-tail
 cmp W/points.csv corners/sustained-hot50/observations_flat.csv
-cmp W/trips.csv corners/sustained-hot50/trips_flat.csv
 ```
 
 The fleet kills a whole job at 3600 s. These runs used at most 10 decks per job
 (8 for the 100 µs runs), one 16-vCPU instance each. A 60 µs deck took up to about
 800 s and a 100 µs deck about 1000 s.
+
+## Regenerate the hot-corner decks
+
+The [hot archive](corners/sustained-hot50/requests-and-receipts.tar.gz) holds,
+for each job, `points.csv`, `meta.json`, `dut.json`, the klt receipts and the
+**already staged** request under `request/`. It has no source decks, so do not
+run `stage-models` or `collect` on an extracted directory. Rebuild each job in
+a fresh directory, stage it, and compare it with the archive. Use the SG13G2
+v0.3.0 model and compiled OSDI bytes in the
+[manifest](corners/staged_pdk.sha256.csv). The job names are `wcs_a`, `wcs_d`,
+`bcs_a`, `bcs_d`, `l_wa`, `l_wd`, `l_ba` and `l_bd`; `wcs_a` is shown.
+
+```bash
+mkdir -p W/archive
+tar -xzf corners/sustained-hot50/requests-and-receipts.tar.gz -C W/archive
+name=wcs_a
+job=W/$name
+python3 -B testbench/run_tbr.py ladder-build "$job" 50e6 \
+  netlist-snapshots/lock_detector_ratio.spice --points "W/archive/$name/points.csv" \
+  --stim pfd --trace --split-signs --timeout 3450
+python3 -B ../sg13g2-lock-detector-window/testbench/run_tb303.py stage-models "$job" "$PDK_ROOT/ihp-sg13g2"
+diff <(cut -d, -f1,3 "$job/pinned-request/staged_pdk.sha256.csv" | tr -d '\r' | sort) \
+     <(cut -d, -f1,3 corners/staged_pdk.sha256.csv | tr -d '\r' | sort)
+# Digest comparison: every staged deck and the request must match byte for byte.
+diff -r -x models -x osdi -x staged_pdk.sha256.csv "W/archive/$name/request" "$job/pinned-request"
+```
+
+Both `diff` commands must print nothing. The deck comparison includes each
+deck's stamped digest line. To rerun the job and check the new results:
+
+```bash
+klt sim "$job/pinned-request/request.json" --backend batch --wait-for-capacity 600 \
+  -o "$job/out" --report-out "$job/out/report.json"
+python3 -B testbench/sustained.py collect "W/$name.csv" "$job"
+```
 
 ## Replay the sustained trajectories
 

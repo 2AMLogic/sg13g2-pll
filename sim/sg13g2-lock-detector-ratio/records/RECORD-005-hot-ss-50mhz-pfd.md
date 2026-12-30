@@ -78,29 +78,22 @@ corner for the release ceiling.
   LOCK switches, then stops. A reverse drift above 0.1 mV vetoes the
   moving-away test, and a stopped trace has no decay left to measure.
 
-## Opt-in stationary-tail check
+## Flat-tail screen (grades no trip)
 
-`replay --flat-tail` additionally settles a copy whose per-cycle VWIN means all
-lie within 0.1 mV over the last 40 µs while LOCK holds one rail. It never
-applies to a failed run, wrong drive or observed switching. A first-order
-relaxation that moved at most 0.1 mV in 40 µs with `tau <= 40 µs` has under
-0.06 mV left. It is **not** the headline rule: it was written after the first
-traces were seen, and needs review before it grades a trip.
+`replay --flat-tail` annotates an unsettled copy whose per-cycle VWIN means all
+lie within 0.1 mV over the last 40 µs while LOCK holds one rail. It settles
+nothing, so the trip grid above is unchanged apart from the note text. Flatness
+does not bound the remaining travel: a first-order relaxation with
+`tau = 40 µs` that moved `d` over the last 40 µs still has `0.58 d` to go. A
+3.5 MHz test fixture with 79 µV of tail travel sits 6 µV short of its threshold
+and crosses it 6 µs later
+(`test_flat_tail_that_later_crosses_cannot_bound_a_trip`).
 
-It changes 7 of the hot-corner observations and no RECORD-004 observation or
-grade. The [grid](../corners/sustained-hot50/trips_flat.csv) then reads:
-
-| Corner | Sign | Assertion IN / OUT | Release IN / OUT | Assertion / release grade | Lower separation |
-|---|---|---|---|---|---:|
-| res_wcs | neg | 0.13480 / 0.13980 | 0.26940 / 0.27440 | pass / pass | 2.592 ns |
-| res_wcs | pos | NA / 0.13480 | 0.26440 / 0.26940 | unresolved / pass | 2.592 ns |
-| res_bcs | neg | 0.13510 / 0.14510 | 0.24560 / 0.25560 | pass / pass | 2.010 ns |
-| res_bcs | pos | NA / NA | NA / NA | missing / missing | NA |
-
-The overall totals do not change, because unsettled attempts at other widths
-still block a row pass. Several 100 µs tails vary by 0.1 to 0.7 mV per cycle,
-above the 0.1 mV resolution. The resolution was not widened to admit them.
-Whether that variation is solver noise at default tolerances is untested.
+It marks 7 hot-corner observations, all 100 µs traces, listed in the
+[screening table](../corners/sustained-hot50/observations_flat.csv). They are
+candidates for longer or tighter-tolerance runs. Several other 100 µs tails vary
+by 0.1 to 0.7 mV per cycle, above the 0.1 mV resolution. Whether that variation
+is solver noise at default tolerances is untested.
 
 ## Remaining measurements
 
@@ -126,7 +119,9 @@ Whether that variation is solver noise at default tolerances is untested.
 - 2026-12-30 UTC. [Checkpoints](../corners/sustained-hot50/checkpoints.csv.gz),
   [observations](../corners/sustained-hot50/observations.csv),
   [request and receipt archive](../corners/sustained-hot50/requests-and-receipts.tar.gz)
-  (native waveforms are not archived).
+  (native waveforms are not archived). The archive holds staged decks only; the
+  [bench README](../README.md#regenerate-the-hot-corner-decks) gives the
+  rebuild and digest-comparison sequence.
 
 | Report | Width set | Duration | Decks | Job |
 |---|---|---:|---:|---|

@@ -2512,10 +2512,10 @@ the min/max.
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: Cumulative SG13G2 grid: the RECORD-004 cold-corner traces plus 50 MHz traces at mos_ss/res_wcs/cap_wcs and mos_ss/res_bcs/cap_bcs, 125 C and 3.0 V, both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
 - **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-005-hot-ss-50mhz-pfd.md` (sha256 `0d3775dd9d123ed1695d8a8902c0022b1349aeb79261bdf998c1aeb0ee8fc44a`)
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-005-hot-ss-50mhz-pfd.md` (sha256 `3f8df5d2b7a427421e32a576b4ffbc8ff1934a8fee4be4b6cc7a938683480f1c`)
 - **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot50/trips.csv` (sha256 `952435db0daf1e3031716207c31f3b75d53f6802ac770a25961e8da0229b820c`)
 - **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot50/observations.csv` (sha256 `1a765ead5953a9c757302944a60d420149102b4b8f1c1b016ee6dc6b80df9990`)
-- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 8 unresolved rows and 802 missing rows under the RECORD-004 settling rule. The opt-in stationary-tail grid in the record is a sensitivity and is not indexed. DR-021 remains proposed.
+- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 8 unresolved rows and 802 missing rows under the RECORD-004 settling rule. The flat-tail screen in the record grades no trip and is not indexed. DR-021 remains proposed.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |

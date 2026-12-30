@@ -50,8 +50,9 @@ change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 a
 the settling rule does not accept the point. The rule also has a structural
 limit at 50 MHz: its projected-travel term is at least 100 mV, so a width that
 does not switch must sit that far from the threshold, plus ripple and guard.
-RECORD-005 gives an opt-in stationary-tail check and its grade changes. That
-check is not adopted by this record.
+A flat VWIN tail does not remove this limit, because a slow relaxation can
+still cross the threshold. RECORD-005 lists flat tails as screening
+observations; they bound no trip.
 
 The smallest measured lower bound on separation is 2.01 ns at
 `mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, FB leading, against 1.472 ns required. The missing coverage leaves carry-forward

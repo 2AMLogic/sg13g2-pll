@@ -7232,13 +7232,13 @@
     }
    ],
    "notes": [
-    "The 810-row qualification grid has 0 passes, 0 measured misses, 8 unresolved rows and 802 missing rows under the RECORD-004 settling rule. The opt-in stationary-tail grid in the record is a sensitivity and is not indexed. DR-021 remains proposed."
+    "The 810-row qualification grid has 0 passes, 0 measured misses, 8 unresolved rows and 802 missing rows under the RECORD-004 settling rule. The flat-tail screen in the record grades no trip and is not indexed. DR-021 remains proposed."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "0d3775dd9d123ed1695d8a8902c0022b1349aeb79261bdf998c1aeb0ee8fc44a"
+   "record_sha256": "3f8df5d2b7a427421e32a576b4ffbc8ff1934a8fee4be4b6cc7a938683480f1c"
   },
   {
    "id": "g2-divider-repair",
