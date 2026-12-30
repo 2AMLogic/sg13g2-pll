@@ -345,7 +345,22 @@ def confirm_final_rail(calls, pairs, taus, excess, freq):
     return "settling call lacks confirming continuation", None
 
 
-def point(blocks, vsup, thresholds, imax):
+def stationary(volts, rails, freq):
+    """Did VWIN stop moving, at print resolution, for the whole last TAU_MAX?
+
+    Every per-cycle VWIN mean of that tail lies within DRIFT_RES and LOCK holds
+    one rail. This is a screening observation only and never settles a copy: a
+    relaxation of time constant TAU_MAX that moved d over a span TAU_MAX still
+    has 0.58 d to travel, which can exceed the remaining margin to the flipping
+    threshold."""
+    horizon = round(bench.TAU_MAX * freq)
+    if volts is None or rails is None or len(volts) < horizon:
+        return False
+    tail = volts[-horizon:]
+    return max(tail) - min(tail) <= bench.DRIFT_RES and rails[-horizon:] in ("I" * horizon, "O" * horizon)
+
+
+def point(blocks, vsup, thresholds, imax, flat_tail=False):
     """Test an early settling call against its continuation under the same measured drive."""
     first, last = blocks[0], blocks[-1]
     freq, frac = float(first["fref_hz"]), float(first["tau_frac"])
@@ -418,6 +433,10 @@ def point(blocks, vsup, thresholds, imax):
         if call_stop is not None:
             settled = 1
             confirmed_for = "%.6g" % ((end - call_stop) / freq * 1e6)
+    # Screening note only: flatness never promotes a trip endpoint.
+    if (flat_tail and not settled and first["run_status"] == "pass" and not bad and state != "TOG"
+            and switches is not None and switches < 2 and not contradicted and stationary(volts, rails, freq)):
+        why += "; flat 40 us tail (screen only)"
     max_tau = "%.5g" % (max(taus.values()) * 1e6) if taus else "NA"
     if max_tau == "inf":
         max_tau = "nondecaying"
@@ -427,7 +446,7 @@ def point(blocks, vsup, thresholds, imax):
                        max_tau, confirmed_for, excess_v]
 
 
-def replay(path, points_path, trips_path):
+def replay(path, points_path, trips_path, flat_tail=False):
     if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
         raise ValueError("checkpoint, observation and grid paths must be distinct")
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
@@ -449,7 +468,7 @@ def replay(path, points_path, trips_path):
         tag = last["corner_tag"]
         freq, frac = float(last["fref_hz"]), float(last["tau_frac"])
         cor = grid[tag]
-        obs = point(blocks, cor[4], thresholds[tag], imax[tag])
+        obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail)
         points.append(obs)
         p = dict(zip(POINT, obs))
         status = p["run_status"]
@@ -537,9 +556,11 @@ def main():
     p.add_argument("trace", type=Path)
     p.add_argument("points", type=Path)
     p.add_argument("trips", type=Path)
+    p.add_argument("--flat-tail", action="store_true",
+                   help="annotate unsettled copies whose VWIN is flat over the last 40 us; grades no trip")
     args = parser.parse_args()
     if args.cmd == "replay":
-        replay(args.trace, args.points, args.trips)
+        replay(args.trace, args.points, args.trips, args.flat_tail)
         return
     with (bench.HERE.parent / "corners/staged_pdk.sha256.csv").open() as fh:
         models = {r["staged_name"]: r["sha256"] for r in csv.DictReader(fh)}
