@@ -1,0 +1,12 @@
+* extracted by klt extract --deck sg13cmos5l
+
+* cell cp_pfet_w96_l2
+* pin VDD
+.SUBCKT cp_pfet_w96_l2 VDD
+* device instance $1 r0 *1 49.3,3.86 pfet
+X$1 \$6 \$4 \$2 VDD sg13_hv_pmos L=2U W=96U AS=38.4P AD=38.4P PS=192.8U
++ PD=192.8U
+* device instance $2 r0 *1 147.26,3.86 pfet
+X$2 \$7 \$5 \$3 VDD sg13_hv_pmos L=2U W=96U AS=38.4P AD=38.4P PS=192.8U
++ PD=192.8U
+.ENDS cp_pfet_w96_l2

@@ -1,0 +1,66 @@
+# --job-status readings of the 14 frozen 3v3 shards, taken 2026-12-27T19:18:38Z on loom-crew-10 (loom-crew-10), klt 0.10.14.dev1239+ga53d10ccab03
+# command: klt sim 3v3.request.json --backend batch --job-status <job id>
+## shard 0 klt-sim-d0fba3bd4112
+job: klt-sim-d0fba3bd4112  state: done
+detail: 
+elapsed_seconds: 2441
+updated_at: 2026-12-27T18:41:16Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 1 klt-sim-1d6107143087
+job: klt-sim-1d6107143087  state: pending
+## shard 2 klt-sim-09024e42b103
+job: klt-sim-09024e42b103  state: done
+detail: 
+elapsed_seconds: 1257
+updated_at: 2026-12-27T17:43:06Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 3 klt-sim-9b1d64d80c80
+job: klt-sim-9b1d64d80c80  state: done
+detail: 
+elapsed_seconds: 1341
+updated_at: 2026-12-27T18:18:39Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 4 klt-sim-ecf9cd261f52
+job: klt-sim-ecf9cd261f52  state: done
+detail: 
+elapsed_seconds: 1043
+updated_at: 2026-12-27T18:22:05Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 5 klt-sim-a1c09e110c05
+job: klt-sim-a1c09e110c05  state: pending
+## shard 6 klt-sim-7fc064326e01
+job: klt-sim-7fc064326e01  state: done
+detail: 
+elapsed_seconds: 1459
+updated_at: 2026-12-27T17:05:21Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 7 klt-sim-64a2bfd57bbf
+job: klt-sim-64a2bfd57bbf  state: pending
+## shard 8 klt-sim-6c2d355c681a
+job: klt-sim-6c2d355c681a  state: pending
+## shard 9 klt-sim-6f0996d15999
+job: klt-sim-6f0996d15999  state: pending
+## shard 10 klt-sim-cac9b293d86c
+job: klt-sim-cac9b293d86c  state: done
+detail: 
+elapsed_seconds: 1265
+updated_at: 2026-12-27T17:47:47Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 11 klt-sim-5c22d52ef9d2
+job: klt-sim-5c22d52ef9d2  state: done
+detail: 
+elapsed_seconds: 2326
+updated_at: 2026-12-27T18:48:04Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 12 klt-sim-aec21ed1aeba
+job: klt-sim-aec21ed1aeba  state: done
+detail: 
+elapsed_seconds: 1383
+updated_at: 2026-12-27T18:32:21Z
+instance: m6i.4xlarge (spot, us-east-1)
+## shard 13 klt-sim-03a041c55e59
+job: klt-sim-03a041c55e59  state: done
+detail: 
+elapsed_seconds: 1183
+updated_at: 2026-12-27T17:51:13Z
+instance: m6i.4xlarge (spot, us-east-1)

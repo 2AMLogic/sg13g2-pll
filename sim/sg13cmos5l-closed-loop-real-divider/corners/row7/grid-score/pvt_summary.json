@@ -1,0 +1,184 @@
+{
+ "n_units": 17,
+ "n_locked": 5,
+ "n_not_locked": 1,
+ "n_no_verdict": 11,
+ "by_arm": {
+  "real": {
+   "units": 17,
+   "locked": 5
+  },
+  "control": {
+   "units": 0,
+   "locked": 0
+  }
+ },
+ "units_with_no_verdict": [
+  {
+   "unit_id": "real_mos_tt_-40c_3v3",
+   "corner_id": "mos_tt/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_tt_27c_3v3",
+   "corner_id": "mos_tt/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_ss_27c_3v3",
+   "corner_id": "mos_ss/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_ss_125c_3v3",
+   "corner_id": "mos_ss/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/125C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_ff_-40c_3v3",
+   "corner_id": "mos_ff/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_ff_125c_3v3",
+   "corner_id": "mos_ff/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/125C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_sf_-40c_3v3",
+   "corner_id": "mos_sf/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_sf_27c_3v3",
+   "corner_id": "mos_sf/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_fs_-40c_3v3",
+   "corner_id": "mos_fs/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_fs_27c_3v3",
+   "corner_id": "mos_fs/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C",
+   "arm": "real",
+   "klt_status": "error",
+   "reason": "no ref/fb edge series came back"
+  },
+  {
+   "unit_id": "real_mos_ss_-40c_3v3",
+   "corner_id": null,
+   "arm": "real",
+   "klt_status": "not_reported",
+   "reason": "no corner report"
+  }
+ ],
+ "staged_pdk_closure_all_ok": true,
+ "staged_pdk_checks": [
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v3-partial.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v0.report.json",
+   "arm": "real"
+  },
+  {
+   "staged_entries": 17,
+   "closure_files": 16,
+   "matched": 16,
+   "missing": [],
+   "sha_mismatch": [],
+   "ok": true,
+   "report": "3v6.report.json",
+   "arm": "real"
+  }
+ ],
+ "batch_jobs": [
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-09024e42b103",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-7fc064326e01",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-cac9b293d86c",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v3-partial.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-03a041c55e59",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v0.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-5de28e3f15d0",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  },
+  {
+   "report": "3v6.report.json",
+   "arm": "real",
+   "job_id": "klt-sim-6aced2f75012",
+   "state": "done",
+   "instance_id": null,
+   "instance_type": "m6i.4xlarge",
+   "runner_klt_version": "0.10.0"
+  }
+ ]
+}

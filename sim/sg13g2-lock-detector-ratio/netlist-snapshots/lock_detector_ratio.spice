@@ -1,0 +1,116 @@
+* sg13g2-pll :: CANDIDATE lock_detector_ratio (issue #762) -- hand-written, NOT a schematic export.
+* Matched-current duty-cycle detector. Leaf cells below are copied verbatim from
+* design/netlist/lock_detector.spice (XDW.XC1 etc. unchanged).
+.subckt lock_detector_ratio UP DN LOCK VDD VSS
+XXOR UP DN ERR VDD VSS xor2_hv
+* comparator window of the committed cell, kept and loaded as before; NOT in the trip path
+XDW ERR ERRD VDD VSS delaywin_hv
+XNW ERR ERRD nwide VDD VSS nand2_hv
+XIW nwide WIDE VDD VSS inv_hv
+XIE ERR ERRB VDD VSS inv_hv
+* bias: one resistor-defined reference current
+XRB VDD nb VSS rhigh w=0.5u l=200u m=1 b=0
+XMNB nb nb VSS VSS sg13_hv_nmos w=1u l=2u ng=1 m=4
+* discharge: 25 units, current-steered by ERR
+XMNT tail nb VSS VSS sg13_hv_nmos w=1u l=2u ng=1 m=25
+XMSA VWIN ERR tail VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+XMSD vdump ERRB tail VSS sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+* dump-side drain: one diode drop below VDD (small device, large Vgs), near the two VWIN thresholds
+XMDD VDD VDD vdump VSS sg13_hv_nmos w=0.6u l=1u ng=1 m=1
+* charge: 4 units always on, 3 more while LOCK is low (hysteresis)
+XMNP pref nb VSS VSS sg13_hv_nmos w=1u l=2u ng=1 m=4
+XMPR pref pref VDD VDD sg13_hv_pmos w=2u l=4u ng=1 m=4
+XMPU VWIN pref VDD VDD sg13_hv_pmos w=2.2u l=4u ng=1 m=4
+XMPH vh pref VDD VDD sg13_hv_pmos w=1.7u l=4u ng=1 m=3
+XMPS VWIN LOCK vh VDD sg13_hv_pmos w=4u l=0.45u ng=1 m=1
+XCW VWIN VSS cap_cmim w=45u l=45u m=2
+XSCH VWIN LOCK VDD VSS schmitt_narrow_hv
+.ends
+
+* expanding   symbol:  xor2_hv.sym # of pins=5
+** sym_path: design/xor2_hv.sym
+** sch_path: design/xor2_hv.sch
+.subckt xor2_hv A B Y VDD VSS
+*.ipin A
+*.ipin B
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XN1 A B n1 VDD VSS nand2_hv
+XN2 A n1 n2 VDD VSS nand2_hv
+XN3 B n1 n3 VDD VSS nand2_hv
+XN4 n2 n3 Y VDD VSS nand2_hv
+.ends
+
+
+* expanding   symbol:  delaywin_hv.sym # of pins=4
+** sym_path: design/delaywin_hv.sym
+** sch_path: design/delaywin_hv.sch
+.subckt delaywin_hv IN OUT VDD VSS
+*.ipin IN
+*.opin OUT
+*.iopin VDD
+*.iopin VSS
+XI1 IN d1 VDD VSS inv_hv
+XI2 d1 d2 VDD VSS inv_hv
+XI3 d2 d3 VDD VSS inv_hv
+XI4 d3 OUT VDD VSS inv_hv
+XC1 OUT VSS cap_cmim w=37u l=37u m=1
+.ends
+
+
+* expanding   symbol:  nand2_hv.sym # of pins=5
+** sym_path: design/nand2_hv.sym
+** sch_path: design/nand2_hv.sch
+.subckt nand2_hv A1 A2 Y VDD VSS
+*.opin Y
+*.ipin A1
+*.ipin A2
+*.iopin VDD
+*.iopin VSS
+XMP1 Y A1 VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMP2 Y A2 VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMN1 Y A1 mid1 VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+XMN2 mid1 A2 VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  inv_hv.sym # of pins=4
+** sym_path: design/inv_hv.sym
+** sch_path: design/inv_hv.sch
+.subckt inv_hv A Y VDD VSS
+*.ipin A
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XMP Y A VDD VDD sg13_hv_pmos w=5u l=0.5u ng=1 m=1
+XMN Y A VSS VSS sg13_hv_nmos w=2u l=0.5u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  schmitt_hv.sym # of pins=4
+** sym_path: design/schmitt_hv.sym
+** sch_path: design/schmitt_hv.sch
+.subckt schmitt_hv IN OUT VDD VSS
+*.ipin IN
+*.opin OUT
+*.iopin VDD
+*.iopin VSS
+XMP1 np IN VDD VDD sg13_hv_pmos w=5u l=2u ng=1 m=1
+XMP2 OUT IN np VDD sg13_hv_pmos w=5u l=2u ng=1 m=1
+XMP3 VSS OUT np VDD sg13_hv_pmos w=10u l=2u ng=1 m=1
+XMN1 OUT IN nn VSS sg13_hv_nmos w=2u l=2u ng=1 m=1
+XMN2 nn IN VSS VSS sg13_hv_nmos w=2u l=2u ng=1 m=1
+XMN3 VDD OUT nn VSS sg13_hv_nmos w=4u l=2u ng=1 m=1
+.ends
+
+
+* schmitt_hv with the feedback devices narrowed (XMP3 10u->2u, XMN3 4u->1u)
+.subckt schmitt_narrow_hv IN OUT VDD VSS
+XMP1 np IN VDD VDD sg13_hv_pmos w=5u l=2u ng=1 m=1
+XMP2 OUT IN np VDD sg13_hv_pmos w=5u l=2u ng=1 m=1
+XMP3 VSS OUT np VDD sg13_hv_pmos w=2u l=2u ng=1 m=1
+XMN1 OUT IN nn VSS sg13_hv_nmos w=2u l=2u ng=1 m=1
+XMN2 nn IN VSS VSS sg13_hv_nmos w=2u l=2u ng=1 m=1
+XMN3 VDD OUT nn VSS sg13_hv_nmos w=1u l=2u ng=1 m=1
+.ends

@@ -1,0 +1,32 @@
+{
+  "allocation_confirmed": true,
+  "completed_at": "2026-12-30T07:24:28.996343+00:00",
+  "deck_inputs": {
+    "n127_mos_ff_27c_3v3_f1264_firstfail": "0df32d8a0f2fd859cd797251db2e207cbbc5e9aa5bd1c43868bc5150d169f179",
+    "n127_mos_sf_27c_3v3_f1152_firstfail": "280fbdd69edf84c29a5fb2753fc41b2a73e45ff2a0d6a7d3395f3794bdc42ca7",
+    "n127_mos_ss_27c_3v3_f1024_firstfail": "75971e2e22e3d04c47254946ecf380079b7ef69227622c21a151392c274e0220",
+    "n127_mos_tt_27c_2v97_f1040_firstfail": "5154bdc08c3193bdfc9dbd069879ef082ee039a118769e2b518fe9965d527316",
+    "n127_mos_tt_27c_3v3_f1152_firstfail": "bc7bb341589a81d6466829b298d2f910061adbb3fdb760786033e45023fb82a4",
+    "n127_mos_tt_27c_3v63_f1248_firstfail": "b30d99c2c1b9c03e7ed38a7631be50b12adaa545c65e86e7f24133ade2444503",
+    "n64_mos_ff_27c_3v3_f1312_firstfail": "ad3aa6c6fb8adff26a3b554e0af1ba8d5cf4d8b2715ce2ae8fdec2a361a11738",
+    "n64_mos_fs_27c_3v3_f1184_firstfail": "e128fb6fcb000ff5b8eec8a625c22c8220ab6ad42988df07baae1efc8d167802",
+    "n64_mos_sf_27c_3v3_f1184_firstfail": "445caa211912c4600e65eae03bf158b0c27269f95f48d37dbb2c191bbf4321bd",
+    "n64_mos_ss_27c_3v3_f1056_firstfail": "62c139c8aa821163067e5484f03dc8fae8f7214af0d8bf012c6e20fb441e5a32",
+    "n64_mos_tt_27c_2v97_f1072_firstfail": "f137fda1c70b145cbe2593a11ff7cd9234f875f61f62f1d4e091d04a0cc7836d",
+    "n64_mos_tt_27c_3v3_f1184_firstfail": "45b7c791cbeec0f26aa9863a21799b8a9b22fc5a48851c477f54a74822953791",
+    "n64_mos_tt_27c_3v63_f1280_firstfail": "96ac2c0be910a2fbd318301269e186e0e7c65edaa9df233a3565d807ff38dbaa"
+  },
+  "job_id": "klt-sim-c533fdb04b1a",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-30T07:17:54.866343+00:00",
+  "location": {
+    "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+    "jobs_prefix": "jobs",
+    "profile": "batch-runner-submit",
+    "region": "us-east-1"
+  },
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "fd5b16acd2f40bf5077fde3a6b2eb7c9f916ab1dade5429e07310ae40dc4a040",
+  "state": "done"
+}

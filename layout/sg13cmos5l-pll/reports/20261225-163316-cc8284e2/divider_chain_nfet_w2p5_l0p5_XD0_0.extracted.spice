@@ -1,0 +1,14 @@
+* extracted by klt extract --deck sg13cmos5l
+
+* cell divider_chain_nfet_w2p5_l0p5_XD0_0
+* pin vsubs
+.SUBCKT divider_chain_nfet_w2p5_l0p5_XD0_0 vsubs
+* device instance $1 r0 *1 2.55,3.11 nfet
+X$1 \$10 \$2 \$3 vsubs sg13_hv_nmos L=0.5U W=2.5U AS=1P AD=1P PS=5.8U PD=5.8U
+* device instance $2 r0 *1 7.01,3.11 nfet
+X$2 \$11 \$4 \$5 vsubs sg13_hv_nmos L=0.5U W=2.5U AS=1P AD=1P PS=5.8U PD=5.8U
+* device instance $3 r0 *1 11.47,3.11 nfet
+X$3 \$12 \$6 \$7 vsubs sg13_hv_nmos L=0.5U W=2.5U AS=1P AD=1P PS=5.8U PD=5.8U
+* device instance $4 r0 *1 15.93,3.11 nfet
+X$4 \$13 \$8 \$9 vsubs sg13_hv_nmos L=0.5U W=2.5U AS=1P AD=1P PS=5.8U PD=5.8U
+.ENDS divider_chain_nfet_w2p5_l0p5_XD0_0

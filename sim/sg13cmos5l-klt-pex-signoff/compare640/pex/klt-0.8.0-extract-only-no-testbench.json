@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "pex",
+    "message": "at least one testbench request is required"
+  }
+}

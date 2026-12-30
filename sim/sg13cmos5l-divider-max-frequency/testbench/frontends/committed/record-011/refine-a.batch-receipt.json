@@ -1,0 +1,34 @@
+{
+  "allocation_confirmed": true,
+  "completed_at": "2026-12-30T07:29:43.775801+00:00",
+  "deck_inputs": {
+    "n127_mos_fs_27c_3v3_f1104_r": "461a44aa57023ab9cd708d7969091cddcf1e8ae22f807b843e76be06ad5c1311",
+    "n127_mos_fs_27c_3v3_f1120_r": "93be2dc3f07a2e3e1031cc66b08a22a78d71e3a3eb46c82101a6e42774b8dd39",
+    "n127_mos_fs_27c_3v3_f1136_r": "cecad5f7be11ffe40d8687f8a2b5780e24ea0f76296922f41ab7a21669040560",
+    "n127_mos_tt_125c_3v3_f0912_r": "f3aa76831b552bbfb3f3f5233f893047841d97093a289508b9de4a7c9f94b42f",
+    "n127_mos_tt_125c_3v3_f0928_r": "c4c0c464905ecfcd2c635b80a00a5aa8d4f727ac01ad65d0af2fdaee5e514e6e",
+    "n127_mos_tt_125c_3v3_f0944_r": "0a10b3d029ae82e602e75ff2b14eb7c93724cb7b457a3150babe3ae9f0c482e6",
+    "n127_mos_tt_m40c_3v3_f1360_r": "86337f8dc3ca8afec362c245123a525bb32679e319ee94358bfa8035cc56d3ff",
+    "n127_mos_tt_m40c_3v3_f1376_r": "17b54e092a88fd2022a692d7dd0f9c50b7c66f1d99ab8ed94ef4b9744174d41d",
+    "n127_mos_tt_m40c_3v3_f1392_r": "9299368ae43d5e2a2e5b0fb64738c8daf924c36120e0969246a7ec0bf1cce754",
+    "n64_mos_tt_125c_3v3_f0912_r": "a100104fef90e45c7b46e3a3f34ea87ef0b18796581a5092fddc822e6be6ed29",
+    "n64_mos_tt_125c_3v3_f0928_r": "ff1aade249811263c5713063e8fb5a507d1b7203390d36dbc99696d04f94d1cc",
+    "n64_mos_tt_125c_3v3_f0944_r": "6b06435335dccdf0c9a4e9248a52dbdfcf17649145b913cef3a35de34707c1b8",
+    "n64_mos_tt_m40c_3v3_f1360_r": "b461c25d0fc64b47864f334e7215cbb7e60edb8f9c8a610f39775e07810830a0",
+    "n64_mos_tt_m40c_3v3_f1376_r": "2789134d9b31351f12eab1089178eb2e482cd065b4bb09b6257608537f8e2ab3",
+    "n64_mos_tt_m40c_3v3_f1392_r": "14f9ed7050f3419ad699b9193ca88ebeba00e55dddef018e4a03d2e31be55388"
+  },
+  "job_id": "klt-sim-81e68c352036",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-30T07:19:43.138654+00:00",
+  "location": {
+    "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+    "jobs_prefix": "jobs",
+    "profile": "batch-runner-submit",
+    "region": "us-east-1"
+  },
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "154f18b0cea45ed6371894e957f42406f3b5649c4fa903f3673b55020d46b1f7",
+  "state": "done"
+}

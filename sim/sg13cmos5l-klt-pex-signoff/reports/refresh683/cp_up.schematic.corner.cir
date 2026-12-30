@@ -1,0 +1,21 @@
+* klt sim -- generated corner deck, do not edit
+.lib /home/ubuntu/share/pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOShv.lib mos_tt
+.include /home/ubuntu/GitHub/sg13g2-pll/.loom/worktrees/issue-683/sim/sg13cmos5l-klt-pex-signoff/requests/../dut/tb_cp_up.sp
+.temp 27
+.control
+pre_osdi /home/ubuntu/share/pdk/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /home/ubuntu/share/pdk/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /home/ubuntu/share/pdk/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi
+save all
+op 
+let icp_up_a = i(Vout)
+print icp_up_a
+let vdump_up_v = v(xdut.vdump)
+print vdump_up_v
+let vout_up_v = v(vout)
+print vout_up_v
+let vtrack_up_v = v(xdut.vdump) - v(vout)
+print vtrack_up_v
+quit
+.endc
+.end

@@ -4,6 +4,9 @@
 #   ./design/netlist.sh                  # regenerate design/netlist/*.spice
 #   ./design/netlist.sh --check          # regenerate into a temp dir and diff
 #   ./design/netlist.sh --top <block>    # regenerate one committed block
+#   ./design/netlist.sh --klt            # add to any of the above: netlist
+#                                        # through `klt netlist`, same bytes, no
+#                                        # raw xschem (fleet-worker host rule)
 #
 # One exporter for every block named in spec/porting-plan.md Sec1.4: pfd, cp,
 # loop_filter, vco, divider_chain, lock_detector. Each top is netlisted with
@@ -18,7 +21,8 @@
 # issue #7 / docs/design-evidence-tiers.md's T1 item 1 pass condition names.
 #
 # Requires: xschem on PATH, and the SG13G2 PDK resolvable via PDK_ROOT/PDK
-# (the same variables design/xschemrc reads, matching `klt pdk find`).
+# (the same variables design/xschemrc reads, matching `klt pdk find`); with
+# --klt, klt on PATH too (it runs that same xschem).
 #
 # This is a thin, PDK-specific wrapper: the export pipeline itself (arg
 # parsing, the BLOCKS list, expected_subckts()/check_export()/normalize()/

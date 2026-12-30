@@ -1,0 +1,6 @@
+ladder mos_ff_res_wcs_-40c_3.3v_24p4MHz_real (lad_mos_ff_res_wcs_-40c_3.3v_24p4MHz_real_pt04)
+ladder mos_ff_res_wcs_-40c_3.3v_24p4MHz_real (lad_mos_ff_res_wcs_-40c_3.3v_24p4MHz_real_pt05)
+ladder mos_ss_res_bcs_125c_3.3v_24p4MHz_real (lad_mos_ss_res_bcs_125c_3.3v_24p4MHz_real_pt11)
+ladder mos_tt_res_typ_27c_3.63v_3p5MHz_real (lad_mos_tt_res_typ_27c_3.63v_3p5MHz_real_pt09)
+ladder mos_tt_res_wcs_125c_3.3v_3p5MHz_real (lad_mos_tt_res_wcs_125c_3.3v_3p5MHz_real_pt05)
+ladder mos_tt_res_wcs_27c_3.3v_3p5MHz_real (lad_mos_tt_res_wcs_27c_3.3v_3p5MHz_real_pt17)

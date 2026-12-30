@@ -1,53 +1,104 @@
 #!/usr/bin/env python3
-"""sg13g2-pll :: summarize_rerun320.py (issue #320, RECORD-006).
-
-Read ../reports/sim.rerun320_bundles.batch.json and write the two new rerun
-CSVs (same 14-column schema as the originals' results_resized_issue{83,79}_
-finetrim.csv), taking each loop's value ONLY from its own bundle's corner:
-
-    python3 summarize_rerun320.py
-"""
+"""Reduce the four historical close-gap operating points in the #320 batch grid."""
+import argparse
 import csv
+import hashlib
+import io
 import json
-import pathlib
+import math
+from pathlib import Path
 
-here = pathlib.Path(__file__).resolve().parent
-slug = here.parent
-env = json.loads((slug / "reports/sim.rerun320_bundles.batch.json").read_text())
-
-val = {}  # (corner process, measurement) -> value
-for c in env["corners"]:
-    for m in c["measurements"]:
-        val[(c["process"], m["name"])] = m["value"]
+BENCH = Path(__file__).resolve().parent.parent
+REPORTS = BENCH / "reports"
+CORNERS = BENCH / "corners"
+TEMPERATURE = {"fast": -40, "typ": 27, "slow": 125}
 
 
-def rows(orig_csv, loops):
-    orig = {r["pvt_bundle"]: r for r in csv.DictReader(open(slug / "corners" / orig_csv))}
-    out = []
-    for bundle, tag in loops:
-        o = orig[bundle]
-        fc = val[(bundle, f"fc_hz_{tag}")]
-        pm = val[(bundle, f"pm_deg_{tag}")]
-        ceil = float(o["fref_hz"]) / 10.0
-        out.append([bundle, o["band_code"], o["kvco_interval"], o["kvco_hz_per_v"],
-                    o["fvco_hz"], o["fref_hz"], o["n_div"], o["trim_code"], o["icp_a"],
-                    f"{fc:.6e}", f"{pm:.3f}", f"{ceil:.6e}",
-                    "yes" if fc < ceil else "no", "yes" if pm >= 45.0 else "no"])
-    return out
+def input_hashes(report):
+    env = report["environment"]
+    staged = env["staged_model_inputs"]
+    worker = env["remote"]["worker_environment"]["model_inputs"]
+    if {m["name"]: m["sha256"] for m in staged} != {m["name"]: m["sha256"] for m in worker}:
+        raise ValueError("staged model digests differ from worker digests")
+    sources = {m["name"]: m["source_sha256"] for m in staged}
+    # The MOM card and historical DUT are included by the deck.
+    includes = sorted(m["sha256"] for m in env["netlist_closure"]
+                      if m["path"] != report["netlist"]["path"])
+    return sources, includes
 
 
-HDR = ["pvt_bundle", "band_code", "kvco_interval", "kvco_hz_per_v", "fvco_hz",
-       "fref_hz", "n_div", "trim_code", "icp_a", "fc_hz", "pm_deg",
-       "fc_ceiling_hz", "meets_ceiling", "meets_pm45"]
-for name, orig, loops in (
-    ("results_resized_issue83_finetrim_rerun320.csv",
-     "results_resized_issue83_finetrim.csv", [("slow", "dr007_slow")]),
-    ("results_resized_issue79_finetrim_rerun320.csv",
-     "results_resized_issue79_finetrim.csv",
-     [("fast", "dr008_fast"), ("typ", "dr008_typ"), ("slow", "dr008_slow")]),
-):
-    with open(slug / "corners" / name, "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(HDR)
-        w.writerows(rows(orig, loops))
-    print("wrote", name)
+def grid_measurements(report):
+    env = report["environment"]
+    remote = env["remote"]
+    if (env["backend"]["resolved"] != "batch" or remote["state"] != "done"
+            or int(remote["exit_code"]) != 0 or report["status"] != "pass"):
+        raise ValueError("expected a completed batch grid")
+    deck = BENCH / "testbench/tb_loop_ac_rerun320.sp"
+    if hashlib.sha256(deck.read_bytes()).hexdigest() != env["netlist_sha256"]:
+        raise ValueError("grid netlist differs from the rendered historical deck")
+    probe = json.loads((REPORTS / "sim.rerun320_probe.json").read_text())
+    if input_hashes(report) != input_hashes(probe):
+        raise ValueError("grid inputs differ from the single-corner probe")
+    corners = report["corners"]
+    if sorted((c["process"], c["temperature_c"]) for c in corners) != sorted(TEMPERATURE.items()):
+        raise ValueError("expected one fast/-40, typ/27 and slow/125 corner")
+    values = {}
+    for corner in corners:
+        bundle = corner["process"]
+        if corner["status"] != "pass":
+            raise ValueError(f"{bundle}: incomplete corner")
+        for measurement in corner["measurements"]:
+            key = (bundle, measurement["name"])
+            value = measurement["value"]
+            if key in values or measurement["status"] != "pass" or not math.isfinite(value):
+                raise ValueError(f"{key}: invalid or duplicate measurement")
+            values[key] = value
+    return values
+
+
+def render(issue, loops, values):
+    stem = f"results_resized_issue{issue}_finetrim"
+    with (CORNERS / f"{stem}.csv").open(newline="") as fh:
+        reader = csv.DictReader(fh)
+        rows = list(reader)
+        header = reader.fieldnames
+
+    if sorted(r["pvt_bundle"] for r in rows) != sorted(loops):
+        raise ValueError(f"{stem}: unexpected historical operating points")
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=header, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        bundle = row["pvt_bundle"]
+        tag = loops[bundle]
+        fc = values[bundle, f"fc_hz_{tag}"]
+        pm = values[bundle, f"pm_deg_{tag}"]
+        ceiling = float(row["fref_hz"]) / 10
+        row.update(fc_hz=f"{fc:.6e}", pm_deg=f"{pm:.3f}", fc_ceiling_hz=f"{ceiling:.6e}",
+                   meets_ceiling="yes" if fc < ceiling else "no",
+                   meets_pm45="yes" if pm >= 45 else "no")
+        writer.writerow(row)
+    return CORNERS / f"{stem}_rerun320.csv", buf.getvalue().encode()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="compare CSV bytes without writing")
+    parser.add_argument("--report", type=Path, default=REPORTS / "sim.rerun320_bundles.batch.json")
+    args = parser.parse_args()
+    values = grid_measurements(json.loads(args.report.read_text()))
+    outputs = [
+        render(83, {"slow": "dr007_slow"}, values),
+        render(79, {b: f"dr008_{b}" for b in TEMPERATURE}, values),
+    ]
+    for path, data in outputs:
+        if args.check:
+            if path.read_bytes() != data:
+                raise SystemExit(f"{path.name}: differs from batch reduction")
+            print(f"{path.name}: matches batch reduction")
+        else:
+            path.write_bytes(data)
+
+
+if __name__ == "__main__":
+    main()

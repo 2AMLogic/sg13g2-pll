@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "testbench/otabuf_pvt.r2.pinned.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ea86e077ffff",
+      "job_ids": [
+        "klt-sim-ea86e077ffff"
+      ],
+      "report": "out/otabuf_pvt.r2.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ea86e077ffff",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "testbench/otabuf_supply.r2.pinned.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-fa0667363866",
+      "job_ids": [
+        "klt-sim-fa0667363866"
+      ],
+      "report": "out/otabuf_supply.r2.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-fa0667363866",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "testbench/otabuf_cin_pvt.r2.pinned.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ee3dd5772b25",
+      "job_ids": [
+        "klt-sim-ee3dd5772b25"
+      ],
+      "report": "out/otabuf_cin_pvt.r2.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ee3dd5772b25",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "testbench/otabuf_lg_pvt.r2.pinned.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-08a36040d841",
+      "job_ids": [
+        "klt-sim-08a36040d841"
+      ],
+      "report": "out/otabuf_lg_pvt.r2.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-08a36040d841",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "allocation_confirmed": true,
+  "completed_at": "2026-12-30T08:17:48.803976+00:00",
+  "deck_inputs": {
+    "n127_mos_tt_125c_3v3_f1296_firstfail": "7a42bb216faa6442344fb48cdba9d238ea83d6c48271b6309a5f07304f0aaf96"
+  },
+  "job_id": "klt-sim-80ec50e0d3be",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-30T08:15:13.607921+00:00",
+  "location": {
+    "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+    "jobs_prefix": "jobs",
+    "profile": "batch-runner-submit",
+    "region": "us-east-1"
+  },
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "66071e2cb8d2d35ea1b85947a99912013b2da1ee246e1942e2f6dc46b3c68907",
+  "state": "done"
+}

@@ -1,0 +1,10 @@
+{
+  "allocation_confirmed": true,
+  "job_id": "klt-sim-a48422d343b7",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-24T02:37:23Z",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "befb5876c1736bd490c31eb483821d6fcfe15cb745dcffc26307f594d76eeece",
+  "state": null
+}

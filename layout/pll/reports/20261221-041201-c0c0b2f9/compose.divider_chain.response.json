@@ -1,0 +1,145 @@
+{
+  "cell_name": "pll_divider_chain",
+  "attempted": true,
+  "returncode": 0,
+  "ok": true,
+  "response": {
+    "schema_version": 1,
+    "generator": "gen-compose",
+    "cell_name": "pll_divider_chain",
+    "gds_path": "pll_divider_chain.gds",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "variant": "ihp-sg13g2",
+      "version": "fetched:0.3.0"
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+      "x0": 0.0,
+      "y0": -0.15,
+      "x1": 153.53,
+      "y1": 31.35
+    },
+    "ports": [],
+    "blocks": [
+      {
+        "id": "divider_chain_nfet_w2_l0p5",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "divider_chain_nfet_w2_l0p5",
+        "source_path": "divider_chain_nfet_w2_l0p5.gds",
+        "source_digest": "sha256:b3abe288030313795490b2e2066660ee9cde757555731d37c3321f3768fe89ee",
+        "offset_um": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 0.0,
+          "y0": 0.0,
+          "x1": 63.980000000000004,
+          "y1": 16.2
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "divider_chain_nfet_w2p5_l0p5",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "divider_chain_nfet_w2p5_l0p5",
+        "source_path": "divider_chain_nfet_w2p5_l0p5.gds",
+        "source_digest": "sha256:8d1d8a45521e12fb0dfdc81cea81498dc221ff1870977985ec062f79d75068aa",
+        "offset_um": {
+          "x": 67.98,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 67.98,
+          "y0": 0.0,
+          "x1": 74.54,
+          "y1": 11.06
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "divider_chain_pfet_w5_l0p5",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "divider_chain_pfet_w5_l0p5",
+        "source_path": "divider_chain_pfet_w5_l0p5.gds",
+        "source_digest": "sha256:fa1316b9a9a14b5118f6bead9d2096fd8f1467eb6047bbcc08035ca261df2d31",
+        "offset_um": {
+          "x": 78.54,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 78.39,
+          "y0": -0.15,
+          "x1": 142.67000000000002,
+          "y1": 31.35
+        },
+        "orientation": "none",
+        "abuts": []
+      },
+      {
+        "id": "divider_chain_pfet_w6p25_l0p5",
+        "source": "generator_report",
+        "generator": "mos_array",
+        "cell_name": "divider_chain_pfet_w6p25_l0p5",
+        "source_path": "divider_chain_pfet_w6p25_l0p5.gds",
+        "source_digest": "sha256:5226e3f312a0a4cee0598f735d7cc072c3ffc2bf999803ade6eb8f6ca1faa5b5",
+        "offset_um": {
+          "x": 146.82,
+          "y": 0.0
+        },
+        "bbox_um": {
+          "x0": 146.67,
+          "y0": -0.15,
+          "x1": 153.53,
+          "y1": 22.46
+        },
+        "orientation": "none",
+        "abuts": []
+      }
+    ],
+    "nets": [],
+    "pins": [],
+    "unrouted_nets": [],
+    "drc_hints": {
+      "min_spacing_um": null,
+      "matched_groups": [
+        {
+          "matched_group_id": "mos_array:5x37:array",
+          "blocks": [
+            "divider_chain_nfet_w2_l0p5",
+            "divider_chain_pfet_w5_l0p5"
+          ],
+          "placement_symmetric": null
+        },
+        {
+          "matched_group_id": "mos_array:3x4:common_centroid",
+          "blocks": [
+            "divider_chain_nfet_w2p5_l0p5",
+            "divider_chain_pfet_w6p25_l0p5"
+          ],
+          "placement_symmetric": null
+        }
+      ],
+      "notes": []
+    },
+    "warnings": [],
+    "provenance": {
+      "klt_version": "0.8.0",
+      "klayout_version": "0.30.14",
+      "pdk": {
+        "name": "ihp-sg13g2",
+        "source": "PDK_ROOT environment variable",
+        "version": "fetched:0.3.0"
+      },
+      "deck": null,
+      "input": null
+    }
+  },
+  "stderr": ""
+}

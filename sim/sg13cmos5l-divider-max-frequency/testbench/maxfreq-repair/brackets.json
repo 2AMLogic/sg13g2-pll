@@ -1,0 +1,166 @@
+{
+ "cells": [
+  {
+   "mos": "mos_ff",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 1232.0,
+   "first_fail_mhz": 1248.0
+  },
+  {
+   "mos": "mos_ff",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 1200.0,
+   "first_fail_mhz": 1216.0
+  },
+  {
+   "mos": "mos_fs",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 1104.0,
+   "first_fail_mhz": 1120.0
+  },
+  {
+   "mos": "mos_fs",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 1072.0,
+   "first_fail_mhz": 1088.0
+  },
+  {
+   "mos": "mos_sf",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 1120.0,
+   "first_fail_mhz": 1136.0
+  },
+  {
+   "mos": "mos_sf",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 1104.0,
+   "first_fail_mhz": 1120.0
+  },
+  {
+   "mos": "mos_ss",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 992.0,
+   "first_fail_mhz": 1008.0
+  },
+  {
+   "mos": "mos_ss",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 976.0,
+   "first_fail_mhz": 992.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": -40.0,
+   "vdd": 3.3,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 1312.0,
+   "first_fail_mhz": 1328.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": -40.0,
+   "vdd": 3.3,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 1296.0,
+   "first_fail_mhz": 1312.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 27.0,
+   "vdd": 2.97,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 1008.0,
+   "first_fail_mhz": 1024.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 27.0,
+   "vdd": 2.97,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 992.0,
+   "first_fail_mhz": 1008.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 1120.0,
+   "first_fail_mhz": 1136.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 27.0,
+   "vdd": 3.3,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 1088.0,
+   "first_fail_mhz": 1104.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 27.0,
+   "vdd": 3.63,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 1216.0,
+   "first_fail_mhz": 1232.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 27.0,
+   "vdd": 3.63,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 1184.0,
+   "first_fail_mhz": 1200.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 125.0,
+   "vdd": 3.3,
+   "n_nominal": 64,
+   "p_word": "000000",
+   "last_exact_mhz": 880.0,
+   "first_fail_mhz": 896.0
+  },
+  {
+   "mos": "mos_tt",
+   "temp": 125.0,
+   "vdd": 3.3,
+   "n_nominal": 127,
+   "p_word": "111111",
+   "last_exact_mhz": 864.0,
+   "first_fail_mhz": 880.0
+  }
+ ]
+}

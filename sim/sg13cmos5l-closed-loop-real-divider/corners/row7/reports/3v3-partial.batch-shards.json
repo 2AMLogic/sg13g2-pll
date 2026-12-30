@@ -1,0 +1,224 @@
+{
+  "fingerprint": "4c3940ad49cb3f939390cbae8149488ff4bf2b795f54194191112aaf9c7d656d",
+  "hosts": 14,
+  "jobs_prefix": "jobs",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "schema_version": 1,
+  "shards": [
+    {
+      "collected_at": null,
+      "index": 0,
+      "interrupted_at": null,
+      "job_id": "klt-sim-d0fba3bd4112",
+      "launch_started_at": "2026-12-27T16:26:11.886241+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:26:11.885393+00:00",
+      "units": [
+        "mos_tt/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C"
+      ],
+      "units_sha256": "b14377f60350098271eb75f5959905b93ed64f1496ad3ecbfcb416b7e6b2151c",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 1,
+      "interrupted_at": null,
+      "job_id": "klt-sim-1d6107143087",
+      "launch_started_at": "2026-12-27T16:26:11.890007+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:26:11.889253+00:00",
+      "units": [
+        "mos_tt/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C"
+      ],
+      "units_sha256": "3f538db5b5d8ddeae657f7d2476d9e42219ff88c926fc6c051a42d897e3a21bc",
+      "unstarted_waited_at": null
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-27T17:43:32.402594+00:00",
+      "index": 2,
+      "interrupted_at": null,
+      "job_id": "klt-sim-09024e42b103",
+      "launch_started_at": "2026-12-27T16:26:14.021101+00:00",
+      "launched_at": "2026-12-27T17:22:09.735747+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-27T16:26:14.020334+00:00",
+      "units": [
+        "mos_tt/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/125C"
+      ],
+      "units_sha256": "4d1ddc23d5f8e83108dfa227d1fdf02fe5fdf4a85a6e9984a06d15f75530a064",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 3,
+      "interrupted_at": null,
+      "job_id": "klt-sim-9b1d64d80c80",
+      "launch_started_at": "2026-12-27T16:26:12.001406+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:26:11.997078+00:00",
+      "units": [
+        "mos_ss/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C"
+      ],
+      "units_sha256": "be4d1256a6de2079be5730beabab0a90d368ec66119a8a6d7e6e0b740d585a9c",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 4,
+      "interrupted_at": null,
+      "job_id": "klt-sim-ecf9cd261f52",
+      "launch_started_at": "2026-12-27T16:26:14.951909+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:26:14.940842+00:00",
+      "units": [
+        "mos_ss/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/125C"
+      ],
+      "units_sha256": "f8f28f2d13f137fe08e9ac0f1acc3c6f6fa161f88e46f79ede0371b563596606",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 5,
+      "interrupted_at": null,
+      "job_id": "klt-sim-a1c09e110c05",
+      "launch_started_at": "2026-12-27T16:26:14.973616+00:00",
+      "launched_at": null,
+      "state": "launching",
+      "submitted_at": "2026-12-27T16:26:14.972778+00:00",
+      "units": [
+        "mos_ff/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C"
+      ],
+      "units_sha256": "d5006fca8ad8ee5ccd62f8cdc90c09f9380b423363ed79ac6a934122bcb1557a",
+      "unstarted_waited_at": null
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-27T17:05:39.388389+00:00",
+      "index": 6,
+      "interrupted_at": null,
+      "job_id": "klt-sim-7fc064326e01",
+      "launch_started_at": "2026-12-27T16:26:17.484634+00:00",
+      "launched_at": "2026-12-27T16:41:01.394360+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-27T16:26:17.471938+00:00",
+      "units": [
+        "mos_ff/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C"
+      ],
+      "units_sha256": "e1d315646d82c4e1656d0e3b3cf3dc57d1a4a27d0ad074287fbef7c0f547a462",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 7,
+      "interrupted_at": null,
+      "job_id": "klt-sim-64a2bfd57bbf",
+      "launch_started_at": "2026-12-27T16:26:16.634428+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:26:16.632021+00:00",
+      "units": [
+        "mos_ff/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/125C"
+      ],
+      "units_sha256": "14db2bcc66e0f4dbb2c12366831a4923eda88bab8b1fd637592302e329423771",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 8,
+      "interrupted_at": null,
+      "job_id": "klt-sim-6c2d355c681a",
+      "launch_started_at": "2026-12-27T16:41:01.404075+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:39:30.760867+00:00",
+      "units": [
+        "mos_sf/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C"
+      ],
+      "units_sha256": "d6c408eff1967ac3014b56a33d1ccd0917a80fd1a1f02285608e3e44d233d6c4",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 9,
+      "interrupted_at": null,
+      "job_id": "klt-sim-6f0996d15999",
+      "launch_started_at": "2026-12-27T16:41:01.401411+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:39:27.871579+00:00",
+      "units": [
+        "mos_sf/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C"
+      ],
+      "units_sha256": "5515c7644bd98de0b470f2bf1869ec95d6b45bee77824e035500e9ed52e9a34a",
+      "unstarted_waited_at": null
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-27T17:48:19.956153+00:00",
+      "index": 10,
+      "interrupted_at": null,
+      "job_id": "klt-sim-cac9b293d86c",
+      "launch_started_at": "2026-12-27T16:41:01.400545+00:00",
+      "launched_at": "2026-12-27T17:26:40.787036+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-27T16:39:34.594218+00:00",
+      "units": [
+        "mos_sf/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/125C"
+      ],
+      "units_sha256": "04006b167881db40fe9af3974247780a496bd0a7f3a039c4e652c852db4eb7d0",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 11,
+      "interrupted_at": null,
+      "job_id": "klt-sim-5c22d52ef9d2",
+      "launch_started_at": "2026-12-27T16:41:01.397487+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:39:33.446919+00:00",
+      "units": [
+        "mos_fs/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/-40C"
+      ],
+      "units_sha256": "34457d24c399464696e68bf74c126d3e5cba4e0f6ca3607fd1bc22353053ce76",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 12,
+      "interrupted_at": null,
+      "job_id": "klt-sim-aec21ed1aeba",
+      "launch_started_at": "2026-12-27T16:41:01.398280+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-27T16:39:35.102816+00:00",
+      "units": [
+        "mos_fs/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/27C"
+      ],
+      "units_sha256": "174fd1ae669cae07fe9f5243b386a51179de838df955e0a5dce24ac2b761ac49",
+      "unstarted_waited_at": null
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-27T17:51:24.153339+00:00",
+      "index": 13,
+      "interrupted_at": null,
+      "job_id": "klt-sim-03a041c55e59",
+      "launch_started_at": "2026-12-27T16:41:01.404896+00:00",
+      "launched_at": "2026-12-27T17:31:27.626507+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-27T16:39:39.097199+00:00",
+      "units": [
+        "mos_fs/vdd_cp=3.300_vdd_div=3.300_vdd_pfd=3.300_vdd_vco=3.300V/125C"
+      ],
+      "units_sha256": "a2c18aec12e8951ddacd5a94d93550187a64ced25570ed5e5d8f864eeb3ccdf4",
+      "unstarted_waited_at": null
+    }
+  ]
+}

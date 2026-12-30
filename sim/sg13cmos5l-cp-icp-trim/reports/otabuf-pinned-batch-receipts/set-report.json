@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "fail",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "otabuf_pvt.pinned.request.json",
+      "status": "fail",
+      "exit_code": 3,
+      "job_id": "klt-sim-00952781bc54",
+      "job_ids": [
+        "klt-sim-00952781bc54"
+      ],
+      "report": "grids/otabuf_pvt.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-00952781bc54",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "otabuf_supply.pinned.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-645f40d42dcc",
+      "job_ids": [
+        "klt-sim-645f40d42dcc"
+      ],
+      "report": "grids/otabuf_supply.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-645f40d42dcc",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "otabuf_cin_pvt.pinned.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-90e3d9001701",
+      "job_ids": [
+        "klt-sim-90e3d9001701"
+      ],
+      "report": "grids/otabuf_cin_pvt.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-90e3d9001701",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "otabuf_lg_pvt.pinned.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ca2ed60dcd15",
+      "job_ids": [
+        "klt-sim-ca2ed60dcd15"
+      ],
+      "report": "grids/otabuf_lg_pvt.pinned/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ca2ed60dcd15",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}
