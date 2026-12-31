@@ -32,6 +32,24 @@ sets of traces and supersedes the RECORD-005 table. The `a_grade` and
 DR-015's 1% width limit to the bracket counts and identifies the mixed-settings
 assertion bracket at hot `res_wcs`, 50 MHz, REF leading.
 
+[RECORD-007](records/RECORD-007-cold-extremum-corner-coverage.md) adds the cold
+FF extremum at 24.4 and 50 MHz and 24.4 MHz runs at 28 further corners. Its
+[grid](corners/sustained-gear-r7/trips.csv) applies the same rule to all four
+sets of traces and supersedes the RECORD-006 table. Replay it with:
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained-gear-r7/observations.csv
+cmp W/trips.csv corners/sustained-gear-r7/trips.csv
+```
+
+The RECORD-006 grid replays with:
+
 ```bash
 mkdir -p W
 (cat corners/sustained/checkpoints.csv
@@ -46,6 +64,11 @@ To rebuild these decks, follow the hot-corner sequence below with
 `corners/sustained-hot-gear/requests-and-receipts.tar.xz` (`tar -xJf`), job names
 `bcs50`, `wcs50`, `m24`, `f24` and `f50`, frequency `24.4e6` for `m24` and `f24`,
 and the extra flags `--gear --pwl --trtol 1`.
+
+The RECORD-007 archive (`corners/sustained-gear-r7/`) follows the same sequence
+and flags. Its job names and purposes are in the record; `c50*` and `h50` use
+`50e6`, the others `24.4e6`, `g*` and `k*` omit `--split-signs`, and `q*` use
+`--timeout 3000` (the others 3450).
 
 ## Replay the hot-corner grids
 
