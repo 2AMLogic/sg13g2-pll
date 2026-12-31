@@ -2578,6 +2578,25 @@ the min/max.
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 70 | 34 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 | time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 281 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
+### g2-lock-detector-current-ratio-pfd-24mhz-coverage
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -007 traces plus 24.4 MHz runs with --gear --pwl --trtol 1 at 77 further corners, both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-008-24mhz-corner-coverage.md` (sha256 `8e1a2b42d19a468abefb77483078f1fdae7218f5f2cdef0a43980394c0df82d9`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-grid24/trips.csv` (sha256 `2eff2a0705b16b394cca4d81792f548efe5cbd556b00ae3899b451fa3dfd35e6`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-grid24/observations.csv` (sha256 `089d52514f60d5498dcb35485840db42e60fc06c31b5897628f4bc3478d53f85`)
+- **Note**: The 810-row qualification grid has 1 pass, 0 measured misses, 64 unresolved rows and 745 missing rows under the RECORD-004 settling rule. Cold-corner release brackets are wider than 1% of T_ref. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 224 | 122 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 678 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2
