@@ -9,6 +9,7 @@
   [ratio RECORD-004](../../sim/sg13g2-lock-detector-ratio/records/RECORD-004-cold-pfd-trajectories.md),
   [ratio RECORD-005](../../sim/sg13g2-lock-detector-ratio/records/RECORD-005-hot-ss-50mhz-pfd.md),
   [ratio RECORD-006](../../sim/sg13g2-lock-detector-ratio/records/RECORD-006-hot-ss-gear-pfd.md),
+  [ratio RECORD-007](../../sim/sg13g2-lock-detector-ratio/records/RECORD-007-cold-extremum-corner-coverage.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -35,16 +36,23 @@ floors. RECORD-004 tests the two PFD polarities cycle by cycle at
 lies 44 ps below the ceiling. RECORD-005 adds 50 MHz traces at
 `mos_ss_res_wcs_cap_wcs_125_3V` and `mos_ss_res_bcs_cap_bcs_125_3V`, the
 estimated assertion and release minima. RECORD-006 repeats those corners
-with GEAR and `trtol=1` and adds 24.4 MHz. Its
-[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/trips.csv)
+with GEAR and `trtol=1` and adds 24.4 MHz. RECORD-007 adds the cold FF
+extremum at 24.4 and 50 MHz and 24.4 MHz runs at 28 further corners. Its
+[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-gear-r7/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point
 under the RECORD-004 settling rule.
 
 | MHz | Pass | Miss | Unresolved | Missing |
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 2 | 268 |
-| 24.4 | 0 | 0 | 6 | 264 |
-| 50 | 0 | 0 | 4 | 266 |
+| 24.4 | 1 | 0 | 56 | 213 |
+| 50 | 0 | 0 | 6 | 264 |
+
+41 assertion and 34 release brackets lie in band; 39 and 12 of them are also
+at most 1% of `T_ref` wide. At the cold FF extremum at 50 MHz the release
+trip is bracketed at 0.33780–0.36280, under the 0.37 ceiling but wider than
+the limit. The evidence-supported outcome is still open: there is no measured
+miss, and 745 rows lack PFD coverage.
 
 At the two hot corners at 50 MHz the final LOCK rails of RECORD-005's 40
 first-pass traces (TRAP) change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and

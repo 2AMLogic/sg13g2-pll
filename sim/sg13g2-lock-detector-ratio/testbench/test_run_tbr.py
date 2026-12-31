@@ -515,6 +515,21 @@ class SustainedTrace(unittest.TestCase):
             for out, name in ((points, "observations"), (trips, "trips")):
                 self.assertEqual(out.read_bytes(), (corners / f"sustained-hot-gear/{name}.csv").read_bytes())
 
+    def test_r7_grid_replays_from_all_four_checkpoint_sets(self):
+        corners = t.HERE.parent / "corners"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = Path(tmp) / "checkpoints.csv"
+            data = (corners / "sustained/checkpoints.csv").read_bytes()
+            for name in ("sustained-hot50", "sustained-hot-gear", "sustained-gear-r7"):
+                with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as new:
+                    new.readline()
+                    data += new.read()
+            merged.write_bytes(data)
+            points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+            sustained.replay(merged, points, trips)
+            for out, name in ((points, "observations"), (trips, "trips")):
+                self.assertEqual(out.read_bytes(), (corners / f"sustained-gear-r7/{name}.csv").read_bytes())
+
     def test_hot_gear_record_counts_only_brackets_within_the_width_limit(self):
         bench = t.HERE.parent
         record = (bench / "records/RECORD-006-hot-ss-gear-pfd.md").read_text().splitlines()
