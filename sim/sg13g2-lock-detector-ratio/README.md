@@ -89,6 +89,26 @@ Its archive holds jobs `n00`-`n12` and `n22`-`n34`, each with `points.csv` for
 `ladder-build --points` at `24.4e6` and the flags `--stim pfd --trace --gear
 --pwl --trtol 1 --timeout 3450`.
 
+[RECORD-009](records/RECORD-009-24mhz-gaps-and-longer-runs.md) adds 24.4 MHz
+first attempts, bracket-gap widths and 120 µs runs. Its
+[grid](corners/sustained-grid24b/trips.csv) supersedes the RECORD-008 table.
+Replay it with:
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24 sustained-grid24b; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained-grid24b/observations.csv
+cmp W/trips.csv corners/sustained-grid24b/trips.csv
+```
+
+Its archive holds jobs `n00`-`n06`, `f00`-`f04` and `l00`-`l05`, each with
+`points.csv` for `ladder-build --points` at `24.4e6` and the flags `--stim pfd
+--trace --gear --pwl --trtol 1 --timeout 3450`.
+
 ## Replay the hot-corner grids
 
 ```bash
