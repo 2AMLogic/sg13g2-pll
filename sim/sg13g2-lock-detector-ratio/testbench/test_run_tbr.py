@@ -530,6 +530,23 @@ class SustainedTrace(unittest.TestCase):
             for out, name in ((points, "observations"), (trips, "trips")):
                 self.assertEqual(out.read_bytes(), (corners / f"sustained-gear-r7/{name}.csv").read_bytes())
 
+    def test_r7_remaining_work_and_cold_bound_match_the_grid(self):
+        bench = t.HERE.parent
+        with (bench / "corners/sustained-gear-r7/trips.csv").open() as fh:
+            grid = list(csv.DictReader(fh))
+        unrun = [r for r in grid if r["method"] == "MISSING"]
+        missing = [r for r in grid if r["verdict"] == "missing"]
+        unrun_24 = sum(float(r["fref_hz"]) == 24.4e6 for r in unrun)
+        self.assertEqual((len(unrun), unrun_24, len(missing), len(missing) - len(unrun)),
+                         (740, 208, 745, 5))
+        record = (bench / "records/RECORD-007-cold-extremum-corner-coverage.md").read_text()
+        self.assertIn(f"{unrun_24} rows at 24.4 MHz and 264 at 50 MHz without", record)
+        self.assertIn(f"{len(unrun)} rows need a first sustained attempt", record)
+        cold = [r for r in grid if r["corner_tag"] == "mos_ff_res_wcs_cap_wcs_m40_3p6V"
+                and float(r["fref_hz"]) == 50e6]
+        self.assertEqual([(r["d_lo_frac"], r["d_hi_frac"]) for r in cold],
+                         [("0.33780", "0.36280")] * 2)
+
     def test_hot_gear_record_counts_only_brackets_within_the_width_limit(self):
         bench = t.HERE.parent
         record = (bench / "records/RECORD-006-hot-ss-gear-pfd.md").read_text().splitlines()

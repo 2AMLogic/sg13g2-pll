@@ -48,11 +48,21 @@ under the RECORD-004 settling rule.
 | 24.4 | 1 | 0 | 56 | 213 |
 | 50 | 0 | 0 | 6 | 264 |
 
+The missing column counts grades. At 24.4 MHz, 208 of its 213 rows have no
+sustained PFD attempt. The other five have attempts that leave a trip with no
+confirmed endpoint. Over all frequencies, 740 rows need a first sustained
+attempt and 745 grade missing.
+
 41 assertion and 34 release brackets lie in band; 39 and 12 of them are also
-at most 1% of `T_ref` wide. At the cold FF extremum at 50 MHz the release
-trip is bracketed at 0.33780–0.36280, under the 0.37 ceiling but wider than
-the limit. The evidence-supported outcome is still open: there is no measured
-miss, and 745 rows lack PFD coverage.
+at most 1% of `T_ref` wide. At the cold FF extremum at 50 MHz both signs
+bracket the release trip at 0.33780–0.36280, wider than the limit. The upper
+edge is 0.0072 period (144 ps) under the 0.37 ceiling. It replaces
+RECORD-004's REF-leading bound of 0.35780: the 32.08 µs TRAP/PULSE run at
+that width settled OUT, while RECORD-007's 80.08 µs GEAR/PWL/`trtol=1` run
+ended IN with insufficient VWIN margin. The two runs differ in solver
+settings and length. The grid records conflicting states and takes no bound
+from 0.35780. The evidence-supported outcome is still open: there is no
+measured miss, and 745 rows grade missing.
 
 At the two hot corners at 50 MHz the final LOCK rails of RECORD-005's 40
 first-pass traces (TRAP) change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and
@@ -76,10 +86,10 @@ local effective decay times up to 105.4 µs. Both signs held LOCK low for
 353 driven cycles, but the bounded rule alone cannot qualify this width.
 At 3.5 MHz both assertion brackets span exactly 0.01000 period. The
 FB-leading release bracket also meets that width at 0.29385–0.30385.
-Other near-trip widths still lack confirmed rail stability. At 50 MHz,
-the REF-leading release upper bound is 0.35780 period. The FB-leading
-flag switched high at 0.37000, but subsequent reverse drift leaves that
-edge open. At 24.4 MHz the 0.21500-period REF-leading assertion trial
+Other near-trip widths still lack confirmed rail stability. RECORD-004 put
+the cold FF 50 MHz REF-leading release upper bound at 0.35780 period and left
+the FB-leading edge open: its flag switched high at 0.37000, then drifted in
+reverse. RECORD-007 supersedes both with the 0.36280 upper edge above. At 24.4 MHz the 0.21500-period REF-leading assertion trial
 also reversed drift while LOCK stayed high.
 
 Four near-trip widths end on different LOCK rails between TRAP/PULSE and

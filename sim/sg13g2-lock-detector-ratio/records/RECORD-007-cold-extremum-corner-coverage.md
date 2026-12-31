@@ -115,6 +115,13 @@ temperature, supply.
   1%: assertion 2.0%, release 2.5%. The 50 MHz widths 0.18330 and 0.18830
   (assertion) and 0.34780 and 0.35780 (release) end with insufficient VWIN
   margin.
+- **Change from RECORD-004 at 0.35780.** RECORD-004 used its 32.08 µs
+  TRAP/PULSE run, which settled OUT, as the REF-leading release upper bound at
+  50 MHz. The 80.08 µs GEAR/PWL/`trtol=1` run here ends IN, unsettled. The
+  grid records conflicting states and takes no bound from that width. The upper
+  edge for both signs is now 0.36280, 0.0072 `T_ref` (144 ps) under the
+  ceiling. The runs differ in solver settings and length, so neither difference
+  is isolated as the cause.
 - **Cold release width.** The first-pass cold release widths were 1.8% of
   `T_ref` apart, so those brackets fail the width limit by construction and
   need a midpoint. At the FF extremum the widths nearer the trip
@@ -129,7 +136,16 @@ temperature, supply.
 ## Remaining measurements
 
 - 3.5 MHz beyond the two cold FF rows: 268 rows.
-- 213 rows at 24.4 MHz and 264 at 50 MHz without sustained PFD attempts.
+- 208 rows at 24.4 MHz and 264 at 50 MHz without sustained PFD attempts.
+  With the 268 rows at 3.5 MHz, 740 rows need a first sustained attempt.
+- Five further 24.4 MHz rows have attempts but grade missing, for 745 missing
+  rows in all. Their next runs can target the unconfirmed endpoints:
+
+  | Corner (MOS, R/C, °C, V) | Sign | Unconfirmed endpoints |
+  |---|---|---|
+  | ss, bcs, 125, 3.3V | pos | assertion IN, release IN and OUT |
+  | tt, typ, 125, 3.3V | both | assertion OUT, release IN and OUT |
+  | tt, typ, -40, 3.6V | both | assertion IN and OUT, release IN |
 - The `NA` and `wide` edges in the table above.
 - The tolerance convergence check at bracketing widths named by RECORD-006.
 
