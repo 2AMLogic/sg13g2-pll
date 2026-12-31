@@ -11,6 +11,7 @@
   [ratio RECORD-006](../../sim/sg13g2-lock-detector-ratio/records/RECORD-006-hot-ss-gear-pfd.md),
   [ratio RECORD-007](../../sim/sg13g2-lock-detector-ratio/records/RECORD-007-cold-extremum-corner-coverage.md),
   [ratio RECORD-008](../../sim/sg13g2-lock-detector-ratio/records/RECORD-008-24mhz-corner-coverage.md),
+  [ratio RECORD-009](../../sim/sg13g2-lock-detector-ratio/records/RECORD-009-24mhz-gaps-and-longer-runs.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -39,24 +40,26 @@ lies 44 ps below the ceiling. RECORD-005 adds 50 MHz traces at
 estimated assertion and release minima. RECORD-006 repeats those corners
 with GEAR and `trtol=1` and adds 24.4 MHz. RECORD-007 adds the cold FF
 extremum at 24.4 and 50 MHz and 24.4 MHz runs at 28 further corners.
-RECORD-008 adds 24.4 MHz runs at 77 further corners. Its
-[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-grid24/trips.csv)
+RECORD-008 adds 24.4 MHz runs at 77 further corners. RECORD-009 adds first
+attempts at 21 more, bracket-gap widths and 120 µs runs. Its
+[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-grid24b/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point
 under the RECORD-004 settling rule.
 
 | MHz | Pass | Miss | Unresolved | Missing |
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 2 | 268 |
-| 24.4 | 28 | 0 | 144 | 98 |
+| 24.4 | 29 | 0 | 192 | 49 |
 | 50 | 0 | 0 | 6 | 264 |
 
-The missing column counts grades. At 24.4 MHz, 54 of its 98 rows (27 corners)
-have no sustained PFD attempt. The other 44 have attempts that leave a trip with
-no confirmed endpoint. Over all frequencies, 586 rows need a first sustained
-attempt and 630 grade missing. Release upper edges at -40 °C are the main gap in
-the RECORD-008 runs.
+The missing column counts grades. At 24.4 MHz, 12 of its 49 rows (6 corners)
+have no sustained PFD attempt. The other 37 have attempts that leave a trip with
+no confirmed endpoint. Over all frequencies, 544 rows need a first sustained
+attempt and 581 grade missing. One RECORD-008 pass is now unresolved: a longer
+run above its release OUT bound ended unsettled (RECORD-009). Of 96 sign-traces
+run for 120 µs, 27 settled.
 
-148 assertion and 62 release brackets lie in band; 146 and 40 of them are also
+187 assertion and 69 release brackets lie in band; 185 and 46 of them are also
 at most 1% of `T_ref` wide. At the cold FF extremum at 50 MHz both signs
 bracket the release trip at 0.33780–0.36280, wider than the limit. The upper
 edge is 0.0072 period (144 ps) under the 0.37 ceiling. It replaces
@@ -65,7 +68,7 @@ that width settled OUT, while RECORD-007's 80.08 µs GEAR/PWL/`trtol=1` run
 ended IN with insufficient VWIN margin. The two runs differ in solver
 settings and length. The grid records conflicting states and takes no bound
 from 0.35780. The evidence-supported outcome is still open: there is no
-measured miss, and 630 rows grade missing.
+measured miss, and 581 rows grade missing.
 
 At the two hot corners at 50 MHz the final LOCK rails of RECORD-005's 40
 first-pass traces (TRAP) change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and

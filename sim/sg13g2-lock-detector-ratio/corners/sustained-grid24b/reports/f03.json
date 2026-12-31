@@ -1,0 +1,632 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "error",
+  "unit_count": 10,
+  "passed": 8,
+  "errored": 1,
+  "timed_out": 1,
+  "units": [
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31010",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1501.432,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31010.sp",
+      "deck_sha256": "b4afb862372fe052f3f96b0d3afa11a6d473ad310b80f6374e966cde4e20afe6",
+      "stdout": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31010/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31010/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "431c6217d528dcceb0912a649a75563929d7ab2dc6f6ca517cd150b9441bbb89"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31980",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1490.535,
+      "engine_version": "47",
+      "deck": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31980.sp",
+      "deck_sha256": "a7de95065b3a906b915758f10a304302b56d1cdb7d7da99d7cccb67a4d26d8fd",
+      "stdout": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31980/stdout.bin",
+      "stderr": "mos_ff_res_wcs_cap_wcs_27_3p6V_24p4M_d_f31980/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "24b912c65b677769c40b39e69492f2af7d860f90c191ab7dca06e40ca42dc44c"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_sf_res_wcs_cap_wcs_m40_3p3V_24p4M_d_f31600",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 2152.68,
+      "engine_version": "47",
+      "deck": "mos_sf_res_wcs_cap_wcs_m40_3p3V_24p4M_d_f31600.sp",
+      "deck_sha256": "258d666a49c1371a652720de272d35e48c0d16485d248338a2fa83690c3a369c",
+      "stdout": "mos_sf_res_wcs_cap_wcs_m40_3p3V_24p4M_d_f31600/stdout.bin",
+      "stderr": "mos_sf_res_wcs_cap_wcs_m40_3p3V_24p4M_d_f31600/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "eda71e356ae1775b25d70168ba788708be022189f98f061ce1f896cb3876a232"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f30720",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 2061.087,
+      "engine_version": "47",
+      "deck": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f30720.sp",
+      "deck_sha256": "d27e6f500b63afa2a8beed941146d95da3710d62cff164d5cb551f02d551fa6e",
+      "stdout": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f30720/stdout.bin",
+      "stderr": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f30720/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "f9f12e18af7470b3c12681152b97e504bdbaac57338bb2f146ff5e830fdf5953"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f31700",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1590.23,
+      "engine_version": "47",
+      "deck": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f31700.sp",
+      "deck_sha256": "b1ba7c77458214a4270dc70a7e679cf70c05d41888c106e5ed458c57efe76413",
+      "stdout": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f31700/stdout.bin",
+      "stderr": "mos_sf_res_wcs_cap_wcs_m40_3V_24p4M_d_f31700/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "395b6d95753b4738bd3835183aefa0e47d630bf44a02b25b1fe4c05b0be25141"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_sf_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f32220",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 2244.758,
+      "engine_version": "47",
+      "deck": "mos_sf_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f32220.sp",
+      "deck_sha256": "7e156a79bcd84e95fbc370d03842c1f45619743ea11126ef7d686adf49578ca3",
+      "stdout": "mos_sf_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f32220/stdout.bin",
+      "stderr": "mos_sf_res_wcs_cap_wcs_m40_3p6V_24p4M_d_f32220/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "868435eafede6b6bf97611dbc23729c16f4008d618356112754fe36b42154f49"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f28590",
+      "status": "timeout",
+      "exit_code": null,
+      "timed_out": true,
+      "duration_s": 3450.01,
+      "engine_version": null,
+      "deck": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f28590.sp",
+      "deck_sha256": "e982bda63ec3b2e5e92f3968bccdb7a44e82da244853e8d1e0f3944057f98c1b",
+      "stdout": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f28590/stdout.bin",
+      "stderr": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f28590/stderr.bin",
+      "outputs": [],
+      "missing_outputs": [
+        "trace.tsv"
+      ],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "timeout",
+          "message": "ngspice did not complete within 3450s, killed -- partial streams preserved"
+        }
+      ],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": null
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f29570",
+      "status": "error",
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 1917.654,
+      "engine_version": "47",
+      "deck": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f29570.sp",
+      "deck_sha256": "5801ca7b30df8c5af0c0b76eb60f7da8e31f9faff2f7d74c8c2092d3733fc79b",
+      "stdout": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f29570/stdout.bin",
+      "stderr": "mos_sf_res_bcs_cap_bcs_m40_3V_24p4M_d_f29570/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "engine_exit",
+          "message": "ngspice exited with code 1"
+        },
+        {
+          "severity": "error",
+          "code": "engine_output_tail",
+          "message": "ngspice stderr tail: Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\ndoAnalyses: TRAN:  Timestep too small; time = 1.49212e-05, timestep = 2.04918e-21: trouble with node \"xpb.wide\"\nrun simulation(s) aborted"
+        }
+      ],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "1ed2dfefdbd520a4b73ff0fb9d8d182a78417903e155d845bde4fc762e4b3c73"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f31200",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1519.471,
+      "engine_version": "47",
+      "deck": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f31200.sp",
+      "deck_sha256": "57c50925b8eb51dddc45ee30c0ba4caa6db563df2fb577a8dfe85872280217c8",
+      "stdout": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f31200/stdout.bin",
+      "stderr": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f31200/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "5e0a7c54dd5037a4cd05f68fcf81265535a23ee8d48b56cb95b383b0d0cd9ef2"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f32180",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1571.842,
+      "engine_version": "47",
+      "deck": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f32180.sp",
+      "deck_sha256": "00949e87eec59f500e314046ed478e27b479e1da4f7e6042d3b1e5cadb6d8711",
+      "stdout": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f32180/stdout.bin",
+      "stderr": "mos_fs_res_typ_cap_typ_m40_3p3V_24p4M_d_f32180/stderr.bin",
+      "outputs": [
+        "trace.tsv"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [],
+      "diagnostics": [],
+      "host_resolved_files": null,
+      "output_sha256": {
+        "trace.tsv": "087371b6caf54cdfaab4949107d7dd5ace3bb7ef534ca39f5183321c86eb9ebb"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "klt_version": "0.10.9",
+    "max_workers": 16,
+    "threads_per_worker": 1,
+    "ngspice_init": {
+      "source": "thread_pin",
+      "lines": [
+        "set num_threads=1"
+      ],
+      "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+    },
+    "engine_host": "worker",
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-8c23e98c762c",
+      "capacity": "spot",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "c7i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "failed",
+      "exit_code": "4",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 3481,
+      "runner_klt_version": "0.10.9",
+      "client_klt_version": "0.10.18.dev48+g30d7b743d3bd",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "decks"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+          "binary_kind": "binary"
+        },
+        "pdk": {
+          "variant": "ihp-sg13g2",
+          "root": "/opt/pdk",
+          "stamp_scheme": "store-version-sha256",
+          "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+          "stamp_text": "store:0.3.0",
+          "models_staged": false,
+          "stamp_scope": "executed",
+          "install": {
+            "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+            "version": "0.3.0",
+            "via": null,
+            "synced": null
+          },
+          "store_layout": "flat"
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": null,
+        "model_inputs_closure": null,
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "pdk_stamp_comparison": {
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "thread_pin",
+          "lines": [
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+        },
+        "threads_per_worker": 1
+      },
+      "runner_model_inputs": null,
+      "capacity_wait": {
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0,
+        "attempts": 0
+      },
+      "client_submitted_at": "2026-12-31T18:49:48.492229Z",
+      "client_launched_at": "2026-12-31T18:56:59.866634Z",
+      "client_status_terminal_at": "2026-12-31T19:55:15.733082Z",
+      "client_collected_at": "2026-12-31T19:55:19.959222Z",
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 10,
+        "job_unit_count": 10,
+        "per_unit_timeout_s": 3450.0,
+        "overhead_s": 120.0,
+        "job_bound_s": 34620.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": true,
+        "check": "warn",
+        "max_units_per_job": 1,
+        "recommended_hosts": null,
+        "warning": "batch job bound 34620s (serial upper bound: sum of decks[].timeout_s 34500s + 120s startup) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config). A job still running at the ceiling is killed and reported batch_job_timeout. lower the sum of decks[].timeout_s to at most 3480s, or state a realistic whole-job bound, startup included, as batch.job_timeout_s (at most 3600s; it does not make the job finish sooner, and a job still running at that bound is killed)",
+        "image_profile": "sim"
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      }
+    },
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "binary",
+      "launcher_target": null,
+      "launcher_target_sha256": null
+    }
+  }
+}
