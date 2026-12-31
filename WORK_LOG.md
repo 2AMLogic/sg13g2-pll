@@ -9,8 +9,46 @@ Chronological record of recently merged pull requests and closed issues. This fi
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #816**: sim: cold FF extremum and 24.4 MHz corner PFD coverage for the ratio lock detector (part of #762)
+
 ### 2026-12-30
 
+- **PR #815**: sim: qualify the compact DR-024 divider extraction across nine corners (612/612 exact)
+- **PR #814**: sim: hot SS 24.4/50 MHz PFD evidence for the ratio lock detector (part of #762)
+- **PR #810**: Recover the four DR-024 divider miscounts with tighter placement
+- **Issue #218** (closed): Item 9 campaign: integrate resolved provenance and regenerate tier evidence
+- **PR #809**: Item 9: integrate resolved provenance and cite tier evidence (#218)
+- **PR #805**: Measure 50 MHz PFD trip bounds at the hot SS corners for the SG13G2 lock detector
+- **Issue #743** (closed): Share waveform parsing and edge timing in the divider diagnostics
+- **PR #806**: Share waveform parsing and clock timing in divider reports
+- **Issue #734** (closed): Share the VCO duty-cycle replay generator and extractor
+- **PR #807**: Share the VCO duty-cycle replay generator and extractor
+- **Issue #744** (closed): Remove unused span bookkeeping between divider annealing rounds
+- **PR #808**: refactor: drop redundant cost tracking in divider group annealing
+- **PR #804**: fix(divider): minimum-length front end (DR-024); extracted endpoints exact, 4 of 576 codes still miss
+- **Issue #801** (closed): Verify SG13G2 VCO worker inputs for item 9 row 37 after #237
+- **PR #802**: Recover the worker inputs for the SG13G2 VCO batch grid
+- **PR #783**: Measure cold-corner PFD trip bounds for the SG13G2 lock detector
+- **Issue #550** (closed): Committed envelope content_hash for spec/target-spec.md serializes every open spec PR against main
+- **PR #800**: docs: record the item-10 envelope merge decision (#550)
+- **Issue #757** (closed): Consolidate the SG13G2 and SG13CMOS5L Kvco table sweep
+- **PR #792**: refactor: share the Kvco table sweep across both PDKs
+- **PR #796**: Item 9 campaign: integrate resolved provenance and attest tier evidence
+- **Issue #771** (closed): Share the AC runner across SG13CMOS5L loop-bandwidth replays
+- **PR #798**: Share the AC runner across SG13CMOS5L loop-bandwidth replays
+- **PR #793**: sim: diagnose the DR-019 extracted low-voltage divider miss
+- **Issue #760** (closed): Reuse the shared LVS wrapper reader in the ERC gate
+- **PR #795**: Reuse the shared LVS wrapper reader in the ERC gate
+- **Issue #785** (closed): Render lock-detector batch ladder decks in process
+- **PR #794**: Render lock-detector batch ladder decks in process
+- **Issue #784** (closed): Remove the unused nominal divisor from divider edge counting
+- **PR #788**: Remove the unused nominal divisor from divider edge counting
+- **Issue #775** (closed): Compare PEX schematic replay bytes without temporary netlists
+- **PR #790**: Compare PEX schematic replay bytes directly
+- **Issue #770** (closed): Share request-to-report reconciliation across DR-010 collectors
+- **PR #789**: refactor: share request-to-report reconciliation across DR-010 collectors
 - **Issue #212** (closed): Item 9 campaign: charge-pump and divider-retiming provenance
 - **Issue #214** (closed): Item 9 campaign: loop-bandwidth and loop-filter provenance
 - **Issue #320** (closed): Item 9 campaign (#214 part 2/3): supersede loop-bandwidth-pm RECORD-003/004 (close-gap grids)
