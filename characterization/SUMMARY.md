@@ -2559,6 +2559,25 @@ the min/max.
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 14 | 11 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 | time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 77 | 0 | 4.06 | 88.06 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
+### g2-lock-detector-current-ratio-pfd-corner-coverage
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004, -005 and -006 traces plus runs with --gear --pwl --trtol 1 at mos_ff/res_wcs/cap_wcs -40 C 3.6 V (24.4 and 50 MHz), mos_ss/res_bcs/cap_bcs 125 C 3.0 V (50 MHz) and 28 further corners (24.4 MHz), both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-007-cold-extremum-corner-coverage.md` (sha256 `384f8f970e1b71d999def8301e21b1ae552e12395b85d53518b6c64a68021887`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-gear-r7/trips.csv` (sha256 `0ec087c8c33b7ce71dc74c764725d709f1bc198f6b9d3bc52756a54a28867645`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-gear-r7/observations.csv` (sha256 `1d80ca3437b4ec23ce21e2839c21fa219a6909683f89985639b622dd2aaf3f1e`)
+- **Note**: The 810-row qualification grid has 1 pass, 0 measured misses, 64 unresolved rows and 745 missing rows under the RECORD-004 settling rule. Cold-corner release brackets are wider than 1% of T_ref. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 70 | 34 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 281 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2
