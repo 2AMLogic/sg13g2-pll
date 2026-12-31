@@ -109,6 +109,27 @@ Its archive holds jobs `n00`-`n06`, `f00`-`f04` and `l00`-`l05`, each with
 `points.csv` for `ladder-build --points` at `24.4e6` and the flags `--stim pfd
 --trace --gear --pwl --trtol 1 --timeout 3450`.
 
+[RECORD-010](records/RECORD-010-3mhz5-first-attempts.md) adds 3.5 MHz first
+attempts and the last 24.4 MHz corners. Its
+[grid](corners/sustained-grid3p5/trips.csv) supersedes the RECORD-009 table.
+Replay it with:
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24 sustained-grid24b sustained-grid3p5; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained-grid3p5/observations.csv
+cmp W/trips.csv corners/sustained-grid3p5/trips.csv
+```
+
+Its archive holds jobs `m00`-`m01` (`24.4e6`), `s00`, `s01`, `s03`, `s05` and
+`b00`-`b06` (`3.5e6`), each with `points.csv` for `ladder-build --points` and the
+flags `--stim pfd --trace --gear --pwl --trtol 1`. The deck timeouts are in the
+record.
+
 ## Replay the hot-corner grids
 
 ```bash
