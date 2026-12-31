@@ -7246,9 +7246,9 @@
   },
   {
    "id": "g2-lock-detector-current-ratio-pfd-hot-gear",
-   "section": "sg13g2",
+   "section": "superseded",
    "pdk": "SG13G2",
-   "status": "current",
+   "status": "superseded",
    "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
    "context": "hand-written transistor netlist, pre-layout",
    "conditions": "Cumulative SG13G2 grid: the RECORD-004 cold-corner traces, the RECORD-005 hot-corner traces, and 24.4 and 50 MHz traces with --gear --pwl --trtol 1 at mos_ss/res_wcs/cap_wcs and mos_ss/res_bcs/cap_bcs, 125 C and 3.0 V, both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
@@ -7305,9 +7305,9 @@
   },
   {
    "id": "g2-lock-detector-current-ratio-pfd-corner-coverage",
-   "section": "sg13g2",
+   "section": "superseded",
    "pdk": "SG13G2",
-   "status": "current",
+   "status": "superseded",
    "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
    "context": "hand-written transistor netlist, pre-layout",
    "conditions": "Cumulative SG13G2 grid: the RECORD-004, -005 and -006 traces plus runs with --gear --pwl --trtol 1 at mos_ff/res_wcs/cap_wcs -40 C 3.6 V (24.4 and 50 MHz), mos_ss/res_bcs/cap_bcs 125 C 3.0 V (50 MHz) and 28 further corners (24.4 MHz), both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
@@ -7354,7 +7354,7 @@
     }
    ],
    "notes": [
-    "The 810-row qualification grid has 1 pass, 0 measured misses, 64 unresolved rows and 745 missing rows under the RECORD-004 settling rule. Cold-corner release brackets are wider than 1% of T_ref. DR-021 remains proposed."
+    "The 810-row qualification grid has 1 pass, 0 measured misses, 64 unresolved rows and 745 missing rows under the RECORD-004 settling rule. At the cold FF extremum at 50 MHz, the release bracket spans 2.5% of T_ref for both signs. DR-021 remains proposed."
    ],
    "gap_ids": [
     "no-ratified-spec",
@@ -7413,7 +7413,7 @@
     }
    ],
    "notes": [
-    "The 810-row qualification grid has 1 pass, 0 measured misses, 64 unresolved rows and 745 missing rows under the RECORD-004 settling rule. Cold-corner release brackets are wider than 1% of T_ref. DR-021 remains proposed."
+    "The 810-row qualification grid has 28 passes, 0 measured misses, 152 unresolved rows and 630 missing rows under the RECORD-004 settling rule. At 24.4 MHz, 9 of the 46 newly attempted rows at -40 \u00b0C have a release upper bound. At mos_ss/res_bcs/cap_bcs, -40 \u00b0C and 3.3 V, both signs bracket release between 0.28960 and 0.29940 T_ref (0.98% wide). DR-021 remains proposed."
    ],
    "gap_ids": [
     "no-ratified-spec",
