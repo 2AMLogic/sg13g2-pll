@@ -2540,43 +2540,24 @@ the min/max.
 | upper edge of the 50 MHz PFD assertion bracket (`a_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 223 | 0.1448 | 0.1983 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
 | upper edge of the 50 MHz PFD release bracket (`d_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 121 | 0.257 | 0.37 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
 
-### g2-lock-detector-current-ratio-pfd-hot-gear
+### g2-lock-detector-current-ratio-pfd-24mhz-coverage
 
 - **PDK**: SG13G2
 - **Status**: current
 - **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
 - **Context**: hand-written transistor netlist, pre-layout
-- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 cold-corner traces, the RECORD-005 hot-corner traces, and 24.4 and 50 MHz traces with --gear --pwl --trtol 1 at mos_ss/res_wcs/cap_wcs and mos_ss/res_bcs/cap_bcs, 125 C and 3.0 V, both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -007 traces plus 24.4 MHz runs with --gear --pwl --trtol 1 at 77 further corners, both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
 - **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-006-hot-ss-gear-pfd.md` (sha256 `4fe327f584ffcd57a49761beba64cdb68d7ef23078a2c19d0b8991e4ca81d62c`)
-- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/trips.csv` (sha256 `7cd22959dbe7f216cbe412cab0eb88930e321d0900a84008a391e1de62935750`)
-- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/observations.csv` (sha256 `da0cdadfbaa770b1b3835ee1b4dec20ce2feec573add52b238f4533d07a01591`)
-- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 12 unresolved rows and 798 missing rows under the RECORD-004 settling rule. Four near-trip widths change final LOCK rail between run settings. The hot res_wcs 50 MHz REF-leading assertion bracket combines edges from different settings, each of which supplies a one-sided bound. DR-021 remains proposed.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-008-24mhz-corner-coverage.md` (sha256 `8e1a2b42d19a468abefb77483078f1fdae7218f5f2cdef0a43980394c0df82d9`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-grid24/trips.csv` (sha256 `2eff2a0705b16b394cca4d81792f548efe5cbd556b00ae3899b451fa3dfd35e6`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-grid24/observations.csv` (sha256 `089d52514f60d5498dcb35485840db42e60fc06c31b5897628f4bc3478d53f85`)
+- **Note**: The 810-row qualification grid has 28 passes, 0 measured misses, 152 unresolved rows and 630 missing rows under the RECORD-004 settling rule. At 24.4 MHz, 9 of the 46 newly attempted rows at -40 °C have a release upper bound. At mos_ss/res_bcs/cap_bcs, -40 °C and 3.3 V, both signs bracket release between 0.28960 and 0.29940 T_ref (0.98% wide). DR-021 remains proposed.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 14 | 11 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
-| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 77 | 0 | 4.06 | 88.06 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
-
-### g2-lock-detector-current-ratio-pfd-corner-coverage
-
-- **PDK**: SG13G2
-- **Status**: current
-- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
-- **Context**: hand-written transistor netlist, pre-layout
-- **Conditions**: Cumulative SG13G2 grid: the RECORD-004, -005 and -006 traces plus runs with --gear --pwl --trtol 1 at mos_ff/res_wcs/cap_wcs -40 C 3.6 V (24.4 and 50 MHz), mos_ss/res_bcs/cap_bcs 125 C 3.0 V (50 MHz) and 28 further corners (24.4 MHz), both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
-- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-007-cold-extremum-corner-coverage.md` (sha256 `f12cbf6630f88329047c2b6c22770c0356f1f8dfcfbc36de84136eebe30a04c5`)
-- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-gear-r7/trips.csv` (sha256 `0ec087c8c33b7ce71dc74c764725d709f1bc198f6b9d3bc52756a54a28867645`)
-- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-gear-r7/observations.csv` (sha256 `1d80ca3437b4ec23ce21e2839c21fa219a6909683f89985639b622dd2aaf3f1e`)
-- **Note**: The 810-row qualification grid has 1 pass, 0 measured misses, 64 unresolved rows and 745 missing rows under the RECORD-004 settling rule. Cold-corner release brackets are wider than 1% of T_ref. DR-021 remains proposed.
-- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
-
-| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 70 | 34 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
-| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 281 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 224 | 122 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 678 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
 ### g2-divider-repair
 
@@ -2746,6 +2727,44 @@ the min/max.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 10 | 7 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 | time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 44 | 0 | 4.06 | 88.06 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
+### g2-lock-detector-current-ratio-pfd-hot-gear
+
+- **PDK**: SG13G2
+- **Status**: superseded
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 cold-corner traces, the RECORD-005 hot-corner traces, and 24.4 and 50 MHz traces with --gear --pwl --trtol 1 at mos_ss/res_wcs/cap_wcs and mos_ss/res_bcs/cap_bcs, 125 C and 3.0 V, both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-006-hot-ss-gear-pfd.md` (sha256 `4fe327f584ffcd57a49761beba64cdb68d7ef23078a2c19d0b8991e4ca81d62c`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/trips.csv` (sha256 `7cd22959dbe7f216cbe412cab0eb88930e321d0900a84008a391e1de62935750`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-hot-gear/observations.csv` (sha256 `da0cdadfbaa770b1b3835ee1b4dec20ce2feec573add52b238f4533d07a01591`)
+- **Note**: The 810-row qualification grid has 0 passes, 0 measured misses, 12 unresolved rows and 798 missing rows under the RECORD-004 settling rule. Four near-trip widths change final LOCK rail between run settings. The hot res_wcs 50 MHz REF-leading assertion bracket combines edges from different settings, each of which supplies a one-sided bound. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 14 | 11 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 77 | 0 | 4.06 | 88.06 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
+### g2-lock-detector-current-ratio-pfd-corner-coverage
+
+- **PDK**: SG13G2
+- **Status**: superseded
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004, -005 and -006 traces plus runs with --gear --pwl --trtol 1 at mos_ff/res_wcs/cap_wcs -40 C 3.6 V (24.4 and 50 MHz), mos_ss/res_bcs/cap_bcs 125 C 3.0 V (50 MHz) and 28 further corners (24.4 MHz), both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-007-cold-extremum-corner-coverage.md` (sha256 `f12cbf6630f88329047c2b6c22770c0356f1f8dfcfbc36de84136eebe30a04c5`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-gear-r7/trips.csv` (sha256 `0ec087c8c33b7ce71dc74c764725d709f1bc198f6b9d3bc52756a54a28867645`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-gear-r7/observations.csv` (sha256 `1d80ca3437b4ec23ce21e2839c21fa219a6909683f89985639b622dd2aaf3f1e`)
+- **Note**: The 810-row qualification grid has 1 pass, 0 measured misses, 64 unresolved rows and 745 missing rows under the RECORD-004 settling rule. At the cold FF extremum at 50 MHz, the release bracket spans 2.5% of T_ref for both signs. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 70 | 34 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 281 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
 ### loop-bw-pm-resized-full
 

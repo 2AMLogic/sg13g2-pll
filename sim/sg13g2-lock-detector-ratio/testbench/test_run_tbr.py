@@ -530,6 +530,25 @@ class SustainedTrace(unittest.TestCase):
             for out, name in ((points, "observations"), (trips, "trips")):
                 self.assertEqual(out.read_bytes(), (corners / f"sustained-gear-r7/{name}.csv").read_bytes())
 
+    def test_grid24_replays_from_all_five_checkpoint_sets(self):
+        corners = t.HERE.parent / "corners"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = Path(tmp) / "checkpoints.csv"
+            data = (corners / "sustained/checkpoints.csv").read_bytes()
+            for name in ("sustained-hot50", "sustained-hot-gear", "sustained-gear-r7", "sustained-grid24"):
+                with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as new:
+                    new.readline()
+                    data += new.read()
+            merged.write_bytes(data)
+            points, trips = Path(tmp) / "points.csv", Path(tmp) / "trips.csv"
+            sustained.replay(merged, points, trips)
+            for out, name in ((points, "observations"), (trips, "trips")):
+                self.assertEqual(out.read_bytes(), (corners / f"sustained-grid24/{name}.csv").read_bytes())
+            with trips.open() as fh:
+                verdicts = [r["verdict"] for r in csv.DictReader(fh)]
+        self.assertEqual([verdicts.count(v) for v in ("pass", "miss", "unresolved", "missing")],
+                         [28, 0, 152, 630])
+
     def test_r7_remaining_work_and_cold_bound_match_the_grid(self):
         bench = t.HERE.parent
         with (bench / "corners/sustained-gear-r7/trips.csv").open() as fh:

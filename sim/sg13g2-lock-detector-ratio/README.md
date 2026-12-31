@@ -70,6 +70,25 @@ and flags. Its job names and purposes are in the record; `c50*` and `h50` use
 `50e6`, the others `24.4e6`, `g*` and `k*` omit `--split-signs`, and `q*` use
 `--timeout 3000` (the others 3450).
 
+[RECORD-008](records/RECORD-008-24mhz-corner-coverage.md) adds 24.4 MHz runs at
+77 further corners. Its [grid](corners/sustained-grid24/trips.csv) supersedes the
+RECORD-007 table. Replay it with:
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained-grid24/observations.csv
+cmp W/trips.csv corners/sustained-grid24/trips.csv
+```
+
+Its archive holds jobs `n00`-`n12` and `n22`-`n34`, each with `points.csv` for
+`ladder-build --points` at `24.4e6` and the flags `--stim pfd --trace --gear
+--pwl --trtol 1 --timeout 3450`.
+
 ## Replay the hot-corner grids
 
 ```bash

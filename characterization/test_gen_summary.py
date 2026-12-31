@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -141,6 +142,38 @@ class FineTrimEvidence(unittest.TestCase):
 
 
 class LockDetectorRatioEvidence(unittest.TestCase):
+    def test_record008_predecessor_grids_are_superseded(self):
+        datasets = {ds["id"]: ds for ds in g.load_sources()["datasets"]}
+        for suffix in ("hot-gear", "corner-coverage"):
+            ds = datasets[f"g2-lock-detector-current-ratio-pfd-{suffix}"]
+            with self.subTest(record=ds["record"]):
+                self.assertEqual((ds["section"], ds["status"]), ("superseded", "superseded"))
+
+    def test_record008_note_matches_its_trip_grid(self):
+        datasets = {ds["id"]: ds for ds in g.load_sources()["datasets"]}
+        previous = datasets["g2-lock-detector-current-ratio-pfd-corner-coverage"]
+        current = datasets["g2-lock-detector-current-ratio-pfd-24mhz-coverage"]
+
+        def grid(dataset):
+            return g.read_rows(next(t for t in dataset["tables"] if t["id"] == "grid"))
+
+        rows = grid(current)
+        counts = Counter(r["verdict"] for r in rows)
+        note = " ".join(current["notes"])
+        self.assertIn(f"{len(rows)}-row qualification grid has {counts['pass']} passes, "
+                      f"{counts['miss']} measured misses, {counts['unresolved']} unresolved rows "
+                      f"and {counts['missing']} missing rows", note)
+
+        def cold_release_edges(rows):
+            return {(r["corner_tag"], r["sign"]): r["d_hi_frac"] for r in rows
+                    if r["temp_c"] == "-40" and float(r["fref_hz"]) == 24.4e6 and r["method"] != "MISSING"}
+
+        cold = cold_release_edges(rows)
+        added = cold.keys() - cold_release_edges(grid(previous)).keys()
+        bounded = sum(cold[key] != "NA" for key in added)
+        self.assertIn(f"{bounded} of the {len(added)} newly attempted rows at -40 °C "
+                      "have a release upper bound", note)
+
     def test_bounded_replay_cites_its_grids_and_new_inputs(self):
         bench = "sim/sg13g2-lock-detector-ratio"
         record = f"{bench}/records/RECORD-003-settling-rule-50mhz-near.md"
