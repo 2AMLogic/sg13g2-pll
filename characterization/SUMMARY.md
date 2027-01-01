@@ -2540,25 +2540,25 @@ the min/max.
 | upper edge of the 50 MHz PFD assertion bracket (`a_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 223 | 0.1448 | 0.1983 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
 | upper edge of the 50 MHz PFD release bracket (`d_hi_frac`) | fraction of T_ref | `grid` | method=PFD_LADDER, fref_hz=5e+07 | 270 | 121 | 0.257 | 0.37 | `corner_tag`: 135 distinct (mos_ff_res_bcs_cap_bcs_125_3V .. mos_tt_res_wcs_cap_wcs_m40_3p6V); `sign`: neg, pos |
 
-### g2-lock-detector-current-ratio-pfd-50mhz-continuation-reruns
+### g2-lock-detector-current-ratio-pfd-24mhz-continuation-reruns
 
 - **PDK**: SG13G2
 - **Status**: current
 - **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
 - **Context**: hand-written transistor netlist, pre-layout
-- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -014 traces plus repeats of one assertion and one release width per corner at 73 corners at 50 MHz (60-76 us) with --gear --pwl --trtol 1, one deck per phase-error sign. Each repeated width had held its rail for 48 us in RECORD-011 or -012. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -015 traces plus repeats of 29 assertion and release widths at 18 corners at 24.4 MHz (74-90 us) with --gear --pwl --trtol 1, one deck per phase-error sign. Each repeated width had one earlier run of 60 or 70 us and was listed by the RECORD-015 continuation screen. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
 - **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell through the confirming interval. Exclude widths with opposing settled rails and grade the remaining endpoints using the matched rising delays. The grid table accepts the RECORD-013 cycle-boundary call and a bounded call using the actual checkpoint span (nominally 4 us) where adjacent two-cycle VWIN means show no resolved change (sustained.py replay --cycle-calls --checkpoint-drift). A margin relying on checkpoint drift requires measured decay and 40 us of bounded confirmation. The grid_record013_calls table applies the RECORD-013 calls to the same checkpoints.
-- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-015-50mhz-continuation-reruns.md` (sha256 `f44f288074384fdb6c63b6599f96281359884a7bfeed8bb4076432db8ea8f418`)
-- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r15/trips.csv` (sha256 `4fda13e90624698feb6d3fd48556a355f6793b651cfb580caae89a839599facd`)
-- **Table `grid_record013_calls`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r15/trips_record013_calls.csv` (sha256 `901694a15fb1b86cb39ffe2ee84cd9a1f2d23a3e87dded4055b857c4adec7b47`)
-- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r15/observations.csv` (sha256 `0db61e19027f50bf13fa75c2fbaa1578cd1b05304446661fe47b0a404c151833`)
-- **Note**: The 810-row qualification grid has 251 passes, 0 measured misses, 559 unresolved rows and 0 missing rows with the RECORD-013 cycle-boundary call and the opt-in RECORD-014 checkpoint-drift bounded call: 108 passes at 24.4 MHz and 143 at 50 MHz. Without the checkpoint-drift call the same checkpoints give 41 passes, 0 misses, 769 unresolved rows and 0 missing; under the RECORD-004 calls alone, 29, 0, 781 and 0. Every 50 MHz pass depends on the checkpoint-drift call. All 292 new sign-traces completed with a verified drive on every cycle and settled on the rail they held, as a continuation screen of the earlier checkpoints forecast; the screen grades no trip. The checkpoint-drift call is still tested only against the traces it grades: the prefix check found none of 30,593 calls contradicted by its recorded continuation. It is not validated beyond recorded time or by new runs at -40 C res_wcs corners, and the 40 us decay bound is still assumed. Of 28 planned fleet jobs, 25 returned; two were withdrawn and one was not submitted when the shared fleet budget filled. DR-021 remains proposed.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-016-24mhz-continuation-reruns-and-measured-extreme-screen.md` (sha256 `70015c55ccc10c5dd6e97719f6001a8ce4273868992190373143cf38d9fd8773`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r16/trips.csv` (sha256 `0e63b03c015d2aef2366a740edf1f83df9ad2327a2404daee3c402f93f29e388`)
+- **Table `grid_record013_calls`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r16/trips_record013_calls.csv` (sha256 `ab3dc1bd4cbff27bdef917c62959a82c90cef4bf6020f08668497263cc0127cf`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r16/observations.csv` (sha256 `6083d36ef973a926b69bd730e1d17d96589b2e679c1cd10de21c3946b8ebff95`)
+- **Note**: The 810-row qualification grid has 279 passes, 0 measured misses, 531 unresolved rows and 0 missing rows with the RECORD-013 cycle-boundary call and the opt-in RECORD-014 checkpoint-drift bounded call: 136 passes at 24.4 MHz and 143 at 50 MHz. Without the checkpoint-drift call the same checkpoints give 41 passes, 0 misses, 769 unresolved rows and 0 missing; under the RECORD-004 calls alone, 29, 0, 781 and 0. No rule changed. All 58 new sign-traces completed with a verified drive on every cycle and ended on the rail they held; the 46 copies listed by the continuation screen all settled and the 27 rows it forecast all pass. A 28th row passes that was not forecast: its release copy passes the final margin test by 0.43 mV where its earlier, shorter run failed by 0.48 mV, because the run stopped at a different point within a checkpoint. The checkpoint-drift call is still tested only against the traces it grades: the prefix check found none of 30,776 calls contradicted by its recorded continuation. It is not validated beyond recorded time or by new runs at -40 C res_wcs corners, and the 40 us decay bound is still assumed. A measured-extreme margin candidate is screened against recorded continuations only and grades nothing; its result rests on the 50 mV guard. Of nine planned fleet jobs, five returned; the three 50 MHz jobs left unlaunched by RECORD-015 and one -40 C res_wcs validation job were withdrawn after capacity refusals and launch timeouts. DR-021 remains proposed.
 - **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
 
 | Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 323 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
-| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 3412 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 306 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 3468 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
 ### g2-divider-repair
 
@@ -2901,6 +2901,26 @@ the min/max.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 465 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 | time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 3120 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
+### g2-lock-detector-current-ratio-pfd-50mhz-continuation-reruns
+
+- **PDK**: SG13G2
+- **Status**: superseded
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -014 traces plus repeats of one assertion and one release width per corner at 73 corners at 50 MHz (60-76 us) with --gear --pwl --trtol 1, one deck per phase-error sign. Each repeated width had held its rail for 48 us in RECORD-011 or -012. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell through the confirming interval. Exclude widths with opposing settled rails and grade the remaining endpoints using the matched rising delays. The grid table accepts the RECORD-013 cycle-boundary call and a bounded call using the actual checkpoint span (nominally 4 us) where adjacent two-cycle VWIN means show no resolved change (sustained.py replay --cycle-calls --checkpoint-drift). A margin relying on checkpoint drift requires measured decay and 40 us of bounded confirmation. The grid_record013_calls table applies the RECORD-013 calls to the same checkpoints.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-015-50mhz-continuation-reruns.md` (sha256 `f44f288074384fdb6c63b6599f96281359884a7bfeed8bb4076432db8ea8f418`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r15/trips.csv` (sha256 `4fda13e90624698feb6d3fd48556a355f6793b651cfb580caae89a839599facd`)
+- **Table `grid_record013_calls`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r15/trips_record013_calls.csv` (sha256 `901694a15fb1b86cb39ffe2ee84cd9a1f2d23a3e87dded4055b857c4adec7b47`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r15/observations.csv` (sha256 `0db61e19027f50bf13fa75c2fbaa1578cd1b05304446661fe47b0a404c151833`)
+- **Note**: The 810-row qualification grid has 251 passes, 0 measured misses, 559 unresolved rows and 0 missing rows with the RECORD-013 cycle-boundary call and the opt-in RECORD-014 checkpoint-drift bounded call: 108 passes at 24.4 MHz and 143 at 50 MHz. Without the checkpoint-drift call the same checkpoints give 41 passes, 0 misses, 769 unresolved rows and 0 missing; under the RECORD-004 calls alone, 29, 0, 781 and 0. Every 50 MHz pass depends on the checkpoint-drift call. All 292 new sign-traces completed with a verified drive on every cycle and settled on the rail they held, as a continuation screen of the earlier checkpoints forecast; the screen grades no trip. The checkpoint-drift call is still tested only against the traces it grades: the prefix check found none of 30,593 calls contradicted by its recorded continuation. It is not validated beyond recorded time or by new runs at -40 C res_wcs corners, and the 40 us decay bound is still assumed. Of 28 planned fleet jobs, 25 returned; two were withdrawn and one was not submitted when the shared fleet budget filled. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 323 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 3412 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
 ### loop-bw-pm-resized-full
 
