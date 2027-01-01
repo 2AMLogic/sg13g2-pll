@@ -643,6 +643,104 @@ class Cov(unittest.TestCase):
                     self.edit(path(), fn)
                     self.assertEqual(self.run_main(), 1)
 
+    # --- one defect classifier and one KNOWN_DEFECTS policy (#799) ----------
+    def test_report_defects(self):
+        """Count, list and status are read one way, whichever report carries them."""
+        clean = {"erc_finding_count": 0, "erc_findings": [], "erc_status": "clean"}
+        self.assertEqual(chk.report_defects(clean, "block/read"), [])
+        cases = {
+            "count without a list": dict(clean, erc_finding_count=2),
+            "list without a count": dict(clean, erc_findings=[{"rule": "erc.missing_tie"}]),
+            "count missing": {k: v for k, v in clean.items() if k != "erc_finding_count"},
+            "status not clean": dict(clean, erc_status="clean_partial"),
+            "status missing": {k: v for k, v in clean.items() if k != "erc_status"},
+            "findings with their status": dict(clean, erc_finding_count=1, erc_status="violations",
+                                               erc_findings=[{"rule": "erc.unconnected_net"}]),
+        }
+        for name, doc in cases.items():
+            with self.subTest(name):
+                defects = chk.report_defects(doc, "block/read")
+                self.assertEqual(len(defects), 1, defects)
+                self.assertTrue(defects[0].startswith("block/read: "), "the message names its report")
+
+    def test_defect_policy_is_scoped_to_its_partition(self):
+        """Both rows get the same answers; the other partition's entries change none."""
+        for partition, blocks, b, foreign in (("analog", BLOCKS, "cp", DIGITAL),
+                                              ("digital", (DIGITAL,), DIGITAL, "cp")):
+            with self.subTest(partition):
+                restore_module()
+                policy = partial(chk.check_defect_policy, partition, blocks=blocks)
+                found = {b: [f"{b}: 1 ERC finding(s) []"]}
+                for known in ({}, {foreign: "#998"}):
+                    chk.KNOWN_DEFECTS.clear()
+                    chk.KNOWN_DEFECTS.update(known)
+                    self.assertEqual(policy(True, {}), [], "met, clean, no entry")
+                    self.assertEqual(policy(False, {}), [], "unmet, clean, no entry")
+                    self.assertEqual(len(policy(True, found)), 1, "met row with a defect")
+                    self.assertEqual(len(policy(False, found)), 1, "defect without its own follow-up")
+                chk.KNOWN_DEFECTS[b] = "#999"
+                self.assertEqual(policy(False, found), [], "documented defect under unmet")
+                self.assertEqual(len(policy(True, found)), 2, "met row: the defect and the entry")
+                self.assertEqual(len(policy(True, {})), 1, "met row with an entry")
+                self.assertEqual(len(policy(False, {})), 1, "stale entry")
+                for err in policy(True, found) + policy(True, {}) + policy(False, {}):
+                    self.assertIn(f"11.{partition}", err)
+                    self.assertIn(b, err)
+                chk.KNOWN_DEFECTS.pop(b)
+                for err in policy(False, found):
+                    self.assertIn(f"11.{partition}", err)
+                    self.assertIn(b, err)
+
+    def test_defect_contract_on_every_report(self):
+        """Every report's defects reach its own row, and each row applies one policy.
+
+        A count-only, list-only or status-only defect in any of the seven
+        reports fails a met row and an unmet row without a follow-up. With a
+        follow-up the unmet row passes, except for the cited analog block,
+        which may not be defective at all. A follow-up for a clean block
+        fails its row whether that row is met or unmet.
+        """
+        kinds = {
+            "count only": lambda d: d.update(erc_finding_count=1),
+            "list only": lambda d: d.update(erc_findings=[{"rule": "erc.unconnected_net", "net": "VSS"}]),
+            "status only": lambda d: d.update(erc_status="clean_partial"),
+        }
+        cited = "lock_detector"  # the block setUp cites for 11.analog
+        reports = [(b, "analog", b, self.rep(b)) for b in BLOCKS] + \
+                  [(f"{DIGITAL}/{stem}", "digital", DIGITAL, self.drep(stem)) for stem, _, _ in chk.DIGITAL_READS]
+        tier = self.tier.read_bytes()
+
+        def reset(path=None, clean=None):
+            restore_module()
+            self.tier.write_bytes(tier)
+            if path is not None:
+                path.write_bytes(clean)
+
+        for label, partition, block, path in reports:
+            clean = path.read_bytes()
+            for kind, fn in kinds.items():
+                with self.subTest(f"{label}: {kind}"):
+                    reset(path, clean)
+                    self.edit(path, fn)
+                    self.set_tier("met", partition)
+                    self.assertEqual(self.run_main(), 1, "a met row needs clean evidence")
+                    self.set_tier("unmet", partition)
+                    self.assertEqual(self.run_main(), 1, "an unmet row needs a follow-up for the defect")
+                    chk.KNOWN_DEFECTS[block] = "#999"
+                    self.assertEqual(self.run_main(), int(block == cited),
+                                     "a documented defect passes unless it is in the cited block")
+            reset(path, clean)
+        for partition, blocks in (("analog", BLOCKS), ("digital", (DIGITAL,))):
+            for block in blocks:
+                with self.subTest(f"{block}: follow-up without a defect"):
+                    reset()
+                    self.set_tier("unmet", partition)
+                    self.assertEqual(self.run_main(), 0, "an unmet row with clean evidence and no entry")
+                    chk.KNOWN_DEFECTS[block] = "#999"
+                    self.assertEqual(self.run_main(), 1, "stale entry under an unmet row")
+                    self.set_tier("met", partition)
+                    self.assertEqual(self.run_main(), 1, "an entry under a met row")
+
 
 if __name__ == "__main__":
     unittest.main()

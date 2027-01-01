@@ -65,6 +65,11 @@ report's 11.analog row decides which branch applies:
              follow-up issue (the documented unmet state), and no block in
              KNOWN_DEFECTS may be clean (stale entry).
 
+Both partitions share one implementation of that contract: `report_defects`
+reads every report's findings and status, and `check_defect_policy` holds each
+11.<partition> row to the branch above, with KNOWN_DEFECTS scoped to that
+partition's own blocks.
+
 The manifest's 11.analog citation, when present, must point at one block's
 ERC report in the ERC record plus that block's lvs.<block>.json with pointer
 "/response", both pinned to that block's GDS hash.
@@ -158,9 +163,58 @@ NO_DECK = ("loop_filter",)
 # but only when the GDS really draws none of these layers (Activ, NWell).
 DISCLOSURE_ALLOWED = {"loop_filter": (1, 31)}
 
-# Block -> follow-up issue for a recorded layout defect. Must be empty while
-# the tier report claims 11.analog met.
+# Block -> follow-up issue for a recorded layout defect, for either partition
+# (an analog block, or DIGITAL_BLOCK). A partition's entries must be empty
+# while the tier report claims its item 11 row met.
 KNOWN_DEFECTS = {}
+
+
+def report_defects(doc, label):
+    """Defects one structurally sound ERC report carries: a message list.
+
+    The one reading of `erc_finding_count`, `erc_findings` and `erc_status`
+    for every report of both partitions. A count other than 0 (a missing
+    count included) or any listed finding is a finding defect; failing that,
+    a status other than "clean" is one. Empty means clean. `label` names the
+    report, so each message says which report it came from.
+    """
+    if doc.get("erc_finding_count") != 0 or doc.get("erc_findings"):
+        rules = sorted({f.get("rule") for f in doc.get("erc_findings") or [] if isinstance(f, dict)})
+        return [f"{label}: {doc.get('erc_finding_count')} ERC finding(s) {rules}"]
+    if doc.get("erc_status") != "clean":
+        return [f"{label}: erc_status {doc.get('erc_status')!r}"]
+    return []
+
+
+def check_defect_policy(partition, met, defects, blocks):
+    """Errors where one 11.<partition> row and KNOWN_DEFECTS disagree.
+
+    The one met/unmet policy for both partitions. `defects` maps each
+    defective block of the partition to its reports' `report_defects`
+    messages; `blocks` are the blocks the partition owns, which scope
+    KNOWN_DEFECTS to it (another partition's entry is that row's business).
+
+      * met   -> no defect, and no KNOWN_DEFECTS entry for the partition;
+      * unmet -> every defective block has a KNOWN_DEFECTS follow-up, and
+                 every entry for the partition names a defective block.
+    """
+    known = sorted(b for b in KNOWN_DEFECTS if b in blocks)
+    errs = []
+    if met:
+        if defects:
+            errs.append(f"tier report claims 11.{partition} met but the evidence is not clean: "
+                        + "; ".join(m for d in defects.values() for m in d))
+        if known:
+            errs.append(f"tier report claims 11.{partition} met while KNOWN_DEFECTS lists {known}")
+        return errs
+    for b, d in defects.items():
+        if b not in KNOWN_DEFECTS:
+            errs.append(f"11.{partition}: undocumented defect in {b} "
+                        f"(add a follow-up to KNOWN_DEFECTS): {'; '.join(d)}")
+    for b in known:
+        if b not in defects:
+            errs.append(f"11.{partition}: KNOWN_DEFECTS lists {b} but its evidence is clean (stale entry)")
+    return errs
 
 
 def gds_layers(path):
@@ -407,7 +461,6 @@ def check_erc(erc_record, lvs_record, specs_dir, block):
     doc, errs = open_envelope(rep, block, wrapped=False, noun="ERC report")
     if doc is None:
         return errs, [], None
-    defects = []
     gds = lvs_record / f"pll_{block}.gds"
     errs += check_input_path(doc.get("file"), gds, block)
     h = envelope_input_hash(doc)
@@ -433,7 +486,7 @@ def check_erc(erc_record, lvs_record, specs_dir, block):
                                      {name: kind for name, (kind, _net) in exp["ties"].items()})
     errs += cov_errs
     if not known:
-        return errs, defects, h
+        return errs, [], h
     inapp = cov.get("inapplicable") or []
     if exp["ties"]:
         if inapp:
@@ -454,12 +507,7 @@ def check_erc(erc_record, lvs_record, specs_dir, block):
                 if drawn:
                     errs.append(f"{block}: tie disclosure unjustified, GDS draws layer(s) {sorted(drawn)}")
 
-    if doc.get("erc_finding_count") != 0 or doc.get("erc_findings"):
-        rules = sorted({f.get("rule") for f in doc.get("erc_findings") or [] if isinstance(f, dict)})
-        defects.append(f"{block}: {doc.get('erc_finding_count')} ERC finding(s) {rules}")
-    elif doc.get("erc_status") != "clean":
-        defects.append(f"{block}: erc_status {doc.get('erc_status')!r}")
-    return errs, defects, h
+    return errs, report_defects(doc, block), h
 
 
 # --- Digital partition: the full-custom divider_chain (issue #519) ---------
@@ -566,11 +614,7 @@ def check_digital(erc_record, lvs_record, specs_dir):
             errs.append(f"{label}: unexpected erc_coverage.inapplicable {inapp}")
         if not ties and inapp != NO_TIES_RECORD:
             errs.append(f"{label}: inapplicable {inapp} is not the #103 no-ties-declared record")
-        if doc.get("erc_finding_count") != 0 or doc.get("erc_findings"):
-            rules = sorted({f.get("rule") for f in doc.get("erc_findings") or [] if isinstance(f, dict)})
-            defects.append(f"{label}: {doc.get('erc_finding_count')} ERC finding(s) {rules}")
-        elif doc.get("erc_status") != "clean":
-            defects.append(f"{label}: erc_status {doc.get('erc_status')!r}")
+        defects += report_defects(doc, label)
     return errs, defects, h
 
 
@@ -676,8 +720,9 @@ def main(argv=None):
     # record and has its own pair and row; the same three-way logic applies.
     d_cite = ev.get("11.digital")
     d_erc_record = Path(a.digital_erc_record) if a.digital_erc_record else erc_record_for(d_cite, DEFAULT_DIGITAL_ERC_RECORD)
-    d_errs, d_defects, d_h = check_digital(d_erc_record, lvs_record, a.specs)
+    d_errs, d, d_h = check_digital(d_erc_record, lvs_record, a.specs)
     errs += d_errs
+    d_defects = {DIGITAL_BLOCK: d} if d else {}
     if d_h and d_h in seen:
         errs.append("divider_chain ERC input hash equals an analog block's (duplicate block identity)")
     errs += check_digital_manifest(ev, d_erc_record, lvs_record, d_h)
@@ -686,50 +731,33 @@ def main(argv=None):
     if not tier:
         errs.append(f"tier report: {err or 'missing'}")
 
-    # 11.analog: the committed row decides which branch applies.
+    # Each committed row decides which branch of check_defect_policy applies
+    # to its partition; the citation checks around it stay the partition's own.
     row = analog_11_row(tier) if tier else None
     if row is None:
         if tier:
             errs.append("tier report: no 11.analog row")
-    elif row.get("status") == "met":
-        if cited is None:
-            errs.append("tier report claims 11.analog met but the manifest cites no 11.analog pair")
-        if defects:
-            errs.append("tier report claims 11.analog met but blocks are not clean: "
-                        + "; ".join(x for d in defects.values() for x in d))
-        analog_known = [b for b in KNOWN_DEFECTS if b in EXPECT]
-        if analog_known:
-            errs.append(f"tier report claims 11.analog met while KNOWN_DEFECTS lists {sorted(analog_known)}")
-        pd = (row.get("citation") or {}).get("power_delivery") or {}
-        if cited and sorted(pd.get("supply_nets") or []) != sorted(EXPECT[cited]["supplies"]):
-            errs.append(f"tier report 11.analog supply_nets {pd.get('supply_nets')} != {cited} rails")
     else:
-        for b, d in defects.items():
-            if b not in KNOWN_DEFECTS:
-                errs.append(f"undocumented defect (add a follow-up to KNOWN_DEFECTS): {'; '.join(d)}")
-        for b in KNOWN_DEFECTS:
-            if b in EXPECT and b not in defects:
-                errs.append(f"KNOWN_DEFECTS lists {b} but its report is clean (stale entry)")
-        if cited in defects:
+        met = row.get("status") == "met"
+        if met and cited is None:
+            errs.append("tier report claims 11.analog met but the manifest cites no 11.analog pair")
+        errs += check_defect_policy("analog", met, defects, ANALOG_BLOCKS)
+        if met:
+            pd = (row.get("citation") or {}).get("power_delivery") or {}
+            if cited and sorted(pd.get("supply_nets") or []) != sorted(EXPECT[cited]["supplies"]):
+                errs.append(f"tier report 11.analog supply_nets {pd.get('supply_nets')} != {cited} rails")
+        elif cited in defects:
             errs.append(f"manifest cites defective block {cited} for 11.analog")
 
-    # 11.digital: one block, the same three-way logic, keyed by its own name.
     d_row = digital_11_row(tier) if tier else None
     if d_row is None:
         if tier:
             errs.append("tier report: no 11.digital row")
-    elif d_row.get("status") == "met":
-        if not isinstance(d_cite, list):
-            errs.append("tier report claims 11.digital met but the manifest cites no 11.digital pair")
-        if d_defects:
-            errs.append("tier report claims 11.digital met but the evidence is not clean: " + "; ".join(d_defects))
-        if DIGITAL_BLOCK in KNOWN_DEFECTS:
-            errs.append(f"tier report claims 11.digital met while KNOWN_DEFECTS lists {DIGITAL_BLOCK}")
     else:
-        if d_defects and DIGITAL_BLOCK not in KNOWN_DEFECTS:
-            errs.append(f"undocumented defect (add a follow-up to KNOWN_DEFECTS): {'; '.join(d_defects)}")
-        if DIGITAL_BLOCK in KNOWN_DEFECTS and not d_defects:
-            errs.append(f"KNOWN_DEFECTS lists {DIGITAL_BLOCK} but its reports are clean (stale entry)")
+        met = d_row.get("status") == "met"
+        if met and not isinstance(d_cite, list):
+            errs.append("tier report claims 11.digital met but the manifest cites no 11.digital pair")
+        errs += check_defect_policy("digital", met, d_defects, (DIGITAL_BLOCK,))
 
     if errs:
         print(f"FAIL: item-11 ERC coverage (analog {erc_record}, digital {d_erc_record}; vs {lvs_record})", file=sys.stderr)
