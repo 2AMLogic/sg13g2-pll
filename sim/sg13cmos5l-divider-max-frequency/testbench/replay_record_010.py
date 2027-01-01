@@ -29,6 +29,24 @@ from frontends.swallow_evidence import first_departing_stages  # noqa: E402
 MANIFEST = HERE / "maxfreq/staged_pdk.sha256.csv"
 SNAPSHOTS = HERE.parent / "netlist-snapshots"
 DESIGNS = ("dynamic_tg", "tspc", "dynamic_tg_xd2", "tspc_xd2", "committed")
+PHASES = ("coarse", "refine", "firstfail")
+MERGED = ("max-freq-by-corner.csv", "maxfreq.csv", "brackets.json")
+CELL_COLS = ("design", "mos_corner", "temp_c", "vdd_v", "n_nominal", "last_exact_mhz",
+             "first_fail_mhz", "observed_fail_mhz", "resolution_mhz", "recovered_exact_mhz",
+             "missing_coarse", "pending_refine", "first_departing_stage")
+
+
+def read_rows(path):
+    """A phase table's rows by unit. A missing table has none."""
+    if not path.is_file():
+        return {}
+    rows = {}
+    with path.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["unit"] in rows:
+                raise ValueError(f"{path}: duplicate unit {row['unit']}")
+            rows[row["unit"]] = row
+    return rows
 
 
 def verify_archive_jobs(design, archive, phase, table):
@@ -82,31 +100,27 @@ def first_failure_stages(design, corners, expected, rows):
     return stages
 
 
-def replay(design, scratch, *, frontends=HERE / "frontends"):
-    archive = frontends / design / "record-010"
-    corners = archive / "corners"
+def merged_cells(design, scratch, corners, archive):
+    """Re-merge `corners` in scratch and yield one row per cell of `archive`.
+
+    The path every comparison replay ends in. `corners` holds the phase tables
+    and edge evidence to merge. `archive` holds the generated manifest and
+    deck hashes, and in its own `corners/` the merged bytes to reproduce.
+    """
     results = scratch / design
     results.mkdir(parents=True)
     snapshot = "swallow_sized" if design == "committed" else design
-    dut = SNAPSHOTS / f"divider_chain_{snapshot}.spice"
-    expected = ComparisonInputs(archive, MANIFEST, dut_path=dut)
-    for phase in ("coarse", "refine", "firstfail"):
-        table = corners / f"maxfreq-{phase}.csv"
-        if table.is_file():
-            verify_archive_jobs(design, archive, phase, table)
+    expected = ComparisonInputs(archive, MANIFEST,
+                                dut_path=SNAPSHOTS / f"divider_chain_{snapshot}.spice")
     do_merge(results, corners, archive, expected, output_corners=results)
-    for name in ("max-freq-by-corner.csv", "maxfreq.csv", "brackets.json"):
-        if (results / name).read_bytes() != (corners / name).read_bytes():
+    for name in MERGED:
+        if (results / name).read_bytes() != (archive / "corners" / name).read_bytes():
             raise ValueError(f"{design}: replayed {name} differs from the archive")
 
-    stages = {}
-    path = corners / "maxfreq-firstfail.csv"
-    if path.is_file():
-        with path.open(newline="") as stream:
-            stages = first_failure_stages(design, corners, expected, csv.DictReader(stream))
+    stages = first_failure_stages(
+        design, corners, expected, read_rows(corners / "maxfreq-firstfail.csv").values())
 
-    cells = json.loads((results / "brackets.json").read_text())["cells"]
-    for cell in cells:
+    for cell in json.loads((results / "brackets.json").read_text())["cells"]:
         first = cell["first_fail_mhz"]
         departing = []
         if first is not None:
@@ -119,17 +133,27 @@ def replay(design, scratch, *, frontends=HERE / "frontends"):
                len(cell["missing_coarse_mhz"]), len(cell["refine_mhz"]), " ".join(departing))
 
 
-def main():
-    rows = []
+def replay(design, scratch, *, frontends=HERE / "frontends"):
+    archive = frontends / design / "record-010"
+    corners = archive / "corners"
+    for phase in PHASES:
+        table = corners / f"maxfreq-{phase}.csv"
+        if table.is_file():
+            verify_archive_jobs(design, archive, phase, table)
+    yield from merged_cells(design, scratch, corners, archive)
+
+
+def write_cells(replay_design):
+    """Replay every design in one scratch directory, then print the cell table."""
     with tempfile.TemporaryDirectory() as scratch:
-        for design in DESIGNS:
-            rows.extend(replay(design, Path(scratch)))
+        rows = [row for design in DESIGNS for row in replay_design(design, Path(scratch))]
     writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(("design", "mos_corner", "temp_c", "vdd_v", "n_nominal", "last_exact_mhz",
-                     "first_fail_mhz", "observed_fail_mhz", "resolution_mhz",
-                     "recovered_exact_mhz", "missing_coarse", "pending_refine",
-                     "first_departing_stage"))
+    writer.writerow(CELL_COLS)
     writer.writerows(rows)
+
+
+def main():
+    write_cells(replay)
 
 
 if __name__ == "__main__":

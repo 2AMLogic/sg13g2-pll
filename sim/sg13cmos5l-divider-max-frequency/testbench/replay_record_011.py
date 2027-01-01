@@ -12,38 +12,21 @@ common worker-input manifest and require the archived bounds byte for byte.
 Prints one CSV row per design/corner/code, as replay_record_010.py does.
 """
 
-import csv
 import json
 import shutil
 import sys
-import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 import replay_record_010 as r010  # noqa: E402
-from collect_maxfreq import CSV_COLS, do_merge  # noqa: E402
-from comparison_evidence import ComparisonInputs, batch_jobs, worker_evidence  # noqa: E402
-
-PHASES = ("coarse", "refine", "firstfail")
-MERGED = ("max-freq-by-corner.csv", "maxfreq.csv", "brackets.json")
-
-
-def read_rows(path):
-    if not path.is_file():
-        return {}
-    rows = {}
-    with path.open(newline="") as stream:
-        for row in csv.DictReader(stream):
-            if row["unit"] in rows:
-                raise ValueError(f"{path}: duplicate unit {row['unit']}")
-            rows[row["unit"]] = row
-    return rows
+from collect_maxfreq import CSV_COLS  # noqa: E402
+from comparison_evidence import batch_jobs, worker_evidence  # noqa: E402
 
 
 def verify_new_rows(archive, phase):
     """Bind each new row to exactly one of the phase's new launches."""
-    rows = read_rows(archive / "corners" / f"maxfreq-{phase}.csv")
+    rows = r010.read_rows(archive / "corners" / f"maxfreq-{phase}.csv")
     proven = set()
     for path in sorted(archive.glob(f"{phase}-*.report.json")):
         report = json.loads(path.read_bytes())
@@ -76,11 +59,11 @@ def overlay(design, out, *, frontends=HERE / "frontends"):
         if target.is_file() and json.loads(target.read_bytes())["unit_status"] == "pass":
             raise ValueError(f"{design}/{path.name}: would replace a RECORD-010 measurement")
         shutil.copyfile(path, target)
-    for phase in PHASES:
+    for phase in r010.PHASES:
         new = verify_new_rows(archive, phase)
         if not new:
             continue
-        rows = read_rows(out / f"maxfreq-{phase}.csv")
+        rows = r010.read_rows(out / f"maxfreq-{phase}.csv")
         rows.update(new)
         cols = CSV_COLS.split(",")
         lines = [CSV_COLS, *(",".join(row[c] for c in cols) for row in rows.values())]
@@ -90,42 +73,13 @@ def overlay(design, out, *, frontends=HERE / "frontends"):
 def replay(design, scratch, *, frontends=HERE / "frontends"):
     # RECORD-010's own checks first: the overlay must start from an intact archive.
     list(r010.replay(design, scratch / "record-010", frontends=frontends))
-    archive = frontends / design / "record-011"
     corners = scratch / f"{design}-overlay"
     overlay(design, corners, frontends=frontends)
-    results = scratch / design
-    results.mkdir()
-    snapshot = "swallow_sized" if design == "committed" else design
-    expected = ComparisonInputs(archive, r010.MANIFEST,
-                                dut_path=r010.SNAPSHOTS / f"divider_chain_{snapshot}.spice")
-    do_merge(results, corners, archive, expected, output_corners=results)
-    for name in MERGED:
-        if (results / name).read_bytes() != (archive / "corners" / name).read_bytes():
-            raise ValueError(f"{design}: replayed {name} differs from the archive")
-
-    stages = r010.first_failure_stages(
-        design, corners, expected, read_rows(corners / "maxfreq-firstfail.csv").values())
-
-    for cell in json.loads((results / "brackets.json").read_text())["cells"]:
-        first = cell["first_fail_mhz"]
-        key = (cell["mos"], float(cell["temp"]), float(cell["vdd"]), cell["n_nominal"], first)
-        departing = sorted({s for s in stages.get(key, ()) if s})
-        yield (design, cell["mos"], cell["temp"], cell["vdd"], cell["n_nominal"],
-               cell["last_exact_mhz"], first, cell.get("observed_fail_mhz"),
-               cell.get("resolution_mhz"),
-               " ".join(f"{f:g}" for f in cell.get("recovered_exact_mhz", [])),
-               len(cell["missing_coarse_mhz"]), len(cell["refine_mhz"]), " ".join(departing))
+    yield from r010.merged_cells(design, scratch, corners, frontends / design / "record-011")
 
 
 def main():
-    with tempfile.TemporaryDirectory() as scratch:
-        rows = [row for design in r010.DESIGNS for row in replay(design, Path(scratch))]
-    writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(("design", "mos_corner", "temp_c", "vdd_v", "n_nominal", "last_exact_mhz",
-                     "first_fail_mhz", "observed_fail_mhz", "resolution_mhz",
-                     "recovered_exact_mhz", "missing_coarse", "pending_refine",
-                     "first_departing_stage"))
-    writer.writerows(rows)
+    r010.write_cells(replay)
 
 
 if __name__ == "__main__":
