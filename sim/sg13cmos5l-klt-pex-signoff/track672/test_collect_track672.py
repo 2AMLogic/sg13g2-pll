@@ -1,4 +1,4 @@
-"""Replay RECORD-013 with the binding extracted worst case removed or altered."""
+"""Replay RECORD-013 with the binding extracted worst case or its limits removed or altered."""
 import json
 import subprocess
 import sys
@@ -41,6 +41,26 @@ class WorstCaseTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("pex_pvt/ofs_off_max_mv_80", result.stdout)
                 self.assertIn("worst_case", result.stdout)
+
+    def test_report_limits_must_be_the_requested_ones(self):
+        for defect in ("missing limits", "altered limits"):
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory(dir=HERE) as scratch:
+                report = json.loads((HERE / REPORTS["pex_pvt"]).read_text())
+                measurement = next(m for m in report["measurements"] if m["name"] == "ofs_off_max_mv_80")
+                if defect == "altered limits":
+                    measurement["limits"]["max"] = 90.0
+                else:
+                    del measurement["limits"]
+                modified = Path(scratch) / "pvt.json"
+                modified.write_text(json.dumps(report))
+                result = collect(scratch, {**REPORTS, "pex_pvt": modified})
+                self.assertEqual(result.returncode, 1)
+                self.assertRegex(result.stdout, r"pex_pvt/ofs_off_max_mv_80: report limits .* differ from "
+                                                r"request \{'max': 100\.0\}")
+                self.assertNotIn("worst_case", result.stdout)
+                # the tables are graded against the request's limit, whatever the report says
+                for table in ("units.csv", "extrema.csv"):
+                    self.assertEqual((Path(scratch) / table).read_bytes(), (COLLECTED / table).read_bytes(), table)
 
 
 class StagedPdkTests(unittest.TestCase):

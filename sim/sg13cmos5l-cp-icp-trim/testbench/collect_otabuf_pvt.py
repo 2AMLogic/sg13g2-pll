@@ -232,6 +232,112 @@ def staged_pdk_check(rel, r, pinned):
     }
 
 
+def report_tables(gid, rel, r, request_limits=None, leg=None):
+    """One report's rows of units.csv, extrema.csv and batch-jobs.csv.
+
+    Returns (units, extrema, job, problems): a unit row per corner x measurement
+    in report order; an extrema row per measurement in first-seen order (min, max
+    and the BINDING value, each with its corner -- the first corner wins a tie);
+    the report's job row; and the faults of the worst-case self-check.
+
+    By default the limits are the report's own (its `measurements` rollup), and
+    klt's `worst_case` is compared with the binding value of a limited
+    measurement wherever the report carries one (RECORD-008's rule).  With
+    `request_limits`, the {measurement name: limits} of the request that defines
+    the grid, the limits are the request's instead: report limits that are
+    missing or different are a fault, and so is a limited measurement with a
+    binding value whose `worst_case` is missing or different.  `leg` adds a `leg`
+    column after `grid` to every row.
+    """
+    rem = r["environment"]["remote"]
+    top = {m["name"]: m for m in r["measurements"]}
+    limits = request_limits
+    if limits is None:
+        limits = {name: m.get("limits") or {} for name, m in top.items()}
+    ident = {"grid": gid} if leg is None else {"grid": gid, "leg": leg}
+    job = {
+        **ident, "report": rel, "netlist": r["netlist"]["path"],
+        "status": r["status"], "job_id": rem["job_id"], "provider": rem["provider"],
+        "region": rem["region"], "instance_type": rem["instance_type"],
+        "lifecycle": rem["lifecycle"], "job_state": rem["state"],
+        "exit_code": rem["exit_code"], "elapsed_seconds": rem["elapsed_seconds"],
+        "concurrency": rem["concurrency"], "physical_cores": rem["physical_cores"],
+        "engine_version": r["environment"]["engine_version"],
+        "runner_klt_version": rem["runner_klt_version"],
+        "client_klt_version": rem["client_klt_version"],
+        "runner_compatibility": rem["runner_compatibility"],
+        "capacity_wait_requested_s": rem["capacity_wait"]["requested_s"],
+        "capacity_waited_s": rem["capacity_wait"]["waited_s"],
+        "capacity_attempts": rem["capacity_wait"]["attempts"],
+        "client_submitted_at": rem["client_submitted_at"],
+        "client_launched_at": rem["client_launched_at"],
+        "client_collected_at": rem["client_collected_at"],
+        "corners": r["corner_count"], "passed": r["passed"], "failed": r["failed"],
+        "errored": r["errored"], "inconclusive": r["inconclusive"],
+        "models_lib_sha256": r["environment"]["models_lib_sha256"],
+        "netlist_sha256": r["environment"]["netlist_sha256"],
+    }
+    units, extrema, problems, by_name = [], [], [], {}
+    for c in r["corners"]:
+        for m in c["measurements"]:
+            lim = limits.get(m["name"], {})
+            units.append({
+                **ident, "corner_id": c["corner_id"], "corner": corner_label(c),
+                "mos": c["process"], "temp_c": int(c["temperature_c"]),
+                "vdd_v": vdd_of(c), "name": m["name"], "unit": m["unit"],
+                "value": fmt(m["value"]), "status": m["status"],
+                "margin": fmt(m.get("margin")),
+                "limit_min": fmt(lim.get("min")), "limit_max": fmt(lim.get("max")),
+                "runtime_s": c["runtime_s"], "job_id": rem["job_id"],
+            })
+            by_name.setdefault(m["name"], []).append((c, m))
+    for name, items in by_name.items():
+        lim = limits.get(name, {})
+        nums = [(c, m) for c, m in items if is_num(m["value"])]
+        statuses = [m["status"] for _, m in items]
+        lo = min(nums, key=lambda t: t[1]["value"]) if nums else None
+        hi = max(nums, key=lambda t: t[1]["value"]) if nums else None
+        if "max" in lim:
+            bind = hi
+        elif "min" in lim:
+            bind = lo
+        else:
+            bind = max(nums, key=lambda t: abs(t[1]["value"])) if nums else None
+        margins = [m["margin"] for _, m in items if is_num(m.get("margin"))]
+        extrema.append({
+            **ident, "name": name, "unit": items[0][1]["unit"],
+            "limit_min": fmt(lim.get("min")), "limit_max": fmt(lim.get("max")),
+            "rows": len(items), "numeric": len(nums),
+            "pass": statuses.count("pass"), "fail": statuses.count("fail"),
+            "other": len(items) - statuses.count("pass") - statuses.count("fail"),
+            "min": fmt(lo[1]["value"]) if lo else "",
+            "min_corner": corner_label(lo[0]) if lo else "",
+            "max": fmt(hi[1]["value"]) if hi else "",
+            "max_corner": corner_label(hi[0]) if hi else "",
+            "binding": fmt(bind[1]["value"]) if bind else "",
+            "binding_corner": corner_label(bind[0]) if bind else "",
+            "worst_margin": fmt(min(margins)) if margins else "",
+            "fail_corners": ";".join(corner_label(c) for c, m in items if m["status"] == "fail"),
+        })
+        # klt's own worst case must agree with the binding value for limited measurements
+        reported = top.get(name, {})
+        wc = reported.get("worst_case")
+        if request_limits is None:
+            if lim and wc and bind and (wc["corner_id"] != bind[0]["corner_id"]
+                                        or wc["value"] != bind[1]["value"]):
+                problems.append(f"{gid}/{name}: binding {bind[1]['value']} at {bind[0]['corner_id']} "
+                                f"!= klt worst_case {wc['value']} at {wc['corner_id']}")
+        else:
+            wc = wc or {}
+            if (reported.get("limits") or {}) != lim:
+                problems.append(f"{gid}/{name}: report limits {reported.get('limits')} differ from request {lim}")
+            if lim and bind and (wc.get("corner_id") != bind[0]["corner_id"]
+                                 or wc.get("value") != bind[1]["value"]):
+                problems.append(f"{gid}/{name}: expected klt worst_case {bind[1]['value']} at "
+                                f"{bind[0]['corner_id']}, got {wc}")
+    return units, extrema, job, problems
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pinned-closure", default="testbench/pinned-closure.csv")
@@ -278,84 +384,14 @@ def main():
     recon = {gid: recon[gid] for gid in REQUESTS}
     (out / "grid-reconciliation.json").write_text(json.dumps(recon, indent=1) + "\n")
 
-    # --- units.csv + extrema.csv -------------------------------------------------
+    # --- units.csv + extrema.csv + batch-jobs.csv ----------------------------------
     units, extrema, jobs = [], [], []
     for gid, rel, r in grids:
-        rem = r["environment"]["remote"]
-        top = {m["name"]: m for m in r["measurements"]}
-        job = {
-            "grid": gid, "report": rel, "netlist": r["netlist"]["path"],
-            "status": r["status"], "job_id": rem["job_id"], "provider": rem["provider"],
-            "region": rem["region"], "instance_type": rem["instance_type"],
-            "lifecycle": rem["lifecycle"], "job_state": rem["state"],
-            "exit_code": rem["exit_code"], "elapsed_seconds": rem["elapsed_seconds"],
-            "concurrency": rem["concurrency"], "physical_cores": rem["physical_cores"],
-            "engine_version": r["environment"]["engine_version"],
-            "runner_klt_version": rem["runner_klt_version"],
-            "client_klt_version": rem["client_klt_version"],
-            "runner_compatibility": rem["runner_compatibility"],
-            "capacity_wait_requested_s": rem["capacity_wait"]["requested_s"],
-            "capacity_waited_s": rem["capacity_wait"]["waited_s"],
-            "capacity_attempts": rem["capacity_wait"]["attempts"],
-            "client_submitted_at": rem["client_submitted_at"],
-            "client_launched_at": rem["client_launched_at"],
-            "client_collected_at": rem["client_collected_at"],
-            "corners": r["corner_count"], "passed": r["passed"], "failed": r["failed"],
-            "errored": r["errored"], "inconclusive": r["inconclusive"],
-            "models_lib_sha256": r["environment"]["models_lib_sha256"],
-            "netlist_sha256": r["environment"]["netlist_sha256"],
-        }
+        rows, ext, job, faults = report_tables(gid, rel, r)
+        units += rows
+        extrema += ext
         jobs.append(job)
-        by_name = {}
-        for c in r["corners"]:
-            for m in c["measurements"]:
-                lim = top.get(m["name"], {}).get("limits") or {}
-                row = {
-                    "grid": gid, "corner_id": c["corner_id"], "corner": corner_label(c),
-                    "mos": c["process"], "temp_c": int(c["temperature_c"]),
-                    "vdd_v": vdd_of(c), "name": m["name"], "unit": m["unit"],
-                    "value": fmt(m["value"]), "status": m["status"],
-                    "margin": fmt(m.get("margin")),
-                    "limit_min": fmt(lim.get("min")), "limit_max": fmt(lim.get("max")),
-                    "runtime_s": c["runtime_s"], "job_id": rem["job_id"],
-                }
-                units.append(row)
-                by_name.setdefault(m["name"], []).append((c, m, lim))
-        for name, items in by_name.items():
-            unit = items[0][1]["unit"]
-            lim = items[0][2]
-            nums = [(c, m) for c, m, _ in items if is_num(m["value"])]
-            statuses = [m["status"] for _, m, _ in items]
-            lo = min(nums, key=lambda t: t[1]["value"]) if nums else None
-            hi = max(nums, key=lambda t: t[1]["value"]) if nums else None
-            if "max" in lim:
-                bind = hi
-            elif "min" in lim:
-                bind = lo
-            else:
-                bind = max(nums, key=lambda t: abs(t[1]["value"])) if nums else None
-            margins = [m["margin"] for _, m, _ in items if is_num(m.get("margin"))]
-            extrema.append({
-                "grid": gid, "name": name, "unit": unit,
-                "limit_min": fmt(lim.get("min")), "limit_max": fmt(lim.get("max")),
-                "rows": len(items), "numeric": len(nums),
-                "pass": statuses.count("pass"), "fail": statuses.count("fail"),
-                "other": len(items) - statuses.count("pass") - statuses.count("fail"),
-                "min": fmt(lo[1]["value"]) if lo else "",
-                "min_corner": corner_label(lo[0]) if lo else "",
-                "max": fmt(hi[1]["value"]) if hi else "",
-                "max_corner": corner_label(hi[0]) if hi else "",
-                "binding": fmt(bind[1]["value"]) if bind else "",
-                "binding_corner": corner_label(bind[0]) if bind else "",
-                "worst_margin": fmt(min(margins)) if margins else "",
-                "fail_corners": ";".join(corner_label(c) for c, m, _ in items if m["status"] == "fail"),
-            })
-            # klt's own worst case must agree with the binding value for limited measurements
-            wc = top.get(name, {}).get("worst_case")
-            if lim and wc and bind:
-                if wc["corner_id"] != bind[0]["corner_id"] or wc["value"] != bind[1]["value"]:
-                    problems.append(f"{gid}/{name}: binding {bind[1]['value']} at {bind[0]['corner_id']} "
-                                    f"!= klt worst_case {wc['value']} at {wc['corner_id']}")
+        problems += faults
 
     def write_csv(name, rows, cols):
         with open(out / name, "w", newline="") as fh:
