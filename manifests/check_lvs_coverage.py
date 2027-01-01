@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from _common import STALE_PENDING, check_hash_bound, open_envelope, record_from_manifest  # noqa: E402
+from _common import STALE_PENDING, check_hash_bound, open_envelope, record_from_evidence  # noqa: E402
 
 ANALOG_BLOCKS = ("pfd", "cp", "loop_filter", "vco", "lock_detector")
 DIGITAL_BLOCK = "divider_chain"
@@ -56,9 +56,8 @@ def check_block(record, block, kind="lvs"):
     return errs
 
 
-def check_manifest(manifest_path, record):
+def check_manifest(ev, record):
     errs = []
-    ev = json.loads(Path(manifest_path).read_text()).get("evidence", {})
     # Items 1.* are not listed: since #267 they cite the item-1 attestation
     # envelope, not this record.
     cites = [
@@ -92,13 +91,18 @@ def main(argv=None):
     ap.add_argument("--manifest", default="manifests/sg13g2-pll.json")
     ap.add_argument("--record", help="record dir (default: the one 4.analog cites)")
     a = ap.parse_args(argv)
-    record = Path(a.record) if a.record else record_from_manifest(a.manifest)
+    if a.record:
+        record = Path(a.record)
+        ev = None
+    else:
+        ev = json.loads(Path(a.manifest).read_text()).get("evidence", {})
+        record = record_from_evidence(ev)
     errs = []
     for kind in ("lvs", "extract"):
         for b in ANALOG_BLOCKS + (DIGITAL_BLOCK,):
             errs += check_block(record, b, kind)
-    if not a.record:
-        errs += check_manifest(a.manifest, record)
+    if ev is not None:
+        errs += check_manifest(ev, record)
     if errs:
         print(f"FAIL: LVS coverage of {record}", file=sys.stderr)
         for e in errs:
