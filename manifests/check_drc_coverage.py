@@ -5,7 +5,7 @@ manifests/sg13g2-pll.json grades T1 item 3 from one live `klt drc` command per
 partition (3.analog on an analog block, 3.digital on the divider). Each sample must not conceal a missing, failed, violating or
 stale sibling, so this gate resolves the authoritative six-block layout record
 from the manifest's existing LVS/layout citations (the directory of the 4.analog
-citation, cross-checked against the other 1/2/4 citations) and requires, for
+citation, cross-checked against the other 2/4 citations) and requires, for
 each of pfd, cp, loop_filter, vco, lock_detector, divider_chain:
 
   * drc.pll_<block>.json exists and parses (wrapper: ok/returncode/response);
@@ -37,7 +37,7 @@ from _common import (  # noqa: E402
     STALE_PENDING,
     check_hash_bound,
     open_envelope,
-    record_from_manifest,
+    record_from_evidence,
     sha256_file,
 )
 from check_lvs_coverage import ANALOG_BLOCKS, DIGITAL_BLOCK  # noqa: E402
@@ -75,10 +75,9 @@ def check_block(record, block):
     return errs
 
 
-def check_manifest(manifest_path, record, cites=True):
-    """Citations resolve into the record; the live item-3 command binds to it."""
+def check_manifest(ev, record, cites=True):
+    """Check record locations and bind both live item-3 commands to the record."""
     errs = []
-    ev = json.loads(Path(manifest_path).read_text()).get("evidence", {})
     # Items 1.* cite the item-1 attestation envelope (#267), not this record.
     # 4.digital is required since #519 promoted the sized divider's record: the
     # digital LVS sample must resolve into the same record as its siblings.
@@ -141,13 +140,14 @@ def main(argv=None):
     ap.add_argument("--manifest", default="manifests/sg13g2-pll.json")
     ap.add_argument("--record", help="record dir (default: the one 4.analog cites)")
     a = ap.parse_args(argv)
-    record = Path(a.record) if a.record else record_from_manifest(a.manifest)
+    ev = json.loads(Path(a.manifest).read_text()).get("evidence", {})
+    record = Path(a.record) if a.record else record_from_evidence(ev)
     errs = []
     for b in BLOCKS:
         errs += check_block(record, b)
-    # With --record (a temporary copy) the item-3 divider binding is still
-    # checked, against that copy; only the record-location checks are skipped.
-    errs += check_manifest(a.manifest, record, cites=not a.record)
+    # With --record, check both item-3 bindings against the supplied copy.
+    # Only the record-location checks are skipped.
+    errs += check_manifest(ev, record, cites=not a.record)
     if errs:
         print(f"FAIL: DRC coverage of {record}", file=sys.stderr)
         for e in errs:

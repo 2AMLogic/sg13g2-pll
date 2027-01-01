@@ -3,13 +3,11 @@
 
 Shared evidence conventions:
 
-  * `record_from_evidence` / `record_from_manifest` -- the authoritative
-    layout record is the directory of the manifest's `4.analog` file
-    citation. Four gates in `.github/workflows/signoff.yml` grade one record
-    and must agree about where it is; this is the single place that
-    convention is encoded, so moving the record is one edit, and a manifest
-    without that citation fails the same way in every caller (a message, not
-    a bare `KeyError`).
+  * `record_from_evidence` -- the authoritative layout record is the
+    directory of the manifest's `4.analog` file citation. The four gates
+    in `.github/workflows/signoff.yml` use the same evidence mapping for
+    record selection and citation checks. Sharing the resolver keeps the
+    record convention and the missing-citation diagnostic consistent.
   * `sha256_file` -- `"sha256:" + sha256` of a file's bytes, the prefixed
     form every committed envelope's `content_hash` uses. Note
     `check_netlist_stamp.py`'s `sha()` deliberately returns a *bare*
@@ -35,7 +33,7 @@ Stdlib only (`manifests/README.md`) and side-effect-free on import. Callers
 reach it with the idiom the gates already use:
 
     sys.path.insert(0, str(Path(__file__).parent))
-    from _common import check_hash_bound, open_envelope, record_from_manifest
+    from _common import check_hash_bound, open_envelope, record_from_evidence
 """
 import hashlib
 import json
@@ -163,9 +161,3 @@ def record_from_evidence(evidence):
     if not isinstance(c, dict) or "file" not in c:
         sys.exit("manifest has no 4.analog file citation")
     return Path(c["file"]).parent
-
-
-def record_from_manifest(manifest_path):
-    """`record_from_evidence` of the manifest JSON at `manifest_path`."""
-    ev = json.loads(Path(manifest_path).read_text()).get("evidence", {})
-    return record_from_evidence(ev)

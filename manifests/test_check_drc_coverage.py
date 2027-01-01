@@ -12,14 +12,17 @@ import shutil
 import sys
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check_drc_coverage as chk  # noqa: E402
-from _common import record_from_manifest  # noqa: E402
+from _common import record_from_evidence  # noqa: E402
 
 MANIFEST = Path("manifests/sg13g2-pll.json")
-REC = record_from_manifest(MANIFEST)
+EV = json.loads(MANIFEST.read_text())["evidence"]
+REC = record_from_evidence(EV)
 DIGITAL = chk.DIGITAL_BLOCK
 ORIG_STALE = dict(chk.STALE_PENDING)
 
@@ -44,15 +47,17 @@ class Cov(unittest.TestCase):
     def fails(self):
         # Divider citation intact against the authoritative record, yet the
         # run on the damaged copy must fail.
-        self.assertEqual(chk.check_manifest(str(MANIFEST), REC), [])
+        self.assertEqual(chk.check_manifest(EV, REC), [])
         with contextlib.redirect_stderr(io.StringIO()):
             return chk.main(["--record", str(self.tmp)]) == 1
 
     def test_pass(self):
         self.assertEqual(chk.main(["--record", str(self.tmp)]), 0)
 
-    def test_committed_record(self):
-        self.assertEqual(chk.main([]), 0)
+    def test_committed_record_reads_manifest_once(self):
+        with mock.patch.object(Path, "read_text", autospec=True, side_effect=Path.read_text) as read:
+            self.assertEqual(chk.main([]), 0)
+        self.assertEqual(read.call_args_list.count(mock.call(MANIFEST)), 1)
 
     def test_starter_deck_disclosures_allowed(self):
         # Non-empty skipped rules / unruled layers are retained, not failures.
@@ -133,47 +138,43 @@ class Cov(unittest.TestCase):
         self.assertTrue(self.fails())
 
     def test_divider_citation_binding(self):
-        m = json.loads(MANIFEST.read_text())
-        good = lambda mm: chk.check_manifest(self._write(mm), REC)  # noqa: E731
-        self.assertEqual(good(m), [])
-        bad = json.loads(json.dumps(m))
-        bad["evidence"]["3.digital"]["content_hash"] = "sha256:" + "0" * 64
-        self.assertTrue(good(bad))
-        bad = json.loads(json.dumps(m))
-        bad["evidence"]["3.digital"]["command"][2] = str(self.tmp / "nope.gds")
-        self.assertTrue(good(bad))
-        bad = json.loads(json.dumps(m))
-        bad["evidence"]["3.digital"]["command"][-1] = "json"
-        i = bad["evidence"]["3.digital"]["command"].index("--deck")
-        bad["evidence"]["3.digital"]["command"][i + 1] = "other"
-        self.assertTrue(good(bad))
+        self.assertEqual(chk.check_manifest(EV, REC), [])
+        bad = deepcopy(EV)
+        bad["3.digital"]["content_hash"] = "sha256:" + "0" * 64
+        self.assertTrue(chk.check_manifest(bad, REC))
+        bad = deepcopy(EV)
+        bad["3.digital"]["command"][2] = str(self.tmp / "nope.gds")
+        self.assertTrue(chk.check_manifest(bad, REC))
+        bad = deepcopy(EV)
+        cmd = bad["3.digital"]["command"]
+        cmd[-1] = "json"
+        cmd[cmd.index("--deck") + 1] = "other"
+        self.assertTrue(chk.check_manifest(bad, REC))
         # divider content differing from the record's divider GDS
         other = self.tmp / "pll_divider_chain.gds"
         other.write_bytes(b"x")
-        bad = json.loads(json.dumps(m))
-        bad["evidence"]["3.digital"]["command"][2] = str(other)
-        bad["evidence"]["3.digital"]["content_hash"] = chk.sha256_file(other)
-        self.assertTrue(good(bad))
+        bad = deepcopy(EV)
+        bad["3.digital"]["command"][2] = str(other)
+        bad["3.digital"]["content_hash"] = chk.sha256_file(other)
+        self.assertTrue(chk.check_manifest(bad, REC))
 
     def test_analog_citation_binding(self):
-        m = json.loads(MANIFEST.read_text())
-        errs = lambda mm: chk.check_manifest(self._write(mm), REC)  # noqa: E731
         # the divider stream cited for the analog partition (the pre-#756 shape)
-        bad = json.loads(json.dumps(m))
-        bad["evidence"]["3.analog"] = bad["evidence"]["3.digital"]
-        self.assertTrue(errs(bad))
+        bad = EV.copy()
+        bad["3.analog"] = bad["3.digital"]
+        self.assertTrue(chk.check_manifest(bad, REC))
         # another analog block than the stream 2.analog attests
-        bad = json.loads(json.dumps(m))
-        bad["evidence"]["3.analog"]["command"][2] = f"{REC}/pll_vco.gds"
-        bad["evidence"]["3.analog"]["content_hash"] = chk.sha256_file(Path(REC) / "pll_vco.gds")
-        self.assertTrue(any("2.analog attests" in e for e in errs(bad)))
+        bad = deepcopy(EV)
+        bad["3.analog"]["command"][2] = f"{REC}/pll_vco.gds"
+        bad["3.analog"]["content_hash"] = chk.sha256_file(REC / "pll_vco.gds")
+        self.assertTrue(any("2.analog attests" in e for e in chk.check_manifest(bad, REC)))
         for key in ("3.analog", "3.digital"):
-            bad = json.loads(json.dumps(m))
-            bad["evidence"].pop(key)
-            self.assertTrue(errs(bad), key)
-        bad = json.loads(json.dumps(m))
-        bad["evidence"]["3"] = bad["evidence"]["3.digital"]
-        self.assertTrue(errs(bad))
+            bad = EV.copy()
+            bad.pop(key)
+            self.assertTrue(chk.check_manifest(bad, REC), key)
+        bad = EV.copy()
+        bad["3"] = bad["3.digital"]
+        self.assertTrue(chk.check_manifest(bad, REC))
 
     def test_sibling_deck_identity_required(self):
         for key, b in (("3.analog", "lock_detector"), ("3.digital", DIGITAL)):
@@ -196,22 +197,21 @@ class Cov(unittest.TestCase):
         # LVS sample left in another record directory fails the DRC gate too.
         # The committed manifest withholds it while the divider is
         # STALE_PENDING, so the citation is restored from the record here.
-        m = json.loads(MANIFEST.read_text())
-        m["evidence"].setdefault("4.digital", {
+        ev = EV.copy()
+        ev.setdefault("4.digital", {
             "file": f"{REC}/lvs.divider_chain.json", "pointer": "/response",
-            "content_hash": chk.sha256_file(Path(REC) / "pll_divider_chain.gds")})
+            "content_hash": chk.sha256_file(REC / "pll_divider_chain.gds")})
         orig = dict(chk.STALE_PENDING)
         chk.STALE_PENDING.clear()
         try:
             for key in ("2.analog", "2.digital", "4.analog", "4.digital"):
                 with self.subTest(key):
-                    bad = json.loads(json.dumps(m))
-                    bad["evidence"][key]["file"] = f"layout/sg13cmos5l-pll/reports/other/{Path(bad['evidence'][key]['file']).name}"
-                    errs = chk.check_manifest(self._write(bad), REC)
+                    bad = deepcopy(ev)
+                    bad[key]["file"] = f"layout/sg13cmos5l-pll/reports/other/{Path(bad[key]['file']).name}"
+                    errs = chk.check_manifest(bad, REC)
                     self.assertTrue(any(f"{key} does not cite the record" in e for e in errs), errs)
-            bad = json.loads(json.dumps(m))
-            bad["evidence"].pop("4.digital")
-            self.assertTrue(chk.check_manifest(self._write(bad), REC))
+            ev.pop("4.digital")
+            self.assertTrue(chk.check_manifest(ev, REC))
         finally:
             chk.STALE_PENDING.clear()
             chk.STALE_PENDING.update(orig)
@@ -220,23 +220,17 @@ class Cov(unittest.TestCase):
         # With the divider STALE_PENDING the manifest withholds 4.digital and
         # the gate must not demand it; a stale entry cannot be an excuse for
         # a 4.digital that is present but resolves into another record.
-        m = json.loads(MANIFEST.read_text())
-        m["evidence"].pop("4.digital", None)
+        ev = EV.copy()
+        ev.pop("4.digital", None)
         chk.STALE_PENDING[DIGITAL] = "#test"
         try:
-            self.assertEqual(chk.check_manifest(self._write(m), REC), [])
-            bad = json.loads(json.dumps(m))
-            bad["evidence"]["4.digital"] = {"file": "layout/sg13cmos5l-pll/reports/other/lvs.divider_chain.json"}
-            errs = chk.check_manifest(self._write(bad), REC)
+            self.assertEqual(chk.check_manifest(ev, REC), [])
+            ev["4.digital"] = {"file": "layout/sg13cmos5l-pll/reports/other/lvs.divider_chain.json"}
+            errs = chk.check_manifest(ev, REC)
             self.assertTrue(any("4.digital does not cite the record" in e for e in errs), errs)
         finally:
             chk.STALE_PENDING.clear()
             chk.STALE_PENDING.update(ORIG_STALE)
-
-    def _write(self, m):
-        p = self.tmp / "m.json"
-        p.write_text(json.dumps(m))
-        return str(p)
 
 
 if __name__ == "__main__":
