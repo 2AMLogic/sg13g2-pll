@@ -178,71 +178,18 @@ def main():
                             f"(staged {staged_sha}): report {env.get('netlist_sha256')}, client {client}, runner {runner}")
     (out / "dut-closure-check.json").write_text(json.dumps(dut, indent=1) + "\n")
 
-    # --- units.csv + extrema.csv + batch-jobs.csv (RECORD-009's rules, verbatim) ---
+    # --- units.csv + extrema.csv + batch-jobs.csv (RECORD-009's rules, with each grid's
+    # limits taken from its request: the report must repeat them and carry klt's worst case) ---
     units, extrema, jobs = [], [], []
     for gid, rel, r in grids:
         if gid not in GRIDS:
             continue
-        rem, leg = r["environment"]["remote"], GRIDS[gid][1]
-        top = {m["name"]: m for m in r["measurements"]}
         limits = {m["name"]: m.get("limits") or {} for m in requests[gid]["measurements"]}
-        jobs.append({
-            "grid": gid, "leg": leg, "report": rel, "netlist": r["netlist"]["path"], "status": r["status"],
-            "job_id": rem["job_id"], "provider": rem["provider"], "region": rem["region"],
-            "instance_type": rem["instance_type"], "lifecycle": rem["lifecycle"], "job_state": rem["state"],
-            "exit_code": rem["exit_code"], "elapsed_seconds": rem["elapsed_seconds"],
-            "concurrency": rem["concurrency"], "physical_cores": rem["physical_cores"],
-            "engine_version": r["environment"]["engine_version"],
-            "runner_klt_version": rem["runner_klt_version"], "client_klt_version": rem["client_klt_version"],
-            "runner_compatibility": rem["runner_compatibility"],
-            "capacity_wait_requested_s": rem["capacity_wait"]["requested_s"],
-            "capacity_waited_s": rem["capacity_wait"]["waited_s"], "capacity_attempts": rem["capacity_wait"]["attempts"],
-            "client_submitted_at": rem["client_submitted_at"], "client_launched_at": rem["client_launched_at"],
-            "client_collected_at": rem["client_collected_at"], "corners": r["corner_count"],
-            "passed": r["passed"], "failed": r["failed"], "errored": r["errored"], "inconclusive": r["inconclusive"],
-            "models_lib_sha256": r["environment"]["models_lib_sha256"], "netlist_sha256": r["environment"]["netlist_sha256"],
-        })
-        by_name = {}
-        for c in r["corners"]:
-            for m in c["measurements"]:
-                lim = limits.get(m["name"], {})
-                units.append({
-                    "grid": gid, "leg": leg, "corner_id": c["corner_id"], "corner": base.corner_label(c),
-                    "mos": c["process"], "temp_c": int(c["temperature_c"]), "vdd_v": base.vdd_of(c),
-                    "name": m["name"], "unit": m["unit"], "value": base.fmt(m["value"]), "status": m["status"],
-                    "margin": base.fmt(m.get("margin")), "limit_min": base.fmt(lim.get("min")),
-                    "limit_max": base.fmt(lim.get("max")), "runtime_s": c["runtime_s"], "job_id": rem["job_id"],
-                })
-                by_name.setdefault(m["name"], []).append((c, m, lim))
-        for name, items in by_name.items():
-            unit, lim = items[0][1]["unit"], items[0][2]
-            nums = [(c, m) for c, m, _ in items if base.is_num(m["value"])]
-            statuses = [m["status"] for _, m, _ in items]
-            lo = min(nums, key=lambda t: t[1]["value"]) if nums else None
-            hi = max(nums, key=lambda t: t[1]["value"]) if nums else None
-            bind = hi if "max" in lim else lo if "min" in lim else (
-                max(nums, key=lambda t: abs(t[1]["value"])) if nums else None)
-            margins = [m["margin"] for _, m, _ in items if base.is_num(m.get("margin"))]
-            extrema.append({
-                "grid": gid, "leg": leg, "name": name, "unit": unit, "limit_min": base.fmt(lim.get("min")),
-                "limit_max": base.fmt(lim.get("max")), "rows": len(items), "numeric": len(nums),
-                "pass": statuses.count("pass"), "fail": statuses.count("fail"),
-                "other": len(items) - statuses.count("pass") - statuses.count("fail"),
-                "min": base.fmt(lo[1]["value"]) if lo else "", "min_corner": base.corner_label(lo[0]) if lo else "",
-                "max": base.fmt(hi[1]["value"]) if hi else "", "max_corner": base.corner_label(hi[0]) if hi else "",
-                "binding": base.fmt(bind[1]["value"]) if bind else "",
-                "binding_corner": base.corner_label(bind[0]) if bind else "",
-                "worst_margin": base.fmt(min(margins)) if margins else "",
-                "fail_corners": ";".join(base.corner_label(c) for c, m, _ in items if m["status"] == "fail"),
-            })
-            reported = top.get(name, {})
-            if (reported.get("limits") or {}) != lim:
-                problems.append(f"{gid}/{name}: report limits {reported.get('limits')} differ from request {lim}")
-            if lim and bind:
-                wc = reported.get("worst_case") or {}
-                if wc.get("corner_id") != bind[0]["corner_id"] or wc.get("value") != bind[1]["value"]:
-                    problems.append(f"{gid}/{name}: expected klt worst_case {bind[1]['value']} at "
-                                    f"{bind[0]['corner_id']}, got {wc}")
+        rows, ext, job, faults = base.report_tables(gid, rel, r, request_limits=limits, leg=GRIDS[gid][1])
+        units += rows
+        extrema += ext
+        jobs.append(job)
+        problems += faults
 
     def write_csv(name, rows, cols):
         with open(out / name, "w", newline="") as fh:
