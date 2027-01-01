@@ -72,7 +72,9 @@ three frequencies; a missing row has a trip with no confirmed endpoint. No row
 grades missing. Under the RECORD-004 calls one RECORD-008 pass is unresolved: a
 longer run above its release OUT bound ended unsettled (RECORD-009). The
 cycle-boundary call settles that run, and the row is one of the 12 further
-passes. Of 96 sign-traces run for 120 µs, 27 settled.
+passes. Of RECORD-009's 96 sign-traces run for 120 µs at 24.4 MHz, 27 settle
+under the RECORD-004 calls alone and 36 with the RECORD-013 cycle-boundary
+call enabled.
 
 447 assertion and 175 release brackets lie in band; 440 and 96 of them are also
 at most 1% of `T_ref` wide. A release lower edge is confirmed on 90 rows at
@@ -139,10 +141,11 @@ added call, all on copies that switched once and ended 1.49 V or more from
 the flipping threshold. 12 rows at 24.4 MHz move from unresolved to pass and
 no other verdict changes. A prefix check cut every completed trace at each
 checkpoint boundary and compared each settled call with the recorded
-continuation. None of 27,460 calls was contradicted, 2,538 of them at -40 °C
-`res_wcs` corners. The check covers recorded time only and does not validate
-the 40 µs decay bound: 38 new non-switching traces at 3.5 MHz show resolved
-decay times above 40 µs and stay open.
+continuation. None of 27,460 calls was contradicted. All 2,538 calls at
+-40 °C `res_wcs` corners used the RECORD-004 rules. The new cycle-boundary
+call still needs validation there. The check covers recorded time only and
+does not validate the 40 µs decay bound. At 3.5 MHz, 38 new non-switching
+traces show resolved decay times above 40 µs and stay open.
 
 RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a

@@ -106,8 +106,16 @@ cycles. Aborted traces stay in the checkpoints and bound no trip.
   transition at cycle 21.5, 35.5, 49.5 or 63.5, six to seven cycles before a
   checkpoint ends, so that a RECORD-004 checkpoint call can see the copy move.
   Two more sit 0.0015 and 0.0030 below the saved non-switching width.
-- `e` jobs: the midpoint of the saved non-switching and switched release
-  widths, and a width 0.0040 below the saved non-switching one.
+- The four `e` jobs that ran used two release widths per corner. The first
+  was the midpoint of a saved IN and OUT pair, rounded to 0.0001 `T_ref`.
+  The second was 0.00400 below the saved IN width at 61 of 64 corners.
+  The other three placements, in fractions of `T_ref`, were as follows.
+
+| Job | Corner | Saved IN | Saved OUT | First width | Second width | IN minus second |
+|---|---|---:|---:|---:|---:|---:|
+| `e00` | `mos_tt_res_typ_cap_typ_27_3p6V` | 0.28570 | 0.30150 | 0.29360 | 0.28380 | 0.00190 |
+| `e00` | `mos_tt_res_wcs_cap_wcs_27_3p6V` | 0.28850 | 0.30430 | 0.29640 | 0.28660 | 0.00190 |
+| `e03` | `mos_ff_res_wcs_cap_wcs_m40_3p6V` | 0.29885 | 0.30385 | 0.30140 | 0.29490 | 0.00395 |
 
 **Integration settings.** `t00` to `t02` drop `--gear`, because Gear runs at
 these corners had aborted with a time step too small in the PFD. 22 of their 28
@@ -195,8 +203,9 @@ completed, drive-verified trace at each checkpoint boundary and grades the
 prefix as if the run had stopped there. It reads traces as the replay does and
 checks each whole trace against its requested stop and drive data first, so a
 completed trace with missing, conflicting or inconsistent checkpoints is an
-error and is not cut. A prefix that the rule calls settled
-predicts that LOCK holds that rail; the cycles recorded after the cut test it.
+error and is not cut. A settled prefix predicts that LOCK holds its rail.
+The check uses the LOCK minimum and maximum of every block after the cut.
+A mixed block contradicts either rail even if the per-cycle flags are absent.
 Of 66,174 prefixes, 3,817 sit on a clean rail that the continuation later leaves.
 The rule calls none of those settled.
 
@@ -207,8 +216,11 @@ The rule calls none of those settled.
 | Moving away at a cycle boundary | 2,416 | 0 |
 | All | 27,460 | 0 |
 
-2,538 of the calls are at -40 °C `res_wcs` corners, where 677 prefixes precede a
-rail change, and 5,547 are at the other -40 °C corners.
+At -40 °C `res_wcs` corners, 677 prefixes precede a rail change. The 2,538
+settled calls there comprise 2,153 moving-away calls at checkpoints and 385
+bounded calls. None used the new cycle-boundary call, so its validation at
+these cold, high-resistance corners remains open for #762. The other -40 °C
+corners account for 5,547 calls, including 111 cycle-boundary calls.
 [prefix_check.csv](../corners/sustained-r13/prefix_check.csv) gives the counts
 by frequency, corner class and call.
 

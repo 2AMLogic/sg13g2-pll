@@ -33,7 +33,6 @@ import sustained  # noqa: E402
 
 COLUMNS = ["fref_hz", "corner_class", "call", "prefixes", "left_rail", "calls", "held", "contradicted",
            "min_continuation_us", "median_continuation_us"]
-MARK = {"IN": "I", "OUT": "O"}
 
 
 def corner_class(cor):
@@ -53,17 +52,18 @@ def prefixes(blocks, vsup, thresholds, imax):
     if whole["run_status"] != "pass" or whole["bad_drive_cycles"]:
         return
     freq = float(blocks[0]["fref_hz"])
-    _, rails = sustained.cycle_history(blocks, vsup)
-    if rails is None:
-        return
+    # Cuts fall between blocks. A mixed block disproves either rail even when
+    # per-cycle flags are unavailable and we cannot locate the transition.
+    rails = [sustained.block_rail(row, vsup) for row in blocks]
+    stop = int(blocks[-1]["end_cycle"])
     # The rule needs one block of continuation, so the first graded prefix has two.
     for k in range(2, len(blocks)):
         end = int(blocks[k - 1]["end_cycle"])
         cut = [dict(row, tstop_s=repr(end / freq)) for row in blocks[:k]]
         obs = dict(zip(sustained.POINT, sustained.point(cut, vsup, thresholds, imax, cycle_calls=True)))
-        after = rails[end - 1:]
-        held = obs["state"] not in MARK or after == MARK[obs["state"]] * len(after)
-        yield obs["evidence"] if obs["settled"] else None, held, len(after)
+        rail = obs["state"]
+        held = rail not in ("IN", "OUT") or all(r == rail for r in rails[k:])
+        yield obs["evidence"] if obs["settled"] else None, held, stop - end
 
 
 def check(path):

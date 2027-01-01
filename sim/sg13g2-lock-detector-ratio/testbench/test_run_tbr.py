@@ -9,6 +9,7 @@ import math
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
@@ -579,8 +580,60 @@ class SustainedTrace(unittest.TestCase):
         with (new / "cycle_call_changes.csv").open() as fh:
             moved = list(csv.DictReader(fh))
         self.assertFalse([r for r in moved if r["after"] in ("NA", "miss", "missing")])
-        with (new / "prefix_check.csv").open() as fh:
-            self.assertEqual({r["contradicted"] for r in csv.DictReader(fh)}, {"0"})
+
+    def test_r13_prefix_check_coverage_at_cold_high_resistance_corners(self):
+        with (t.HERE.parent / "corners/sustained-r13/prefix_check.csv").open() as fh:
+            checks = list(csv.DictReader(fh))
+        self.assertEqual({r["contradicted"] for r in checks}, {"0"})
+        cold = Counter()
+        for r in checks:
+            if r["corner_class"] == "cold res_wcs":
+                cold[r["call"]] += int(r["calls"])
+        self.assertEqual(cold, {"moving away, sustained rail": 2153, "bounded call confirmed over 40 us": 385})
+
+    def test_r13_cycle_calls_settle_nine_more_long_r9_traces(self):
+        corners = t.HERE.parent / "corners"
+        decks = {u["deck_sha256"] for report in (corners / "sustained-grid24b/reports").glob("l*.json")
+                 for u in json.loads(report.read_text())["units"]}
+
+        def long_runs(campaign):
+            with (corners / campaign / "observations.csv").open() as fh:
+                return {(r["deck_sha256"], r["trace_sha256"], r["sign"]): r["settled"]
+                        for r in csv.DictReader(fh) if r["deck_sha256"] in decks}
+
+        before, after = long_runs("sustained-grid24b"), long_runs("sustained-r13")
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual(Counter((before[k], after[k]) for k in before),
+                         {("1", "1"): 27, ("0", "1"): 9, ("0", "0"): 60})
+
+    def test_r13_release_width_exceptions_match_the_saved_pairs(self):
+        bench = t.HERE.parent
+        campaign = bench / "corners/sustained-r13"
+        jobs = {u["deck_sha256"]: report.stem for report in (campaign / "reports").glob("e*.json")
+                for u in json.loads(report.read_text())["units"]}
+        widths, saved = {}, {}
+        with (campaign / "observations.csv").open() as fh:
+            for r in csv.DictReader(fh):
+                job = jobs.get(r["deck_sha256"])
+                if job:
+                    widths.setdefault((job, r["corner_tag"]), set()).add(Decimal(r["tau_frac"]))
+        with (bench / "corners/sustained-cover50/observations.csv").open() as fh:
+            for r in csv.DictReader(fh):
+                if float(r["fref_hz"]) == 3.5e6 and r["start"] == "charged" and r["run_status"] == "pass":
+                    saved.setdefault((r["corner_tag"], r["state"]), set()).add(Decimal(r["tau_frac"]))
+
+        exceptions = []
+        for (job, tag), pair in widths.items():
+            first, second = sorted(pair, reverse=True)
+            # The midpoint rounded to four places identifies the saved pair.
+            (lo, hi), = [(a, b) for a in saved[tag, "IN"] for b in saved[tag, "OUT"]
+                         if abs((a + b) / 2 - first) <= Decimal("0.00005")]
+            if lo - second != Decimal("0.00400"):
+                exceptions.append(f"| `{job}` | `{tag}` | {lo} | {hi} | {first} | {second} | {lo - second} |")
+        self.assertEqual((len(widths), len(exceptions)), (64, 3))
+        record = (bench / "records/RECORD-013-missing-rows-and-cycle-calls.md").read_text()
+        for row in exceptions:
+            self.assertIn(row, record)
 
     def test_r7_remaining_work_and_cold_bound_match_the_grid(self):
         bench = t.HERE.parent
@@ -855,13 +908,22 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(observation(lambda c: 1.05 - .001 * max(0, min(c, 33) - 29))["settled"], 0)
 
     def test_prefix_check_counts_a_call_that_its_continuation_contradicts(self):
-        rows = self.blocks(n=5, voltage=lambda c: 1.2 - .001 * min(c, 14), rail=lambda c: "I" if c >= 50 else "O")
+        def voltage(c):
+            return 1.2 - .001 * min(c, 14)
+
+        rows = self.blocks(n=5, voltage=voltage, rail=lambda c: "I" if c >= 50 else "O")
         calls = list(prefix_check.prefixes(rows, 3.3, VTH, 3e-5))
         # Two and three blocks end on a settled OUT call that cycle 50 breaks.
         # The four-block prefix ends in the mixed block and makes no call.
         self.assertEqual(calls, [("moving away, sustained rail", False, 42),
                                  ("moving away, sustained rail", False, 28), (None, True, 14)])
-        steady = self.blocks(n=5, voltage=lambda c: 1.2 - .001 * min(c, 14))
+        # Even a brief excursion in the middle of the continuation breaks the
+        # prediction, though the block and the trace both finish OUT.
+        excursion = self.blocks(n=5, voltage=voltage, rail=lambda c: "T" if c == 50 else "O")
+        excursion[3].update(cycle_lock_rails="NA", cycle_vwin_avg_v="NA")
+        self.assertEqual(list(prefix_check.prefixes(excursion, 3.3, VTH, 3e-5)), calls)
+        steady = self.blocks(n=5, voltage=voltage)
+        steady[-1].update(cycle_lock_rails="NA", cycle_vwin_avg_v="NA")
         self.assertEqual([held for _, held, _ in prefix_check.prefixes(steady, 3.3, VTH, 3e-5)], [True] * 3)
 
     def test_prefix_check_rejects_evidence_that_would_hide_a_contradiction(self):
@@ -884,6 +946,15 @@ class SustainedTrace(unittest.TestCase):
         table, failures = check(full)
         self.assertEqual(failures, [("u", "pos", call)] * 2)
         self.assertEqual([r[2:8] for r in table], [[call, 3, 3, 2, 0, 2]])
+        # The last block's extrema still disprove both calls when its exact
+        # transition cycle is unknown, even without per-cycle VWIN samples.
+        mixed = dict(full[-1], cycle_lock_rails="NA")
+        for last in (mixed, dict(mixed, cycle_vwin_avg_v="NA")):
+            with self.subTest(missing_vwin=last["cycle_vwin_avg_v"] == "NA"):
+                self.assertEqual(check(full[:-1] + [last]), (table, failures))
+        # A purportedly clean OUT block cannot end with two whole IN cycles.
+        with self.assertRaisesRegex(ValueError, "inconsistent LOCK extrema"):
+            check(full[:-1] + [dict(mixed, lock_min_v="3.25")])
         # The cumulative inputs may repeat a trace, in any order.
         self.assertEqual(check(full + full[::-1]), (table, failures))
 

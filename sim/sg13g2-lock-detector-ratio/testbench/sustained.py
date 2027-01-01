@@ -234,6 +234,16 @@ def decay_times(calls, freq):
     return taus
 
 
+def block_rail(row, vsup):
+    """Classify LOCK over the entire checkpoint, including any brief excursions."""
+    low, high = float(row["lock_min_v"]), float(row["lock_max_v"])
+    # A block cannot claim a clean rail that its last four or two cycles left.
+    if not (-math.inf < low <= float(row["lock_last4_min_v"]) <= float(row["lock_final_min_v"])
+            <= float(row["lock_final_max_v"]) <= float(row["lock_last4_max_v"]) <= high < math.inf):
+        raise ValueError("inconsistent LOCK extrema for " + row["unit_id"])
+    return bench.d.ladder_state({"lock_min": low, "lock_max": high}, "lock", vsup)
+
+
 def cycle_history(blocks, vsup):
     """Reassemble all driven cycles. A clean block proves the rail of every cycle."""
     vwin, rails = [], []
@@ -254,8 +264,7 @@ def cycle_history(blocks, vsup):
                 raise ValueError("per-cycle VWIN disagrees with checkpoint for " + row["unit_id"])
             vwin.extend(values)
         flags = row.get("cycle_lock_rails", "NA")
-        state = bench.d.ladder_state({"x_min": float(row["lock_min_v"]),
-                                     "x_max": float(row["lock_max_v"])}, "x", vsup)
+        state = block_rail(row, vsup)
         if flags == "NA":
             # A mixed block in the older summaries does not locate its transitions.
             if state == "TOG":
@@ -414,11 +423,10 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False):
             bad += nbad
         if row["vwin_final_avg_v"] == "NA":
             continue
-        v1, v2, low, high = (float(row[k]) for k in ("vwin_prev_avg_v", "vwin_final_avg_v",
-                                                     "lock_min_v", "lock_max_v"))
-        g = dict(x_vwin1=v1, x_vwin2=v2, x_lock_min=low, x_lock_max=high)
-        state = bench.d.signl_copy_state(g, "x", vsup)
-        g.update(x_lock_min=float(row["lock_final_min_v"]), x_lock_max=float(row["lock_final_max_v"]))
+        state = block_rail(row, vsup)
+        v1, v2 = float(row["vwin_prev_avg_v"]), float(row["vwin_final_avg_v"])
+        g = dict(x_vwin1=v1, x_vwin2=v2, x_lock_min=float(row["lock_final_min_v"]),
+                 x_lock_max=float(row["lock_final_max_v"]))
         window_state, settled = bench.copy_state(g, "x", vsup, thresholds, frac, freq, i_max=imax)
         # Both two-period VWIN averages must lie on this rail for a drift
         # observation to support a call immediately after a transition.

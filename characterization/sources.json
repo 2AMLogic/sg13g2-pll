@@ -7713,13 +7713,13 @@
     }
    ],
    "notes": [
-    "The 810-row qualification grid has 41 passes, 0 measured misses, 769 unresolved rows and 0 missing rows with the cycle-boundary settling call. Under the RECORD-004 calls alone the same checkpoints give 29 passes, 0 misses, 781 unresolved rows and 0 missing. A prefix check of every settled call against its recorded continuation found no contradiction; it does not validate the 40 us decay bound. 9 of 13 planned fleet jobs returned: one was refused for capacity and three were not submitted. DR-021 remains proposed."
+    "The 810-row qualification grid has 41 passes, 0 measured misses, 769 unresolved rows and 0 missing rows with the cycle-boundary settling call. Under the RECORD-004 calls alone the same checkpoints give 29 passes, 0 misses, 781 unresolved rows and 0 missing. The prefix check found no contradictions in the recorded continuations. It did not exercise the cycle-boundary call at -40 C res_wcs corners or validate the 40 us decay bound. Of 13 planned fleet jobs, 9 returned, one was refused for capacity and three were not submitted. DR-021 remains proposed."
    ],
    "gap_ids": [
     "no-ratified-spec",
     "pvt-axes-partial"
    ],
-   "record_sha256": "f510f310523b2b2192ea9d05aaef419d6c88e3e4c92c437dd16598912f1f27db"
+   "record_sha256": "ad52a03a2c02309f03311791c9a9299c53c0ee1297df47a2523b04dc6f19b07e"
   },
   {
    "id": "g2-divider-repair",
