@@ -71,7 +71,7 @@ PFD polarity, with the RECORD-012 DUT, PFD, models and OSDI bytes.
 | Jobs | Purpose | MHz | Integration | Run length | Deck timeout | Decks |
 |---|---|---:|---|---:|---:|---:|
 | `c11` | the four trips of RECORD-012's unlaunched `c11`, with new release widths | 50 | Gear | 48 µs | 3300 s | 16 |
-| `t00`, `t01` | release widths whose Gear runs aborted, at six corners | 50 | trapezoidal | 48 µs | 3300 s | 24 |
+| `t00`, `t01` | release widths at six corners where Gear runs had aborted | 50 | trapezoidal | 48 µs | 3300 s | 24 |
 | `t02` | two more release widths at `mos_ff_res_wcs_cap_wcs_27_3p6V` | 50 | trapezoidal | 48 µs | 3300 s | 4 |
 | `h00` | six release widths at the four 125 °C `res_bcs` 3.6 V corners | 3.5 | Gear | 80 µs | 850 s | 48 |
 | `e00`, `e01`, `e03`, `e04` | two release widths per corner, 64 corners | 3.5 | Gear | 120 µs | 850 s | 256 |
@@ -96,8 +96,11 @@ cycles. Aborted traces stay in the checkpoints and bound no trip.
 - `c11`: release widths 0.007 and 0.018 `T_ref` above the width at which a line
   through the two saved non-switching VWIN means meets the falling threshold.
   The assertion widths repeat the two RECORD-011 widths that timed out.
-- `t00`, `t01`: the widths of the aborted Gear runs. `t02`: two other widths on
-  the switched side of the same trip.
+- `t00`, `t01`: 12 release widths that also have Gear runs, each on both signs.
+  At 11 of them the Gear run aborted on at least one sign. At the twelfth,
+  0.33180 at `mos_sf_res_bcs_cap_bcs_m40_3p6V`, both Gear runs completed.
+  `t02`: two widths with no Gear run, on the switched side of the
+  `mos_ff_res_wcs_cap_wcs_27_3p6V` release trip.
 - `h00`: a fit of the first OUT cycle against width, `n = n0 + c / (w - w0)`,
   through the three saved switched widths of each corner. Four widths target a
   transition at cycle 21.5, 35.5, 49.5 or 63.5, six to seven cycles before a
@@ -106,11 +109,19 @@ cycles. Aborted traces stay in the checkpoints and bound no trip.
 - `e` jobs: the midpoint of the saved non-switching and switched release
   widths, and a width 0.0040 below the saved non-switching one.
 
-**Integration settings.** `t00` to `t02` drop `--gear`, because every Gear
-attempt at these signs had aborted with a time step too small in the PFD. 22 of
-their 28 sign-traces completed and 22 settle. Where a trapezoidal and a Gear
-run both completed at the same width and sign (7 cases), 7 end on the same rail
-and settle under both. All 7 are widths at which the copy switched to OUT.
+**Integration settings.** `t00` to `t02` drop `--gear`, because Gear runs at
+these corners had aborted with a time step too small in the PFD. 22 of their 28
+sign-traces completed and 22 settle. Both signs were run at every width, so
+some repeat a Gear run that had completed:
+
+| Same width and sign under Gear | Trapezoidal sign-traces | Completed and settled | Aborted |
+|---|---:|---:|---:|
+| Aborted (`t00`, `t01`) | 15 | 12 | 3 |
+| Completed (`t00`, `t01`) | 9 | 7 | 2 |
+| Not run (`t02`) | 4 | 3 | 1 |
+
+The 7 pairs that completed under both methods end on the same rail and settle
+under both. All 7 are widths at which the copy switched to OUT.
 RECORD-006 found four 50 MHz widths that ended on different rails between its
 Gear settings and RECORD-005's trapezoidal ones, so this agreement does not
 extend to widths closer to a trip. 7 rows take their release upper edge from a
@@ -140,9 +151,17 @@ cycles. A copy that switches and finishes relaxing between two checkpoints is
 never seen moving. Its trace is then flat, the rule finds no decay to time, and
 the copy stays open at any run length. Which widths are affected depends on
 where the transition falls in the checkpoint grid. At the four hot `res_bcs`
-3.6 V corners at 3.5 MHz this left seven rows without a release endpoint:
-every charged copy there switched, settled within ten cycles and then held
-VWIN within 0.01 mV, about 1.8 V from the threshold, for the rest of the run.
+3.6 V corners at 3.5 MHz this left seven rows without a release endpoint in
+RECORD-012. Their 28 saved charged sign-traces were:
+
+- 21 that switched. Each first held OUT for a whole cycle between cycles 16 and
+  43 of 283. From the eleventh cycle after that one, every two-cycle VWIN mean
+  lies within 0.01 mV of the final one, 1.796 to 1.845 V from the flipping
+  threshold. One cycle earlier the largest difference is 0.045 mV, in the
+  FB-leading run at 0.28780 at `mos_ss_res_bcs_cap_bcs_125_3p6V`. All 21 stay
+  open under the RECORD-004 calls and settle under the cycle-boundary call.
+- 5 that completed without switching and fail the VWIN margin test.
+- 2 that aborted.
 
 `sustained.py replay --cycle-calls` evaluates the same test at every cycle
 boundary, under these conditions:
@@ -173,7 +192,10 @@ switched once, and the cycle-boundary call settles it 111.4 µs before the run e
 
 **Validation.** [prefix_check.py](../testbench/prefix_check.py) cuts every
 completed, drive-verified trace at each checkpoint boundary and grades the
-prefix as if the run had stopped there. A prefix that the rule calls settled
+prefix as if the run had stopped there. It reads traces as the replay does and
+checks each whole trace against its requested stop and drive data first, so a
+completed trace with missing, conflicting or inconsistent checkpoints is an
+error and is not cut. A prefix that the rule calls settled
 predicts that LOCK holds that rail; the cycles recorded after the cut test it.
 Of 66,174 prefixes, 3,817 sit on a clean rail that the continuation later leaves.
 The rule calls none of those settled.

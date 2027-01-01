@@ -5,6 +5,8 @@ A completed trace is cut at each checkpoint boundary. The settling rule of
 sustained.point (with the RECORD-013 cycle-boundary call) grades each prefix as if
 the run had stopped there. A prefix that the rule calls settled predicts that LOCK
 holds that rail for good; the cycles recorded after the cut test the prediction.
+Each trace must first pass the replay's own checks against its requested stop:
+a completed trace with missing, conflicting or inconsistent checkpoints is an error.
 The screen reads saved checkpoints, grades no trip and runs no simulator.
 
   prefix_check.py <checkpoints.csv> <summary.csv>
@@ -20,7 +22,6 @@ One output row per f_ref, corner class and kind of call:
                     recorded time after the cut, over the calls
 """
 import argparse
-import csv
 import statistics
 import sys
 from collections import defaultdict
@@ -43,7 +44,14 @@ def corner_class(cor):
 
 
 def prefixes(blocks, vsup, thresholds, imax):
-    """Yield (call or None, continuation holds the rail at the cut, its length in cycles)."""
+    """Yield (call or None, continuation holds the rail at the cut, its length in cycles).
+
+    Aborted traces and traces with a wrong PFD drive yield nothing."""
+    # A cut replaces the requested stop, so a prefix cannot show that the trace is
+    # short or inconsistent. Grade the whole trace first; point() raises on either.
+    whole = dict(zip(sustained.POINT, sustained.point(blocks, vsup, thresholds, imax, cycle_calls=True)))
+    if whole["run_status"] != "pass" or whole["bad_drive_cycles"]:
+        return
     freq = float(blocks[0]["fref_hz"])
     _, rails = sustained.cycle_history(blocks, vsup)
     if rails is None:
@@ -61,17 +69,9 @@ def prefixes(blocks, vsup, thresholds, imax):
 def check(path):
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
-    groups = defaultdict(dict)
-    with path.open() as fh:
-        for row in csv.DictReader(fh):
-            if row["run_status"] == "pass":
-                groups[row["deck_sha256"], row["trace_sha256"], row["sign"]][int(row["first_cycle"])] = row
     count = defaultdict(lambda: [0, 0, 0, [], 0])   # prefixes, calls, contradicted, continuations, left_rail
     failures = []
-    for group in groups.values():
-        blocks = [group[k] for k in sorted(group)]
-        if any(int(row["bad_drive_cycles"]) for row in blocks):
-            continue
+    for blocks in sustained.read_traces(path):
         tag, freq = blocks[0]["corner_tag"], float(blocks[0]["fref_hz"])
         cor = grid[tag]
         base = freq, corner_class(cor)

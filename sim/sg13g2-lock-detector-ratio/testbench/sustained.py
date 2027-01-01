@@ -474,11 +474,11 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False):
                        max_tau, confirmed_for, excess_v]
 
 
-def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False):
-    if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
-        raise ValueError("checkpoint, observation and grid paths must be distinct")
-    grid = {bench.d.tag_of(c): c for c in bench.corners()}
-    thresholds, imax = bench.load_thresholds(), bench.load_imax()
+def read_traces(path):
+    """Return the checkpoints of each sign-trace in cycle order.
+
+    The cumulative inputs may repeat a trace. Identical repeats collapse; rows that
+    give one checkpoint two values are an error in either order."""
     groups = defaultdict(dict)
     with path.open() as fh:
         reader = csv.DictReader(fh)
@@ -488,10 +488,17 @@ def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False):
             group = groups[row["deck_sha256"], row["trace_sha256"], row["run_status"], row["sign"]]
             if group.setdefault(int(row["first_cycle"]), row) != row:
                 raise ValueError("conflicting checkpoints for " + row["unit_id"])
+    return [[group[k] for k in sorted(group)] for group in groups.values()]
+
+
+def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False):
+    if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
+        raise ValueError("checkpoint, observation and grid paths must be distinct")
+    grid = {bench.d.tag_of(c): c for c in bench.corners()}
+    thresholds, imax = bench.load_thresholds(), bench.load_imax()
     raw, points = [], []
     settling_notes = defaultdict(dict)
-    for group in groups.values():
-        blocks = [group[k] for k in sorted(group)]
+    for blocks in read_traces(path):
         last = blocks[-1]
         tag = last["corner_tag"]
         freq, frac = float(last["fref_hz"]), float(last["tau_frac"])

@@ -620,6 +620,65 @@ class SustainedTrace(unittest.TestCase):
         self.assertCountEqual([line for line in record.splitlines() if line.startswith("| `c11` |")],
                               [f"| `c11` | `{tag}` | {trip} |" for tag, trip in targets - returned])
 
+    def test_r13_record_counts_trapezoidal_repeats_by_gear_outcome(self):
+        bench = t.HERE.parent
+        campaign = bench / "corners/sustained-r13"
+        decks = {u["deck_sha256"] for report in (campaign / "reports").glob("t0*.json")
+                 for u in json.loads(report.read_text())["units"]}
+        with (campaign / "observations.csv").open() as fh:
+            rows = [r for r in csv.DictReader(fh) if float(r["fref_hz"]) == 50e6]
+
+        def key(r):
+            return r["corner_tag"], r["start"], r["tau_frac"], r["sign"]
+
+        trap = [r for r in rows if r["deck_sha256"] in decks]
+        gear = {key(r): r for r in rows if r["deck_sha256"] not in decks}
+        table = {}
+        for r in trap:
+            other = gear.get(key(r))
+            tally = table.setdefault(other and other["run_status"], [0, 0, 0])
+            tally[0] += 1
+            tally[1] += r["run_status"] == "pass" and r["settled"] == "1"
+            tally[2] += r["run_status"] == "aborted"
+            if other and r["run_status"] == other["run_status"] == "pass":
+                self.assertEqual([(x["state"], x["settled"]) for x in (r, other)], [("OUT", "1")] * 2)
+        record = (bench / "records/RECORD-013-missing-rows-and-cycle-calls.md").read_text()
+        for status, label in (("aborted", "Aborted (`t00`, `t01`)"), ("pass", "Completed (`t00`, `t01`)"),
+                              (None, "Not run (`t02`)")):
+            self.assertIn("| %s | %d | %d | %d |" % (label, *table.pop(status)), record)
+        self.assertFalse(table)
+
+    def test_r13_hot_release_rows_settle_eleven_cycles_after_the_switch(self):
+        corners = t.HERE.parent / "corners"
+        with (corners / "sustained-cover50/trips.csv").open() as fh:
+            missing = {(r["corner_tag"], r["sign"]) for r in csv.DictReader(fh)
+                       if r["verdict"] == "missing" and float(r["fref_hz"]) == 3.5e6}
+        traces = {}
+        for name in ("sustained-grid3p5", "sustained-cover50"):
+            with gzip.open(corners / name / "checkpoints.csv.gz", "rt") as fh:
+                for r in csv.DictReader(fh):
+                    if (float(r["fref_hz"]) == 3.5e6 and r["start"] == "charged"
+                            and (r["corner_tag"], r["sign"]) in missing):
+                        traces.setdefault((r["deck_sha256"], r["sign"]), []).append(r)
+        held, aborted, first_out, late, earlier = 0, 0, [], [], []
+        for rows in traces.values():
+            rails = "".join(r["cycle_lock_rails"] for r in rows)
+            if rows[0]["run_status"] != "pass":
+                aborted += 1
+            elif rails[-1] == "I":
+                held += 1
+            else:
+                volts = [float(v) for r in rows for v in r["cycle_vwin_avg_v"].split()]
+                pairs = [(a + b) / 2 for a, b in zip(volts, volts[1:])]
+                start = len(rails.rstrip("O"))      # list index of the first whole OUT cycle
+                first_out.append(start + 1)
+                for spread, after in ((late, 11), (earlier, 10)):
+                    spread.append(max(abs(p - pairs[-1]) for p in pairs[start + after:]))
+        self.assertEqual((len(missing), len(first_out), held, aborted), (7, 21, 5, 2))
+        self.assertEqual((min(first_out), max(first_out)), (16, 43))
+        self.assertLess(max(late), 1e-5)
+        self.assertEqual("%.3f" % (max(earlier) * 1e3), "0.045")
+
     def test_hot_gear_record_counts_only_brackets_within_the_width_limit(self):
         bench = t.HERE.parent
         record = (bench / "records/RECORD-006-hot-ss-gear-pfd.md").read_text().splitlines()
@@ -804,6 +863,46 @@ class SustainedTrace(unittest.TestCase):
                                  ("moving away, sustained rail", False, 28), (None, True, 14)])
         steady = self.blocks(n=5, voltage=lambda c: 1.2 - .001 * min(c, 14))
         self.assertEqual([held for _, held, _ in prefix_check.prefixes(steady, 3.3, VTH, 3e-5)], [True] * 3)
+
+    def test_prefix_check_rejects_evidence_that_would_hide_a_contradiction(self):
+        def rows(rail):
+            return self.blocks(n=5, voltage=lambda c: 1.05 - .001 * min(c, 14), rail=rail)
+
+        def switching(c):
+            return "T" if c == 12 else "I" if c >= 58 else "O"
+
+        def check(trace):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "checkpoints.csv"
+                t.r3.write_csv(path, sustained.COLUMNS, [[r[c] for c in sustained.COLUMNS] for r in trace])
+                return prefix_check.check(path)
+
+        # Cycle 58, in the last block, leaves the rail of all three prefixes. The
+        # first is too short for a cycle-boundary call; the other two make one.
+        full = rows(switching)
+        call = "moving away between checkpoints, no reverse on final rail"
+        table, failures = check(full)
+        self.assertEqual(failures, [("u", "pos", call)] * 2)
+        self.assertEqual([r[2:8] for r in table], [[call, 3, 3, 2, 0, 2]])
+        # The cumulative inputs may repeat a trace, in any order.
+        self.assertEqual(check(full + full[::-1]), (table, failures))
+
+        # Without the last block the trace stops one block short of its request.
+        with self.assertRaisesRegex(ValueError, "incomplete successful trace"):
+            check(full[:-1])
+        with self.assertRaisesRegex(ValueError, "discontinuous"):
+            check(full[:2] + full[3:])
+        conflict = rows(lambda c: "T" if c == 12 else "O")[-1]
+        for trace in (full + [conflict], [conflict] + full):
+            with self.assertRaisesRegex(ValueError, "conflicting checkpoints"):
+                check(trace)
+        # A drive count that disagrees with the recorded duty cannot drop the trace.
+        with self.assertRaisesRegex(ValueError, "inconsistent PFD"):
+            check(full[:-1] + [dict(full[-1], bad_drive_cycles="1")])
+        # Consistent wrong drive and aborted runs make no prediction to test.
+        undriven = dict(full[-1], bad_drive_cycles="1", signed_pulses_min="0")
+        self.assertEqual(check(full[:-1] + [undriven]), ([], []))
+        self.assertEqual(check([dict(r, run_status="aborted") for r in full[:-1]]), ([], []))
 
     def test_nondecaying_resolved_tail_invalidates_the_time_bound(self):
         def voltage(c):

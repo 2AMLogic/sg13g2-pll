@@ -203,7 +203,8 @@ cmp W/prefix.csv corners/sustained-r13/prefix_check.csv
 
 The prefix check cuts every completed trace at each checkpoint boundary, grades
 the prefix and compares a settled call with the cycles recorded after the cut.
-It takes about half a minute and grades no trip.
+A completed trace that is short, conflicting or inconsistent stops it with an
+error. It takes one to two minutes and grades no trip.
 
 Its archive holds jobs `c11` and `t00`-`t02` (`50e6`), `h00`, `e00`, `e01`, `e03` and `e04`
 (`3.5e6`), each with `points.csv` for `ladder-build --points` and the flags
