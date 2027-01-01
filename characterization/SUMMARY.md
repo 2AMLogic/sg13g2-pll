@@ -2543,7 +2543,7 @@ the min/max.
 ### g2-lock-detector-current-ratio-pfd-cold-160us-and-measured-extreme-call
 
 - **PDK**: SG13G2
-- **Status**: current
+- **Status**: superseded
 - **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
 - **Context**: hand-written transistor netlist, pre-layout
 - **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -016 traces plus repeats of six widths at six -40 C res_wcs corners at 24.4 MHz (160 us) and of 12 assertion and release widths at six corners at 50 MHz (60-64 us) with --gear --pwl --trtol 1, one deck per phase-error sign. Each repeated width had one earlier, shorter run; the 50 MHz widths were listed by the RECORD-016 continuation screen. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
@@ -2559,6 +2559,26 @@ the min/max.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 297 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 | time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 3501 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
+### g2-lock-detector-current-ratio-pfd-planned-3mhz5-and-50mhz-widths-and-candidate-test
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -017 traces plus the 36 widths that RECORD-017 left unlaunched: four assertion and release widths at two corners at 50 MHz (60-68 us) and 32 release widths at 32 corners at 3.5 MHz (105-134 us), with --gear --pwl --trtol 1, one deck per phase-error sign. Each repeated width had one earlier, shorter run; the 50 MHz widths were listed by the RECORD-016 continuation screen and the 3.5 MHz widths by the measured-extreme candidate's screen of the RECORD-016 checkpoints. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell through the confirming interval. Exclude widths with opposing settled rails and grade the remaining endpoints using the matched rising delays. The grid table accepts the RECORD-013 cycle-boundary call and a bounded call using the actual checkpoint span (nominally 4 us) where adjacent two-cycle VWIN means show no resolved change (sustained.py replay --cycle-calls --checkpoint-drift). A margin relying on checkpoint drift requires measured decay and 40 us of bounded confirmation. The grid_record013_calls table applies the RECORD-013 calls to the same checkpoints. An opt-in measured-extreme call (sustained.py replay --measured-extreme) is published as a candidate grid beside these tables and is not a grid of record.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-018-planned-3mhz5-and-50mhz-widths-and-candidate-test.md` (sha256 `edbfb66d2eaa351200d600656bbac8b817b5ee3e4b9d0c4a36f07de92f43fbdc`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r18/trips.csv` (sha256 `216c011adb152c95c2dfd79e520fee9128b95bee01ac4244955c7487d8a33d64`)
+- **Table `grid_record013_calls`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r18/trips_record013_calls.csv` (sha256 `35437e37ae4d840b0856da8065df24c1478ea18e5501711cf85bad2707d96f27`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-r18/observations.csv` (sha256 `1e445d14cf32a717692d5cadeb1cea2207f96bb61aaa39a842efb3631f8ce525`)
+- **Note**: The 810-row qualification grid has 287 passes, 0 measured misses, 523 unresolved rows and 0 missing rows with the RECORD-013 cycle-boundary call and the opt-in RECORD-014 checkpoint-drift bounded call: 136 passes at 24.4 MHz and 151 at 50 MHz. Without the checkpoint-drift call the same checkpoints give 42 passes, 0 misses, 768 unresolved rows and 0 missing; under the RECORD-004 calls alone, 29, 0, 781 and 0. No call of the grid changed. Of 72 new decks 71 completed with a verified drive on every cycle and ended on the rail they started on; one aborted in ngspice and stays visible as an unsettled attempt. At 50 MHz the eight copies listed by the continuation screen all settled and the two rows it forecast both pass. At 3.5 MHz the 32 widths are the measured-extreme candidate's first test on traces it was not screened on: the grid's calls settle none of the 63 completed copies, the candidate settles 62 with resolved decay times of 9.1 to 21.6 us and 49.7 to 57.7 us recorded after the call, and refuses one for a resolved decay of 68.6 us above the 40 us bound, on one checkpoint interval in nineteen. Every copy that completed with a resolved decay of at most 40 us settled and no settled prefix is contradicted, with the candidate's guard or without it. The copies end 270 mV or more from the flipping threshold, so the test does not cover widths near the trip. The prefix check found none of 31,041 calls contradicted by its recorded continuation. The candidate grades nothing: its candidate grid has 366 passes, the first 62 at 3.5 MHz. 102 of the 134 widths that its screen lists remain unrun. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 293 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 3509 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
 ### g2-divider-repair
 

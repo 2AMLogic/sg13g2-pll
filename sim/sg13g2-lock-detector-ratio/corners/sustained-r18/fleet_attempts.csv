@@ -1,0 +1,5 @@
+job,fref_hz,decks,attempt,submitted_utc,ended_utc,fleet_job_id,outcome,withdrawn
+x27,5e+07,8,1,2027-01-01T20:32:01Z,2027-01-01T20:34:20Z,klt-sim-a8a60edc8a31,launched 2027-01-01T20:34:20Z; ran: 8 pass,no
+z00,3.5e+06,34,1,2027-01-01T20:32:23Z,2027-01-01T20:44:11Z,klt-sim-49e375a96f56,not launched: refused batch_no_capacity 5 times, the 600 s capacity wait exhausted,yes
+z00,3.5e+06,34,2,2027-01-01T20:44:53Z,2027-01-01T20:50:25Z,klt-sim-2518706bc055,refused batch_no_capacity once during the 600 s capacity wait, then launched 2027-01-01T20:50:13Z; ran: 1 error, 33 pass,no
+z01,3.5e+06,30,1,2027-01-01T20:44:55Z,2027-01-01T20:50:12Z,klt-sim-62d67180dbb5,refused batch_no_capacity once during the 600 s capacity wait, then launched 2027-01-01T20:49:57Z; ran: 30 pass,no
