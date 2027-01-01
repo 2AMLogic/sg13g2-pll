@@ -108,7 +108,7 @@
         "role": "testbench",
         "path": "sim/sg13cmos5l-lock-detector-window/testbench/run.sh",
         "passed": true,
-        "content_hash": "sha256:cdd769f2cec554810a359bb57c76afc04143ae59ac259a597efe7c0c2b4ba555"
+        "content_hash": "sha256:f7de9d9a1109ba199b019d5671b7fb2259fe692f01aaaac8d5fddf4d71990c49"
       },
       {
         "check": "present",
