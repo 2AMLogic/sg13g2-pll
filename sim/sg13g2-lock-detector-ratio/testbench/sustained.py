@@ -50,6 +50,10 @@ def periods(stream, copies, freq, expected_stop=None):
     points = []
     end = 1
     for line in stream:
+        # A deck killed at its time limit can leave its last row cut mid-number.
+        # Only an interrupted trace may drop it; a successful one must parse whole.
+        if expected_stop is None and not line.endswith("\n"):
+            break
         row = list(map(float, line.split()))
         if len(row) != len(header) or not all(map(math.isfinite, row)):
             raise ValueError("invalid solver sample")
