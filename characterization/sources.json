@@ -7423,9 +7423,9 @@
   },
   {
    "id": "g2-lock-detector-current-ratio-pfd-24mhz-gaps-and-longer-runs",
-   "section": "sg13g2",
+   "section": "superseded",
    "pdk": "SG13G2",
-   "status": "current",
+   "status": "superseded",
    "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
    "context": "hand-written transistor netlist, pre-layout",
    "conditions": "Cumulative SG13G2 grid: the RECORD-004 to -008 traces plus 24.4 MHz runs with --gear --pwl --trtol 1 (first attempts at further corners and new bracket-gap widths at 70 us, near-repeated widths at 120 us), both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
@@ -7479,6 +7479,65 @@
     "pvt-axes-partial"
    ],
    "record_sha256": "64a7bce6fc72f446a5119f9a86b94869d199c479fb7fc5119ed97deab48e3be5"
+  },
+  {
+   "id": "g2-lock-detector-current-ratio-pfd-3mhz5-first-attempts",
+   "section": "sg13g2",
+   "pdk": "SG13G2",
+   "status": "current",
+   "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
+   "context": "hand-written transistor netlist, pre-layout",
+   "conditions": "Cumulative SG13G2 grid: the RECORD-004 to -009 traces plus first attempts with --gear --pwl --trtol 1 at 134 corners at 3.5 MHz (80 us) and 6 at 24.4 MHz (70 us), both phase-error signs. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
+   "method": "Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.",
+   "record": "sim/sg13g2-lock-detector-ratio/records/RECORD-010-3mhz5-first-attempts.md",
+   "tables": [
+    {
+     "id": "grid",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-grid3p5/trips.csv",
+     "sha256": "6f16f6e63cb4c7f755d88f53588d510b49105e891692fd7d68d2f0ef3856a382"
+    },
+    {
+     "id": "points",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-grid3p5/observations.csv",
+     "sha256": "461ac0d245e7814bf7f76571d9a7a0ba66c757fed18ce8bfb1a586bb5484c208"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "grid",
+     "column": "sep_lo_ns",
+     "units": "ns",
+     "quantity": "lower bound on release minus assertion where both inner edges are measured",
+     "where": {
+      "method": "PFD_LADDER"
+     },
+     "coverage_columns": [
+      "fref_hz",
+      "sign"
+     ]
+    },
+    {
+     "table": "points",
+     "column": "confirmed_for_us",
+     "units": "us",
+     "quantity": "time from the supporting settling call to the end of its drive-verified trajectory",
+     "where": {
+      "settled": "1"
+     },
+     "coverage_columns": [
+      "fref_hz",
+      "sign"
+     ]
+    }
+   ],
+   "notes": [
+    "The 810-row qualification grid has 29 passes, 0 measured misses, 443 unresolved rows and 338 missing rows under the RECORD-004 settling rule. Every row has a sustained PFD attempt at 3.5 and 24.4 MHz; 264 rows at 50 MHz have none. At 3.5 MHz the release widths were placed too high (246 upper bounds, 2 lower) and no 125 C assertion bracket passes. DR-021 remains proposed."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "record_sha256": "89d7c00edd4932a5cfe97e94a879e66ff72b03c1f40c0a7487c865b0f2750722"
   },
   {
    "id": "g2-divider-repair",
