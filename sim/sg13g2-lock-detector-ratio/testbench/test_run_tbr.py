@@ -1225,6 +1225,76 @@ class SustainedTrace(unittest.TestCase):
         p = dict(zip(sustained.POINT, sustained.point(long, 3.3, VTH, 3e-5, **continuation_screen.CALLS)))
         self.assertEqual((p["settled"], p["evidence"]), (0, "no resolved decay on final rail"))
 
+    @staticmethod
+    def unlaunched_corner():
+        """Saved 50 MHz checkpoints of a corner whose two reruns never launched (RECORD-015 job x24)."""
+        tag, out = "mos_ff_res_typ_cap_typ_27_3V", []
+        for name in R14_SETS:
+            with gzip.open(t.HERE.parent / "corners" / name / "checkpoints.csv.gz", "rt", newline="") as fh:
+                header, *lines = fh.read().splitlines()
+            tag_col, freq_col = (header.split(",").index(c) for c in ("corner_tag", "fref_hz"))
+            out += [line for line in lines
+                    if line.split(",")[tag_col] == tag and float(line.split(",")[freq_col]) == 50e6]
+        return tag, "\n".join([header, *out, ""]).encode()
+
+    @staticmethod
+    def run_screen(*args):
+        with patch.object(sys, "argv", ["continuation_screen.py", *map(str, args)]), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            continuation_screen.main()
+
+    def test_continuation_screen_keeps_an_unlaunched_forecast_apart_from_measured_trips(self):
+        tag, data = self.unlaunched_corner()
+        with (t.HERE.parent / "corners/sustained-r15/unlaunched_points.csv").open() as fh:
+            self.assertEqual(sum(r["corner_tag"] == tag for r in csv.DictReader(fh)), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, out, points, trips, diff = (Path(tmp) / n for n in ("c.csv", "s.csv", "p.csv", "t.csv", "d.csv"))
+            saved.write_bytes(data)
+            self.run_screen(saved, out)
+            # The screen is the only file written. Its forecast pass sits beside the unresolved measured verdict.
+            self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"c.csv", "s.csv"})
+            with out.open() as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual([(r["start"], r["row_verdict"], r["row_if_confirmed"]) for r in rows if r["sign"] == "pos"],
+                             [("charged", "unresolved", "pass"), ("discharged", "unresolved", "pass")])
+            self.assertFalse(set(rows[0]) & {"verdict", "method", "a_grade", "d_grade", "sep_lo_ns"})
+            # The measured grid of the same checkpoints has no pass and neither missing edge.
+            sustained.replay(saved, points, trips, **continuation_screen.CALLS)
+            with trips.open() as fh:
+                grid = list(csv.DictReader(fh))
+            self.assertNotIn("pass", {r["verdict"] for r in grid})
+            row, = (r for r in grid if (r["corner_tag"], r["fref_hz"], r["sign"]) == (tag, "5e+07", "pos"))
+            self.assertEqual((row["a_hi_frac"], row["d_lo_frac"], row["sep_lo_ns"], row["verdict"]),
+                             ("NA", "NA", "NA", "unresolved"))
+            # Grid tools refuse the screen, and no option saves the regraded grid.
+            with self.assertRaisesRegex(ValueError, "different rows"):
+                sustained.changes(trips, out, diff)
+            with self.assertRaises(SystemExit):
+                self.run_screen(saved, out, "--grid", diff)
+            self.assertFalse(diff.exists())
+
+    def test_continuation_screen_does_not_overwrite_its_checkpoints(self):
+        data = self.unlaunched_corner()[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, soft, hard = (Path(tmp) / n for n in ("c.csv", "soft.csv", "hard.csv"))
+            saved.write_bytes(data)
+            soft.symlink_to(saved)
+            hard.hardlink_to(saved)
+            for out in (saved, soft, hard):
+                with self.subTest(out=out.name), self.assertRaisesRegex(ValueError, "must be distinct"):
+                    self.run_screen(saved, out)
+                self.assertEqual(saved.read_bytes(), data)
+
+    def test_continuation_screen_reads_checkpoints_without_a_final_newline(self):
+        data = self.unlaunched_corner()[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, whole, cut = (Path(tmp) / n for n in ("c.csv", "whole.csv", "cut.csv"))
+            saved.write_bytes(data)
+            self.run_screen(saved, whole)
+            saved.write_bytes(data.removesuffix(b"\n"))
+            self.run_screen(saved, cut)
+            self.assertEqual(cut.read_bytes(), whole.read_bytes())
+
     def test_checkpoint_margin_takes_the_drift_of_one_whole_block(self):
         call = sustained.CheckpointCall
 

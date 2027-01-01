@@ -274,7 +274,9 @@ command above still reproduces its table.
 open only for want of continuation, it appends whole checkpoints that repeat
 the last recorded VWIN mean and LOCK rail until the settling rule settles the
 trace, and regrades the grid with those assumed continuations. It is a forecast
-for placing runs. It writes no observation and grades no trip.
+for placing runs. It writes no observation or trip grid and grades no trip: each
+row's forecast verdict is in `row_if_confirmed`, beside the measured
+`row_verdict`.
 [continuation_forecast.csv](corners/sustained-r15/continuation_forecast.csv) is
 the screen of the checkpoints through RECORD-014, which this record's runs
 test. [continuation_screen.csv](corners/sustained-r15/continuation_screen.csv)
@@ -313,8 +315,7 @@ cmp W/reach.csv corners/sustained-r15/settle_reach.csv
 ```
 
 Replay without either option gives the grid under the RECORD-004 calls alone.
-Each continuation screen takes about a minute; `--grid` also writes the grid
-regraded with the assumed continuations. The prefix check and the margin
+Each continuation screen takes about a minute. The prefix check and the margin
 screen together take three to four minutes.
 
 Its archive holds jobs `x00`-`x23` and `x25` (`50e6`), each with `points.csv`

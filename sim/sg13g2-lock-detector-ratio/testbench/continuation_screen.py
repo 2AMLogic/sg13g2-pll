@@ -11,9 +11,11 @@ rule (with the RECORD-013 cycle-boundary call and the RECORD-014 checkpoint-drif
 then settles. It also regrades the grid with every such assumed continuation in place.
 
 The assumed continuation is a forecast for placing reruns. The screen reads saved
-checkpoints, writes no observation, grades no trip and runs no simulator.
+checkpoints, writes no observation or trip grid, grades no trip and runs no simulator.
+The regraded grid is never saved: it has the columns of a measured one, so its forecast
+passes could be counted as measured. Only its verdicts are reported, as row_if_confirmed.
 
-  continuation_screen.py <checkpoints.csv> <screen.csv> [--grid <trips-if-confirmed.csv>]
+  continuation_screen.py <checkpoints.csv> <screen.csv>
 
 One output row per screened sign-trace:
   ran_us            recorded run length
@@ -83,7 +85,7 @@ def verdicts(path):
         return {(r["corner_tag"], float(r["fref_hz"]), r["sign"]): r["verdict"] for r in csv.DictReader(fh)}
 
 
-def screen(path, grid_path=None):
+def screen(path):
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
     found, assumed = [], []
@@ -112,11 +114,10 @@ def screen(path, grid_path=None):
         with path.open(newline="") as fh:
             header = next(csv.reader(fh))
         with merged.open("a", newline="") as fh:
+            fh.write("\n")     # ends a last record saved without a newline; the reader skips a blank line
             csv.writer(fh, lineterminator="\n").writerows([row[c] for c in header] for row in assumed)
         sustained.replay(merged, points, then, **CALLS)
         before, after = verdicts(now), verdicts(then)
-        if grid_path:
-            shutil.copyfile(then, grid_path)
     return sorted([tag, "%g" % freq, *rest, before[tag, freq, rest[0]], after[tag, freq, rest[0]]]
                   for tag, freq, *rest in found), before, after
 
@@ -125,9 +126,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("checkpoints", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--grid", type=Path, help="also write the grid regraded with the assumed continuations")
     args = parser.parse_args()
-    rows, before, after = screen(args.checkpoints, args.grid)
+    if args.out.exists() and args.out.samefile(args.checkpoints):
+        raise ValueError("checkpoint and screen paths must be distinct")
+    rows, before, after = screen(args.checkpoints)
     bench.r3.write_csv(args.out, COLUMNS, rows)
     traces = Counter(r[1] for r in rows)
     for freq in bench.FREFS:
