@@ -1,0 +1,19 @@
+job,fref_hz,decks,attempt,submitted_utc,ended_utc,fleet_job_id,outcome,withdrawn
+v00,2.44e+07,12,1,2027-01-01T15:03:02Z,2027-01-01T15:29:23Z,klt-sim-612fca3d9094,refused batch_no_capacity once; the re-launch call then timed out after 900 s (batch_launch_unknown),yes
+x24,5e+07,12,1,2027-01-01T14:52:50Z,2027-01-01T15:10:31Z,klt-sim-a9aa65567500,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+x26,5e+07,12,1,2027-01-01T14:52:53Z,2027-01-01T15:04:05Z,klt-sim-634413a19b5d,refused batch_no_capacity (shared vCPU budget) after the 600 s capacity wait,yes
+x26,5e+07,12,2,2027-01-01T15:10:55Z,2027-01-01T15:28:56Z,klt-sim-bc07604198b1,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+x27,5e+07,8,1,2027-01-01T14:52:55Z,2027-01-01T15:10:25Z,klt-sim-d9cb2fa7b66b,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+y00,2.44e+07,12,1,2027-01-01T14:52:58Z,2027-01-01T15:10:52Z,klt-sim-d88e04cd6641,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+y00,2.44e+07,12,2,2027-01-01T15:21:57Z,2027-01-01T15:56:27Z,klt-sim-2fe47219fd64,ran: 12 pass,no
+y01,2.44e+07,12,1,2027-01-01T14:53:01Z,2027-01-01T15:04:45Z,klt-sim-7c9a7fe3d843,refused batch_no_capacity (shared vCPU budget) after the 600 s capacity wait,yes
+y01,2.44e+07,12,2,2027-01-01T15:10:58Z,2027-01-01T15:28:56Z,klt-sim-d5221252d86c,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+y01,2.44e+07,12,3,2027-01-01T15:30:49Z,2027-01-01T16:11:21Z,klt-sim-d9493844fa77,ran: 12 pass,no
+y02,2.44e+07,12,1,2027-01-01T14:53:05Z,2027-01-01T15:07:02Z,klt-sim-317eb565a7ef,refused batch_no_capacity (shared vCPU budget) after the 600 s capacity wait,yes
+y02,2.44e+07,12,2,2027-01-01T15:10:59Z,2027-01-01T15:28:54Z,klt-sim-a90c5da9f19f,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+y02,2.44e+07,12,3,2027-01-01T15:47:00Z,2027-01-01T16:15:22Z,klt-sim-e6ced906c01f,ran: 12 pass,no
+y03,2.44e+07,12,1,2027-01-01T14:53:07Z,2027-01-01T15:11:01Z,klt-sim-ac365511beab,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+y03,2.44e+07,12,2,2027-01-01T15:31:59Z,2027-01-01T16:05:39Z,klt-sim-f5fc2e411ed3,ran: 12 pass,no
+y04,2.44e+07,10,1,2027-01-01T14:53:11Z,2027-01-01T15:07:18Z,klt-sim-59b48f69af30,refused batch_no_capacity (shared vCPU budget) after the 600 s capacity wait,yes
+y04,2.44e+07,10,2,2027-01-01T15:11:00Z,2027-01-01T15:28:54Z,klt-sim-ad66557cf2c2,launch call timed out after 900 s with the outcome unknown (batch_launch_unknown),yes
+y04,2.44e+07,10,3,2027-01-01T15:50:06Z,2027-01-01T16:21:02Z,klt-sim-bb65f66bcbc2,ran: 10 pass,no

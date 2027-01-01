@@ -11,7 +11,14 @@ continuation: a passing checkpoint that is followed by a rail change would
 contradict the bound. The screen reads saved checkpoints, grades no trip and runs
 no simulator.
 
-  margin_screen.py <checkpoints.csv> <summary.csv>
+  margin_screen.py <checkpoints.csv> <summary.csv> [--measured-extreme]
+
+--measured-extreme screens a candidate margin, which no grade uses. The test above takes
+the two-cycle VWIN mean and allows for a worst-case ripple, i_max * t_ERR / C_WIN_MIN. The
+candidate takes the extreme that VWIN itself reached during the checkpoint, on the side of
+the flipping threshold, and allows the same projected travel and GUARD. The recorded
+bounds must be finite and enclose both two-cycle means and any per-cycle means.
+A checkpoint missing the extreme on the threshold side is left out.
 
 One output row per f_ref, corner class and continuation (holds or leaves the rail):
   flat_checkpoints  checkpoints screened, on `traces` sign-traces
@@ -24,6 +31,7 @@ One output row per f_ref, corner class and continuation (holds or leaves the rai
                     recorded time after the passing checkpoints
 """
 import argparse
+import math
 import statistics
 import sys
 from collections import defaultdict
@@ -39,7 +47,21 @@ COLUMNS = ["fref_hz", "corner_class", "continuation", "traces", "flat_checkpoint
            "max_pass_continuation_us"]
 
 
-def checkpoints(blocks, vsup, thresholds, imax):
+def measured_extreme(row, rail, v1, v2):
+    """Check both recorded bounds and return the one nearest the flipping threshold."""
+    low, high = (None if row[k] == "NA" else float(row[k]) for k in ("vwin_min_v", "vwin_max_v"))
+    means = [v1, v2]
+    cycles = row.get("cycle_vwin_avg_v", "NA")
+    if cycles != "NA":
+        means.extend(map(float, cycles.split()))
+    if not (all(map(math.isfinite, means))
+            and (low is None or -math.inf < low <= min(means))
+            and (high is None or max(means) <= high < math.inf)):
+        raise ValueError(f"inconsistent VWIN extrema for {row['unit_id']} at cycle {row['first_cycle']}")
+    return low if rail == "IN" else high
+
+
+def checkpoints(blocks, vsup, thresholds, imax, measured=False):
     """Yield (leaves the rail later, slack, mean margin, cycles recorded after) per screened checkpoint."""
     first = blocks[0]
     freq, frac = float(first["fref_hz"]), float(first["tau_frac"])
@@ -60,12 +82,18 @@ def checkpoints(blocks, vsup, thresholds, imax):
         call = sustained.CheckpointCall(int(row["end_cycle"]), rail, rail, rail, v2, v2 - v1, 0)
         test = sustained.checkpoint_margin(previous, call, frac, freq, thresholds, imax)
         previous = call
-        if test is not None:
-            margin = v2 - thresholds[1] if rail == "IN" else thresholds[0] - v2
-            yield any(r != rail for r in rails[k + 1:]), test[1], margin, stop - call.stop
+        extreme = measured_extreme(row, rail, v1, v2) if measured else None
+        if test is None or (measured and extreme is None):
+            continue
+        travel, slack = test
+        margin = v2 - thresholds[1] if rail == "IN" else thresholds[0] - v2
+        if measured:
+            reached = extreme - thresholds[1] if rail == "IN" else thresholds[0] - extreme
+            slack = reached - (travel + bench.GUARD)
+        yield any(r != rail for r in rails[k + 1:]), slack, margin, stop - call.stop
 
 
-def screen(path):
+def screen(path, measured=False):
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
     found = defaultdict(lambda: [0, []])
@@ -77,7 +105,7 @@ def screen(path):
         if whole["run_status"] != "pass" or whole["bad_drive_cycles"]:
             continue
         seen = set()
-        for leaves, slack, margin, cycles in checkpoints(blocks, cor[4], thresholds[tag], imax[tag]):
+        for leaves, slack, margin, cycles in checkpoints(blocks, cor[4], thresholds[tag], imax[tag], measured):
             key = freq, corner_class(cor), "leaves the rail" if leaves else "holds the rail"
             found[key][0] += key not in seen
             seen.add(key)
@@ -96,9 +124,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("checkpoints", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--measured-extreme", action="store_true",
+                        help="screen the candidate margin taken from the measured VWIN extreme of each checkpoint")
     args = parser.parse_args()
-    rows = screen(args.checkpoints)
-    bench.r3.write_csv(args.out, COLUMNS, rows)
+    with sustained.screen_output(args.checkpoints, args.out) as out:
+        rows = screen(args.checkpoints, args.measured_extreme)
+        bench.r3.write_csv(out, COLUMNS, rows)
     for continuation in ("holds the rail", "leaves the rail"):
         sub = [r for r in rows if r[2] == continuation]
         print("%s: %d flat checkpoints, %d pass the margin test" % (
