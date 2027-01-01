@@ -15,6 +15,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import continuation_screen  # noqa: E402
 import margin_screen  # noqa: E402
 import prefix_check  # noqa: E402
 import run_tbr as t  # noqa: E402
@@ -37,6 +38,17 @@ VTH = (1.9, 1.3)          # rising, falling
 R14_DRIFT_CALLS, R14_MARGIN_CALLS = 183, 51
 R14_PREFIX_DRIFT_CALLS = {"cold other": 133, "cold res_wcs": 76, "other": 743}
 R14_LEAVING_CHECKPOINTS, R14_PASSING_CHECKPOINTS, R14_CLOSEST_SLACK_V = 65, 17412, -0.0592
+R14_SETS = ("sustained-hot50", "sustained-hot-gear", "sustained-gear-r7", "sustained-grid24", "sustained-grid24b",
+            "sustained-grid3p5", "sustained-grid50", "sustained-cover50", "sustained-r13", "sustained-r14")
+# RECORD-015 counts, from the committed corners/sustained-r15 tables.
+R15_PASSES_50MHZ = 143
+R15_RERUN_CORNERS, R15_RERUN_WIDTHS, R15_UNLAUNCHED_WIDTHS = 73, 146, 16
+R15_EVIDENCE = {("pass", "1", "checkpoint-drift bounded call confirmed over 40 us"): 219,
+                ("pass", "1", "bounded call confirmed over 40 us"): 63,
+                ("pass", "1", "bounded call confirmed over 40 us, final margin by checkpoint drift"): 10}
+R15_FORECAST = {"pass": 151, "unresolved": 90}
+R15_PREFIX_DRIFT_CALLS = {"cold other": 157, "cold res_wcs": 76, "other": 1077}
+R15_LEAVING_CHECKPOINTS, R15_PASSING_CHECKPOINTS, R15_CLOSEST_SLACK_V = 65, 21056, -0.0592
 
 
 def state_of(g, rule="bounded"):
@@ -683,6 +695,140 @@ class SustainedTrace(unittest.TestCase):
             reach = [float(r["reach_low_frac"]) for r in csv.DictReader(fh) if r["trip"] == "release"]
         self.assertLessEqual(max(reach), t.MAX_BRACKET)
 
+    def test_r15_grids_replay_and_every_new_pass_is_a_50mhz_row_under_the_checkpoint_drift_call(self):
+        corners = t.HERE.parent / "corners"
+        new = corners / "sustained-r15"
+        with tempfile.TemporaryDirectory() as tmp:
+            r14, merged, points, trips, old, diff = (Path(tmp) / n for n in
+                                                     ("r14.csv", "all.csv", "p.csv", "t.csv", "o.csv", "d.csv"))
+            data = (corners / "sustained/checkpoints.csv").read_bytes()
+            for name in R14_SETS:
+                with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as fh:
+                    data += fh.read().split(b"\n", 1)[1]
+            r14.write_bytes(data)
+            with gzip.open(new / "checkpoints.csv.gz", "rb") as fh:
+                merged.write_bytes(data + fh.read().split(b"\n", 1)[1])
+            sustained.replay(merged, points, trips, cycle_calls=True, checkpoint_drift=True)
+            self.assertEqual(points.read_bytes(), (new / "observations.csv").read_bytes())
+            self.assertEqual(trips.read_bytes(), (new / "trips.csv").read_bytes())
+            sustained.replay(merged, points, old, cycle_calls=True)
+            self.assertEqual(old.read_bytes(), (new / "trips_record013_calls.csv").read_bytes())
+            sustained.changes(old, trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "checkpoint_drift_changes.csv").read_bytes())
+            sustained.changes(corners / "sustained-r14/trips.csv", trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "new_run_changes.csv").read_bytes())
+            # The RECORD-004 calls alone, the default replay, on the same checkpoints.
+            sustained.replay(merged, points, old)
+            with old.open() as fh:
+                default = Counter(r["verdict"] for r in csv.DictReader(fh))
+            # The forecast that placed the reruns is the screen of the checkpoints through RECORD-014.
+            t.r3.write_csv(diff, continuation_screen.COLUMNS, continuation_screen.screen(r14)[0])
+            self.assertEqual(diff.read_bytes(), (new / "continuation_forecast.csv").read_bytes())
+
+        def verdicts(name):
+            with (new / name).open() as fh:
+                return Counter((r["fref_hz"], r["verdict"]) for r in csv.DictReader(fh))
+
+        # Without the checkpoint-drift call the new runs change no verdict: no 50 MHz row passes.
+        self.assertEqual(default, {"pass": 29, "unresolved": 781})
+        self.assertEqual(verdicts("trips_record013_calls.csv"),
+                         {("3.5e+06", "unresolved"): 270, ("2.44e+07", "pass"): 41,
+                          ("2.44e+07", "unresolved"): 229, ("5e+07", "unresolved"): 270})
+        self.assertEqual(verdicts("trips.csv"),
+                         {("3.5e+06", "unresolved"): 270, ("2.44e+07", "pass"): 108, ("2.44e+07", "unresolved"): 162,
+                          ("5e+07", "pass"): R15_PASSES_50MHZ, ("5e+07", "unresolved"): 270 - R15_PASSES_50MHZ})
+        # The new runs add edges and passes at 50 MHz only. They remove no edge and produce no miss.
+        with (new / "new_run_changes.csv").open() as fh:
+            moved = list(csv.DictReader(fh))
+        self.assertEqual({r["fref_hz"] for r in moved}, {"5e+07"})
+        self.assertFalse([r for r in moved if r["after"] in ("NA", "0", "miss", "missing")])
+        self.assertEqual(Counter((r["before"], r["after"]) for r in moved if r["column"] == "verdict"),
+                         {("unresolved", "pass"): R15_PASSES_50MHZ})
+        # Every pass keeps both brackets in band and at most 1% wide, with the separation, floor and rail flags set.
+        limit = Decimal(str(t.MAX_BRACKET))
+        with (new / "trips.csv").open() as fh:
+            passes = [r for r in csv.DictReader(fh) if r["verdict"] == "pass"]
+        for r in passes:
+            self.assertEqual((r["a_grade"], r["d_grade"], r["floor"], r["hys_ok"], r["steady"], r["reach"]),
+                             ("pass", "pass", "1", "1", "1", "1"))
+            for p in ("a", "d"):
+                self.assertLessEqual(Decimal(r[f"{p}_hi_frac"]) - Decimal(r[f"{p}_lo_frac"]), limit)
+            self.assertGreaterEqual(float(r["sep_lo_ns"]), float(r["sep_limit_ns"]))
+
+    def test_r15_reruns_are_the_forecast_widths_and_settle_as_forecast(self):
+        new = t.HERE.parent / "corners/sustained-r15"
+        with (new / "continuation_forecast.csv").open() as fh:
+            forecast = [r for r in csv.DictReader(fh) if r["fref_hz"] == "5e+07"]
+        self.assertEqual(Counter((r["fref_hz"], r["needed_us"] != "NA") for r in forecast), {("5e+07", True): 428})
+        rows = {(r["corner_tag"], r["sign"]): r["row_if_confirmed"] for r in forecast}
+        self.assertEqual(Counter(rows.values()), R15_FORECAST)
+        # Planned: every width open for continuation at a corner with a row forecast to pass, on both signs.
+        chosen = {tag for (tag, _), verdict in rows.items() if verdict == "pass"}
+        needed = {}
+        for r in forecast:
+            if r["corner_tag"] in chosen:
+                key = r["corner_tag"], r["start"], r["tau_frac"]
+                needed[key] = max(needed.get(key, 0), float(r["needed_us"]))
+        # Three withdrawn jobs left the widths of eight corners unlaunched. Each has one row forecast to pass.
+        with (new / "unlaunched_points.csv").open() as fh:
+            unlaunched = {(r["corner_tag"], t.STARTS[r["start"]][0], "%.5f" % float(r["tau_frac"]))
+                          for r in csv.DictReader(fh)}
+        self.assertTrue(unlaunched < set(needed))
+        self.assertEqual(len(unlaunched), R15_UNLAUNCHED_WIDTHS)
+        for tag in {key[0] for key in unlaunched}:
+            self.assertEqual(sorted(rows[tag, sign] for sign in ("neg", "pos")), ["pass", "unresolved"])
+        needed = {key: us for key, us in needed.items() if key not in unlaunched}
+        self.assertEqual((len({key[0] for key in needed}), len(needed)), (R15_RERUN_CORNERS, R15_RERUN_WIDTHS))
+        with gzip.open(new / "checkpoints.csv.gz", "rt", newline="") as fh:
+            traces = {(r["corner_tag"], r["start"], r["tau_frac"], r["sign"]): (r["deck_sha256"], float(r["tstop_s"]))
+                      for r in csv.DictReader(fh)}
+        self.assertEqual(set(traces), {(*key, sign) for key in needed for sign in ("neg", "pos")})
+        # Each ran at least one 4 us checkpoint beyond the forecast length.
+        self.assertGreaterEqual(min(stop * 1e6 - needed[key[:3]] for key, (_, stop) in traces.items()), 3.99)
+        decks = {(deck, key[3]) for key, (deck, _) in traces.items()}
+        with (new / "observations.csv").open() as fh:
+            runs = [r for r in csv.DictReader(fh) if (r["deck_sha256"], r["sign"]) in decks]
+        self.assertEqual(len(runs), len(traces))
+        self.assertEqual(Counter((r["run_status"], r["settled"], r["evidence"]) for r in runs), R15_EVIDENCE)
+        settled = [r for r in runs if r["settled"] == "1"]
+        self.assertEqual({(r["rail_switches"], r["bad_drive_cycles"], r["contradicted_calls"]) for r in settled},
+                         {("0", "0", "0")})
+        self.assertEqual({(r["start"], r["state"]) for r in settled}, {("discharged", "OUT"), ("charged", "IN")})
+        self.assertLessEqual(max(float(r["max_effective_tau_us"]) for r in settled), 40)
+        self.assertGreaterEqual(min(float(r["confirmed_for_us"]) for r in settled), 40)
+        # A row forecast to pass passes when its widths were rerun and all of them settle, and only then.
+        with (new / "trips.csv").open() as fh:
+            grid = {(r["corner_tag"], r["sign"]): r["verdict"] for r in csv.DictReader(fh) if r["fref_hz"] == "5e+07"}
+        rerun = {key[0] for key in needed}
+        open_rows = {(r["corner_tag"], r["sign"]) for r in runs if r["settled"] != "1"}
+        for key, verdict in rows.items():
+            with self.subTest(row=key):
+                self.assertEqual(grid[key] == "pass", verdict == "pass" and key[0] in rerun and key not in open_rows)
+        self.assertEqual(sum(v == "pass" for v in grid.values()), R15_PASSES_50MHZ)
+
+    def test_r15_screens_find_no_contradicted_call_and_no_passing_copy_that_later_switches(self):
+        new = t.HERE.parent / "corners/sustained-r15"
+        with (new / "prefix_check.csv").open() as fh:
+            checks = list(csv.DictReader(fh))
+        self.assertEqual({r["contradicted"] for r in checks}, {"0"})
+        drift = Counter()
+        for r in checks:
+            if "checkpoint drift" in r["call"].replace("-", " "):
+                drift[r["corner_class"]] += int(r["calls"])
+        # The reruns add no -40 C res_wcs corner, so that class keeps its RECORD-014 count.
+        self.assertEqual(drift, R15_PREFIX_DRIFT_CALLS)
+        self.assertEqual(drift["cold res_wcs"], R14_PREFIX_DRIFT_CALLS["cold res_wcs"])
+        with (new / "margin_screen.csv").open() as fh:
+            screen = list(csv.DictReader(fh))
+        leaving = [r for r in screen if r["continuation"] == "leaves the rail"]
+        self.assertEqual((sum(int(r["flat_checkpoints"]) for r in leaving), {r["pass_margin"] for r in leaving}),
+                         (R15_LEAVING_CHECKPOINTS, {"0"}))
+        self.assertEqual(max(float(r["max_slack_v"]) for r in leaving), R15_CLOSEST_SLACK_V)
+        self.assertEqual(sum(int(r["pass_margin"]) for r in screen), R15_PASSING_CHECKPOINTS)
+        with (new / "settle_reach.csv").open() as fh:
+            reach = [float(r["reach_low_frac"]) for r in csv.DictReader(fh) if r["trip"] == "release"]
+        self.assertLessEqual(max(reach), t.MAX_BRACKET)
+
     def test_r13_prefix_check_coverage_at_cold_high_resistance_corners(self):
         with (t.HERE.parent / "corners/sustained-r13/prefix_check.csv").open() as fh:
             checks = list(csv.DictReader(fh))
@@ -1043,6 +1189,111 @@ class SustainedTrace(unittest.TestCase):
                     self.assertEqual((p["settled"], p["confirmed_for_us"]), (0, "NA"))
                     self.assertEqual(p["evidence"], "settling call lacks confirming continuation" if n == 3
                                      else "no resolved decay on final rail")
+
+    def test_continuation_screen_finds_the_shortest_run_that_confirms_a_held_rail(self):
+        def rows(n):
+            return self.blocks(n=n, voltage=lambda c: 1.565 - .3 * math.exp(-c / 3.5e6 / 12e-6))
+
+        def graded(blocks):
+            return dict(zip(sustained.POINT, sustained.point(blocks, 3.3, VTH, 3e-5, **continuation_screen.CALLS)))
+
+        short = rows(24)
+        saved = [dict(r) for r in short]
+        self.assertEqual(graded(short)["evidence"], continuation_screen.OPEN)
+        # The call at 68 us needs 40 us of continuation: 27 checkpoints of 4 us, three more than recorded.
+        assumed = continuation_screen.needed(short, 3.3, VTH, 3e-5)
+        self.assertEqual((len(assumed), graded(assumed)["settled"], graded(assumed)["confirmed_for_us"]), (27, 1, "40"))
+        self.assertEqual(graded(continuation_screen.extended(short, 2))["evidence"], continuation_screen.OPEN)
+        # A measured run of that length settles by the same call.
+        self.assertEqual((graded(rows(27))["settled"], graded(rows(27))["confirmed_for_us"]), (1, "40"))
+        # Assumed checkpoints are marked, restate the stop and leave the recorded trace alone.
+        self.assertEqual(short, saved)
+        mark = continuation_screen.ASSUMED
+        self.assertEqual({(r["deck_sha256"], r["trace_sha256"], r["tstop_s"]) for r in assumed},
+                         {(short[0]["deck_sha256"] + mark, "trace" + mark, repr((27 * 14 + 1) / 3.5e6))})
+        self.assertEqual([r["cycle_lock_rails"] for r in assumed[24:]], ["O" * 14] * 3)
+        self.assertEqual({r["vwin_final_avg_v"] for r in assumed[23:]}, {short[-1]["vwin_final_avg_v"]})
+
+    def test_continuation_screen_cannot_confirm_a_copy_without_a_measured_decay(self):
+        # Motion stops between checkpoints and leaves no decay to time. Holding the rail
+        # for 40 us more ends as "no resolved decay on final rail", so no run length is forecast.
+        rows = self.blocks(n=3, voltage=lambda c: 1.565 + .001 * max(0, 8 - c))
+        p = dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5, **continuation_screen.CALLS)))
+        self.assertEqual(p["evidence"], continuation_screen.OPEN)
+        self.assertIsNone(continuation_screen.needed(rows, 3.3, VTH, 3e-5))
+        long = continuation_screen.extended(rows, 11)
+        p = dict(zip(sustained.POINT, sustained.point(long, 3.3, VTH, 3e-5, **continuation_screen.CALLS)))
+        self.assertEqual((p["settled"], p["evidence"]), (0, "no resolved decay on final rail"))
+
+    @staticmethod
+    def unlaunched_corner():
+        """Saved 50 MHz checkpoints of a corner whose two reruns never launched (RECORD-015 job x24)."""
+        tag, out = "mos_ff_res_typ_cap_typ_27_3V", []
+        for name in R14_SETS:
+            with gzip.open(t.HERE.parent / "corners" / name / "checkpoints.csv.gz", "rt", newline="") as fh:
+                header, *lines = fh.read().splitlines()
+            tag_col, freq_col = (header.split(",").index(c) for c in ("corner_tag", "fref_hz"))
+            out += [line for line in lines
+                    if line.split(",")[tag_col] == tag and float(line.split(",")[freq_col]) == 50e6]
+        return tag, "\n".join([header, *out, ""]).encode()
+
+    @staticmethod
+    def run_screen(*args):
+        with patch.object(sys, "argv", ["continuation_screen.py", *map(str, args)]), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            continuation_screen.main()
+
+    def test_continuation_screen_keeps_an_unlaunched_forecast_apart_from_measured_trips(self):
+        tag, data = self.unlaunched_corner()
+        with (t.HERE.parent / "corners/sustained-r15/unlaunched_points.csv").open() as fh:
+            self.assertEqual(sum(r["corner_tag"] == tag for r in csv.DictReader(fh)), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, out, points, trips, diff = (Path(tmp) / n for n in ("c.csv", "s.csv", "p.csv", "t.csv", "d.csv"))
+            saved.write_bytes(data)
+            self.run_screen(saved, out)
+            # The screen is the only file written. Its forecast pass sits beside the unresolved measured verdict.
+            self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"c.csv", "s.csv"})
+            with out.open() as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual([(r["start"], r["row_verdict"], r["row_if_confirmed"]) for r in rows if r["sign"] == "pos"],
+                             [("charged", "unresolved", "pass"), ("discharged", "unresolved", "pass")])
+            self.assertFalse(set(rows[0]) & {"verdict", "method", "a_grade", "d_grade", "sep_lo_ns"})
+            # The measured grid of the same checkpoints has no pass and neither missing edge.
+            sustained.replay(saved, points, trips, **continuation_screen.CALLS)
+            with trips.open() as fh:
+                grid = list(csv.DictReader(fh))
+            self.assertNotIn("pass", {r["verdict"] for r in grid})
+            row, = (r for r in grid if (r["corner_tag"], r["fref_hz"], r["sign"]) == (tag, "5e+07", "pos"))
+            self.assertEqual((row["a_hi_frac"], row["d_lo_frac"], row["sep_lo_ns"], row["verdict"]),
+                             ("NA", "NA", "NA", "unresolved"))
+            # Grid tools refuse the screen, and no option saves the regraded grid.
+            with self.assertRaisesRegex(ValueError, "different rows"):
+                sustained.changes(trips, out, diff)
+            with self.assertRaises(SystemExit):
+                self.run_screen(saved, out, "--grid", diff)
+            self.assertFalse(diff.exists())
+
+    def test_continuation_screen_does_not_overwrite_its_checkpoints(self):
+        data = self.unlaunched_corner()[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, soft, hard = (Path(tmp) / n for n in ("c.csv", "soft.csv", "hard.csv"))
+            saved.write_bytes(data)
+            soft.symlink_to(saved)
+            hard.hardlink_to(saved)
+            for out in (saved, soft, hard):
+                with self.subTest(out=out.name), self.assertRaisesRegex(ValueError, "must be distinct"):
+                    self.run_screen(saved, out)
+                self.assertEqual(saved.read_bytes(), data)
+
+    def test_continuation_screen_reads_checkpoints_without_a_final_newline(self):
+        data = self.unlaunched_corner()[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, whole, cut = (Path(tmp) / n for n in ("c.csv", "whole.csv", "cut.csv"))
+            saved.write_bytes(data)
+            self.run_screen(saved, whole)
+            saved.write_bytes(data.removesuffix(b"\n"))
+            self.run_screen(saved, cut)
+            self.assertEqual(cut.read_bytes(), whole.read_bytes())
 
     def test_checkpoint_margin_takes_the_drift_of_one_whole_block(self):
         call = sustained.CheckpointCall
