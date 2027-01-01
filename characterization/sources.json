@@ -7659,9 +7659,9 @@
   },
   {
    "id": "g2-lock-detector-current-ratio-pfd-missing-rows-and-cycle-calls",
-   "section": "sg13g2",
+   "section": "superseded",
    "pdk": "SG13G2",
-   "status": "current",
+   "status": "superseded",
    "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
    "context": "hand-written transistor netlist, pre-layout",
    "conditions": "Cumulative SG13G2 grid: the RECORD-004 to -012 traces plus release widths at 3.5 MHz (80-120 us) and release and assertion widths at 50 MHz (48 us) with --pwl --trtol 1, one deck per phase-error sign. The new 3.5 MHz decks and 16 of the 50 MHz decks use --gear; 28 decks at 50 MHz use trapezoidal integration. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
@@ -7720,6 +7720,70 @@
     "pvt-axes-partial"
    ],
    "record_sha256": "ad52a03a2c02309f03311791c9a9299c53c0ee1297df47a2523b04dc6f19b07e"
+  },
+  {
+   "id": "g2-lock-detector-current-ratio-pfd-checkpoint-drift-and-unlaunched-widths",
+   "section": "sg13g2",
+   "pdk": "SG13G2",
+   "status": "current",
+   "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
+   "context": "hand-written transistor netlist, pre-layout",
+   "conditions": "Cumulative SG13G2 grid: the RECORD-004 to -013 traces plus two release widths per corner at 63 corners at 3.5 MHz (120 us) and assertion and release widths at three worst corners at 50 MHz (80-100 us) with --gear --pwl --trtol 1, one deck per phase-error sign. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
+   "method": "Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell through the confirming interval. Exclude widths with opposing settled rails and grade the remaining endpoints using the matched rising delays. The grid table accepts the RECORD-013 cycle-boundary call and a bounded call using the actual checkpoint span (nominally 4 us) where adjacent two-cycle VWIN means show no resolved change (sustained.py replay --cycle-calls --checkpoint-drift). A margin relying on checkpoint drift requires measured decay and 40 us of bounded confirmation. The grid_record013_calls table applies the RECORD-013 calls to the same checkpoints.",
+   "record": "sim/sg13g2-lock-detector-ratio/records/RECORD-014-checkpoint-drift-call-and-unlaunched-widths.md",
+   "tables": [
+    {
+     "id": "grid",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-r14/trips.csv",
+     "sha256": "824d002b15094d78ab82492031d96a863245e7fd73b1c3199546a122a1a0cb51"
+    },
+    {
+     "id": "grid_record013_calls",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-r14/trips_record013_calls.csv",
+     "sha256": "0d8da700c0760a4ad4dff22d3245e0b7148c2604a0429e0e6879a24d43206c4c"
+    },
+    {
+     "id": "points",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-r14/observations.csv",
+     "sha256": "82b76826235f098864519a0feee9b8e3a8c5f2407e3e1099e628b20c37352d1e"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "grid",
+     "column": "sep_lo_ns",
+     "units": "ns",
+     "quantity": "lower bound on release minus assertion where both inner edges are measured",
+     "where": {
+      "method": "PFD_LADDER"
+     },
+     "coverage_columns": [
+      "fref_hz",
+      "sign"
+     ]
+    },
+    {
+     "table": "points",
+     "column": "confirmed_for_us",
+     "units": "us",
+     "quantity": "time from the supporting settling call to the end of its drive-verified trajectory",
+     "where": {
+      "settled": "1"
+     },
+     "coverage_columns": [
+      "fref_hz",
+      "sign"
+     ]
+    }
+   ],
+   "notes": [
+    "The 810-row qualification grid has 108 passes, 0 measured misses, 702 unresolved rows and 0 missing rows with the RECORD-013 cycle-boundary call and the opt-in checkpoint-drift bounded call. Without the checkpoint-drift call the same checkpoints give 41 passes, 0 misses, 769 unresolved rows and 0 missing; under the RECORD-004 calls alone, 29, 0, 781 and 0. Every pass is at 24.4 MHz. The checkpoint-drift call is tested only against the traces it grades: the prefix check found none of 30,133 calls contradicted by its recorded continuation, and no checkpoint that passes the margin test is followed by a rail change within recorded time (134 us at most). It is not validated beyond recorded time and the 40 us decay bound is still assumed. All five fleet jobs returned. DR-021 remains proposed."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "record_sha256": "21427c4d1910b0da1b9d43b7fd125df000c23d0eddbaed8f2b306b91551c03ab"
   },
   {
    "id": "g2-divider-repair",

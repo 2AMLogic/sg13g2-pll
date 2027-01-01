@@ -7,7 +7,10 @@ travel + ripple + GUARD. This screen reads saved checkpoints, fits the slope of
 the converged VWIN mean against width, and divides the required margin by it.
 It grades no trip and runs no simulator.
 
-  settle_reach.py <checkpoints.csv> <reach.csv>
+  settle_reach.py <checkpoints.csv> <reach.csv> [--checkpoint-drift]
+
+--checkpoint-drift estimates travel at the floor for a nominal checkpoint
+(4 us rounded to whole cycles). Replay uses each block's actual duration.
 
 Per corner, f_ref and trip with two or more converged, non-switching widths:
   reach_frac        required margin / |slope|: distance in T_ref from the width
@@ -23,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_tbr as bench  # noqa: E402
+import sustained  # noqa: E402
 
 # The rail that a copy holds when it has not switched, by start.
 UNSWITCHED = {"discharged": "OUT", "charged": "IN"}
@@ -32,9 +36,10 @@ COLUMNS = ["corner_tag", "fref_hz", "trip", "widths", "width_lo", "width_hi", "s
            "required_margin_v", "ripple_pp_v", "reach_frac", "reach_low_frac"]
 
 
-def required_margin(imax, frac, freq):
-    """The smallest margin copy_state can accept: travel at its DRIFT_RES floor."""
-    return bench.DRIFT_RES * bench.TAU_MAX * freq / 2 + imax * (frac / freq) / bench.C_WIN_MIN + bench.GUARD
+def required_margin(imax, frac, freq, checkpoint_drift=False):
+    """Margin at DRIFT_RES over two cycles or one nominal checkpoint."""
+    span = max(4, round(freq * sustained.CHECKPOINT_S)) if checkpoint_drift else 2
+    return bench.DRIFT_RES * bench.TAU_MAX * freq / span + imax * (frac / freq) / bench.C_WIN_MIN + bench.GUARD
 
 
 def converged(rows):
@@ -61,7 +66,7 @@ def converged(rows):
     return out
 
 
-def reach(points, vth, imax, freq, start):
+def reach(points, vth, imax, freq, start, checkpoint_drift=False):
     """One fit, or None. The slope comes from the extreme widths."""
     widths = sorted(points)
     if len(widths) < 2 or widths[-1] - widths[0] < MIN_SPAN:
@@ -73,17 +78,17 @@ def reach(points, vth, imax, freq, start):
     near = widths[-1] if start == "charged" else widths[0]
     threshold = vth[1] if start == "charged" else vth[0]
     trip = near + (threshold - points[near][0]) / slope
-    margin = required_margin(imax, trip, freq)
+    margin = required_margin(imax, trip, freq, checkpoint_drift)
     ripple = points[near][1]
     return [len(widths), widths[0], widths[-1], "%.4g" % slope, "%.4g" % margin, "%.4g" % ripple,
             "%.5f" % (margin / -slope), "%.5f" % (max(0., margin - ripple) / -slope)]
 
 
-def table(rows):
+def table(rows, checkpoint_drift=False):
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
     out = []
     for (tag, freq, start), points in sorted(converged(rows).items()):
-        fit = reach(points, thresholds[tag], imax[tag], freq, start)
+        fit = reach(points, thresholds[tag], imax[tag], freq, start, checkpoint_drift)
         if fit:
             out.append([tag, "%g" % freq, "assertion" if start == "discharged" else "release", *fit])
     return out
@@ -93,9 +98,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--checkpoint-drift", action="store_true",
+                        help="use the travel floor of the RECORD-014 checkpoint-drift bounded call")
     args = parser.parse_args()
     with args.trace.open() as fh:
-        rows = table(csv.DictReader(fh))
+        rows = table(csv.DictReader(fh), args.checkpoint_drift)
     bench.r3.write_csv(args.out, COLUMNS, rows)
     for freq in bench.FREFS:
         for trip in ("assertion", "release"):

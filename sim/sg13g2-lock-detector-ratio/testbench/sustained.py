@@ -219,6 +219,7 @@ class CheckpointCall(NamedTuple):
     mean: float
     away: float
     bounded: int
+    travel: float = None   # V: projected travel, when the checkpoint drift bounded this call
 
 
 def decay_times(calls, freq):
@@ -316,7 +317,9 @@ def travel_excess(calls, freq, pairs, rails):
             continue
         direction = -1 if call.rail == "IN" else 1
         approach = max(0., direction * (worst_after[call.stop] - call.mean))
-        projected = max(abs(call.away), bench.DRIFT_RES) * bench.TAU_MAX * freq / 2
+        projected = call.travel
+        if projected is None:
+            projected = max(abs(call.away), bench.DRIFT_RES) * bench.TAU_MAX * freq / 2
         excess[i] = approach - projected
     return excess
 
@@ -343,6 +346,9 @@ def confirm_final_rail(calls, pairs, taus, excess, freq, rails=None):
 
     With `rails`, a moving-away call may also fall between checkpoints (cycle_call)."""
     final = calls[-1]
+    # A final margin gained only through checkpoint drift needs a bounded
+    # forecast with measured decay and 40 us of confirmation on this rail.
+    allow_moving_away = final.travel is None
     first = 1 + max((i for i, c in enumerate(calls) if c.rail != final.rail), default=-1)
     # A mixed block can issue a drift call when its final four cycles are
     # clean. Every subsequent full block must be on the same rail.
@@ -361,17 +367,21 @@ def confirm_final_rail(calls, pairs, taus, excess, freq, rails=None):
     decay_ok = bool(tail_taus) and max(tail_taus) <= bench.TAU_MAX
     horizon = round(bench.TAU_MAX * freq)
     for i, call in enumerate(calls[first_call:-1], first_call):
-        if call.away > bench.DRIFT_RES and call.stop >= last_reverse:
+        if allow_moving_away and call.away > bench.DRIFT_RES and call.stop >= last_reverse:
             return "moving away, sustained rail", call.stop
         if (decay_ok and not overshoot and i in excess and call.bounded
                 and final.stop - call.stop >= horizon):
+            if call.travel is not None:
+                return "checkpoint-drift bounded call confirmed over 40 us", call.stop
+            if final.travel is not None:
+                return "bounded call confirmed over 40 us, final margin by checkpoint drift", call.stop
             return "bounded call confirmed over 40 us", call.stop
     # The continuation is at least the final block, as for a checkpoint call.
-    if rails is not None and len(calls) > 1:
+    if allow_moving_away and rails is not None and len(calls) > 1:
         stop = cycle_call(final, pairs, rails, last_reverse, calls[-2].stop)
         if stop is not None:
             return "moving away between checkpoints, no reverse on final rail", stop
-    if any(c.away > bench.DRIFT_RES for c in calls[first_call:-1]):
+    if allow_moving_away and any(c.away > bench.DRIFT_RES for c in calls[first_call:-1]):
         return "moving-away call followed by reverse drift", None
     if overshoot:
         return "40 us travel projection exceeded", None
@@ -397,7 +407,28 @@ def stationary(volts, rails, freq):
     return max(tail) - min(tail) <= bench.DRIFT_RES and rails[-horizon:] in ("I" * horizon, "O" * horizon)
 
 
-def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False):
+def checkpoint_margin(previous, call, frac, freq, thresholds, imax):
+    """Rule (b) of run_tbr with its drift resolved over one checkpoint (RECORD-014).
+
+    Rule (b) bounds the travel left to a relaxation of time constant at most TAU_MAX
+    by the change d that VWIN made over a span D: at most d * TAU_MAX / D. run_tbr
+    takes d between adjacent two-cycle means, D = 2 T_ref, so the DRIFT_RES floor
+    stands for 100 mV at 50 MHz. When those means show no resolved change, the
+    two-cycle mean that closed the previous checkpoint gives d over the whole block.
+
+    Returns (projected travel, margin left after travel, ripple and GUARD) in volts,
+    or None unless this block and the one before it each held the same clean rail."""
+    if (previous is None or call.rail not in ("IN", "OUT") or previous.rail != call.rail
+            or abs(call.away) > bench.DRIFT_RES):
+        return None
+    span = call.stop - previous.stop
+    travel = max(abs(call.mean - previous.mean), bench.DRIFT_RES) * bench.TAU_MAX * freq / span
+    margin = call.mean - thresholds[1] if call.rail == "IN" else thresholds[0] - call.mean
+    ripple = imax * (frac / freq) / bench.C_WIN_MIN
+    return travel, margin - (travel + ripple + bench.GUARD)
+
+
+def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False, checkpoint_drift=False):
     """Test an early settling call against its continuation under the same measured drive."""
     first, last = blocks[0], blocks[-1]
     freq, frac = float(first["fref_hz"]), float(first["tau_frac"])
@@ -406,6 +437,7 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False):
     end = 1
     bad = 0
     calls = []
+    previous = None     # the call of the block just before this one
     for row in blocks:
         if ([row[col] for col in IDENTITY] != identity or int(row["first_cycle"]) != end
                 or int(row["end_cycle"]) < end or int(row["end_cycle"]) > expected):
@@ -422,6 +454,7 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False):
                 raise ValueError("inconsistent PFD verification counts for " + first["unit_id"])
             bad += nbad
         if row["vwin_final_avg_v"] == "NA":
+            previous = None
             continue
         state = block_rail(row, vsup)
         v1, v2 = float(row["vwin_prev_avg_v"]), float(row["vwin_final_avg_v"])
@@ -433,7 +466,13 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False):
         g.update(x_lock_min=float(row["lock_last4_min_v"]), x_lock_max=float(row["lock_last4_max_v"]))
         drift_state = bench.d.signl_copy_state(g, "x", vsup)
         away = v2 - v1 if window_state == "IN" else v1 - v2
-        calls.append(CheckpointCall(end, state, window_state, drift_state, v2, away, settled))
+        call = CheckpointCall(end, state, window_state, drift_state, v2, away, settled)
+        if checkpoint_drift and not settled:
+            test = checkpoint_margin(previous, call, frac, freq, thresholds, imax)
+            if test is not None and test[1] > 0:
+                call = call._replace(bounded=1, travel=test[0])
+        calls.append(call)
+        previous = call
     state = calls[-1].rail if calls else "NA"
     taus = decay_times(calls, freq)
     volts, rails = cycle_history(blocks, vsup)
@@ -499,7 +538,7 @@ def read_traces(path):
     return [[group[k] for k in sorted(group)] for group in groups.values()]
 
 
-def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False):
+def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False, checkpoint_drift=False):
     if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
         raise ValueError("checkpoint, observation and grid paths must be distinct")
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
@@ -511,7 +550,7 @@ def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False):
         tag = last["corner_tag"]
         freq, frac = float(last["fref_hz"]), float(last["tau_frac"])
         cor = grid[tag]
-        obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail, cycle_calls)
+        obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail, cycle_calls, checkpoint_drift)
         points.append(obs)
         p = dict(zip(POINT, obs))
         status = p["run_status"]
@@ -620,6 +659,8 @@ def main():
                    help="annotate unsettled copies whose VWIN is flat over the last 40 us; grades no trip")
     p.add_argument("--cycle-calls", action="store_true",
                    help="RECORD-013: also accept a moving-away call at a cycle boundary between checkpoints")
+    p.add_argument("--checkpoint-drift", action="store_true",
+                   help="RECORD-014: where adjacent VWIN means show no change, bound the travel by the checkpoint drift")
     p = subs.add_parser("changes", help="list the graded fields that differ between two grids")
     p.add_argument("before", type=Path)
     p.add_argument("after", type=Path)
@@ -629,7 +670,7 @@ def main():
         changes(args.before, args.after, args.out)
         return
     if args.cmd == "replay":
-        replay(args.trace, args.points, args.trips, args.flat_tail, args.cycle_calls)
+        replay(args.trace, args.points, args.trips, args.flat_tail, args.cycle_calls, args.checkpoint_drift)
         return
     with (bench.HERE.parent / "corners/staged_pdk.sha256.csv").open() as fh:
         models = {r["staged_name"]: r["sha256"] for r in csv.DictReader(fh)}

@@ -3,13 +3,14 @@
 
 A completed trace is cut at each checkpoint boundary. The settling rule of
 sustained.point (with the RECORD-013 cycle-boundary call) grades each prefix as if
-the run had stopped there. A prefix that the rule calls settled predicts that LOCK
+the run had stopped there. --checkpoint-drift adds the RECORD-014 bounded call to
+the rule under test. A prefix that the rule calls settled predicts that LOCK
 holds that rail for good; the cycles recorded after the cut test the prediction.
 Each trace must first pass the replay's own checks against its requested stop:
 a completed trace with missing, conflicting or inconsistent checkpoints is an error.
 The screen reads saved checkpoints, grades no trip and runs no simulator.
 
-  prefix_check.py <checkpoints.csv> <summary.csv>
+  prefix_check.py <checkpoints.csv> <summary.csv> [--checkpoint-drift]
 
 One output row per f_ref, corner class and kind of call:
   prefixes          prefixes graded (all kinds of call share this count)
@@ -42,13 +43,14 @@ def corner_class(cor):
     return "cold res_wcs" if cor[1] == "res_wcs" else "cold other"
 
 
-def prefixes(blocks, vsup, thresholds, imax):
+def prefixes(blocks, vsup, thresholds, imax, checkpoint_drift=False):
     """Yield (call or None, continuation holds the rail at the cut, its length in cycles).
 
     Aborted traces and traces with a wrong PFD drive yield nothing."""
     # A cut replaces the requested stop, so a prefix cannot show that the trace is
     # short or inconsistent. Grade the whole trace first; point() raises on either.
-    whole = dict(zip(sustained.POINT, sustained.point(blocks, vsup, thresholds, imax, cycle_calls=True)))
+    whole = dict(zip(sustained.POINT, sustained.point(blocks, vsup, thresholds, imax, cycle_calls=True,
+                                                       checkpoint_drift=checkpoint_drift)))
     if whole["run_status"] != "pass" or whole["bad_drive_cycles"]:
         return
     freq = float(blocks[0]["fref_hz"])
@@ -60,13 +62,14 @@ def prefixes(blocks, vsup, thresholds, imax):
     for k in range(2, len(blocks)):
         end = int(blocks[k - 1]["end_cycle"])
         cut = [dict(row, tstop_s=repr(end / freq)) for row in blocks[:k]]
-        obs = dict(zip(sustained.POINT, sustained.point(cut, vsup, thresholds, imax, cycle_calls=True)))
+        obs = dict(zip(sustained.POINT, sustained.point(cut, vsup, thresholds, imax, cycle_calls=True,
+                                                        checkpoint_drift=checkpoint_drift)))
         rail = obs["state"]
         held = rail not in ("IN", "OUT") or all(r == rail for r in rails[k:])
         yield obs["evidence"] if obs["settled"] else None, held, stop - end
 
 
-def check(path):
+def check(path, checkpoint_drift=False):
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
     count = defaultdict(lambda: [0, 0, 0, [], 0])   # prefixes, calls, contradicted, continuations, left_rail
@@ -75,7 +78,7 @@ def check(path):
         tag, freq = blocks[0]["corner_tag"], float(blocks[0]["fref_hz"])
         cor = grid[tag]
         base = freq, corner_class(cor)
-        for call, held, cycles in prefixes(blocks, cor[4], thresholds[tag], imax[tag]):
+        for call, held, cycles in prefixes(blocks, cor[4], thresholds[tag], imax[tag], checkpoint_drift):
             count[base][0] += 1
             count[base][4] += not held
             if call is None:
@@ -98,8 +101,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("checkpoints", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--checkpoint-drift", action="store_true",
+                        help="also grade the prefixes with the RECORD-014 checkpoint-drift bounded call")
     args = parser.parse_args()
-    rows, failures = check(args.checkpoints)
+    rows, failures = check(args.checkpoints, args.checkpoint_drift)
     bench.r3.write_csv(args.out, COLUMNS, rows)
     for unit, sign, call in failures:
         print("contradicted: %s %s (%s)" % (unit, sign, call))
