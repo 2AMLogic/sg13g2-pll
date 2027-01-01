@@ -94,7 +94,9 @@ refinements, under `<design>/record-010/`. Replay it with
 the sweep: all 1,440 coarse points, the 90 cell bounds and the first departing
 stage of every bracketed cell. Its `<design>/record-011/` holds only the new
 launches, and `python3 -IB testbench/replay_record_011.py` overlays them on
-`record-010/`. A follow-up run adds its own directory in the same way.
+`record-010/`. A follow-up run adds its own directory in the same way. Its
+replay checks its own launches, then ends in `merged_cells` and `write_cells`
+from `replay_record_010.py`, as RECORD-011's does.
 
 ### Rendering and submitting the decks
 

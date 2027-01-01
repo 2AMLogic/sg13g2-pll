@@ -1140,6 +1140,51 @@ class Record011ReplayTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     list(replay_record_011(design, Path(tmp) / "scratch", frontends=frontends))
 
+    @staticmethod
+    def copy_archives(tmp, design):
+        frontends = Path(tmp) / "frontends"
+        for record in ("record-010", "record-011"):
+            shutil.copytree(HERE / "frontends" / design / record, frontends / design / record)
+        return frontends
+
+    def test_each_replay_requires_its_own_archived_bounds(self):
+        # Both entry points share the merge check. Only the named record is altered.
+        design = "tspc_xd2"
+        for record, replay in (("record-010", replay_record_010),
+                               ("record-011", replay_record_011)):
+            for name in ("max-freq-by-corner.csv", "maxfreq.csv", "brackets.json"):
+                with self.subTest(record=record, name=name), tempfile.TemporaryDirectory() as tmp:
+                    frontends = self.copy_archives(tmp, design)
+                    with (frontends / design / record / "corners" / name).open("ab") as f:
+                        f.write(b"\n")
+                    with self.assertRaisesRegex(ValueError, f"replayed {name} differs"):
+                        list(replay(design, Path(tmp) / "scratch", frontends=frontends))
+
+    def test_replay_runs_record_010_checks_before_the_overlay(self):
+        design, uid = "dynamic_tg", "n64_mos_tt_27c_3v3_f0640"
+
+        def other_job(archive):
+            # The merge accepts any job ID. Only RECORD-010's launch check rejects this.
+            path = archive / "corners" / f"edges_{uid}.json"
+            art = json.loads(path.read_bytes())
+            art["worker_inputs"]["job_id"] = "unrelated-job"
+            path.write_text(json.dumps(art))
+
+        def stale_bounds(archive):
+            # The overlay replay never reads RECORD-010's merged bounds itself.
+            with (archive / "corners/brackets.json").open("ab") as f:
+                f.write(b"\n")
+
+        for name, mutate, message in (
+                ("launch", other_job, f"{uid}: collected job ID disagrees"),
+                ("bounds", stale_bounds, "replayed brackets.json differs")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                frontends = self.copy_archives(tmp, design)
+                mutate(frontends / design / "record-010")
+                with self.assertRaisesRegex(ValueError, message):
+                    list(replay_record_011(design, Path(tmp) / "scratch", frontends=frontends))
+                self.assertFalse((Path(tmp) / "scratch" / f"{design}-overlay").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
