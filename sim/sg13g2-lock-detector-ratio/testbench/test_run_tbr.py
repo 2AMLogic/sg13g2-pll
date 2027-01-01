@@ -850,6 +850,15 @@ class SustainedTrace(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not end"):
             list(sustained.periods(trace(), ("pa", "na"), 1, 3))
 
+    def test_interrupted_trace_drops_only_its_cut_last_row(self):
+        rows = ["time v(xpa.err) pa_drive v(xpa.vwin) v(lk_pa)\n"]
+        rows += [f"{t} 0 0 1 3\n" for t in [0] + [(i + .5) / 40 for i in range(80)]]
+        cut = "".join(rows) + "2.0125 0 0 1 -2.4e-"
+        self.assertEqual([c for c, _ in sustained.periods(io.StringIO(cut), ("pa",), 1)], [])
+        whole = "".join(rows) + "2 0 0 1 3\n"
+        self.assertEqual([c for c, _ in sustained.periods(io.StringIO(whole + "2.0125 0"), ("pa",), 1)], [1])
+        with self.assertRaises(ValueError):
+            list(sustained.periods(io.StringIO(cut), ("pa",), 1, 2))
 
 if __name__ == "__main__":
     unittest.main()

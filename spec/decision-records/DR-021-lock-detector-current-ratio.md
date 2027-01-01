@@ -1,7 +1,7 @@
 # DR-021: screen an ERR-steered current ratio for the lock detector
 
 - **Status**: proposed
-- **Date**: proposed 2026-12-29, evidence updated 2026-12-31
+- **Date**: proposed 2026-12-29, evidence updated 2027-01-01
 - **Decided by**: pending #296, proposed under #762
 - **Evidence**: [ratio RECORD-001](../../sim/sg13g2-lock-detector-ratio/records/RECORD-001-ratio-current-screen.md),
   [ratio RECORD-002](../../sim/sg13g2-lock-detector-ratio/records/RECORD-002-delay-balance-pfd.md),
@@ -13,6 +13,7 @@
   [ratio RECORD-008](../../sim/sg13g2-lock-detector-ratio/records/RECORD-008-24mhz-corner-coverage.md),
   [ratio RECORD-009](../../sim/sg13g2-lock-detector-ratio/records/RECORD-009-24mhz-gaps-and-longer-runs.md),
   [ratio RECORD-010](../../sim/sg13g2-lock-detector-ratio/records/RECORD-010-3mhz5-first-attempts.md),
+  [ratio RECORD-011](../../sim/sg13g2-lock-detector-ratio/records/RECORD-011-50mhz-first-attempts.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -44,8 +45,9 @@ extremum at 24.4 and 50 MHz and 24.4 MHz runs at 28 further corners.
 RECORD-008 adds 24.4 MHz runs at 77 further corners. RECORD-009 adds first
 attempts at 21 more, bracket-gap widths and 120 µs runs. RECORD-010 adds
 first attempts at the other 134 corners at 3.5 MHz and the last six at
-24.4 MHz. Its
-[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-grid3p5/trips.csv)
+24.4 MHz. RECORD-011 adds first attempts at the other 132 corners at
+50 MHz. Its
+[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-grid50/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point
 under the RECORD-004 settling rule.
 
@@ -53,10 +55,12 @@ under the RECORD-004 settling rule.
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 235 | 35 |
 | 24.4 | 29 | 0 | 202 | 39 |
-| 50 | 0 | 0 | 6 | 264 |
+| 50 | 0 | 0 | 150 | 120 |
 
-The missing column counts grades. Every row has a sustained PFD attempt at 3.5
-and 24.4 MHz; the 264 missing 50 MHz rows have none. One RECORD-008 pass is now
+The missing column counts grades. Every row has a sustained PFD attempt at all
+three frequencies; a missing row has a trip with no confirmed endpoint. At
+50 MHz the 48 µs first attempts mostly settle only the lower assertion width and
+the upper release width, so they add no two-sided bracket. One RECORD-008 pass is now
 unresolved: a longer run above its release OUT bound ended unsettled
 (RECORD-009). Of 96 sign-traces run for 120 µs, 27 settled.
 
@@ -72,7 +76,7 @@ that width settled OUT, while RECORD-007's 80.08 µs GEAR/PWL/`trtol=1` run
 ended IN with insufficient VWIN margin. The two runs differ in solver
 settings and length. The grid records conflicting states and takes no bound
 from 0.35780. The evidence-supported outcome is still open: there is no
-measured miss, and 338 rows grade missing.
+measured miss, and 194 rows grade missing.
 
 At the two hot corners at 50 MHz the final LOCK rails of RECORD-005's 40
 first-pass traces (TRAP) change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and
