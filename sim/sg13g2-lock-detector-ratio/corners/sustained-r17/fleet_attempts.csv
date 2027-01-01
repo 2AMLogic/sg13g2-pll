@@ -1,0 +1,9 @@
+job,fref_hz,decks,attempt,submitted_utc,ended_utc,fleet_job_id,outcome,withdrawn
+v00,2.44e+07,12,1,2027-01-01T18:05:09Z,2027-01-01T19:10:18Z,klt-sim-fe6834fae45c,"launched 2027-01-01T18:12:06Z; ran: 1 error, 10 pass, 1 timeout",no
+x24,5e+07,12,1,2027-01-01T18:04:19Z,2027-01-01T18:58:23Z,klt-sim-91b4f44ab789,"refused batch_concurrency_cap x1 and batch_no_capacity x2 during the 600 s capacity wait, then launched 2027-01-01T18:21:01Z; ran: 1 error, 11 pass",no
+x26,5e+07,12,1,2027-01-01T18:13:25Z,2027-01-01T19:03:28Z,klt-sim-5bea270e224d,"refused batch_no_capacity x1 during the 600 s capacity wait, then launched 2027-01-01T18:23:18Z; ran: 12 pass",no
+x27,5e+07,8,1,2027-01-01T18:21:26Z,2027-01-01T18:36:10Z,klt-sim-d7d7118b2e35,"not launched: refused batch_no_capacity 4 times, the 600 s capacity wait exhausted",yes
+x27,5e+07,8,2,2027-01-01T18:38:38Z,2027-01-01T18:51:24Z,klt-sim-64d7fd6990f9,"not launched: refused batch_no_capacity 4 times, the 600 s capacity wait exhausted",yes
+z00,3.5e+06,64,1,2027-01-01T18:24:07Z,2027-01-01T18:36:09Z,klt-sim-bb9dd27dd317,"not launched: refused batch_no_capacity 3 times, the 600 s capacity wait exhausted",yes
+z00,3.5e+06,64,2,2027-01-01T18:37:51Z,2027-01-01T18:48:51Z,klt-sim-7d055ae87a70,"not launched: refused batch_no_capacity 4 times, the 600 s capacity wait exhausted",yes
+z00,3.5e+06,64,3,2027-01-01T18:49:45Z,2027-01-01T19:01:59Z,klt-sim-027de426bd6a,"not launched: refused batch_no_capacity 4 times, the 600 s capacity wait exhausted",yes

@@ -69,13 +69,13 @@ def extended(blocks, checkpoints):
     return rows
 
 
-def needed(blocks, vsup, thresholds, imax):
+def needed(blocks, vsup, thresholds, imax, calls=CALLS):
     """Return (the shortest assumed trace that settles, or None) for a copy open only for continuation."""
     freq = float(blocks[0]["fref_hz"])
     # One block beyond TAU_MAX lets even the last recorded checkpoint serve as the call.
     for k in range(1, math.ceil(bench.TAU_MAX * freq / stride(freq)) + 2):
         rows = extended(blocks, k)
-        if dict(zip(sustained.POINT, sustained.point(rows, vsup, thresholds, imax, **CALLS)))["settled"]:
+        if dict(zip(sustained.POINT, sustained.point(rows, vsup, thresholds, imax, **calls)))["settled"]:
             return rows
     return None
 
@@ -85,14 +85,16 @@ def verdicts(path):
         return {(r["corner_tag"], float(r["fref_hz"]), r["sign"]): r["verdict"] for r in csv.DictReader(fh)}
 
 
-def screen(path):
+def screen(path, extreme_margin=False):
+    """`extreme_margin` screens under the RECORD-017 candidate margin as well, which no grid of record uses."""
+    calls = dict(CALLS, extreme_margin=extreme_margin)
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
     found, assumed = [], []
     graded, longest = [], {}
     for blocks in sustained.read_traces(path):
         tag = blocks[0]["corner_tag"]
-        p = dict(zip(sustained.POINT, sustained.point(blocks, grid[tag][4], thresholds[tag], imax[tag], **CALLS)))
+        p = dict(zip(sustained.POINT, sustained.point(blocks, grid[tag][4], thresholds[tag], imax[tag], **calls)))
         graded.append((blocks, p))
         # As in the grid, the longest completed, drive-verified run speaks for its width.
         if p["run_status"] == "pass" and not p["bad_drive_cycles"]:
@@ -102,21 +104,21 @@ def screen(path):
         tag = p["corner_tag"]
         if p["evidence"] != OPEN or float(p["tstop_s"]) < longest[tuple(p[k] for k in WIDTH)]:
             continue
-        rows = needed(blocks, grid[tag][4], thresholds[tag], imax[tag])
+        rows = needed(blocks, grid[tag][4], thresholds[tag], imax[tag], calls)
         freq = float(p["fref_hz"])
         found.append([tag, freq, p["sign"], p["start"], p["tau_frac"], "%.6g" % (float(p["tstop_s"]) * 1e6),
                       "%.6g" % (float(rows[0]["tstop_s"]) * 1e6) if rows else "NA"])
         assumed.extend(rows or [])
     with tempfile.TemporaryDirectory() as tmp:
         merged, points, now, then = (Path(tmp) / n for n in ("all.csv", "p.csv", "now.csv", "then.csv"))
-        sustained.replay(path, points, now, **CALLS)
+        sustained.replay(path, points, now, **calls)
         shutil.copyfile(path, merged)
         with path.open(newline="") as fh:
             header = next(csv.reader(fh))
         with merged.open("a", newline="") as fh:
             fh.write("\n")     # ends a last record saved without a newline; the reader skips a blank line
             csv.writer(fh, lineterminator="\n").writerows([row[c] for c in header] for row in assumed)
-        sustained.replay(merged, points, then, **CALLS)
+        sustained.replay(merged, points, then, **calls)
         before, after = verdicts(now), verdicts(then)
     return sorted([tag, "%g" % freq, *rest, before[tag, freq, rest[0]], after[tag, freq, rest[0]]]
                   for tag, freq, *rest in found), before, after
@@ -126,9 +128,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("checkpoints", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--measured-extreme", action="store_true",
+                        help="screen under the RECORD-017 candidate margin as well; row_verdict is then the "
+                             "candidate grid's verdict, which is no grid of record")
     args = parser.parse_args()
     with sustained.screen_output(args.checkpoints, args.out) as out:
-        rows, before, after = screen(args.checkpoints)
+        rows, before, after = screen(args.checkpoints, args.measured_extreme)
         bench.r3.write_csv(out, COLUMNS, rows)
     traces = Counter(r[1] for r in rows)
     for freq in bench.FREFS:

@@ -19,6 +19,7 @@
   [ratio RECORD-014](../../sim/sg13g2-lock-detector-ratio/records/RECORD-014-checkpoint-drift-call-and-unlaunched-widths.md),
   [ratio RECORD-015](../../sim/sg13g2-lock-detector-ratio/records/RECORD-015-50mhz-continuation-reruns.md),
   [ratio RECORD-016](../../sim/sg13g2-lock-detector-ratio/records/RECORD-016-24mhz-continuation-reruns-and-measured-extreme-screen.md),
+  [ratio RECORD-017](../../sim/sg13g2-lock-detector-ratio/records/RECORD-017-cold-160us-runs-and-measured-extreme-call.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -56,8 +57,10 @@ RECORD-013 adds runs for the 20 rows that graded missing and 3.5 MHz release
 widths at 68 corners. RECORD-014 adds the 3.5 MHz release widths at the other
 63 corners and 50 MHz runs at three worst corners. RECORD-015 repeats, for
 60 to 76 µs, the 50 MHz widths that had held their rail at 73 corners.
-RECORD-016 repeats, for 74 to 90 µs, 29 such widths at 18 corners at 24.4 MHz. Its
-[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r16/trips.csv)
+RECORD-016 repeats, for 74 to 90 µs, 29 such widths at 18 corners at 24.4 MHz.
+RECORD-017 repeats six widths at -40 °C `res_wcs` corners at 24.4 MHz for
+160 µs and 12 widths at six corners at 50 MHz. Its
+[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r17/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point.
 It applies the RECORD-004 settling rule with two opt-in calls: RECORD-013's
 moving-away call at a cycle boundary of a monotone final dwell, and
@@ -67,14 +70,13 @@ RECORD-014's bounded call with its drift taken over a whole checkpoint.
 |---:|---:|---:|---:|---:|
 | 3.5 | 0 | 0 | 270 | 0 |
 | 24.4 | 136 | 0 | 134 | 0 |
-| 50 | 143 | 0 | 127 | 0 |
+| 50 | 149 | 0 | 121 | 0 |
 
-Without the checkpoint-drift call the same checkpoints give 41 passes, 0
-misses, 769 unresolved rows and 0 missing
-([table](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r16/trips_record013_calls.csv)).
-With the RECORD-004 calls alone they give 29, 0, 781 and 0. Under those two
-sets of calls every pass is at 24.4 MHz. The 143 passes at 50 MHz all need the
-checkpoint-drift call.
+Without the checkpoint-drift call the same checkpoints give 42 passes, 0
+misses, 768 unresolved rows and 0 missing
+([table](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r17/trips_record013_calls.csv)).
+With the RECORD-004 calls alone they give 29, 0, 781 and 0, every pass at
+24.4 MHz. Of the 149 passes at 50 MHz, 148 need the checkpoint-drift call.
 
 The missing column counts grades. Every row has a sustained PFD attempt at all
 three frequencies; a missing row has a trip with no confirmed endpoint. No row
@@ -236,6 +238,58 @@ of the 65 that precede a rail change. The closest of those falls short by
 or more. The guard alone therefore keeps the candidate from a contradiction.
 The screen covers recorded time only and forecasts no row.
 
+RECORD-017 changes no call of the grid. It runs 18 of the 22 widths that
+RECORD-016 left unlaunched. Of 36 decks 33 completed, each with a verified
+drive on every cycle and each on the rail it started on. Two aborted in
+ngspice and one reached its deck timeout; all three stay in the observations
+as unsettled attempts. At 50 MHz the 22 copies that the RECORD-016 screen
+listed all settled and the six rows it forecast all pass, at six corners. One
+of them, `mos_sf_res_bcs_cap_bcs_125_3p6V`, FB leading, passes under the
+RECORD-013 calls too. Among the six the smallest separation is 2.128 ns,
+against 0.982 ns. No verdict moves at 3.5 or 24.4 MHz.
+
+The 24.4 MHz runs extend the recorded time after a call at -40 °C `res_wcs`
+corners: from 60 to 136 µs for the checkpoint-drift call and from 96 to 136 µs
+for a RECORD-004 bounded call. Ten sign-traces at six of the 15 such
+corners ran for 160 µs, each at the confirmed edge on the held side of its
+bracket. All ten held their rail. After the supporting call, 124 to 136 µs are
+recorded. In that time the VWIN mean approached the flipping threshold by
+4.9% to 8.3% of the travel that the call projects, which is what one decay of
+the resolved 3.6 to 5.1 µs gives, and over the last 80 µs the checkpoint means
+agree within 1 µV. None of 232 settled prefixes of those traces is
+contradicted. Seven of the ten settle by the checkpoint-drift call and three
+by a RECORD-004 bounded call. One of the six corners is a worst corner of a
+band edge, `mos_ff_res_wcs_cap_wcs_m40_3p6V` at the 24.4 MHz release ceiling;
+its release lower edge of 0.32780 held on both signs. The prefix check now
+finds no contradiction in 31,032 calls, 1,654 of which depend on the
+checkpoint-drift test, 236 of those at -40 °C `res_wcs` corners. This covers
+six corners, four of them for the checkpoint-drift call, one width each, at
+one frequency, and recorded time only.
+
+RECORD-017 also puts RECORD-016's measured-extreme candidate inside the
+settling rule as an opt-in call, `sustained.py replay --measured-extreme`.
+Where the checkpoint-drift margin fails, the candidate takes the margin from
+the VWIN extreme that the checkpoint recorded, with the same projected travel,
+guard, decay test and 40 µs of confirmation. The grid's calls are tried first,
+so no observation that they settle changes in any field. The candidate grades
+nothing. Its [candidate grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r17/trips_measured_extreme_candidate.csv)
+has 302 passes: 17 more at 24.4 MHz, all at `res_wcs` corners and nine of them
+at -40 °C, and still none at 3.5 MHz. At 3.5 MHz it settles 117 release
+observations and raises the rows that meet every numeric test from 5 to 114;
+each is still held by a copy that needs a run of 85 to 133 µs. No prefix call
+of the candidate is contradicted by its recorded continuation, with the 50 mV
+guard (734 calls) or with the guard removed (1,414 calls). With no guard the
+candidate margin alone passes 23 checkpoints that precede a rail change, on
+eight copies. Each of those copies is off its rail within 28.9 µs, so the
+40 µs of confirmation refuses every one. The confirmation therefore keeps
+every settled candidate call from a contradiction, by 11 µs on the recorded
+traces. The guard is still needed: without it the rule flags those 23
+margins as contradicted calls and settles nothing on the eight copies, seven
+of which the grid's calls settle on the rail they moved to. The candidate was chosen on
+these same traces. The 32 widths planned to test its forecast on new 3.5 MHz
+runs were refused for fleet capacity on three attempts and did not run. At
+3.5 MHz it settles copies whose resolved decay time reaches 39.98 µs.
+
 RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a
 drive check still require a measurement before they can bound a trip.
@@ -243,8 +297,8 @@ drive check still require a measurement before they can bound a trip.
 Carrying forward needs zero measured misses and zero missing PFD rows, settled
 confirmation at the extremes and an explicit unresolved list. Returning to #296
 needs a named binding requirement that the screened candidates fail, with
-evidence identifying the condition. The RECORD-016 grid has no measured miss
-and no missing row, and RECORD-016 lists the worst measured corner at each band
+evidence identifying the condition. The RECORD-017 grid has no measured miss
+and no missing row, and RECORD-017 lists the worst measured corner at each band
 edge. Apart from the narrower 24.4 MHz assertion bracket above, they are those
 of RECORD-014. The binding edge is the release ceiling at 50 MHz. The largest confirmed
 release upper edge there is 0.36790 at `mos_fs_res_wcs_cap_wcs_m40_3p6V`, 42 ps
@@ -256,32 +310,37 @@ Every 50 MHz row has a confirmed release upper edge at or below 0.36790 and a
 confirmed assertion lower edge at or above 0.12990, so no 50 MHz row can miss
 the release ceiling or the assertion floor. Settled two-sided brackets of at
 most 1% are still absent at the 50 MHz release ceiling, and the checkpoint-drift
-call has not been validated beyond recorded time. No requirement failure has
+call has not been validated beyond recorded time, which reaches 136 µs at four
+-40 °C `res_wcs` corners at 24.4 MHz. No requirement failure has
 been identified, so neither outcome is reached. Still owed:
 
-- At 50 MHz, the 16 unlaunched widths at eight corners, forecast to add eight
-  passes. They were submitted again for RECORD-016 and withdrawn. 81 rows
-  still have an assertion width and 55 a release width that lacks 40 µs of
-  confirming continuation. At 24.4 MHz the screen forecasts no further pass.
+- At 50 MHz, the four unlaunched widths at two corners, forecast to add two
+  passes. They were submitted twice for RECORD-017, refused for fleet capacity
+  and withdrawn. 70 rows still have an assertion width and 44 a release width
+  that lacks 40 µs of confirming continuation. At 24.4 MHz the screen
+  forecasts no further pass.
+- Reruns of the three decks that did not complete in RECORD-017. One 50 MHz
+  release copy has aborted twice and needs another width or solver setting.
 - At 3.5 MHz, a margin test that the ripple bound of 0.23 to 0.70 V does not
   dominate, with its own validation. 262 rows have a release width that fails
   the present test, and 72 one whose resolved decay time exceeds 40 µs.
-  RECORD-016's measured-extreme candidate is screened only. It has to enter
-  the settling rule as an opt-in call, with validation that does not rest on
-  the guard.
-- A release lower edge on 100 rows at 3.5 MHz, 22 at 24.4 MHz and 114 at
-  50 MHz, and an assertion upper edge on 92, 18 and 102 rows.
-- A ruling on the 26 rows that meet the bracket, band, separation and flag
-  tests and are held only by an unsettled or aborted attempt at another width
-  (25 without the checkpoint-drift call). Three more rows meet those tests
-  but also need solver convergence at 50 MHz, REF leading at hot SS `res_bcs`
-  and both signs at hot SS `res_wcs`.
-- Validation of the checkpoint-drift call beyond recorded time and at -40 °C
-  `res_wcs` corners, and a ruling on which set of settling calls gives the grid
-  of record and on whether a verdict may turn on the length of the last
-  checkpoint. One 50 MHz job under the 3,600 s fleet ceiling reaches about
-  100 µs. Six 160 µs widths at -40 °C `res_wcs` corners were planned for
-  RECORD-016 and did not run.
+  RECORD-017's measured-extreme call is the candidate. It still needs a test
+  on traces it was not chosen on, starting with the 32 unlaunched 3.5 MHz
+  widths, runs of 85 to 133 µs at the 134 widths that it leaves open, and a
+  ruling on whether it may grade.
+- A release lower edge on 100 rows at 3.5 MHz, 22 at 24.4 MHz and 105 at
+  50 MHz, and an assertion upper edge on 92, 18 and 92 rows.
+- A ruling on the 28 rows that meet the bracket, band, separation and flag
+  tests and are held only by an unsettled, aborted or timed-out attempt at
+  another width (24 without the checkpoint-drift call). Three more rows meet
+  those tests but also need solver convergence at 50 MHz, REF leading at hot
+  SS `res_bcs` and both signs at hot SS `res_wcs`.
+- Validation of the checkpoint-drift call beyond recorded time, at the other
+  11 -40 °C `res_wcs` corners, at 3.5 and 50 MHz there and at a width closer
+  to the trip, and a ruling on which set of settling calls gives the grid of
+  record and on whether a verdict may turn on the length of the last
+  checkpoint. A 160 µs deck at 24.4 MHz took up to 3,318 s at those corners,
+  so 12 of them fill one job under the 3,600 s fleet ceiling; one timed out.
 - Two-sided brackets of at most 1% for both signs at the worst corners of the
   50 MHz release ceiling, and the tolerance convergence check between
   integration settings.
