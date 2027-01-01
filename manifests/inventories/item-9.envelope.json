@@ -136,7 +136,7 @@
         "role": "testbench",
         "path": "sim/sg13cmos5l-loop-bandwidth-pm/testbench/run.sh",
         "passed": true,
-        "content_hash": "sha256:685c567c9bfbfda30de37fd18e41b14412d5c4a06ee8082958ab1fd058ec70f1"
+        "content_hash": "sha256:b72a39b051027a083f738e05d99bee8459df070207c46dc87416a8a3ce872d0d"
       },
       {
         "check": "present",

@@ -61,7 +61,7 @@ import os
 import sys
 
 sys.path.insert(0, os.environ["HERE"])
-from loop_ac import crossover, gains, run_ac
+from loop_ac import RESULT_HEADER, crossover, gains, measurement_fields, run_ac
 
 REC = os.environ["RECORD_DIR"]
 SIM = os.environ["SIM_ROOT"]
@@ -103,23 +103,15 @@ rows = run_ac("tb_loop_ac_real_resized.sp.tmpl",
               {"@CORNER_RES@": CORNER_RES, "@TEMP@": TEMP, **g},
               "issue83_slow_00_mid_4p5_3p75u")
 fc, pm = crossover(rows)
-ceil_hz = FREF_HZ / 10.0
 
 out_path = f"{REC}/corners/results_resized_issue83_finetrim.csv"
 with open(out_path, "w", newline="") as fh:
     w = csv.writer(fh)
-    w.writerow(["pvt_bundle", "band_code", "kvco_interval", "kvco_hz_per_v",
-                "fvco_hz", "fref_hz", "n_div", "trim_code", "icp_a",
-                "fc_hz", "pm_deg", "fc_ceiling_hz", "meets_ceiling",
-                "meets_pm45"])
+    w.writerow(RESULT_HEADER)
     w.writerow(["slow", BAND, INTERVAL, f"{KVCO_HZ_PER_V:.6e}",
                 f"{FVCO_HZ:.6e}",
                 f"{FREF_HZ:.6e}", NDIV, "3.75u", f"{icp:.6e}",
-                "NA" if fc is None else f"{fc:.6e}",
-                "NA" if pm is None else f"{pm:.3f}",
-                f"{ceil_hz:.6e}",
-                "NA" if fc is None else ("yes" if fc < ceil_hz else "no"),
-                "NA" if pm is None else ("yes" if pm >= 45.0 else "no")])
+                *measurement_fields(FREF_HZ, fc, pm)])
 
 print(f"icp={icp:.6e} fc={fc} pm={pm}", file=sys.stderr)
 print(f"wrote {out_path}", file=sys.stderr)

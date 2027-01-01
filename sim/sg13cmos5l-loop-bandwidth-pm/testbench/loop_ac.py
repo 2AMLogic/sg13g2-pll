@@ -6,6 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+MEASUREMENT_COLUMNS = ("fc_hz", "pm_deg", "fc_ceiling_hz", "meets_ceiling", "meets_pm45")
+RESULT_HEADER = ("pvt_bundle", "band_code", "kvco_interval", "kvco_hz_per_v",
+                 "fvco_hz", "fref_hz", "n_div", "trim_code", "icp_a") + MEASUREMENT_COLUMNS
+
 
 def run_ac(tmpl, subs, tag):
     src = (Path(__file__).parent / tmpl).read_text()
@@ -53,6 +57,25 @@ def crossover(rows):
             return fc, pm
         prev = (f, m, ph)
     return None, None
+
+
+def measurement_fields(fref, fc, pm):
+    """The MEASUREMENT_COLUMNS values for a crossover at `fc` Hz with phase
+    margin `pm` deg at reference frequency `fref` Hz, in that column order.
+
+    `fc` and `pm` are crossover()'s raw return values: (None, None) for a sweep
+    with no downward unity crossing. Both limits are applied to the raw values
+    before formatting, so a 449999.96 Hz crossover at f_ref=4.5 MHz passes the
+    f_ref/10 ceiling although it prints as 4.500000e+05, and a 44.9996 deg
+    margin fails the 45 deg floor although it prints as 45.000. A missing
+    crossing is NA everywhere except the ceiling, which depends on fref only.
+    """
+    ceiling = fref / 10
+    return ("NA" if fc is None else f"{fc:.6e}",
+            "NA" if pm is None else f"{pm:.3f}",
+            f"{ceiling:.6e}",
+            "NA" if fc is None else ("yes" if fc < ceiling else "no"),
+            "NA" if pm is None else ("yes" if pm >= 45 else "no"))
 
 
 def gains(icp, kvco_hz, n):

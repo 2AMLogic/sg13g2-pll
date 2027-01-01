@@ -71,7 +71,7 @@ import os
 import sys
 
 sys.path.insert(0, os.environ["HERE"])
-from loop_ac import crossover, gains, run_ac
+from loop_ac import RESULT_HEADER, crossover, gains, measurement_fields, run_ac
 
 REC = os.environ["RECORD_DIR"]
 SIM = os.environ["SIM_ROOT"]
@@ -103,7 +103,6 @@ def icp_for_finetrim(mos, temp):
 BAND = "00"
 INTERVAL = "low"
 FREF_HZ = 4.5e6
-CEIL_HZ = FREF_HZ / 10.0
 
 # bundle: (res_corner, temp_c, mos_corner, kvco_hz_per_v, fvco_hz, n_div)
 BUNDLES = {
@@ -115,10 +114,7 @@ BUNDLES = {
 out_path = f"{REC}/corners/results_resized_issue79_finetrim.csv"
 with open(out_path, "w", newline="") as fh:
     w = csv.writer(fh)
-    w.writerow(["pvt_bundle", "band_code", "kvco_interval", "kvco_hz_per_v",
-                "fvco_hz", "fref_hz", "n_div", "trim_code", "icp_a",
-                "fc_hz", "pm_deg", "fc_ceiling_hz", "meets_ceiling",
-                "meets_pm45"])
+    w.writerow(RESULT_HEADER)
     for bundle, (res_corner, temp, mos, kvco, fvco, ndiv) in BUNDLES.items():
         icp = icp_for_finetrim(mos, temp)
         g = gains(icp, kvco, ndiv)
@@ -128,11 +124,7 @@ with open(out_path, "w", newline="") as fh:
         fc, pm = crossover(rows)
         w.writerow([bundle, BAND, INTERVAL, f"{kvco:.6e}", f"{fvco:.6e}",
                     f"{FREF_HZ:.6e}", ndiv, "11u", f"{icp:.6e}",
-                    "NA" if fc is None else f"{fc:.6e}",
-                    "NA" if pm is None else f"{pm:.3f}",
-                    f"{CEIL_HZ:.6e}",
-                    "NA" if fc is None else ("yes" if fc < CEIL_HZ else "no"),
-                    "NA" if pm is None else ("yes" if pm >= 45.0 else "no")])
+                    *measurement_fields(FREF_HZ, fc, pm)])
         print(f"[{bundle}] icp={icp:.6e} fc={fc} pm={pm}", file=sys.stderr)
 
 print(f"wrote {out_path}", file=sys.stderr)
