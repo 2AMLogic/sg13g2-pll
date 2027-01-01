@@ -280,6 +280,23 @@
       }
     },
     {
+      "path": "sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py",
+      "cold_start": {
+        "argv": [
+          "python3",
+          "-B",
+          "-c",
+          "import ast,sys; ast.parse(open(sys.argv[1]).read())",
+          "sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py"
+        ],
+        "documented_argv": [
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -I sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py --outdir \"$out/run\" --pdk-root \"$PDK_ROOT\" && klt sim \"$out/run/request.json\" --backend batch --wait-for-capacity 600 -o \"$out/units\" --report-out \"$out/report.json\""
+        ]
+      }
+    },
+    {
       "path": "sim/sg13cmos5l-loop-bandwidth-pm/testbench/run.sh",
       "cold_start": {
         "argv": [

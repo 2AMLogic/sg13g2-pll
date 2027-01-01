@@ -1972,7 +1972,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+        "content_hash": "sha256:67a058a0135552437d7b1f2b073fc3cab054ecfad7a4f486c438835b7cf52508",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1981,15 +1981,15 @@
             "path": "manifests/inventories/item-9.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+          "content_hash": "sha256:67a058a0135552437d7b1f2b073fc3cab054ecfad7a4f486c438835b7cf52508",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 321/321 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 324/324 attestation checks passed (klt signoff --attest)",
           "source": "manifests/inventories/item-9.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 321,
-            "passed_count": 321,
+            "check_count": 324,
+            "passed_count": 324,
             "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory. Re-attestation hashes each entry point and its listed sources. Each argv checks entry-point syntax. The documented_argv gives the full cold-start command."
           }
         }
@@ -2010,7 +2010,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+        "content_hash": "sha256:67a058a0135552437d7b1f2b073fc3cab054ecfad7a4f486c438835b7cf52508",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -2019,15 +2019,15 @@
             "path": "manifests/inventories/item-9.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198",
+          "content_hash": "sha256:67a058a0135552437d7b1f2b073fc3cab054ecfad7a4f486c438835b7cf52508",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 321/321 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 324/324 attestation checks passed (klt signoff --attest)",
           "source": "manifests/inventories/item-9.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 321,
-            "passed_count": 321,
+            "check_count": 324,
+            "passed_count": 324,
             "description": "T1 item 9 (testbenches shipped) for sg13g2-pll (#218). Generated from sim/README.md's Cold start section by manifests/check_testbench_coverage.py --write-inventory. Re-attestation hashes each entry point and its listed sources. Each argv checks entry-point syntax. The documented_argv gives the full cold-start command."
           }
         }

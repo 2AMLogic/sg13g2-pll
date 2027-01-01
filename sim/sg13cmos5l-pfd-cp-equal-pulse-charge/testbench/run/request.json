@@ -1,0 +1,200 @@
+{
+  "engine": "ngspice",
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "decks": [
+    {
+      "id": "pfd_v0p80_d0p00_t10",
+      "deck": "decks/pfd_v0p80_d0p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_e100_v0p80_t10",
+      "deck": "decks/ideal_e100_v0p80_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_epfd_v0p80_t10",
+      "deck": "decks/ideal_epfd_v0p80_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfd_v1p19_d0p00_t10",
+      "deck": "decks/pfd_v1p19_d0p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_e100_v1p19_t10",
+      "deck": "decks/ideal_e100_v1p19_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_epfd_v1p19_t10",
+      "deck": "decks/ideal_epfd_v1p19_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfd_v1p65_d0p00_t10",
+      "deck": "decks/pfd_v1p65_d0p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_e100_v1p65_t10",
+      "deck": "decks/ideal_e100_v1p65_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_epfd_v1p65_t10",
+      "deck": "decks/ideal_epfd_v1p65_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfd_v2p10_d0p00_t10",
+      "deck": "decks/pfd_v2p10_d0p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_e100_v2p10_t10",
+      "deck": "decks/ideal_e100_v2p10_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "ideal_epfd_v2p10_t10",
+      "deck": "decks/ideal_epfd_v2p10_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfd_v1p19_d1p00_t10",
+      "deck": "decks/pfd_v1p19_d1p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfd_v1p19_d2p00_t10",
+      "deck": "decks/pfd_v1p19_d2p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfd_v1p19_d2p25_t10",
+      "deck": "decks/pfd_v1p19_d2p25_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfd_v1p19_d0p00_t5",
+      "deck": "decks/pfd_v1p19_d0p00_t5.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "pfd_v1p19_d1p00_t5",
+      "deck": "decks/pfd_v1p19_d1p00_t5.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "pfd_v1p19_d2p00_t5",
+      "deck": "decks/pfd_v1p19_d2p00_t5.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "pfd_v1p19_d2p25_t5",
+      "deck": "decks/pfd_v1p19_d2p25_t5.sp",
+      "timeout_s": 900
+    },
+    {
+      "id": "pfd_v1p19_d0p00_t2p5",
+      "deck": "decks/pfd_v1p19_d0p00_t2p5.sp",
+      "timeout_s": 1200
+    },
+    {
+      "id": "pfd_v1p19_d1p00_t2p5",
+      "deck": "decks/pfd_v1p19_d1p00_t2p5.sp",
+      "timeout_s": 1200
+    },
+    {
+      "id": "pfd_v1p19_d2p00_t2p5",
+      "deck": "decks/pfd_v1p19_d2p00_t2p5.sp",
+      "timeout_s": 1200
+    },
+    {
+      "id": "pfd_v1p19_d2p25_t2p5",
+      "deck": "decks/pfd_v1p19_d2p25_t2p5.sp",
+      "timeout_s": 1200
+    },
+    {
+      "id": "ideal_epfd_v1p19_t2p5",
+      "deck": "decks/ideal_epfd_v1p19_t2p5.sp",
+      "timeout_s": 1200
+    },
+    {
+      "id": "idealzc_e100_v0p80_t10",
+      "deck": "decks/idealzc_e100_v0p80_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "idealzc_epfd_v0p80_t10",
+      "deck": "decks/idealzc_epfd_v0p80_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfdzc_v0p80_d0p00_t10",
+      "deck": "decks/pfdzc_v0p80_d0p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "idealzc_e100_v1p19_t10",
+      "deck": "decks/idealzc_e100_v1p19_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "idealzc_epfd_v1p19_t10",
+      "deck": "decks/idealzc_epfd_v1p19_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfdzc_v1p19_d0p00_t10",
+      "deck": "decks/pfdzc_v1p19_d0p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "idealzc_e100_v1p65_t10",
+      "deck": "decks/idealzc_e100_v1p65_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "idealzc_epfd_v1p65_t10",
+      "deck": "decks/idealzc_epfd_v1p65_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfdzc_v1p65_d0p00_t10",
+      "deck": "decks/pfdzc_v1p65_d0p00_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "idealzc_e100_v2p10_t10",
+      "deck": "decks/idealzc_e100_v2p10_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "idealzc_epfd_v2p10_t10",
+      "deck": "decks/idealzc_epfd_v2p10_t10.sp",
+      "timeout_s": 600
+    },
+    {
+      "id": "pfdzc_v2p10_d0p00_t10",
+      "deck": "decks/pfdzc_v2p10_d0p00_t10.sp",
+      "timeout_s": 600
+    }
+  ],
+  "options": {
+    "timeout_s": 600,
+    "max_workers": 8,
+    "ngspice_init": [
+      "set num_threads=1"
+    ]
+  },
+  "batch": {
+    "capacity_wait_s": 600,
+    "job_timeout_s": 3600
+  }
+}

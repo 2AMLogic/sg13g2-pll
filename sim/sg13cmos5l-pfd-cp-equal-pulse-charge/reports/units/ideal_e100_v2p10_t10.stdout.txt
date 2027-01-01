@@ -1,0 +1,196 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * sg13g2-pll :: sim/sg13cmos5l-pfd-cp-equal-pulse-charge (issue #846, record-001)
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+sub!                                         0
+vdd                                        3.3
+ibp                                     2.5122
+icp                                    2.04467
+ibn                                   0.768005
+icn                                    1.15736
+up                                           0
+dn                                           0
+xcp.upb                                    3.3
+xcp.dnb                                    3.3
+xcp.xlegp.tail                         2.97769
+xcp.xlegp.sw                           2.10409
+o                                          2.1
+xcp.vdump                              2.09381
+xcp.xlegn.tail                        0.317985
+xcp.xlegn.sw                           2.09095
+xcp.xbuf.nsrc                         0.989252
+xcp.xbuf.nda                           2.57192
+xcp.xbuf.psrc                          2.84843
+xcp.xbuf.pda                          0.621969
+xcp.nxp                                2.97823
+xcp.nxn                               0.307813
+vc                                         2.1
+xlf.nz                                     2.1
+xlf.xr1.dt                                   0
+vs#branch                                    0
+vdn#branch                                   0
+vup#branch                                   0
+vdd#branch                        -6.19997e-05
+vsub#branch                                  0
+
+
+No. of Data Rows : 33754
+ib0                 =  1.09232e-13 from=  5.00000e-09 to=  1.50028e-08
+q1                  =  -7.23848e-15 from=  1.50000e-08 to=  1.21667e-07
+ib1                 =  -1.27588e-09 from=  1.11667e-07 to=  1.21675e-07
+vc_open1            =  2.10000e+00
+vc_pre1             =  2.10000e+00
+vc_close1           =  2.09047e+00
+vnz_pre1            =  2.10000e+00
+vdump_pre1          =  2.09381e+00
+vswp_pre1           =  2.10409e+00
+vswn_pre1           =  2.09095e+00
+wup1                =  7.50000e-10 targ=  2.12000e-08 trig=  2.04500e-08
+wdn1                =  7.50000e-10 targ=  2.12000e-08 trig=  2.04500e-08
+tup_r1              =  2.04500e-08
+tup_f1              =  2.12000e-08
+tdn_r1              =  2.04500e-08
+tdn_f1              =  2.12000e-08
+tupb_f1             =  2.04913e-08
+tupb_r1             =  2.12536e-08
+tdnb_f1             =  2.04993e-08
+tdnb_r1             =  2.12483e-08
+q2                  =  -7.31438e-15 from=  1.21667e-07 to=  2.28333e-07
+ib2                 =  -1.41984e-09 from=  2.18333e-07 to=  2.28342e-07
+vc_open2            =  2.09047e+00
+vc_pre2             =  2.09081e+00
+vc_close2           =  2.08588e+00
+vnz_pre2            =  2.09652e+00
+vdump_pre2          =  2.08456e+00
+vswp_pre2           =  2.09492e+00
+vswn_pre2           =  2.08172e+00
+wup2                =  7.50000e-10 targ=  1.27867e-07 trig=  1.27117e-07
+wdn2                =  7.50000e-10 targ=  1.27867e-07 trig=  1.27117e-07
+tup_r2              =  1.27117e-07
+tup_f2              =  1.27867e-07
+tdn_r2              =  1.27117e-07
+tdn_f2              =  1.27867e-07
+tupb_f2             =  1.27158e-07
+tupb_r2             =  1.27920e-07
+tdnb_f2             =  1.27166e-07
+tdnb_r2             =  1.27915e-07
+q3                  =  -7.31950e-15 from=  2.28333e-07 to=  3.35000e-07
+ib3                 =  -1.43748e-09 from=  3.25000e-07 to=  3.35008e-07
+vc_open3            =  2.08588e+00
+vc_pre3             =  2.08626e+00
+vc_close3           =  2.08184e+00
+vnz_pre3            =  2.09261e+00
+vdump_pre3          =  2.08004e+00
+vswp_pre3           =  2.09043e+00
+vswn_pre3           =  2.07720e+00
+wup3                =  7.50000e-10 targ=  2.34533e-07 trig=  2.33783e-07
+wdn3                =  7.50000e-10 targ=  2.34533e-07 trig=  2.33783e-07
+tup_r3              =  2.33783e-07
+tup_f3              =  2.34533e-07
+tdn_r3              =  2.33783e-07
+tdn_f3              =  2.34533e-07
+tupb_f3             =  2.33825e-07
+tupb_r3             =  2.34587e-07
+tdnb_f3             =  2.33833e-07
+tdnb_r3             =  2.34582e-07
+up_tr2              =  8.00000e-11 targ=  1.27157e-07 trig=  1.27077e-07
+up_tf2              =  8.00000e-11 targ=  1.27907e-07 trig=  1.27827e-07
+dn_tr2              =  8.00000e-11 targ=  1.27157e-07 trig=  1.27077e-07
+dn_tf2              =  8.00000e-11 targ=  1.27907e-07 trig=  1.27827e-07
+upb_tf2             =  4.08227e-11 targ=  1.27181e-07 trig=  1.27140e-07
+upb_tr2             =  4.97835e-11 targ=  1.27947e-07 trig=  1.27897e-07
+dnb_tf2             =  3.60075e-11 targ=  1.27183e-07 trig=  1.27147e-07
+dnb_tr2             =  5.62243e-11 targ=  1.27949e-07 trig=  1.27893e-07
+vc_min2             =  2.01657e+00 at=  1.27884e-07
+vc_max2             =  2.13300e+00 at=  1.27156e-07
+vdump_min2          =  2.03476e+00 at=  1.34492e-07
+vdump_max2          =  2.19567e+00 at=  1.27116e-07
+vswp_max2           =  2.43136e+00 at=  1.27136e-07
+vswn_min2           =  1.65744e+00 at=  1.27894e-07
+RESULTS-BEGIN
+ib0 = 1.092324000000e-13
+q1 = -7.23847600000e-15
+ib1 = -1.27587800000e-09
+vc_open1 = 2.100000000000e+00
+vc_pre1 = 2.100000000000e+00
+vc_close1 = 2.090469000000e+00
+vnz_pre1 = 2.100000000000e+00
+vdump_pre1 = 2.093811000000e+00
+vswp_pre1 = 2.104088000000e+00
+vswn_pre1 = 2.090946000000e+00
+wup1 = 7.500000000000e-10
+wdn1 = 7.500000000000e-10
+tup_r1 = 2.045000000000e-08
+tup_f1 = 2.120000000000e-08
+tdn_r1 = 2.045000000000e-08
+tdn_f1 = 2.120000000000e-08
+tupb_f1 = 2.049134000000e-08
+tupb_r1 = 2.125356000000e-08
+tdnb_f1 = 2.049931000000e-08
+tdnb_r1 = 2.124827000000e-08
+q2 = -7.31437900000e-15
+ib2 = -1.41984200000e-09
+vc_open2 = 2.090469000000e+00
+vc_pre2 = 2.090806000000e+00
+vc_close2 = 2.085880000000e+00
+vnz_pre2 = 2.096516000000e+00
+vdump_pre2 = 2.084561000000e+00
+vswp_pre2 = 2.094916000000e+00
+vswn_pre2 = 2.081717000000e+00
+wup2 = 7.500000000000e-10
+wdn2 = 7.500000000000e-10
+tup_r2 = 1.271167000000e-07
+tup_f2 = 1.278667000000e-07
+tdn_r2 = 1.271167000000e-07
+tdn_f2 = 1.278667000000e-07
+tupb_f2 = 1.271580000000e-07
+tupb_r2 = 1.279202000000e-07
+tdnb_f2 = 1.271660000000e-07
+tdnb_r2 = 1.279149000000e-07
+q3 = -7.31950100000e-15
+ib3 = -1.43748000000e-09
+vc_open3 = 2.085880000000e+00
+vc_pre3 = 2.086256000000e+00
+vc_close3 = 2.081839000000e+00
+vnz_pre3 = 2.092609000000e+00
+vdump_pre3 = 2.080038000000e+00
+vswp_pre3 = 2.090432000000e+00
+vswn_pre3 = 2.077204000000e+00
+wup3 = 7.500000000000e-10
+wdn3 = 7.500000000000e-10
+tup_r3 = 2.337833000000e-07
+tup_f3 = 2.345333000000e-07
+tdn_r3 = 2.337833000000e-07
+tdn_f3 = 2.345333000000e-07
+tupb_f3 = 2.338247000000e-07
+tupb_r3 = 2.345868000000e-07
+tdnb_f3 = 2.338327000000e-07
+tdnb_r3 = 2.345816000000e-07
+up_tr2 = 8.000000000000e-11
+up_tf2 = 8.000000000000e-11
+dn_tr2 = 8.000000000000e-11
+dn_tf2 = 8.000000000000e-11
+upb_tf2 = 4.082270000000e-11
+upb_tr2 = 4.978352000000e-11
+dnb_tf2 = 3.600747000000e-11
+dnb_tr2 = 5.622429000000e-11
+vc_min2 = 2.016565000000e+00
+vc_max2 = 2.133005000000e+00
+vdump_min2 = 2.034761000000e+00
+vdump_max2 = 2.195674000000e+00
+vswp_max2 = 2.431362000000e+00
+vswn_min2 = 1.657436000000e+00
+RESULTS-END
+Total analysis time (seconds) = 5.54479
+Note: Simulation executed from .control section 
