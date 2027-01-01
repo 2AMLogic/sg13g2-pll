@@ -185,6 +185,17 @@ class Grading(unittest.TestCase):
             self.assertIn("conflicting", g["note"])
             self.assertIn("drifting", g["note"])
 
+    def test_opposing_settled_rails_cannot_tighten_either_edge(self):
+        for longer, shorter in (("OUT", "IN"), ("IN", "OUT")):
+            rows = self.ladder() + [row(.175, "discharged", shorter),
+                                    row(.175, "discharged", longer, stop="4e-5")]
+            for reverse in (False, True):
+                with self.subTest(longer=longer, reverse=reverse):
+                    g = graded(rows[::-1] if reverse else rows)
+                    self.assertEqual((g["a_lo_frac"], g["a_hi_frac"], g["sep_lo_ns"]), ("0.1720", "0.1800", "1.8"))
+                    self.assertEqual(g["verdict"], "unresolved")
+                    self.assertIn("discharged 0.17500: conflicting states", g["note"])
+
     def test_longer_successful_run_supersedes_drift_and_ignores_aborted_retry(self):
         runs = [row(0.18, "discharged", "OUT", settled=0, stop="1e-5"),
                 row(0.18, "discharged", "NA", settled=0, stop="4e-5", status="aborted")]
@@ -622,7 +633,6 @@ class SustainedTrace(unittest.TestCase):
                          {("3.5e+06", "unresolved"): 270, ("2.44e+07", "pass"): 108,
                           ("2.44e+07", "unresolved"): 162, ("5e+07", "unresolved"): 270})
         # The checkpoint-drift call only adds settled copies, none of which switched.
-        # It removes no endpoint and turns no row into a miss.
         with (new / "observations.csv").open() as fh:
             called = [r for r in csv.DictReader(fh) if "checkpoint drift" in r["evidence"].replace("-", " ")]
         self.assertEqual(Counter(r["evidence"] for r in called),
@@ -635,6 +645,21 @@ class SustainedTrace(unittest.TestCase):
             moved = list(csv.DictReader(fh))
         self.assertFalse([r for r in moved if r["after"] in ("NA", "miss", "missing")])
         self.assertEqual({(r["before"], r["after"]) for r in moved if r["column"] == "verdict"}, {("unresolved", "pass")})
+
+    def test_r14_solver_conflicts_among_rows_that_meet_the_numeric_limits(self):
+        limit = Decimal(str(t.MAX_BRACKET))
+        with (t.HERE.parent / "corners/sustained-r14/trips.csv").open() as fh:
+            held = [r for r in csv.DictReader(fh) if r["verdict"] == "unresolved"
+                    and r["a_grade"] == r["d_grade"] == "pass"
+                    and all(r[k] == "1" for k in ("floor", "hys_ok", "steady", "reach"))
+                    and all(Decimal(r[f"{p}_hi_frac"]) - Decimal(r[f"{p}_lo_frac"]) <= limit for p in ("a", "d"))]
+        conflicts = [r for r in held if "conflicting states" in r["note"]]
+        self.assertEqual((len(held) - len(conflicts), len(conflicts)), (41, 3))
+        # Both settings settle at 0.13480 on opposite rails. Neither can bound this trip.
+        hot = next(r for r in conflicts if r["corner_tag"] == "mos_ss_res_wcs_cap_wcs_125_3V"
+                   and r["fref_hz"] == "5e+07" and r["sign"] == "pos")
+        self.assertEqual((hot["a_lo_frac"], hot["a_hi_frac"], hot["sep_lo_ns"]), ("0.12990", "0.13980", "2.392"))
+        self.assertIn("discharged 0.13480: conflicting states (settled IN and OUT, excluded)", hot["note"])
 
     def test_r14_screens_find_no_contradicted_call_and_no_passing_copy_that_later_switches(self):
         new = t.HERE.parent / "corners/sustained-r14"
@@ -861,7 +886,7 @@ class SustainedTrace(unittest.TestCase):
                                         if r["tau_frac"] == "0.13480" and float(r["tstop_s"]) == 6.008e-5)
                     self.assertEqual((selected["state"], selected["settled"]), rail)
 
-            # Only a tie at the longest duration excludes a width for conflicting repeats.
+            # Under RECORD-004 the longer TRAP run still lacks margin.
             conflict = "conflicting states"
             margin = "final VWIN margin insufficient"
             for omitted, reasons in (
@@ -1005,6 +1030,20 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(observation(level=1.55, checkpoint_drift=True), observation(level=1.55))
         self.assertEqual(observation(level=1.55)["evidence"], "bounded call confirmed over 40 us")
 
+    def test_checkpoint_drift_final_margin_requires_bounded_confirmation(self):
+        # Motion stops at a checkpoint (14) or between checkpoints (8). The
+        # last margin clears only the checkpoint-drift test, with no timed decay.
+        for end, cycle_calls in ((14, False), (8, True)):
+            for n in (3, 16):
+                with self.subTest(end=end, blocks=n):
+                    rows = self.blocks(n=n, voltage=lambda c: 1.565 + .001 * max(0, end - c))
+                    p = dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5, cycle_calls=cycle_calls,
+                                                                  checkpoint_drift=True)))
+                    self.assertEqual((p["bounded_final"], p["max_effective_tau_us"]), (1, "NA"))
+                    self.assertEqual((p["settled"], p["confirmed_for_us"]), (0, "NA"))
+                    self.assertEqual(p["evidence"], "settling call lacks confirming continuation" if n == 3
+                                     else "no resolved decay on final rail")
+
     def test_checkpoint_margin_takes_the_drift_of_one_whole_block(self):
         call = sustained.CheckpointCall
 
@@ -1020,6 +1059,10 @@ class SustainedTrace(unittest.TestCase):
         self.assertAlmostEqual(travel, 1e-3)
         self.assertAlmostEqual(slack, 1.6 - VTH[1] - 1e-3 - ripple - t.GUARD)
         self.assertAlmostEqual(margin(1.6, span=14, freq=3.5e6)[0], 1e-3)
+        # A short final block uses its actual span, unlike the nominal reach screen.
+        self.assertAlmostEqual(margin(1.6, span=44, freq=24.4e6)[0], .0976 / 44)
+        self.assertAlmostEqual(settle_reach.required_margin(0, .3, 24.4e6, checkpoint_drift=True) - t.GUARD,
+                               .0976 / 98)
         self.assertAlmostEqual(t.DRIFT_RES * t.TAU_MAX * 50e6 / 2, .1)
         # 0.5 mV of approach over the block projects 5 mV, though adjacent means resolve none of it.
         self.assertAlmostEqual(margin(1.5995, away=-5e-5)[0], 5e-3)

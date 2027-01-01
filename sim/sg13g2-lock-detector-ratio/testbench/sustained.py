@@ -346,6 +346,9 @@ def confirm_final_rail(calls, pairs, taus, excess, freq, rails=None):
 
     With `rails`, a moving-away call may also fall between checkpoints (cycle_call)."""
     final = calls[-1]
+    # A final margin gained only through checkpoint drift needs a bounded
+    # forecast with measured decay and 40 us of confirmation on this rail.
+    allow_moving_away = final.travel is None
     first = 1 + max((i for i, c in enumerate(calls) if c.rail != final.rail), default=-1)
     # A mixed block can issue a drift call when its final four cycles are
     # clean. Every subsequent full block must be on the same rail.
@@ -364,19 +367,21 @@ def confirm_final_rail(calls, pairs, taus, excess, freq, rails=None):
     decay_ok = bool(tail_taus) and max(tail_taus) <= bench.TAU_MAX
     horizon = round(bench.TAU_MAX * freq)
     for i, call in enumerate(calls[first_call:-1], first_call):
-        if call.away > bench.DRIFT_RES and call.stop >= last_reverse:
+        if allow_moving_away and call.away > bench.DRIFT_RES and call.stop >= last_reverse:
             return "moving away, sustained rail", call.stop
         if (decay_ok and not overshoot and i in excess and call.bounded
                 and final.stop - call.stop >= horizon):
             if call.travel is not None:
                 return "checkpoint-drift bounded call confirmed over 40 us", call.stop
+            if final.travel is not None:
+                return "bounded call confirmed over 40 us, final margin by checkpoint drift", call.stop
             return "bounded call confirmed over 40 us", call.stop
     # The continuation is at least the final block, as for a checkpoint call.
-    if rails is not None and len(calls) > 1:
+    if allow_moving_away and rails is not None and len(calls) > 1:
         stop = cycle_call(final, pairs, rails, last_reverse, calls[-2].stop)
         if stop is not None:
             return "moving away between checkpoints, no reverse on final rail", stop
-    if any(c.away > bench.DRIFT_RES for c in calls[first_call:-1]):
+    if allow_moving_away and any(c.away > bench.DRIFT_RES for c in calls[first_call:-1]):
         return "moving-away call followed by reverse drift", None
     if overshoot:
         return "40 us travel projection exceeded", None
@@ -503,9 +508,6 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False, ch
         if call_stop is not None:
             settled = 1
             confirmed_for = "%.6g" % ((end - call_stop) / freq * 1e6)
-            # Name every settled copy that the RECORD-004 margin test alone leaves open.
-            if calls[-1].travel is not None and not why.startswith("checkpoint-drift"):
-                why += ", final margin by checkpoint drift"
     # Screening note only: flatness never promotes a trip endpoint.
     if (flat_tail and not settled and first["run_status"] == "pass" and not bad and state != "TOG"
             and switches is not None and switches < 2 and not contradicted and stationary(volts, rails, freq)):

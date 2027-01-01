@@ -808,10 +808,9 @@ mos_ss_res_wcs_cap_wcs_125_3V,5e+07,neg,d_grade,unresolved,pass
 mos_ss_res_wcs_cap_wcs_125_3V,5e+07,neg,sep_lo_ns,NA,2.492
 mos_ss_res_wcs_cap_wcs_125_3V,5e+07,neg,hys_ok,unresolved,1
 mos_ss_res_wcs_cap_wcs_125_3V,5e+07,neg,steady,unresolved,1
-mos_ss_res_wcs_cap_wcs_125_3V,5e+07,pos,a_hi_frac,0.13980,0.13480
 mos_ss_res_wcs_cap_wcs_125_3V,5e+07,pos,d_lo_frac,NA,0.25940
 mos_ss_res_wcs_cap_wcs_125_3V,5e+07,pos,d_grade,unresolved,pass
-mos_ss_res_wcs_cap_wcs_125_3V,5e+07,pos,sep_lo_ns,NA,2.492
+mos_ss_res_wcs_cap_wcs_125_3V,5e+07,pos,sep_lo_ns,NA,2.392
 mos_ss_res_wcs_cap_wcs_125_3V,5e+07,pos,hys_ok,unresolved,1
 mos_ss_res_wcs_cap_wcs_125_3V,5e+07,pos,steady,unresolved,1
 mos_ss_res_wcs_cap_wcs_125_3p3V,5e+07,neg,a_hi_frac,NA,0.14780

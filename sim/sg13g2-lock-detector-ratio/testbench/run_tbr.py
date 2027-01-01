@@ -512,7 +512,8 @@ def select_points(samples, note, history, repeated_tog_is_chatter=True):
     and for chatter. The historical tables infer chatter from mixed windows
     at two durations. Sustained trajectories report witnessed switching
     directly. A longer settled run can resolve an ambiguous earlier window,
-    which stays in `history`; entries in `note` block a pass."""
+    which stays in `history`. Opposite settled rails at any durations exclude
+    the width. Entries in `note` block a pass."""
     by_width = defaultdict(list)
     for sample in samples:
         by_width[float(sample["tau_frac"])].append(sample)
@@ -539,7 +540,10 @@ def select_points(samples, note, history, repeated_tog_is_chatter=True):
         states = {r["state"] for r in latest}
         mixed_runs = {float(r["tstop_s"]) for r in valid if r["state"] == "TOG"}
         chatter = repeated_tog_is_chatter and "TOG" in states and len(mixed_runs) > 1
-        if len({r["state"] for r in valid} - {"TOG"}) > 1:
+        settled_rails = {r["state"] for r in valid if int(r["settled"])} - {"TOG"}
+        if len(settled_rails) > 1:
+            note.append("%s: conflicting states (settled IN and OUT, excluded)" % label)
+        elif len({r["state"] for r in valid} - {"TOG"}) > 1:
             note.append("%s: conflicting states" % label)
         if len({(r["state"], int(r["settled"])) for r in latest}) > 1:
             note.append("%s: conflicting repeats at equal duration" % label)
@@ -561,6 +565,8 @@ def select_points(samples, note, history, repeated_tog_is_chatter=True):
             continue
         if not int(r["settled"]):
             note.append("%s: drifting" % label)
+            continue
+        if len(settled_rails) > 1:
             continue
         if mixed_runs:
             history.append("%s: earlier TOG resolved by a longer run" % label)

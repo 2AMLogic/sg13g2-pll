@@ -106,8 +106,9 @@ observations; they bound no trip.
 The smallest measured lower bound on separation is 2.01 ns at
 `mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, REF leading, against 1.472 ns required.
 The FB-leading row there has 2.11 ns. Both rows meet the bracket, separation
-and steady-flag tests, and stay unresolved on unsettled attempts at other
-widths. The missing coverage leaves carry-forward open. No verified requirement failure excludes the ratio candidate.
+and steady-flag tests. Unsettled attempts at other widths keep both open.
+The REF-leading row also has solver conflicts at 0.13510 and 0.25060.
+No verified requirement failure excludes the ratio candidate.
 
 The 3.5 MHz discharged-start trace at 0.18990 period supports the 40 µs
 projection at that width. A charged-start trace at 0.28490 period has
@@ -121,13 +122,15 @@ the FB-leading edge open: its flag switched high at 0.37000, then drifted in
 reverse. RECORD-007 supersedes both with the 0.36280 upper edge above. At 24.4 MHz the 0.21500-period REF-leading assertion trial
 also reversed drift while LOCK stayed high.
 
-Four near-trip widths end on different LOCK rails between TRAP/PULSE and
-GEAR/PWL/`trtol=1` (RECORD-006). The TRAP attempts are unsettled. At hot
-`res_wcs`, 50 MHz, REF leading, the combined assertion bracket meets the
-band and width criteria using one edge from each setting. Each setting
-alone supplies a one-sided bound. Measuring a shift in the settled trip
-requires two-sided settled bounds under both settings. A carry-forward
-decision still needs a tolerance convergence check at the bracketing widths.
+Four hot SS widths at 50 MHz end on different LOCK rails between TRAP/PULSE
+and GEAR/PWL/`trtol=1` (RECORD-006). With checkpoint drift, two drive-verified
+runs at 0.13480 settle on opposite rails at `mos_ss_res_wcs_cap_wcs_125_3V`,
+REF leading, discharged. The 100.08 µs TRAP run settles OUT and the 60.08 µs
+GEAR run settles IN. Duration cannot resolve the conflict. Excluding that
+width leaves an assertion bracket of 0.12990 (GEAR) to 0.13980 (TRAP),
+0.99% wide, and a separation lower bound of 2.392 ns. At the other three
+widths at least one setting remains unsettled. Measuring a trip shift
+requires two-sided settled bounds under both settings.
 
 The RECORD-012 reach screen estimates the closest width to a trip at which a
 non-switching copy can pass the margin test. It exceeds 1% of `T_ref` in 22 of
@@ -152,21 +155,27 @@ call still needs validation there. The check covers recorded time only and
 does not validate the 40 µs decay bound. At 3.5 MHz, 38 new non-switching
 traces show resolved decay times above 40 µs and stay open.
 
-RECORD-014 takes the bounded test's drift over a whole 4 µs checkpoint where
-adjacent two-cycle VWIN means show no change. The bound, its 40 µs time
-constant, the ripple bound and the 50 mV guard are unchanged. The travel floor
-falls from 100 mV at 50 MHz and 48.8 mV at 24.4 MHz to 1 mV. 234 observations
-settle that the RECORD-013 calls leave open. None of them switched. 67 rows at
-24.4 MHz move from unresolved to pass and no other verdict changes. The prefix
-check found none of 30,133 calls contradicted; 952 of them depend on the new
+RECORD-014 measures drift between consecutive checkpoint ends where adjacent
+two-cycle VWIN means show no resolved change. Even when only the final margin
+needs this test, a bounded call must have measured decay on the final rail
+and 40 µs of confirmation within the projected travel. The ripple bound and
+50 mV guard are unchanged. The 100 mV floor at 50 MHz and 48.8 mV floor at
+24.4 MHz fall to about 1 mV for a nominal 4 µs block. Replay uses the actual
+span. For 158 newly settled observations at 24.4 MHz the last block spans
+44 cycles, giving a 2.218 mV floor.
+
+The test settles 234 observations left open by the RECORD-013 calls. None
+of them switched. At 24.4 MHz, 67 rows move from unresolved to pass. No other
+verdict changes. The prefix check found no contradictions in 30,133 calls.
+Of these, 952 depend on the new
 test, 76 at -40 °C `res_wcs` corners. A second screen applied the margin test
 alone to 23,893 checkpoints of copies that had not switched. None of the
 17,412 that pass is followed by a rail change, and the 65 that precede one
 fall short by 59 mV or more. Both checks use the traces that the call grades
 and cover recorded time only, 134 µs at most. The 40 µs bound is still
-assumed. With the 1 mV floor the reach screen no longer predicts a release
-trip whose bracket must exceed 1%. At the cold FF and FS corners at 50 MHz the
-test is at its limit, 0.0095 to 0.0114 `T_ref` from the trip.
+assumed. With the nominal checkpoint floor the reach screen no longer predicts
+a release trip whose bracket must exceed 1%. At the cold FF and FS corners
+at 50 MHz the test is at its limit, 0.0095 to 0.0114 `T_ref` from the trip.
 
 RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a
@@ -198,9 +207,11 @@ been identified, so neither outcome is reached. Still owed:
   the present test, and 72 one whose resolved decay time exceeds 40 µs.
 - A release lower edge on 100 rows at 3.5 MHz, 35 at 24.4 MHz and 256 at
   50 MHz, and an assertion upper edge on 92, 23 and 198 rows.
-- A ruling on the 44 rows that meet the bracket, band, separation and flag
+- A ruling on the 41 rows that meet the bracket, band, separation and flag
   tests and are held only by an unsettled or aborted attempt at another width
-  (25 without the checkpoint-drift call).
+  (25 without the checkpoint-drift call). Three more rows meet those tests
+  but also need solver convergence at 50 MHz, REF leading at hot SS `res_bcs`
+  and both signs at hot SS `res_wcs`.
 - Validation of the checkpoint-drift call beyond recorded time, and a ruling on
   which set of settling calls gives the grid of record.
 - Two-sided brackets of at most 1% for both signs at the worst corners of the

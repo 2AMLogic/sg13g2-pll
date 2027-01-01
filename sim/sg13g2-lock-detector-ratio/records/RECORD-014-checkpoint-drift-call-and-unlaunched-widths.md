@@ -59,13 +59,16 @@ row 2.110 ns. Both rows are unresolved. Among the 108 passes the smallest is
 4.332 ns at `mos_sf_res_bcs_cap_bcs_125_3V`, 24.4 MHz, FB leading, against
 1.177 ns.
 
-44 further rows have four confirmed edges in band, both brackets at most 1%
-wide, the separation met and the floor, steady and reach flags set (5 at 3.5
-MHz, 30 at 24.4 MHz, 9 at 50 MHz). They stay unresolved because an attempt at
-another width did not settle or was aborted. On 30 of them (1, 24 and 5) every
-blocking attempt lies strictly inside a confirmed bracket. Under the RECORD-013
-calls the counts are 25 and 20, as in RECORD-013. This record does not change
-that policy.
+44 unresolved rows have four confirmed edges in band, both brackets at most
+1% wide, the separation met and the floor, steady and reach flags set.
+
+- On 41 rows (5 at 3.5 MHz, 30 at 24.4 MHz and 6 at 50 MHz) only unsettled
+  or aborted attempts at other widths block a pass. On 30 of these (1, 24
+  and 5) every blocking attempt lies strictly inside a confirmed bracket.
+  Under the RECORD-013 calls the counts are 25 and 20.
+- The other three rows also have conflicting LOCK states across solver
+  settings at 50 MHz. These are REF leading at hot SS `res_bcs` and both
+  signs at hot SS `res_wcs`. They need a [convergence check](#solver-conflicts).
 
 ## What ran
 
@@ -125,9 +128,9 @@ checkpoint-drift call described below.
 
 The margin is the distance of the last two-cycle VWIN mean from the flipping
 threshold. The requirement at 0.34500 is the 26 mV ripple bound, the 50 mV
-guard and the 1 mV floor. The FB-leading release bracket at the `mos_ss` corner
-was already 0.26440–0.27440 and does not change. The decks took 1,917 to
-2,869 s each and the job 2,884 s.
+guard and the 0.985 mV floor for the final block. The FB-leading release
+bracket at the `mos_ss` corner remains 0.26440–0.27440. The decks took
+1,917 to 2,869 s each and the job 2,884 s.
 
 ## Checkpoint-drift bounded call
 
@@ -145,23 +148,29 @@ width that does not switch close to a trip.
 
 `sustained.py replay --checkpoint-drift` applies the same bound over a longer
 span. Where the adjacent means show no change above 0.1 mV, it takes `d`
-between the two-cycle means that close two consecutive 4 µs checkpoints. The
-floor is then 1 mV at each frequency. Nothing else changes:
+between the two-cycle means that close consecutive checkpoints. Replay uses
+the actual time `D` between them. The travel floor is `0.1 mV × 40 µs / D`.
+For a nominal 4 µs checkpoint this is about 1 mV. At 24.4 MHz the nominal
+block rounds to 98 cycles (0.996 mV), but 158 of the newly settled observations
+end with just 44 cycles (1.803 µs, 2.218 mV). At 50 MHz all 34 newly settled
+observations end with 203 cycles (4.06 µs, 0.985 mV).
 
 - The bound and its constants are those of RECORD-003: 40 µs, 0.1 mV, the
   per-corner ripple bound and the 50 mV guard. No constant was added or fitted.
 - Both checkpoints must lie wholly on one clean rail.
 - A resolved drift over the checkpoint raises the projected travel. A copy that
-  creeps 0.5 mV per checkpoint is projected to travel 5 mV.
+  creeps 0.5 mV in 4 µs is projected to travel 5 mV.
 - A call by the RECORD-003 test is kept. The new test applies only where that
   test fails.
-- The call still needs a resolved decay on the trace, none slower than 40 µs,
-  and 40 µs of recorded continuation in which VWIN stays within the projected
-  travel. A flat trace with no decay to time stays open.
+- A supporting call or final margin that relies on checkpoint drift requires
+  a resolved decay on the final rail, none slower than 40 µs, and 40 µs of
+  recorded continuation within the projected travel. Earlier motion away
+  from the threshold, whether at or between checkpoints, cannot waive these
+  checks. A flat trace with no decay to time stays open.
 - The drive check, the chatter test and the contradiction test apply unchanged.
 
-The default replay is unchanged. Every earlier grid still replays byte for
-byte, including both RECORD-013 grids, and the earlier replay tests still run.
+On the saved checkpoints the default replay is unchanged. Every earlier
+grid still replays byte for byte, including both RECORD-013 grids.
 
 **Effect.** 234 observations settle that the RECORD-013 calls leave open: 200
 at 24.4 MHz and 34 at 50 MHz, at 82 corners. None switched. 183 take the new
@@ -171,7 +180,7 @@ them `final margin by checkpoint drift`. The largest resolved decay time on
 any of them is 6.88 µs, and the recorded continuation after the call is 40.0
 to 104.1 µs (median 46.0 µs). No observation loses a settled call.
 [checkpoint_drift_changes.csv](../corners/sustained-r14/checkpoint_drift_changes.csv)
-lists each of the 832 graded fields that differ, on 163 rows: 51 assertion
+lists 831 graded fields that differ across 163 rows. They include 50 assertion
 upper edges, 143 release lower edges, 39 assertion and 126 release band
 grades, 133 separation bounds, 117 separation flags, 117 steady flags, 39
 reach flags and 67 verdicts. All 67 verdict changes are unresolved to pass at
@@ -200,8 +209,9 @@ cycle-boundary call still has no call at those corners.
 [prefix_check.csv](../corners/sustained-r14/prefix_check.csv) gives the counts
 by frequency, corner class and call.
 
-**How close a switching copy comes.** The prefix check also requires 40 µs of
-continuation, so it says little about the margin test itself.
+**How close a switching copy comes.** The prefix check requires 40 µs of
+continuation for a checkpoint-drift call, so it says little about the margin
+test itself.
 [margin_screen.py](../testbench/margin_screen.py) applies the margin test
 alone. It takes every checkpoint at which a copy is still on its starting rail
 and its adjacent means show no resolved change, and asks whether that copy
@@ -214,8 +224,8 @@ later left the rail.
 
 No checkpoint that passes is followed by a rail change. The copies that later
 switch sit 20 to 36 mV from the threshold at 24.4 and 50 MHz, and 111 to 141
-mV at 3.5 MHz, against a requirement of ripple plus 51 mV or more. The closest
-any comes to passing is a shortfall of 59 mV
+mV at 3.5 MHz. After accounting for projected travel, ripple and the 50 mV
+guard, the smallest shortfall is 59 mV
 (`mos_ff_res_wcs_cap_wcs_27_3p3V`, 50 MHz, FB leading, width 0.31920, 24 µs
 into a 48 µs run that switched later), 67 mV at 24.4 MHz and 283 mV at
 3.5 MHz. At -40 °C `res_wcs` corners the smallest shortfalls are 101 mV at
@@ -232,7 +242,7 @@ new call settles all four, 52 to 60 µs before the run ends. The 80 µs run at
 0.35780 ends 37 mV above the threshold and stays open under either test.
 
 **Reach.** [settle_reach.py](../testbench/settle_reach.py) `--checkpoint-drift`
-repeats the RECORD-012 screen with the 1 mV floor
+repeats the RECORD-012 screen with the nominal checkpoint floor (about 1 mV)
 ([settle_reach.csv](../corners/sustained-r14/settle_reach.csv)). The closest
 width to a trip at which a copy that does not switch can pass the margin test
 (`reach_low_frac`) exceeded 1% of `T_ref` in 22 of 37 fitted release trips at
@@ -255,13 +265,31 @@ the limit of this test.
   travel term.
 - The 40 µs bound on the decay time is still assumed. The call checks it
   against each trace's own resolved decay. A slower component that moves VWIN
-  less than 0.1 mV per checkpoint is not seen. At that rate it moves VWIN 1 mV
-  in 40 µs.
+  less than 0.1 mV per nominal 4 µs block can escape detection. A drift of
+  0.1 mV per 4 µs amounts to 1 mV in 40 µs.
 - The thresholds come from the balance-estimate decks, one measurement per
   corner for all 135.
-- Widths that end on different rails under different solver settings stay
-  flagged `conflicting states`. The tolerance convergence check named by
-  RECORD-006 is still owed.
+
+## Solver conflicts
+
+The [prefix check](../corners/sustained-r14/prefix_check.csv) compares each
+trace with its own continuation. It cannot resolve disagreement between
+solver settings. If drive-verified runs at one width settle on opposite
+rails, the grader flags `conflicting states` and excludes that width from
+both bounds regardless of duration.
+
+At `mos_ss_res_wcs_cap_wcs_125_3V`, 50 MHz, REF leading, the discharged
+copy at 0.13480 settles OUT on the 100.08 µs TRAP/PULSE run under checkpoint
+drift and IN on the 60.08 µs GEAR/PWL/`trtol=1` run. Both pass the drive
+check. The remaining edges are 0.12990 (GEAR IN) and 0.13980 (TRAP OUT),
+0.99% apart. With release IN at 0.25940, the separation lower bound is
+`(0.25940 − 0.13980) × 20 ns = 2.392 ns`. The row stays unresolved.
+
+At the other three widths in [RECORD-006](RECORD-006-hot-ss-gear-pfd.md#solver-setting-sensitivity)
+with different final rails, at least one setting remains unsettled. These
+are 0.13510 and 0.25060 at hot SS `res_bcs` (REF leading) and 0.26940 at
+hot SS `res_wcs` (FB leading). None supplies a bound. Measuring a trip shift
+requires two-sided settled brackets under each setting.
 
 ## Worst measured corners at each band edge
 
@@ -278,7 +306,7 @@ limit. A bracket is given for each sign with its width in percent of `T_ref`.
 | 24.4 | assertion ≤ 0.25 | `mos_ff_res_wcs_cap_wcs_m40_3p6V` | 0.18940 | 0.0606 | 0.17940–0.18940 (1.00%) | 0.17940–0.18940 (1.00%) |
 | 24.4 | release ≥ 0.18 | `mos_ss_res_bcs_cap_bcs_125_3V` | 0.25860 | 0.0786 | 0.25860–0.26840 (0.98%) | 0.25860–0.26840 (0.98%) |
 | 24.4 | release ≤ 0.37 | `mos_ff_res_wcs_cap_wcs_m40_3p6V` | 0.34780 | 0.0222 | 0.32780–0.34280 (1.50%) | 0.32780–0.34780 (2.00%) |
-| 50 | assertion ≥ 0.11 | `mos_ss_res_wcs_cap_wcs_125_3V` | 0.12990 | 0.0199 | 0.13480–0.13980 (0.50%) | 0.12990–0.13480 (0.49%) |
+| 50 | assertion ≥ 0.11 | `mos_ss_res_wcs_cap_wcs_125_3V` | 0.12990 | 0.0199 | 0.13480–0.13980 (0.50%) | 0.12990–0.13980 (0.99%) |
 | 50 | assertion ≤ 0.25 | `mos_fs_res_wcs_cap_wcs_m40_3p6V` | 0.18530 | 0.0647 | 0.17550–0.18530 (0.98%) | 0.17550–0.18530 (0.98%) |
 | 50 | release ≥ 0.18 | `mos_ss_res_bcs_cap_bcs_125_3V` | 0.24560 | 0.0656 | 0.24560–0.25560 (1.00%) | 0.24560–0.25560 (1.00%) |
 | 50 | release ≤ 0.37 | `mos_fs_res_wcs_cap_wcs_m40_3p6V` | 0.36790 | 0.0021 | 0.34850–0.36790 (1.94%) | 0.34850–0.36790 (1.94%) |
@@ -316,7 +344,8 @@ test. The ten release brackets of at most 1% at 50 MHz have upper edges of
   nothing. 72 rows have a release width whose resolved decay time exceeds
   40 µs. A margin taken from the measured VWIN minimum of each checkpoint, in
   place of the ripple bound, is a candidate that needs its own validation.
-- **A ruling on the 44 rows** held only by an unsettled or aborted attempt.
+- **A ruling on the 41 rows** held only by an unsettled or aborted attempt.
+  The three additional rows with solver conflicts need tolerance convergence.
 - **A bracket of at most 1% at the release ceiling.** The margin test is at its
   limit at the cold FF extremum at 50 MHz. A run that starts VWIN just inside
   the threshold would let the moving-away test decide those widths.

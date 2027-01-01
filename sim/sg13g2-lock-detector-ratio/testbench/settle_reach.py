@@ -9,8 +9,8 @@ It grades no trip and runs no simulator.
 
   settle_reach.py <checkpoints.csv> <reach.csv> [--checkpoint-drift]
 
---checkpoint-drift takes the travel floor of the RECORD-014 bounded call, one
-checkpoint of drift, in place of the floor between adjacent two-cycle means.
+--checkpoint-drift estimates travel at the floor for a nominal checkpoint
+(4 us rounded to whole cycles). Replay uses each block's actual duration.
 
 Per corner, f_ref and trip with two or more converged, non-switching widths:
   reach_frac        required margin / |slope|: distance in T_ref from the width
@@ -37,8 +37,7 @@ COLUMNS = ["corner_tag", "fref_hz", "trip", "widths", "width_lo", "width_hi", "s
 
 
 def required_margin(imax, frac, freq, checkpoint_drift=False):
-    """The smallest margin copy_state can accept: travel at its DRIFT_RES floor.
-    With checkpoint_drift the floor spans one checkpoint block (sustained.checkpoint_margin)."""
+    """Margin at DRIFT_RES over two cycles or one nominal checkpoint."""
     span = max(4, round(freq * sustained.CHECKPOINT_S)) if checkpoint_drift else 2
     return bench.DRIFT_RES * bench.TAU_MAX * freq / span + imax * (frac / freq) / bench.C_WIN_MIN + bench.GUARD
 

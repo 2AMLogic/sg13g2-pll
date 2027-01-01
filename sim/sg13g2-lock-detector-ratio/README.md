@@ -220,11 +220,13 @@ resolves the bounded test's drift over a whole checkpoint where adjacent VWIN
 means show none (`--checkpoint-drift`). Its [grid](corners/sustained-r14/trips.csv)
 supersedes the RECORD-013 table. The [same checkpoints under the RECORD-013 calls](corners/sustained-r14/trips_record013_calls.csv)
 and the [fields that differ](corners/sustained-r14/checkpoint_drift_changes.csv)
-are published beside it. The default replay is unchanged, so every command
-above still reproduces its table. Replay both grids, their differences, the
-[prefix check](corners/sustained-r14/prefix_check.csv), the
+are published beside it. A final margin that depends on checkpoint drift
+requires a measured decay and 40 µs of bounded confirmation. Opposing settled
+rails at one width exclude it from both bounds regardless of run length.
+Every command above still reproduces its table. To replay both grids, their
+differences, the [prefix check](corners/sustained-r14/prefix_check.csv), the
 [margin screen](corners/sustained-r14/margin_screen.csv) and the
-[reach screen](corners/sustained-r14/settle_reach.csv) with:
+[reach screen](corners/sustained-r14/settle_reach.csv), run these commands.
 
 ```bash
 mkdir -p W
