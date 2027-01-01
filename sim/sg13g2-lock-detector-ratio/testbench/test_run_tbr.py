@@ -153,17 +153,15 @@ class Grading(unittest.TestCase):
 
     def test_flipped_pfd_pulse_cannot_bound_a_trip(self):
         rows = self.ladder()
-        for k, r in enumerate(rows):
-            r[t.RAW.index("unit_id")] = str(k)
-        drive = {(str(k), "pos"): float(r[t.RAW.index("tau_frac")]) for k, r in enumerate(rows)}
+        drive = [float(r[t.RAW.index("tau_frac")]) for r in rows]
         def grade(drv):
             return next(dict(zip(t.TRIPS, r)) for r in t.grade_trips(rows, DELAY, drive=drv)
                         if r[0] == TAG and r[7] == "pos")
         self.assertEqual(grade(drive)["verdict"], "pass")
-        g = grade({**drive, ("1", "pos"): 1 - 0.18})
+        g = grade([drive[0], 1 - 0.18, *drive[2:]])
         self.assertEqual((g["a_hi_frac"], g["verdict"]), ("NA", "unresolved"))
         self.assertIn("PFD drive failed", g["note"])
-        g = grade({})
+        g = grade([drive[0], None, *drive[2:]])
         self.assertEqual(g["verdict"], "unresolved")
         self.assertIn("PFD drive unchecked", g["note"])
 
@@ -393,6 +391,121 @@ class Grading(unittest.TestCase):
                     expected["u", "neg"] = value / 2 / vsup
                 self.assertEqual(duties, expected)
 
+    LIVE = next(c for c in t.corners() if t.d.tag_of(c) == "mos_ff_res_wcs_cap_wcs_m40_3p6V")
+
+    def live_work(self, work, a_hi):
+        """Work directory of four PFD decks whose saved outputs bracket both trips.
+        -> ID of the unit at the upper assertion width a_hi"""
+        fref, tag, units, meta = 3.5e6, t.d.tag_of(self.LIVE), [], {}
+        tstop = 74 / fref
+        for start, frac in (("a", 0.1779), ("a", a_hi), ("d", 0.27), ("d", 0.278)):
+            uid = t.ladder_id(tag, fref, start, frac, "both")
+            units.append((uid, t.stamp("test\n.control\nrun\n.endc\n.end\n")))
+            meta[uid] = {"corner": list(self.LIVE), "fref": fref, "frac": frac, "start": start, "tstop": tstop,
+                         "stim": "pfd", "windows": list(t.d.signl_windows(tstop, fref))}
+        t.d.write_request(work, units, 60)
+        (work / "meta.json").write_text(json.dumps(meta))
+        (work / "dut.json").write_text(json.dumps({"sha256": t.hashlib.sha256(t.SNAPSHOT.read_bytes()).hexdigest()}))
+        for uid, state in zip(meta, ("IN", "OUT", "IN", "OUT")):
+            self.live_output(work, uid, state, meta[uid]["frac"])
+        return list(meta)[1]
+
+    def live_output(self, work, uid, state, duty, run="out", complete=True):
+        """Save one settled output. duty is the positive copy's ERR reading, None to omit it."""
+        m = json.loads((work / "meta.json").read_text())[uid]
+        t1, t2, t3 = m["windows"]
+        v1, v2, low, high = {"IN": (2.5, 2.6, 0, 0.01), "OUT": (0.5, 0.4, 3.59, 3.6)}[state]
+        lines = [t.request_stamp(work, uid)]
+        for c in t.point_copies(m["start"]):
+            lines += [f"{c}_vwin1 = {v1} from= {t1!r} to= {t2!r}", f"{c}_vwin2 = {v2} from= {t2!r} to= {t3!r}",
+                      f"{c}_lock_min = {low} at= {t3!r}", f"{c}_lock_max = {high} at= {t3!r}"]
+            reading = duty if c[0] == "p" else m["frac"]
+            if reading is not None:
+                lines.append(f"{c}_err = {reading * self.LIVE[4]!r}")
+        unit = work / run / uid
+        unit.mkdir(parents=True, exist_ok=True)
+        (unit / "stdout.txt").write_text("\n".join(lines if complete else lines[:2]) + "\n")
+
+    def live_reduce(self, tmp, works):
+        """-> (positive-sign trip, raw rows by (unit, sign), widths on the retry list)"""
+        args = argparse.Namespace(cmd="ladder-reduce", raw=tmp / "raw.csv", out=tmp / "trips.csv", work=works,
+                                  delay=t.HERE.parent / "corners/delay_candidate_135.csv", freq=[3.5e6],
+                                  rule="bounded", retry_points=tmp / "retry.csv")
+        with contextlib.redirect_stdout(io.StringIO()):
+            t.cmd_ladder_reduce(args)
+        with args.out.open() as fh:
+            trip = next(r for r in csv.DictReader(fh)
+                        if r["sign"] == "pos" and r["corner_tag"] == t.d.tag_of(self.LIVE))
+        with args.raw.open() as fh:
+            reader = csv.DictReader(fh)
+            self.assertEqual(reader.fieldnames, t.RAW)
+            raw = {(r["unit_id"], r["sign"]): r for r in reader}
+        with args.retry_points.open() as fh:
+            return trip, raw, [r[2] for r in csv.reader(fh)]
+
+    def test_live_grade_never_borrows_an_archived_duty(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tmp, work = Path(folder), Path(folder) / "work"
+            uid = self.live_work(work, 0.1859)
+            archive = t.load_drive()
+            self.assertTrue(t.drive_ok(archive[uid, "pos"], 0.1859))
+            g, _, retry = self.live_reduce(tmp, [work])
+            self.assertEqual((g["a_hi_frac"], g["verdict"], retry), ("0.18590", "pass", []))
+            self.live_output(work, uid, "OUT", None)
+            g, _, _ = self.live_reduce(tmp, [work])
+            self.assertEqual(g["verdict"], "unresolved")
+            self.assertIn("PFD drive unchecked", g["note"])
+
+            # Raw tables hold no duty, so replaying one still uses the archive.
+            others = {(r, "pos"): m["frac"] for r, m in json.loads((work / "meta.json").read_text()).items() if r != uid}
+            args = argparse.Namespace(cmd="replay", raw=tmp / "raw.csv", out=tmp / "replay.csv", repeats=[],
+                                      delay=t.HERE.parent / "corners/delay_candidate_135.csv", freq=[3.5e6],
+                                      retry_points=None)
+            with patch.object(t, "load_drive", return_value={**archive, **others}), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                t.cmd_ladder_reduce(args)
+            with args.out.open() as fh:
+                g = next(r for r in csv.DictReader(fh)
+                         if r["sign"] == "pos" and r["corner_tag"] == t.d.tag_of(self.LIVE))
+            self.assertEqual(g["verdict"], "pass")
+
+    def test_primary_that_finishes_after_the_retry_was_read_cannot_supply_its_duty(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tmp, work = Path(folder), Path(folder) / "work"
+            uid = self.live_work(work, 0.1858)
+            self.live_output(work, uid, "OUT", None, complete=False)
+            self.live_output(work, uid, "OUT", None, run="retry/out")
+            select = t.d.signl_attempt
+
+            def select_then_finish(w, unit, *windows):
+                selected = select(w, unit, *windows)
+                if unit == uid:
+                    self.live_output(work, uid, "IN", 0.1858)
+                return selected
+
+            with patch.object(t.d, "signl_attempt", select_then_finish):
+                g, raw, _ = self.live_reduce(tmp, [work])
+            self.assertEqual(raw[uid, "pos"]["state"], "OUT")
+            self.assertEqual((g["a_hi_frac"], g["verdict"]), ("0.18580", "unresolved"))
+            self.assertIn("PFD drive unchecked", g["note"])
+            # Once the primary is complete, its own state and duty grade together.
+            g, raw, _ = self.live_reduce(tmp, [work])
+            self.assertEqual((raw[uid, "pos"]["state"], g["a_hi_frac"], g["verdict"]), ("IN", "NA", "unresolved"))
+            self.assertNotIn("PFD drive unchecked", g["note"])
+
+    def test_repeated_unit_keeps_the_duty_of_each_work_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tmp = Path(folder)
+            works = [tmp / "first", tmp / "second"]
+            uid, _ = [self.live_work(work, 0.1858) for work in works]
+            g, _, retry = self.live_reduce(tmp, works)
+            self.assertEqual((g["verdict"], retry), ("pass", []))
+            self.live_output(works[0], uid, "OUT", 1 - 0.1858)
+            for order in (works, works[::-1]):
+                g, _, retry = self.live_reduce(tmp, order)
+                self.assertEqual((g["a_hi_frac"], g["verdict"], retry), ("0.18580", "unresolved", ["0.18580"]))
+                self.assertIn("PFD drive failed, excluded", g["note"])
+
     def test_balance_needs_full_windows_and_no_abort(self):
         lines = ["vthp = 2.0", "vthm = 1.0"]
         for fref in t.FREFS:
@@ -472,7 +585,7 @@ class Grading(unittest.TestCase):
         rows = [row(0.18, "discharged", "OUT", settled=0, stop="4e-5")]
         neg = rows[0].copy()
         neg[10] = "neg"
-        self.assertEqual(list(t.retry_points(rows + [neg] + self.ladder()[1:2])),
+        self.assertEqual(list(t.retry_points(rows + [neg] + self.ladder()[1:2], [0.18] * 3)),
                          [(TAG, "a", "0.18000", "5e+07", 8e-5)])
 
     def test_candidate_delay_build_and_missing_results(self):

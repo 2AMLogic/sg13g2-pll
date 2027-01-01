@@ -484,7 +484,9 @@ python3 "$B" points W/p50_next.csv 50e6 --seconds 14e-6 \
 
 The bounded rule reads two further tables: the per-corner maximum discharge
 current and the PFD drive check. PFD decks built now measure ERR duty
-themselves, and `ladder-reduce` applies it. To regenerate either table:
+themselves. `ladder-reduce` reads that duty and the LOCK measurements from the
+same saved output, and a PFD observation that lacks its own duty cannot pass.
+Only `replay` looks duties up in the committed check. To regenerate either table:
 
 ```bash
 python3 "$B" imax-build W/imax netlist-snapshots/lock_detector_ratio.spice

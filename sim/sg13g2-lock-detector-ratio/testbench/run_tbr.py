@@ -480,25 +480,35 @@ RAW = ["unit_id", "corner_tag", "mos", "res", "cap", "temp_c", "vsup_v", "fref_h
        "tstop_s", "unit_status", "stim"]
 
 
+def err_duty(stdout, c, vsup):
+    """ERR duty (fraction of VDD) that one saved output reports for copy c, else None."""
+    found = re.findall(rf"^{c}_err\s*=\s*([-+0-9.eE]+)", stdout, re.MULTILINE)
+    return float(found[0]) / vsup if len(found) == 1 else None
+
+
 def collect(works, rule="bounded"):
-    rows, vth, imax = [], load_thresholds(), load_imax()
+    """-> [(RAW row, ERR duty)]. Both parts of a pair come from a single read of one
+    attempt. A duty that attempt did not report is None: no other run may supply it."""
+    observed, vth, imax = [], load_thresholds(), load_imax()
     for work in map(Path, works):
         meta = json.loads((work / "meta.json").read_text())
         verify_results(work, meta)
         for uid, m in meta.items():
             cor, fref = m["corner"], m["fref"]
             copies = point_copies(m["start"], m.get("sign", "both"))
-            g = d.signl_measures(work, uid, *m["windows"], copies)
+            stdout, g = d.signl_attempt(work, uid, *m["windows"], copies)
             for c in copies:
                 head = [uid, d.tag_of(cor), *cor, "%.6g" % fref, "%.6g" % (m["frac"] / fref * 1e9),
                         "%.5f" % m["frac"], "pos" if c[0] == "p" else "neg", STARTS[m["start"]][0]]
                 if g is None:
-                    rows.append(head + ["NA"] * 4 + ["NA", 0, "%.6g" % m["tstop"], d.unit_status(work, uid), m["stim"]])
+                    observed.append((head + ["NA"] * 4 + ["NA", 0, "%.6g" % m["tstop"], d.unit_status(work, uid),
+                                                          m["stim"]], None))
                     continue
                 state, settled = copy_state(g, c, cor[4], vth[d.tag_of(cor)], m["frac"], fref, rule, imax[d.tag_of(cor)])
-                rows.append(head + [repr(g[c + k]) for k in ("_vwin1", "_vwin2", "_lock_min", "_lock_max")]
-                            + [state, settled, "%.6g" % m["tstop"], "ok", m["stim"]])
-    return rows
+                observed.append((head + [repr(g[c + k]) for k in ("_vwin1", "_vwin2", "_lock_min", "_lock_max")]
+                                 + [state, settled, "%.6g" % m["tstop"], "ok", m["stim"]],
+                                 err_duty(stdout, c, cor[4])))
+    return observed
 
 
 def select_points(samples, note, history, repeated_tog_is_chatter=True):
@@ -588,14 +598,16 @@ MAX_BRACKET = 0.01      # of T_ref: widest bracket that may count as a pass
 
 def grade_trips(rows, delay, freqs=None, max_bracket=MAX_BRACKET, drive=None, digits=4,
                 repeated_tog_is_chatter=True):
-    """Grade the consumer grid, including both signs of absent corners."""
+    """Grade the consumer grid, including both signs of absent corners.
+
+    drive holds the ERR duty of each row in order, None where it was not reported.
+    Without drive the PFD check is skipped."""
     grid = {d.tag_of(c): c for c in corners()}
     groups = defaultdict(list)
-    for row in rows:
+    for row, duty in zip(rows, [None] * len(rows) if drive is None else drive, strict=True):
         r = dict(zip(RAW, row))
         tag, sign = r["corner_tag"], r["sign"]
         if drive is not None and r["stim"] == "pfd" and r["unit_status"] == "ok":
-            duty = drive.get((r["unit_id"], sign))
             r["drive"] = "unchecked" if duty is None else (
                 "ok" if drive_ok(duty, float(r["tau_frac"])) else "failed")
         if tag not in grid or sign not in ("pos", "neg"):
@@ -730,12 +742,12 @@ def replay(path, rule="bounded"):
     return rows
 
 
-def retry_points(rows):
-    """Double duration for widths whose longest observation needs confirmation, sharing the signs."""
+def retry_points(rows, drive):
+    """Double duration for widths whose longest observation needs confirmation, sharing the signs.
+    drive is the ERR duty of each row, as in grade_trips."""
     by_point = defaultdict(list)
-    drive = load_drive()
-    for row in rows:
-        r = dict(zip(RAW, row))
+    for row, duty in zip(rows, drive, strict=True):
+        r = dict(zip(RAW, row), duty=duty)
         key = (r["corner_tag"], r["start"], r["tau_frac"], r["fref_hz"], r["stim"])
         by_point[key].append(r)
     for (tag, start, frac, ref, _), runs in sorted(by_point.items()):
@@ -743,7 +755,7 @@ def retry_points(rows):
         last = [r for r in runs if float(r["tstop_s"]) == longest]
         if {r["sign"] for r in last} != {"pos", "neg"} or any(
                 r["unit_status"] != "ok" or not int(r["settled"])
-                or not drive_ok(drive.get((r["unit_id"], r["sign"]), float(frac)), float(frac)) for r in last):
+                or (r["duty"] is not None and not drive_ok(r["duty"], float(frac))) for r in last):
             yield tag, {"discharged": "a", "charged": "d"}[start], frac, ref, 2 * longest
 
 
@@ -755,21 +767,23 @@ def cmd_ladder_reduce(a):
         rows = replay(a.raw, rule)
         for path in a.repeats:
             rows.extend(replay(path, rule))
+        # Raw files carry no duty: only these historical rows use the archived check.
+        archive = load_drive()
+        drive = [archive.get((r[RAW.index("unit_id")], r[RAW.index("sign")])) for r in rows]
     else:
         for work in a.work:
             if json.loads((Path(work) / "dut.json").read_text())["sha256"] != digest:
                 raise ValueError("ladder DUT differs from " + SNAPSHOT.name)
-        rows = sorted(collect(a.work, rule), key=lambda r: (float(r[7]), r[1], r[11], float(r[9]), r[10]))
+        observed = sorted(collect(a.work, rule),
+                          key=lambda o: (float(o[0][7]), o[0][1], o[0][11], float(o[0][9]), o[0][10]))
+        rows, drive = [r for r, _ in observed], [duty for _, duty in observed]
         r3.write_csv(a.raw, RAW, rows)
     if a.retry_points:
         with open(a.retry_points, "w", newline="") as fh:
-            csv.writer(fh, lineterminator="\n").writerows(retry_points(rows))
+            csv.writer(fh, lineterminator="\n").writerows(retry_points(rows, drive))
     if rule == "drift-sign":
         trips = grade_trips(rows, delay, a.freq, None)
     else:
-        drive = load_drive()
-        for work in getattr(a, "work", None) or []:
-            drive.update(drive_duties(work))
         trips = grade_trips(rows, delay, a.freq, drive=drive, digits=5)
     if rule == "drift-sign":
         r3.write_csv(a.out, TRIPS, trips)
@@ -795,9 +809,9 @@ def drive_duties(work):
         if stdout is None:
             continue
         for c in copies:
-            found = re.findall(rf"^{c}_err\s*=\s*([-+0-9.eE]+)", stdout, re.MULTILINE)
-            if len(found) == 1:
-                out[uid, "pos" if c[0] == "p" else "neg"] = float(found[0]) / m["corner"][4]
+            duty = err_duty(stdout, c, m["corner"][4])
+            if duty is not None:
+                out[uid, "pos" if c[0] == "p" else "neg"] = duty
     return out
 
 
