@@ -25,8 +25,9 @@ The zero-delay 10 ps unit of the delay sweep is the `equal` group's
 
 `cp_zc` is a diagnostic control, not a design: the frozen `cp` with the two
 switch complements (`UPB`, `DNB`) driven by zero-delay ideal inversions of
-`UP` and `DN`. `XIUP` and `XIDN` stay connected to `UP` and `DN` as loads and
-drive two otherwise unconnected nodes
+`UP` and `DN`. The complements therefore lose their delay and also take the
+edge times and width of `UP` and `DN`. `XIUP` and `XIDN` stay connected to
+`UP` and `DN` as loads and drive two otherwise unconnected nodes
 (`../testbench/run/decks/dut/cp_zc.spice`).
 
 Files in this directory, all derived by `../testbench/collect.py tables` from
@@ -39,4 +40,5 @@ Files in this directory, all derived by `../testbench/collect.py tables` from
 | `equal-pulse.csv` | the four starting voltages, detector against ideal pulses |
 | `delay-sweep.csv` | charge against FB delay at each maximum step |
 | `complement-drive.csv` | `cp_zc` against its `cp` control, per stimulus |
+| `complement-waveforms.csv` | delay, edge times and low width of `UPB` and `DNB` in each of those units |
 | `summary.json` | bracket and zero crossing per step, unit counts |

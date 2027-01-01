@@ -4,11 +4,15 @@ offline: no PDK, no ngspice, no klt.
 
     python3 -B sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/test_equal_pulse.py
 """
+import copy
+import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -135,6 +139,17 @@ class Collect(unittest.TestCase):
         self.assertAlmostEqual(c["zero_crossing_ns"], 2.125)
         self.assertAlmostEqual(c["slope_fc_per_ns_in_bracket"], 8.0)
 
+    def test_crossing_counts_an_exact_zero_at_any_tested_delay(self):
+        for zero_at in (0, 1, 2):
+            charges = [(-1.0 if i < zero_at else 1.0) for i in range(3)]
+            charges[zero_at] = 0.0
+            delays = (1.0, 2.0, 2.25)
+            c = collect.crossing([{"fb_delay_ns": d, "q2_fc": q}
+                                  for d, q in zip(delays, charges)])
+            with self.subTest(zero_at=zero_at):
+                self.assertEqual(c["zero_crossing_ns"], delays[zero_at])
+                self.assertEqual(c["bracket_ns"], [delays[zero_at]] * 2)
+
     def test_no_crossing_is_reported_as_none(self):
         rows = [{"fb_delay_ns": d, "q2_fc": q} for d, q in (("0.00", "-3"), ("1.00", "-2"))]
         c = collect.crossing(rows)
@@ -150,6 +165,121 @@ class Collect(unittest.TestCase):
         self.assertEqual(row["q2_fc"], "-11.0000")
         self.assertEqual(row["vswp_minus_vdump_pre2_v"], "0.11000")
         self.assertEqual(row["q3_fc"], "")
+
+    def test_cp_zc_changes_the_complement_edges_and_width_too(self):
+        loaded, problems, _ = collect.load()
+        self.assertEqual(problems, [])
+        rows = {u[0]: collect.complement_row(u, res) for u, res, _ in loaded}
+        drawn, ideal = rows["ideal_epfd_v1p19_t10"], rows["idealzc_epfd_v1p19_t10"]
+        self.assertEqual((drawn["upb_fall_90_10_ps"], drawn["upb_rise_10_90_ps"],
+                          drawn["upb_low_width_ps"]), ("68.5", "101.5", "782.0"))
+        self.assertEqual((ideal["upb_fall_90_10_ps"], ideal["upb_rise_10_90_ps"],
+                          ideal["upb_low_width_ps"]), ("240.0", "360.0", "750.0"))
+        self.assertEqual(ideal["upb_fall_after_up_rise_ps"], "0.0")
+
+
+class Provenance(unittest.TestCase):
+    """`load` refuses a report that does not identify every unit's inputs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = json.loads((collect.REPORTS / "sim.equal-pulse.json").read_text())
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.reports = Path(tmp.name) / "reports"
+        shutil.copytree(collect.REPORTS, cls.reports)
+
+    def problems(self, mutate):
+        """`load`'s problems for a mutated copy of the committed report; the
+        table writer must refuse whenever there are any."""
+        rep = copy.deepcopy(self.report)
+        mutate(rep["units"])
+        (self.reports / "sim.equal-pulse.json").write_text(json.dumps(rep))
+        with mock.patch.object(collect, "REPORTS", self.reports):
+            problems = collect.load()[1]
+            if problems:
+                with self.assertRaises(SystemExit):
+                    collect.check()
+        return problems
+
+    def test_committed_report_passes(self):
+        self.assertEqual(self.problems(lambda units: None), [])
+
+    def test_expected_inputs_are_the_files_the_deck_loads(self):
+        with gen.CLOSURE.open() as f:
+            self.assertEqual(len(f.read().splitlines()) - 1, 18)
+        for unit in gen.units():
+            want = collect.expected_includes(unit)
+            text = gen.deck(unit)
+            self.assertEqual({n for n in want if n.startswith("dut/")},
+                             set(re.findall(r"^\.include (dut/\S+)$", text, re.M)))
+            self.assertEqual({n for n in want if n.startswith("osdi/")},
+                             set(re.findall(r"^pre_osdi (\S+)$", text, re.M)))
+            self.assertLessEqual(set(re.findall(r"^\.(?:lib|include) (models/\S+)", text, re.M)),
+                                 set(want))
+
+    def test_missing_hash_map_is_refused(self):
+        def drop_all(units):
+            for u in units:
+                del u["include_sha256"]
+        bad = self.problems(drop_all)
+        for unit in gen.units():
+            self.assertIn(f"{unit[0]}: no sha256 reported for dut/cp.spice", bad)
+        for empty in (None, {}):
+            self.assertTrue(self.problems(lambda units: units[0].update(include_sha256=empty)))
+
+    def test_each_single_missing_or_changed_hash_is_refused(self):
+        uid = "pfdzc_v1p19_d0p00_t10"           # loads all four dut files
+        i = next(i for i, u in enumerate(self.report["units"]) if u["id"] == uid)
+        names = sorted(self.report["units"][i]["include_sha256"])
+        self.assertEqual(len(names), 22)
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual(
+                    self.problems(lambda units: units[i]["include_sha256"].pop(name)),
+                    [f"{uid}: no sha256 reported for {name}"])
+                self.assertEqual(
+                    self.problems(lambda units: units[i]["include_sha256"].update({name: "0"})),
+                    [f"{uid}: staged {name} is 0"])
+
+    def test_unexpected_input_is_refused(self):
+        uid = "ideal_e100_v1p19_t10"            # has no pfd in its deck
+        i = next(i for i, u in enumerate(self.report["units"]) if u["id"] == uid)
+        digest = gen.SNAPSHOTS["pfd.spice"]
+        self.assertEqual(
+            self.problems(lambda units: units[i]["include_sha256"].update({"dut/pfd.spice": digest})),
+            [f"{uid}: unexpected input dut/pfd.spice"])
+
+    def test_duplicate_rows_are_refused_in_either_order(self):
+        uid = self.report["units"][0]["id"]
+        want = [f"{uid}: 2 rows in the report, expected 1"]
+        for status in ("fail", "pass"):
+            dup = dict(self.report["units"][0], status=status)
+            with self.subTest(status=status):
+                self.assertEqual(self.problems(lambda units: units.insert(0, dup)), want)
+                self.assertEqual(self.problems(lambda units: units.append(dup)), want)
+
+    def test_missing_failed_and_unknown_units_are_refused(self):
+        uid = self.report["units"][0]["id"]
+        self.assertEqual(self.problems(lambda units: units.pop(0)),
+                         [f"{uid}: 0 rows in the report, expected 1"])
+        self.assertEqual(self.problems(lambda units: units[0].update(status="error")),
+                         [f"{uid}: status error"])
+        self.assertEqual(self.problems(lambda units: units.append(dict(units[0], id="other"))),
+                         ["other: in the report but not in the unit table"])
+
+    def test_host_resolved_inputs_are_refused(self):
+        for change in ({"host_resolved": ["models/cornerRES.lib"]}, {"host_resolved": None},
+                       {"host_resolved_files": [{"target": "x"}]}):
+            with self.subTest(change=change):
+                bad = self.problems(lambda units: units[0].update(change))
+                self.assertEqual(len(bad), 1)
+                self.assertIn("host_resolved", bad[0])
+
+    def test_missing_deck_hash_is_refused(self):
+        bad = self.problems(lambda units: units[0].pop("deck_sha256"))
+        self.assertEqual(len(bad), 1)
+        self.assertIn("deck sha256", bad[0])
 
 
 if __name__ == "__main__":

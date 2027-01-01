@@ -90,40 +90,68 @@ def fmt(x, digits=4):
     return "" if x is None else f"{x:.{digits}f}"
 
 
+def expected_includes(unit):
+    """staged name -> sha256 of every file this unit's deck loads: the pinned
+    model closure, the pump and filter snapshots, and the detector snapshot or
+    the cp_zc control where the deck includes it."""
+    with gen.CLOSURE.open(newline="") as f:
+        want = {row["staged_name"]: row["sha256"] for row in csv.DictReader(f)}
+    for name in ("cp.spice", "loop_filter.spice") + (("pfd.spice",) if unit[1] == "pfd" else ()):
+        want[f"dut/{name}"] = gen.SNAPSHOTS[name]
+    if unit[2] == "cp_zc":
+        want["dut/cp_zc.spice"] = gen.sha256(gen.RUN / "decks" / "dut" / "cp_zc.spice")
+    return want
+
+
+def provenance_problems(unit, row, deck_sha256):
+    """What keeps one report row from being evidence for `unit`.  A field the
+    report leaves out is a problem, not a pass."""
+    uid, bad = unit[0], []
+    if row.get("status") != "pass":
+        bad.append(f"{uid}: status {row.get('status')}")
+    if deck_sha256 is None or row.get("deck_sha256") != deck_sha256:
+        bad.append(f"{uid}: deck sha256 differs from run/units.csv")
+    want, have = expected_includes(unit), row.get("include_sha256") or {}
+    for name in sorted(want.keys() | have.keys()):
+        if name not in have:
+            bad.append(f"{uid}: no sha256 reported for {name}")
+        elif name not in want:
+            bad.append(f"{uid}: unexpected input {name}")
+        elif have[name] != want[name]:
+            bad.append(f"{uid}: staged {name} is {have[name]}")
+    # [] is the report's statement that no input came from the worker's disk.
+    if row.get("host_resolved") != [] or row.get("host_resolved_files"):
+        bad.append(f"{uid}: host_resolved is {row.get('host_resolved')!r}, "
+                   f"host_resolved_files {row.get('host_resolved_files')!r}")
+    return bad
+
+
 def load():
     """[(unit tuple, results dict, report row)] in unit-table order, after
     the checks every table depends on."""
     rep = json.loads((REPORTS / "sim.equal-pulse.json").read_text())
-    by_id = {u["id"]: u for u in rep["units"]}
+    by_id = {}
+    for r in rep["units"]:
+        by_id.setdefault(r.get("id"), []).append(r)
     decks = {}
-    with (HERE / "run" / "units.csv").open(newline="") as f:
+    with (gen.RUN / "units.csv").open(newline="") as f:
         for row in csv.DictReader(f):
             decks[row["unit_id"]] = row["deck_sha256"]
-    closure = {}
-    with gen.CLOSURE.open(newline="") as f:
-        for row in csv.DictReader(f):
-            closure[row["staged_name"]] = row["sha256"]
-    for name, digest in gen.SNAPSHOTS.items():
-        closure[f"dut/{name}"] = digest
-    closure["dut/cp_zc.spice"] = gen.sha256(HERE / "run" / "decks" / "dut" / "cp_zc.spice")
     kept = {}
     with (REPORTS / "units.sha256.csv").open(newline="") as f:
         for row in csv.DictReader(f):
             kept[row["unit_id"]] = row
     problems, out = [], []
+    for uid in by_id.keys() - {u[0] for u in gen.units()}:
+        problems.append(f"{uid}: in the report but not in the unit table")
     for unit in gen.units():
         uid = unit[0]
-        r = by_id.get(uid)
-        if r is None:
-            problems.append(f"{uid}: not in the report")
+        rows = by_id.get(uid, [])
+        if len(rows) != 1:
+            problems.append(f"{uid}: {len(rows)} rows in the report, expected 1")
             continue
-        if r.get("status") != "pass":
-            problems.append(f"{uid}: status {r.get('status')}")
-        if r.get("deck_sha256") != decks.get(uid):
-            problems.append(f"{uid}: deck sha256 differs from run/units.csv")
-        for name, digest in (r.get("include_sha256") or {}).items():
-            if closure.get(name) != digest:
-                problems.append(f"{uid}: staged {name} is {digest}")
+        r = rows[0]
+        problems += provenance_problems(unit, r, decks.get(uid))
         data = (REPORTS / "units" / f"{uid}.stdout.txt").read_bytes()
         if sha256_bytes(data) != kept.get(uid, {}).get("kept_stdout_sha256"):
             problems.append(f"{uid}: stdout copy differs from units.sha256.csv")
@@ -135,8 +163,6 @@ def load():
         if missing:
             problems.append(f"{uid}: no value for {', '.join(missing)}")
         out.append((unit, res, r))
-    if len(by_id) != len(out):
-        problems.append(f"report has {len(by_id)} units, the unit table {len(out)}")
     return out, problems, rep
 
 
@@ -179,6 +205,24 @@ def unit_row(unit, res):
     return row
 
 
+def complement_row(unit, res):
+    """The two switch complements of one unit in cycle 2: delay from the input
+    edge, width of the low pulse at VDD/2 and edge times."""
+    row = {"vctrl0_v": f"{unit[3]:.2f}",
+           "stimulus": unit[1] + (f"_{unit[7]}" if unit[7] else ""),
+           "pump": unit[2], "unit_id": unit[0]}
+    for inp, comp in (("up", "upb"), ("dn", "dnb")):
+        row.update({
+            f"{comp}_fall_after_{inp}_rise_ps": fmt((res[f"t{comp}_f2"] - res[f"t{inp}_r2"]) * 1e12, 1),
+            f"{comp}_rise_after_{inp}_fall_ps": fmt((res[f"t{comp}_r2"] - res[f"t{inp}_f2"]) * 1e12, 1),
+            f"{comp}_low_width_ps": fmt((res[f"t{comp}_r2"] - res[f"t{comp}_f2"]) * 1e12, 1),
+            f"{inp}_width_ps": fmt(res[f"w{inp}2"] * 1e12, 1),
+            f"{comp}_fall_90_10_ps": fmt(res[f"{comp}_tf2"] * 1e12, 1),
+            f"{comp}_rise_10_90_ps": fmt(res[f"{comp}_tr2"] * 1e12, 1),
+        })
+    return row
+
+
 def crossing(rows):
     """Zero crossing of q2 against FB delay for one step: the bracket is the
     adjacent pair of tested delays whose charges differ in sign, and the
@@ -186,7 +230,8 @@ def crossing(rows):
     pts = sorted((float(r["fb_delay_ns"]), float(r["q2_fc"])) for r in rows)
     out = {"points_ns_fc": pts, "bracket_ns": None, "zero_crossing_ns": None,
            "slope_fc_per_ns_in_bracket": None}
-    for (d0, q0), (d1, q1) in zip(pts, pts[1:]):
+    # The last point is paired with itself so that an exact zero there counts.
+    for (d0, q0), (d1, q1) in zip(pts, pts[1:] + pts[-1:]):
         if q0 == 0:
             out.update(bracket_ns=[d0, d0], zero_crossing_ns=d0)
             break
@@ -261,14 +306,18 @@ def tables(dest):
     ideal = {f"{ps:g}": float(by[uid]["q2_fc"]) for ps, uid in (
         (10.0, "ideal_epfd_v1p19_t10"), (2.5, "ideal_epfd_v1p19_t2p5"))}
 
-    # criterion 4: zero-delay complements against the as-drawn pump
-    comp = []
+    # criterion 4: ideal complements (cp_zc) against the as-drawn pump.  cp_zc
+    # copies the input's edges and width as well as removing the delay, so the
+    # waveform table goes with the charge table.
+    comp, waves = [], []
+    loaded_by = {u[0]: (u, res) for u, res, _ in loaded}
     for v in gen.VCTRLS:
         pairs = [(f"ideal_{e}", f"ideal_{e}_v{gen.tag(v)}_t10", f"idealzc_{e}_v{gen.tag(v)}_t10")
                  for e in gen.EDGES]
         pairs.append(("pfd", f"pfd_v{gen.tag(v)}_d0p00_t10", f"pfdzc_v{gen.tag(v)}_d0p00_t10"))
         for stim, a, b in pairs:
             ra, rb = by[a], by[b]
+            waves += [complement_row(*loaded_by[a]), complement_row(*loaded_by[b])]
             comp.append({
                 "vctrl0_v": f"{v:.2f}", "stimulus": stim,
                 "control_unit": a, "variant_unit": b,
@@ -288,6 +337,7 @@ def tables(dest):
                 "control_dnb_rise_after_dn_fall_ps": ra["dnb_rise_after_dn_fall_ps"],
             })
     write_csv(dest / "complement-drive.csv", comp)
+    write_csv(dest / "complement-waveforms.csv", waves)
 
     summary = {
         "units": len(rows),
@@ -303,7 +353,7 @@ def tables(dest):
 
 
 TABLES = ("units.csv", "raw-measurements.csv", "equal-pulse.csv", "delay-sweep.csv",
-          "complement-drive.csv", "summary.json")
+          "complement-drive.csv", "complement-waveforms.csv", "summary.json")
 
 
 def check():

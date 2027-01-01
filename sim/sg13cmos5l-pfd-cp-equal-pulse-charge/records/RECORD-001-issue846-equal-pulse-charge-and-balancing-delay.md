@@ -1,4 +1,4 @@
-# RECORD-001: SG13CMOS5L `pfd` + `cp` + `loop_filter`, open-loop charge per reference cycle at one schematic corner — identical 750 ps UP/DN pulses remove 11.06 fC at 1.19 V (10.88 fC with the real detector); the charge changes sign at an FB delay of 2.15 ns, within 6 ps from a 10 ps to a 2.5 ps step; zero-delay switch complements take 6.6 fC off it
+# RECORD-001: SG13CMOS5L `pfd` + `cp` + `loop_filter`, open-loop charge per reference cycle at one schematic corner — identical 750 ps UP/DN pulses remove 11.06 fC at 1.19 V (10.88 fC with the real detector); the charge changes sign at an FB delay of 2.15 ns, within 6 ps from a 10 ps to a 2.5 ps step; an ideal complement drive (no delay, slower edges, input-width pulse) takes 6.6 fC off it
 
 - **Slug**: `sg13cmos5l-pfd-cp-equal-pulse-charge`
 - **Issue**: #846 ("cp: test whether equal UP/DN pulses explain the reported
@@ -17,7 +17,8 @@
   The generator refuses to render unless they still hash to these values.
 - **Control DUT** (a diagnostic, not a design): `cp_zc`, the snapshot's
   top-level `cp` with `UPB` and `DNB` driven by zero-delay ideal inversions
-  (`BUPB UPB VSS V=v(VDD,VSS)-v(UP,VSS)`, likewise `BDNB`). `XIUP` and `XIDN`
+  (`BUPB UPB VSS V=v(VDD,VSS)-v(UP,VSS)`, likewise `BDNB`), so each complement
+  also takes its input's edges and width. `XIUP` and `XIDN`
   stay on `UP` and `DN` as loads and drive two otherwise unconnected nodes.
   `../testbench/run/decks/dut/cp_zc.spice` (sha256 `fa7504267b41…`), generated
   from the snapshot; the leaf subcircuits are the snapshot's own.
@@ -43,8 +44,10 @@
   `cap_cmomi.osdi` come from its `ihp-sg13cmos5l` install and carry the hashes
   of `../../sg13cmos5l-loop-bandwidth-pm/testbench/staged_pdk_rerun320_pinned.sha256.csv`.
   The identification rests on those hashes, not on a git checkout of either
-  tree. The generator refuses any other bytes, and the collector checks every
-  unit's `include_sha256` in the report against the same list.
+  tree. The generator refuses any other bytes. The collector requires one
+  passing report row per unit whose `include_sha256` is exactly the set of
+  files that deck loads (these 18 plus its `dut/` snapshots), with these
+  hashes and nothing host-resolved.
   `cap_typ` is realised by including `cap_cmomi.lib` directly: on the
   submitting host the `cap_typ` section of `cornerCAP.lib` includes that card
   and `cap_cmomf.lib`, and the DUT has no `cap_cmomf` device. That host's
@@ -88,9 +91,11 @@ This record does that in one open-loop bench. The frozen `cp` drives the
 frozen `loop_filter`; the `UP` and `DN` inputs come either from the frozen
 `pfd` or from two ideal sources carrying one identical pulse card. It then
 sweeps the FB delay on the `pfd` arm to find where the charge per cycle
-changes sign, at three maximum time steps, and tests one of the report's two
-suggested causes (the timing of the complementary switch drives) against a
-matched control.
+changes sign, at three maximum time steps. Last, it compares the pump with a
+matched control whose complementary switch drives are ideal. That bears on one
+of the report's two suggested causes, the arrival of the true and complement
+drives, but does not isolate it: the control changes the complements' edges
+and width as well as their delay.
 
 It is open loop: nothing closes the loop, `VCTRL` drifts from cycle to cycle,
 and no static phase is measured here.
@@ -260,7 +265,7 @@ Real `pfd`, starting at 1.19 V, cycle 2 (`../corners/delay-sweep.csv`,
 - With FB late, `DN` is the reset pulse alone (733 ps) and `UP` is the delay
   plus 723 ps.
 
-### Complement drive timing against a matched control
+### Complement drive against an ideal control
 
 The original report suggested matching the arrival of the true and
 complement drives: `UP` and `DN` reach one switch of each pair directly and
@@ -282,11 +287,38 @@ after its input does (cycle 2, `cp` units):
 | 2.10 | ideal, `epfd` | 49.9 | 95.7 | 60.9 | 85.4 |
 | 2.10 | `pfd`, coincident REF and FB | 51.1 | 90.5 | 63.2 | 79.3 |
 
-`cp_zc` removes that delay and nothing else in the pump. Each row compares it
-with the as-drawn `cp` under the same stimulus, cycle 2, 10 ps
-(`../corners/complement-drive.csv`). With the ideal stimulus the two pumps
-see the same `UP` and `DN` waveforms by construction. With the detector they
-do not quite, and the widths are shown:
+`cp_zc` removes that delay, and it changes two other properties of the
+complements. Its sources copy the input, so `UPB` and `DNB` take the edge
+times and width of `UP` and `DN` in place of the inverters' own. Cycle 2, `cp`
+→ `cp_zc` (`../corners/complement-waveforms.csv`; the width is that of the low
+pulse at VDD/2):
+
+| Start `VCTRL` (V) | Stimulus | `UPB` fall / rise, 10–90 % (ps) | `UPB` low width (ps) | `DNB` fall / rise, 10–90 % (ps) | `DNB` low width (ps) |
+|---|---|---|---|---|---|
+| 0.80 | ideal, `e100` | 34.4 / 48.3 → 80.0 / 80.0 | 754.9 → 750.0 | 45.7 / 67.5 → 80.0 / 80.0 | 747.4 → 750.0 |
+| 0.80 | ideal, `epfd` | 68.4 / 102.0 → 240.0 / 360.0 | 781.9 → 750.0 | 83.9 / 132.8 → 240.0 / 360.0 | 773.7 → 750.0 |
+| 0.80 | `pfd`, coincident REF and FB | 67.5 / 96.3 → 234.5 / 355.0 | 780.6 → 756.6 | 91.2 / 132.3 → 255.6 / 371.0 | 782.8 → 767.0 |
+| 1.19 | ideal, `e100` | 34.5 / 47.9 → 80.0 / 80.0 | 755.2 → 750.0 | 43.4 / 64.2 → 80.0 / 80.0 | 745.9 → 750.0 |
+| 1.19 | ideal, `epfd` | 68.5 / 101.5 → 240.0 / 360.0 | 782.0 → 750.0 | 80.6 / 128.1 → 240.0 / 360.0 | 768.3 → 750.0 |
+| 1.19 | `pfd`, coincident REF and FB | 67.9 / 96.0 → 234.6 / 355.7 | 779.4 → 755.1 | 86.2 / 124.9 → 251.3 / 366.1 | 776.9 → 767.5 |
+| 1.65 | ideal, `e100` | 37.4 / 47.1 → 80.0 / 80.0 | 759.0 → 750.0 | 39.9 / 60.8 → 80.0 / 80.0 | 746.3 → 750.0 |
+| 1.65 | ideal, `epfd` | 72.4 / 98.7 → 240.0 / 360.0 | 787.2 → 750.0 | 75.4 / 121.8 → 240.0 / 360.0 | 768.5 → 750.0 |
+| 1.65 | `pfd`, coincident REF and FB | 72.9 / 92.6 → 236.2 / 358.5 | 782.0 → 752.5 | 79.5 / 116.9 → 247.2 / 361.1 | 775.8 → 766.4 |
+| 2.10 | ideal, `e100` | 40.8 / 49.8 → 80.0 / 80.0 | 762.2 → 750.0 | 36.0 / 56.2 → 80.0 / 80.0 | 748.9 → 750.0 |
+| 2.10 | ideal, `epfd` | 77.6 / 104.0 → 240.0 / 360.0 | 795.8 → 750.0 | 71.0 / 115.1 → 240.0 / 360.0 | 774.5 → 750.0 |
+| 2.10 | `pfd`, coincident REF and FB | 78.3 / 99.1 → 239.0 / 364.7 | 788.3 → 750.2 | 73.0 / 109.6 → 243.3 / 356.8 | 779.3 → 763.7 |
+
+In `cp_zc` the complement edges are 2.7 to 3.6 times slower with `epfd`
+pulses, 2.8 to 3.9 times with the detector and 1.2 to 2.3 times with `e100`.
+The low pulses are 18 to 46 ps narrower with `epfd`, 9 to 38 ps narrower with
+the detector, and between 12 ps narrower and 4 ps wider with `e100`. The
+charge differences below are therefore the effect of the whole complement
+drive (delay, edge rate and width together), not of its delay.
+
+Each row compares `cp_zc` with the as-drawn `cp` under the same stimulus,
+cycle 2, 10 ps (`../corners/complement-drive.csv`). With the ideal stimulus
+the two pumps see the same `UP` and `DN` waveforms by construction. With the
+detector they do not quite, and the widths are shown:
 
 | Start `VCTRL` (V) | Stimulus | `cp` (fC) | `cp_zc` (fC) | `cp_zc` − `cp` (fC) | Share of the `cp` charge | Cycle 1: `cp` / `cp_zc` / difference (fC) | UP width, `cp` / `cp_zc` (ps) | DN width, `cp` / `cp_zc` (ps) |
 |---|---|---|---|---|---|---|---|---|
@@ -303,13 +335,18 @@ do not quite, and the widths are shown:
 | 2.10 | ideal, `epfd` | −3.18 | −0.29 | +2.90 | 91 % | −3.18 / −0.28 / +2.90 | 750.0 / 750.0 | 750.0 / 750.0 |
 | 2.10 | `pfd`, coincident REF and FB | −3.41 | −0.72 | +2.68 | 79 % | −3.37 / −0.71 / +2.66 | 748.9 / 750.1 | 763.2 / 763.7 |
 
-- The hypothesis is not refuted. With identical pulses of the detector's edge
-  shape, zero-delay complements take 6.58, 6.58, 4.05 and 2.90 fC off the
-  charge removed, which is 51 %, 60 %, 69 % and 91 % of it.
+- The charge depends strongly on how the complements are driven. With
+  identical pulses of the detector's edge shape, the ideal complement drive
+  takes 6.58, 6.58, 4.05 and 2.90 fC off the charge removed, which is 51 %,
+  60 %, 69 % and 91 % of it.
+- The share that belongs to the delay alone is unresolved. No unit changes the
+  delay while holding the complements' edges and width, so these runs neither
+  confirm nor refute the report's timing suggestion.
 - With the real detector the figures are 6.53, 6.48, 3.95 and 2.68 fC (52 %
   to 79 %). In `cp_zc` the detector's `UP` is 1.1 to 1.3 ps wider and its `DN`
-  0.1 to 0.8 ps wider than in `cp`, because `XIUP` and `XIDN` no longer drive
-  the switch gates.
+  0.1 to 0.8 ps wider than in `cp`. `XIUP` and `XIDN` no longer drive the
+  switch gates there, so the load they put on `UP` and `DN` is not quite the
+  same.
 - With 100 ps edges the difference is larger, 6.79 to 10.79 fC.
 - In cycle 2 the two pumps start from different `VCTRL` (at 1.19 V: 1.1766 V
   for `cp`, 1.1845 V for `cp_zc`), since cycle 1 removed different charge.
@@ -331,7 +368,7 @@ do not quite, and the widths are shown:
 | FB delay for zero charge, 1.19 V | 2.15 ns, interpolated | bracket 2.00 to 2.25 ns; 2.155 ns (10 ps), 2.149 ns (2.5 ps) |
 | First nanosecond of extra `UP` | +3.6 fC | +3.57 fC (10 ps), +3.59 fC (2.5 ps) |
 | Rate near the crossing | 7.6 µA | 7.53 fC/ns between 2.00 and 2.25 ns |
-| Zero-delay inversion, detector, 1.19 V | −5.2 fC, inverters replaced | −4.40 fC, inverters kept as loads; −4.47 fC with identical `epfd` pulses |
+| Ideal zero-delay inversion, detector, 1.19 V | −5.2 fC, inverters replaced | −4.40 fC, inverters kept as loads; −4.47 fC with identical `epfd` pulses |
 | `XLEGP.sw − VDUMP` at 0.80 / 1.19 / 1.65 V | 0.47 / 0.11 / 0.02 V | 0.472 / 0.111 / 0.018 V, and 0.010 V at 2.10 V |
 
 The original report's open-loop figures are reproduced. Its ideal-bias and
@@ -357,19 +394,24 @@ crosses zero at 2.02 % (2.15 ns).
    between a 10 ps and a 2.5 ps maximum step.
 3. **A pump change is worth pursuing as a scoped design study of the
    complement drive. This evidence does not make it a blocker.**
-   - For: complement timing carries 60 % of the charge at the lock point
-     (6.5 of 11 fC) and at least half of it at every voltage tested. It does
-     not depend on the detector.
+   - For: an ideal complement drive takes off 60 % of the charge at 1.19 V
+     (6.5 of 11 fC) and at least half of it at every voltage tested, with
+     identical pulses and with the real detector alike.
    - Against: the static phase is inside the 5 % criterion of
      `spec/target-spec.md` R-2 at every locked condition RECORD-005 measured
      (at most 2.264 %). `cp_zc` is an ideal control, so a real circuit will
      recover less. It leaves 4.4 fC at 1.19 V and 6.0 to 6.4 fC at 0.80 V.
+   - Not known: which property of the complement drive matters. `cp_zc`
+     changes delay, edge rate and width together. A study should separate
+     them first, starting with a control that removes the delay and keeps the
+     inverters' edges and width; matching arrival times alone is not shown to
+     recover any stated part of the 6.5 fC.
    - Not known: the delay that balances `cp_zc` was not measured, so this
      record does not say how much static phase such a change would remove.
 4. **If a change is tried**, this bench is its first acceptance test (the
    equal-pulse charge over the four voltages and the delay sweep), ahead of
    RECORD-010's PVT grid and any closed-loop run. The low-voltage behaviour
-   of the UP leg is the untested candidate for what remains.
+   of the UP leg is an untested candidate for what remains.
 
 No spec row is proposed or changed.
 
@@ -386,10 +428,11 @@ No spec row is proposed or changed.
   output node is on the pump side of it.
 - The zero crossing is a straight line across a 0.25 ns bracket in which the
   rate is still rising (6.14 fC/ns before it, 7.53 fC/ns inside it).
-- Only complement timing was tested. The UP leg at low `VCTRL`, the dump
-  buffer and the bias pins were not.
+- Only the complement drive was varied, and only as a whole. Its delay, edge
+  rate and width were not separated. The UP leg at low `VCTRL`, the dump
+  buffer and the bias pins were not tested.
 - `cp_zc` drives the switch complements from ideal sources with the input's
-  own edge shape. It is not a circuit that can be drawn.
+  own edge shape and width. It is not a circuit that can be drawn.
 - Only the maximum step was varied. Tolerances and the integration method
   are ngspice's defaults; the 5 ps and 2.5 ps decks cover two cycles.
 - `cap_typ` rests on `cap_cmomi.lib` alone (see PDK above).
@@ -407,7 +450,7 @@ out=$(mktemp -d)
 python3 -I $B/testbench/gen_requests.py --outdir "$out/run" --pdk-root "$PDK_ROOT"
 python3 -I $B/testbench/gen_requests.py --check     # committed run/ == a fresh render
 
-# 2. run on the batch fleet (five jobs of at most eight decks)
+# 2. run on the batch fleet (one job, 36 decks)
 klt sim "$out/run/request.json" --backend batch --wait-for-capacity 600 \
     -o "$out/units" --report-out "$out/report.json"
 
