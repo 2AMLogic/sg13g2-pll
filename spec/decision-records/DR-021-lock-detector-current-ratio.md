@@ -61,8 +61,8 @@ widths at 68 corners. RECORD-014 adds the 3.5 MHz release widths at the other
 RECORD-016 repeats, for 74 to 90 µs, 29 such widths at 18 corners at 24.4 MHz.
 RECORD-017 repeats six widths at -40 °C `res_wcs` corners at 24.4 MHz for
 160 µs and 12 widths at six corners at 50 MHz. RECORD-018 runs the 36 widths
-that RECORD-017 could not launch: four at 50 MHz and the 32 release widths at
-3.5 MHz that test the measured-extreme candidate on new traces. Its
+that RECORD-017 could not launch: four at 50 MHz and 32 release widths at
+3.5 MHz, longer reruns that test the measured-extreme candidate's forecast. Its
 [combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r18/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point.
 It applies the RECORD-004 settling rule with two opt-in calls: RECORD-013's
@@ -299,17 +299,22 @@ RECORD-015 left unlaunched close the two rows that the continuation screen
 forecast, both FB leading, and all eight copies settle under the grid's calls.
 No other verdict moves at 50 MHz, and no row at 24.4 MHz changes in any field.
 
-At 3.5 MHz RECORD-018 is the measured-extreme candidate's first test on traces
-it was not screened on. The 32 widths are the pilot that RECORD-017 chose: at
-every corner where the candidate's screen forecasts both signs to pass from one
-open width, that width, for 106 to 134 µs. Of 64 copies 63 completed, each with
+At 3.5 MHz RECORD-018 is the measured-extreme candidate's first continuation
+test. The 32 widths are the pilot that RECORD-017 chose: at every corner where
+the candidate's screen forecasts both signs to pass from one open width, that
+width, for 106 to 134 µs. Each copy repeats an 81.1 µs run that the candidate
+was chosen on, and every supporting call falls inside that repeated time. New
+is the continuation past it, 24.9 to 52.9 µs on the completed copies. The runs
+test whether copies stay where the candidate predicted, not its calls on traces
+it had not seen. Of 64 copies 63 completed, each with
 a verified drive and each on the rail it started on; one aborted in ngspice.
 The grid's calls settle none of them: each fails the margin test, whose ripple
 bound at 3.5 MHz is 0.23 to 0.70 V. The candidate settles 62, with resolved
 decay times of 9.1 to 21.6 µs and 49.7 to 57.7 µs recorded after the call, and
 refuses one for a resolved decay of 68.6 µs above the 40 µs bound. That refusal
 rests on one checkpoint interval in nineteen; the other eighteen resolve 8 to
-14 µs, as does the FB-leading copy of the same width. Every copy that completed
+14 µs, as do the FB-leading copy of the same width and the earlier run of the
+refused copy. Every copy that completed
 with a resolved decay of at most 40 µs settles, so the candidate's forecast
 held on every copy it could test, and no settled prefix of any of them is
 contradicted by its continuation, with the candidate's 50 mV guard or without
@@ -356,12 +361,13 @@ been identified, so neither outcome is reached. Still owed:
 - At 3.5 MHz, a margin test that the ripple bound of 0.23 to 0.70 V does not
   dominate, with its own validation. 262 rows have a release width that fails
   the present test, and 72 one whose resolved decay time exceeds 40 µs.
-  RECORD-017's measured-extreme call is the candidate. RECORD-018 tests it on
-  the 32 widths it was not chosen on and its forecast holds there, 62 passes
-  and one refusal by the decay bound. It still needs runs of 85 to 133 µs at
-  the other 102 widths that its screen lists, a test near the trip, and a
-  ruling on whether it may grade and on whether one checkpoint interval may
-  bound a trace's decay time.
+  RECORD-017's measured-extreme call is the candidate. RECORD-018 continues 64
+  of the traces it was chosen on for 24.9 to 52.9 µs more and its forecast
+  holds there, 62 passes and one refusal by the decay bound. It still needs a
+  test on traces it has not seen, at other widths or corners; continuation runs
+  of 85 to 133 µs at the other 102 widths that its screen lists; a test near
+  the trip; and a ruling on whether it may grade and on whether one checkpoint
+  interval may bound a trace's decay time.
 - A release lower edge on 100 rows at 3.5 MHz, 22 at 24.4 MHz and 101 at
   50 MHz, and an assertion upper edge on 92, 18 and 90 rows.
 - A ruling on the 28 rows that meet the bracket, band, separation and flag

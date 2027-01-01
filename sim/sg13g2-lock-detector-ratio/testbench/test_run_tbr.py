@@ -154,7 +154,7 @@ R18_JOBS = {("x", "pass"): 8, ("z", "pass"): 63, ("z", "aborted"): 1}
 R18_X_EVIDENCE = {("pass", 1, R17_DRIFT): 6, ("pass", 1, R17_BOUNDED): 2}
 R18_X_FORECAST = {("mos_fs_res_wcs_cap_wcs_125_3p3V", "neg"): "pass", ("mos_fs_res_wcs_cap_wcs_125_3p3V", "pos"): "unresolved",
                   ("mos_ss_res_bcs_cap_bcs_m40_3V", "neg"): "pass", ("mos_ss_res_bcs_cap_bcs_m40_3V", "pos"): "unresolved"}
-# The 3.5 MHz release copies that the candidate settles on the new traces: (supporting call at us, recorded after it
+# The 3.5 MHz release copies that the candidate settles on the longer reruns: (supporting call at us, recorded after it
 # in us, projected travel in mV, largest approach to the flipping threshold after it in mV, margin at the end in mV,
 # resolved decay in us). The grid's calls settle none of them.
 R18_Z = {
@@ -229,6 +229,13 @@ R18_Z_CANDIDATE = {("pass", 1, R18_EXTREME): 62, ("pass", 0, "40 us decay bound 
 R18_Z_REFUSED = ("mos_ss_res_bcs_cap_bcs_m40_3p6V", "charged", "0.28500", "pos", 68.648)
 R18_Z_ABORTED = ("mos_ff_res_wcs_cap_wcs_m40_3V", "charged", "0.29140", "neg", 226)
 R18_Z_PREFIX_CALLS = 249       # candidate calls on the 63 completed 3.5 MHz traces, with and without the guard
+# What the reruns share with the earlier runs they repeat, by job letter: (set of the earlier runs, copies, end of
+# the earlier runs in us, shared checkpoints, largest difference of their VWIN means in mV, smallest and largest new
+# time of a completed copy in us).
+R18_OVERLAP = {"z": ("sustained-grid3p5", 64, 81.1, 1213, 1.33, 24.9, 52.9),
+               "x": ("sustained-grid50", 8, 48.1, 88, 0.0, 12.0, 20.0)}
+R18_Z_FIRST_PREFIX_US = 92.3   # end of the earliest prefix that the candidate settles: past the repeated 81.1 us
+R18_Z_REFUSED_EARLIER_TAU = 10.656     # resolved decay of the refused copy on its earlier 81.1 us run, in us
 R18_Z_LATE_SPAN_MV = 0.646     # largest span of the checkpoint means over the last 40 us of a settled copy, in mV
 R18_Z_CLASSES = {"cold other": 25, "cold res_wcs": 15, "other": 22}
 # Prefix calls: (all, those that depend on the checkpoint-drift test by corner class, measured-extreme calls by class).
@@ -1843,10 +1850,12 @@ class SustainedTrace(unittest.TestCase):
             key = (first["corner_tag"], first["start"], first["tau_frac"], first["fref_hz"])
             self.assertIn(key, pilot if job == "z" else planned)
             ran[job, rule["run_status"]] += 1
-            # Every copy ran to its requested stop or aborted; each drives every observed cycle and none leaves its rail.
+            # Every copy ran to its requested stop or aborted; each drives every observed cycle and none leaves its rail:
+            # a charged start holds LOCK low (IN), a discharged start holds it high (OUT).
             self.assertEqual(rule["bad_drive_cycles"], 0)
             if rule["run_status"] == "pass":
-                self.assertEqual((rule["rail_switches"], rule["state"], float(first["tstop_s"]) * 1e6 >= 60), (0, "IN" if job == "z" else rule["state"], True))
+                rail = {"charged": "IN", "discharged": "OUT"}[first["start"]]
+                self.assertEqual((rule["rail_switches"], rule["state"], float(first["tstop_s"]) * 1e6 >= 60), (0, rail, True))
             seen[job, first["corner_tag"], first["sign"], first["start"], first["tau_frac"]] = (rule, candidate)
         self.assertEqual(dict(ran), R18_JOBS)
         # Both planned lists are covered, both signs each.
@@ -1877,8 +1886,56 @@ class SustainedTrace(unittest.TestCase):
                 outcome[fc[tag, start, frac, sign], candidate["settled"], cand[tag, sign]] += 1
         self.assertEqual(outcome, {("pass", 1, "pass"): 62, ("pass", 0, "unresolved"): 2})
 
+    def test_r18_runs_repeat_earlier_runs_and_only_their_continuation_is_new(self):
+        # RECORD-018 is a continuation test: every copy repeats a completed run that the RECORD-016 screens read.
+        corners = t.HERE.parent / "corners"
+        runs = self.r18_runs()
+
+        def key(blocks):
+            return tuple(blocks[0][c] for c in ("corner_tag", "fref_hz", "sign", "start", "tau_frac"))
+
+        found = {}
+        for letter, (name, *_) in R18_OVERLAP.items():
+            self.assertIn(name, R17_SETS)
+            self.assertNotEqual(name, "sustained-r17")
+            with tempfile.TemporaryDirectory() as tmp:
+                saved = Path(tmp) / "earlier.csv"
+                with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as fh:
+                    saved.write_bytes(fh.read())
+                earlier = {key(b): b for b in sustained.read_traces(saved)}
+            ends, shared, worst, added = set(), 0, 0.0, []
+            copies = [run for run in runs if run[0] == letter]
+            for _, blocks, rule, candidate, (cor, thresholds, imax) in copies:
+                old = earlier[key(blocks)]
+                freq = float(blocks[0]["fref_hz"])
+                self.assertEqual(old[0]["run_status"], "pass")
+                before, after = ({int(b["end_cycle"]): float(b["vwin_final_avg_v"]) for b in trace
+                                  if b["vwin_final_avg_v"] != "NA"} for trace in (old, blocks))
+                end = max(before) / freq * 1e6
+                ends.add(round(end, 1))
+                both = before.keys() & after.keys()
+                shared += len(both)
+                worst = max([worst] + [abs(before[c] - after[c]) for c in both])
+                if rule["run_status"] == "pass":
+                    added.append(max(after) / freq * 1e6 - end)
+                if letter == "x":
+                    continue
+                # The candidate already makes its call on the earlier run and lacks only the confirming time.
+                then = dict(zip(sustained.POINT, sustained.point(old, cor[4], thresholds, imax, cycle_calls=True,
+                                                                 checkpoint_drift=True, extreme_margin=True)))
+                self.assertEqual((then["settled"], then["evidence"]), (0, "settling call lacks confirming continuation"))
+                if candidate["settled"] == 1:
+                    self.assertLess(max(after) / freq * 1e6 - float(candidate["confirmed_for_us"]), end)
+                elif rule["run_status"] == "pass":
+                    self.assertEqual((blocks[0]["corner_tag"], blocks[0]["sign"]), (R18_Z_REFUSED[0], R18_Z_REFUSED[3]))
+                    self.assertEqual(float(then["max_effective_tau_us"]), R18_Z_REFUSED_EARLIER_TAU)
+            self.assertEqual(len(ends), 1)
+            found[letter] = (name, len(copies), ends.pop(), shared, round(worst * 1e3, 2), round(min(added), 1),
+                             round(max(added), 1))
+        self.assertEqual(found, R18_OVERLAP)
+
     def test_r18_long_3mhz5_traces_settle_under_the_candidate_only_and_hold_their_rail(self):
-        seen, prefix_calls, bare_calls, late_span = {}, 0, 0, 0.0
+        seen, prefix_calls, bare_calls, late_span, first_cut = {}, 0, 0, 0.0, float("inf")
         for job, blocks, rule, candidate, (cor, thresholds, imax) in self.r18_runs():
             if job != "z":
                 continue
@@ -1894,8 +1951,10 @@ class SustainedTrace(unittest.TestCase):
             self.assertEqual((rule["rail_switches"], rule["state"], rule["bad_drive_cycles"]), (0, "IN", 0))
             calls = [held for call, held, _ in prefix_check.prefixes(blocks, cor[4], thresholds, imax, True, False) if call]
             self.assertFalse(calls)
-            calls = [(call, held) for call, held, _ in prefix_check.prefixes(blocks, cor[4], thresholds, imax, True, True) if call]
+            calls = [(call, held, left) for call, held, left in prefix_check.prefixes(blocks, cor[4], thresholds, imax, True, True)
+                     if call]
             bare = [held for call, held, _ in prefix_check.prefixes(blocks, cor[4], thresholds, imax, True, True, 0.) if call]
+            first_cut = min([first_cut] + [(int(blocks[-1]["end_cycle"]) - left) / float(first["fref_hz"]) for _, _, left in calls])
             prefix_calls += len(calls)
             bare_calls += len(bare)
             self.assertEqual(len(bare), len(calls))
@@ -1905,7 +1964,7 @@ class SustainedTrace(unittest.TestCase):
                 self.assertFalse(calls)
                 continue
             # No prefix call of the candidate is contradicted by the recorded continuation, with or without the guard.
-            self.assertTrue(calls and all(held for _, held in calls) and all(bare))
+            self.assertTrue(calls and all(held for _, held, _ in calls) and all(bare))
             self.assertEqual(candidate["evidence"], R18_EXTREME)
             self.assertEqual((candidate["rail_switches"], candidate["contradicted_calls"]), (0, 0))
             ends = [int(b["end_cycle"]) for b in blocks]
@@ -1935,6 +1994,8 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual((min(v[1] for v in settled), max(v[1] for v in settled)), (49.7, 57.7))
         self.assertLess(max(v[3] / v[2] for v in settled), 0.29)
         self.assertEqual((prefix_calls, bare_calls), (R18_Z_PREFIX_CALLS, R18_Z_PREFIX_CALLS))
+        # Each of those prefixes ends past the 81.1 us that the copies repeat, so all its continuation is new time.
+        self.assertEqual(round(first_cut * 1e6, 1), R18_Z_FIRST_PREFIX_US)
         self.assertEqual(round(late_span * 1e3, 3), R18_Z_LATE_SPAN_MV)
         # The settled copies by corner class.
         grid = {t.d.tag_of(c): c for c in t.corners()}
