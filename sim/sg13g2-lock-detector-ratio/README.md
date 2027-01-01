@@ -260,6 +260,69 @@ Its archive holds jobs `e02`, `e05`, `e06` and `e07` (`3.5e6`) and `w00`
 `--stim pfd --trace --gear --pwl --trtol 1 --split-signs`. The deck timeouts
 are in the record.
 
+[RECORD-015](records/RECORD-015-50mhz-continuation-reruns.md) repeats, for
+longer, the 50 MHz widths that held their rail in RECORD-011 and RECORD-012
+and ended before the settling rule had 40 µs of confirming continuation. Its
+[grid](corners/sustained-r15/trips.csv) supersedes the RECORD-014 table and
+uses the same three sets of calls. The [same checkpoints under the RECORD-013 calls](corners/sustained-r15/trips_record013_calls.csv),
+the [fields that differ](corners/sustained-r15/checkpoint_drift_changes.csv)
+and the [fields that the new runs changed](corners/sustained-r15/new_run_changes.csv)
+in the RECORD-014 grid are published beside it. No rule changed, so every
+command above still reproduces its table.
+
+`testbench/continuation_screen.py` placed the reruns. For each copy that is
+open only for want of continuation, it appends whole checkpoints that repeat
+the last recorded VWIN mean and LOCK rail until the settling rule settles the
+trace, and regrades the grid with those assumed continuations. It is a forecast
+for placing runs. It writes no observation and grades no trip.
+[continuation_forecast.csv](corners/sustained-r15/continuation_forecast.csv) is
+the screen of the checkpoints through RECORD-014, which this record's runs
+test. [continuation_screen.csv](corners/sustained-r15/continuation_screen.csv)
+is the screen of the checkpoints through RECORD-015, for the next runs. To
+replay the grids, their differences, both continuation screens, the
+[prefix check](corners/sustained-r15/prefix_check.csv), the
+[margin screen](corners/sustained-r15/margin_screen.csv) and the
+[reach screen](corners/sustained-r15/settle_reach.csv), run these commands.
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24 sustained-grid24b sustained-grid3p5 sustained-grid50 sustained-cover50 sustained-r13 sustained-r14; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/r14.csv
+(cat W/r14.csv; gzip -dc corners/sustained-r15/checkpoints.csv.gz | tail -n +2) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv --cycle-calls --checkpoint-drift
+cmp W/points.csv corners/sustained-r15/observations.csv
+cmp W/trips.csv corners/sustained-r15/trips.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points_old.csv W/trips_old.csv --cycle-calls
+cmp W/trips_old.csv corners/sustained-r15/trips_record013_calls.csv
+python3 -B testbench/sustained.py changes W/trips_old.csv W/trips.csv W/changes.csv
+cmp W/changes.csv corners/sustained-r15/checkpoint_drift_changes.csv
+python3 -B testbench/sustained.py changes corners/sustained-r14/trips.csv W/trips.csv W/new.csv
+cmp W/new.csv corners/sustained-r15/new_run_changes.csv
+python3 -B testbench/continuation_screen.py W/r14.csv W/forecast.csv
+cmp W/forecast.csv corners/sustained-r15/continuation_forecast.csv
+python3 -B testbench/continuation_screen.py W/all.csv W/screen.csv
+cmp W/screen.csv corners/sustained-r15/continuation_screen.csv
+python3 -B testbench/prefix_check.py W/all.csv W/prefix.csv --checkpoint-drift
+cmp W/prefix.csv corners/sustained-r15/prefix_check.csv
+python3 -B testbench/margin_screen.py W/all.csv W/margin.csv
+cmp W/margin.csv corners/sustained-r15/margin_screen.csv
+python3 -B testbench/settle_reach.py W/all.csv W/reach.csv --checkpoint-drift
+cmp W/reach.csv corners/sustained-r15/settle_reach.csv
+```
+
+Replay without either option gives the grid under the RECORD-004 calls alone.
+Each continuation screen takes about a minute; `--grid` also writes the grid
+regraded with the assumed continuations. The prefix check and the margin
+screen together take three to four minutes.
+
+Its archive holds jobs `x00`-`x23` and `x25` (`50e6`), each with `points.csv`
+for `ladder-build --points` and the flags `--stim pfd --trace --gear --pwl
+--trtol 1 --split-signs`. The deck timeouts are in the record. Jobs `x24`, `x26`
+and `x27` never launched; their widths are in
+[unlaunched_points.csv](corners/sustained-r15/unlaunched_points.csv).
+
 ## Replay the hot-corner grids
 
 ```bash

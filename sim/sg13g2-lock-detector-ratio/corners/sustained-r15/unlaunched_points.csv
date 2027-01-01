@@ -1,0 +1,17 @@
+job,corner_tag,start,tau_frac,fref_hz,tstop_s
+x24,mos_ff_res_typ_cap_typ_27_3V,d,0.2897,5e+07,6.4e-05
+x24,mos_ff_res_typ_cap_typ_27_3V,a,0.1584,5e+07,6.4e-05
+x24,mos_sf_res_bcs_cap_bcs_125_3p6V,d,0.256,5e+07,6e-05
+x24,mos_sf_res_bcs_cap_bcs_125_3p6V,a,0.1496,5e+07,6e-05
+x24,mos_ss_res_typ_cap_typ_m40_3p6V,d,0.3179,5e+07,6.4e-05
+x24,mos_ss_res_typ_cap_typ_m40_3p6V,a,0.1696,5e+07,6.4e-05
+x26,mos_fs_res_typ_cap_typ_m40_3V,d,0.3133,5e+07,6.4e-05
+x26,mos_fs_res_typ_cap_typ_m40_3V,a,0.1629,5e+07,6.4e-05
+x26,mos_ss_res_bcs_cap_bcs_27_3V,d,0.2657,5e+07,6e-05
+x26,mos_ss_res_bcs_cap_bcs_27_3V,a,0.1482,5e+07,6e-05
+x26,mos_tt_res_typ_cap_typ_m40_3p3V,d,0.3171,5e+07,6.4e-05
+x26,mos_tt_res_typ_cap_typ_m40_3p3V,a,0.1677,5e+07,6.4e-05
+x27,mos_fs_res_wcs_cap_wcs_125_3p3V,d,0.2774,5e+07,6.8e-05
+x27,mos_fs_res_wcs_cap_wcs_125_3p3V,a,0.1543,5e+07,6.8e-05
+x27,mos_ss_res_bcs_cap_bcs_m40_3V,d,0.2859,5e+07,6.4e-05
+x27,mos_ss_res_bcs_cap_bcs_m40_3V,a,0.1549,5e+07,6e-05
