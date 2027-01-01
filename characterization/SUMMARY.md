@@ -2559,6 +2559,25 @@ the min/max.
 | lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 701 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 | time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 1885 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
 
+### g2-lock-detector-current-ratio-pfd-switched-side-coverage
+
+- **PDK**: SG13G2
+- **Status**: current
+- **DUT revision**: sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44
+- **Context**: hand-written transistor netlist, pre-layout
+- **Conditions**: Cumulative SG13G2 grid: the RECORD-004 to -011 traces plus switched-side and other-edge widths with --gear --pwl --trtol 1 at 3.5 MHz (80-82 us), 24.4 MHz (48-70 us) and 50 MHz (48-72 us), one deck per phase-error sign. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.
+- **Method**: Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell at every cycle boundary through the confirming interval. Grade the measured endpoints using the matched rising delays.
+- **Record**: `sim/sg13g2-lock-detector-ratio/records/RECORD-012-switched-side-coverage.md` (sha256 `d40867c54a0f03ea48df05cc5897c383081450da7a4e7cdc9bb89f92857951ff`)
+- **Table `grid`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-cover50/trips.csv` (sha256 `a8568968fde36e6bafd67acc34456464978f39fdee3b8a43a03315d189d528b8`)
+- **Table `points`**: `sim/sg13g2-lock-detector-ratio/corners/sustained-cover50/observations.csv` (sha256 `bc15119da4a1bcb9a7d69f8d7b34d675ff091af0c9cb54f47e4dc5a723bc2f7b`)
+- **Note**: The 810-row qualification grid has 29 passes, 0 measured misses, 761 unresolved rows and 20 missing rows under the RECORD-004 settling rule. One of 36 fleet jobs was never launched. A screen on 64 fitted trips predicts that the rule cannot confirm a bracket at most 1% of T_ref wide at 22 release trips at 24.4 MHz and 20 trips at 50 MHz. DR-021 remains proposed.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lower bound on release minus assertion where both inner edges are measured (`sep_lo_ns`) | ns | `grid` | method=PFD_LADDER | 810 | 690 | 2.01 | 29.7 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+| time from the supporting settling call to the end of its drive-verified trajectory (`confirmed_for_us`) | us | `points` | settled=1 | 2417 | 0 | 4.06 | 142.04 | `fref_hz`: 3.5e+06, 2.44e+07, 5e+07; `sign`: neg, pos |
+
 ### g2-divider-repair
 
 - **PDK**: SG13G2

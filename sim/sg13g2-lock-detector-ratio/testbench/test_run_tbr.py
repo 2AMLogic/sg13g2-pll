@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_tbr as t  # noqa: E402
+import settle_reach  # noqa: E402
 import sustained  # noqa: E402
 
 TAG = min(map(t.d.tag_of, t.corners()))
@@ -566,6 +567,27 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual([(r["d_lo_frac"], r["d_hi_frac"]) for r in cold],
                          [("0.33780", "0.36280")] * 2)
 
+    def test_r12_unlaunched_trips_match_the_gaps_in_returned_jobs(self):
+        bench = t.HERE.parent
+        campaign = bench / "corners/sustained-cover50"
+        trips = {"a": "Assertion", "d": "Release"}
+        # Either sign lacking an endpoint put the trip on the 50 MHz list.
+        with (bench / "corners/sustained-grid50/trips.csv").open() as fh:
+            targets = {(r["corner_tag"], trip) for r in csv.DictReader(fh) if float(r["fref_hz"]) == 50e6
+                       for code, trip in trips.items() if r[f"{code}_grade"] == "missing"}
+
+        # Observations are cumulative. Count every deck in the c jobs, including aborts.
+        decks = {u["deck_sha256"] for report in (campaign / "reports").glob("c*.json")
+                 for u in json.loads(report.read_text())["units"]}
+        by_start = {t.STARTS[code][0]: trip for code, trip in trips.items()}
+        with (campaign / "observations.csv").open() as fh:
+            returned = {(r["corner_tag"], by_start[r["start"]]) for r in csv.DictReader(fh)
+                        if r["deck_sha256"] in decks}
+        self.assertEqual((len(targets), len(returned)), (84, 80))
+        record = (bench / "records/RECORD-012-switched-side-coverage.md").read_text()
+        self.assertCountEqual([line for line in record.splitlines() if line.startswith("| `c11` |")],
+                              [f"| `c11` | `{tag}` | {trip} |" for tag, trip in targets - returned])
+
     def test_hot_gear_record_counts_only_brackets_within_the_width_limit(self):
         bench = t.HERE.parent
         record = (bench / "records/RECORD-006-hot-ss-gear-pfd.md").read_text().splitlines()
@@ -859,6 +881,26 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual([c for c, _ in sustained.periods(io.StringIO(whole + "2.0125 0"), ("pa",), 1)], [1])
         with self.assertRaises(ValueError):
             list(sustained.periods(io.StringIO(cut), ("pa",), 1, 2))
+
+class SettleReach(unittest.TestCase):
+    def test_reach_is_required_margin_over_fitted_slope(self):
+        freq, imax = 24.4e6, 4e-5
+        points = {0.270: (1.60, 0.05), 0.280: (1.45, 0.05)}     # -15 V per T
+        fit = settle_reach.reach(points, (1.8, 1.35), imax, freq, "charged")
+        trip = 0.280 + (1.35 - 1.45) / -15
+        margin = settle_reach.required_margin(imax, trip, freq)
+        self.assertAlmostEqual(float(fit[-2]), margin / 15, places=5)
+        self.assertAlmostEqual(float(fit[-1]), (margin - 0.05) / 15, places=5)
+        self.assertIsNone(settle_reach.reach({0.270: (1.6, 0.05)}, (1.8, 1.35), imax, freq, "charged"))
+
+    def test_required_margin_matches_the_settling_rule(self):
+        freq, frac, imax, vth = 50e6, 0.25, 4e-5, (1.8, 1.35)
+        margin = settle_reach.required_margin(imax, frac, freq)
+        for extra, settled in ((1e-6, 1), (-1e-6, 0)):
+            v = vth[1] + margin + extra
+            g = dict(x_vwin1=v, x_vwin2=v, x_lock_min=0.0, x_lock_max=0.0)
+            self.assertEqual(t.copy_state(g, "x", 3.3, vth, frac, freq, i_max=imax), ("IN", settled))
+
 
 if __name__ == "__main__":
     unittest.main()

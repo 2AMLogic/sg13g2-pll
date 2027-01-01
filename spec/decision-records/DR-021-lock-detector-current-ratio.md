@@ -14,6 +14,7 @@
   [ratio RECORD-009](../../sim/sg13g2-lock-detector-ratio/records/RECORD-009-24mhz-gaps-and-longer-runs.md),
   [ratio RECORD-010](../../sim/sg13g2-lock-detector-ratio/records/RECORD-010-3mhz5-first-attempts.md),
   [ratio RECORD-011](../../sim/sg13g2-lock-detector-ratio/records/RECORD-011-50mhz-first-attempts.md),
+  [ratio RECORD-012](../../sim/sg13g2-lock-detector-ratio/records/RECORD-012-switched-side-coverage.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -46,29 +47,25 @@ RECORD-008 adds 24.4 MHz runs at 77 further corners. RECORD-009 adds first
 attempts at 21 more, bracket-gap widths and 120 µs runs. RECORD-010 adds
 first attempts at the other 134 corners at 3.5 MHz and the last six at
 24.4 MHz. RECORD-011 adds first attempts at the other 132 corners at
-50 MHz. Its
-[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-grid50/trips.csv)
+50 MHz. RECORD-012 adds widths for the rows that lacked an endpoint. Its
+[combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-cover50/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point
 under the RECORD-004 settling rule.
 
 | MHz | Pass | Miss | Unresolved | Missing |
 |---:|---:|---:|---:|---:|
-| 3.5 | 0 | 0 | 235 | 35 |
-| 24.4 | 29 | 0 | 202 | 39 |
-| 50 | 0 | 0 | 150 | 120 |
+| 3.5 | 0 | 0 | 263 | 7 |
+| 24.4 | 29 | 0 | 241 | 0 |
+| 50 | 0 | 0 | 257 | 13 |
 
 The missing column counts grades. Every row has a sustained PFD attempt at all
-three frequencies; a missing row has a trip with no confirmed endpoint. At
-50 MHz the 48 µs first attempts mostly settle only the lower assertion width and
-the upper release width, so they add no two-sided bracket. One RECORD-008 pass is now
-unresolved: a longer run above its release OUT bound ended unsettled
-(RECORD-009). Of 96 sign-traces run for 120 µs, 27 settled.
+three frequencies; a missing row has a trip with no confirmed endpoint. One
+RECORD-008 pass is unresolved: a longer run above its release OUT bound ended
+unsettled (RECORD-009). Of 96 sign-traces run for 120 µs, 27 settled.
 
-345 assertion and 69 release brackets lie in band; 343 and 46 of them are also
-at most 1% of `T_ref` wide. At 3.5 MHz the assertion bracket passes on 71 of 90
-rows at -40 °C, 78 of 90 at 27 °C and none at 125 °C. The first 3.5 MHz release
-widths were placed too high: 246 rows have a release upper bound and 2 a lower
-bound. At the cold FF extremum at 50 MHz both signs
+434 assertion and 77 release brackets lie in band; 421 and 52 of them are also
+at most 1% of `T_ref` wide. Release lower edges are nearly unmeasured at
+3.5 MHz (2 rows) and 50 MHz (6 rows). At the cold FF extremum at 50 MHz both signs
 bracket the release trip at 0.33780–0.36280, wider than the limit. The upper
 edge is 0.0072 period (144 ps) under the 0.37 ceiling. It replaces
 RECORD-004's REF-leading bound of 0.35780: the 32.08 µs TRAP/PULSE run at
@@ -76,7 +73,7 @@ that width settled OUT, while RECORD-007's 80.08 µs GEAR/PWL/`trtol=1` run
 ended IN with insufficient VWIN margin. The two runs differ in solver
 settings and length. The grid records conflicting states and takes no bound
 from 0.35780. The evidence-supported outcome is still open: there is no
-measured miss, and 194 rows grade missing.
+measured miss, and 20 rows grade missing.
 
 At the two hot corners at 50 MHz the final LOCK rails of RECORD-005's 40
 first-pass traces (TRAP) change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and
@@ -113,6 +110,15 @@ band and width criteria using one edge from each setting. Each setting
 alone supplies a one-sided bound. Measuring a shift in the settled trip
 requires two-sided settled bounds under both settings. A carry-forward
 decision still needs a tolerance convergence check at the bracketing widths.
+
+The RECORD-012 reach screen estimates the closest width to a trip at which a
+non-switching copy can pass the margin test. It exceeds 1% of `T_ref` in 22 of
+37 fitted release trips at 24.4 MHz and 19 of 20 at 50 MHz (64 fits in all, of
+810 trips). For those, the present settling rule is predicted not to produce a
+passing bracket at any run length. This limits the qualification method and
+excludes no candidate. A carry-forward decision at those corners needs a
+settling bound justified by relaxation evidence, with every grade change
+reported.
 
 RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a

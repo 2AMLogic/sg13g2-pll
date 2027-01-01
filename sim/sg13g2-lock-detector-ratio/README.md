@@ -149,6 +149,31 @@ Its archive holds jobs `a00`-`a16` and `d00`-`d16` without `d08`, each with
 `points.csv` for `ladder-build --points` at `50e6` and the flags `--stim pfd
 --trace --gear --pwl --trtol 1 --split-signs --timeout 1750`.
 
+[RECORD-012](records/RECORD-012-switched-side-coverage.md) adds widths for the
+rows that lacked an endpoint and a screen of how close to a trip the settling
+rule can confirm a non-switching copy. Its
+[grid](corners/sustained-cover50/trips.csv) supersedes the RECORD-011 table.
+Replay the grid and the screen with:
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24 sustained-grid24b sustained-grid3p5 sustained-grid50 sustained-cover50; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv
+cmp W/points.csv corners/sustained-cover50/observations.csv
+cmp W/trips.csv corners/sustained-cover50/trips.csv
+python3 -B testbench/settle_reach.py W/all.csv W/reach.csv
+cmp W/reach.csv corners/sustained-cover50/settle_reach.csv
+```
+
+Its archive holds jobs `a00`-`a02` (`24.4e6`), `b00`-`b01` (`3.5e6`),
+`c00`-`c20` without `c11` (`50e6`), `p00`-`p03` (`24.4e6`), `q00`-`q04`
+(`50e6`) and `r00` (`3.5e6`), each with `points.csv` for `ladder-build
+--points` and the flags `--stim pfd --trace --gear --pwl --trtol 1
+--split-signs`. The deck timeouts are in the record.
+
 ## Replay the hot-corner grids
 
 ```bash
