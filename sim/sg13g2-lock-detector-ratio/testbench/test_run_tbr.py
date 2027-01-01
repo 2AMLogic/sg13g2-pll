@@ -68,6 +68,69 @@ R16_FINAL_MARGINS = {
 R16_PREFIX_DRIFT_CALLS = {"cold other": 157, "cold res_wcs": 76, "other": 1242}
 R16_PASSING_CHECKPOINTS = 21847
 R16_CANDIDATE = (25811, -0.0362)     # checkpoints passing the measured-extreme candidate, closest later-switching slack in V
+# RECORD-017 counts, from the committed corners/sustained-r17 tables.
+R17_SETS = R14_SETS + ("sustained-r15", "sustained-r16", "sustained-r17")
+R17_PASSES = {"2.44e+07": 136, "5e+07": 149}
+R17_RECORD013_PASSES = {"2.44e+07": 41, "5e+07": 1}     # without the checkpoint-drift call
+R17_CANDIDATE_PASSES = {"2.44e+07": 153, "5e+07": 149}
+# Observations that differ between the grid's calls and the candidate: (f_ref, settled and evidence before, after).
+R17_CANDIDATE_MOVES = {
+    ("3.5e+06", "final VWIN margin insufficient", "1 measured-extreme bounded call confirmed over 40 us"): 117,
+    ("3.5e+06", "final VWIN margin insufficient", "0 settling call lacks confirming continuation"): 241,
+    ("3.5e+06", "final VWIN margin insufficient", "0 40 us decay bound unsupported on final rail"): 21,
+    ("3.5e+06", "final VWIN margin insufficient", "0 per-cycle continuation unavailable"): 2,
+    ("2.44e+07", "final VWIN margin insufficient", "1 measured-extreme bounded call confirmed over 40 us"): 54,
+    ("2.44e+07", "settling call lacks confirming continuation", "1 measured-extreme bounded call confirmed over 40 us"): 39,
+    ("2.44e+07", "final VWIN margin insufficient", "0 settling call lacks confirming continuation"): 1,
+    ("5e+07", "final VWIN margin insufficient", "1 measured-extreme bounded call confirmed over 40 us"): 2,
+    ("5e+07", "settling call lacks confirming continuation", "1 measured-extreme bounded call confirmed over 40 us"): 1,
+    ("5e+07", "final VWIN margin insufficient", "0 settling call lacks confirming continuation"): 13,
+}
+R17_JOBS = {("v", "pass"): 10, ("v", "aborted"): 1, ("v", "timeout"): 1, ("x", "pass"): 23, ("x", "aborted"): 1}
+R17_EVIDENCE = {
+    ("v", "pass", 1, "checkpoint-drift bounded call confirmed over 40 us"): 7,
+    ("v", "pass", 1, "bounded call confirmed over 40 us"): 3,
+    ("v", "aborted", 0, "aborted"): 1,
+    ("v", "timeout", 0, "timeout"): 1,
+    ("x", "pass", 1, "checkpoint-drift bounded call confirmed over 40 us"): 18,
+    ("x", "pass", 1, "bounded call confirmed over 40 us"): 4,
+    ("x", "pass", 1, "bounded call confirmed over 40 us, final margin by checkpoint drift"): 1,
+    ("x", "aborted", 0, "aborted"): 1,
+}
+R17_DRIFT, R17_BOUNDED = "checkpoint-drift bounded call confirmed over 40 us", "bounded call confirmed over 40 us"
+# The 160 us copies at -40 C res_wcs corners: (evidence, supporting call at us, recorded after it in us, projected travel
+# in mV, largest approach to the flipping threshold after it in mV, margin at the end in mV, resolved decay in us).
+R17_LONG = {
+    ("mos_ff_res_wcs_cap_wcs_m40_3p6V", "charged", "0.32780", "neg"): (R17_DRIFT, 24.1, 136.0, 16.59, 0.81, 141.0, 3.5979),
+    ("mos_ff_res_wcs_cap_wcs_m40_3p6V", "charged", "0.32780", "pos"): (R17_DRIFT, 24.1, 136.0, 16.7, 0.81, 140.5, 3.6036),
+    ("mos_fs_res_wcs_cap_wcs_m40_3V", "discharged", "0.17240", "neg"): ("aborted",),
+    ("mos_fs_res_wcs_cap_wcs_m40_3V", "discharged", "0.17240", "pos"): (R17_BOUNDED, 24.1, 136.0, 59.21, 4.93, 124.4, 5.0792),
+    ("mos_sf_res_wcs_cap_wcs_m40_3V", "charged", "0.30340", "neg"): (R17_DRIFT, 28.2, 132.0, 13.78, 0.77, 115.0, 3.9259),
+    ("mos_sf_res_wcs_cap_wcs_m40_3V", "charged", "0.30340", "pos"): ("timeout",),
+    ("mos_sf_res_wcs_cap_wcs_m40_3p3V", "discharged", "0.17380", "neg"): (R17_BOUNDED, 24.1, 136.0, 71.81, 5.78, 135.1, 4.9704),
+    ("mos_sf_res_wcs_cap_wcs_m40_3p3V", "discharged", "0.17380", "pos"): (R17_BOUNDED, 24.1, 136.0, 70.98, 5.7, 136.3, 4.959),
+    ("mos_ss_res_wcs_cap_wcs_m40_3V", "charged", "0.30280", "neg"): (R17_DRIFT, 28.2, 132.0, 14.96, 0.83, 115.2, 3.9995),
+    ("mos_ss_res_wcs_cap_wcs_m40_3V", "charged", "0.30280", "pos"): (R17_DRIFT, 28.2, 132.0, 14.98, 0.83, 115.1, 3.9957),
+    ("mos_ss_res_wcs_cap_wcs_m40_3p3V", "charged", "0.31350", "neg"): (R17_DRIFT, 32.2, 128.0, 3.35, 0.18, 95.5, 3.8053),
+    ("mos_ss_res_wcs_cap_wcs_m40_3p3V", "charged", "0.31350", "pos"): (R17_DRIFT, 36.2, 124.0, 1.17, 0.06, 94.4, 3.8002),
+}
+R17_LONG_PREFIX_CALLS = 232
+# Prefix calls: (all, those that depend on the checkpoint-drift test by corner class, measured-extreme calls by class).
+R17_DRIFT_PREFIX_CALLS = {"cold other": 169, "cold res_wcs": 236, "other": 1249}
+R17_PREFIX = {
+    "prefix_check.csv": (31032, R17_DRIFT_PREFIX_CALLS, {}),
+    "prefix_check_measured_extreme.csv": (31766, R17_DRIFT_PREFIX_CALLS, {"cold other": 293, "cold res_wcs": 121, "other": 320}),
+    "prefix_check_measured_extreme_no_guard.csv": (32411, R17_DRIFT_PREFIX_CALLS,
+                                                   {"cold other": 483, "cold res_wcs": 202, "other": 729}),
+}
+R17_NO_GUARD_MOVING_AWAY_LOST = 35
+# Margin screens: (cycle-flat checkpoints that precede a rail change, closest of them in V, checkpoints that pass).
+R17_SCREENS = {"margin_screen.csv": (65, -0.0592, 22461), "margin_screen_measured_extreme.csv": (65, -0.0362, 26441)}
+# Copies that pass the candidate margin with no guard and later leave their rail: (copies, such checkpoints,
+# latest end in us after one of the first checkpoint off the rail, largest guard-free slack in mV, settled
+# prefixes that the continuation contradicts).
+R17_GUARD_FREE = (8, 23, 28.9, 13.8, 0)
+R17_GUARD_FREE_SETTLED_BY_GRID = 7     # of those eight copies, on the rail they moved to
 
 
 def state_of(g, rule="bounded"):
@@ -1209,6 +1272,290 @@ class SustainedTrace(unittest.TestCase):
             reach = [float(r["reach_low_frac"]) for r in csv.DictReader(fh) if r["trip"] == "release"]
         self.assertLessEqual(max(reach), t.MAX_BRACKET)
 
+    def r17_merged(self, tmp):
+        corners = t.HERE.parent / "corners"
+        merged = Path(tmp) / "all.csv"
+        data = (corners / "sustained/checkpoints.csv").read_bytes()
+        for name in R17_SETS:
+            with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as fh:
+                data += fh.read().split(b"\n", 1)[1]
+        merged.write_bytes(data)
+        return merged
+
+    def test_r17_grids_replay_and_the_candidate_only_adds_to_the_grid_of_record(self):
+        corners = t.HERE.parent / "corners"
+        new = corners / "sustained-r17"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = self.r17_merged(tmp)
+            points, trips, old, diff, extreme, grid = (Path(tmp) / n for n in ("p.csv", "t.csv", "o.csv", "d.csv",
+                                                                               "e.csv", "g.csv"))
+            sustained.replay(merged, points, trips, cycle_calls=True, checkpoint_drift=True)
+            self.assertEqual(points.read_bytes(), (new / "observations.csv").read_bytes())
+            self.assertEqual(trips.read_bytes(), (new / "trips.csv").read_bytes())
+            sustained.replay(merged, extreme, old, cycle_calls=True)
+            self.assertEqual(old.read_bytes(), (new / "trips_record013_calls.csv").read_bytes())
+            sustained.changes(old, trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "checkpoint_drift_changes.csv").read_bytes())
+            sustained.changes(corners / "sustained-r16/trips.csv", trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "new_run_changes.csv").read_bytes())
+            sustained.replay(merged, extreme, old)
+            with old.open() as fh:
+                default = Counter(r["verdict"] for r in csv.DictReader(fh))
+            # The candidate grid and its differences. No grid of record reads the candidate.
+            sustained.replay(merged, extreme, grid, cycle_calls=True, checkpoint_drift=True, extreme_margin=True)
+            self.assertEqual(grid.read_bytes(), (new / "trips_measured_extreme_candidate.csv").read_bytes())
+            sustained.changes(trips, grid, diff)
+            self.assertEqual(diff.read_bytes(), (new / "measured_extreme_changes.csv").read_bytes())
+            with points.open() as a, extreme.open() as b:
+                pairs = list(zip(csv.DictReader(a), csv.DictReader(b)))
+
+        def verdicts(name):
+            with (new / name).open() as fh:
+                return Counter((r["fref_hz"], r["verdict"]) for r in csv.DictReader(fh))
+
+        def expected(passes):
+            return {(f, v): n for f in ("3.5e+06", "2.44e+07", "5e+07")
+                    for v, n in (("pass", passes.get(f, 0)), ("unresolved", 270 - passes.get(f, 0))) if n}
+
+        self.assertEqual(default, {"pass": 29, "unresolved": 781})
+        self.assertEqual(verdicts("trips_record013_calls.csv"), expected(R17_RECORD013_PASSES))
+        self.assertEqual(verdicts("trips.csv"), expected(R17_PASSES))
+        self.assertEqual(verdicts("trips_measured_extreme_candidate.csv"), expected(R17_CANDIDATE_PASSES))
+        # An observation that the grid's calls settle is the same row under the candidate: same call, same
+        # evidence and same confirmation. Every observation that the candidate adds names it in its evidence.
+        self.assertEqual(len(pairs), len({(a["deck_sha256"], a["trace_sha256"], a["sign"], a["run_status"])
+                                          for a, _ in pairs}))
+        moves = Counter()
+        for a, b in pairs:
+            if a["settled"] == "1":
+                self.assertEqual(a, b)
+            elif a != b:
+                self.assertEqual({k for k in a if a[k] != b[k]} - {"settled", "evidence", "bounded_final",
+                                                                    "confirmed_for_us"}, set())
+                moves[a["fref_hz"], a["evidence"], b["settled"] + " " + b["evidence"]] += 1
+                if b["settled"] == "1":
+                    self.assertEqual(b["evidence"], "measured-extreme bounded call confirmed over 40 us")
+                    self.assertEqual((b["rail_switches"], b["bad_drive_cycles"], b["contradicted_calls"]),
+                                     ("0", "0", "0"))
+                    self.assertGreaterEqual(float(b["confirmed_for_us"]), 40)
+                    self.assertLessEqual(float(b["max_effective_tau_us"]), 40)
+        self.assertEqual(dict(moves), R17_CANDIDATE_MOVES)
+        # The candidate moves verdicts from unresolved to pass only, and removes no edge.
+        with (new / "measured_extreme_changes.csv").open() as fh:
+            moved = list(csv.DictReader(fh))
+        self.assertFalse([r for r in moved if r["after"] in ("NA", "0", "miss", "missing")])
+        self.assertEqual({(r["before"], r["after"]) for r in moved if r["column"] == "verdict"}, {("unresolved", "pass")})
+        self.assertEqual(Counter(r["fref_hz"] for r in moved if r["column"] == "verdict"),
+                         {f: n - R17_PASSES.get(f, 0) for f, n in R17_CANDIDATE_PASSES.items()
+                          if n - R17_PASSES.get(f, 0)})
+        # The new runs remove no confirmed endpoint and produce no miss.
+        with (new / "new_run_changes.csv").open() as fh:
+            moved = list(csv.DictReader(fh))
+        self.assertFalse([r for r in moved if r["after"] in ("NA", "0", "miss", "missing")])
+        self.assertEqual({(r["before"], r["after"]) for r in moved if r["column"] == "verdict"} - {("unresolved", "pass")},
+                         set())
+        # Every pass of either grid keeps both brackets in band and at most 1% wide, with the separation,
+        # floor and rail flags set.
+        limit = Decimal(str(t.MAX_BRACKET))
+        for name in ("trips.csv", "trips_measured_extreme_candidate.csv"):
+            with (new / name).open() as fh:
+                passes = [r for r in csv.DictReader(fh) if r["verdict"] == "pass"]
+            for r in passes:
+                self.assertEqual((r["a_grade"], r["d_grade"], r["floor"], r["hys_ok"], r["steady"], r["reach"]),
+                                 ("pass", "pass", "1", "1", "1", "1"))
+                for p in ("a", "d"):
+                    self.assertLessEqual(Decimal(r[f"{p}_hi_frac"]) - Decimal(r[f"{p}_lo_frac"]), limit)
+                self.assertGreaterEqual(float(r["sep_lo_ns"]), float(r["sep_limit_ns"]))
+
+    def r17_runs(self):
+        """The new sign-traces by job letter, with their observation under the grid's calls and the candidate."""
+        new = t.HERE.parent / "corners/sustained-r17"
+        grid = {t.d.tag_of(c): c for c in t.corners()}
+        thresholds, imax = t.load_thresholds(), t.load_imax()
+        with tempfile.TemporaryDirectory() as tmp:
+            saved = Path(tmp) / "new.csv"
+            with gzip.open(new / "checkpoints.csv.gz", "rb") as fh:
+                saved.write_bytes(fh.read())
+            traces = sustained.read_traces(saved)
+        runs = []
+        for blocks in traces:
+            first = blocks[0]
+            tag, freq, stop = first["corner_tag"], first["fref_hz"], float(first["tstop_s"])
+            job = {"3.5e+06": "z", "5e+07": "x"}.get(freq, "v")
+            how = dict(cycle_calls=True, checkpoint_drift=True)
+            rule, candidate = (dict(zip(sustained.POINT, sustained.point(blocks, grid[tag][4], thresholds[tag],
+                                                                         imax[tag], extreme_margin=e, **how)))
+                               for e in (False, True))
+            runs.append((job, blocks, rule, candidate, (grid[tag], thresholds[tag], imax[tag])))
+        return runs
+
+    def test_r17_runs_are_the_planned_widths_and_every_completed_copy_has_a_verified_drive(self):
+        new = t.HERE.parent / "corners/sustained-r17"
+        runs = self.r17_runs()
+        with (t.HERE.parent / "corners/sustained-r16/unlaunched_points.csv").open() as fh:
+            planned = {(r["corner_tag"], t.STARTS[r["start"]][0], "%.5f" % float(r["tau_frac"]), "%g" % float(r["fref_hz"]))
+                       for r in csv.DictReader(fh)}
+        with (new / "continuation_forecast_measured_extreme.csv").open() as fh:
+            forecast = [r for r in csv.DictReader(fh) if r["fref_hz"] == "3.5e+06"]
+        # The 3.5 MHz job reruns the one open width of every corner where the candidate screen of the RECORD-016
+        # checkpoints forecasts both signs to pass and lists a single width.
+        by_corner = {}
+        for r in forecast:
+            by_corner.setdefault(r["corner_tag"], []).append(r)
+        pilot = {(tag, rows[0]["start"], rows[0]["tau_frac"], "3.5e+06") for tag, rows in by_corner.items()
+                 if {r["sign"]: r["row_if_confirmed"] for r in rows} == {"neg": "pass", "pos": "pass"}
+                 and len({(r["start"], r["tau_frac"]) for r in rows}) == 1}
+        self.assertEqual((len(pilot), sum("_m40_" in k[0] and "res_wcs" in k[0] for k in pilot)), (32, 8))
+        ran = Counter()
+        for job, blocks, rule, _, _ in runs:
+            first = blocks[0]
+            key = (first["corner_tag"], first["start"], first["tau_frac"], first["fref_hz"])
+            self.assertIn(key, pilot if job == "z" else planned)
+            ran[job, rule["run_status"]] += 1
+            if rule["run_status"] == "pass":
+                self.assertEqual(rule["bad_drive_cycles"], 0)
+        self.assertEqual(dict(ran), R17_JOBS)
+        self.assertEqual(Counter((job, rule["run_status"], rule["settled"], rule["evidence"])
+                                 for job, _, rule, _, _ in runs if job != "z"), R17_EVIDENCE)
+        with (new / "unlaunched_points.csv").open() as fh:
+            left = {(r["corner_tag"], t.STARTS[r["start"]][0], "%.5f" % float(r["tau_frac"]), "%g" % float(r["fref_hz"]))
+                    for r in csv.DictReader(fh)}
+        done = {(b[0]["corner_tag"], b[0]["start"], b[0]["tau_frac"], b[0]["fref_hz"]) for _, b, _, _, _ in runs}
+        # Every planned width either ran or is listed as not collected.
+        self.assertEqual(left | done, planned | pilot)
+        self.assertFalse(left & done)
+
+    def test_r17_long_cold_traces_stay_inside_the_travel_projected_at_their_supporting_call(self):
+        seen, prefix_calls = {}, 0
+        for job, blocks, rule, candidate, (cor, thresholds, imax) in self.r17_runs():
+            if job != "v":
+                continue
+            first = blocks[0]
+            freq = float(first["fref_hz"])
+            self.assertEqual((cor[1], cor[3], first["fref_hz"]), ("res_wcs", -40, "2.44e+07"))
+            self.assertGreaterEqual(float(first["tstop_s"]), 160e-6)
+            key = (first["corner_tag"], first["start"], first["tau_frac"], first["sign"])
+            if rule["run_status"] != "pass":
+                seen[key] = (rule["run_status"],)
+                continue
+            # These runs need no candidate: it gives the same observation as the grid's calls.
+            self.assertEqual(candidate, rule)
+            self.assertEqual((rule["settled"], rule["rail_switches"], rule["contradicted_calls"]), (1, 0, 0))
+            # Every prefix that the rule settles is held by the whole recorded continuation.
+            calls = [held for call, held, _ in prefix_check.prefixes(blocks, cor[4], thresholds, imax, True) if call]
+            self.assertTrue(calls and all(calls))
+            prefix_calls += len(calls)
+            ends = [int(b["end_cycle"]) for b in blocks]
+            means = [float(b["vwin_final_avg_v"]) for b in blocks]
+            # The checkpoint of the supporting call, from the time that the rule says it was confirmed for.
+            after = float(rule["confirmed_for_us"])
+            k = min(range(1, len(ends)), key=lambda i: abs((ends[-1] - ends[i]) / freq * 1e6 - after))
+            self.assertLess(abs((ends[-1] - ends[k]) / freq * 1e6 - after), 2e6 / freq)
+            projected = (max(abs(means[k] - means[k - 1]), t.DRIFT_RES) * t.TAU_MAX * freq / (ends[k] - ends[k - 1]))
+            toward = -1 if rule["state"] == "IN" else 1
+            approach = max(toward * (m - means[k]) for m in means[k:])
+            # The later means travel toward the flipping threshold by less than a tenth of the projection,
+            # and the checkpoint means of the last 80 us agree within 1 uV.
+            self.assertLess(approach, 0.1 * projected)
+            late = [m for e, m in zip(ends, means) if e >= ends[-1] - 80e-6 * freq]
+            self.assertLess(max(late) - min(late), 1e-6)
+            margin = means[-1] - thresholds[1] if rule["state"] == "IN" else thresholds[0] - means[-1]
+            seen[key] = (rule["evidence"], round(ends[k] / freq * 1e6, 1), round(after, 1), round(projected * 1e3, 2),
+                         round(approach * 1e3, 2), round(margin * 1e3, 1), float(rule["max_effective_tau_us"]))
+        self.assertEqual(seen, R17_LONG)
+        self.assertEqual(prefix_calls, R17_LONG_PREFIX_CALLS)
+
+    def test_r17_screens_find_no_contradicted_call_with_or_without_the_candidate_guard(self):
+        new = t.HERE.parent / "corners/sustained-r17"
+        found = {}
+        for name in ("prefix_check.csv", "prefix_check_measured_extreme.csv",
+                     "prefix_check_measured_extreme_no_guard.csv"):
+            with (new / name).open() as fh:
+                checks = list(csv.DictReader(fh))
+            self.assertEqual({r["contradicted"] for r in checks}, {"0"})
+            drift, extreme = Counter(), Counter()
+            for r in checks:
+                call = r["call"].replace("-", " ")
+                if "measured extreme" in call:
+                    extreme[r["corner_class"]] += int(r["calls"])
+                elif "checkpoint drift" in call:
+                    drift[r["corner_class"]] += int(r["calls"])
+            found[name] = (sum(int(r["calls"]) for r in checks), dict(drift), dict(extreme))
+        self.assertEqual(found, R17_PREFIX)
+        # The candidate takes no call from the grid's calls: with its guard every other kind keeps its count in
+        # every class. With the guard at zero the calls that depend on the checkpoint-drift test still do. Some
+        # moving-away calls go: a guard-free margin that a rail change follows is a contradicted bounded call,
+        # and the rule then settles nothing on that copy (see the guard-free test below).
+        self.assertFalse(found["prefix_check.csv"][2])
+        self.assertEqual({found[name][1] == found["prefix_check.csv"][1] for name in found}, {True})
+
+        def others(name):
+            with (new / name).open() as fh:
+                return {(r["fref_hz"], r["corner_class"], r["call"]): r["calls"] for r in csv.DictReader(fh)
+                        if "measured-extreme" not in r["call"]}
+
+        self.assertEqual(others("prefix_check_measured_extreme.csv"), others("prefix_check.csv"))
+        lost = {k: int(v) - int(others("prefix_check_measured_extreme_no_guard.csv")[k])
+                for k, v in others("prefix_check.csv").items()}
+        self.assertEqual(({k[2] for k, v in lost.items() if v}, sum(lost.values())),
+                         ({"moving away, sustained rail"}, R17_NO_GUARD_MOVING_AWAY_LOST))
+        screens = {}
+        for name in ("margin_screen.csv", "margin_screen_measured_extreme.csv"):
+            with (new / name).open() as fh:
+                screen = list(csv.DictReader(fh))
+            leaving = [r for r in screen if r["continuation"] == "leaves the rail"]
+            # No checkpoint that passes either margin test alone is followed by a rail change.
+            self.assertEqual({r["pass_margin"] for r in leaving}, {"0"})
+            screens[name] = (sum(int(r["flat_checkpoints"]) for r in leaving),
+                             max(float(r["max_slack_v"]) for r in leaving), sum(int(r["pass_margin"]) for r in screen))
+        self.assertEqual(screens, R17_SCREENS)
+        with (new / "settle_reach.csv").open() as fh:
+            reach = [float(r["reach_low_frac"]) for r in csv.DictReader(fh) if r["trip"] == "release"]
+        self.assertLessEqual(max(reach), t.MAX_BRACKET)
+
+    def test_r17_a_guard_free_candidate_margin_precedes_a_rail_change_only_inside_the_confirmation_time(self):
+        grid = {t.d.tag_of(c): c for c in t.corners()}
+        thresholds, imax = t.load_thresholds(), t.load_imax()
+        with tempfile.TemporaryDirectory() as tmp:
+            traces = sustained.read_traces(self.r17_merged(tmp))
+        copies, gaps, slacks, settled, flagged = set(), [], [], 0, [0, 0]
+        for blocks in traces:
+            first = blocks[0]
+            tag, freq = first["corner_tag"], float(first["fref_hz"])
+            vsup, how = grid[tag][4], (thresholds[tag], imax[tag])
+            if (first["run_status"] != "pass"
+                    or dict(zip(sustained.POINT, sustained.point(blocks, vsup, *how)))["bad_drive_cycles"]):
+                continue
+            rails = [sustained.block_rail(r, vsup) for r in blocks]
+            stop = int(blocks[-1]["end_cycle"])
+            for leaves, left, _, after in margin_screen.checkpoints(blocks, vsup, *how, measured=True):
+                # `left` is the margin after travel and GUARD. Without the guard these checkpoints pass.
+                if leaves and left + t.GUARD > 0:
+                    off = next(b for b, r in zip(blocks, rails) if r != rails[0])
+                    copies.add((first["deck_sha256"], first["trace_sha256"], first["sign"]))
+                    gaps.append((int(off["end_cycle"]) - (stop - after)) / freq * 1e6)
+                    slacks.append(left + t.GUARD)
+            if (first["deck_sha256"], first["trace_sha256"], first["sign"]) in copies:
+                settled += sum(call is not None and not held for call, held, _ in
+                               prefix_check.prefixes(blocks, vsup, *how, True, True, 0.))
+                rule, guarded, bare = (dict(zip(sustained.POINT, sustained.point(
+                    blocks, vsup, *how, cycle_calls=True, checkpoint_drift=True, **extra)))
+                    for extra in ({}, {"extreme_margin": True}, {"extreme_margin": True, "candidate_guard": 0.}))
+                # With its guard the candidate changes nothing on such a copy. Without it the rule marks each
+                # of those margins as a bounded call that the later dwell contradicts, and settles nothing.
+                self.assertEqual(guarded, rule)
+                self.assertEqual((bare["settled"], bare["evidence"]), (0, "earlier settled call contradicted"))
+                flagged[0] += bare["contradicted_calls"] - rule["contradicted_calls"]
+                flagged[1] += rule["settled"]
+        # The copy has left its rail by the end of a checkpoint that closes less than TAU_MAX after each such
+        # checkpoint, so the rule never has its 40 us of confirmation: no settled prefix is contradicted.
+        self.assertEqual((len(copies), len(gaps), round(max(gaps), 1), round(max(slacks) * 1e3, 1), settled),
+                         R17_GUARD_FREE)
+        self.assertLess(max(gaps), t.TAU_MAX * 1e6)
+        # Every guard-free margin is flagged, and the flag costs the observations that the grid's calls settle
+        # on the rail those copies moved to.
+        self.assertEqual(flagged, [len(gaps), R17_GUARD_FREE_SETTLED_BY_GRID])
+
     def test_r13_prefix_check_coverage_at_cold_high_resistance_corners(self):
         with (t.HERE.parent / "corners/sustained-r13/prefix_check.csv").open() as fh:
             checks = list(csv.DictReader(fh))
@@ -1555,6 +1902,76 @@ class SustainedTrace(unittest.TestCase):
         # A copy that the RECORD-004 margin test already bounds keeps that call.
         self.assertEqual(observation(level=1.55, checkpoint_drift=True), observation(level=1.55))
         self.assertEqual(observation(level=1.55)["evidence"], "bounded call confirmed over 40 us")
+
+    def test_measured_extreme_call_takes_the_margin_from_the_recorded_vwin_extreme(self):
+        def observation(n=30, level=1.5685, step=0., **flags):
+            rows = self.blocks(n=n, voltage=lambda c: level - .3 * math.exp(-c / 3.5e6 / 12e-6)
+                               + (step if c > 14 * (n - 1) else 0.))
+            return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5, **flags)))
+
+        drift = dict(checkpoint_drift=True)
+        candidate = dict(drift, extreme_margin=True)
+        # The copy ends 331.5 mV under the rising threshold, and ripple and GUARD take 331.5 mV
+        # of the mean. Its cycles reach 10 mV above their mean, 321.5 mV short of the threshold.
+        self.assertEqual(observation(**drift)["evidence"], "final VWIN margin insufficient")
+        p = observation(**candidate)
+        # The larger margin also covers the larger travel projected two checkpoints earlier, so the call
+        # stops 60 us before the end where the checkpoint-drift call of a copy 3.5 mV lower stops 52 us before it.
+        self.assertEqual((p["settled"], p["evidence"], p["confirmed_for_us"]),
+                         (1, "measured-extreme bounded call confirmed over 40 us", "60"))
+        self.assertEqual(observation(level=1.565, **drift)["confirmed_for_us"], "52")
+        # It is the checkpoint-drift call with another margin: the same continuation and decay are required.
+        self.assertEqual(observation(n=24, **candidate)["evidence"], "settling call lacks confirming continuation")
+        # A copy that an earlier call already settles keeps that call and its evidence.
+        self.assertEqual(observation(level=1.565, **candidate), observation(level=1.565, **drift))
+        # An extreme within GUARD plus the projected travel of the threshold does not pass. With the
+        # candidate's guard set to zero it does, which is how the prefix check asks what rests on the guard.
+        self.assertEqual(observation(level=1.845, **candidate)["evidence"], "final VWIN margin insufficient")
+        self.assertEqual(observation(level=1.845, candidate_guard=0., **candidate)["evidence"],
+                         "measured-extreme bounded call confirmed over 40 us")
+        self.assertEqual(observation(level=1.8895, candidate_guard=0., **candidate)["evidence"],
+                         "final VWIN margin insufficient")
+        # An earlier checkpoint-drift call can support a run whose last block passes by the candidate only:
+        # a 0.8 mV step in the last block projects 8 mV of travel, inside the first call's projection.
+        last = observation(n=34, level=1.567, step=.0008, **candidate)
+        self.assertEqual(observation(n=34, level=1.567, step=.0008, **drift)["evidence"],
+                         "final VWIN margin insufficient")
+        self.assertEqual((last["settled"], last["evidence"]),
+                         (1, "checkpoint-drift bounded call confirmed over 40 us, final margin by measured extreme"))
+        # The candidate extends the checkpoint-drift call and its guard belongs to the candidate alone.
+        for flags in (dict(extreme_margin=True), dict(drift, candidate_guard=0.)):
+            with self.subTest(flags=flags), self.assertRaises(ValueError):
+                observation(**flags)
+        call = sustained.CheckpointCall
+        previous, now = call(986, "OUT", "OUT", "OUT", 1.5, 0., 0), call(1000, "OUT", "OUT", "OUT", 1.5, 0., 0)
+        travel, slack = sustained.checkpoint_margin(previous, now, .18, 3.5e6, VTH, 3e-5, extreme=1.51)
+        self.assertAlmostEqual(travel, 1e-3)
+        self.assertAlmostEqual(slack, VTH[0] - 1.51 - 1e-3 - t.GUARD)
+        with self.assertRaises(ValueError):
+            sustained.checkpoint_margin(previous, now, .18, 3.5e6, VTH, 3e-5, guard=0.)
+        # A block that did not record the extreme on the threshold side gets no candidate call.
+        bare = self.blocks(n=30, voltage=lambda c: 1.5685 - .3 * math.exp(-c / 3.5e6 / 12e-6))
+        for row in bare:
+            row["vwin_max_v"] = "NA"
+        self.assertEqual(dict(zip(sustained.POINT, sustained.point(bare, 3.3, VTH, 3e-5, **candidate)))["evidence"],
+                         "final VWIN margin insufficient")
+
+    def test_prefix_check_exposes_a_contradicted_measured_extreme_call(self):
+        late = self.blocks(n=34, voltage=lambda c: 1.5685 - .3 * math.exp(-c / 3.5e6 / 12e-6),
+                           rail=lambda c: "I" if c >= 460 else "O")
+        # Neither the RECORD-004 calls nor the checkpoint-drift call settles a prefix of this copy.
+        for flags in ((), (True,)):
+            self.assertFalse([c for c, _, _ in prefix_check.prefixes(late, 3.3, VTH, 3e-5, *flags) if c])
+        calls = [(c, held) for c, held, _ in prefix_check.prefixes(late, 3.3, VTH, 3e-5, True, True) if c]
+        self.assertEqual(calls, [("measured-extreme bounded call confirmed over 40 us", False)] * 8)
+        p = dict(zip(sustained.POINT, sustained.point(late, 3.3, VTH, 3e-5, checkpoint_drift=True,
+                                                      extreme_margin=True)))
+        self.assertEqual((p["settled"], p["evidence"]), (0, "earlier settled call contradicted"))
+        # With no guard the candidate also calls a copy whose extreme is 45 mV from the threshold.
+        near = self.blocks(n=34, voltage=lambda c: 1.845 - .3 * math.exp(-c / 3.5e6 / 12e-6),
+                           rail=lambda c: "I" if c >= 460 else "O")
+        self.assertFalse([c for c, _, _ in prefix_check.prefixes(near, 3.3, VTH, 3e-5, True, True) if c])
+        self.assertEqual(len([c for c, _, _ in prefix_check.prefixes(near, 3.3, VTH, 3e-5, True, True, 0.) if c]), 8)
 
     def test_checkpoint_drift_final_margin_requires_bounded_confirmation(self):
         # Motion stops at a checkpoint (14) or between checkpoints (8). The

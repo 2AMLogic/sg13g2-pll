@@ -222,6 +222,7 @@ class CheckpointCall(NamedTuple):
     away: float
     bounded: int
     travel: float = None   # V: projected travel, when the checkpoint drift bounded this call
+    extreme: bool = False  # the margin of this call was taken from the measured VWIN extreme
 
 
 def decay_times(calls, freq):
@@ -368,21 +369,31 @@ def confirm_final_rail(calls, pairs, taus, excess, freq, rails=None):
     overshoot = any(v > 0 for j, v in excess.items() if j >= first)
     decay_ok = bool(tail_taus) and max(tail_taus) <= bench.TAU_MAX
     horizon = round(bench.TAU_MAX * freq)
+    candidate = None
     for i, call in enumerate(calls[first_call:-1], first_call):
         if allow_moving_away and call.away > bench.DRIFT_RES and call.stop >= last_reverse:
             return "moving away, sustained rail", call.stop
         if (decay_ok and not overshoot and i in excess and call.bounded
                 and final.stop - call.stop >= horizon):
+            if call.extreme:
+                # Keep looking: a call that does not need the candidate margin keeps its own evidence.
+                candidate = candidate or ("measured-extreme bounded call confirmed over 40 us", call.stop)
+                continue
             if call.travel is not None:
-                return "checkpoint-drift bounded call confirmed over 40 us", call.stop
-            if final.travel is not None:
-                return "bounded call confirmed over 40 us, final margin by checkpoint drift", call.stop
-            return "bounded call confirmed over 40 us", call.stop
+                kind = "checkpoint-drift bounded call confirmed over 40 us"
+            elif final.travel is not None and not final.extreme:
+                kind = "bounded call confirmed over 40 us, final margin by checkpoint drift"
+            else:
+                kind = "bounded call confirmed over 40 us"
+            # The run must also end with enough margin. Say so when only the candidate gives it.
+            return kind + (", final margin by measured extreme" if final.extreme else ""), call.stop
     # The continuation is at least the final block, as for a checkpoint call.
     if allow_moving_away and rails is not None and len(calls) > 1:
         stop = cycle_call(final, pairs, rails, last_reverse, calls[-2].stop)
         if stop is not None:
             return "moving away between checkpoints, no reverse on final rail", stop
+    if candidate:
+        return candidate
     if allow_moving_away and any(c.away > bench.DRIFT_RES for c in calls[first_call:-1]):
         return "moving-away call followed by reverse drift", None
     if overshoot:
@@ -409,7 +420,24 @@ def stationary(volts, rails, freq):
     return max(tail) - min(tail) <= bench.DRIFT_RES and rails[-horizon:] in ("I" * horizon, "O" * horizon)
 
 
-def checkpoint_margin(previous, call, frac, freq, thresholds, imax):
+def measured_extreme(row, rail, v1, v2):
+    """Check both recorded VWIN bounds of a checkpoint and return the one nearest the flipping threshold.
+
+    The bounds must be finite and enclose both two-cycle means and any per-cycle means.
+    Returns None when the checkpoint did not record the bound on the threshold side."""
+    low, high = (None if row[k] == "NA" else float(row[k]) for k in ("vwin_min_v", "vwin_max_v"))
+    means = [v1, v2]
+    cycles = row.get("cycle_vwin_avg_v", "NA")
+    if cycles != "NA":
+        means.extend(map(float, cycles.split()))
+    if not (all(map(math.isfinite, means))
+            and (low is None or -math.inf < low <= min(means))
+            and (high is None or max(means) <= high < math.inf)):
+        raise ValueError(f"inconsistent VWIN extrema for {row['unit_id']} at cycle {row['first_cycle']}")
+    return low if rail == "IN" else high
+
+
+def checkpoint_margin(previous, call, frac, freq, thresholds, imax, extreme=None, guard=None):
     """Rule (b) of run_tbr with its drift resolved over one checkpoint (RECORD-014).
 
     Rule (b) bounds the travel left to a relaxation of time constant at most TAU_MAX
@@ -419,19 +447,38 @@ def checkpoint_margin(previous, call, frac, freq, thresholds, imax):
     two-cycle mean that closed the previous checkpoint gives d over the whole block.
 
     Returns (projected travel, margin left after travel, ripple and GUARD) in volts,
-    or None unless this block and the one before it each held the same clean rail."""
+    or None unless this block and the one before it each held the same clean rail.
+
+    With `extreme`, the RECORD-017 candidate: the margin is measured from the VWIN extreme
+    that the block itself recorded on the side of the flipping threshold, in place of the
+    two-cycle mean less a worst-case ripple. The projected travel is unchanged. `guard`
+    replaces GUARD for that candidate only, so that a check can ask what rests on it."""
     if (previous is None or call.rail not in ("IN", "OUT") or previous.rail != call.rail
             or abs(call.away) > bench.DRIFT_RES):
         return None
     span = call.stop - previous.stop
     travel = max(abs(call.mean - previous.mean), bench.DRIFT_RES) * bench.TAU_MAX * freq / span
+    if extreme is not None:
+        reached = extreme - thresholds[1] if call.rail == "IN" else thresholds[0] - extreme
+        return travel, reached - (travel + (bench.GUARD if guard is None else guard))
+    if guard is not None:
+        raise ValueError("the guard can be replaced for the measured-extreme candidate only")
     margin = call.mean - thresholds[1] if call.rail == "IN" else thresholds[0] - call.mean
     ripple = imax * (frac / freq) / bench.C_WIN_MIN
     return travel, margin - (travel + ripple + bench.GUARD)
 
 
-def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False, checkpoint_drift=False):
-    """Test an early settling call against its continuation under the same measured drive."""
+def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False, checkpoint_drift=False,
+          extreme_margin=False, candidate_guard=None):
+    """Test an early settling call against its continuation under the same measured drive.
+
+    `extreme_margin` adds the RECORD-017 candidate to the checkpoint-drift call: where the
+    RECORD-014 margin fails, the margin is taken from the measured VWIN extreme of the block.
+    `candidate_guard` replaces GUARD in that candidate margin only."""
+    if extreme_margin and not checkpoint_drift:
+        raise ValueError("the measured-extreme candidate extends the checkpoint-drift call")
+    if candidate_guard is not None and not extreme_margin:
+        raise ValueError("a candidate guard needs the measured-extreme candidate")
     first, last = blocks[0], blocks[-1]
     freq, frac = float(first["fref_hz"]), float(first["tau_frac"])
     identity = [first[col] for col in IDENTITY]
@@ -473,6 +520,11 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False, ch
             test = checkpoint_margin(previous, call, frac, freq, thresholds, imax)
             if test is not None and test[1] > 0:
                 call = call._replace(bounded=1, travel=test[0])
+            elif test is not None and extreme_margin:
+                reached = measured_extreme(row, call.rail, v1, v2)
+                if reached is not None and checkpoint_margin(previous, call, frac, freq, thresholds, imax,
+                                                             reached, candidate_guard)[1] > 0:
+                    call = call._replace(bounded=1, travel=test[0], extreme=True)
         calls.append(call)
         previous = call
     state = calls[-1].rail if calls else "NA"
@@ -551,7 +603,8 @@ def screen_output(checkpoints, out):
         staged.replace(out)
 
 
-def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False, checkpoint_drift=False):
+def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False, checkpoint_drift=False,
+           extreme_margin=False):
     if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
         raise ValueError("checkpoint, observation and grid paths must be distinct")
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
@@ -563,7 +616,8 @@ def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False, ch
         tag = last["corner_tag"]
         freq, frac = float(last["fref_hz"]), float(last["tau_frac"])
         cor = grid[tag]
-        obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail, cycle_calls, checkpoint_drift)
+        obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail, cycle_calls, checkpoint_drift,
+                    extreme_margin)
         points.append(obs)
         p = dict(zip(POINT, obs))
         status = p["run_status"]
@@ -674,6 +728,9 @@ def main():
                    help="RECORD-013: also accept a moving-away call at a cycle boundary between checkpoints")
     p.add_argument("--checkpoint-drift", action="store_true",
                    help="RECORD-014: where adjacent VWIN means show no change, bound the travel by the checkpoint drift")
+    p.add_argument("--measured-extreme", action="store_true",
+                   help="RECORD-017 candidate, with --checkpoint-drift: where that margin fails, take the margin "
+                        "from the measured VWIN extreme of the checkpoint; no grid of record uses it")
     p = subs.add_parser("changes", help="list the graded fields that differ between two grids")
     p.add_argument("before", type=Path)
     p.add_argument("after", type=Path)
@@ -683,7 +740,10 @@ def main():
         changes(args.before, args.after, args.out)
         return
     if args.cmd == "replay":
-        replay(args.trace, args.points, args.trips, args.flat_tail, args.cycle_calls, args.checkpoint_drift)
+        if args.measured_extreme and not args.checkpoint_drift:
+            parser.error("--measured-extreme extends --checkpoint-drift")
+        replay(args.trace, args.points, args.trips, args.flat_tail, args.cycle_calls, args.checkpoint_drift,
+               args.measured_extreme)
         return
     with (bench.HERE.parent / "corners/staged_pdk.sha256.csv").open() as fh:
         models = {r["staged_name"]: r["sha256"] for r in csv.DictReader(fh)}

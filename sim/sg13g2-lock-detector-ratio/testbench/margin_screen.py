@@ -31,7 +31,6 @@ One output row per f_ref, corner class and continuation (holds or leaves the rai
                     recorded time after the passing checkpoints
 """
 import argparse
-import math
 import statistics
 import sys
 from collections import defaultdict
@@ -47,18 +46,7 @@ COLUMNS = ["fref_hz", "corner_class", "continuation", "traces", "flat_checkpoint
            "max_pass_continuation_us"]
 
 
-def measured_extreme(row, rail, v1, v2):
-    """Check both recorded bounds and return the one nearest the flipping threshold."""
-    low, high = (None if row[k] == "NA" else float(row[k]) for k in ("vwin_min_v", "vwin_max_v"))
-    means = [v1, v2]
-    cycles = row.get("cycle_vwin_avg_v", "NA")
-    if cycles != "NA":
-        means.extend(map(float, cycles.split()))
-    if not (all(map(math.isfinite, means))
-            and (low is None or -math.inf < low <= min(means))
-            and (high is None or max(means) <= high < math.inf)):
-        raise ValueError(f"inconsistent VWIN extrema for {row['unit_id']} at cycle {row['first_cycle']}")
-    return low if rail == "IN" else high
+measured_extreme = sustained.measured_extreme
 
 
 def checkpoints(blocks, vsup, thresholds, imax, measured=False):
