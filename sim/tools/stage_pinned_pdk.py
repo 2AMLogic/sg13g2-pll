@@ -224,15 +224,17 @@ def stage_pinned_pdk(pdk_root: Path, decks_dir: Path, seeds, osdi_names, *,
 
 
 def write_staged_manifest(csv_path: Path, rows,
-                          *, sort_rows: bool = False) -> None:
-    """Write the `["staged_name", "source_path", "sha256"]` CSV every staged
-    closure manifest uses (`staged_pdk*.sha256.csv`, CRLF via `newline=""`).
+                          *, sort_rows: bool = False,
+                          lineterminator: str = "\r\n") -> None:
+    """Write the `["staged_name", "source_path", "sha256"]` closure CSV.
+    The default CRLF matches `staged_pdk*.sha256.csv`. DR-010 callers
+    select LF to reproduce their archived manifests byte for byte.
     The default preserves staging order (BFS models + caller OSDI);
     `sort_rows=True` reproduces the divider campaign's row-sorted manifest.
     Both orders stage the same file set with the same hashes."""
     out = sorted(rows) if sort_rows else list(rows)
     with open(csv_path, "w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator=lineterminator)
         w.writerow(["staged_name", "source_path", "sha256"])
         w.writerows(out)
 

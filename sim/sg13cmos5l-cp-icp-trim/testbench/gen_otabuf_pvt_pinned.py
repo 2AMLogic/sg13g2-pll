@@ -59,7 +59,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sim" / "tools"))  # python3 -I: no script dir
-from stage_pinned_pdk import pinned_closure, resolve_pinned_pdk  # noqa: E402
+from stage_pinned_pdk import (  # noqa: E402
+    pinned_closure, resolve_pinned_pdk, write_staged_manifest)
 
 #: The HV-MOS closure this DUT reads: `cornerMOShv.lib`'s same-directory
 #: include closure plus the three OSDI objects the committed requests preload.
@@ -149,10 +150,7 @@ def main() -> None:
     probe["corners"] = {"process": ["mos_tt"], "temperature_c": [27]}
     emit(f"{PROBE_OUT}.pinned.request.json", probe)
 
-    with open(HERE / "pinned-closure.csv", "w", newline="") as fh:
-        fh.write("staged_name,source_path,sha256\n")
-        for name, src, h in rows:
-            fh.write(f"{name},{src},{h}\n")
+    write_staged_manifest(HERE / "pinned-closure.csv", rows, lineterminator="\n")
     print(f"pinned closure: {len(rows)} files verified against the committed manifests")
 
 

@@ -61,7 +61,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "sim" / "sg13cmos5l-cp-icp-trim" / "testbench"))
 sys.path.insert(0, str(ROOT / "sim" / "tools"))
 from gen_otabuf_pvt_pinned import pin_request, verify_pinned_closure  # noqa: E402
-from stage_pinned_pdk import resolve_pinned_pdk  # noqa: E402
+from stage_pinned_pdk import resolve_pinned_pdk, write_staged_manifest  # noqa: E402
 
 PROG = "gen_track672.py"
 ENVELOPE = SLUG / "reports" / "pex.cp.json"
@@ -281,10 +281,7 @@ def main() -> None:
             }
     (HERE / "request-derivation.json").write_text(json.dumps(derivation, indent=1) + "\n")
 
-    with open(HERE / "pinned-closure.csv", "w", newline="") as fh:
-        fh.write("staged_name,source_path,sha256\n")
-        for name, src_path, h in rows:
-            fh.write(f"{name},{src_path},{h}\n")
+    write_staged_manifest(HERE / "pinned-closure.csv", rows, lineterminator="\n")
     print(f"pinned closure: {len(rows)} files verified against the committed manifests")
 
 

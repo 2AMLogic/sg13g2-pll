@@ -55,7 +55,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 from gen_otabuf_pvt_pinned import (  # noqa: E402
     GRIDS, PROBE_SRC, PROBE_OUT, pin_request, verify_pinned_closure)
-from stage_pinned_pdk import resolve_pinned_pdk  # noqa: E402
+from stage_pinned_pdk import resolve_pinned_pdk, write_staged_manifest  # noqa: E402
 
 ROOT = HERE.parents[2]
 BASE, R2 = "cp_otabuf.spice", "cp_otabuf_r2.spice"
@@ -160,10 +160,7 @@ def main() -> None:
     (HERE / "otabuf_control.pinned.request.json").write_text(json.dumps(ctrl, indent=2) + "\n")
     print("wrote otabuf_control.pinned.request.json")
 
-    with open(HERE / "pinned-closure.r2.csv", "w", newline="") as fh:
-        fh.write("staged_name,source_path,sha256\n")
-        for name, src, h in rows:
-            fh.write(f"{name},{src},{h}\n")
+    write_staged_manifest(HERE / "pinned-closure.r2.csv", rows, lineterminator="\n")
     print(f"pinned closure: {len(rows)} files verified against the committed manifests")
 
 
