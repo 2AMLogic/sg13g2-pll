@@ -75,7 +75,7 @@ import os
 import sys
 
 sys.path.insert(0, os.environ["HERE"])
-from loop_ac import crossover, gains, run_ac
+from loop_ac import RESULT_HEADER, crossover, gains, measurement_fields, run_ac
 
 REC = os.environ["RECORD_DIR"]
 SIM = os.environ["SIM_ROOT"]
@@ -180,10 +180,7 @@ FREFS_HZ = [25e6, 10e6]
 res_path = f"{REC}/corners/results.csv"
 with open(res_path, "w", newline="") as fh:
     w = csv.writer(fh)
-    w.writerow(["pvt_bundle", "band_code", "kvco_interval", "kvco_hz_per_v",
-                "fvco_hz", "fref_hz", "n_div", "trim_code", "icp_a",
-                "fc_hz", "pm_deg", "fc_ceiling_hz", "meets_ceiling",
-                "meets_pm45"])
+    w.writerow(RESULT_HEADER)
     n_runs = 0
     for bundle in BUNDLES:
         _, res_corner, temp, _ = BUNDLES[bundle]
@@ -201,15 +198,9 @@ with open(res_path, "w", newline="") as fh:
                                        "@TEMP@": temp, **gains(icp, kvco, ndiv)},
                                       tag)
                         fc, pm = crossover(rows)
-                        ceil_hz = fref / 10.0
                         w.writerow([bundle, band, interval, f"{kvco:.6e}",
                                     f"{fvco:.6e}", f"{fref:.6e}", ndiv, code,
-                                    f"{icp:.6e}",
-                                    "NA" if fc is None else f"{fc:.6e}",
-                                    "NA" if pm is None else f"{pm:.3f}",
-                                    f"{ceil_hz:.6e}",
-                                    "NA" if fc is None else ("yes" if fc < ceil_hz else "no"),
-                                    "NA" if pm is None else ("yes" if pm >= 45.0 else "no")])
+                                    f"{icp:.6e}", *measurement_fields(fref, fc, pm)])
                         n_runs += 1
                         print(f"[A {n_runs}] {tag}: fc={fc} pm={pm}", file=sys.stderr)
 
@@ -319,10 +310,7 @@ FREFS_HZ_AMENDED = [3.6e6, 4.5e6, 5.5e6, 6.5e6, 7.5e6, 9e6, 11e6, 13e6,
 res_path_resized = f"{REC}/corners/results_resized.csv"
 with open(res_path_resized, "w", newline="") as fh:
     w = csv.writer(fh)
-    w.writerow(["pvt_bundle", "band_code", "kvco_interval", "kvco_hz_per_v",
-                "fvco_hz", "fref_hz", "n_div", "trim_code", "icp_a",
-                "fc_hz", "pm_deg", "fc_ceiling_hz", "meets_ceiling",
-                "meets_pm45"])
+    w.writerow(RESULT_HEADER)
     n_runs = 0
     for bundle in BUNDLES:
         _, res_corner, temp, _ = BUNDLES[bundle]
@@ -340,15 +328,9 @@ with open(res_path_resized, "w", newline="") as fh:
                                        "@TEMP@": temp, **gains(icp, kvco, ndiv)},
                                       tag)
                         fc, pm = crossover(rows)
-                        ceil_hz = fref / 10.0
                         w.writerow([bundle, band, interval, f"{kvco:.6e}",
                                     f"{fvco:.6e}", f"{fref:.6e}", ndiv, code,
-                                    f"{icp:.6e}",
-                                    "NA" if fc is None else f"{fc:.6e}",
-                                    "NA" if pm is None else f"{pm:.3f}",
-                                    f"{ceil_hz:.6e}",
-                                    "NA" if fc is None else ("yes" if fc < ceil_hz else "no"),
-                                    "NA" if pm is None else ("yes" if pm >= 45.0 else "no")])
+                                    f"{icp:.6e}", *measurement_fields(fref, fc, pm)])
                         n_runs += 1
                         print(f"[D {n_runs}] {tag}: fc={fc} pm={pm}", file=sys.stderr)
 

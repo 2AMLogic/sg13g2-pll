@@ -3,7 +3,10 @@ import hashlib
 import json
 import unittest
 
-from summarize_rerun320 import DUT_PATH, REPORTS, grid_measurements, probe_inputs
+from summarize_rerun320 import DUT_PATH, REPORTS, TEMPERATURE, grid_measurements, probe_inputs, render
+
+CORNERS = REPORTS.parent / "corners"
+LOOPS = {83: {"slow": "dr007_slow"}, 79: {b: f"dr008_{b}" for b in TEMPERATURE}}
 
 
 class TestBatchInputs(unittest.TestCase):
@@ -73,6 +76,56 @@ class TestBatchInputs(unittest.TestCase):
                     probe["environment"]["netlist_closure"] = other_entries + entries
                     with self.assertRaisesRegex(ValueError, "expected one staged cap_cmomi"):
                         probe_inputs(probe, campaign)
+
+    def test_invalid_measurement_is_rejected(self):
+        cases = {"failed": lambda m, other: m.update(status="fail"),
+                 "nonfinite": lambda m, other: m.update(value=float("nan")),
+                 "duplicate": lambda m, other: m.update(name=other)}
+        for name, change in cases.items():
+            with self.subTest(case=name):
+                grid = json.loads(json.dumps(self.grid))
+                measurements = next(c for c in grid["corners"] if c["process"] == "typ")["measurements"]
+                change(measurements[0], measurements[1]["name"])
+                with self.assertRaises(ValueError) as caught:
+                    grid_measurements(grid)
+                self.assertTrue(str(caught.exception).startswith("('typ', "), caught.exception)
+                self.assertIn("invalid or duplicate measurement", str(caught.exception))
+
+
+class TestRender(unittest.TestCase):
+    def measurement_columns(self, fc, pm):
+        values = {("slow", "fc_hz_dr007_slow"): fc, ("slow", "pm_deg_dr007_slow"): pm}
+        _, data = render(83, LOOPS[83], values, "rerun320")
+        return data.decode().rstrip("\n").splitlines()[-1].split(",")[9:]
+
+    def test_verdicts_compare_raw_values_at_both_rounding_boundaries(self):
+        ceiling = "4.500000e+05"
+        self.assertEqual(self.measurement_columns(449999.96, 50.0),
+                         ["4.500000e+05", "50.000", ceiling, "yes", "yes"])
+        self.assertEqual(self.measurement_columns(450000.0, 50.0),
+                         ["4.500000e+05", "50.000", ceiling, "no", "yes"])
+        self.assertEqual(self.measurement_columns(440000.0, 44.9996),
+                         ["4.400000e+05", "45.000", ceiling, "yes", "no"])
+        self.assertEqual(self.measurement_columns(440000.0, 45.0),
+                         ["4.400000e+05", "45.000", ceiling, "yes", "yes"])
+
+    def test_archived_grids_reproduce_the_committed_csvs(self):
+        for campaign in ("rerun320", "rerun320_pinned"):
+            probe = json.loads((REPORTS / f"sim.{campaign}_probe.json").read_text())
+            grid = json.loads((REPORTS / f"sim.{campaign}_bundles.batch.json").read_text())
+            values = grid_measurements(grid, probe, campaign)
+            for issue, loops in LOOPS.items():
+                with self.subTest(campaign=campaign, issue=issue):
+                    path, data = render(issue, loops, values, campaign)
+                    self.assertEqual(data, path.read_bytes())
+                    self.assertNotIn(b"\r", data)
+                    lines = data.decode().splitlines()
+                    self.assertEqual(len(lines), 1 + len(loops))
+                    with (CORNERS / f"results_resized_issue{issue}_finetrim.csv").open(newline="") as fh:
+                        original = fh.read().splitlines()
+                    self.assertEqual(lines[0], original[0])
+                    self.assertEqual([line.split(",")[:9] for line in lines[1:]],
+                                     [line.split(",")[:9] for line in original[1:]])
 
 
 if __name__ == "__main__":

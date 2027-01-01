@@ -8,6 +8,8 @@ import json
 import math
 from pathlib import Path
 
+from loop_ac import MEASUREMENT_COLUMNS, measurement_fields
+
 BENCH = Path(__file__).resolve().parent.parent
 REPORTS = BENCH / "reports"
 CORNERS = BENCH / "corners"
@@ -126,10 +128,7 @@ def render(issue, loops, values, campaign):
         tag = loops[bundle]
         fc = values[bundle, f"fc_hz_{tag}"]
         pm = values[bundle, f"pm_deg_{tag}"]
-        ceiling = float(row["fref_hz"]) / 10
-        row.update(fc_hz=f"{fc:.6e}", pm_deg=f"{pm:.3f}", fc_ceiling_hz=f"{ceiling:.6e}",
-                   meets_ceiling="yes" if fc < ceiling else "no",
-                   meets_pm45="yes" if pm >= 45 else "no")
+        row.update(zip(MEASUREMENT_COLUMNS, measurement_fields(float(row["fref_hz"]), fc, pm)))
         writer.writerow(row)
     return CORNERS / f"{stem}_{campaign}.csv", buf.getvalue().encode()
 
