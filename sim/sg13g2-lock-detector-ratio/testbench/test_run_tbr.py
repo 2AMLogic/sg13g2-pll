@@ -1618,10 +1618,10 @@ class SustainedTrace(unittest.TestCase):
         return tag, "\n".join([header, *out, ""]).encode()
 
     @staticmethod
-    def run_screen(*args):
-        with patch.object(sys, "argv", ["continuation_screen.py", *map(str, args)]), \
+    def run_screen(module, *args):
+        with patch.object(sys, "argv", [module.__file__, *map(str, args)]), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            continuation_screen.main()
+            module.main()
 
     def test_continuation_screen_keeps_an_unlaunched_forecast_apart_from_measured_trips(self):
         tag, data = self.unlaunched_corner()
@@ -1630,7 +1630,7 @@ class SustainedTrace(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             saved, out, points, trips, diff = (Path(tmp) / n for n in ("c.csv", "s.csv", "p.csv", "t.csv", "d.csv"))
             saved.write_bytes(data)
-            self.run_screen(saved, out)
+            self.run_screen(continuation_screen, saved, out)
             # The screen is the only file written. Its forecast pass sits beside the unresolved measured verdict.
             self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"c.csv", "s.csv"})
             with out.open() as fh:
@@ -1650,38 +1650,40 @@ class SustainedTrace(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "different rows"):
                 sustained.changes(trips, out, diff)
             with self.assertRaises(SystemExit):
-                self.run_screen(saved, out, "--grid", diff)
+                self.run_screen(continuation_screen, saved, out, "--grid", diff)
             self.assertFalse(diff.exists())
 
-    def test_continuation_screen_does_not_overwrite_its_checkpoints(self):
+    def test_screens_do_not_overwrite_their_checkpoints(self):
         data = self.unlaunched_corner()[1]
         with tempfile.TemporaryDirectory() as tmp:
             saved, soft, hard = (Path(tmp) / n for n in ("c.csv", "soft.csv", "hard.csv"))
             saved.write_bytes(data)
             soft.symlink_to(saved)
             hard.hardlink_to(saved)
-            for out in (saved, soft, hard):
-                with self.subTest(out=out.name), self.assertRaisesRegex(ValueError, "must be distinct"):
-                    self.run_screen(saved, out)
-                self.assertEqual(saved.read_bytes(), data)
+            for module, out in product((continuation_screen, margin_screen), (saved, soft, hard)):
+                with self.subTest(screen=module.__name__, out=out.name):
+                    with self.assertRaisesRegex(ValueError, "must be distinct"):
+                        self.run_screen(module, saved, out)
+                    self.assertEqual(saved.read_bytes(), data)
 
-    def test_continuation_screen_replaces_an_output_linked_to_its_checkpoints_while_it_runs(self):
-        data, real = self.unlaunched_corner()[1], continuation_screen.screen
-        for link in ("hardlink_to", "symlink_to"):
-            with self.subTest(link=link), tempfile.TemporaryDirectory() as tmp:
+    def test_screens_replace_an_output_linked_to_their_checkpoints_while_they_run(self):
+        data = self.unlaunched_corner()[1]
+        for module, link in product((continuation_screen, margin_screen), ("hardlink_to", "symlink_to")):
+            with self.subTest(screen=module.__name__, link=link), tempfile.TemporaryDirectory() as tmp:
                 saved, out = Path(tmp) / "c.csv", Path(tmp) / "s.csv"
                 saved.write_bytes(data)
+                real = module.screen
 
-                def linked(path):
-                    result = real(path)
+                def linked(*args):
+                    result = real(*args)
                     getattr(out, link)(saved)       # the alias appears after the path check, before the write
                     return result
 
-                with patch.object(continuation_screen, "screen", linked):
-                    self.run_screen(saved, out)
+                with patch.object(module, "screen", linked):
+                    self.run_screen(module, saved, out)
                 self.assertEqual(saved.read_bytes(), data)
                 self.assertFalse(out.is_symlink() or out.samefile(saved))
-                self.assertEqual(out.read_text().splitlines()[0], ",".join(continuation_screen.COLUMNS))
+                self.assertEqual(out.read_text().splitlines()[0], ",".join(module.COLUMNS))
                 self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"c.csv", "s.csv"})
 
     def test_continuation_screen_reads_checkpoints_without_a_final_newline(self):
@@ -1689,9 +1691,9 @@ class SustainedTrace(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             saved, whole, cut = (Path(tmp) / n for n in ("c.csv", "whole.csv", "cut.csv"))
             saved.write_bytes(data)
-            self.run_screen(saved, whole)
+            self.run_screen(continuation_screen, saved, whole)
             saved.write_bytes(data.removesuffix(b"\n"))
-            self.run_screen(saved, cut)
+            self.run_screen(continuation_screen, saved, cut)
             self.assertEqual(cut.read_bytes(), whole.read_bytes())
 
     def test_checkpoint_margin_takes_the_drift_of_one_whole_block(self):
@@ -1772,6 +1774,45 @@ class SustainedTrace(unittest.TestCase):
         bare = rows()
         bare[-1]["vwin_max_v"] = "NA"
         self.assertEqual((len(passing(bare)), len(passing(bare, measured=True))), (20, 19))
+
+    def test_measured_margin_checks_both_vwin_bounds_on_either_rail(self):
+        for start, rail in (("charged", "I"), ("discharged", "O")):
+            first, last = self.blocks(n=2, voltage=lambda c: 1.5, rail=lambda c: rail, start=start)
+            for field, outside in (("vwin_min_v", "1.501"), ("vwin_max_v", "1.499")):
+                for value in (outside, "inf", "-inf", "nan"):
+                    with self.subTest(start=start, field=field, value=value):
+                        blocks = [first, dict(last, **{field: value})]
+                        with self.assertRaisesRegex(ValueError, "inconsistent VWIN extrema"):
+                            list(margin_screen.checkpoints(blocks, 3.3, VTH, 3e-5, measured=True))
+                        # The original ripple bound uses neither measured extreme.
+                        self.assertEqual(len(list(margin_screen.checkpoints(blocks, 3.3, VTH, 3e-5))), 1)
+
+    def test_measured_margin_skips_only_the_checkpoint_missing_the_required_extreme(self):
+        for start, rail, field in (("charged", "I", "vwin_min_v"), ("discharged", "O", "vwin_max_v")):
+            with self.subTest(start=start):
+                blocks = self.blocks(n=3, voltage=lambda c: 1.5, rail=lambda c: rail, start=start)
+                blocks[1][field] = "NA"
+                # The missing extreme does not erase the mean used for the next block's drift.
+                points = margin_screen.checkpoints(blocks, 3.3, VTH, 3e-5, measured=True)
+                self.assertEqual([left for _, _, _, left in points], [0])
+
+    def test_measured_margin_encloses_every_recorded_mean(self):
+        first, last = self.blocks(n=2, voltage=lambda c: 1.5)
+        # The first cycle of the block contributes to neither of its two closing means.
+        for outside in ("1.48", "1.52"):
+            cycles = last["cycle_vwin_avg_v"].split()
+            cycles[0] = outside
+            blocks = [first, dict(last, cycle_vwin_avg_v=" ".join(cycles))]
+            with self.subTest(cycle=outside), self.assertRaisesRegex(ValueError, "inconsistent VWIN extrema"):
+                list(margin_screen.checkpoints(blocks, 3.3, VTH, 3e-5, measured=True))
+        # Older records can omit the cycle history. Equality at either bound is valid.
+        del last["cycle_vwin_avg_v"]
+        last.update(vwin_min_v="1.5", vwin_max_v="1.5")
+        self.assertEqual(len(list(margin_screen.checkpoints([first, last], 3.3, VTH, 3e-5, measured=True))), 1)
+        for field in ("vwin_prev_avg_v", "vwin_final_avg_v"):
+            blocks = [first, dict(last, **{field: "1.50005"})]
+            with self.subTest(mean=field), self.assertRaisesRegex(ValueError, "inconsistent VWIN extrema"):
+                list(margin_screen.checkpoints(blocks, 3.3, VTH, 3e-5, measured=True))
 
     def test_prefix_check_counts_a_call_that_its_continuation_contradicts(self):
         def voltage(c):

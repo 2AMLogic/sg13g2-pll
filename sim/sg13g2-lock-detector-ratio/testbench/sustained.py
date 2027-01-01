@@ -7,7 +7,9 @@ import hashlib
 import json
 import math
 import sys
+import tempfile
 from collections import defaultdict
+from contextlib import contextmanager
 from itertools import chain
 from pathlib import Path
 from typing import NamedTuple
@@ -536,6 +538,17 @@ def read_traces(path):
             if group.setdefault(int(row["first_cycle"]), row) != row:
                 raise ValueError("conflicting checkpoints for " + row["unit_id"])
     return [[group[k] for k in sorted(group)] for group in groups.values()]
+
+
+@contextmanager
+def screen_output(checkpoints, out):
+    """Reject input aliases up front and replace any link created while the screen runs."""
+    if out.exists() and out.samefile(checkpoints):
+        raise ValueError("checkpoint and screen paths must be distinct")
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        staged = Path(tmp) / "screen.csv"
+        yield staged
+        staged.replace(out)
 
 
 def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False, checkpoint_drift=False):

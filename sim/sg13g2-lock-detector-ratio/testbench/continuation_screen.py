@@ -27,7 +27,6 @@ One output row per screened sign-trace:
 import argparse
 import csv
 import math
-import os
 import shutil
 import sys
 import tempfile
@@ -128,13 +127,9 @@ def main():
     parser.add_argument("checkpoints", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
-    if args.out.exists() and args.out.samefile(args.checkpoints):
-        raise ValueError("checkpoint and screen paths must be distinct")
-    rows, before, after = screen(args.checkpoints)
-    # Publish by rename: a name linked to the checkpoints while the screen ran is replaced, never written through.
-    with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
-        bench.r3.write_csv(Path(tmp) / "screen.csv", COLUMNS, rows)
-        os.replace(Path(tmp) / "screen.csv", args.out)
+    with sustained.screen_output(args.checkpoints, args.out) as out:
+        rows, before, after = screen(args.checkpoints)
+        bench.r3.write_csv(out, COLUMNS, rows)
     traces = Counter(r[1] for r in rows)
     for freq in bench.FREFS:
         passes = [sum(v == "pass" for (_, f, _), v in grid.items() if f == freq) for grid in (before, after)]
