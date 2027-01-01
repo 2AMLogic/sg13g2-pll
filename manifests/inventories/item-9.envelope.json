@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 321/321 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 324/324 attestation checks passed (klt signoff --attest)",
   "source": "manifests/inventories/item-9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 321,
-    "passed_count": 321,
+    "check_count": 324,
+    "passed_count": 324,
     "checks": [
       {
         "check": "present",
@@ -144,6 +144,13 @@
         "path": "sim/sg13cmos5l-loop-filter-momcap/testbench/run.sh",
         "passed": true,
         "content_hash": "sha256:171a3066e911e822daa89768fe6f51058b31c18c2d589efc7447ede2a58285b9"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py",
+        "passed": true,
+        "content_hash": "sha256:0ec3a9187269b6fc44b390e95048f1d186fc106a80acbac3e9f1bcc60c04db6a"
       },
       {
         "check": "present",
@@ -2700,6 +2707,27 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py",
+        "argv": [
+          "python3",
+          "-B",
+          "-c",
+          "import ast,sys; ast.parse(open(sys.argv[1]).read())",
+          "sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "reproduces": "validates",
+        "documented_argv": [
+          "bash",
+          "-ec",
+          "out=$(mktemp -d) && python3 -I sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py --outdir \"$out/run\" --pdk-root \"$PDK_ROOT\" && klt sim \"$out/run/request.json\" --backend batch --wait-for-capacity 600 -o \"$out/units\" --report-out \"$out/report.json\""
+        ]
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "sim/sg13cmos5l-pfd-input-threshold/testbench/run_batch.sh",
         "argv": [
           "bash",
@@ -3202,6 +3230,13 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "sim/sg13cmos5l-pfd-cp-equal-pulse-charge/testbench/gen_requests.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "sim/sg13cmos5l-pfd-input-threshold/testbench/run_batch.sh",
         "declared": 0,
         "passed": true
@@ -3371,7 +3406,7 @@
         "path": "manifests/inventories/item-9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a0a2e998a671f33a5456e8ce28d04c950edc959d1728f0ad3e65db076a6b6198"
+      "content_hash": "sha256:67a058a0135552437d7b1f2b073fc3cab054ecfad7a4f486c438835b7cf52508"
     }
   }
 }

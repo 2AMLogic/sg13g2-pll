@@ -1,0 +1,9 @@
+# Re-derivable copies the generator stages beside the decks: the model
+# closure and OSDI objects (hashes in ../pinned-closure.csv), the three DUT
+# snapshots (../netlist-snapshots/) and the host-path manifest of one staging.
+run/decks/models/
+run/decks/osdi/
+run/decks/dut/pfd.spice
+run/decks/dut/cp.spice
+run/decks/dut/loop_filter.spice
+run/staged-closure.csv

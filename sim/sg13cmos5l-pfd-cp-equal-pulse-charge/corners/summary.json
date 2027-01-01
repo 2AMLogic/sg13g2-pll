@@ -1,0 +1,107 @@
+{
+  "units": 36,
+  "units_passed": 36,
+  "corner": {
+    "mos": "mos_tt",
+    "res": "res_typ",
+    "cap": "cap_typ",
+    "temp_c": 27,
+    "vdd_v": 3.3,
+    "bias_ua": 10,
+    "f_ref_mhz": 9.375
+  },
+  "delay_sweep_by_max_step_ps": {
+    "10": {
+      "points_ns_fc": [
+        [
+          0.0,
+          -10.8784
+        ],
+        [
+          1.0,
+          -7.3074
+        ],
+        [
+          2.0,
+          -1.1681
+        ],
+        [
+          2.25,
+          0.7149
+        ]
+      ],
+      "bracket_ns": [
+        2.0,
+        2.25
+      ],
+      "zero_crossing_ns": 2.1551,
+      "slope_fc_per_ns_in_bracket": 7.532,
+      "deficit_at_zero_delay_fc": -10.8784,
+      "deficit_minus_10ps_fc": 0.0,
+      "zero_crossing_minus_10ps_ps": 0.0
+    },
+    "5": {
+      "points_ns_fc": [
+        [
+          0.0,
+          -10.8766
+        ],
+        [
+          1.0,
+          -7.2724
+        ],
+        [
+          2.0,
+          -1.1364
+        ],
+        [
+          2.25,
+          0.742
+        ]
+      ],
+      "bracket_ns": [
+        2.0,
+        2.25
+      ],
+      "zero_crossing_ns": 2.1512,
+      "slope_fc_per_ns_in_bracket": 7.5136,
+      "deficit_at_zero_delay_fc": -10.8766,
+      "deficit_minus_10ps_fc": 0.0018,
+      "zero_crossing_minus_10ps_ps": -3.9
+    },
+    "2.5": {
+      "points_ns_fc": [
+        [
+          0.0,
+          -10.8435
+        ],
+        [
+          1.0,
+          -7.2583
+        ],
+        [
+          2.0,
+          -1.121
+        ],
+        [
+          2.25,
+          0.7578
+        ]
+      ],
+      "bracket_ns": [
+        2.0,
+        2.25
+      ],
+      "zero_crossing_ns": 2.1492,
+      "slope_fc_per_ns_in_bracket": 7.5152,
+      "deficit_at_zero_delay_fc": -10.8435,
+      "deficit_minus_10ps_fc": 0.0349,
+      "zero_crossing_minus_10ps_ps": -5.9
+    }
+  },
+  "ideal_epfd_1p19_q2_fc_by_max_step_ps": {
+    "10": -11.0564,
+    "2.5": -11.0616
+  },
+  "report_status": "pass"
+}

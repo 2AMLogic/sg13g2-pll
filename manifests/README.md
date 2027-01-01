@@ -683,7 +683,7 @@ Both rows are `met`. They cite one envelope,
 `klt signoff --attest 9` from [`item-9.json`](inventories/item-9.json) and
 pinned to the inventory's SHA-256. CI re-attests it.
 
-The inventory lists the 38 entry points over the 26 benches with `records/`,
+The inventory lists the 39 entry points over the 27 benches with `records/`,
 including the replay generators for #231 and #320 with their rerun records,
 and the #237 offline replay of the SG13G2 VCO fleet run.
 Each `documented_argv` runs the command from the

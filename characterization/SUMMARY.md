@@ -2361,6 +2361,36 @@ the min/max.
 | per-cycle frequency error (`delta_f_frac`) | fraction of f_ref | `trace` | - | 93 | 0 | -0.00132818 | 0.025126 | `t_s`: 93 distinct (1.0672503748125937e-07 .. 9.920051599582039e-06) |
 | VCTRL over the 10 us run (`vctrl_v`) | V | `vctrl` | - | 10001 | 0 | 1.23 | 1.50629 | `t_s`: 10001 distinct (0.000000e+00 .. 1.000000e-05) |
 
+### pfd-cp-equal-pulse-charge
+
+- **PDK**: SG13CMOS5L
+- **Status**: current
+- **DUT revision**: pfd, cp (DR-010 Amendment 1 dump buffer) and loop_filter frozen from design/sg13cmos5l/netlist at 94fb3361 (netlist-snapshots sha256 1d60d06d..., e6b7cdb3..., bf35a7f0...), bodies byte-identical to the live netlists; one diagnostic control, cp_zc, drives the two switch complements from zero-delay ideal inversions, which also gives them the edge times and width of UP and DN, and keeps XIUP/XIDN as loads
+- **Context**: schematic, not extracted; open loop (pfd or ideal UP/DN sources + cp + loop_filter, no vco, no divider); one unit per condition; VCTRL is free to drift between cycles; a diagnosis of one operating point, not a closed-loop or PVT result
+- **Conditions**: one corner (mos_tt, res_typ, cap_typ, 27 C, 3.3 V), ideal 10 uA bias, f_ref 9.375 MHz; starting VCTRL 0.80/1.19/1.65/2.10 V; FB delay 0/1/2/2.25 ns at 1.19 V; maximum step 10, 5 and 2.5 ps; 36 decks on the batch fleet with a staged model closure (PDK ihp-sg13cmos5l f7bca326..., PDK ihp-sg13g2 5cccb161...), ngspice-47
+- **Method**: klt sim deck-list run of testbench/gen_requests.py's decks; charge per reference cycle is the integral of the current through a 0 V source between the pump output and the filter over one period opening 5 ns before the REF slot, positive into the filter; widths at VDD/2; every table reports cycle 2; testbench/collect.py derives the tables from the committed unit stdout and requires one passing report row per unit with exactly the expected deck, snapshot and staged-model hashes
+- **Record**: `sim/sg13cmos5l-pfd-cp-equal-pulse-charge/records/RECORD-001-issue846-equal-pulse-charge-and-balancing-delay.md` (sha256 `acfc7891457516307d29f855c5c89413264f83587edb946efb5ff5f9c771618e`)
+- **Table `equal_pulse`**: `sim/sg13cmos5l-pfd-cp-equal-pulse-charge/corners/equal-pulse.csv` (sha256 `97c9fc4aa48c85e999e085fdd150b0e3f69669e88d50cf0b7d17c856461bf65a`)
+- **Table `delay_sweep`**: `sim/sg13cmos5l-pfd-cp-equal-pulse-charge/corners/delay-sweep.csv` (sha256 `d23f356eee1c7812776700fa6c636e81c0ada030936e91e07a8534c92d97995a`)
+- **Table `complement_drive`**: `sim/sg13cmos5l-pfd-cp-equal-pulse-charge/corners/complement-drive.csv` (sha256 `139fca78e2fc249a6ca21c6b00d3ea07395a42e4015d260d440fcfc63f556f3e`)
+- **Table `complement_waveforms`**: `sim/sg13cmos5l-pfd-cp-equal-pulse-charge/corners/complement-waveforms.csv` (sha256 `66f6d36699bacfdf3432a30a60759915b40a5a51da15f4958bc1372dfc64ab89`)
+- **Table `units`**: `sim/sg13cmos5l-pfd-cp-equal-pulse-charge/corners/units.csv` (sha256 `2fa8d4c1fa36c238543b45d9e422d1b39aa7caa2604ee20cc7e8be27dcbc4756`)
+- **Note**: Identical 750 ps UP and DN pulses with the detector's edge shape remove the same charge as the real pfd to within 0.4 fC at all four starting voltages (at 1.19 V: -11.06 fC against -10.88 fC). The detector's DN is 10.9 to 15.0 ps wider than its UP, which is 0.11 to 0.15 fC at 10 uA.
+- **Note**: Starting at 1.19 V the cycle-2 charge changes sign between FB delays of 2.00 and 2.25 ns at maximum steps of 10, 5 and 2.5 ps; the linear estimate is 2.155, 2.151 and 2.149 ns. The first nanosecond of delay adds 3.57 fC, not 10 fC.
+- **Note**: An ideal complement drive on the pump switches (cp_zc, a diagnostic control, not a design) takes 6.58 fC off the 11.06 fC removed at 1.19 V with identical pulses, and 2.90 to 6.58 fC over the four voltages. cp_zc changes the complements' delay, edge times and width together (at 1.19 V the UPB fall/rise goes from 68.5/101.5 ps to 240/360 ps and its low width from 782 to 750 ps), so the share due to delay alone is unresolved. Open loop, one corner; no static phase is measured and the delay that balances cp_zc was not measured.
+- **Gaps**: No ratified spec table (none filed), Partial PVT axes (none filed)
+
+| Quantity | Units | Table | Filter | Rows | Non-numeric | Min | Max | Corner coverage actually present |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Charge into the filter in cycle 2, real pfd with coincident REF and FB (`q2_fc`) | fC | `equal_pulse` | stimulus=pfd | 4 | 0 | -12.5532 | -3.4055 | `vctrl0_v`: 0.80, 1.19, 1.65, 2.10 |
+| Charge into the filter in cycle 2, identical 750 ps ideal UP and DN with the detector's edge shape (`q2_fc`) | fC | `equal_pulse` | stimulus=ideal_epfd | 4 | 0 | -12.9497 | -3.184 | `vctrl0_v`: 0.80, 1.19, 1.65, 2.10 |
+| Charge into the filter in cycle 2, identical 750 ps ideal UP and DN with 100 ps edges (`q2_fc`) | fC | `equal_pulse` | stimulus=ideal_e100 | 4 | 0 | -15.1807 | -7.3144 | `vctrl0_v`: 0.80, 1.19, 1.65, 2.10 |
+| DN width minus UP width in cycle 2, real pfd with coincident REF and FB (`wdn2_minus_wup2_ps`) | ps | `equal_pulse` | stimulus=pfd | 4 | 0 | 10.9 | 14.98 | `vctrl0_v`: 0.80, 1.19, 1.65, 2.10 |
+| XLEGP.sw minus VDUMP before the cycle-2 pulse (`vswp_minus_vdump_pre2_v`) | V | `equal_pulse` | stimulus=pfd | 4 | 0 | 0.01031 | 0.47214 | `vctrl0_v`: 0.80, 1.19, 1.65, 2.10 |
+| Charge into the filter in cycle 2 against FB delay, starting at 1.19 V (`q2_fc`) | fC | `delay_sweep` | - | 12 | 0 | -10.8784 | 0.7578 | `fb_delay_ns`: 0.00, 1.00, 2.00, 2.25; `max_step_ps`: 2.5, 5, 10 |
+| Cycle-2 charge of cp_zc minus cp, identical ideal pulses with the detector's edge shape (`variant_minus_control_q2_fc`) | fC | `complement_drive` | stimulus=ideal_epfd | 4 | 0 | 2.8986 | 6.584 | `vctrl0_v`: 0.80, 1.19, 1.65, 2.10 |
+| Cycle-2 charge of cp_zc minus cp, real pfd with coincident REF and FB (`variant_minus_control_q2_fc`) | fC | `complement_drive` | stimulus=pfd | 4 | 0 | 2.6848 | 6.5322 | `vctrl0_v`: 0.80, 1.19, 1.65, 2.10 |
+
 ## SG13G2 (non-port design)
 
 ### g2-vco-kvco-table
