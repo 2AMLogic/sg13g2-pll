@@ -15,6 +15,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from record_provenance import pdk_find_command, provenance_lines
+
 
 def main(argv: list[str]) -> int:
     if len(argv) < 4:
@@ -32,32 +36,19 @@ def main(argv: list[str]) -> int:
     build_path = record_dir / "build.json"
     build = json.loads(build_path.read_text()) if build_path.is_file() else None
 
-    pdk_info_cmd = [klt, "pdk", "find", "--pdk", pdk, "--format", "json"]
-    if pdk_root:
-        pdk_info_cmd[3:3] = ["--pdk-root", pdk_root]
+    pdk_info_cmd = pdk_find_command(klt, pdk, pdk_root)
     try:
-        pdk_info = json.loads(
-            subprocess.run(pdk_info_cmd, capture_output=True, text=True).stdout
-            or "{}"
-        )
+        proc = subprocess.run(pdk_info_cmd, capture_output=True, text=True, check=False)
+        pdk_info = json.loads(proc.stdout or "{}")
     except json.JSONDecodeError:
         pdk_info = {}
 
     klt_version = subprocess.run(
-        [klt, "--version"], capture_output=True, text=True
+        [klt, "--version"], capture_output=True, text=True, check=False
     ).stdout.strip()
 
-    lines: list[str] = []
-    lines.append(f"# PLL layout record — `{record_dir.name}`\n")
-    lines.append(f"- **klt**: `{klt_version or 'unknown'}`")
-    lines.append(f"- **PDK variant requested**: `{pdk}`")
-    if pdk_info.get("root"):
-        lines.append(
-            f"- **PDK resolved**: `{pdk_info.get('variant')}` at "
-            f"`{pdk_info.get('root')}` (via {pdk_info.get('resolved_via')})"
-        )
-    else:
-        lines.append("- **PDK resolved**: not resolved (plan-only run)")
+    lines = [f"# PLL layout record — `{record_dir.name}`\n"]
+    lines.extend(provenance_lines(klt_version, pdk, pdk_info))
     lines.append("")
 
     totals = {}
