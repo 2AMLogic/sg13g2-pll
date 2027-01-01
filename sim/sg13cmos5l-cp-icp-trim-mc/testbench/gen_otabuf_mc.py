@@ -60,7 +60,7 @@ sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 sys.path.insert(0, str(ROOT / "sim" / "sg13cmos5l-cp-icp-trim" / "testbench"))
 from gen_otabuf_pvt_pinned import verify_pinned_closure  # noqa: E402
 from gen_requests import check_mismatch_enabled  # noqa: E402
-from stage_pinned_pdk import resolve_pinned_pdk  # noqa: E402
+from stage_pinned_pdk import resolve_pinned_pdk, write_staged_manifest  # noqa: E402
 
 PROG = "gen_otabuf_mc.py"
 SNAPSHOT = "netlist-snapshots/cp_otabuf_r2.spice"
@@ -200,10 +200,7 @@ def main() -> None:
         corners={"process": ["mos_tt_mismatch"], "temperature_c": [27]},
         monte_carlo={"n": 3, "seed": MC_SEED, "vary": "mismatch"}))
 
-    with open(HERE / "pinned-closure.otabuf-mc.csv", "w", newline="") as fh:
-        fh.write("staged_name,source_path,sha256\n")
-        for name, src, h in rows:
-            fh.write(f"{name},{src},{h}\n")
+    write_staged_manifest(HERE / "pinned-closure.otabuf-mc.csv", rows, lineterminator="\n")
     print(f"pinned closure: {len(rows)} files verified against the committed manifests")
     print(f"mm_ok guard: per-instance mismatch enabled by default in {pdk} "
           f"(proof read from {', '.join(proof)})")

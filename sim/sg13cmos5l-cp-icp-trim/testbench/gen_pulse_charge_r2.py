@@ -104,7 +104,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))  # python3 -I: no script dir
 sys.path.insert(0, str(ROOT / "sim" / "tools"))
 from gen_otabuf_pvt_pinned import verify_pinned_closure  # noqa: E402
-from stage_pinned_pdk import resolve_pinned_pdk  # noqa: E402
+from stage_pinned_pdk import resolve_pinned_pdk, write_staged_manifest  # noqa: E402
 
 PROG = "gen_pulse_charge_r2.py"
 SNAPSHOT = "netlist-snapshots/cp_otabuf_r2.spice"
@@ -437,10 +437,7 @@ def main():
         (HERE / name).write_text(json.dumps(request(control, probe_unit(), ng, a.timeout_s),
                                             indent=2) + "\n")
         print(f"wrote {name}: 1 unit")
-    with open(HERE / "pinned-closure.pulse-r2.csv", "w", newline="") as fh:
-        fh.write("staged_name,source_path,sha256\n")
-        for name, src, h in rows:
-            fh.write(f"{name},{src},{h}\n")
+    write_staged_manifest(HERE / "pinned-closure.pulse-r2.csv", rows, lineterminator="\n")
     print(f"pinned closure: {len(rows)} files verified against the committed manifests")
 
 

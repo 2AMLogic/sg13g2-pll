@@ -292,9 +292,20 @@ class WriteStagedManifest(unittest.TestCase):
         with TemporaryDirectory() as td:
             path = Path(td) / "staged_pdk.sha256.csv"
             spp.write_staged_manifest(path, self.ROWS)
+            self.assertEqual(path.read_bytes().count(b"\r\n"), len(self.ROWS) + 1)
             self.assertEqual(read_rows(path),
                              [["staged_name", "source_path", "sha256"]]
                              + [list(r) for r in self.ROWS])
+
+    def test_lf_round_trips_quoted_source_path(self):
+        with TemporaryDirectory() as td:
+            path = Path(td) / "pinned-closure.csv"
+            row = ("models/a.lib", '/src/pdk,"pinned"/a.lib', "aa")
+            spp.write_staged_manifest(path, [row], lineterminator="\n")
+            self.assertEqual(path.read_bytes(),
+                             b'staged_name,source_path,sha256\n'
+                             b'models/a.lib,"/src/pdk,""pinned""/a.lib",aa\n')
+            self.assertEqual(read_rows(path)[1:], [list(row)])
 
     def test_sort_rows_sorts_the_whole_tuple(self):
         with TemporaryDirectory() as td:
