@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/sg13cmos5l-cp-icp-trim/testbench/run.sh",
         "passed": true,
-        "content_hash": "sha256:cb3100500de8ef3a16143ea31d4553ec7253bc641dc69e2becc91d1df697dba8"
+        "content_hash": "sha256:8b2f40bbcc13f211bd54028e4e2e31385b37e9fc7f065cf92d2dc15560009369"
       },
       {
         "check": "present",

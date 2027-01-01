@@ -48,14 +48,6 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../design/lib" && pwd)/testbe
 
 OUT_CSV="$RECORD_DIR/corners/results_issue79_finetrim.csv"
 
-cat > "$WORK/.spiceinit" <<EOF
-osdi $OSDI/psp103.osdi
-osdi $OSDI/psp103_nqs.osdi
-osdi $OSDI/mosvar.osdi
-EOF
-
-cp "$RECORD_DIR/netlist-snapshots/cp.spice" "$WORK/cp_snap.spice"
-
 IREF="11u"
 
 # (mos_corner, temp_c) pairs -- the three PVT points
@@ -68,67 +60,15 @@ PVT_POINTS=(
   "mos_ss 125"
 )
 
-STATES=(
-  "up   1 0"
-  "dn   0 1"
-  "both 1 1"
-)
+# Setup, the three UP/DN switch states at each point and the VDD/2 row are in
+# the sampler this command shares with ./run.sh and ./run_issue83_finetrim.sh.
+# shellcheck source=icp-midpoint-sampler.sh
+source "$HERE/icp-midpoint-sampler.sh" "$OUT_CSV"
 
-echo "mos_corner,temp_c,vdd_v,iref_a,state,vout_v,icp_a" > "$OUT_CSV"
-
-run_one() {
-  local mos="$1" temp="$2" vdd="$3" iref="$4" upv="$5" dnv="$6" tag="$7"
-  local voutmax
-  voutmax="$(python3 -c "print(round(${vdd}-0.15,4))")"
-  sed -e "s/@CORNER_MOS@/$mos/" -e "s/@TEMP@/$temp/" -e "s/@VDD@/$vdd/" \
-      -e "s/@IREF@/$iref/" -e "s/@UPV@/$upv/" -e "s/@DNV@/$dnv/" \
-      -e "s/@VOUTMAX@/$voutmax/" \
-      -e "s#@PDK_ROOT@#$PDK_ROOT#" -e "s#@PDK@#$PDK#" \
-    "$HERE/tb_cp_dc.sp.tmpl" > "$WORK/tb_$tag.sp"
-  local log="$WORK/ngspice_$tag.log"
-  if ( cd "$WORK" && ngspice -b "tb_$tag.sp" > "$log" 2>&1 ); then
-    ( cd "$WORK" && mv sweep.dat "sweep_$tag.dat" )
-  else
-    echo "ngspice failed for $tag; see $log" >&2
-    tail -n 20 "$log" >&2
-    return 1
-  fi
-}
-
-n=0
 VDD="3.3"
 for pvt in "${PVT_POINTS[@]}"; do
   read -r MOS TEMP <<< "$pvt"
-  for st in "${STATES[@]}"; do
-    read -r slabel sup sdn <<< "$st"
-    upv="$(python3 -c "print(${sup}*${VDD})")"
-    dnv="$(python3 -c "print(${sdn}*${VDD})")"
-    tag="${MOS}_${TEMP}_${VDD}_${IREF}_${slabel}"
-    if ! run_one "$MOS" "$TEMP" "$VDD" "$IREF" "$upv" "$dnv" "$tag"; then
-      echo "WARNING: ngspice failed for $tag -- recording NA" >&2
-      echo "${MOS},${TEMP},${VDD},${IREF},${slabel},NA,NA" >> "$OUT_CSV"
-      continue
-    fi
-    python3 - "$WORK/sweep_$tag.dat" "$MOS" "$TEMP" "$VDD" "$IREF" "$slabel" \
-             "$OUT_CSV" <<'PY'
-import sys
-dat, mos, temp, vdd, iref, state, out_csv = sys.argv[1:8]
-rows = []
-for line in open(dat):
-    p = line.split()
-    if len(p) >= 2:
-        try:
-            rows.append((float(p[0]), float(p[1])))
-        except ValueError:
-            pass
-mid = float(vdd) / 2.0
-best = min(rows, key=lambda r: abs(r[0] - mid))
-with open(out_csv, "a") as f:
-    f.write(f"{mos},{temp},{vdd},{iref},{state},{best[0]:.4f},{best[1]:.6e}\n")
-PY
-    n=$((n + 1))
-    echo "[$n] $tag" >&2
-  done
+  sample_icp_midpoint "$MOS" "$TEMP" "$VDD" "$IREF"
 done
 
-echo "wrote $(wc -l < "$OUT_CSV") lines to $OUT_CSV" >&2
+report_icp_csv
