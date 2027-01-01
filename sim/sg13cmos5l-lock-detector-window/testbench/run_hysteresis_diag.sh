@@ -70,48 +70,15 @@ CORNERS="$RECORD_DIR/corners"
 SNAP="$RECORD_DIR/netlist-snapshots/lock_detector_resized.spice"
 
 # Same OSDI host-architecture preflight run.sh uses, with the same single
-# `--soft` opt-out for cap_cmomi -- see run.sh's own HOST NOTE for why this
-# one object has a fallback and the other four do not.
-set +e
-SOFT_UNLOADABLE="$( "$HERE/../../tools/check-osdi-arch.sh" --quiet \
-  --soft cap_cmomi.osdi \
-  "$OSDI/psp103.osdi" "$OSDI/psp103_nqs.osdi" "$OSDI/mosvar.osdi" \
-  "$OSDI/r3_cmc.osdi" "$OSDI/cap_cmomi.osdi" )"
-OSDI_RC=$?
-set -e
-case "$OSDI_RC" in
-  0) VARIANT=real ;;
-  3)
-    if [ "$SOFT_UNLOADABLE" != "cap_cmomi.osdi" ]; then
-      echo "ERROR: OSDI preflight reported an unexpected soft-unloadable set:" >&2
-      printf '%s\n' "$SOFT_UNLOADABLE" >&2
-      exit 1
-    fi
-    VARIANT=ideal0.00
-    ;;
-  *) exit "$OSDI_RC" ;;
-esac
-echo "[osdi] primary DUT variant: $VARIANT" >&2
-
-# The cap_cmomi `osdi` line is emitted only when the preflight says the object
-# is loadable -- a guaranteed-failing dlopen in .spiceinit buys nothing and
-# only obscures the real diagnosis this script's own decks would print.
-{
-  echo "osdi $OSDI/psp103.osdi"
-  echo "osdi $OSDI/psp103_nqs.osdi"
-  echo "osdi $OSDI/mosvar.osdi"
-  echo "osdi $OSDI/r3_cmc.osdi"
-  if [ "$VARIANT" = real ]; then echo "osdi $OSDI/cap_cmomi.osdi"; fi
-  echo "set num_threads=1"
-} > "$WORK/.spiceinit"
-
-C_XCW="$(python3 "$HERE/cmomi_nominal.py" 40 40 1)"
-C_XC1="$(python3 "$HERE/cmomi_nominal.py" 40 40 2)"
-if [ "$VARIANT" = real ]; then
-  python3 "$HERE/mom_inject.py" "$SNAP" "$WORK/dut.spice" real
-else
-  python3 "$HERE/mom_inject.py" "$SNAP" "$WORK/dut.spice" ideal 0.00 "$C_XCW" "$C_XC1"
-fi
+# `--soft` opt-out for cap_cmomi and the same .spiceinit, through the shared
+# cmomi_setup.sh -- see run.sh's own HOST NOTE for why this one object has a
+# fallback and the other four do not.
+# shellcheck source=./cmomi_setup.sh
+source "$HERE/cmomi_setup.sh"  # cmomi_select, cmomi_write_spiceinit, cmomi_stage_diag_dut <name>
+cmomi_select
+echo "[osdi] primary DUT variant: $PRIMARY" >&2
+cmomi_write_spiceinit
+cmomi_stage_diag_dut dut.spice  # sets C_XCW, C_XC1
 
 # Scratch schmitt_hv control variant (see header B).  Re-ties the two feedback
 # devices to the opposite rail; every other line is untouched.

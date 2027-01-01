@@ -339,59 +339,22 @@ run_ngspice_or_die() {
 #    keep the hard abort every other campaign gets; cap_cmomi is `--soft`
 #    because THIS campaign has a validated substitute for it and records which
 #    source produced every affected number.
-# ---------------------------------------------------------------------------
-SOFT_UNLOADABLE=""
-set +e
-SOFT_UNLOADABLE="$( "$HERE/../../tools/check-osdi-arch.sh" --quiet \
-  --soft cap_cmomi.osdi \
-  "$OSDI/psp103.osdi" "$OSDI/psp103_nqs.osdi" "$OSDI/mosvar.osdi" \
-  "$OSDI/r3_cmc.osdi" "$OSDI/cap_cmomi.osdi" )"
-OSDI_RC=$?
-set -e
-case "$OSDI_RC" in
-  0)
-    HAVE_CMOMI=yes
-    PRIMARY=real
-    echo "[osdi] cap_cmomi loads -- primary DUT variant is ${PRIMARY}." >&2
-    ;;
-  3)
-    # Exit 3 can only name objects this call declared soft, and cap_cmomi is
-    # the only one -- assert that rather than assume it, so a future --soft
-    # addition cannot silently take this branch for the wrong model.
-    if [ "$SOFT_UNLOADABLE" != "cap_cmomi.osdi" ]; then
-      echo "ERROR: OSDI preflight reported an unexpected soft-unloadable set:" >&2
-      printf '%s\n' "$SOFT_UNLOADABLE" >&2
-      exit 1
-    fi
-    HAVE_CMOMI=no
-    PRIMARY=ideal0.00
-    echo "[osdi] cap_cmomi does NOT load on this host -- 'real' variant skipped," >&2
-    echo "       primary DUT variant is ${PRIMARY}; see HOST NOTE in this file." >&2
-    ;;
-  *)
-    # The preflight already printed its own named diagnosis and remedy.
-    exit "$OSDI_RC"
-    ;;
-esac
-
-# psp103/psp103_nqs/mosvar for sg13_hv_nmos/pmos, r3_cmc for rhigh, and
-# cap_cmomi for the two MOM instances this slug exists to sweep.
 #
-# The cap_cmomi line is emitted only when the preflight above says the object
-# is loadable.  Asking ngspice to `osdi`-load an object it has just been
-# established cannot be dlopen'd is not merely noisy: run_ngspice_or_die now
-# treats a non-zero ngspice exit as fatal (issue #54), so a guaranteed-failing
-# load line in .spiceinit would abort every deck in the campaign.  Omitting it
-# changes nothing numerically on such a host -- the model was never available
-# to those decks either way, which is precisely why the fallback exists.
-{
-  echo "osdi $OSDI/psp103.osdi"
-  echo "osdi $OSDI/psp103_nqs.osdi"
-  echo "osdi $OSDI/mosvar.osdi"
-  echo "osdi $OSDI/r3_cmc.osdi"
-  if [ "$HAVE_CMOMI" = yes ]; then echo "osdi $OSDI/cap_cmomi.osdi"; fi
-  echo "set num_threads=1"
-} > "$WORK/.spiceinit"
+#    The preflight call, the assertion that the soft-unloadable set is exactly
+#    cap_cmomi.osdi, and the .spiceinit writer (which omits the cap_cmomi line
+#    on the fallback path) are in cmomi_setup.sh, shared with
+#    run_hysteresis_diag.sh and run_xmpd_sizing.sh (issue #811).
+# ---------------------------------------------------------------------------
+# shellcheck source=./cmomi_setup.sh
+source "$HERE/cmomi_setup.sh"  # cmomi_select, cmomi_write_spiceinit
+cmomi_select
+if [ "$HAVE_CMOMI" = yes ]; then
+  echo "[osdi] cap_cmomi loads -- primary DUT variant is ${PRIMARY}." >&2
+else
+  echo "[osdi] cap_cmomi does NOT load on this host -- 'real' variant skipped," >&2
+  echo "       primary DUT variant is ${PRIMARY}; see HOST NOTE in this file." >&2
+fi
+cmomi_write_spiceinit
 
 python3 "$HERE/cmomi_nominal.py" selftest >&2
 
