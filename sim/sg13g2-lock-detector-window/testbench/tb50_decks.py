@@ -380,14 +380,22 @@ def parse_measures(stdout, tstart, tstop, averages, extrema, end_overshoot=0.0):
     return measures if measures.keys() == expected else None
 
 
-def complete_measures(work, uid, tstart, tstop, averages, extrema=frozenset()):
-    """Use one successful run for the whole deck, giving the primary priority."""
+def transient_attempts(work, uid):
+    """Yield (stdout, aborted) for each available run, primary before retry."""
+    work = Path(work)
     for out in (work / "out", work / "retry" / "out"):
         stdout = stdout_of(out, uid)
         if stdout is None:
             continue
         errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
-        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+        aborted = re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.IGNORECASE)
+        yield stdout, aborted is not None
+
+
+def complete_measures(work, uid, tstart, tstop, averages, extrema=frozenset()):
+    """Use one successful run for the whole deck, giving the primary priority."""
+    for stdout, aborted in transient_attempts(work, uid):
+        if aborted:
             continue
         measures = parse_measures(stdout, tstart, tstop, averages, extrema)
         if measures is not None:
@@ -471,20 +479,21 @@ def signl_parse(stdout, t1, t2, t3, copies):
     return out
 
 
-def signl_measures(work, uid, t1, t2, t3, copies):
-    """One successful run grades the whole deck: the primary output unless it
-    aborted or is incomplete, else the retry."""
-    for out in (work / "out", work / "retry" / "out"):
-        stdout = stdout_of(out, uid)
-        if stdout is None:
-            continue
-        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
-        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+def signl_attempt(work, uid, t1, t2, t3, copies):
+    """Return (stdout, measures) from the first complete run, or (None, None).
+    Optional readings such as ERR duty must come from that same output."""
+    for stdout, aborted in transient_attempts(work, uid):
+        if aborted:
             continue
         measures = signl_parse(stdout, t1, t2, t3, copies)
         if measures is not None:
-            return measures
-    return None
+            return stdout, measures
+    return None, None
+
+
+def signl_measures(work, uid, t1, t2, t3, copies):
+    _, measures = signl_attempt(work, uid, t1, t2, t3, copies)
+    return measures
 
 
 def signl_extrapolated(v1, v2, rc, fref):
@@ -504,14 +513,8 @@ def signl_copy_state(g, c, vsup):
 def unit_status(work, uid):
     """Failure class of a unit whose measures did not load, read from the
     primary output first: aborted | incomplete | missing."""
-    for out in (work / "out", work / "retry" / "out"):
-        stdout = stdout_of(out, uid)
-        if stdout is None:
-            continue
-        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
-        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
-            return "aborted"
-        return "incomplete"
+    for _, aborted in transient_attempts(work, uid):
+        return "aborted" if aborted else "incomplete"
     return "missing"
 
 
@@ -544,17 +547,7 @@ DELAY_MEASURES = {"t_bare", "t_loaded", "t_xor", "w_err"}
 
 
 def delay_measures(work, uid):
-    for out in (work / "out", work / "retry" / "out"):
-        stdout = stdout_of(out, uid)
-        if stdout is None:
-            continue
-        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
-        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
-            continue
-        measures = parse_measures(stdout, 0, 0, set(), DELAY_MEASURES)
-        if measures is not None:
-            return measures
-    return None
+    return complete_measures(work, uid, 0, 0, set(), DELAY_MEASURES)
 
 
 # --------------------------------------------------------------- request ----

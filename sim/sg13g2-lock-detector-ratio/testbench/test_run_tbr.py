@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from collections import Counter
 from decimal import Decimal
+from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
@@ -315,8 +316,82 @@ class Grading(unittest.TestCase):
                 (out / "stdout.txt").write_text("t_bare = 3e-9\n")
                 with self.assertRaisesRegex(ValueError, "not produced by the request deck"):
                     t.cmd_delay_reduce(args)
+
+                def delay_output(bare):
+                    values = {"t_bare": bare, "t_loaded": 4e-9, "t_xor": 1e-10, "w_err": 14e-9}
+                    lines = [t.request_stamp(work, uid)]
+                    lines.extend(f"{name} = {value} targ= 5e-9 trig= 1e-9" for name, value in values.items())
+                    return "\n".join(lines)
+
+                (out / "stdout.txt").write_text(delay_output(4e-9))
+                retry = work / "retry/out" / uid
+                retry.mkdir(parents=True)
+                (retry / "stdout.txt").write_text("simulation aborted")
+                with self.assertRaisesRegex(ValueError, "not produced by the request deck"):
+                    t.cmd_delay_reduce(args)
+                (out / "stderr.txt").write_text("simulation aborted")
+                (retry / "stdout.txt").write_text(delay_output(3e-9))
+                t.cmd_delay_reduce(args)
+                with args.out.open() as fh:
+                    self.assertEqual(float(next(csv.DictReader(fh))["t_bare_s"]), 3e-9)
                 with self.assertRaisesRegex(ValueError, "earlier results"):
                     t.cmd_delay_build(args)
+
+    def test_ladder_and_err_use_the_same_attempt(self):
+        def save(unit, kind, value, stamp):
+            unit.mkdir(parents=True)
+            if kind == "missing":
+                (unit / "stderr.txt").write_text("simulation aborted")
+                return
+            lines = [stamp]
+            for c in ("pa", "na"):
+                lines += [
+                    f"{c}_vwin1 = {value} from= 1 to= 2",
+                    f"{c}_vwin2 = {value} from= 2 to= 3",
+                    f"{c}_lock_min = 0 at= 3",
+                    f"{c}_lock_max = 0 at= 3",
+                ]
+            if kind == "incomplete":
+                lines.pop()  # negative copy lacks a rail measurement
+            lines.append(f"pa_err = {value}")
+            if kind != "missing_err":
+                lines.append(f"na_err = {value / 2}")
+            if kind == "stdout_abort":
+                lines.append("Simulation  aborted")
+            if kind == "stderr_abort":
+                (unit / "stderr.txt").write_text("warning")
+                (unit / "stderr.bin").write_text("Timestep too small")
+            if kind == "binary":
+                (unit / "stdout.txt").write_text(stamp + "\nsimulation aborted")
+            filename = "stdout.bin" if kind == "binary" else "stdout.txt"
+            (unit / filename).write_text("\n".join(lines))
+
+        complete = ("complete", "missing_err", "binary")
+        cases = complete + ("missing", "incomplete", "stdout_abort", "stderr_abort")
+        meta = {"u": {"start": "a", "windows": [1, 2, 3], "corner": t.corners()[0]}}
+        vsup = meta["u"]["corner"][4]
+        for primary, retry in product(cases, repeat=2):
+            with self.subTest(primary=primary, retry=retry), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                (work / "meta.json").write_text(json.dumps(meta))
+                t.d.write_request(work, [("u", t.stamp("test\n.control\nrun\n.endc\n.end\n"))], 60)
+                stamp = t.request_stamp(work, "u")
+                save(work / "out/u", primary, 1, stamp)
+                save(work / "retry/out/u", retry, 2, stamp)
+                measures = t.d.signl_measures(work, "u", 1, 2, 3, ["pa", "na"])
+                duties = t.drive_duties(work)
+                if primary not in complete and retry not in complete:
+                    self.assertIsNone(measures)
+                    self.assertEqual(duties, {})
+                    first = retry if primary == "missing" else primary
+                    self.assertEqual(t.d.unit_status(work, "u"), "aborted" if first.endswith("_abort") else first)
+                    continue
+                selected, value = (primary, 1) if primary in complete else (retry, 2)
+                self.assertEqual((measures["pa_vwin1"], measures["na_vwin2"]), (value, value))
+                expected = {("u", "pos"): value / vsup}
+                if selected != "missing_err":
+                    expected["u", "neg"] = value / 2 / vsup
+                self.assertEqual(duties, expected)
 
     def test_balance_needs_full_windows_and_no_abort(self):
         lines = ["vthp = 2.0", "vthm = 1.0"]
@@ -333,6 +408,13 @@ class Grading(unittest.TestCase):
                 (out / "stdout.txt").write_text(text)
                 (out / "stderr.txt").write_text(stderr)
                 self.assertEqual(t.bal_measures(tmp, "u") is not None, ok)
+            retry = Path(tmp) / "retry/out/u"
+            retry.mkdir(parents=True)
+            (retry / "stdout.bin").write_text(good.replace("vthp = 2.0", "vthp = 2.1"))
+            for text, stderr in ((short, ""), (good, "simulation aborted")):
+                (out / "stdout.txt").write_text(text)
+                (out / "stderr.txt").write_text(stderr)
+                self.assertEqual(t.bal_measures(tmp, "u")["vthp"], 2.1)
 
     def test_balance_window_end_may_overshoot_by_one_step_only(self):
         t1, t2 = t.bal_window(50e6)

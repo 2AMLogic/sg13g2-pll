@@ -69,12 +69,8 @@ def bal_window(fref):
 def bal_measures(work, uid):
     """-> readings of the first attempt that neither aborted nor mis-measured, else None.
     Every current must be reported over its full two-period interval."""
-    for out in (Path(work) / "out", Path(work) / "retry" / "out"):
-        stdout = d.stdout_of(out, uid)
-        if stdout is None:
-            continue
-        errors = "".join(p.read_text(errors="replace") for p in (out / uid).glob("stderr.*"))
-        if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
+    for stdout, aborted in d.transient_attempts(work, uid):
+        if aborted:
             continue
         g = {}
         for fref in FREFS:
@@ -795,21 +791,13 @@ def drive_duties(work):
     out = {}
     for uid, m in meta.items():
         copies = point_copies(m["start"], m.get("sign", "both"))
-        # the duty must come from the same attempt that signl_measures grades
-        for run in (work / "out", work / "retry" / "out"):
-            stdout = d.stdout_of(run, uid)
-            if stdout is None:
-                continue
-            errors = "".join(p.read_text(errors="replace") for p in (run / uid).glob("stderr.*"))
-            if re.search(r"timestep too small|simulation\s+aborted", stdout + errors, re.I):
-                continue
-            if d.signl_parse(stdout, *m["windows"], copies) is None:
-                continue
-            for c in copies:
-                found = re.findall(r"^%s_err\s*=\s*([-+0-9.eE]+)" % c, stdout, re.M)
-                if len(found) == 1:
-                    out[uid, "pos" if c[0] == "p" else "neg"] = float(found[0]) / m["corner"][4]
-            break
+        stdout, _ = d.signl_attempt(work, uid, *m["windows"], copies)
+        if stdout is None:
+            continue
+        for c in copies:
+            found = re.findall(rf"^{c}_err\s*=\s*([-+0-9.eE]+)", stdout, re.MULTILINE)
+            if len(found) == 1:
+                out[uid, "pos" if c[0] == "p" else "neg"] = float(found[0]) / m["corner"][4]
     return out
 
 
