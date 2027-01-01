@@ -1,0 +1,17 @@
+fref_hz,corner_class,continuation,traces,flat_checkpoints,pass_margin,max_slack_v,min_mean_margin_v,max_mean_margin_v,min_pass_continuation_us,median_pass_continuation_us,max_pass_continuation_us
+3.5e+06,cold other,holds the rail,211,2179,1131,0.2092,0.1579,0.6955,0,20.8571,68.8571
+3.5e+06,cold res_wcs,holds the rail,123,852,405,0.3638,0.1334,0.7330,0,16.8571,52.8571
+3.5e+06,other,holds the rail,505,3724,1925,0.6521,0.1115,1.2457,0,16.8571,112.857
+3.5e+06,other,leaves the rail,6,21,0,-0.2829,0.1108,0.1411,NA,NA,NA
+2.44e+07,cold other,holds the rail,155,2332,1605,0.1415,0.0261,0.2338,0,25.9016,100.041
+2.44e+07,cold other,leaves the rail,6,7,0,-0.0665,0.0247,0.0321,NA,NA,NA
+2.44e+07,cold res_wcs,holds the rail,114,1504,941,0.3906,0.0317,0.4845,0,21.8852,96.0246
+2.44e+07,cold res_wcs,leaves the rail,2,2,0,-0.1012,0.0245,0.0254,NA,NA,NA
+2.44e+07,other,holds the rail,482,6801,6028,0.1133,0.0277,0.2473,0,21.8852,100.041
+2.44e+07,other,leaves the rail,5,6,0,-0.0951,0.0279,0.0341,NA,NA,NA
+5e+07,cold other,holds the rail,114,1112,797,0.1138,0.0203,0.1814,0,16.06,56.06
+5e+07,cold other,leaves the rail,11,13,0,-0.0753,0.0211,0.0274,NA,NA,NA
+5e+07,cold res_wcs,holds the rail,62,728,469,0.1616,0.0256,0.2349,0,20.06,64.06
+5e+07,cold res_wcs,leaves the rail,4,4,0,-0.1075,0.0196,0.0232,NA,NA,NA
+5e+07,other,holds the rail,441,4596,4111,0.3007,0.0228,0.3773,0,16.06,134.04
+5e+07,other,leaves the rail,8,12,0,-0.0592,0.0212,0.0359,NA,NA,NA

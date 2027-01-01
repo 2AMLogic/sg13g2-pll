@@ -1,0 +1,33 @@
+fref_hz,corner_class,call,prefixes,left_rail,calls,held,contradicted,min_continuation_us,median_continuation_us
+3.5e+06,cold other,bounded call confirmed over 40 us,6976,456,827,827,0,2.85714,20.8571
+3.5e+06,cold other,"moving away between checkpoints, no reverse on final rail",6976,456,39,39,0,4.85714,28.8571
+3.5e+06,cold other,"moving away, sustained rail",6976,456,1512,1512,0,4.85714,28.8571
+3.5e+06,cold res_wcs,bounded call confirmed over 40 us,4106,414,351,351,0,2.85714,16.8571
+3.5e+06,cold res_wcs,"moving away, sustained rail",4106,414,641,641,0,4.85714,24.8571
+3.5e+06,other,bounded call confirmed over 40 us,24908,1911,1686,1686,0,4.85714,28.8571
+3.5e+06,other,"moving away between checkpoints, no reverse on final rail",24908,1911,1498,1498,0,2.85714,32.8571
+3.5e+06,other,"moving away, sustained rail",24908,1911,6825,6825,0,2.85714,32.8571
+2.44e+07,cold other,bounded call confirmed over 40 us,4330,197,289,289,0,1.80328,5.81967
+2.44e+07,cold other,"bounded call confirmed over 40 us, final margin by checkpoint drift",4330,197,27,27,0,1.80328,13.8525
+2.44e+07,cold other,checkpoint-drift bounded call confirmed over 40 us,4330,197,102,102,0,1.80328,8.75
+2.44e+07,cold other,"moving away between checkpoints, no reverse on final rail",4330,197,72,72,0,1.80328,24.959
+2.44e+07,cold other,"moving away, sustained rail",4330,197,1304,1304,0,1.80328,24.0164
+2.44e+07,cold res_wcs,bounded call confirmed over 40 us,2768,155,154,154,0,1.80328,7.82787
+2.44e+07,cold res_wcs,checkpoint-drift bounded call confirmed over 40 us,2768,155,20,20,0,1.80328,4.81557
+2.44e+07,cold res_wcs,"moving away, sustained rail",2768,155,736,736,0,1.80328,23.8934
+2.44e+07,other,bounded call confirmed over 40 us,14456,473,726,726,0,1.80328,5.81967
+2.44e+07,other,"bounded call confirmed over 40 us, final margin by checkpoint drift",14456,473,143,143,0,1.80328,15.6967
+2.44e+07,other,checkpoint-drift bounded call confirmed over 40 us,14456,473,501,501,0,1.80328,15.6967
+2.44e+07,other,"moving away between checkpoints, no reverse on final rail",14456,473,625,625,0,1.80328,33.9344
+2.44e+07,other,"moving away, sustained rail",14456,473,4730,4730,0,1.80328,25.9016
+5e+07,cold other,bounded call confirmed over 40 us,3126,105,21,21,0,4.06,12.06
+5e+07,cold other,checkpoint-drift bounded call confirmed over 40 us,3126,105,4,4,0,4.06,10.06
+5e+07,cold other,"moving away, sustained rail",3126,105,1687,1687,0,4.06,20.06
+5e+07,cold res_wcs,bounded call confirmed over 40 us,1774,108,22,22,0,4.06,12.06
+5e+07,cold res_wcs,checkpoint-drift bounded call confirmed over 40 us,1774,108,56,56,0,4.06,12.06
+5e+07,cold res_wcs,"moving away, sustained rail",1774,108,776,776,0,4.06,20.06
+5e+07,other,bounded call confirmed over 40 us,10752,419,312,312,0,2.04,12.06
+5e+07,other,"bounded call confirmed over 40 us, final margin by checkpoint drift",10752,419,25,25,0,4.06,8.06
+5e+07,other,checkpoint-drift bounded call confirmed over 40 us,10752,419,74,74,0,4.06,16.06
+5e+07,other,"moving away between checkpoints, no reverse on final rail",10752,419,258,258,0,4.06,20.06
+5e+07,other,"moving away, sustained rail",10752,419,4090,4090,0,2.04,20.06

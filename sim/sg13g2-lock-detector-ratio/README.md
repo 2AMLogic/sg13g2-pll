@@ -214,6 +214,50 @@ record. [unlaunched_points.csv](corners/sustained-r13/unlaunched_points.csv)
 lists the planned 3.5 MHz widths that did not run, with a header row and the
 job name in front.
 
+[RECORD-014](records/RECORD-014-checkpoint-drift-call-and-unlaunched-widths.md)
+runs those 3.5 MHz widths and 50 MHz widths at three worst corners. It also
+resolves the bounded test's drift over a whole checkpoint where adjacent VWIN
+means show none (`--checkpoint-drift`). Its [grid](corners/sustained-r14/trips.csv)
+supersedes the RECORD-013 table. The [same checkpoints under the RECORD-013 calls](corners/sustained-r14/trips_record013_calls.csv)
+and the [fields that differ](corners/sustained-r14/checkpoint_drift_changes.csv)
+are published beside it. The default replay is unchanged, so every command
+above still reproduces its table. Replay both grids, their differences, the
+[prefix check](corners/sustained-r14/prefix_check.csv), the
+[margin screen](corners/sustained-r14/margin_screen.csv) and the
+[reach screen](corners/sustained-r14/settle_reach.csv) with:
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24 sustained-grid24b sustained-grid3p5 sustained-grid50 sustained-cover50 sustained-r13 sustained-r14; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv --cycle-calls --checkpoint-drift
+cmp W/points.csv corners/sustained-r14/observations.csv
+cmp W/trips.csv corners/sustained-r14/trips.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points_old.csv W/trips_old.csv --cycle-calls
+cmp W/trips_old.csv corners/sustained-r14/trips_record013_calls.csv
+python3 -B testbench/sustained.py changes W/trips_old.csv W/trips.csv W/changes.csv
+cmp W/changes.csv corners/sustained-r14/checkpoint_drift_changes.csv
+python3 -B testbench/prefix_check.py W/all.csv W/prefix.csv --checkpoint-drift
+cmp W/prefix.csv corners/sustained-r14/prefix_check.csv
+python3 -B testbench/margin_screen.py W/all.csv W/margin.csv
+cmp W/margin.csv corners/sustained-r14/margin_screen.csv
+python3 -B testbench/settle_reach.py W/all.csv W/reach.csv --checkpoint-drift
+cmp W/reach.csv corners/sustained-r14/settle_reach.csv
+```
+
+Replay without either option gives the grid under the RECORD-004 calls alone.
+The margin screen applies the checkpoint-drift margin test, without its 40 µs
+confirmation, to every checkpoint at which a copy is still on its starting
+rail, and reports whether the copy left that rail later. Like the prefix check
+it grades no trip. The two together take three to four minutes.
+
+Its archive holds jobs `e02`, `e05`, `e06` and `e07` (`3.5e6`) and `w00`
+(`50e6`), each with `points.csv` for `ladder-build --points` and the flags
+`--stim pfd --trace --gear --pwl --trtol 1 --split-signs`. The deck timeouts
+are in the record.
+
 ## Replay the hot-corner grids
 
 ```bash
