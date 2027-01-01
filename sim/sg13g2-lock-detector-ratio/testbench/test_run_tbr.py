@@ -567,6 +567,27 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual([(r["d_lo_frac"], r["d_hi_frac"]) for r in cold],
                          [("0.33780", "0.36280")] * 2)
 
+    def test_r12_unlaunched_trips_match_the_gaps_in_returned_jobs(self):
+        bench = t.HERE.parent
+        campaign = bench / "corners/sustained-cover50"
+        trips = {"a": "Assertion", "d": "Release"}
+        # Either sign lacking an endpoint put the trip on the 50 MHz list.
+        with (bench / "corners/sustained-grid50/trips.csv").open() as fh:
+            targets = {(r["corner_tag"], trip) for r in csv.DictReader(fh) if float(r["fref_hz"]) == 50e6
+                       for code, trip in trips.items() if r[f"{code}_grade"] == "missing"}
+
+        # Observations are cumulative. Count every deck in the c jobs, including aborts.
+        decks = {u["deck_sha256"] for report in (campaign / "reports").glob("c*.json")
+                 for u in json.loads(report.read_text())["units"]}
+        by_start = {t.STARTS[code][0]: trip for code, trip in trips.items()}
+        with (campaign / "observations.csv").open() as fh:
+            returned = {(r["corner_tag"], by_start[r["start"]]) for r in csv.DictReader(fh)
+                        if r["deck_sha256"] in decks}
+        self.assertEqual((len(targets), len(returned)), (84, 80))
+        record = (bench / "records/RECORD-012-switched-side-coverage.md").read_text()
+        self.assertCountEqual([line for line in record.splitlines() if line.startswith("| `c11` |")],
+                              [f"| `c11` | `{tag}` | {trip} |" for tag, trip in targets - returned])
+
     def test_hot_gear_record_counts_only_brackets_within_the_width_limit(self):
         bench = t.HERE.parent
         record = (bench / "records/RECORD-006-hot-ss-gear-pfd.md").read_text().splitlines()

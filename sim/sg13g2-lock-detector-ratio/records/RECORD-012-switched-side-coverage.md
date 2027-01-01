@@ -45,7 +45,23 @@ per PFD polarity, with the RECORD-011 DUT, PFD, models and settling rule.
 | q00-q04 | the other edge of a one-sided or wide bracket | 50 | 72 µs | 3300 s |
 | r00 | the other edge of a one-sided or wide bracket | 3.5 | 82 µs | 850 s |
 
-Of 36 jobs, 35 returned. Job `c11` was never launched (fleet capacity refusals and a launch timeout) and its submissions were cancelled; it held two widths each at `mos_sf_res_bcs_cap_bcs_m40` 3.0, 3.3 and 3.6 V (release), `mos_sf_res_typ_cap_typ_27_3p6V` (assertion), `mos_tt_res_bcs_cap_bcs_m40_3p6V`, `mos_tt_res_typ_cap_typ_125_3p6V` and `mos_tt_res_typ_cap_typ_m40` 3.0 and 3.3 V (release), all at 50 MHz. The first `c19` job was reclaimed (Spot) and the returned results are from its resubmission.
+Of 36 planned jobs, 35 returned results. At 50 MHz, 84 trips in RECORD-011 had
+at least one sign with no confirmed endpoint. The returned `c` jobs attempted
+80 of them. Fleet capacity refusals and a launch timeout kept `c11` from
+starting, and its submissions were cancelled. The 16 planned decks specified
+two widths and both signs for each of the four remaining trips.
+
+| Job | 50 MHz corner | Trip |
+|---|---|---|
+| `c11` | `mos_sf_res_bcs_cap_bcs_m40_3V` | Release |
+| `c11` | `mos_sf_res_bcs_cap_bcs_m40_3p3V` | Release |
+| `c11` | `mos_sf_res_bcs_cap_bcs_m40_3p6V` | Release |
+| `c11` | `mos_sf_res_typ_cap_typ_27_3p6V` | Assertion |
+
+After a Spot reclamation, the [resubmitted `c19`](../corners/sustained-cover50/reports/c19.json)
+ran all 16 decks at four `mos_tt` corners. At `mos_tt_res_typ_cap_typ_m40_3p3V`,
+the simulator aborted both new `pos` release attempts (0.33420 and 0.34520 `T_ref`),
+leaving that sign without a confirmed release endpoint.
 
 **Placement.** The trip width was estimated per corner by fitting the converged
 VWIN of earlier non-switching widths against width and reading off the measured
@@ -81,6 +97,12 @@ The fits cover few trips: 64 of the 810 (corner, frequency, trip) combinations.
 | 24.4 | Release | 37 | 0.0047 to 0.0142 | 22 |
 | 50 | Assertion | 3 | 0.0040 to 0.0143 | 1 |
 | 50 | Release | 20 | 0.0054 to 0.0236 | 19 |
+
+At each width the screen takes the longest completed trace across signs,
+repeats and solver settings (first in replay order for ties). The 50 MHz
+release fit at `mos_ss_res_wcs_cap_wcs_125_3V` uses only TRAP traces. The slopes
+between adjacent widths are −6.4 and −14.5 V per `T_ref`. Excluding TRAP traces
+leaves 18 of 19 release fits above 0.01 at 50 MHz and 22 of 37 at 24.4 MHz.
 
 Where `reach_low_frac` exceeds 0.01, the screen predicts that the present rule
 cannot produce a bracket at most 1% of `T_ref` wide, however long the run. None

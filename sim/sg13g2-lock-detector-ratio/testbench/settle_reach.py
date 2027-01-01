@@ -39,7 +39,8 @@ def required_margin(imax, frac, freq):
 
 def converged(rows):
     """(tag, freq, start) -> {width: (VWIN mean, peak-to-peak)} from completed, unswitched traces.
-    The longest trace at a width wins; both signs and repeats are the same operating point."""
+    Pool signs, repeats and solver settings at each width. Select the longest
+    completed trace (first in input order for ties), then check its rail and convergence."""
     best = {}
     for r in rows:
         if r["run_status"] != "pass" or r["vwin_final_avg_v"] == "NA":
