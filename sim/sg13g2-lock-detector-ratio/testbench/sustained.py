@@ -312,8 +312,27 @@ def travel_excess(calls, freq, pairs, rails):
     return excess
 
 
-def confirm_final_rail(calls, pairs, taus, excess, freq):
-    """Return the qualifying checkpoint, or the measurement that prevents confirmation."""
+def cycle_call(final, pairs, rails, last_reverse, latest):
+    """Rule (a) of run_tbr at a cycle boundary instead of a checkpoint end.
+
+    Applies only to a monotone record: no reverse drift in any window of the final
+    dwell on the final rail. Returns the earliest exclusive stop, no later than
+    `latest`, whose four cycles lie in that dwell and whose second two-cycle VWIN
+    mean moved away from the flipping threshold by more than DRIFT_RES."""
+    mark, direction = ("I", 1) if final.rail == "IN" else ("O", -1)
+    first = len(rails.rstrip(mark)) + 5     # earliest stop with four cycles in the dwell
+    if last_reverse >= first:
+        return None
+    for stop in range(first, latest + 1):
+        if direction * (pairs[stop - 3] - pairs[stop - 5]) > bench.DRIFT_RES:
+            return stop
+    return None
+
+
+def confirm_final_rail(calls, pairs, taus, excess, freq, rails=None):
+    """Return the qualifying checkpoint, or the measurement that prevents confirmation.
+
+    With `rails`, a moving-away call may also fall between checkpoints (cycle_call)."""
     final = calls[-1]
     first = 1 + max((i for i, c in enumerate(calls) if c.rail != final.rail), default=-1)
     # A mixed block can issue a drift call when its final four cycles are
@@ -338,6 +357,11 @@ def confirm_final_rail(calls, pairs, taus, excess, freq):
         if (decay_ok and not overshoot and i in excess and call.bounded
                 and final.stop - call.stop >= horizon):
             return "bounded call confirmed over 40 us", call.stop
+    # The continuation is at least the final block, as for a checkpoint call.
+    if rails is not None and len(calls) > 1:
+        stop = cycle_call(final, pairs, rails, last_reverse, calls[-2].stop)
+        if stop is not None:
+            return "moving away between checkpoints, no reverse on final rail", stop
     if any(c.away > bench.DRIFT_RES for c in calls[first_call:-1]):
         return "moving-away call followed by reverse drift", None
     if overshoot:
@@ -364,7 +388,7 @@ def stationary(volts, rails, freq):
     return max(tail) - min(tail) <= bench.DRIFT_RES and rails[-horizon:] in ("I" * horizon, "O" * horizon)
 
 
-def point(blocks, vsup, thresholds, imax, flat_tail=False):
+def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False):
     """Test an early settling call against its continuation under the same measured drive."""
     first, last = blocks[0], blocks[-1]
     freq, frac = float(first["fref_hz"]), float(first["tau_frac"])
@@ -433,7 +457,7 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False):
     elif volts is None or rails is None:
         why = "per-cycle continuation unavailable"
     else:
-        why, call_stop = confirm_final_rail(calls, pairs, taus, excess, freq)
+        why, call_stop = confirm_final_rail(calls, pairs, taus, excess, freq, rails if cycle_calls else None)
         if call_stop is not None:
             settled = 1
             confirmed_for = "%.6g" % ((end - call_stop) / freq * 1e6)
@@ -450,7 +474,7 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False):
                        max_tau, confirmed_for, excess_v]
 
 
-def replay(path, points_path, trips_path, flat_tail=False):
+def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False):
     if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
         raise ValueError("checkpoint, observation and grid paths must be distinct")
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
@@ -472,7 +496,7 @@ def replay(path, points_path, trips_path, flat_tail=False):
         tag = last["corner_tag"]
         freq, frac = float(last["fref_hz"]), float(last["tau_frac"])
         cor = grid[tag]
-        obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail)
+        obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail, cycle_calls)
         points.append(obs)
         p = dict(zip(POINT, obs))
         status = p["run_status"]
@@ -550,6 +574,23 @@ def replay(path, points_path, trips_path, flat_tail=False):
     bench.r3.write_csv(trips_path, bench.TRIPS + bench.NS_COLS + ["record003_verdict", "record003_note"], out)
 
 
+CHANGES = ["corner_tag", "fref_hz", "sign", "column", "before", "after"]
+GRADED = ["a_lo_frac", "a_hi_frac", "d_lo_frac", "d_hi_frac", "a_grade", "d_grade", "sep_lo_ns", "hys_ok",
+          "steady", "reach", "verdict"]
+
+
+def changes(before_path, after_path, out_path):
+    """List every graded field that differs between two grids of the same rows."""
+    with before_path.open() as a, after_path.open() as b:
+        before, after = list(csv.DictReader(a)), list(csv.DictReader(b))
+    key = ("corner_tag", "fref_hz", "sign")
+    if [[r[k] for k in key] for r in before] != [[r[k] for k in key] for r in after]:
+        raise ValueError("the two grids list different rows")
+    rows = [[*(x[k] for k in key), col, x[col], y[col]]
+            for x, y in zip(before, after) for col in GRADED if x[col] != y[col]]
+    bench.r3.write_csv(out_path, CHANGES, rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="cmd", required=True)
@@ -562,9 +603,18 @@ def main():
     p.add_argument("trips", type=Path)
     p.add_argument("--flat-tail", action="store_true",
                    help="annotate unsettled copies whose VWIN is flat over the last 40 us; grades no trip")
+    p.add_argument("--cycle-calls", action="store_true",
+                   help="RECORD-013: also accept a moving-away call at a cycle boundary between checkpoints")
+    p = subs.add_parser("changes", help="list the graded fields that differ between two grids")
+    p.add_argument("before", type=Path)
+    p.add_argument("after", type=Path)
+    p.add_argument("out", type=Path)
     args = parser.parse_args()
+    if args.cmd == "changes":
+        changes(args.before, args.after, args.out)
+        return
     if args.cmd == "replay":
-        replay(args.trace, args.points, args.trips, args.flat_tail)
+        replay(args.trace, args.points, args.trips, args.flat_tail, args.cycle_calls)
         return
     with (bench.HERE.parent / "corners/staged_pdk.sha256.csv").open() as fh:
         models = {r["staged_name"]: r["sha256"] for r in csv.DictReader(fh)}

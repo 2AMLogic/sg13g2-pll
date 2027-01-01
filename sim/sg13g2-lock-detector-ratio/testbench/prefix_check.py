@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Test every early settling call of a sustained trace against its recorded continuation.
+
+A completed trace is cut at each checkpoint boundary. The settling rule of
+sustained.point (with the RECORD-013 cycle-boundary call) grades each prefix as if
+the run had stopped there. A prefix that the rule calls settled predicts that LOCK
+holds that rail for good; the cycles recorded after the cut test the prediction.
+The screen reads saved checkpoints, grades no trip and runs no simulator.
+
+  prefix_check.py <checkpoints.csv> <summary.csv>
+
+One output row per f_ref, corner class and kind of call:
+  prefixes          prefixes graded (all kinds of call share this count)
+  left_rail         prefixes on a clean rail whose continuation leaves it: a settled
+                    call on any of them would be wrong (shared like prefixes)
+  calls             prefixes the rule calls settled
+  held              calls whose whole continuation stays on the called rail
+  contradicted      calls followed by any cycle off that rail
+  min_continuation_us, median_continuation_us
+                    recorded time after the cut, over the calls
+"""
+import argparse
+import csv
+import statistics
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run_tbr as bench  # noqa: E402
+import sustained  # noqa: E402
+
+COLUMNS = ["fref_hz", "corner_class", "call", "prefixes", "left_rail", "calls", "held", "contradicted",
+           "min_continuation_us", "median_continuation_us"]
+MARK = {"IN": "I", "OUT": "O"}
+
+
+def corner_class(cor):
+    """The issue asks for the rule to be validated at cold, high-resistance corners."""
+    if cor[3] != -40:
+        return "other"
+    return "cold res_wcs" if cor[1] == "res_wcs" else "cold other"
+
+
+def prefixes(blocks, vsup, thresholds, imax):
+    """Yield (call or None, continuation holds the rail at the cut, its length in cycles)."""
+    freq = float(blocks[0]["fref_hz"])
+    _, rails = sustained.cycle_history(blocks, vsup)
+    if rails is None:
+        return
+    # The rule needs one block of continuation, so the first graded prefix has two.
+    for k in range(2, len(blocks)):
+        end = int(blocks[k - 1]["end_cycle"])
+        cut = [dict(row, tstop_s=repr(end / freq)) for row in blocks[:k]]
+        obs = dict(zip(sustained.POINT, sustained.point(cut, vsup, thresholds, imax, cycle_calls=True)))
+        after = rails[end - 1:]
+        held = obs["state"] not in MARK or after == MARK[obs["state"]] * len(after)
+        yield obs["evidence"] if obs["settled"] else None, held, len(after)
+
+
+def check(path):
+    grid = {bench.d.tag_of(c): c for c in bench.corners()}
+    thresholds, imax = bench.load_thresholds(), bench.load_imax()
+    groups = defaultdict(dict)
+    with path.open() as fh:
+        for row in csv.DictReader(fh):
+            if row["run_status"] == "pass":
+                groups[row["deck_sha256"], row["trace_sha256"], row["sign"]][int(row["first_cycle"])] = row
+    count = defaultdict(lambda: [0, 0, 0, [], 0])   # prefixes, calls, contradicted, continuations, left_rail
+    failures = []
+    for group in groups.values():
+        blocks = [group[k] for k in sorted(group)]
+        if any(int(row["bad_drive_cycles"]) for row in blocks):
+            continue
+        tag, freq = blocks[0]["corner_tag"], float(blocks[0]["fref_hz"])
+        cor = grid[tag]
+        base = freq, corner_class(cor)
+        for call, held, cycles in prefixes(blocks, cor[4], thresholds[tag], imax[tag]):
+            count[base][0] += 1
+            count[base][4] += not held
+            if call is None:
+                continue
+            tally = count[base + (call,)]
+            tally[1] += 1
+            tally[2] += not held
+            tally[3].append(cycles / freq * 1e6)
+            if not held:
+                failures.append((blocks[0]["unit_id"], blocks[0]["sign"], call))
+    rows = []
+    for key in sorted(k for k in count if len(k) == 3):
+        _, calls, bad, spans, _ = count[key]
+        rows.append(["%g" % key[0], key[1], key[2], count[key[:2]][0], count[key[:2]][4], calls, calls - bad, bad,
+                     "%.6g" % min(spans), "%.6g" % statistics.median(spans)])
+    return rows, failures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("checkpoints", type=Path)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    rows, failures = check(args.checkpoints)
+    bench.r3.write_csv(args.out, COLUMNS, rows)
+    for unit, sign, call in failures:
+        print("contradicted: %s %s (%s)" % (unit, sign, call))
+    print("%d calls, %d contradicted" % (sum(r[5] for r in rows), len(failures)))
+
+
+if __name__ == "__main__":
+    main()

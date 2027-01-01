@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prefix_check  # noqa: E402
 import run_tbr as t  # noqa: E402
 import settle_reach  # noqa: E402
 import sustained  # noqa: E402
@@ -550,6 +551,37 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual([verdicts.count(v) for v in ("pass", "miss", "unresolved", "missing")],
                          [28, 0, 152, 630])
 
+    def test_r13_grids_replay_under_both_rules_and_list_their_differences(self):
+        corners = t.HERE.parent / "corners"
+        new = corners / "sustained-r13"
+        earlier = ("sustained-hot50", "sustained-hot-gear", "sustained-gear-r7", "sustained-grid24",
+                   "sustained-grid24b", "sustained-grid3p5", "sustained-grid50", "sustained-cover50")
+        with tempfile.TemporaryDirectory() as tmp:
+            merged, points, trips, old, diff = (Path(tmp) / n for n in ("all.csv", "p.csv", "t.csv", "o.csv", "d.csv"))
+            data = (corners / "sustained/checkpoints.csv").read_bytes()
+            for name in earlier + ("sustained-r13",):
+                with gzip.open(corners / name / "checkpoints.csv.gz", "rb") as fh:
+                    data += fh.read().split(b"\n", 1)[1]
+            merged.write_bytes(data)
+            sustained.replay(merged, points, trips, cycle_calls=True)
+            self.assertEqual(points.read_bytes(), (new / "observations.csv").read_bytes())
+            self.assertEqual(trips.read_bytes(), (new / "trips.csv").read_bytes())
+            sustained.replay(merged, points, old)
+            self.assertEqual(old.read_bytes(), (new / "trips_checkpoint_calls.csv").read_bytes())
+            sustained.changes(old, trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "cycle_call_changes.csv").read_bytes())
+        # The cycle-boundary call only adds settled copies, every one of them on the
+        # rail it switched to; it removes no endpoint and turns no row into a miss.
+        with (new / "observations.csv").open() as fh:
+            called = [r for r in csv.DictReader(fh) if r["evidence"].startswith("moving away between checkpoints")]
+        self.assertTrue(called)
+        self.assertEqual({(r["settled"], r["rail_switches"], r["bad_drive_cycles"]) for r in called}, {("1", "1", "0")})
+        with (new / "cycle_call_changes.csv").open() as fh:
+            moved = list(csv.DictReader(fh))
+        self.assertFalse([r for r in moved if r["after"] in ("NA", "miss", "missing")])
+        with (new / "prefix_check.csv").open() as fh:
+            self.assertEqual({r["contradicted"] for r in csv.DictReader(fh)}, {"0"})
+
     def test_r7_remaining_work_and_cold_bound_match_the_grid(self):
         bench = t.HERE.parent
         with (bench / "corners/sustained-gear-r7/trips.csv").open() as fh:
@@ -746,6 +778,32 @@ class SustainedTrace(unittest.TestCase):
                                rail=lambda c: "T" if c == transition else "O")
         self.assertEqual(self.observation(rows(4))["evidence"], "moving away, sustained rail")
         self.assertEqual(self.observation(rows(12))["settled"], 0)
+
+    def test_cycle_call_needs_a_monotone_final_dwell_and_a_block_of_continuation(self):
+        def observation(voltage=lambda c: 1.05 - .001 * min(c, 14), cycle_calls=True):
+            rows = self.blocks(n=3, voltage=voltage, rail=lambda c: "T" if c == 12 else "O")
+            return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5, cycle_calls=cycle_calls)))
+        # VWIN stops falling two cycles after the mixed cycle, so no checkpoint's
+        # last four cycles see it move. The RECORD-004 rule leaves the copy open.
+        self.assertEqual(observation(cycle_calls=False)["settled"], 0)
+        p = observation()
+        self.assertEqual((p["settled"], p["evidence"]),
+                         (1, "moving away between checkpoints, no reverse on final rail"))
+        # Cycles 13 to 16 are the first clean window; the call stops at 17 of 43.
+        self.assertEqual(p["confirmed_for_us"], "%.6g" % (26 / 3.5))
+        # A later rise on the same rail, or movement seen only in the final block, vetoes it.
+        self.assertEqual(observation(lambda c: 1.05 - .001 * min(c, 14) + (.001 if c in (20, 21) else 0))["settled"], 0)
+        self.assertEqual(observation(lambda c: 1.05 - .001 * max(0, min(c, 33) - 29))["settled"], 0)
+
+    def test_prefix_check_counts_a_call_that_its_continuation_contradicts(self):
+        rows = self.blocks(n=5, voltage=lambda c: 1.2 - .001 * min(c, 14), rail=lambda c: "I" if c >= 50 else "O")
+        calls = list(prefix_check.prefixes(rows, 3.3, VTH, 3e-5))
+        # Two and three blocks end on a settled OUT call that cycle 50 breaks.
+        # The four-block prefix ends in the mixed block and makes no call.
+        self.assertEqual(calls, [("moving away, sustained rail", False, 42),
+                                 ("moving away, sustained rail", False, 28), (None, True, 14)])
+        steady = self.blocks(n=5, voltage=lambda c: 1.2 - .001 * min(c, 14))
+        self.assertEqual([held for _, held, _ in prefix_check.prefixes(steady, 3.3, VTH, 3e-5)], [True] * 3)
 
     def test_nondecaying_resolved_tail_invalidates_the_time_bound(self):
         def voltage(c):
