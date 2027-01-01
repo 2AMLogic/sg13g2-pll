@@ -174,6 +174,46 @@ Its archive holds jobs `a00`-`a02` (`24.4e6`), `b00`-`b01` (`3.5e6`),
 --points` and the flags `--stim pfd --trace --gear --pwl --trtol 1
 --split-signs`. The deck timeouts are in the record.
 
+[RECORD-013](records/RECORD-013-missing-rows-and-cycle-calls.md) adds runs for
+the rows that graded missing and 3.5 MHz release widths, and evaluates the
+moving-away call at every cycle boundary of a monotone final dwell
+(`--cycle-calls`). Its [grid](corners/sustained-r13/trips.csv) supersedes the
+RECORD-012 table. The [same checkpoints under the RECORD-004 calls](corners/sustained-r13/trips_checkpoint_calls.csv)
+and the [fields that differ](corners/sustained-r13/cycle_call_changes.csv) are
+published beside it. The default replay is unchanged, so every command above
+still reproduces its table. Replay both grids, their differences and the
+[prefix check](corners/sustained-r13/prefix_check.csv) with:
+
+```bash
+mkdir -p W
+(cat corners/sustained/checkpoints.csv
+ for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24 sustained-grid24b sustained-grid3p5 sustained-grid50 sustained-cover50 sustained-r13; do
+   gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+ done) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv --cycle-calls
+cmp W/points.csv corners/sustained-r13/observations.csv
+cmp W/trips.csv corners/sustained-r13/trips.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points_old.csv W/trips_old.csv
+cmp W/trips_old.csv corners/sustained-r13/trips_checkpoint_calls.csv
+python3 -B testbench/sustained.py changes W/trips_old.csv W/trips.csv W/changes.csv
+cmp W/changes.csv corners/sustained-r13/cycle_call_changes.csv
+python3 -B testbench/prefix_check.py W/all.csv W/prefix.csv
+cmp W/prefix.csv corners/sustained-r13/prefix_check.csv
+```
+
+The prefix check cuts every completed trace at each checkpoint boundary, grades
+the prefix and compares a settled call with the cycles recorded after the cut.
+A completed trace that is short, conflicting or inconsistent stops it with an
+error. It takes one to two minutes and grades no trip.
+
+Its archive holds jobs `c11` and `t00`-`t02` (`50e6`), `h00`, `e00`, `e01`, `e03` and `e04`
+(`3.5e6`), each with `points.csv` for `ladder-build --points` and the flags
+`--stim pfd --trace --pwl --trtol 1 --split-signs`. Jobs `t00`-`t02` use the
+trapezoidal default; the others add `--gear`. The deck timeouts are in the
+record. [unlaunched_points.csv](corners/sustained-r13/unlaunched_points.csv)
+lists the planned 3.5 MHz widths that did not run, with a header row and the
+job name in front.
+
 ## Replay the hot-corner grids
 
 ```bash
