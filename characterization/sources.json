@@ -7981,7 +7981,7 @@
    "id": "g2-lock-detector-current-ratio-pfd-planned-3mhz5-and-50mhz-widths-and-candidate-test",
    "section": "sg13g2",
    "pdk": "SG13G2",
-   "status": "current",
+   "status": "superseded",
    "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
    "context": "hand-written transistor netlist, pre-layout",
    "conditions": "Cumulative SG13G2 grid: the RECORD-004 to -017 traces plus the 36 widths that RECORD-017 left unlaunched: four assertion and release widths at two corners at 50 MHz (60-68 us) and 32 release widths at 32 corners at 3.5 MHz (106-134 us), with --gear --pwl --trtol 1, one deck per phase-error sign. Each repeated width had one earlier, shorter run; the 50 MHz widths were listed by the RECORD-016 continuation screen and the 3.5 MHz widths by the measured-extreme candidate's screen of the RECORD-016 checkpoints. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
@@ -8043,6 +8043,72 @@
     "pvt-axes-partial"
    ],
    "record_sha256": "90eaae78b0bcd7dcfb1c73c8610c3bb79c389c070e7bced4e00fc682ad6d78c0"
+  },
+  {
+   "id": "g2-lock-detector-current-ratio-pfd-3mhz5-continuation-near-trip-and-release-ceiling",
+   "section": "sg13g2",
+   "pdk": "SG13G2",
+   "status": "current",
+   "dut_revision": "sim/sg13g2-lock-detector-ratio/netlist-snapshots/lock_detector_ratio.spice at 4ea80d44",
+   "context": "hand-written transistor netlist, pre-layout",
+   "conditions": "Cumulative SG13G2 grid: the RECORD-004 to -018 traces plus, at 3.5 MHz, repeats of the 102 widths RECORD-018 left (98-146 us), 301 us runs at 30 unseen release widths at the 15 -40 C res_wcs corners and repeats of eight widths with an incomplete copy, and three release widths near the 50 MHz ceiling (80 us). All use --pwl --trtol 1 and one deck per phase-error sign; two of the eight jobs use trapezoidal integration, the others Gear. The consumer grid covers 135 PVT/supply combinations at 3.5, 24.4 and 50 MHz.",
+   "method": "Split native PFD waveforms at every reference period. Verify signed pulse count, signed duty and detector ERR duty on every driven cycle. Check VWIN drift and LOCK dwell through the confirming interval. Exclude widths with opposing settled rails and grade the remaining endpoints using the matched rising delays. The grid table accepts the RECORD-013 cycle-boundary call and a bounded call using the actual checkpoint span (nominally 4 us) where adjacent two-cycle VWIN means show no resolved change (sustained.py replay --cycle-calls --checkpoint-drift). A margin relying on checkpoint drift requires measured decay and 40 us of bounded confirmation. The grid_record013_calls table applies the RECORD-013 calls to the same checkpoints. An opt-in measured-extreme call (sustained.py replay --measured-extreme) is published as a candidate grid beside these tables and is not a grid of record.",
+   "record": "sim/sg13g2-lock-detector-ratio/records/RECORD-019-3mhz5-continuation-near-trip-and-release-ceiling.md",
+   "tables": [
+    {
+     "id": "grid",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-r19/trips.csv",
+     "sha256": "5409c49a4650f980f86b235ab53ea185dfcf836aab333be20808bc56a8a0d202"
+    },
+    {
+     "id": "grid_record013_calls",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-r19/trips_record013_calls.csv",
+     "sha256": "bf32786ee78d7ac5f2c766771f8b192452bfbfcfd76468dd68223f7af3e72149"
+    },
+    {
+     "id": "points",
+     "path": "sim/sg13g2-lock-detector-ratio/corners/sustained-r19/observations.csv",
+     "sha256": "e1421ca71e36500c906af9387b3fa5ed20db962b7b0a3544bfb5d9bb7908d855"
+    }
+   ],
+   "metrics": [
+    {
+     "table": "grid",
+     "column": "sep_lo_ns",
+     "units": "ns",
+     "quantity": "lower bound on release minus assertion where both inner edges are measured",
+     "where": {
+      "method": "PFD_LADDER"
+     },
+     "coverage_columns": [
+      "fref_hz",
+      "sign"
+     ]
+    },
+    {
+     "table": "points",
+     "column": "confirmed_for_us",
+     "units": "us",
+     "quantity": "time from the supporting settling call to the end of its drive-verified trajectory",
+     "where": {
+      "settled": "1"
+     },
+     "coverage_columns": [
+      "fref_hz",
+      "sign"
+     ]
+    }
+   ],
+   "notes": [
+    "The 810-row qualification grid is unchanged in verdicts: 287 passes (136 at 24.4 MHz, 151 at 50 MHz), 0 measured misses, 523 unresolved rows and 0 missing rows with the RECORD-013 cycle-boundary call and the opt-in RECORD-014 checkpoint-drift call. Without the checkpoint-drift call 42 rows pass, and 29 under the RECORD-004 calls alone.",
+    "The largest confirmed 50 MHz release upper edge falls from 0.36790 to 0.36320 of the period, 136 ps under the 0.37 limit, at mos_tt_res_wcs_cap_wcs_m40_3p6V. The smallest measured separation lower bound is still 2.010 ns against 1.472 ns, on an unresolved row.",
+    "The opt-in measured-extreme candidate has no role in qualification. Its grid passes 87 rows at 3.5 MHz. It settles all 199 completed copies of the 204 continuation runs, and none of the 31 copies that hold their rail near the release trip for 301 us. DR-021 remains proposed."
+   ],
+   "gap_ids": [
+    "no-ratified-spec",
+    "pvt-axes-partial"
+   ],
+   "record_sha256": "832a3a4dca548408dc664b8ab745710d95f6a5967946bff585da2b7bac9d27f6"
   },
   {
    "id": "g2-divider-repair",
