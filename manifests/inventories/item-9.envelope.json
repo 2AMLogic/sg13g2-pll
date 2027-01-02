@@ -241,7 +241,7 @@
         "role": "testbench",
         "path": "sim/sg13g2-lock-detector-ratio/testbench/run_tbr.py",
         "passed": true,
-        "content_hash": "sha256:6e6e02d488aa93daccd72dedcef2257fbf21a035fbb4225d9a5e91f4380a253c"
+        "content_hash": "sha256:b1ccd5137f934c918483bcc581bf7bdabad9944b5a0948b5d83d45c6c9b27589"
       },
       {
         "check": "present",
