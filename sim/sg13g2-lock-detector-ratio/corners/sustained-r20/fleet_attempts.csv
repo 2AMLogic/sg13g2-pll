@@ -1,0 +1,22 @@
+job,fref_hz,decks,attempt,submitted_utc,ended_utc,fleet_job_id,outcome,withdrawn
+f50,5e+07,4,0,NA,NA,klt-sim-ad3d8a2e2926,not launched: withdrawn with n50a and resubmitted unchanged,yes
+n50a,5e+07,16,0,NA,NA,klt-sim-466b90fd8a87,"not launched: withdrawn before launch, the hold released VWIN too early (local probe)",yes
+f50,5e+07,4,1,2027-01-02T07:38:10Z,2027-01-02T07:46:34Z,klt-sim-6098040ab074,launched 2027-01-02T07:46:33Z; ran: 4 pass,no
+n50a,5e+07,16,1,2027-01-02T07:38:10Z,2027-01-02T07:46:49Z,klt-sim-cb82ca402f71,launched 2027-01-02T07:46:48Z; ran: 16 pass,no
+s35b,3.5e+06,193,1,2027-01-02T07:46:34Z,2027-01-02T07:57:57Z,klt-sim-ab2719b03211,"launched 2027-01-02T07:57:56Z; interrupted by a Spot reclamation, no result returned, rerun as s35b1 and s35b2",interrupted
+s35a,3.5e+06,254,1,2027-01-02T07:46:49Z,2027-01-02T07:58:58Z,klt-sim-766d06231437,"launched 2027-01-02T07:58:57Z; ran: 2 error, 252 pass",no
+n50b,5e+07,32,1,2027-01-02T07:57:57Z,2027-01-02T08:11:25Z,klt-sim-b3f817d821ad,"launched 2027-01-02T08:11:24Z; ran: 1 error, 31 pass",no
+n24a,2.44e+07,32,1,2027-01-02T07:58:58Z,2027-01-02T08:12:44Z,klt-sim-1bd9d20714d0,launched 2027-01-02T08:12:43Z; ran: 32 pass,no
+a35,3.5e+06,55,1,2027-01-02T07:58:59Z,2027-01-02T08:13:15Z,klt-sim-95640b524f56,"launched 2027-01-02T08:13:12Z; interrupted by a Spot reclamation, no result returned, rerun as a35r",interrupted
+n24b,2.44e+07,25,1,2027-01-02T08:11:25Z,2027-01-02T08:25:40Z,klt-sim-aa1b3c8014a3,launched 2027-01-02T08:25:37Z; ran: 25 pass,no
+s35c,3.5e+06,193,1,2027-01-02T08:12:44Z,2027-01-02T08:30:05Z,klt-sim-dd939ccaf0b4,"launched 2027-01-02T08:30:04Z; ran: 1 error, 192 pass",no
+a24,2.44e+07,40,1,2027-01-02T08:13:15Z,2027-01-02T08:27:44Z,klt-sim-7b3e55d7eabc,launched 2027-01-02T08:27:42Z; ran: 40 pass,no
+c50t,5e+07,22,1,2027-01-02T08:16:02Z,2027-01-02T08:29:15Z,klt-sim-ba9307657995,launched 2027-01-02T08:29:13Z; ran: 22 pass,no
+c50g,5e+07,4,1,2027-01-02T08:29:15Z,2027-01-02T08:35:10Z,klt-sim-890c54ae0842,launched 2027-01-02T08:35:10Z; ran: 4 pass,no
+s35b1,3.5e+06,97,1,2027-01-02T08:35:55Z,2027-01-02T08:51:12Z,klt-sim-b12a5aa14d04,"refused batch_no_capacity 1 times during the 600 s capacity wait; launched 2027-01-02T08:51:11Z; ran: 1 error, 96 pass",no
+s35b2,3.5e+06,96,1,2027-01-02T08:35:55Z,2027-01-02T08:44:26Z,klt-sim-cdc9c0a57d0a,"launched 2027-01-02T08:44:26Z; ran: 1 error, 95 pass",no
+a35r,3.5e+06,55,1,2027-01-02T08:44:26Z,2027-01-02T08:57:21Z,klt-sim-11c701b56203,"launched 2027-01-02T08:57:19Z; ran: 3 error, 52 pass",no
+l35a,3.5e+06,46,1,2027-01-02T08:46:06Z,2027-01-02T08:58:42Z,klt-sim-5b216606c8de,launched 2027-01-02T08:58:40Z; ran: 46 pass,no
+l35b,3.5e+06,44,1,2027-01-02T08:46:06Z,2027-01-02T08:58:42Z,klt-sim-8013ecf2cf05,launched 2027-01-02T08:58:41Z; ran: 44 pass,no
+e24a,2.44e+07,16,1,2027-01-02T09:11:13Z,2027-01-02T09:19:04Z,klt-sim-2cdde863cf12,"launched 2027-01-02T09:19:04Z; ran: 2 error, 14 pass",no
+e24b,2.44e+07,16,1,2027-01-02T09:11:13Z,2027-01-02T09:19:04Z,klt-sim-8d5180ee00cc,"launched 2027-01-02T09:19:04Z; finished with exit status 4 after the cutoff for this record; results not collected or read",uncollected

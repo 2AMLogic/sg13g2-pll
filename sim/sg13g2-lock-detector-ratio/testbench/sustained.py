@@ -32,6 +32,7 @@ COLUMNS = [
 ]
 DATA = COLUMNS[COLUMNS.index("first_cycle"):]
 IDENTITY = COLUMNS[:COLUMNS.index("first_cycle")]
+INSIDE = "inside "      # start label of a deck whose VWIN starts between the trip and its resting level
 
 
 def sha(path):
@@ -161,15 +162,19 @@ def collect(work, models):
         polarity = m.get("sign", "both")
         copies = bench.point_copies(start, polarity)
         signs = ["pos" if c[0] == "p" else "neg" for c in copies]
-        if uid != bench.ladder_id(tag, freq, start, frac, polarity):
+        inside = "inside_v0" in m
+        if uid != bench.ladder_id(tag, freq, start, frac, polarity, inside):
             raise ValueError(f"{uid}: metadata identifying the operating point changed")
         deck = work / "pinned-request" / (uid + ".sp")
         deck_text = deck.read_text()
         stamp = bench.request_stamp(work, uid)
         if f"echo {stamp}\n" not in deck_text or snapshot not in deck_text or pfd not in deck_text:
             raise ValueError(f"{uid}: staged deck differs from the current DUT or PFD")
+        if inside and any(line not in deck_text.splitlines() for c in copies for line in
+                          bench.inside_hold(c, start, m["corner"][4], 1 / freq, m["inside_v0"])):
+            raise ValueError(f"{uid}: staged deck lacks the recorded inside start")
         digest = sha(deck)
-        settings = [bench.STARTS[start][0], "%.5f" % frac, repr(m["tstop"])]
+        settings = [(INSIDE if inside else "") + bench.STARTS[start][0], "%.5f" % frac, repr(m["tstop"])]
         if not (unit / "unit.json").exists():
             for sign in signs:
                 yield [uid, digest, "NA", tag, "%g" % freq, sign, *settings, "missing receipt",
@@ -575,6 +580,94 @@ def point(blocks, vsup, thresholds, imax, flat_tail=False, cycle_calls=False, ch
                        max_tau, confirmed_for, excess_v]
 
 
+# Largest share of the inside copy's own displacement that may still separate the two copies.
+ENCLOSE_GAP = 0.1
+ENCLOSE_MOVE = 20 * bench.DRIFT_RES     # V: displacement needed to resolve that share
+
+
+class Enclosure(NamedTuple):
+    why: str
+    moved: float = None     # V: inside copy, away from the flipping threshold, first cycle to last two
+    gap: float = None       # V: between the final two-cycle means of the two copies
+    nearest: float = None   # V: how much closer to the threshold the inside copy has been than either ends
+
+
+def enclosure(far, near, vsup):
+    """Do two held copies of one width enclose their resting VWIN from both sides?
+
+    `far` starts on the far side of the resting level (the ladder's start), `near` between it
+    and the flipping threshold. Under constant drive the charge lost or gained per cycle depends
+    on VWIN alone, so two copies on one LOCK rail never pass each other and both approach the
+    resting level between them. `near` held the rail from VWIN closer to the threshold than that
+    level. Neither a decay time, a threshold, a worst-case ripple nor a guard enters the test:
+
+      - both copies hold the starting rail on every driven cycle, `near` for at least TAU_MAX;
+      - `near` moved away from the threshold by ENCLOSE_MOVE or more and has not turned back;
+      - the two ended within ENCLOSE_GAP of that movement of each other;
+      - the closest VWIN extreme of `near` is from its first checkpoint, and is closer to the
+        threshold than the last checkpoint of either copy by more than the remaining gap.
+
+    Blocks may be cut at any checkpoint, for the check of a call against its continuation."""
+    first = far[0]
+    same = ("corner_tag", "fref_hz", "sign", "tau_frac")
+    if near[0]["start"] != INSIDE + first["start"] or any(near[0][k] != first[k] for k in same):
+        raise ValueError("inside start does not belong to " + first["unit_id"])
+    mark, direction = ("I", 1) if first["start"] == "charged" else ("O", -1)
+    freq = float(first["fref_hz"])
+    histories = [cycle_history(blocks, vsup) for blocks in (far, near)]
+    if any(v is None or rails is None or len(v) < 4 for v, rails in histories):
+        return Enclosure("per-cycle continuation unavailable")
+    (far_v, far_rails), (near_v, near_rails) = histories
+    for rails, name in ((near_rails, "inside start"), (far_rails, "far start")):
+        if rails.strip(mark):
+            return Enclosure(name + " left the rail")
+    # From here on a larger number is further from the flipping threshold.
+    far_end, near_end = (direction * sum(v[-2:]) / 2 for v in (far_v, near_v))
+    moved, gap = near_end - direction * near_v[0], abs(far_end - near_end)
+    turned = max(direction * (a + b) / 2 for a, b in zip(near_v, near_v[1:])) - near_end
+    extreme = "vwin_min_v" if direction == 1 else "vwin_max_v"
+    reach = [[direction * float(row[extreme]) for row in blocks] for blocks in (far, near)]
+    nearest = min(reach[0][-1], reach[1][-1]) - reach[1][0]
+    numbers = moved, gap, nearest
+    if len(near_v) < round(bench.TAU_MAX * freq):
+        return Enclosure("inside start too short", *numbers)
+    if moved < ENCLOSE_MOVE:
+        return Enclosure("inside start did not move away", *numbers)
+    if turned > ENCLOSE_GAP * moved:
+        return Enclosure("inside start turned back", *numbers)
+    if gap > ENCLOSE_GAP * moved:
+        return Enclosure("copies still apart", *numbers)
+    if nearest <= gap or reach[1][0] > min(reach[1]):
+        return Enclosure("inside start was not the closest approach", *numbers)
+    return Enclosure("", *numbers)
+
+
+def trace_key(blocks):
+    """(corner, f_ref, sign, width, ladder start) shared by a copy and its inside start."""
+    first = blocks[0]
+    return (*(first[k] for k in ("corner_tag", "fref_hz", "sign", "tau_frac")),
+            first["start"].removeprefix(INSIDE))
+
+
+def drive_verified(blocks):
+    """A completed run that reached its stop with every driven cycle checked good."""
+    first, last = blocks[0], blocks[-1]
+    return (first["run_status"] == "pass" and int(last["end_cycle"]) == round(float(first["tstop_s"])
+                                                                            * float(first["fref_hz"]))
+            and all(r["bad_drive_cycles"] == "0" for r in blocks if r["end_cycle"] != r["first_cycle"]))
+
+
+def read_inside(path):
+    """key -> completed, drive-verified inside starts."""
+    found = defaultdict(list)
+    for blocks in read_traces(path):
+        if not blocks[0]["start"].startswith(INSIDE):
+            raise ValueError("ordinary start among the inside starts: " + blocks[0]["unit_id"])
+        if drive_verified(blocks):
+            found[trace_key(blocks)].append(blocks)
+    return found
+
+
 def read_traces(path):
     """Return the checkpoints of each sign-trace in cycle order.
 
@@ -604,11 +697,12 @@ def screen_output(checkpoints, out):
 
 
 def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False, checkpoint_drift=False,
-           extreme_margin=False):
+           extreme_margin=False, inside_path=None):
     if len({p.resolve() for p in (path, points_path, trips_path)}) != 3:
         raise ValueError("checkpoint, observation and grid paths must be distinct")
     grid = {bench.d.tag_of(c): c for c in bench.corners()}
     thresholds, imax = bench.load_thresholds(), bench.load_imax()
+    inside = read_inside(inside_path) if inside_path else {}
     raw, points = [], []
     settling_notes = defaultdict(dict)
     for blocks in read_traces(path):
@@ -618,8 +712,16 @@ def replay(path, points_path, trips_path, flat_tail=False, cycle_calls=False, ch
         cor = grid[tag]
         obs = point(blocks, cor[4], thresholds[tag], imax[tag], flat_tail, cycle_calls, checkpoint_drift,
                     extreme_margin)
-        points.append(obs)
         p = dict(zip(POINT, obs))
+        # A copy that every other call leaves open may be enclosed by an inside start.
+        if not p["settled"] and p["rail_switches"] == 0 and p["state"] != "TOG" and drive_verified(blocks):
+            for near in inside.get(trace_key(blocks), ()):
+                found = enclosure(blocks, near, cor[4])
+                if not found.why:
+                    p.update(settled=1, evidence="enclosed by an inside start", confirmed_for_us="%.6g" % (
+                        (int(near[-1]["end_cycle"]) - 1) / freq * 1e6))
+                    break
+        points.append([p[k] for k in POINT])
         status = p["run_status"]
         if status == "pass":
             status = "wrong PFD drive" if p["bad_drive_cycles"] else "ok"
@@ -731,6 +833,8 @@ def main():
     p.add_argument("--measured-extreme", action="store_true",
                    help="RECORD-017 candidate, with --checkpoint-drift: where that margin fails, take the margin "
                         "from the measured VWIN extreme of the checkpoint; no grid of record uses it")
+    p.add_argument("--inside", type=Path, metavar="CHECKPOINTS",
+                   help="RECORD-020: settle a held copy that an inside start of the same width encloses")
     p = subs.add_parser("changes", help="list the graded fields that differ between two grids")
     p.add_argument("before", type=Path)
     p.add_argument("after", type=Path)
@@ -743,7 +847,7 @@ def main():
         if args.measured_extreme and not args.checkpoint_drift:
             parser.error("--measured-extreme extends --checkpoint-drift")
         replay(args.trace, args.points, args.trips, args.flat_tail, args.cycle_calls, args.checkpoint_drift,
-               args.measured_extreme)
+               args.measured_extreme, args.inside)
         return
     with (bench.HERE.parent / "corners/staged_pdk.sha256.csv").open() as fh:
         models = {r["staged_name"]: r["sha256"] for r in csv.DictReader(fh)}

@@ -1,0 +1,17 @@
+job,purpose,corner_tag,start,tau_frac,fref_hz,sign,tstop_s,v0_v,room_v,far_trace_sha256
+e24b,far,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.32900,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.32900,2.44e+07,neg,3.5e-05,NA,NA,NA
+e24b,far,mos_ff_res_bcs_cap_bcs_m40_3p6V,d,0.32340,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_ff_res_bcs_cap_bcs_m40_3p6V,d,0.32340,2.44e+07,neg,3.5e-05,NA,NA,NA
+e24b,far,mos_fs_res_bcs_cap_bcs_m40_3p6V,d,0.31370,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_fs_res_bcs_cap_bcs_m40_3p6V,d,0.31370,2.44e+07,neg,3.5e-05,NA,NA,NA
+e24b,far,mos_ss_res_typ_cap_typ_m40_3p3V,d,0.31240,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_ss_res_typ_cap_typ_m40_3p3V,d,0.31240,2.44e+07,neg,3.5e-05,NA,NA,NA
+e24b,far,mos_ss_res_bcs_cap_bcs_m40_3p6V,d,0.30720,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_ss_res_bcs_cap_bcs_m40_3p6V,d,0.30720,2.44e+07,neg,3.5e-05,NA,NA,NA
+e24b,far,mos_ff_res_bcs_cap_bcs_m40_3V,d,0.30430,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_ff_res_bcs_cap_bcs_m40_3V,d,0.30430,2.44e+07,neg,3.5e-05,NA,NA,NA
+e24b,far,mos_sf_res_typ_cap_typ_27_3p6V,d,0.30060,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_sf_res_typ_cap_typ_27_3p6V,d,0.30060,2.44e+07,neg,3.5e-05,NA,NA,NA
+e24b,far,mos_sf_res_bcs_cap_bcs_27_3p3V,d,0.29800,2.44e+07,pos,3.5e-05,NA,NA,NA
+e24b,far,mos_sf_res_bcs_cap_bcs_27_3p3V,d,0.29800,2.44e+07,neg,3.5e-05,NA,NA,NA

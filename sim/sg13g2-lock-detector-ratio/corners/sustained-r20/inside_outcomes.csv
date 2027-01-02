@@ -1,0 +1,827 @@
+corner_tag,fref_hz,sign,start,tau_frac,run_status,tstop_s,deck_sha256,inside_rail,inside_left_after_us,far_copies,far_left_rail,far_settled_before,enclosure,moved_mv,gap_mv,nearest_mv,prefix_calls,contradicted_prefix_calls
+mos_ff_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27790,pass,6.114285714285714e-05,20e023425144dae42f174943b13244f5fe156413bbf8f393558aca4c8693c905,IN,NA,2,0,0,encloses,59.135,2.381,58.642,128,0
+mos_ff_res_bcs_cap_bcs_125_3V,3.5e+06,neg,discharged,0.17790,pass,6.114285714285714e-05,45ccc76c1828a5174e70c4786f2b4d48e5d7de23e25bd468e1c18c5f8017ba3e,OUT,NA,2,0,0,encloses,56.286,0.061,57.184,165,0
+mos_ff_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27790,pass,6.114285714285714e-05,2648cc648188bb7b1fee31685a3d51fb2d469a04da52b1d580f466c9bfa131f7,IN,NA,2,0,0,encloses,59.141,1.674,58.636,130,0
+mos_ff_res_bcs_cap_bcs_125_3V,3.5e+06,pos,discharged,0.17790,pass,6.114285714285714e-05,f32884a8e0328e6d49cc7118c7b3aa84df5a87f63ac01b93466df5d4fc5a87c5,OUT,NA,2,0,0,encloses,56.258,0.485,57.171,162,0
+mos_ff_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,charged,0.27900,pass,6.114285714285714e-05,c4dfd7ede8fdc44894bcb530408e37cc0031238d9e9a455226efb0c013d2faef,IN,NA,2,0,0,encloses,59.337,0.491,58.802,145,0
+mos_ff_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,discharged,0.17890,pass,6.114285714285714e-05,577e5e2af3ef0c74291155f1480c36a8fbf52cb9404cc16bcd3e01527533af54,OUT,NA,2,0,0,encloses,55.998,0.932,56.869,159,0
+mos_ff_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,charged,0.27900,pass,6.114285714285714e-05,c4a2c6df57fd24ab8c8edc4df8d87d0e5a581f6c2fee44b5f1c68fdd8552e028,IN,NA,2,0,0,encloses,58.975,1.090,58.463,143,0
+mos_ff_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,discharged,0.17890,pass,6.114285714285714e-05,498792048ea66fa58c5b19cfdf55a9e44f668a0c906cf6b61b4553ea90c6f808,OUT,NA,2,0,0,encloses,55.973,0.823,56.867,159,0
+mos_ff_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,charged,0.27850,pass,6.114285714285714e-05,2afbd42343cb9f2158b2b73a760b41bfc2bcee9ef277a772857141b2a0279976,IN,NA,2,0,0,encloses,59.724,0.759,59.348,148,0
+mos_ff_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,charged,0.28000,pass,6.114285714285714e-05,dfc9c378a316aaf130452ea0626b28658912450b1d50e05bbb2089c1fbcd5f33,IN,NA,2,0,0,encloses,59.539,0.398,59.017,152,0
+mos_ff_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,discharged,0.17980,pass,6.114285714285714e-05,d99c0e7fc6fa0488c4fcbef5a2504ba2a313e316128ac60c1016fbb0faecdbb9,OUT,NA,2,0,0,encloses,55.698,1.121,56.518,148,0
+mos_ff_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,charged,0.27850,pass,6.114285714285714e-05,5085dc00bec0e8d3ab5ce642ecb31634a55ac178ac6473d59d9206be75384fe0,IN,NA,2,0,0,encloses,59.772,0.693,59.384,148,0
+mos_ff_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,charged,0.28000,pass,6.114285714285714e-05,ed748e478ededc021191155cbad166777bdebff3db6b15a308a12095ca884ed3,IN,NA,2,0,0,encloses,59.579,0.822,59.065,153,0
+mos_ff_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,discharged,0.17980,pass,6.114285714285714e-05,00c0adf438468da58a3e2314531988c664b969e61e3abfb362e8d2dc57ef5445,OUT,NA,2,0,0,encloses,55.670,0.718,56.507,150,0
+mos_ff_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27720,pass,6.114285714285714e-05,e702ac1425b0d229c78eddfd20d004a64ee1e4c264eb5dbe42b347c52e7ebf74,IN,NA,1,0,0,encloses,59.039,0.532,58.817,74,0
+mos_ff_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28120,pass,6.114285714285714e-05,05d1f22b953b9e68c35bf7779edcf312b438f752ff00379d42621c121a25b08c,IN,NA,2,0,0,encloses,59.049,0.361,58.642,149,0
+mos_ff_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28610,pass,6.114285714285714e-05,877d6158fe856ce2859dc2983bb06954abaf895ce710cbc366c07be0dea1dbcc,IN,NA,1,0,0,encloses,11.310,0.013,11.211,90,0
+mos_ff_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27720,pass,6.114285714285714e-05,4fbebdfdc4574d6a4981684aa83eed792df8e4384e63fdcc92698e4b0423179b,IN,NA,1,0,0,encloses,59.110,0.523,58.892,75,0
+mos_ff_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28120,pass,6.114285714285714e-05,da84087519dd7cf0696f6bce6b7ad16c574aae694c4c72d4e2b43cce4553a8d1,IN,NA,2,0,0,encloses,59.114,0.371,58.709,150,0
+mos_ff_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28610,pass,6.114285714285714e-05,512b5b08222be26de9bd61755057dab93c0a7757e9145b4dd3cbf3ab9cefbca2,IN,NA,1,0,0,encloses,10.537,0.015,10.442,84,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28250,pass,6.114285714285714e-05,17b411cd9178971173fbe56f10ab707f551f308a94a2c449c46b098c536dea0c,IN,NA,2,0,0,encloses,59.221,0.243,58.749,157,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28730,pass,6.114285714285714e-05,3c9c8f6698a3108c96c99702cd409db3a266fc43fff44fa9e03026f2fdf6216a,IN,NA,1,0,0,encloses,16.046,0.014,15.927,96,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28250,pass,6.114285714285714e-05,503050c6af857ae9ca092c3e00ef5d0faa36bd0bac0cd4a8783d0d7719af7ab6,IN,NA,2,0,0,encloses,59.225,0.297,58.752,156,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28730,pass,6.114285714285714e-05,02ca5f9a866fa726d52804ad1bfe82409bb05b077fba921939b850ff576a87ff,IN,NA,1,0,0,encloses,15.697,0.014,15.579,101,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,5e+07,neg,charged,0.28290,pass,4.508e-05,8f78109ca25ed3045dc580f51fb27657aa7564d8a2e0c43c0c8bf979abf4ec6e,IN,NA,1,0,0,encloses,56.686,0.000,56.613,30,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,5e+07,neg,discharged,0.16260,pass,4.508e-05,e2b098e26556fffb34d25ceed272f585b46a8cec2591e1956857bee8a079f141,OUT,NA,1,0,0,encloses,60.673,0.000,61.007,27,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,5e+07,pos,charged,0.28290,pass,4.508e-05,fff17f76bf824715e6470b558ec653e86b7a2a89419ede75cdbad99691bf4adf,IN,NA,1,0,0,encloses,54.943,0.000,54.873,30,0
+mos_ff_res_bcs_cap_bcs_27_3p3V,5e+07,pos,discharged,0.16260,pass,4.508e-05,f33666eaf77954e0cde1e10d0d5ce0db190dd06ff2dee22839bbb05b6f9e9599,OUT,NA,1,0,0,encloses,60.622,0.000,60.967,27,0
+mos_ff_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28390,pass,6.114285714285714e-05,60a5a63ed043e42505260c3ff6e9abd62ce932b098c9cf027691da29fe71bcff,IN,NA,2,0,0,encloses,59.312,0.056,58.832,166,0
+mos_ff_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28880,pass,6.114285714285714e-05,925384ba9aeceaff8e41f068e0f17f0a91b338b1ce7df2f0b25ba2ec45441712,IN,NA,1,0,0,encloses,13.931,0.010,13.827,102,0
+mos_ff_res_bcs_cap_bcs_27_3p6V,3.5e+06,pos,charged,0.28390,pass,6.114285714285714e-05,7876a96df167d3345c4e87cd3d0093d7a260efd8f6225d62cc2e1faaa4e06b76,IN,NA,2,0,0,encloses,59.324,0.476,58.844,164,0
+mos_ff_res_bcs_cap_bcs_27_3p6V,3.5e+06,pos,charged,0.28880,pass,6.114285714285714e-05,68b67d65bc7e8a242bd2daf37040290159601dc2329d3ff6701673be0ab924f5,IN,NA,1,0,0,encloses,13.221,0.010,13.120,101,0
+mos_ff_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.28060,pass,6.114285714285714e-05,54e508c2b5c3bf93f931b393a3ad6a8b75609584879e7f32e4be1e6ae4efb2d2,IN,NA,1,0,0,encloses,59.078,0.109,58.978,102,0
+mos_ff_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.28460,pass,6.114285714285714e-05,95fac5c588a24682329ed89e2d91d1445400f16b3b4517951da8a9c190b49312,IN,NA,2,0,0,encloses,58.894,0.257,58.494,156,0
+mos_ff_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.28950,pass,6.114285714285714e-05,231811fa4d7078d6a36003fb6040d1f7a75d39d77eec3de5d67d84974254d917,IN,NA,1,0,0,encloses,21.749,0.012,21.600,102,0
+mos_ff_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.28060,pass,6.114285714285714e-05,c92f04ae08c5b1176928669363a274a2911b4aa1fb798bfd3dd0f91cc6a64657,IN,NA,1,0,0,encloses,59.121,0.114,59.022,102,0
+mos_ff_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.28460,pass,6.114285714285714e-05,12d9ece7e7a5567ce703863a5f7939a629e0c0c72fca253705dee2ffba4a253c,IN,NA,2,0,0,encloses,58.923,0.062,58.510,158,0
+mos_ff_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.28950,pass,6.114285714285714e-05,09f0506a56350b3f0bad7c9158f1760b4a57f12ab4e90f59065527359e4b5f39,IN,NA,1,0,0,encloses,21.639,0.014,21.492,102,0
+mos_ff_res_bcs_cap_bcs_m40_3p3V,3.5e+06,neg,charged,0.28630,pass,6.114285714285714e-05,3ef36bbdd866918289b4bb370b9aa94da3eb7b9d28bc9a17c5984bbc4ca811cd,IN,NA,2,0,0,encloses,58.956,0.157,58.363,168,0
+mos_ff_res_bcs_cap_bcs_m40_3p3V,3.5e+06,neg,charged,0.29120,pass,6.114285714285714e-05,a1246979f313bf848b363dad614ff2e685abebe429b3849636a307a2d64e4252,IN,NA,1,0,0,encloses,23.404,0.013,23.269,108,0
+mos_ff_res_bcs_cap_bcs_m40_3p3V,3.5e+06,pos,charged,0.28230,pass,6.114285714285714e-05,b23b3f28c99266bd103b8a3b61568f39498b7a34a65e96b6f1dfa43edb9389e6,IN,NA,1,0,1,encloses,56.697,0.102,56.607,72,0
+mos_ff_res_bcs_cap_bcs_m40_3p6V,3.5e+06,neg,charged,0.28810,pass,6.114285714285714e-05,4a9e651754590fcadac967d879811ee2df911d447adf9cc15d413323cb1d774e,IN,NA,2,0,0,encloses,58.994,0.192,58.567,169,0
+mos_ff_res_bcs_cap_bcs_m40_3p6V,3.5e+06,neg,charged,0.29300,pass,6.114285714285714e-05,947532af0c1f0d53546b00689b555a0dcfa511c381a20e35fac91d28ed222a0e,IN,NA,1,0,0,encloses,22.735,0.010,22.615,114,0
+mos_ff_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.28810,pass,6.114285714285714e-05,c29642397c919627993b4b1a23e189a79de4b648141dbbbde1f0dff23e0d4bdb,IN,NA,2,0,0,encloses,59.054,0.066,58.643,173,0
+mos_ff_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.29300,pass,6.114285714285714e-05,567cabd66e53899d5393558f8113b6977447fb7773c21a71973d967318a4fe4b,IN,NA,1,0,0,encloses,22.334,0.010,22.216,114,0
+mos_ff_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27580,pass,6.114285714285714e-05,835c715b4798985e884b25f13f78c703276e15db26b85c4290cde53d0eb13813,IN,NA,1,0,0,encloses,56.590,2.727,56.091,18,0
+mos_ff_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27980,pass,6.114285714285714e-05,9825e0f99664be41b4b0488af3e35c727b4b8f229d7454cdfa35292618ee1262,IN,NA,1,0,0,encloses,54.927,3.213,54.496,10,0
+mos_ff_res_typ_cap_typ_125_3V,3.5e+06,neg,discharged,0.17810,pass,6.114285714285714e-05,d22858d279bf3b6f059aff016801243b30d2fa4095679dc5d5e66b2672879b0b,OUT,NA,2,0,0,encloses,56.627,1.557,57.104,124,0
+mos_ff_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27580,pass,6.114285714285714e-05,12878eebcb28c06fa400ef8246fd2cd69fd4b9467fdc55e7e1dc9e91c0d6170d,IN,NA,1,0,0,encloses,56.629,2.689,56.139,18,0
+mos_ff_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27980,pass,6.114285714285714e-05,b776accf14e9cc35948ff2861ba0f637e1d051d8bd555f1530b041e9db105a6c,IN,NA,1,0,0,encloses,55.101,3.088,54.615,11,0
+mos_ff_res_typ_cap_typ_125_3V,3.5e+06,pos,discharged,0.17810,pass,6.114285714285714e-05,ad1767833cf2c7e377a5bd5e74653e257eb1fecf9a52c5109f368ef1cf7473d8,OUT,NA,2,0,0,encloses,56.639,1.797,57.125,124,0
+mos_ff_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.28100,aborted,6.114285714285714e-05,80e2aa31cae33c639efcff3d385317ef7fa49eaecd546c9811d47e6643639d37,NA,NA,2,NA,0,inside run incomplete,NA,NA,NA,NA,NA
+mos_ff_res_typ_cap_typ_125_3p3V,3.5e+06,neg,discharged,0.17930,pass,6.114285714285714e-05,7021e5d742561c82274f69cd49704b2b957a22b3afcb9481339ffad0baed1e43,OUT,NA,2,0,0,encloses,56.529,1.796,56.993,118,0
+mos_ff_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.28100,pass,6.114285714285714e-05,ec1523770d58d9fde7a660fbdc3102c55b73efc569a79b3264ad721c764a02e8,IN,NA,2,0,0,encloses,58.783,1.409,58.287,130,0
+mos_ff_res_typ_cap_typ_125_3p3V,3.5e+06,pos,discharged,0.17930,pass,6.114285714285714e-05,c4ddceb9db832df6854cbfa47fb16bcf7e86dbb6be1105786df83a0bfe9c284c,OUT,NA,2,0,0,encloses,56.482,2.183,56.954,116,0
+mos_ff_res_typ_cap_typ_125_3p6V,3.5e+06,neg,charged,0.28230,pass,6.114285714285714e-05,1c4b0955b51f8f8939267bda815c54f43b009a668ca3dc5e0a0a491403b7255e,IN,NA,2,0,0,encloses,58.861,1.508,58.395,141,0
+mos_ff_res_typ_cap_typ_125_3p6V,3.5e+06,neg,discharged,0.18050,pass,6.114285714285714e-05,b3548aa33a22648989d3933f113d900ff817ed805743e2e5248e3fc7abd6c401,OUT,NA,2,0,0,encloses,56.350,2.011,56.807,117,0
+mos_ff_res_typ_cap_typ_125_3p6V,3.5e+06,pos,charged,0.28230,pass,6.114285714285714e-05,d82f2afb390c87cf477a533ddbdcb06400f1d663eb734dc61a49656ec64b913a,IN,NA,2,0,0,encloses,58.906,1.098,58.442,142,0
+mos_ff_res_typ_cap_typ_125_3p6V,3.5e+06,pos,discharged,0.18050,pass,6.114285714285714e-05,22844bf6017ef1b86e387fd52c45b9c84ba7247f922fd07cde60011ca86ac184,OUT,NA,2,0,0,encloses,56.315,2.368,56.779,114,0
+mos_ff_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.27990,pass,6.114285714285714e-05,b9739272055dc991fa462f17351ce49d04b79f20175d8f6c1215c63429a4d168,IN,NA,1,0,0,encloses,58.695,0.522,58.494,79,0
+mos_ff_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28390,pass,6.114285714285714e-05,2ed689422f7ca9a88250c70af53ac44bdcb38226150f39e177327504d1547fc9,IN,NA,2,0,0,encloses,58.679,1.286,58.236,136,0
+mos_ff_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28880,pass,6.114285714285714e-05,f5dee88d05e1f324b929a785c6443db0d7484f8702697d2a9e372bbefc0f5037,IN,NA,1,0,0,encloses,17.374,0.075,17.270,75,0
+mos_ff_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.27990,pass,6.114285714285714e-05,c41a5ebbcce73560a0699c330bd295f7d3d7f4759feb2a98d037861ccbfdb190,IN,NA,1,0,0,encloses,58.722,0.520,58.522,79,0
+mos_ff_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28390,pass,6.114285714285714e-05,577b80bc19b1bed05367f4413c9025431c80a348ae4dbcc5ede4da816487654a,IN,NA,2,0,0,encloses,58.695,1.114,58.250,136,0
+mos_ff_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28880,pass,6.114285714285714e-05,c0367399d16887903abc9b90a5201212910a107e14a307494cd600f7de889d15,IN,NA,1,0,0,encloses,16.507,0.072,16.406,73,0
+mos_ff_res_typ_cap_typ_27_3p3V,2.44e+07,neg,charged,0.29180,pass,5.016393442622951e-05,ce956188c7ee90cff4c84047b2acf5f1a31f60f7283b4800c492f4831d2a6680,IN,NA,1,0,0,encloses,61.128,0.000,61.055,36,0
+mos_ff_res_typ_cap_typ_27_3p3V,2.44e+07,pos,charged,0.29180,pass,5.016393442622951e-05,ae46cbb48226275b257fd08e2594c353c95e91cda8e1c469206918dbc5ed8227,IN,NA,1,0,0,encloses,55.244,0.000,55.177,36,0
+mos_ff_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28540,pass,6.114285714285714e-05,6628f48676745f11310cb779070661bf59e8a23ce9ba7f3ec749bb689b2c2e00,IN,NA,2,0,0,encloses,58.764,0.246,58.202,146,0
+mos_ff_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.29030,pass,6.114285714285714e-05,265edeb66ad1f8bd65a34ca5d90aaf35e939e1f35f8c2d08d35c299dfd4ec2fb,IN,NA,1,0,0,encloses,21.886,0.075,21.769,84,0
+mos_ff_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28540,pass,6.114285714285714e-05,fbd3905ffa85155284c15b29fb33f3f9086f8b767291e68bdbfb86c04fa4ffa7,IN,NA,2,0,0,encloses,58.778,1.038,58.348,142,0
+mos_ff_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.29030,pass,6.114285714285714e-05,90f72d12c50b33b7c404b0104872d8dfe96ac3ea70f2de65c78bc0b5ffd8c629,IN,NA,1,0,0,encloses,21.099,0.072,20.985,84,0
+mos_ff_res_typ_cap_typ_27_3p3V,5e+07,neg,charged,0.29630,pass,4.508e-05,e1faed74d1c46fb3a74eea818d0301e31d07f3211a3c0e1160d05a3ddfc83b9a,IN,NA,2,0,1,encloses,46.912,0.000,46.837,66,0
+mos_ff_res_typ_cap_typ_27_3p3V,5e+07,neg,discharged,0.16500,pass,4.508e-05,c7ec3ede095c7c2338ffc721d41f38cea8b1c069a07a36c892d4050cc14b7dd4,OUT,NA,2,0,1,encloses,54.019,0.000,54.296,60,0
+mos_ff_res_typ_cap_typ_27_3p6V,3.5e+06,neg,charged,0.28710,pass,6.114285714285714e-05,8b99f89dea3e05b345d85cb69ce749a69c495075dbd510b9afb5c4ff0e4de1e5,IN,NA,2,0,0,encloses,58.809,0.009,58.419,153,0
+mos_ff_res_typ_cap_typ_27_3p6V,3.5e+06,neg,charged,0.29200,pass,6.114285714285714e-05,e03c3c2099823f013be77c01e6e6b073d3685e85ceee2addcef95f94910b46d2,IN,NA,1,0,0,encloses,22.720,0.066,22.598,90,0
+mos_ff_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.28710,pass,6.114285714285714e-05,090dbaf8f4de142597cd8dd7131371c7ae7be591a01b8001ae1c2168964a2e49,IN,NA,2,0,0,encloses,58.842,0.768,58.455,151,0
+mos_ff_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.29200,pass,6.114285714285714e-05,6688b02f6d15d72e2a09edc3942579803e703ea0abbb0557be050a545dc1bff7,IN,NA,1,0,0,encloses,21.807,0.063,21.688,90,0
+mos_ff_res_typ_cap_typ_27_3p6V,5e+07,neg,charged,0.30380,pass,4.508e-05,cc90b8771e045649bbb15f124e2987b752f4b6253be5993e5d4cfb4e1e6643d5,IN,NA,1,0,0,encloses,49.064,0.000,48.972,30,0
+mos_ff_res_typ_cap_typ_27_3p6V,5e+07,neg,discharged,0.17030,pass,4.508e-05,d07675d3379e7fb162ef43327dead714e3765af7913d2549d4b0c2ef20f47a71,OUT,NA,1,0,0,encloses,51.515,0.000,51.744,24,0
+mos_ff_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28810,pass,6.114285714285714e-05,d9311cfb23001dfbec2e6d6204e62e4dc51ba09abd11ee3a99330aadace42ab2,IN,NA,2,0,0,encloses,58.619,0.701,58.197,143,0
+mos_ff_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.29300,pass,6.114285714285714e-05,3c0dc750de3bc0abc331d77a495e9c7ecbcd0635141e45df156969adbd69e3d8,IN,NA,1,0,0,encloses,24.967,0.067,24.855,89,0
+mos_ff_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28810,pass,6.114285714285714e-05,d3647c95dc7524e564e99b115b59975e397a39fa08468b6cdb77cd10dff6979d,IN,NA,2,0,0,encloses,58.653,0.607,58.232,144,0
+mos_ff_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.29300,pass,6.114285714285714e-05,faa9d1a1f3ef9c6eb22ed8be96ee7ed5961d63db890a23eb062623a5520c093f,IN,NA,1,0,0,encloses,24.760,0.066,24.649,89,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27750,pass,6.114285714285714e-05,24b000d3b8c5a5836e235d41b0374c0f9f5eb73dc464ad4e7278d7b8eda39e19,IN,NA,1,0,0,encloses,56.804,2.325,56.339,27,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28150,pass,6.114285714285714e-05,4d30e0d7ebcf00104fd4ac0b7ccbb0b7b7f9a97b0d7182bfed0faa3bebc4906b,IN,NA,1,0,0,encloses,52.523,4.831,52.034,2,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28630,pass,6.114285714285714e-05,0d1dd0043902d3914a5336d9d3dc53ef89b40a838795bd9d13dce1ad93fdcef0,OUT,44.86,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,neg,discharged,0.17830,pass,6.114285714285714e-05,dd10091c8be791091d6f369dd276fcdf55b69171ae660f7f95e89121a188804f,OUT,NA,1,0,0,copies still apart,52.820,5.498,52.929,0,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.27750,pass,6.114285714285714e-05,a386962ebd160ccf2ae92bfa8a403dc7a615d20e79035e1215c37fbfeb6cbf80,IN,NA,1,0,0,encloses,56.846,2.318,56.385,27,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28150,pass,0.00010114285714285714,58df2e59e8b50dbab6059acf8a80f75b01c5c691292df32a340f394d72be1a0f,IN,NA,2,0,0,encloses,52.581,4.822,52.371,375,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28150,pass,6.114285714285714e-05,994148455adc8113418ba280dd4a92547d41c598199e9ebebd83e109a04f5b2f,IN,NA,2,0,0,encloses,51.806,0.839,51.327,130,0
+mos_ff_res_wcs_cap_wcs_125_3V,3.5e+06,pos,discharged,0.17830,pass,6.114285714285714e-05,7b9739494bccedbafd43d6685e578b60e5b4386cacd6b698ea787bb42ee9c1d6,OUT,NA,1,0,0,encloses,53.611,4.664,53.727,2,0
+mos_ff_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.28290,pass,6.114285714285714e-05,b05abcdb55f597e68396e852459a5d91c1706985dfb0f34dc617863e60e0173c,IN,NA,1,0,0,encloses,53.951,4.133,53.499,5,0
+mos_ff_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.28770,pass,6.114285714285714e-05,4f0e8c628e9feb3dcc9bb395741c1e4e5d5c05949565834756a3280dec987e9f,OUT,51.14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,discharged,0.17970,pass,6.114285714285714e-05,5b0e874feecf1023207698ac77ebf183f10067dfd5f0af869c8720ebfcb8414f,OUT,NA,1,0,0,encloses,53.205,4.954,53.321,1,0
+mos_ff_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.28290,pass,6.114285714285714e-05,f4afe0d690cc1843353820253d36632c1b2daa6c1eaef519fbd02371ddea157c,IN,NA,1,0,0,encloses,54.481,3.634,54.030,7,0
+mos_ff_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.28770,pass,6.114285714285714e-05,c28b7a82b7bcff0d813c43b7080064da685d5ca47f20fd262355e4e90373c10a,OUT,42,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,discharged,0.17970,pass,6.114285714285714e-05,eacb3a8ca0c68e4694894d31deac7d7ff5993af4efc8fea2f399c99c13d452aa,OUT,NA,1,0,0,copies still apart,52.752,5.381,52.871,0,0
+mos_ff_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28440,pass,6.114285714285714e-05,a80b6c64cba101ab7f65bc81710519c07d14958bd0289a8ab8156e6c42aba3c0,IN,NA,2,0,0,encloses,58.310,2.954,57.872,114,0
+mos_ff_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28920,pass,6.114285714285714e-05,62b135cc75c2eb989266eb765eae4fe4b95e3a9199e2d98fe6f0228a2d906149,OUT,37.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.18110,pass,6.114285714285714e-05,4b54a9dabe8daf4dbf033674e71ee960ebb1ec23ed111ccc78f88a0bfa494f0b,OUT,NA,1,0,0,copies still apart,52.463,5.531,52.589,0,0
+mos_ff_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,charged,0.28440,pass,6.114285714285714e-05,691dcd2e7d5819de672474196955737b74618ce1814a424f2b5adec86004a51a,IN,NA,2,0,0,encloses,58.380,2.704,57.966,116,0
+mos_ff_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,charged,0.28920,pass,6.114285714285714e-05,3bd0dbbc35f063fc75730d1ada8736b205038e382fd70fba69df804684ed9cd6,OUT,35.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.18110,pass,6.114285714285714e-05,c591b72829f5485b88e6015a2adfce5dd18f77aa039464082b94a17c7bff91a8,OUT,NA,1,0,0,copies still apart,52.183,5.787,52.304,0,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28240,pass,6.114285714285714e-05,4679307471452fcd9870c8ff3f069d172c6cb5d8bc673447ff8a21c10331f2f6,IN,NA,1,0,0,encloses,58.186,0.918,57.898,66,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28640,pass,6.114285714285714e-05,3d01300f3aeaed42d13d605a89936dedfceb3acf2b87d4ab1b0a6da0aa68c77c,IN,NA,1,0,0,encloses,54.944,3.042,54.516,11,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.29130,pass,6.114285714285714e-05,46a63aa0987130a68f737c39eec9d702aea8a2460be26ed4dec3c938c58140f9,IN,NA,2,0,0,encloses,19.548,0.241,19.425,154,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,neg,discharged,0.17220,pass,6.114285714285714e-05,a35d5f5e917943dd985703ec38de7efd45f345e52fdd19ee5f5aec9a375271fb,IN,6,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28240,pass,6.114285714285714e-05,11bc65556ac5ea35c0efa6ba6afa64bd2272c3d83debb1945e7ce4d664c74388,IN,NA,1,0,0,encloses,58.214,0.914,57.925,66,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28640,pass,6.114285714285714e-05,9ad411d77b010a04d4ed9cbf3388382fd5af02a9a50e55af3e9ed594a8c3bf9e,IN,NA,1,0,0,encloses,54.995,3.016,54.560,11,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.29130,pass,6.114285714285714e-05,a4429c27147f7bedb4c439c4467cb35257875bb49d504a523cf1dcc25a1a5d17,IN,NA,2,0,0,encloses,18.695,0.234,18.576,154,0
+mos_ff_res_wcs_cap_wcs_27_3V,3.5e+06,pos,discharged,0.17220,pass,6.114285714285714e-05,61cdd508569448eebdce37b02a6dbd9372df4fb9f23f5cd9d9f7ae748144d860,IN,6.286,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.29300,pass,6.114285714285714e-05,e9e744dda8510fe216b16626a632f74cc4667215c22c85c74d99123f7e21d337,IN,NA,1,0,0,encloses,24.948,0.782,24.804,26,0
+mos_ff_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.28810,pass,6.114285714285714e-05,18280e34b26e7b2fee720abac5d42521bb02a1a4d16c55dfbe1d226bacae8265,IN,NA,2,0,0,encloses,58.335,2.107,57.922,120,0
+mos_ff_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.29300,pass,6.114285714285714e-05,b11a7e47c7e407850f879361486e6718d6e204f433b9c881ff37673cede24849,IN,NA,1,0,0,encloses,23.855,0.224,23.718,67,0
+mos_ff_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.29010,pass,6.114285714285714e-05,39122d92a278130e226976915aac4575e88416f7a31b72a98e18bce19c30831f,IN,NA,2,0,0,encloses,58.419,1.216,58.080,134,0
+mos_ff_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.29500,pass,6.114285714285714e-05,ae15a80a66585c4880f7a273331c12d9749503714056485ee2c323fd28e8f146,IN,NA,1,0,0,encloses,24.980,0.199,24.836,75,0
+mos_ff_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,discharged,0.18580,pass,6.114285714285714e-05,8ebebf9a854fb650cde4202e0727bda7aeaa96f91ccbfc8d757bff81db2336d6,OUT,NA,2,0,1,encloses,53.918,4.054,54.459,34,0
+mos_ff_res_wcs_cap_wcs_27_3p6V,3.5e+06,pos,charged,0.29010,pass,6.114285714285714e-05,7f9c018c46c345b5d3be7922adbbd8a967decd8bc21d0c38f967f01b9678cdc5,IN,NA,2,0,0,encloses,58.439,1.632,58.104,131,0
+mos_ff_res_wcs_cap_wcs_27_3p6V,3.5e+06,pos,charged,0.29500,pass,6.114285714285714e-05,b21b4ec19e1b3927d6c8891c0ef59f6b130d6a532ae6a6427a9fda0a43830f18,IN,NA,1,0,0,encloses,24.084,0.191,23.945,73,0
+mos_ff_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,charged,0.31940,pass,5.016393442622951e-05,d386886e442e65a4c0c21fc3bba5d5fbf237d3d571686813fb1e072f042ffb3a,IN,NA,1,0,0,encloses,22.334,0.139,22.287,52,0
+mos_ff_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,discharged,0.17520,pass,5.016393442622951e-05,32cec899bd7631d42d86e628dc0ec93e585589336958d6d871c2d3836d9cd92c,OUT,NA,2,0,1,encloses,51.355,0.715,50.968,140,0
+mos_ff_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,charged,0.31940,pass,5.016393442622951e-05,de039be6beb098a7355ad15afab7843a4802627cc4bf3c856211d73bca6c07b8,IN,NA,1,0,0,encloses,22.318,0.001,22.271,52,0
+mos_ff_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,discharged,0.17520,pass,5.016393442622951e-05,c90600487275c3e1ff49a74b8f712d4827e44fed56882608f9fe9a6315e6984e,OUT,NA,2,0,1,encloses,50.656,0.442,50.974,140,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29140,pass,6.114285714285714e-05,4f9d320fcd43d841d76d843cb8db0ef911aa09f6c6080b563790c0bf5503b3a9,IN,NA,2,0,0,encloses,58.245,1.816,57.846,128,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29630,pass,6.114285714285714e-05,75736ffdc02748891669169e6653888e0b958699b68177e3cc6345137f34661e,IN,NA,1,0,0,encloses,24.130,0.189,24.014,70,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29750,pass,6.114285714285714e-05,53825e9beba900829605a8222d598bc19a0c0fda6d8835ad8fa2f86c4b6f9c2b,IN,NA,1,0,0,encloses,8.328,0.080,8.203,323,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29880,pass,6.114285714285714e-05,abc50b6f749d6d152d33c3ac741db20fc6132ddb256c4122b1fdebfe576c2365,OUT,27.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29140,pass,6.114285714285714e-05,70c483bfed793532d31ce4bdea7fc27c7c87036b8b77f72e8a80bc64df66f8bf,IN,NA,3,0,0,encloses,58.372,1.700,57.990,241,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29630,pass,6.114285714285714e-05,4b06796ec85a7640c9d1c84ee8fa65a417c5885f852b89bc268452657b55f5fa,IN,NA,1,0,0,encloses,24.050,0.188,23.934,70,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29750,pass,6.114285714285714e-05,5e0e519cd8f4a794fb57074b7b67cb83a1c57e2a879628a24d098d9abc81c4ca,IN,NA,1,0,0,encloses,8.562,0.629,7.891,334,0
+mos_ff_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29880,pass,6.114285714285714e-05,f83d78f85a15850b57a8a689567b7fa23fe9034d3856f6d53e01eb4fedddfd2f,OUT,27.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3V,5e+07,neg,charged,0.33270,pass,4.508e-05,d9616aee497a5a0eea185df72911c4c5e5ee277d7168648dc378245e5a1ac8bf,IN,NA,1,0,0,encloses,16.069,0.000,16.007,24,0
+mos_ff_res_wcs_cap_wcs_m40_3V,5e+07,neg,discharged,0.16930,pass,4.508e-05,a3b9249532b5aacbfc458953362f58afb84607702536c05b9138ee7da2551796,OUT,NA,1,0,0,encloses,43.761,0.002,43.953,24,0
+mos_ff_res_wcs_cap_wcs_m40_3V,5e+07,pos,charged,0.33270,pass,4.508e-05,6f5cb19a83a6881629b3ebfb256f5b4620036bd7cf456061a4da58db02a7c172,IN,NA,1,0,0,encloses,15.934,0.000,15.873,24,0
+mos_ff_res_wcs_cap_wcs_m40_3V,5e+07,pos,discharged,0.16930,pass,4.508e-05,7a6507d0f954ca62e0566e60c240f276bacdf2f16797ea57ebb9f490f0f4261a,OUT,NA,1,0,0,encloses,43.752,0.001,43.955,24,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29360,pass,6.114285714285714e-05,4165248f8fd9909000754000cac843ef135ec56235949d6cc5ea2d9275534cd9,IN,NA,2,0,0,encloses,58.364,1.427,58.074,131,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29850,pass,6.114285714285714e-05,6a7c9a71544cc32bd9d421c5b161770606d9fd6bf45a8a3bd8616490b288044b,IN,NA,1,0,0,encloses,26.984,0.171,26.865,77,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29970,pass,6.114285714285714e-05,e1f2c41da7bdbad50af8799b53fb96092c10e60094019eb70aa38cf721fd7f7c,IN,NA,1,0,0,encloses,9.886,0.846,8.995,342,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.30090,pass,6.114285714285714e-05,9316acd7833adfe3ae0a5a239730b2cfaf55d2d311688c4e5d3f85d51ac42f97,OUT,25.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29360,pass,6.114285714285714e-05,3dddcafd0564ed779975371d96606370d9123467d8c07bb6bc0ff1d64b9fe838,IN,NA,2,0,0,encloses,58.357,1.143,58.053,133,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29850,pass,6.114285714285714e-05,053a6c718b422bea4e02c2902d62202701062878c2fb55e1146ba0a0c91aeea6,IN,NA,1,0,0,encloses,26.694,0.170,26.577,77,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29970,pass,6.114285714285714e-05,bded80559f220b30507067d421d63b97a325deb1bd1c2dfee8dff73217ac9a45,IN,NA,1,0,0,encloses,9.031,0.246,8.965,323,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.30090,pass,6.114285714285714e-05,05c3c33f4208bbdab9a54fdbf0a8316e0170a0c2fa18a6c24c55ac238579bbd1,OUT,25.43,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,5e+07,neg,charged,0.34420,pass,4.508e-05,16479dc00f218041477bde26724919c988b0256c0d26e9c31d3f5d908417c322,IN,NA,1,0,0,encloses,16.338,0.000,16.293,24,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,5e+07,neg,discharged,0.17880,pass,4.508e-05,62c34a63df78d33e0603515a703a267040a869c84f64cd991eafcf5c11bccc78,OUT,NA,1,0,0,encloses,43.175,0.001,43.353,24,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,5e+07,pos,charged,0.34420,pass,4.508e-05,9f70d5e9a4a12a3b59e825ae6a45c127dbb7d919911d2c72919c15e42c390dc4,IN,NA,1,0,0,encloses,15.384,0.000,15.348,24,0
+mos_ff_res_wcs_cap_wcs_m40_3p3V,5e+07,pos,discharged,0.17880,pass,4.508e-05,f82cd22f121c1a2f2635794dedcd6fb37a71951495fd0c00daa1f392b5ec4dec,OUT,NA,1,0,0,encloses,44.886,0.001,45.090,24,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,neg,charged,0.33280,pass,5.016393442622951e-05,0d2fcf83e8b613b9c3508e90bb777ff28b7588f6111a5b29a841ea7534de48c1,IN,NA,1,0,0,encloses,29.195,0.000,29.148,64,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,neg,charged,0.33780,pass,5.016393442622951e-05,1ebe4f1fbcac0d7ad7bb0de08e688aef63cea23852a259ee04140edd7ee4081e,IN,NA,1,0,0,encloses,4.094,0.000,4.100,56,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,neg,discharged,0.19440,pass,5.016393442622951e-05,8edb5bc9651d0d341b32723b48a0aee2a36f15405916717eea8e62e7bfc3acd6,OUT,NA,1,0,0,encloses,54.770,0.012,55.045,32,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,neg,discharged,0.19940,pass,5.016393442622951e-05,5cab740855e5e89add920f636ec888fe57d824f6feea549ea0523858355ec38c,OUT,NA,1,0,0,encloses,49.960,0.010,50.242,32,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,pos,charged,0.30780,pass,5.016393442622951e-05,9612366920373cff49957c73e62693e1e00b061a6e9dc34d511d738cc52f2a56,IN,NA,1,0,0,encloses,58.893,0.001,58.825,36,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,pos,charged,0.33280,pass,5.016393442622951e-05,4f522bfb7533bc20bd43544cecbafd872590cd74ab68446c1ccdcb174f078469,IN,NA,1,0,0,encloses,29.023,0.000,28.976,64,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,pos,charged,0.33780,pass,5.016393442622951e-05,72df2459705085b09554cb3514ab110c53420c3f163a7eb48f5c1015bb8d6345,IN,NA,1,0,0,encloses,4.025,0.000,4.033,56,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,2.44e+07,pos,discharged,0.19440,pass,5.016393442622951e-05,9fa377b687f847f1982e807df3d06003f70e6a41ce6ad2ede9dabf7acf7b7ece,OUT,NA,1,0,0,encloses,58.596,0.013,58.887,32,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.28490,pass,6.114285714285714e-05,686a9fc2795ae775911b1153d0e6f587867f11727e71a0a2d3f1fa74b43f4041,IN,NA,2,0,0,encloses,57.425,1.450,57.214,32,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29440,pass,6.114285714285714e-05,df1549cfa8625d0e1061b851f5b9a776e3034f092173274061bfbec6279a0e51,IN,NA,1,0,0,per-cycle continuation unavailable,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29490,pass,6.114285714285714e-05,ec70d81f2c895399bf6c7baeac70e6651b48457347fc26b09abbba95bbffce3f,IN,NA,1,0,0,encloses,58.314,0.389,58.026,96,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29885,pass,6.114285714285714e-05,7413ac987a89dca102d4674ab2ad57ef8c504deb5ff20ca2115714c50805da56,IN,NA,2,0,0,encloses,58.189,0.841,57.942,148,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29990,pass,6.114285714285714e-05,5df6ff39d0d34a06efc58fff82fce9fa8b2696578cf621e6f6f85b283a2d4da0,IN,NA,1,0,0,per-cycle continuation unavailable,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30140,pass,6.114285714285714e-05,b0b4a2f9a8e608b3871e19ced59280bcc5bdc52a2988fd1894df330ea071ee6c,IN,NA,1,0,0,encloses,19.868,0.111,19.767,77,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30200,pass,6.114285714285714e-05,db108abe4daa65a2313652c68ec01d8b4de266f9dcbbd93ceefa48538b75ea03,IN,NA,1,0,0,encloses,10.076,0.418,10.004,326,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30385,pass,6.114285714285714e-05,11563bcbc0c3ea3c4955ed1676c9146e891f1f6e41e1a043b9c8d6b16df10ff8,OUT,16.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.28490,pass,6.114285714285714e-05,d6eab2535a18bcad02e1aaf0be1234a3bb93aa7ea7cc812f55fa4d127db3fdfc,IN,NA,2,0,0,encloses,57.513,1.385,57.301,32,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29440,pass,6.114285714285714e-05,5261ba35c99a89011e789cfad944a4d25fe7ef2b18758e31beb0009d61562d41,IN,NA,1,0,0,per-cycle continuation unavailable,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29490,pass,6.114285714285714e-05,9aa9e4d567621b368107c4183791499ba923101519ad78999c51bbbeb3940c3c,IN,NA,1,0,0,encloses,58.308,0.388,58.021,96,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29885,pass,6.114285714285714e-05,ce940655c68100cb7ecc0cb70d7cd7c566e1fc762a5d0e18175af81e5e6e5efb,IN,NA,2,0,0,encloses,58.172,0.845,57.925,148,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29990,pass,6.114285714285714e-05,8bd0190b6dea0c390bc25d0dde237e7ab23636999c15aa947b66f95ad53095d4,IN,NA,1,0,0,per-cycle continuation unavailable,NA,NA,NA,0,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30140,pass,6.114285714285714e-05,178186cebd561303b9547c6894b59b3a86227a90f87e8f51e7aba24371bbf7f5,IN,NA,1,0,0,encloses,19.782,0.109,19.682,77,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30200,pass,6.114285714285714e-05,0c68da6f6515e5fbb4b07f8421fde37cbbd71a996d4951ba96947b8977f40e42,IN,NA,1,0,0,encloses,10.660,0.839,9.775,348,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35550,pass,4.508e-05,5a856dfbb8ae514ca75d5005117e757a26e826f1c9f6aacf5fc55be5a46029f5,IN,NA,2,0,0,encloses,13.860,0.833,13.861,57,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35550,pass,4.508e-05,ffb578d37742d329ca0da64e59b2507bd45922c6e064583808e8f00b5a604672,IN,NA,2,0,0,encloses,14.695,0.000,14.688,60,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35780,pass,4.508e-05,c629b2fb44a2aa87b9886d1e2e0e844ff00c99ce4bd52fd10a84a24e57d29be2,IN,NA,3,0,0,encloses,5.991,0.000,6.074,48,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35550,pass,4.508e-05,775e4c56df4f4ece85f50d1b969eee9fb80ed4a689d2c1b8619f24f14345bd86,IN,NA,2,0,0,encloses,10.615,0.000,10.645,27,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35550,pass,4.508e-05,d70f037bc00f6bc4851c3bc71bc98c37c5dc2f940c4c77953bd736baab668ef0,IN,NA,2,0,0,encloses,13.556,0.000,13.560,30,0
+mos_ff_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35780,pass,4.508e-05,f7b5cd681602c3d40adfc63e91df5afaa504b0bee6894dbdd3a75fafad5a1570,IN,NA,3,2,2,encloses,5.870,0.000,5.955,48,0
+mos_fs_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27740,pass,6.114285714285714e-05,e47562f12e73a0a49f11dcbf9d9f407ff95132be23f3966ae94c98ac46cbc2a5,IN,NA,2,0,0,encloses,58.942,2.587,58.492,123,0
+mos_fs_res_bcs_cap_bcs_125_3V,3.5e+06,neg,discharged,0.17740,pass,6.114285714285714e-05,0266bb63482ab9febf5f58ecdc09fdf8caebd858f53982ba02c2a3cd0cd0b3e8,OUT,NA,2,0,0,encloses,56.349,0.019,57.319,167,0
+mos_fs_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27740,pass,6.114285714285714e-05,06c07e1e8136bd6d9c98a5aae6797e599f12163b6cbbbff9add2c52f34b001f8,IN,NA,2,0,0,encloses,58.990,0.744,58.537,130,0
+mos_fs_res_bcs_cap_bcs_125_3V,3.5e+06,pos,discharged,0.17740,pass,6.114285714285714e-05,f8f35441fb3d1393bc79636920eb89b78bd0b0efd8653f5d371df896f187e583,OUT,NA,2,0,0,encloses,56.328,1.626,57.310,161,0
+mos_fs_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,charged,0.27850,pass,6.114285714285714e-05,0a3c68bb44813fee629e7f920a209b6b754054f0fcd406f376a6e57fa83d0eba,IN,NA,2,0,0,encloses,59.184,0.810,58.704,142,0
+mos_fs_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,discharged,0.17830,pass,6.114285714285714e-05,6ff91e2552ad954c3c9b7d9a577ca5b6c1b391827e1bb8bf0e68094ddc2f7daf,OUT,NA,2,0,0,encloses,56.056,0.989,56.983,158,0
+mos_fs_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,charged,0.27850,pass,6.114285714285714e-05,1ca31557dfc1b175379ee312cfde24afc78e0ed46f51284b247e9cedd321ef88,IN,NA,2,0,0,encloses,59.230,0.988,58.751,142,0
+mos_fs_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,discharged,0.17830,pass,6.114285714285714e-05,1348e4d0079cef18bfa3f7d5c39d586d91ab5ab0523fe78cdfc5e1a206cd05a6,OUT,NA,2,0,0,encloses,56.034,0.608,56.978,160,0
+mos_fs_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27660,pass,6.114285714285714e-05,91608e5203822faf2c002a7b872da9d090957f75dff45592ed4673d4bdde7c51,IN,NA,1,0,0,encloses,58.890,0.561,58.666,70,0
+mos_fs_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28060,pass,6.114285714285714e-05,69aba41a20ebf7b434dbdeef68155f586b48c13034a5d9a37868981f305d9c25,IN,NA,2,0,0,encloses,58.991,0.667,58.669,145,0
+mos_fs_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28540,pass,6.114285714285714e-05,ac8ac5fb1c43e4249f0a5443fbfe24634d2a172c87e2abf61d670698671eccfb,IN,NA,1,0,0,encloses,11.907,0.015,11.804,88,0
+mos_fs_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27660,pass,6.114285714285714e-05,2811e12a46394fb534572241636761838f6dbdd632ccc7ef4313399909c4e7cb,IN,NA,1,0,0,encloses,58.934,0.553,58.715,70,0
+mos_fs_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28060,pass,6.114285714285714e-05,5162289a74560466cd982c77b5b53486c22843a1819d9e2f2877152de110c148,IN,NA,2,0,0,encloses,59.005,0.696,58.673,145,0
+mos_fs_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28540,pass,6.114285714285714e-05,0bc33b6a224ee6715acacfe502caf2ec204b2d92ac7577fc64c4978e3ca18d45,IN,NA,1,0,0,encloses,11.477,0.025,11.369,84,0
+mos_fs_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28190,pass,6.114285714285714e-05,1cb8009efc088192cddfd1277a03f6bd768375c042aa705b99d6dba898a15552,IN,NA,3,0,0,encloses,59.081,0.214,58.658,270,0
+mos_fs_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28680,pass,6.114285714285714e-05,210bce28a551415535e25d11adbb7f11fe183baa5a680953fcae803d07e646e9,IN,NA,1,0,0,encloses,12.541,0.011,12.444,94,0
+mos_fs_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28190,pass,6.114285714285714e-05,9c0191e09a5561db6f1ee30518a5b622222b49b6d954a216fd9b9181cceba2d7,IN,NA,2,0,0,encloses,57.902,0.528,57.517,154,0
+mos_fs_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28680,pass,6.114285714285714e-05,0d61485e211b9a269bbc1a6b424cd80a6ed20950cbeb489a19936afe42e2fa61,IN,NA,1,0,0,encloses,11.508,0.004,11.421,90,0
+mos_fs_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28320,pass,6.114285714285714e-05,4f59e21943006a988276db2d1f5aae54b5e3c36da8beb140a9d80a3b434b78c5,IN,NA,2,0,0,encloses,59.050,0.603,58.605,162,0
+mos_fs_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28810,pass,6.114285714285714e-05,d8d2806e62a1dc728a34d0949ead0a4f870f607f288b6b56699b4cadece9dab0,IN,NA,1,0,0,encloses,14.250,0.011,14.153,101,0
+mos_fs_res_bcs_cap_bcs_27_3p6V,3.5e+06,pos,charged,0.28320,pass,6.114285714285714e-05,75b38972022220156458a9443173de16b3b2ba9cac5357b046af2cf44be950d0,IN,NA,2,0,0,encloses,59.256,0.118,58.808,165,0
+mos_fs_res_bcs_cap_bcs_27_3p6V,3.5e+06,pos,charged,0.28810,pass,6.114285714285714e-05,298c15ac90d1af37d136ca34ac0b01056333b128aff4c05daea8d24763edf8b2,IN,NA,1,0,0,encloses,13.668,0.011,13.573,98,0
+mos_fs_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.27970,pass,6.114285714285714e-05,98948ebba3e1c12e3273270a23dbee266393c99f390de7121b3709de6b1dc86c,IN,NA,1,0,0,encloses,58.983,0.123,58.881,101,0
+mos_fs_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.28370,pass,6.114285714285714e-05,063fa41f0bba89e16b56877f4815d20a5619a8a3043ec689ce2a20067dee4d14,IN,NA,2,0,0,encloses,58.852,0.473,58.577,156,0
+mos_fs_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.28860,pass,6.114285714285714e-05,efa5e624f89071f1eed7c771af9cc61198c0592e3578c346889cb672720d6774,IN,NA,1,0,0,encloses,23.618,0.019,23.446,102,0
+mos_fs_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.27970,pass,6.114285714285714e-05,100b800a670d9c4146cc8e23a223015f6cac96bf097abe2333ce0fcc796899f4,IN,NA,1,0,0,encloses,59.020,0.127,58.919,100,0
+mos_fs_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.28370,pass,6.114285714285714e-05,96bf6caec9d3feb688f602f3502c9120a56450df1a1af94310ddd67fc5d63b39,IN,NA,2,0,0,encloses,58.873,0.304,58.590,156,0
+mos_fs_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.28860,pass,6.114285714285714e-05,c3010a5fe86998ca877512f048c831a157ca6787992857a83d56106b976ba8b7,IN,NA,1,0,0,encloses,23.390,0.019,23.219,102,0
+mos_fs_res_bcs_cap_bcs_m40_3p6V,3.5e+06,neg,charged,0.28710,pass,6.114285714285714e-05,d5af98167c2aab4e78df3b3233d7106f802d8520b352de077fd3fb98a0b426ba,IN,NA,2,0,0,encloses,58.957,0.457,58.106,167,0
+mos_fs_res_bcs_cap_bcs_m40_3p6V,3.5e+06,neg,charged,0.29200,pass,6.114285714285714e-05,ae423feeb0b081da25a8cacafd5b94d454d8660eaf6212adc9187bdf0f289bad,IN,NA,1,0,0,encloses,26.548,0.013,26.426,114,0
+mos_fs_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.28710,pass,6.114285714285714e-05,9c7e0375f3600241d0d66567b53ef6b3f4673f4684ada5643153074383d3c6c0,IN,NA,2,0,0,encloses,58.980,0.246,58.340,167,0
+mos_fs_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.29200,pass,6.114285714285714e-05,fa0eff3abeb91cbe163a6eec811d2735e996fb855aebb172e2565a189ea7ed02,IN,NA,1,0,0,encloses,25.954,0.013,25.835,114,0
+mos_fs_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27530,pass,6.114285714285714e-05,0b9a800ffb82ab4c3efeee78f5f190f4b43eac78e7cf652aa355d81ebb3d21be,IN,NA,1,0,0,encloses,56.204,2.919,55.696,15,0
+mos_fs_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27930,pass,6.114285714285714e-05,80fad37d67b5b8cdad4b32f78265a153a4ec2ba0181f5beeb7320ae8cf7216c8,IN,NA,1,0,0,encloses,54.190,3.749,53.738,7,0
+mos_fs_res_typ_cap_typ_125_3V,3.5e+06,neg,discharged,0.17750,pass,6.114285714285714e-05,1c92cf5417a61d2bcedc563ab9c60f30dff43ec629086d182efd8fa1d6314555,OUT,NA,2,0,0,encloses,56.638,1.507,57.176,124,0
+mos_fs_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27530,pass,6.114285714285714e-05,caecf8b57b9e2af4f878abb890232e1eb13f4bf893acb2a16e4ff6f11bba1b6c,IN,NA,1,0,0,encloses,56.205,2.947,55.702,15,0
+mos_fs_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27930,pass,6.114285714285714e-05,1b2de7d1f57b7a95b4d75ef7eb232c4ce4448a65d022bb8f31b9c276fe47a76b,IN,NA,1,0,0,encloses,55.933,2.030,55.469,15,0
+mos_fs_res_typ_cap_typ_125_3V,3.5e+06,pos,discharged,0.17750,pass,6.114285714285714e-05,d2281d03e94577fbe65ea3064fb780d924ddd60cfb5e393fcbf3221c0adefee9,OUT,NA,2,0,0,encloses,56.634,3.380,57.182,110,0
+mos_fs_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.28050,pass,6.114285714285714e-05,b68f87c8b8ca0e0b8be109c2136a9371e4f3a86d19b3bee78cbc36134309baff,IN,NA,2,0,0,encloses,58.622,2.387,58.154,126,0
+mos_fs_res_typ_cap_typ_125_3p3V,3.5e+06,neg,discharged,0.17870,pass,6.114285714285714e-05,94a0bf4ef6039bfb6af620c91b2decb4b60926936575579d28aed81b43f1ed8a,OUT,NA,2,0,0,encloses,56.527,1.763,57.062,118,0
+mos_fs_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.28050,pass,6.114285714285714e-05,8ddbaf3b5715008e4600b67ee338b56c63ec7f337a74e19b58c8f32620a13eae,IN,NA,2,0,0,encloses,58.681,1.944,58.218,128,0
+mos_fs_res_typ_cap_typ_125_3p3V,3.5e+06,pos,discharged,0.17870,pass,6.114285714285714e-05,1cda3854997487c0c05fab0e04614af8fda0067fb646724437c8763392ef39d7,OUT,NA,2,0,0,encloses,56.498,2.189,57.043,116,0
+mos_fs_res_typ_cap_typ_125_3p6V,3.5e+06,neg,charged,0.28170,pass,6.114285714285714e-05,48c0473d4c497c00c5ebb0c4c42fb7de739186ae247355150fec91ded638d7c3,IN,NA,2,0,0,encloses,58.783,0.855,58.341,140,0
+mos_fs_res_typ_cap_typ_125_3p6V,3.5e+06,neg,discharged,0.17980,pass,6.114285714285714e-05,63d12ca475160c82719b350dfed9b706a82fe9131ed8ce13214b4f6b498205dd,OUT,NA,2,0,0,encloses,56.387,2.846,56.889,111,0
+mos_fs_res_typ_cap_typ_125_3p6V,3.5e+06,pos,charged,0.28170,pass,6.114285714285714e-05,6c45c2049404d369dba502561192e07008275a3efa56894e1c06958662c88955,IN,NA,2,0,0,encloses,58.791,1.124,58.342,140,0
+mos_fs_res_typ_cap_typ_125_3p6V,3.5e+06,pos,discharged,0.17980,pass,6.114285714285714e-05,88af687140e41174276f5051f1c6f5e03f5c186f31204894cb3928a3e297fea0,OUT,NA,2,0,0,encloses,56.365,2.449,56.889,114,0
+mos_fs_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.27930,pass,6.114285714285714e-05,0278c1c1e50293b2d2e5087ca11bd6dc6c35c84d470f2090a9f766c7ee6001aa,IN,NA,1,0,0,encloses,58.585,0.548,58.381,76,0
+mos_fs_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28330,pass,6.114285714285714e-05,e716e9536d04576d9175790032fcc899d40dcb2f5e1062581ba451212daa0335,IN,NA,2,0,0,encloses,58.620,1.177,58.215,133,0
+mos_fs_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28820,pass,6.114285714285714e-05,49780f431eec0d44d4127672889e82821eac6a02386685ab4e7203d62b505fb6,IN,NA,1,0,0,encloses,15.503,0.074,15.400,71,0
+mos_fs_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.27930,pass,6.114285714285714e-05,910dc26a5f6e2c958736b773025d02ecf7c51227c360ff21c284578a00dc61d5,IN,NA,1,0,0,encloses,58.597,0.556,58.393,76,0
+mos_fs_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28330,pass,6.114285714285714e-05,b3545015de9131a12a21e6cda8eb657f07e58856f7630228443a96b725a02b86,IN,NA,2,0,0,encloses,58.650,1.473,58.245,133,0
+mos_fs_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28820,pass,6.114285714285714e-05,41f0034a9f79bbef7adba920da6d4c80d0798b05f934e7fc3a59335f68a7748f,IN,NA,1,0,0,encloses,15.202,0.073,15.099,71,0
+mos_fs_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28480,pass,6.114285714285714e-05,6dd68f65718ccdad58918a1e492c26afaad640b70a7121098fc45748e34429f5,IN,NA,2,0,0,encloses,58.683,0.987,58.267,143,0
+mos_fs_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28960,pass,6.114285714285714e-05,02776567e693108148007f53ff7e06148b9f2e9b348913a392a2585a576a32e2,IN,NA,1,0,0,encloses,21.887,0.080,21.776,83,0
+mos_fs_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28480,pass,6.114285714285714e-05,b8bf1e4f1100ef8b1d4128dea1a6d1cbb44fc8b7aad9f765c156d8551d7d87a6,IN,NA,2,0,0,encloses,58.723,0.932,58.311,144,0
+mos_fs_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28960,pass,6.114285714285714e-05,5c66166096469d1bdfcaa0a1faa5b089b8a70fee65b9a5cfaeb4c5aa9146178d,IN,NA,1,0,0,encloses,21.100,0.077,20.991,83,0
+mos_fs_res_typ_cap_typ_27_3p6V,3.5e+06,neg,charged,0.28630,pass,6.114285714285714e-05,a09f4d558f518aa5ca1111410a6cddc0d6f07f2247b8cb2394b70566a348fc60,IN,NA,2,0,0,encloses,58.757,0.942,58.367,146,0
+mos_fs_res_typ_cap_typ_27_3p6V,3.5e+06,neg,charged,0.29120,pass,6.114285714285714e-05,0049226b86830f8556090b0944a2af28eeb4f2ed07a0236ccffb955eeb449222,IN,NA,1,0,0,encloses,23.632,0.073,23.524,90,0
+mos_fs_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.28630,pass,6.114285714285714e-05,600871ec53723407c094f086740b9c3a01895e6a1534cae13f91deefd2a38402,IN,NA,2,0,0,encloses,58.777,0.849,58.388,147,0
+mos_fs_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.29120,pass,6.114285714285714e-05,96487fd4f4583b1185aa4e1e728ae7158f7116f1d40db8f2728f5636bd6a9f58,IN,NA,1,0,0,encloses,23.307,0.072,23.199,89,0
+mos_fs_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28310,pass,6.114285714285714e-05,a6d7393be4f659746f399b83e73a9adc214681bc6f48cc67ebb1465267743b6f,IN,NA,1,0,0,encloses,58.702,0.269,58.567,92,0
+mos_fs_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28710,pass,6.114285714285714e-05,a8fd5ccdfd30c0440c060855ffc6236a12a4650b2b3f6eb316d1b8ac40e7ae1b,IN,NA,2,0,0,encloses,58.624,0.453,58.268,144,0
+mos_fs_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.29200,pass,6.114285714285714e-05,7d5be3fcda5d1c5025425a1ba529d9f2f0e1782dba232db27ab98028093eedb0,IN,NA,1,0,0,encloses,27.449,0.067,27.315,89,0
+mos_fs_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28310,pass,6.114285714285714e-05,95d0151681ab84b0fd54271e9ad5c75132ad1340a54a0645eff5ca920412a108,IN,NA,1,0,0,encloses,58.725,0.277,58.589,92,0
+mos_fs_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28710,pass,6.114285714285714e-05,8ca9d3b14085583c8dbee7572466080b8584a74db4e83930af8e54eb4f722982,IN,NA,2,0,0,encloses,58.655,0.825,58.300,144,0
+mos_fs_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.29200,pass,6.114285714285714e-05,a2d1c95425caf40272b8ebbff6e36e60c9778f1bd6ddc7bfb91b78f950a50d70,IN,NA,1,0,0,encloses,27.202,0.075,27.064,88,0
+mos_fs_res_typ_cap_typ_m40_3V,5e+07,neg,charged,0.31330,pass,4.508e-05,82ce8c9d1f589743e2b08daa3ef49dd8cbe8c480438b3819b8bf562889dee95e,IN,NA,2,0,1,encloses,32.403,0.000,32.320,66,0
+mos_fs_res_typ_cap_typ_m40_3V,5e+07,neg,discharged,0.16290,pass,4.508e-05,bcf712f48fc9750f91f3106afc393b0066da3d93d41e459c627c57a07bcd77aa,OUT,NA,2,0,1,encloses,45.883,0.000,46.096,66,0
+mos_fs_res_typ_cap_typ_m40_3p3V,2.44e+07,neg,charged,0.31500,pass,5.016393442622951e-05,75dfbd567855440c01946412b431f4b2bfdaa16a96675a24b61e740c6eb3918f,IN,NA,1,0,0,encloses,21.514,0.000,21.466,56,0
+mos_fs_res_typ_cap_typ_m40_3p3V,2.44e+07,neg,charged,0.31800,pass,5.016393442622951e-05,549acc98a0c91a8036ff92d8d39b9d075338e22a850d68a240c0dfa325b1c352,IN,NA,1,0,0,encloses,5.047,0.274,5.023,48,0
+mos_fs_res_typ_cap_typ_m40_3p3V,2.44e+07,pos,charged,0.31500,pass,5.016393442622951e-05,16c2cf51cdcf4c46c0f7b414a64d1e905f4c750054acafa5997e0357d6a45363,IN,NA,1,0,0,encloses,20.959,0.000,20.912,56,0
+mos_fs_res_typ_cap_typ_m40_3p3V,2.44e+07,pos,charged,0.31800,pass,5.016393442622951e-05,f0fbe129f2490eae62824f0c67d72ff8eaf846f585f860396a6dc07fa4efc010,IN,NA,1,0,0,encloses,4.665,0.106,4.642,48,0
+mos_fs_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.28910,pass,6.114285714285714e-05,daab912f1289a73befd1d266d16279b2abbec831fe19576fcc64dc278befc3cc,IN,NA,2,0,0,encloses,58.609,0.716,58.232,145,0
+mos_fs_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.29400,pass,6.114285714285714e-05,2bdd03513473eb0f51736dcfde3d53136e27cac752043d8e9c58691f8f328d56,IN,NA,1,0,0,encloses,29.640,0.071,29.526,95,0
+mos_fs_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.28910,pass,6.114285714285714e-05,a2f00de008bd7081e0258cffdf20cf8cecd2a84024dabe856430120e10bc6543,IN,NA,2,0,0,encloses,58.634,0.340,58.252,149,0
+mos_fs_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.29400,pass,6.114285714285714e-05,ead31f20eedc38f8ca3e201be28b7f77a7585aee0af7f2a508755d07e665b0a8,IN,NA,1,0,0,encloses,29.387,0.070,29.272,95,0
+mos_fs_res_typ_cap_typ_m40_3p6V,3.5e+06,neg,charged,0.29120,pass,6.114285714285714e-05,ea8f3bb999b6044a136127c1a90eb8c173551eb6766a7111f8311903e82d040e,IN,NA,2,0,0,encloses,58.602,0.274,58.295,157,0
+mos_fs_res_typ_cap_typ_m40_3p6V,3.5e+06,neg,charged,0.29610,pass,6.114285714285714e-05,21fd89e8754183186c388e24535557c6c6971f7c0a0da9c2d485287fc69fdda1,IN,NA,1,0,0,encloses,29.319,0.060,29.215,99,0
+mos_fs_res_typ_cap_typ_m40_3p6V,3.5e+06,pos,charged,0.29120,pass,6.114285714285714e-05,7fd7afda4b736800554e2bf677269c9af2c014016990327e88374d0926a086d0,IN,NA,2,0,0,encloses,58.638,0.096,58.327,160,0
+mos_fs_res_typ_cap_typ_m40_3p6V,3.5e+06,pos,charged,0.29610,pass,6.114285714285714e-05,561d7fce3b41e47e500b8702e909a012cdf296967680a1ff0748590c9638f708,IN,NA,1,0,0,encloses,28.714,0.058,28.612,99,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27700,pass,6.114285714285714e-05,6b356eee7ee766de823ace719c166075a7dc185414d7b58155e4baa5a8adfb18,IN,NA,1,0,0,encloses,56.484,2.508,56.015,22,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28100,pass,0.00010114285714285714,d6bfac0c5e2e0f67b59af9e5ee0f8393d3eec4233bfb5dd287a87abffa0d1b35,IN,NA,2,0,0,encloses,51.964,0.063,51.771,357,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28100,pass,6.114285714285714e-05,760dd79ae8e2518acd8b921ce92535fac827a342b70c4d74383a65eb4a94c4ad,IN,NA,2,0,0,encloses,51.227,0.799,50.759,127,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,neg,discharged,0.17770,pass,6.114285714285714e-05,c088fbc0ff3773e195c7c1cc3705e8425008b3217f56061250a61cd100dd6b33,OUT,NA,1,0,0,encloses,53.536,4.786,53.707,1,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.27700,pass,6.114285714285714e-05,7497545d953d83e280a1413aaccf180196dd62885170a2f8203bdd3c34f23fc7,IN,NA,1,0,0,encloses,56.535,2.502,56.076,22,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28100,pass,0.00010114285714285714,9ccbd4e14f3c5b4249e78bbcc8d66dd1914f1ca39809460e93bbef5c22978f83,IN,NA,2,0,0,encloses,52.371,4.859,52.176,365,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28100,pass,6.114285714285714e-05,4985771d08bc3e17135fe0c2aabfa8f4151054e11297e2311de9a6005f7bb506,IN,NA,2,0,0,encloses,51.579,0.859,51.110,127,0
+mos_fs_res_wcs_cap_wcs_125_3V,3.5e+06,pos,discharged,0.17770,pass,6.114285714285714e-05,80dccd7cc5f3de2d71ef17bb4c6de2340f8cdf7d2059ad7b7e84ab084949c370,OUT,NA,1,0,0,encloses,53.197,5.091,53.377,1,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,2.44e+07,neg,charged,0.28280,pass,5.016393442622951e-05,37a9b94d85ff95a8c2bf9d6cda0f6fab5680693cd45d54410ba0177c2d4a2a39,IN,NA,1,0,0,encloses,36.006,0.018,35.971,52,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,2.44e+07,neg,discharged,0.16260,pass,5.016393442622951e-05,9bc6d840efaed3608db77742daec08e71f7d3808b6b78d28ec22a1f3c9a22610,OUT,NA,1,0,0,encloses,46.960,0.122,47.138,44,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,2.44e+07,pos,charged,0.28280,pass,5.016393442622951e-05,cb71076ed693317fe7746a60568cb4c71a755c127faaecef247636bfa29a7a87,IN,NA,1,0,0,encloses,33.784,0.284,33.751,48,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.28240,pass,6.114285714285714e-05,d336b7ae41f57a8520fa15df1866c82428fee80812b410537a8239824e801e84,IN,NA,1,0,0,encloses,54.168,3.754,53.714,6,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.28720,pass,6.114285714285714e-05,8c9c05e35ed7b17b5e36740402461206f0d8ccb1981eaebbecb06bedb14be1cb,OUT,35.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,discharged,0.17910,pass,6.114285714285714e-05,461f2ac2af440b0ef9db32d4b91c7f2b18d5c7130886451d076b5dd147dfe81a,OUT,NA,1,0,0,copies still apart,52.821,5.347,52.997,0,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.28240,pass,6.114285714285714e-05,2118e586e610b8cd427c55c6820238b5050c0e5cf1b9e11c3672fddd23f8f045,IN,NA,1,0,0,encloses,54.241,3.726,53.791,6,0
+mos_fs_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,discharged,0.17910,pass,6.114285714285714e-05,a99bbe5a0d632d4465b47960c934febdd03f0ee24f2bfc07a98a974e6172e789,OUT,NA,1,0,0,encloses,52.926,5.203,53.109,1,0
+mos_fs_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28380,pass,6.114285714285714e-05,5f8158ffafce0475429594975ef5ccc39ba7b15196a83d4686dbfb7e7a505504,IN,NA,2,0,0,encloses,58.242,2.644,57.814,118,0
+mos_fs_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28860,pass,6.114285714285714e-05,a81f2e6ef308bdabd0b618e6800f555cecdf7a8061a406ccc1856e5e261a6ffa,OUT,35.14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.18040,pass,0.00010114285714285714,181d3e4bc6147403d151d2d9ad19ecf209c9202cf4c6c87458e6e54dac8bc676,OUT,NA,2,0,0,encloses,53.607,4.422,54.209,347,0
+mos_fs_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.18040,pass,6.114285714285714e-05,0e084b9f01a8147c20d825759392dea9f4fa6c25fec1edee4312c51815f293f7,OUT,NA,2,0,0,encloses,52.229,1.542,52.393,102,0
+mos_fs_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,charged,0.28380,pass,6.114285714285714e-05,15c908adbdffcf9f8a1139e3804a19456b75af523aa56de902838467e4eef6fd,IN,NA,2,0,0,encloses,58.270,3.109,57.839,114,0
+mos_fs_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.18040,pass,6.114285714285714e-05,6e15666b13230fc5cb559400543f5e818f4904d8c3f823d73b51446aa2ef02f1,OUT,NA,1,0,0,encloses,52.928,5.047,53.109,1,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28180,pass,6.114285714285714e-05,3d7950ccf2b442298aba79657fbf1e5579faf14e074de328afba647c9143adbd,IN,NA,1,0,0,encloses,58.075,0.956,57.789,64,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28580,pass,6.114285714285714e-05,db315099369bff80c40a4c8b212a04e61029771bd3b63a1df6cafb7f4d57f647,IN,NA,1,0,0,encloses,55.134,2.709,54.715,13,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.29060,pass,6.114285714285714e-05,b0c624ad4513076c45d5f287dea0bdd5bce6a0f788af24e89b3fe726c0eca466,IN,NA,2,0,0,encloses,19.559,0.262,19.427,144,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,neg,discharged,0.17120,pass,6.114285714285714e-05,63ccf012863429e3c2b7177306c87ecd15409b0b083d9a853fbaea3f1f5898c0,IN,6,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28180,pass,6.114285714285714e-05,210b30da72d8f2c616af4c0fbc94330967116e78f7d8ceafb9f1a1f0f97adc09,IN,NA,1,0,0,encloses,58.077,0.974,57.789,64,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28580,pass,6.114285714285714e-05,5137e79dc85542f00ade4c84ae96cc238b94e3fd7e1b5326acab653e5e2ea3ab,IN,NA,1,0,0,encloses,54.577,3.310,54.165,8,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.29060,pass,6.114285714285714e-05,51cbed1eb61971779895d07bc40d3628d99debcdee74a8e3f16bca4a787808a5,IN,NA,2,0,0,encloses,19.122,0.256,18.992,142,0
+mos_fs_res_wcs_cap_wcs_27_3V,3.5e+06,pos,discharged,0.17120,pass,6.114285714285714e-05,f8e77b0b02bca5f9667de2435cd45b7400e6c1883a0907559a8716a3e41ea0ef,IN,6.286,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.28760,pass,6.114285714285714e-05,c0420512340d8dde8ab940f8be03d90566795051180fcf94758228fb6bf96923,IN,NA,2,0,0,encloses,58.262,2.306,57.857,124,0
+mos_fs_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.29240,pass,6.114285714285714e-05,da89031145fc1ebd9a665b9d82f76557d8be74ab705be5a5fcb2347ecfc78b40,IN,NA,1,0,0,encloses,22.765,0.232,22.632,64,0
+mos_fs_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.28760,pass,6.114285714285714e-05,f006536d665b4653250990e98b2aef498e724a064a255ec8e9ba6ae4d229d4d6,IN,NA,2,0,0,encloses,58.315,2.367,57.924,124,0
+mos_fs_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.29240,pass,6.114285714285714e-05,df60051ba819627f29ad308a3f928842fc35154dd80648677f6b4448895a6285,IN,NA,1,0,0,encloses,22.284,0.227,22.152,64,0
+mos_fs_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.28520,pass,6.114285714285714e-05,7266a7fcb994d19dcc583a1b1ff73a2890c8d217b420088b63fb07b3bb89037a,IN,NA,1,0,1,encloses,59.745,1.110,59.410,48,0
+mos_fs_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.29410,pass,6.114285714285714e-05,7e2524b36889ef98d7a4f8ed6e591f92572a177a9d198541872b33a517da733b,IN,NA,1,0,0,encloses,27.313,0.677,27.174,32,0
+mos_fs_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,charged,0.31730,pass,5.016393442622951e-05,2f04c73450464331ab89a39684f8695365801492e2c36e2208d99e5801f22fc8,IN,NA,1,0,0,encloses,29.475,1.264,28.155,52,0
+mos_fs_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,discharged,0.17240,pass,5.016393442622951e-05,214e866cb6976547f00270f4e65b51b83c655d557837969f293d03e5cf83a631,OUT,NA,1,0,0,encloses,49.415,1.515,49.725,36,0
+mos_fs_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,charged,0.31730,pass,5.016393442622951e-05,06bed08e5c4470065e150812c5c65337509568e677d18528ba5b82843953ea77,IN,NA,1,0,0,encloses,28.073,0.140,27.879,52,0
+mos_fs_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,discharged,0.17240,pass,5.016393442622951e-05,60fc13f58d78613c64c295783665b453581661404b6d4aeafd96bddef35827d8,OUT,NA,2,0,1,encloses,51.227,0.076,51.480,180,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.28630,pass,6.114285714285714e-05,d5b85416b1ddedbd845eeb72728027a139052d4a5b5eeb3d8ed2ce6f3099eb46,IN,NA,1,0,0,encloses,58.369,0.590,58.151,78,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29030,pass,6.114285714285714e-05,d2e6709d05b37026732f265b172f575cec79bb34972073dbd92813432ac71189,IN,NA,2,0,0,encloses,58.371,1.637,57.975,126,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29520,pass,6.114285714285714e-05,467632b981c7ef30d480fcbb191636248683c568d616c0ab632b60d98ab07bd9,IN,NA,1,0,0,encloses,27.602,0.223,27.454,70,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29640,pass,6.114285714285714e-05,a28dbacffdb07dad429e5a6169d72872d8a58c1bc3488611a0e44d2725651ccb,IN,NA,1,0,0,encloses,12.224,0.745,11.419,336,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29760,pass,6.114285714285714e-05,3211c0c5472d6d0919bad616ce59c2d121cb538b663286ecda0dac6bdaf8f162,OUT,31.43,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.28630,pass,6.114285714285714e-05,4af698f8456777741ccb005029c8493596f33171244a7247278962764618b99d,IN,NA,1,0,0,encloses,58.375,0.595,58.156,77,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29030,pass,6.114285714285714e-05,57882a8cd97cf12b43d8a0bb861504bccba53fc0f8f913e204428971e9c0ede0,IN,NA,2,0,0,encloses,58.349,2.059,57.954,124,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29520,pass,6.114285714285714e-05,4d7d226b1c0d203436dbee69549433cd38e0b0c3cff5a1e7f1ce8a456f5afe81,IN,NA,1,0,0,encloses,27.210,0.223,27.063,70,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29640,pass,6.114285714285714e-05,7872bd21ff4e14018087fa4a68c7543eb66d661f7ee75a75f5514aa05fce9b15,IN,NA,1,0,0,encloses,11.509,0.119,11.334,328,0
+mos_fs_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29760,pass,6.114285714285714e-05,ef636efe8c56a1344148dff68a2ea9c1e20eb8a957eab1e1c1231476596dce4e,OUT,29.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_m40_3V,5e+07,neg,charged,0.33010,pass,4.508e-05,42d3da97b5cb51f618fc6b374487b36d49b4a18e7101e45402cec18dbdc84614,IN,NA,1,0,0,encloses,23.034,0.000,22.954,24,0
+mos_fs_res_wcs_cap_wcs_m40_3V,5e+07,neg,discharged,0.16500,pass,4.508e-05,95f5ac998b35003e86b32d9463871c1d87ac762e9f2812aaae26a89e9893009e,OUT,NA,1,0,0,encloses,38.945,0.002,39.107,24,0
+mos_fs_res_wcs_cap_wcs_m40_3V,5e+07,pos,charged,0.33010,pass,4.508e-05,e2b9abee081f2fdf5bae41b895b94a2452e89b5e88428aa68bf9727f8a7145a0,IN,NA,1,0,0,encloses,21.816,0.000,21.738,24,0
+mos_fs_res_wcs_cap_wcs_m40_3V,5e+07,pos,discharged,0.16500,pass,4.508e-05,daf7ea2d0cb3a0cc43d472e9a8e1bc54809dcf69b813dbc62cdc9e07b705b342,OUT,NA,1,0,0,encloses,40.519,0.002,40.701,24,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,2.44e+07,neg,charged,0.32540,pass,5.016393442622951e-05,3e8c52d36ec1220c5b54075ce6728dbad19736b657ff325a2af379f3d9d58d12,IN,NA,1,0,0,encloses,26.678,0.246,26.623,52,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,2.44e+07,pos,charged,0.32540,pass,5.016393442622951e-05,90cc463234b1d0012a7e63334d78847e034ea41e4098d792ef40ae68946c61de,IN,NA,1,0,0,encloses,26.316,0.336,26.261,52,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29260,pass,6.114285714285714e-05,461956499ff3963d99d63e39aae0ce5bec90e13ac0454ed3b733dabd1cb7d376,IN,NA,2,0,0,encloses,58.315,1.655,57.988,134,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29750,pass,6.114285714285714e-05,ffdabcb2a6e6d9ef2610147d4de0a825fad9939e04b0c73d82f65d12b8316fb4,IN,NA,1,0,0,encloses,28.893,0.196,28.761,77,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29870,pass,6.114285714285714e-05,0a0a6422b6649bda78ef73465f0875af2fef80a80b45f772f3240e9aeb304638,IN,NA,1,0,0,encloses,11.316,0.024,11.231,333,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29990,pass,6.114285714285714e-05,c28211975ac3570f7a3ef46ed85dfd4f33b38db9bfdb6a27afd996c4cf6249fc,OUT,26,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29260,pass,6.114285714285714e-05,175491030ee5d993e4e659bba70644d953336f41b81bc87146503faa0feb516f,IN,NA,2,0,0,encloses,58.355,1.614,58.038,134,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29750,pass,6.114285714285714e-05,935efba99fb2795e80d523258ac84eabb401773360c1d7f01009ebd478b40822,IN,NA,1,0,0,encloses,28.721,0.193,28.588,77,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29870,pass,6.114285714285714e-05,f8477fd810a3b0aa315b5caac16e64f14ae12eaa363c7e51560bf261d1956394,IN,NA,1,0,0,encloses,11.293,0.235,11.002,335,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29990,pass,6.114285714285714e-05,80c37ebcad76ee64af69961c2281f86136c46cf0316bae1022957960b15408b4,OUT,25.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,5e+07,pos,charged,0.34280,pass,4.508e-05,a086df6a0baaec3f673732a4d86bfb86c193bfe1e571ee04e7d7195f273eddb9,IN,NA,1,0,0,encloses,18.050,0.000,17.989,27,0
+mos_fs_res_wcs_cap_wcs_m40_3p3V,5e+07,pos,discharged,0.17510,pass,4.508e-05,c0462face45690bdadc292b33bbb9b119b1d493688ee4dda5aaaca3fc38156fa,OUT,NA,1,0,0,encloses,42.235,0.001,42.422,24,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,2.44e+07,neg,charged,0.33310,pass,5.016393442622951e-05,df364f32a3d929114915d82ce1245e1d2c84411395b51834e8310337a8f3973e,IN,NA,1,0,0,encloses,24.090,0.489,23.549,56,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,2.44e+07,pos,charged,0.33310,pass,5.016393442622951e-05,e8b6bccfb62057ae5f14668b6743517519f86a441603b30168963ccedb02629e,IN,NA,1,0,0,encloses,22.406,0.347,22.358,52,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29480,pass,6.114285714285714e-05,1672e7b9813b9654a2b179af5c449ae5a5c0a10cad372c6b5f1e340c029472d8,IN,NA,2,0,0,encloses,58.337,0.797,58.084,143,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29970,pass,6.114285714285714e-05,83c5a9a24a134d0f9681b7e2d628e414949ae6e722d224da3f1b0b13a4a8f2b2,IN,NA,1,0,0,encloses,31.649,0.182,31.523,83,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30090,pass,6.114285714285714e-05,9ef745bcca4a12a245cd0ddc9b31ea34cc777b1a6cd35cd67ec71057bb389086,IN,NA,1,0,0,encloses,13.744,1.242,12.444,353,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30220,pass,6.114285714285714e-05,6fa90b8eb628d74f452f2be08a2a15e15f19582942458dbd0b3b2c08ca0b5655,OUT,23.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29480,pass,6.114285714285714e-05,ac96062e11a86a7116396f07a01c2a83ace5f1f71496b78072d385f6dbc10655,IN,NA,2,0,0,encloses,58.355,1.227,58.108,142,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29970,pass,6.114285714285714e-05,b647c1dd10a5b9789cdb9f0ff047fe2cf4fa915da2b4875abc29994814741db5,IN,NA,1,0,0,encloses,31.080,0.179,30.956,83,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30090,pass,6.114285714285714e-05,e0112b6c5bbeb16d15df8064e0a4e269a41eb46a23fd44e5b237613f5d1a0b64,IN,NA,1,0,0,encloses,12.446,0.182,12.359,335,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30220,pass,6.114285714285714e-05,569d57d26c549dc66d0498cb488d14266364a5f9b432ce889a2bf7fde733cc0e,OUT,22.57,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35450,pass,4.508e-05,05c2d4c6cce66c19ee00e4e3f9ca4f7ceefccfecb10f19477f5d17669bdc51bb,IN,NA,2,0,0,encloses,11.308,0.000,11.332,27,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35450,pass,4.508e-05,872121031c43b9f826d113971a4362486e49168920d54439434a78dd1db9ad0d,IN,NA,2,0,0,encloses,15.436,0.000,15.421,27,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35800,pass,4.508e-05,7b08ed7f86f40c919903a801767d7dfdb6e3b7793868b80c388ccd1e9df0c16f,IN,NA,1,0,0,encloses,3.516,0.000,3.641,48,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35450,pass,4.508e-05,03d4913f352d7e23dd1aad29f5d637447c82e1265cf1ef433f36895d8b574fc5,IN,NA,2,0,0,encloses,13.679,0.026,13.657,57,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35450,pass,4.508e-05,182bc166cdbf205b0fe35b0412d137a02fbbe4c186bce7a1d6bd165b7090ba6d,IN,NA,2,0,0,encloses,13.656,0.000,13.661,57,0
+mos_fs_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35800,pass,4.508e-05,ada92feb30f8ce9dee660d4d306bd53949b3b36cba9e5ad4843da6009b980371,IN,NA,1,0,0,inside start did not move away,1.687,0.000,1.845,0,0
+mos_sf_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27660,pass,0.00010114285714285714,4409fdd5c55b4575acc94cec1206cca01012858cd5761a5a9f6478f955b9ae05,IN,NA,2,0,0,encloses,48.848,0.086,48.745,321,0
+mos_sf_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27660,pass,6.114285714285714e-05,7bcac879dab82e36ecacc37c9058d9f8922487f64a8beb6782eb0d7897b484a8,IN,NA,2,0,0,encloses,47.987,0.947,47.591,111,0
+mos_sf_res_bcs_cap_bcs_125_3V,3.5e+06,neg,discharged,0.17710,pass,6.114285714285714e-05,b2e3903726995235bff2087aaa29c214ff51bfc36a1c0173aed8ea99db3302ff,OUT,NA,2,0,0,encloses,56.292,0.961,57.184,156,0
+mos_sf_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27660,pass,0.00010114285714285714,2f2174b28bc97cc4e2ebd001c3485031436af478eaa808c0bba60015b7264d88,IN,NA,2,0,0,encloses,48.648,0.075,48.545,323,0
+mos_sf_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27660,pass,6.114285714285714e-05,2e52c3959e981e923d662d76a9bcfe5c7889a65c6e41e768216c45b3b3a5fb5f,IN,NA,2,0,0,encloses,47.919,0.803,47.567,114,0
+mos_sf_res_bcs_cap_bcs_125_3V,3.5e+06,pos,discharged,0.17710,pass,6.114285714285714e-05,c862ca0540f69310ecb5ec4c97354d3d0ac2af700fed9126103472af58a7e4fe,OUT,NA,2,0,1,encloses,55.982,0.830,56.882,158,0
+mos_sf_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,charged,0.27770,pass,6.114285714285714e-05,72fb3306ee2da2a219da09f12ee94a8ef5823c1372a838cb27c7355f577dd3a3,IN,NA,1,0,0,encloses,56.097,2.737,55.615,14,0
+mos_sf_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,discharged,0.17790,pass,6.114285714285714e-05,aceea9553ea58ed4ce2b420152f4d7a399c94783829c0b9ca14ac4a91ebfa87e,OUT,NA,2,0,0,encloses,56.043,0.894,56.896,146,0
+mos_sf_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,charged,0.27770,pass,6.114285714285714e-05,08548a1d2812144f4d1b5abf8983b601bfc89aab748fc65e764830ed854e68fb,IN,NA,1,0,0,encloses,56.049,2.863,55.551,13,0
+mos_sf_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,discharged,0.17790,pass,6.114285714285714e-05,69d458ba1ca0862092fe5255638da5d7dcec1c35137913da44a05c3444cefd70,OUT,NA,2,0,0,encloses,55.976,0.754,56.838,146,0
+mos_sf_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,charged,0.27860,pass,6.114285714285714e-05,2680a906b6b351dc1e590d0b571dbb6ccd6cf2ebb03ebd6b1195ed1e7f585697,IN,NA,2,0,0,encloses,59.426,1.962,58.895,133,0
+mos_sf_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,discharged,0.17880,pass,6.114285714285714e-05,45bb916008c02b7abc7cc9a060cc763a558e4d5d10d0a988975e0a8aa43aa159,OUT,NA,2,0,0,encloses,55.767,0.367,56.576,148,0
+mos_sf_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,charged,0.27860,pass,6.114285714285714e-05,cfe939873e268f7e98b0a7b4b0037e8ad530e303cc664c1148848a2ed0e03848,IN,NA,2,0,0,encloses,59.522,1.016,58.987,138,0
+mos_sf_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,discharged,0.17880,pass,6.114285714285714e-05,828ddfa9f96fd0f4c3fc30390938457b072f42c1c3888ec0b4286f9ea20bfbf6,OUT,NA,2,0,0,encloses,55.667,1.359,56.512,143,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27560,pass,0.00010114285714285714,635c2afad3e993a0c6533724174232c0d3dedf1c028ac4786c5c95b57edca4df,IN,NA,2,0,0,encloses,45.044,2.456,44.865,34,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27560,pass,6.114285714285714e-05,1c2173d5b12f30833848b6c445e06bb590c9f63ec5319969cf96a9bc9f484f18,IN,NA,2,0,0,copies still apart,42.030,15.891,41.265,0,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27960,pass,6.114285714285714e-05,94188a4d64040fa30eb3308d5546f4abe59f5d0fc3609f707b7e684234d9361a,IN,NA,1,0,0,encloses,57.120,1.478,56.892,23,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28440,pass,6.114285714285714e-05,ef35607f70e08220a4b8e98e91c1ccf4a7225a5865c6c15c1e41cbe83af84c4d,IN,NA,1,0,0,encloses,16.259,0.032,16.113,84,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27560,pass,0.00010114285714285714,bed7ff61f7a2607a31cc1413b58b1b26bdcb64e3e8422ef51c995724baa4caf0,IN,NA,2,0,0,encloses,44.663,2.505,44.486,32,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27560,pass,6.114285714285714e-05,554470217ee4995de4dbbdabbdc53e62c90227f9b1bbd360e161c65072b451b1,IN,NA,2,0,0,copies still apart,41.675,16.233,40.917,0,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27960,pass,6.114285714285714e-05,7d0cb8a9970cc86b63d9da6481a19079118fa8ffa594c93098aba9d88b924124,IN,NA,1,0,0,encloses,56.908,1.745,56.688,22,0
+mos_sf_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28440,pass,6.114285714285714e-05,653bd31f7112a4029ef413c97ff87a484951dcc255c92dcd9c1e7806402a412d,IN,NA,1,0,0,encloses,15.632,0.030,15.491,84,0
+mos_sf_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.27700,pass,6.114285714285714e-05,341685ce5208cb09f028e9a514c45fe6de830eea7c019afc7883221a4dc7031c,IN,NA,1,0,0,encloses,58.162,1.702,57.708,45,0
+mos_sf_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28100,aborted,6.114285714285714e-05,ebf3e5a361edfba457307a88cd3c47ee4f93494c78d1f646cdee91865f8b9ccb,NA,NA,2,NA,0,inside run incomplete,NA,NA,NA,NA,NA
+mos_sf_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28590,pass,6.114285714285714e-05,eecbb3e86f41c553188506c635a92b920c20d4b86197b8e8ba2903993d33ee7b,IN,NA,1,0,0,encloses,13.535,0.019,13.417,90,0
+mos_sf_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.27700,pass,6.114285714285714e-05,422934b4c22c60a8cacf401e81276ad0e86008d313a16702c8409ef97a12d983,IN,NA,1,0,0,encloses,58.146,1.741,57.695,44,0
+mos_sf_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28100,pass,6.114285714285714e-05,8e2840cbf2195a3aa464ef6ec016a0218456c27435bc29b45c735bbd9db86cbe,IN,NA,2,0,0,encloses,59.249,0.781,58.865,146,0
+mos_sf_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28590,pass,6.114285714285714e-05,dce91a82b4961476637d158287125bc7a5c9bb384c45ea0bc6c630db5b56a39e,IN,NA,1,0,0,encloses,13.100,0.021,12.984,90,0
+mos_sf_res_bcs_cap_bcs_m40_3p3V,3.5e+06,neg,charged,0.28420,pass,6.114285714285714e-05,d41dcaf9d3de9444d78454d9c56dce10d9f581707dc6a875075e7f24b4027cae,IN,NA,2,0,0,encloses,59.033,0.212,58.659,158,0
+mos_sf_res_bcs_cap_bcs_m40_3p3V,3.5e+06,neg,charged,0.28910,pass,6.114285714285714e-05,4b0b7673b2c7e69e7952cdeaa34398c18a9d279209587e5662562824abd16a6b,IN,NA,1,0,0,encloses,28.886,0.022,28.691,108,0
+mos_sf_res_bcs_cap_bcs_m40_3p3V,3.5e+06,pos,charged,0.28420,pass,6.114285714285714e-05,839135a3919302386e2e5ac095bca0e879e922c72c4c4c85062f4bfb82070da9,IN,NA,2,0,0,encloses,59.070,0.120,58.688,158,0
+mos_sf_res_bcs_cap_bcs_m40_3p3V,3.5e+06,pos,charged,0.28910,pass,6.114285714285714e-05,71a6e84cd430de628263903e2bdc9553fb6bc3a4ade4442c2db8aab93cf0eea0,IN,NA,1,0,0,encloses,28.257,0.025,28.064,105,0
+mos_sf_res_bcs_cap_bcs_m40_3p3V,5e+07,pos,charged,0.29360,pass,4.508e-05,14d263893265e4bef5e6003db4d9fa4740d42092f4e2eb8f799283d4de0d1da5,IN,NA,1,0,0,encloses,46.416,0.000,46.344,30,0
+mos_sf_res_bcs_cap_bcs_m40_3p3V,5e+07,pos,discharged,0.16140,pass,4.508e-05,9971b033692c7a26c44d893c4304eaf3d1f92243d3610b47f981a5558c92a042,OUT,NA,1,0,0,encloses,60.455,0.000,60.823,27,0
+mos_sf_res_bcs_cap_bcs_m40_3p6V,3.5e+06,neg,charged,0.29080,pass,6.114285714285714e-05,d012b04fce7340c97bcddd967bb457285686e94437c2df5c52f1c668b78e670c,IN,NA,1,0,0,encloses,30.359,0.038,30.177,72,0
+mos_sf_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.28590,pass,6.114285714285714e-05,560c4bf88f73229149270741b22e7ad6cbc0c8f2fb9af57cd946b64d4e922484,IN,NA,2,0,0,encloses,59.148,0.063,58.643,168,0
+mos_sf_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.29080,aborted,6.114285714285714e-05,dd5b485488842352d133cd36ce90856c0299d7b83b67e00afe88de211869443e,NA,NA,1,NA,0,inside run incomplete,NA,NA,NA,NA,NA
+mos_sf_res_bcs_cap_bcs_m40_3p6V,5e+07,neg,charged,0.30150,pass,4.508e-05,4e00bcc88c2868380501401532d28fabe9f36e84fac3aac9fa8d42dcd817d831,IN,NA,1,0,0,encloses,48.368,0.000,48.278,30,0
+mos_sf_res_bcs_cap_bcs_m40_3p6V,5e+07,neg,discharged,0.16880,pass,4.508e-05,fbf4e89273480513e90e5faeafcc292f1929555d642d35650a8f2b0458b6a525,OUT,NA,1,0,0,encloses,60.575,0.000,60.934,27,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27420,pass,0.00010114285714285714,23d56d4b36413a64b184a5d1248e82786f756152b65ce336aec3e90b307d2292,IN,NA,2,0,0,copies still apart,20.593,35.826,20.386,0,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27420,pass,6.114285714285714e-05,c670c2f5407bad33baa65650e3b0e7615d3ecdde3d3faf94b27f032810614960,IN,NA,2,0,0,copies still apart,17.586,38.833,17.021,0,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27820,pass,0.00010114285714285714,2b107334194ede8a18ebc0657c233565ccf87f00b9f42e4f38f94461670fb6fe,IN,NA,2,0,0,encloses,48.851,0.076,48.642,333,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27820,pass,6.114285714285714e-05,770e41aef463b987ae7237965edb540f8160ab99fa7c4b192edd111a18ad8eaf,IN,NA,2,0,0,encloses,48.072,0.854,47.599,117,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,neg,discharged,0.17700,pass,6.114285714285714e-05,6e37e10cea40b5b8a80a774222e45d8b6558376d93d555fb71e48d58b0eb6be3,OUT,NA,2,0,1,encloses,55.702,2.097,56.144,78,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27420,pass,0.00010114285714285714,1ebc0d51da5d9883b5d95b278eaf556a06b25f10e58986243c0efe34410b7c4f,IN,NA,2,0,0,copies still apart,19.613,36.758,19.413,0,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27420,pass,6.114285714285714e-05,49afd4efd6af32108de35cf9161674bf4e798aa94359ad1b60909e0346ae605d,IN,NA,2,0,0,copies still apart,16.719,39.652,16.177,0,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27820,pass,0.00010114285714285714,b0774ec02bbeadf8a3de9f4b1af8ed0acdbf4dec358cd574900552d51941ba67,IN,NA,2,0,0,encloses,49.602,0.079,49.386,335,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27820,pass,6.114285714285714e-05,a1b4706b85373be76df58412021a97673c8ba510dffae9df86e98b650ba12a79,IN,NA,2,0,0,encloses,48.784,0.897,48.291,117,0
+mos_sf_res_typ_cap_typ_125_3V,3.5e+06,pos,discharged,0.17700,pass,6.114285714285714e-05,f83c03593d4405b771f33e8a738b9330603f75eef4915e3b69b7c350b2b14396,OUT,NA,2,0,1,encloses,55.012,2.754,55.455,73,0
+mos_sf_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.27540,pass,6.114285714285714e-05,9852fdd19420aa4424bc72aebbac53369b77100578bf68e367dba42cbb7c9af8,IN,NA,1,0,0,copies still apart,51.589,7.711,50.692,0,0
+mos_sf_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.27940,pass,6.114285714285714e-05,3f0794688afe3255f15cb1e28815571ec10ffa50ccb7da979158a2f0bdb40255,IN,NA,1,0,0,encloses,55.074,3.240,54.542,8,0
+mos_sf_res_typ_cap_typ_125_3p3V,3.5e+06,neg,discharged,0.17810,pass,6.114285714285714e-05,2adee7437f791f9f41aca95ce57163d970177165ee4bfe8b215f6fa7f70c58d8,OUT,NA,2,0,0,encloses,56.377,3.318,56.805,98,0
+mos_sf_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.27540,pass,0.00010114285714285714,0416076211b4921d0ce6a9d466a7d356ac7dad33cb39e53dacb5cb20ef71e39f,IN,NA,2,0,0,encloses,55.164,4.146,54.978,145,0
+mos_sf_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.27540,pass,6.114285714285714e-05,ce2696e155dbd55da0d5f649acf0a5a8257a29e44ec9089b5f2a3b019c81ab37,IN,NA,2,0,0,encloses,51.672,4.742,50.783,5,0
+mos_sf_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.27940,pass,6.114285714285714e-05,0c0e45cbe3a1d9bde120ef30c12a85f8edd705ba8e6afc2ddc28dd4055975845,IN,NA,1,0,0,encloses,54.759,3.586,54.228,8,0
+mos_sf_res_typ_cap_typ_125_3p3V,3.5e+06,pos,discharged,0.17810,pass,6.114285714285714e-05,043a204691807177b6f9a23a5c6e543aa0390549d75495f158823a0379a1e9fb,OUT,NA,2,0,0,encloses,56.370,2.804,56.810,102,0
+mos_sf_res_typ_cap_typ_125_3p6V,3.5e+06,neg,charged,0.28060,pass,6.114285714285714e-05,c0dd6faaa45feba9d920d5b0a7ea8cf2b5fd6df340b47048a78f824dbba11dd4,IN,NA,2,0,0,encloses,58.800,2.437,58.269,126,0
+mos_sf_res_typ_cap_typ_125_3p6V,3.5e+06,neg,discharged,0.17920,pass,6.114285714285714e-05,8aa1f9527ea8296e8f2bd4b12d68b7f467786c45747432279dce6db15c8a9f2c,OUT,NA,2,0,0,encloses,56.292,2.721,56.687,104,0
+mos_sf_res_typ_cap_typ_125_3p6V,3.5e+06,pos,charged,0.28060,pass,6.114285714285714e-05,6d55b2d9c53158f7d260cabee109d4a325c4e0ec269d12ffb2d61731d3a01dfc,IN,NA,2,0,0,encloses,58.866,1.943,58.339,131,0
+mos_sf_res_typ_cap_typ_125_3p6V,3.5e+06,pos,discharged,0.17920,pass,6.114285714285714e-05,60dfe4c7c072cc9c8efdbc6e99f90638dbdde850bb94ec1137c4c15122cd9053,OUT,NA,2,0,0,encloses,56.242,3.093,56.656,104,0
+mos_sf_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.27790,pass,6.114285714285714e-05,542bcac9237268e39a6c461e2008704664ec1970947671f4cdd2a6957478b21f,IN,NA,1,0,0,encloses,57.240,1.904,56.855,31,0
+mos_sf_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28190,pass,6.114285714285714e-05,c66d82fb519859b300f8b51ebc53a5fada0f73310e4cc0b4e01352f0180373a4,IN,NA,1,0,0,encloses,56.282,1.815,55.915,17,0
+mos_sf_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28680,pass,6.114285714285714e-05,31e2fc86c29d17b36bcbc4de104077a75e0613652afb5f4ac9969f26144d7b45,IN,NA,1,0,0,encloses,20.181,0.129,20.042,69,0
+mos_sf_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.27790,pass,6.114285714285714e-05,a2eb3e421784e3574baef95f856ee5c601ba287eaddad4afe1d616b2582810ab,IN,NA,1,0,0,encloses,57.316,1.856,56.924,32,0
+mos_sf_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28190,pass,6.114285714285714e-05,b5c282190dfa6c05d7d925687930743087a264eb68d2e6d7f3b8500acaf5afbc,IN,NA,1,0,0,encloses,55.496,2.649,55.127,14,0
+mos_sf_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28680,pass,6.114285714285714e-05,ebf5fb5abc7dc62cb744b75e9fc5253da270af0254ae2a8ef8239f428270c659,IN,NA,1,0,0,encloses,19.438,0.125,19.303,68,0
+mos_sf_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28360,pass,6.114285714285714e-05,550fa7867f12efebf509c5d0af437139fade8c78314547180468fe249c9d705b,IN,NA,2,0,0,encloses,58.749,0.130,58.282,141,0
+mos_sf_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28840,pass,6.114285714285714e-05,a99f3aaa936c16c1e47b70bffc695bd34469f354ffd7c6669c29632e3ec41083,IN,NA,1,0,0,encloses,22.764,0.110,22.624,78,0
+mos_sf_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28360,pass,6.114285714285714e-05,0186ab550b240ec63cb8c4fe4eb002bc74f2e79714aa514dd551e8b90167c082,IN,NA,2,0,0,encloses,58.747,1.265,58.277,136,0
+mos_sf_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28840,pass,6.114285714285714e-05,0e6a7f762b8b0ec79d09f372762187e75489478caf71383741533db6d2926dd8,IN,NA,1,0,0,encloses,22.089,0.108,21.952,78,0
+mos_sf_res_typ_cap_typ_27_3p6V,3.5e+06,neg,charged,0.29000,pass,6.114285714285714e-05,e3ca3a48439c48ec92baa827ea759c3ca658aed8f420dd1edf5f09dd80a73fcc,IN,NA,1,0,0,encloses,25.358,0.271,25.207,46,0
+mos_sf_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.28510,pass,6.114285714285714e-05,3e2424655afac6d5e1e4fa918bfe0c4b56b00d4c7bd8208e4a20aef3109752e0,IN,NA,2,0,0,encloses,58.879,0.757,58.430,148,0
+mos_sf_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.29000,pass,6.114285714285714e-05,31cab3f9a0a4cdebbc7f78f3fa013ba9d12e8ad3b6c0e06c836a98b9d8f21401,IN,NA,1,0,0,encloses,24.886,0.100,24.738,87,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28150,pass,6.114285714285714e-05,932d0556c75eec1ac0f29043c0edf82b7754ebc2cb4e8bee9ec037974a702c61,IN,NA,1,0,0,encloses,58.560,0.500,58.365,76,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28550,pass,6.114285714285714e-05,ecb54ccec91b026491a42047d61e88cd409e0a2e02d02d1aaa082dc8656fcdf6,IN,NA,1,0,0,encloses,56.700,1.766,56.394,26,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.29040,pass,6.114285714285714e-05,5b3ae389f7c05a3ccd0907b947a4d6dc23d43ada605f2e08bfc39d8dd16c874d,IN,NA,1,0,0,encloses,30.528,0.079,30.371,84,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,neg,discharged,0.17370,pass,6.114285714285714e-05,fca998d00fb8f8c3a5e0b726f794bfc2d48357f0fcef4e1690389d7b12020ee6,IN,8,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28150,pass,6.114285714285714e-05,2394af31fa5502a4055b5ea27d13d3fc46c54fee89fd17ed8df1b057eeba9a94,IN,NA,1,0,0,encloses,58.609,0.482,58.419,76,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28550,pass,6.114285714285714e-05,3024601dbb93d6735ef4add4d53cb222ece30545a8185cd2ec5bda46b97b92b6,IN,NA,1,0,0,encloses,56.923,1.564,56.610,27,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.29040,pass,6.114285714285714e-05,e9e2a39d19dfc49e4627f390101da1bbdb85bc36ce1bdd5ee7d4ca9ed94b1f06,IN,NA,1,0,0,encloses,30.079,0.220,29.906,83,0
+mos_sf_res_typ_cap_typ_m40_3V,3.5e+06,pos,discharged,0.17370,pass,6.114285714285714e-05,a7757549b06d5f450b81a12c4d1f4a9e32962f08623bed46ff5c349d3006dd78,IN,8,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.28760,pass,6.114285714285714e-05,a1b993b79397c7e58797ed502756657a9b6929cfbc7cd2fb80bb9e946881e6a3,IN,NA,2,0,0,encloses,58.678,0.836,58.239,146,0
+mos_sf_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.29250,pass,6.114285714285714e-05,b74d76b86ee8e0b7ab5c2165b9380f2a307cd32ff6fab2c3bcbda2ad1ae339c0,IN,NA,1,0,0,encloses,31.253,0.097,31.106,91,0
+mos_sf_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.28760,pass,6.114285714285714e-05,fee08f77a25a8448a58ac9a721599ef649db6b4d5ee2f2feaa957e6d9583fb32,IN,NA,2,0,0,encloses,58.721,0.697,58.284,147,0
+mos_sf_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.29250,pass,6.114285714285714e-05,bf6298ff633122948b0ce2b8792ca37879a03f363f52afd5a72b5cbad5d333cc,IN,NA,1,0,0,encloses,31.193,0.096,31.047,92,0
+mos_sf_res_typ_cap_typ_m40_3p6V,3.5e+06,neg,charged,0.28960,pass,6.114285714285714e-05,91604b3618c393d0a5acb44458288f2152306aeb15b01d7fc7c57e24e4652937,IN,NA,2,0,0,encloses,58.699,0.716,58.286,154,0
+mos_sf_res_typ_cap_typ_m40_3p6V,3.5e+06,neg,charged,0.29450,pass,6.114285714285714e-05,52bcd2850adeec7094862b288d22b75545c89bc435dc6e07647ee3b342a92453,IN,NA,1,0,0,encloses,33.682,0.088,33.531,99,0
+mos_sf_res_typ_cap_typ_m40_3p6V,3.5e+06,pos,charged,0.28960,pass,6.114285714285714e-05,965ba87d822244b0cb704072f977922365680323197641c4ca2bf1771fa1b0d8,IN,NA,2,0,0,encloses,58.740,0.576,58.333,156,0
+mos_sf_res_typ_cap_typ_m40_3p6V,3.5e+06,pos,charged,0.29450,pass,6.114285714285714e-05,dd78cfa97829b6d488938896fa7a92d1882a84784748a0c93b465325bda9e12b,IN,NA,1,0,0,encloses,33.405,0.089,33.254,98,0
+mos_sf_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27570,pass,0.00010114285714285714,6c4e5445b4ca3dbb2aa21d47fcd46257f8f211a03a1d83abbe5683f454bede21,IN,NA,2,0,0,encloses,49.904,1.443,49.773,89,0
+mos_sf_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27570,pass,6.114285714285714e-05,3a819227771ad67bd94d036c83597e5c8062d53c7e70bf8f44fc3edac9253202,IN,NA,2,0,0,encloses,47.129,4.218,46.399,3,0
+mos_sf_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27970,pass,0.00010114285714285714,41fb3de3048925c6ed598821add3ad9e2e155c7361a4b6e4c90af002a6a8f05d,IN,NA,2,0,0,encloses,46.144,0.118,45.943,301,0
+mos_sf_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27970,pass,6.114285714285714e-05,b7b1d3d3f4e590e431ef7f3c9fc4a7d10ee44da5b9525e50495b6c8c200d60c1,IN,NA,2,0,0,encloses,45.232,1.030,44.748,101,0
+mos_sf_res_wcs_cap_wcs_125_3V,3.5e+06,neg,discharged,0.17700,pass,6.114285714285714e-05,70c16031119ebce9b8fcf273deecdbead3552abbad90168dac94e59f4c76d6f6,OUT,NA,2,0,1,encloses,52.693,2.963,52.765,17,0
+mos_sf_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28450,pass,6.114285714285714e-05,f3e1932b16129c4d9c20584ce95f85652dd0668b57aabcb797a2057f7ac35dd6,OUT,53.43,1,1,0,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.27710,pass,6.114285714285714e-05,26a65ec6379fa3552945f5293828f0f5ff43f67401dde8a102823d28e83bb65c,IN,NA,1,0,0,copies still apart,66.806,7.915,66.067,0,0
+mos_sf_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.27710,pass,6.114285714285714e-05,01a6af67cdd0c6a0f88bdf502dfb8a1256d796de7b552357ba1a291a57b0c480,IN,NA,1,0,0,encloses,55.847,3.414,55.228,13,0
+mos_sf_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.28110,pass,6.114285714285714e-05,3fc9372f5e7125229b829afde0911eea725f2a17186d7c55bf9ce49ab9c18476,IN,NA,1,0,0,encloses,52.647,5.125,52.096,1,0
+mos_sf_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,discharged,0.17830,pass,6.114285714285714e-05,cc17f55747242491f9455728d0d8b12815a142034a2ffc8188c3d012f17a083d,OUT,NA,2,0,1,encloses,51.498,2.137,51.572,41,0
+mos_sf_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28250,pass,6.114285714285714e-05,0d6c988752087df961585d5a72399be6b03bed3c59219ca35317c5e9c2ac5a76,IN,NA,2,0,0,encloses,58.110,3.680,57.548,102,0
+mos_sf_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28730,pass,6.114285714285714e-05,f3707e3c5ae879671c6749222cec51bc1ee3af6598dbecc449fe551aaeef6ac3,IN,NA,1,0,0,encloses,3.394,0.157,3.355,15,0
+mos_sf_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.17960,pass,0.00010114285714285714,a2d6100de829d436529840bb2a88372f29431325b1e28227d291fbba282b17e5,OUT,NA,2,0,0,encloses,52.558,0.222,53.089,309,0
+mos_sf_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.17960,pass,6.114285714285714e-05,4d9ea3e2e953ef5617d666846178939ea95833955c39cda17a25e3e73a98b9e0,OUT,NA,2,0,0,encloses,50.971,1.809,51.028,86,0
+mos_sf_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,charged,0.28250,pass,6.114285714285714e-05,a053103038a8f92a6a8713208fa45ec7b9833749a12df9f6d5517bf8a486bccf,IN,NA,2,0,0,encloses,58.178,3.119,57.639,105,0
+mos_sf_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.17960,pass,0.00010114285714285714,485060bbe384009f030e32525288d71f1458638b52bb790cab217b446df7d5d1,OUT,NA,2,0,0,encloses,51.953,0.216,52.488,311,0
+mos_sf_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.17960,pass,6.114285714285714e-05,df99c9d1346f4a693137c92bca4a794342ccc0605bd4297ec0379db4e574a741,OUT,NA,2,0,0,encloses,50.398,1.771,50.466,87,0
+mos_sf_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28020,pass,6.114285714285714e-05,67600d75354df30b6c3143e19ee09a10092034d8f4369a51038ffafe9f2878d3,IN,NA,1,0,0,encloses,57.297,1.728,56.918,37,0
+mos_sf_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28420,pass,6.114285714285714e-05,31ab247ba948080a339e987463f4ce4bee2adca984936f6826fe63843a68f4d4,IN,NA,1,0,0,encloses,53.383,4.089,52.929,4,0
+mos_sf_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28910,pass,6.114285714285714e-05,ca0691229637ccc4e0d44a4e4a294c1f25ca3e65b155ada7bf3a11d0e60c6b88,IN,NA,1,0,0,encloses,19.759,0.351,19.616,46,0
+mos_sf_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28020,pass,6.114285714285714e-05,45f29fa3f2d2007943f83e4b09712f091050672fb514fa533688c915f1f3e3a9,IN,NA,1,0,0,encloses,57.327,1.720,56.950,37,0
+mos_sf_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28420,pass,0.00010114285714285714,fa109cef8c8f0b1037d18c2a545a9db670beb947128251031328e34d3c8770ef,IN,NA,2,0,0,encloses,53.187,4.320,52.969,386,0
+mos_sf_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28420,pass,6.114285714285714e-05,bd4053c617263f134a1336e05e876fb4e9174b5e9f7eec5933269b4dac65ec7a,IN,NA,2,0,0,encloses,52.538,4.970,52.085,137,0
+mos_sf_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28910,pass,6.114285714285714e-05,456f8b76a31b3897f3535c658e4b1cb60f7c9518e28624f9a9fa8a3d7d821d3c,IN,NA,1,0,0,encloses,18.975,0.343,18.836,45,0
+mos_sf_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.28600,pass,6.114285714285714e-05,b6334079037842d1aa69d3968f15ec58b4ced5247cf9e6f9816083911d067277,IN,NA,2,0,0,encloses,58.250,1.376,57.751,119,0
+mos_sf_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.29080,pass,6.114285714285714e-05,1f664ea2e958d04d8181b8eb5d0d682e03d0a2a41f941edefc3b74dbcc1ca00d,IN,NA,1,0,0,encloses,25.138,0.317,24.972,62,0
+mos_sf_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.28600,pass,6.114285714285714e-05,229162ee55f9f1ae8d903ea93171f01a346c1079cfd6fbdc43d53b478b4b6556,IN,NA,2,0,0,encloses,58.271,2.656,57.778,113,0
+mos_sf_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.29080,pass,6.114285714285714e-05,acee8b2f25ad63300ad46affb4ebaf5a3185266c7e6a71c9dc92ae2744acf48b,IN,NA,1,0,0,encloses,24.434,0.311,24.272,61,0
+mos_sf_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.28780,pass,6.114285714285714e-05,943e8e8826b5ebd6ebaa5e7a85ee717e0652ae81bebde4841fcc760ab210b14d,IN,NA,2,0,0,encloses,58.295,1.184,57.837,130,0
+mos_sf_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.29260,pass,6.114285714285714e-05,5b13964a1918e4e5b01e05d188633ecdcf0ae9e5f7dd3e4c2f5373b580bd0f72,IN,NA,1,0,0,encloses,29.146,0.297,28.958,72,0
+mos_sf_res_wcs_cap_wcs_27_3p6V,3.5e+06,pos,charged,0.28780,pass,6.114285714285714e-05,4bb172af13414e4f5d90f4533221eaf9054e89c7d914f18034c2965d6455ec17,IN,NA,2,0,0,encloses,58.315,2.015,57.860,127,0
+mos_sf_res_wcs_cap_wcs_27_3p6V,3.5e+06,pos,charged,0.29260,pass,6.114285714285714e-05,acc84479d4c7b49b755af980a452d608d8d22f480393b764e76f29e2dce4487c,IN,NA,1,0,0,encloses,28.747,0.295,28.561,70,0
+mos_sf_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,charged,0.30720,pass,5.016393442622951e-05,1f5a1c3260ca1b61df839f2f65f066968759932ea860a1ca0fff2954fd9b4282,IN,NA,1,0,0,encloses,27.765,0.477,27.722,52,0
+mos_sf_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,charged,0.31320,pass,5.016393442622951e-05,8ab071f059378941f9e37a1c07b3bb401264b909ae0ec74797dcbab394117517,IN,NA,1,0,0,copies still apart,2.665,0.338,2.667,0,0
+mos_sf_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,charged,0.30720,pass,5.016393442622951e-05,9fa0790d3ebe333c6d6ee2ed38c8b0b045549bb5273291fcf3fc4f070aed9a57,IN,NA,1,0,0,encloses,27.744,0.062,27.701,52,0
+mos_sf_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,charged,0.31320,pass,5.016393442622951e-05,f06958fefd1f8a650a1fc4a26a66de8ecb980c152b4a5054c971379ca1b3ca91,IN,NA,1,0,0,encloses,2.646,0.005,2.649,40,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.28450,pass,6.114285714285714e-05,a3102c921c7944ce35af76748cc4951bd35612361fcfc3f0bdb5308b00c2af1f,IN,NA,1,0,0,encloses,58.155,0.845,57.892,65,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.28850,pass,6.114285714285714e-05,dc062b3a08adf9d67f5a564c1d3cbb9c6d36a6f67cb82ddfe72f782faf8f2eaf,IN,NA,1,0,0,encloses,54.653,3.286,54.229,9,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29340,pass,6.114285714285714e-05,bf7c812894d8966ac4304d7461da90a47df4a0ea7c0f7fabf5638d8d969b1141,IN,NA,1,0,0,encloses,28.081,0.291,27.925,64,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29460,pass,6.114285714285714e-05,2d7bc18ac98b87aa8830ce811f2c0fe5f8c6a8548dd8256c3af2771d4eeb9fc8,IN,NA,1,0,0,encloses,12.114,0.178,12.022,316,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29590,pass,6.114285714285714e-05,b334b4f53c44ec999670f69c8b3c36edb9dca524b4dcfa49d91acf5d3606bdf5,OUT,28.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,discharged,0.17380,pass,6.114285714285714e-05,e37ec344a134b4bf723014c295561cc3aaa8d72ad428eb55cf77d262361cc319,IN,11.43,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.28450,pass,6.114285714285714e-05,6f761abe8a29ab9276e4d2cca3e926bace514aa7fec43d569dbe7e00afb40f64,IN,NA,1,0,0,encloses,55.925,2.229,55.671,22,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29590,pass,6.114285714285714e-05,ea5f84864908db6a5e85f6a1c674bf5af811938ed8c81fa001f17108f502aa4e,OUT,28,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,discharged,0.17380,pass,6.114285714285714e-05,07901ef663828b8ecbea39fe8e711c67a08b1e9f2c6ed253a4e7504f0e998136,IN,11.43,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29080,pass,6.114285714285714e-05,534c97bf0d405a2d890613ea40dd093d8402cb050f85264b66a7155e3e45c253,IN,NA,2,0,0,encloses,58.304,1.792,57.867,130,0
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29570,pass,6.114285714285714e-05,8e56bcc20dcd954ae95785f323fdb1239919c563f7a0d5cf688f4b2cfb081175,IN,NA,1,0,0,encloses,29.887,0.253,29.733,73,0
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29690,pass,6.114285714285714e-05,b93245f71cca5b6fe9f49449eae2aad228caa961ae2c0a1a75aa68197d333cc0,IN,NA,1,0,0,encloses,12.038,0.130,11.953,326,0
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29820,aborted,6.114285714285714e-05,61631d8ab2f274e4de5cfded7cebb172c06f72c6f111600369ad7e4f448f1daa,NA,NA,1,NA,1,inside run incomplete,NA,NA,NA,NA,NA
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,discharged,0.17640,pass,6.114285714285714e-05,ab452a0ac63a7d4b429e4f52efb0b136720f9bd27032be8e93bb97a0b9cbbc6c,IN,12,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29690,pass,6.114285714285714e-05,15976d7e90d6857a651b7c8d87addf4b51d554e962c66d2ce4772439a126c0d8,IN,NA,0,0,0,no completed far copy,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29820,pass,6.114285714285714e-05,514f6944d96fd8fda452a65eab84d224197beefe9ada15fa43f44dd278a381c4,OUT,24.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,discharged,0.17640,pass,6.114285714285714e-05,ecd8179d4e9caa07b777a62afe5a6968287e133181795eb4056662b8a0af9fdd,IN,12.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,2.44e+07,neg,charged,0.32220,pass,5.016393442622951e-05,3858c5a4ba313da00fd6f83931dd624944d2b98c0242ae6b887e42c2fe545aca,IN,NA,1,0,0,encloses,29.748,0.435,29.702,52,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,2.44e+07,pos,charged,0.32220,pass,5.016393442622951e-05,21139ab9f5db3274c9dca8ff06878263cd355d2bc9b63a8baea5ca0da0c00b89,IN,NA,1,0,0,encloses,29.572,0.262,29.528,52,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29310,pass,6.114285714285714e-05,43da42ddcd8ab4349b91109f557643b83e643291ffb0347cde0cc7c409a52284,IN,NA,2,0,0,encloses,58.325,1.452,57.968,138,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29800,pass,6.114285714285714e-05,954a62c52d21e04e724ef3c36f3f3d2433afeb84f3ebcfa9f1a5b594cbb29acf,IN,NA,1,0,0,encloses,31.970,0.225,31.809,82,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29920,pass,6.114285714285714e-05,5da55226b039274c6b842c78914508449f665241f2a53a3db7bfdad959ef9592,IN,NA,1,0,0,encloses,12.322,0.258,12.240,331,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30040,pass,6.114285714285714e-05,824c0983992dd72849dfc0d631e68f246de88d718e9e6e899713625b979a00a0,OUT,26,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29310,pass,6.114285714285714e-05,e4c3000cb91328c41dea5f1276310ccc923080dc7812d05138bbac710103bb67,IN,NA,2,0,0,encloses,58.327,1.319,57.970,138,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29800,pass,6.114285714285714e-05,5092d07a2ff1d342726910be276f7241998008e4ac77d9057c962046ef25ab24,IN,NA,1,0,0,encloses,31.820,0.231,31.655,82,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29920,pass,6.114285714285714e-05,a1ed7f278f4755030e8ea8c7b0d81bad18f681b7f59f20142dae1910bef8f23a,IN,NA,1,0,0,encloses,12.340,0.129,12.163,338,0
+mos_sf_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30040,pass,6.114285714285714e-05,fb53f02e34a528be89918a780bdc10d24095f75bda4b6bc4e9ba34f9bd47147d,OUT,25.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_bcs_cap_bcs_125_3V,2.44e+07,neg,charged,0.26040,pass,5.016393442622951e-05,9cb2133c45f7e69887b1ef5566e4178b7e7e1dce97b0e4c83168f610fec2668a,IN,NA,1,0,0,encloses,57.224,0.000,57.183,40,0
+mos_ss_res_bcs_cap_bcs_125_3V,2.44e+07,neg,charged,0.26120,pass,5.016393442622951e-05,17faab0730b4e2ee4d0e0a5e508682c781d31d94d0a3234e8e1075b56698b6ef,IN,NA,1,0,0,encloses,52.863,0.000,52.824,40,0
+mos_ss_res_bcs_cap_bcs_125_3V,2.44e+07,neg,charged,0.26440,pass,5.016393442622951e-05,bf18ed392e59b776c0d9d8e195450206230967d27c19e3f71da093d022a3a674,IN,NA,1,0,0,encloses,16.020,0.715,15.309,52,0
+mos_ss_res_bcs_cap_bcs_125_3V,2.44e+07,pos,charged,0.26040,pass,5.016393442622951e-05,02b9c89f4a6d4c08ffef7ba5480ed7d90222b604295402c79d2710bd20eacb06,IN,NA,1,0,0,encloses,57.280,0.000,57.244,40,0
+mos_ss_res_bcs_cap_bcs_125_3V,2.44e+07,pos,charged,0.26120,pass,5.016393442622951e-05,4bb3bb1beb9e6a3d80fbebd12b24e65c57817d32f0f36e0850e320cc0df734be,IN,NA,1,0,0,encloses,48.804,0.000,48.776,40,0
+mos_ss_res_bcs_cap_bcs_125_3V,2.44e+07,pos,charged,0.26440,pass,5.016393442622951e-05,8e40fd5e3e749acb7865dbdf5615a439d20f020d345e9227748e18f29b8927b2,IN,NA,1,0,0,encloses,11.540,0.032,11.549,48,0
+mos_ss_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27610,pass,0.00010114285714285714,fdec3b8b0959bf7548952990df95092d92d4931b97fda102fa1ae72aaf00a581,IN,NA,2,0,0,encloses,46.807,0.085,46.736,308,0
+mos_ss_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27610,pass,6.114285714285714e-05,d99128ceafe3983bbd4a53a64b162ae5dcd83ce406637aeae097f93a368f3788,IN,NA,2,0,0,encloses,46.047,0.845,45.719,108,0
+mos_ss_res_bcs_cap_bcs_125_3V,3.5e+06,neg,discharged,0.17660,pass,6.114285714285714e-05,56f1d3b9e0cbf8a812fb59f728c33b5e123d64ecec4e46d90feacdfac13aaa65,OUT,NA,2,0,1,encloses,55.978,1.000,56.871,139,0
+mos_ss_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27610,pass,0.00010114285714285714,359bb86cbc84ef01d1f940d5f97602439e76ece9d092f8c4b3ff506916fd6d3d,IN,NA,2,0,0,encloses,47.093,0.084,47.016,310,0
+mos_ss_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27610,pass,6.114285714285714e-05,d59bf2db353a59aac7c68a58bd265a7401d6312975a791123088de659f4d2cc9,IN,NA,2,0,0,encloses,46.325,0.853,45.986,108,0
+mos_ss_res_bcs_cap_bcs_125_3p3V,2.44e+07,neg,charged,0.26880,pass,5.016393442622951e-05,2693a29822fd7ced0bd4cb129b8c63680c3d909bb0f4ac146128ff297c289ff9,IN,NA,1,0,0,encloses,5.916,0.000,5.925,48,0
+mos_ss_res_bcs_cap_bcs_125_3p3V,2.44e+07,pos,charged,0.26880,pass,5.016393442622951e-05,43d0ff4f061a2591857c252230f28dccaa6c8cccef63374f0183ca9e4c5761d4,IN,NA,1,0,0,inside start did not move away,0.900,0.000,0.910,0,0
+mos_ss_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,charged,0.27720,pass,6.114285714285714e-05,7f0a03f78a0f31b2673e8e40bce484ae4a0f15a43e7a2600d356765b16ebfb8c,IN,NA,1,0,0,encloses,55.114,3.358,54.691,8,0
+mos_ss_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,discharged,0.17750,pass,6.114285714285714e-05,a15bfce961cb989d863c9740ac1020151c2ddeb8722b3acbc50f692f57b8ea73,OUT,NA,2,0,0,encloses,56.073,0.664,57.003,150,0
+mos_ss_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,charged,0.27720,pass,6.114285714285714e-05,f9dd2894c5021854d9658f4c96e8dcba070900c52180f3526edf9d79f4263771,IN,NA,1,0,0,encloses,55.547,3.009,55.112,11,0
+mos_ss_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,discharged,0.17750,pass,6.114285714285714e-05,66a856665b153f8156f88e3214ab2f2032338ac5cb55a69fedd8433b4eb4e1ca,OUT,NA,2,0,0,encloses,56.081,0.818,57.022,150,0
+mos_ss_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,charged,0.27670,pass,6.114285714285714e-05,b043eb664e1f1e2512813b7280e4ecc0c71096c69905b9d01a73ad24501b5b46,IN,NA,2,0,1,encloses,56.480,2.711,56.142,62,0
+mos_ss_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,charged,0.27820,pass,6.114285714285714e-05,c3862eed0c83b7299dcca4e0536e16e4210f383eb84b71f1708d4506702d89c3,IN,NA,3,0,0,encloses,59.214,1.676,58.723,208,0
+mos_ss_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,discharged,0.17830,pass,6.114285714285714e-05,f75ab61b8143f4b27c9c36636bfa2a68e9d5de6a282435f570b7badb993ef1a9,OUT,NA,2,0,0,encloses,55.867,1.022,56.756,145,0
+mos_ss_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,charged,0.27670,pass,6.114285714285714e-05,938c5d66244a169805984f4ce196bbbc892af409f6e77ee7b4df494f3c57cc39,IN,NA,2,0,1,encloses,56.444,2.837,56.111,60,0
+mos_ss_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,charged,0.27820,pass,6.114285714285714e-05,c8e679e70111b8771e37069e408b8877d8669a1dda97e583dde7b91d4e4f0815,IN,NA,2,0,0,encloses,60.021,1.886,59.508,133,0
+mos_ss_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,discharged,0.17830,pass,6.114285714285714e-05,7e88b74b6b664415e9fa447c2cbd8ac27474f2e499a798a6497142d591f9ab59,OUT,NA,2,0,0,encloses,55.795,0.699,56.706,147,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27480,pass,0.00010114285714285714,1bc59613c5f07ca881f5e2818eadeb01f026b1098e2d3c4f60276433402ee23a,IN,NA,2,0,0,copies still apart,32.607,24.056,32.418,0,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27480,pass,6.114285714285714e-05,7189465e891b04a92402c80934e4220ae6905e52c7ac1603c172162ebea0f13d,IN,NA,2,0,0,copies still apart,29.562,27.101,28.872,0,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27880,pass,6.114285714285714e-05,9f8f0859ca2a9b01214002c109d279d0f4b087101a6eba47714b52dc9390adce,IN,NA,1,0,0,encloses,56.190,2.086,56.016,17,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28360,pass,6.114285714285714e-05,c016286f3f8e567401bce38697b09972d95b267819a9c9db41a77956f7cd7554,IN,NA,1,0,0,encloses,20.454,0.046,20.283,84,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27480,pass,0.00010114285714285714,0340c285ec55c7974a78c8ae4f557f6bf02a32977fae50b9c0f708aaf7b4c5a9,IN,NA,2,0,0,copies still apart,31.903,24.716,31.725,0,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27480,pass,6.114285714285714e-05,0607881b81bfa5ce99a34d5b69771a7e5c8a729b84482f9bd70654e2321a6345,IN,NA,2,0,0,copies still apart,29.021,27.599,28.364,0,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27880,pass,6.114285714285714e-05,1729d32b11c1228936f41eeb52db0ba1cbfae6f2556d45174875a71e259489fd,IN,NA,1,0,0,encloses,56.194,2.134,56.018,17,0
+mos_ss_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28360,pass,6.114285714285714e-05,85b8b722530342869d2a706ddfb08985ca6182baa8edff393fe13efe35929532,IN,NA,1,0,0,encloses,19.370,0.036,19.211,84,0
+mos_ss_res_bcs_cap_bcs_27_3V,5e+07,neg,charged,0.26570,pass,4.508e-05,36dd565ec6c7342eb635001fa02dbeb7093f5ef38ae1caa9cdcbb1ed2bbb176f,IN,NA,2,0,1,encloses,57.925,0.000,57.879,63,0
+mos_ss_res_bcs_cap_bcs_27_3V,5e+07,neg,charged,0.27550,pass,4.508e-05,a30b408cc08d52f28e26a86e9588f7b5c75a88f4881167f1d9bc2640b03808f2,IN,NA,1,0,0,inside start did not move away,1.582,0.000,1.588,0,0
+mos_ss_res_bcs_cap_bcs_27_3V,5e+07,neg,discharged,0.14820,pass,4.508e-05,e4f5e949420c295c1cc58fba3f034fbfde5bc5a56346f84a61a6d6d6012eb791,OUT,NA,2,0,1,encloses,60.756,0.001,61.037,63,0
+mos_ss_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.27630,pass,6.114285714285714e-05,16d9aa24a5a0d8ab49afd714df5c6b1572ddaa50c57ca5b75fa238e1a3ad37a3,IN,NA,1,0,0,encloses,57.448,2.212,56.944,30,0
+mos_ss_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28030,pass,6.114285714285714e-05,ae28c8691b87beabc47fd0b0dd0c256040ae5f892e03f22ffeb53718f851f6a7,IN,NA,2,0,0,encloses,59.070,0.307,58.788,147,0
+mos_ss_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28520,pass,6.114285714285714e-05,3728060b6d9fdeb8b2cf310b11dd9c3a1742e166ac1daa2381fddf74c7340709,IN,NA,1,0,0,encloses,16.203,0.025,16.076,90,0
+mos_ss_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.27630,pass,6.114285714285714e-05,80eb1f94d0bf898c5a60c75fc3780dd652d2ba48a921345c4024ced750f7d498,IN,NA,1,0,0,encloses,57.447,2.261,56.968,31,0
+mos_ss_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28030,pass,6.114285714285714e-05,2e6a4f8914868b1b59a6451b49f97afdd4a3cb881bee6c0a8411853051f95f1e,IN,NA,2,0,0,encloses,59.120,0.042,58.826,149,0
+mos_ss_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28520,pass,6.114285714285714e-05,dbf9e4b21c148c7148380a272f150392a15bb6791cb64d9b5e25750aeb907f66,IN,NA,1,0,0,encloses,15.402,0.027,15.277,90,0
+mos_ss_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28170,pass,6.114285714285714e-05,820edf22a58dc22b5661063923cb1a65a6006db54299a8b42cdf8ff41ae7d4f1,IN,NA,2,0,0,encloses,59.180,1.073,58.752,156,0
+mos_ss_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28650,pass,6.114285714285714e-05,7d13f4d0234c2e2d75a96afae7b38111c94f6f0ff7cd2c4f8befa7ece92bb74f,IN,NA,1,0,0,encloses,16.864,0.019,16.745,96,0
+mos_ss_res_bcs_cap_bcs_27_3p6V,3.5e+06,pos,charged,0.27770,pass,6.114285714285714e-05,2d68dea0c9fbf6073d8d7b3230fa90d98d76527afaa424dc7ff34c5d4b0e0164,IN,NA,1,0,1,encloses,57.056,0.976,56.791,50,0
+mos_ss_res_bcs_cap_bcs_m40_3V,2.44e+07,neg,charged,0.28230,pass,5.016393442622951e-05,0442a469ab8ae438eee5e73fa95d7c91a393ed37f569703de634a53a8b82386d,IN,NA,1,0,0,encloses,62.773,0.000,62.671,40,0
+mos_ss_res_bcs_cap_bcs_m40_3V,2.44e+07,neg,discharged,0.16560,pass,5.016393442622951e-05,564fd7bd393717cba4097860df4ba9806626061e7f22c52dda7ddedc920b3a9c,OUT,NA,1,0,0,encloses,56.873,0.002,57.371,36,0
+mos_ss_res_bcs_cap_bcs_m40_3V,2.44e+07,pos,charged,0.28230,pass,5.016393442622951e-05,66a13dcc11b1dd55b478e1634c2ab3774a1f6108832c0fbd81285f268855a48f,IN,NA,1,0,0,encloses,55.074,0.000,54.988,36,0
+mos_ss_res_bcs_cap_bcs_m40_3V,2.44e+07,pos,discharged,0.16560,pass,5.016393442622951e-05,0ef6e4bfb33c0dabeea6a4cd4c8425b7a9925c91e3eb0d8a533409e5c5fa80a6,OUT,NA,1,0,0,encloses,63.946,0.002,64.520,36,0
+mos_ss_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,discharged,0.17290,pass,6.114285714285714e-05,646d0a85ab57a730f254bbd74b3f2b550d65209207a880b0bcddf30655b07eed,IN,5.429,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,discharged,0.17290,pass,6.114285714285714e-05,50f3678c333c45441f75f9279d8225b91e4959d26dee8184e2de6a959c2fc55b,IN,5.429,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_bcs_cap_bcs_m40_3p3V,3.5e+06,neg,charged,0.28830,pass,6.114285714285714e-05,f0e48ecd3093ae18fb820ce5dfd24d5a6a785142e87046ebca544b6876465706,IN,NA,1,0,0,encloses,31.244,0.060,31.050,65,0
+mos_ss_res_bcs_cap_bcs_m40_3p3V,3.5e+06,pos,charged,0.28340,pass,6.114285714285714e-05,8e32d0e21e2db41089711cdd8df74fc7fdb122184120f55fc334d5e9a74842aa,IN,NA,3,0,0,encloses,58.979,0.266,58.716,265,0
+mos_ss_res_bcs_cap_bcs_m40_3p3V,3.5e+06,pos,charged,0.28830,pass,6.114285714285714e-05,4c2c2c14bcc5fd860335d1d1f2022a799d158bc467825390e1e465c6acdc3d0b,IN,NA,1,0,0,encloses,29.850,0.028,29.663,108,0
+mos_ss_res_bcs_cap_bcs_m40_3p3V,5e+07,neg,charged,0.29350,pass,4.508e-05,f9c6493870b09cc3a41d97f9542675de231ff6ac301f5aee9f8628b7cc519e01,IN,NA,1,0,0,encloses,44.535,0.000,44.456,30,0
+mos_ss_res_bcs_cap_bcs_m40_3p3V,5e+07,neg,discharged,0.16160,pass,4.508e-05,4e1b15ad5bc4f311f70e5e3d570770c5dd3de992dcd56fad202fce0602a364ee,OUT,NA,1,0,0,encloses,60.597,0.000,60.943,27,0
+mos_ss_res_bcs_cap_bcs_m40_3p6V,3.5e+06,neg,charged,0.28500,pass,6.114285714285714e-05,5f586585ee638964c7417e4ccd353d36d1e6fd7b5ef56c8e8415bf72571181bf,IN,NA,2,0,0,encloses,58.958,0.632,58.527,164,0
+mos_ss_res_bcs_cap_bcs_m40_3p6V,3.5e+06,neg,charged,0.28990,pass,6.114285714285714e-05,593bb4b5729dbbc3152db3a8e063697a157066ec19e1920394461a637079aff5,IN,NA,1,0,0,encloses,33.023,0.041,32.853,113,0
+mos_ss_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.28500,pass,6.114285714285714e-05,cdfde19c6bb0242fd6affb5d110c926d19644a6f45ed30f5ca6d76b713ffc0da,IN,NA,2,0,0,encloses,59.046,0.955,58.633,161,0
+mos_ss_res_bcs_cap_bcs_m40_3p6V,3.5e+06,pos,charged,0.28990,pass,6.114285714285714e-05,9d99d3fa7a0df584e67f12a2cd1de7cf334670503de5bec16769a13a7da6858d,IN,NA,1,0,0,encloses,32.378,0.025,32.221,114,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27360,pass,0.00010114285714285714,f9e3ca3417fe78d7e2810d2ba5051c919ff8762355503cdfc8edd1084447e82d,IN,NA,2,0,0,copies still apart,9.640,46.105,9.522,0,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27360,pass,6.114285714285714e-05,56f2a524dfda9a3053a81805c70f886cab9ebdda73c81a471f3f082185a08350,IN,NA,2,0,0,copies still apart,8.023,47.722,7.735,0,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27760,pass,0.00010114285714285714,72c307069537ed70ec6ec273c581bce6d94fa4637f2300d5cc5a9ba68b31c96f,IN,NA,2,0,0,encloses,48.124,0.096,47.967,321,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27760,pass,6.114285714285714e-05,abae58fbc3f239817b90194571a0df92cc053abbdf8a1ac2c1602f43c8920e5d,IN,NA,2,0,0,encloses,47.260,0.960,46.886,112,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.28240,pass,6.114285714285714e-05,734e0854222a93b085aeb366e3a014a93d14847d917517cca50c778325d144d5,OUT,41.43,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,neg,discharged,0.17650,pass,6.114285714285714e-05,625dae9b99aaae945801de680370bfef74f30aa9b905365a68a3687fc6188ee1,OUT,NA,2,0,1,encloses,54.413,3.469,54.877,49,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27360,pass,0.00010114285714285714,2b37ff7edceb0de74d5218065be185b78dbe5e4a6c4ce8f30174ed552f1456fd,IN,NA,2,0,0,copies still apart,8.996,46.700,8.888,0,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27360,pass,6.114285714285714e-05,45a89ab580be6b44b2c6028b37ca8360492462115b8c06dc8f0776310a6ef0b4,IN,NA,2,0,0,copies still apart,7.500,48.196,7.232,0,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27760,pass,0.00010114285714285714,56cf2fb3ab992667554d7c549b97c571536298593e9bac6e9862d9a9933ddb39,IN,NA,2,0,0,encloses,47.822,0.089,47.664,320,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27760,pass,6.114285714285714e-05,0e136d3338167857d49fe1e0a27508cbd042cbe1d6e66a236bf0e44e723e4501,IN,NA,2,0,0,encloses,47.007,0.904,46.581,111,0
+mos_ss_res_typ_cap_typ_125_3V,3.5e+06,pos,discharged,0.17650,pass,6.114285714285714e-05,4ea805bafd0aa8588d62e7a31f2f021016806f4a9a4b98ea007e727b61a50931,OUT,NA,2,0,1,encloses,54.938,2.895,55.411,52,0
+mos_ss_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.27500,pass,6.114285714285714e-05,3a5e2b6c94176ee4a2bd5a3ccaa00b2266301ceae2731e94f3c78e888672b76f,IN,NA,1,0,0,copies still apart,51.118,7.896,50.261,0,0
+mos_ss_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.27900,pass,6.114285714285714e-05,9507edbd858d01dbb0e4f02723b991fd84214700644bb3664cdcc5f2d8ac666c,IN,NA,1,0,0,encloses,53.792,4.274,53.294,3,0
+mos_ss_res_typ_cap_typ_125_3p3V,3.5e+06,neg,discharged,0.17760,pass,6.114285714285714e-05,44bea465d2f7204378c6bc373539b9383f7961c02d6723dceea0e57de3fbe964,OUT,NA,2,0,1,encloses,55.311,2.324,55.800,104,0
+mos_ss_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.27500,pass,6.114285714285714e-05,9f8a3920ad89eca06b0f8cccd72172f93095bb555a7f3b4cd54f0c9ab342c51f,IN,NA,1,0,0,copies still apart,51.282,7.811,50.428,0,0
+mos_ss_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.27900,pass,6.114285714285714e-05,45c1b63650b72ccf659aec55c5fddb733873b26d00b438e8ad8cbb134c9c86a2,IN,NA,1,0,0,encloses,54.446,3.685,53.937,6,0
+mos_ss_res_typ_cap_typ_125_3p3V,3.5e+06,pos,discharged,0.17760,pass,6.114285714285714e-05,1fd158a541fb89ee060d5a9cba0e6a8bd2c27de6d553de2fd73b08690a96f4c4,OUT,NA,2,0,1,encloses,54.722,2.846,55.217,102,0
+mos_ss_res_typ_cap_typ_125_3p6V,3.5e+06,neg,charged,0.28020,pass,6.114285714285714e-05,6f27f3a564f6ae7a89f621b3722a50651843640b580723253d4cb52d87c9b735,IN,NA,2,0,0,encloses,58.550,1.757,58.017,126,0
+mos_ss_res_typ_cap_typ_125_3p6V,3.5e+06,neg,discharged,0.17870,pass,6.114285714285714e-05,2c96475d561660b038f2b9f2eb0fbacb285449fca852f413c12c1c5fdbf44277,OUT,NA,2,0,0,encloses,56.326,3.376,56.815,102,0
+mos_ss_res_typ_cap_typ_125_3p6V,3.5e+06,pos,charged,0.28020,pass,6.114285714285714e-05,1079cbbf84c013874ac791aed4eb56f6b533ca851ee242db449469dc3a21539f,IN,NA,2,0,0,encloses,58.644,2.021,58.126,124,0
+mos_ss_res_typ_cap_typ_125_3p6V,3.5e+06,pos,discharged,0.17870,pass,6.114285714285714e-05,465f6a5cefd3bb42d85949c07c94078222e7ce0c827224c2d13237f3b81a310a,OUT,NA,2,0,0,encloses,56.306,3.053,56.808,105,0
+mos_ss_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.27710,pass,6.114285714285714e-05,be90e8413cb9f18b81db67272877f80871c994323b6c9d0fdb6d7462b6f083fe,IN,NA,1,0,0,encloses,56.525,2.412,56.114,22,0
+mos_ss_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28110,pass,6.114285714285714e-05,1ba7123d21b3c688ad824d803fc3153fc583d7083be8f3215955559c0def8c56,IN,NA,1,0,0,encloses,54.702,3.189,54.421,10,0
+mos_ss_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28600,pass,6.114285714285714e-05,5096cc6d9da8d0a292586200f71e49c37d4bc0d247e0ea7564d031830f5285ee,IN,NA,1,0,0,encloses,23.225,0.156,23.066,69,0
+mos_ss_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.27710,pass,6.114285714285714e-05,44edf0f9808ad497e1525e9479bed5ab21a67483427ac4f5acfab32cb40c1f3f,IN,NA,1,0,0,encloses,56.566,2.415,56.157,22,0
+mos_ss_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28110,pass,6.114285714285714e-05,91f1d376cf2ebaf62e617a11516a27ac966fe20f68bfababd929c508083b382d,IN,NA,1,0,0,encloses,54.691,3.245,54.407,10,0
+mos_ss_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28600,pass,6.114285714285714e-05,2f35b83b2be40e4117598ec7d2cd54dbd590ff008f268e153e197580cc309f51,IN,NA,1,0,0,encloses,22.582,0.152,22.427,68,0
+mos_ss_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.27890,pass,6.114285714285714e-05,2733c4e0821751be2e6ec38d14447e04b84b874a3e809536bb5ca42cde6851a5,IN,NA,1,0,0,encloses,58.429,0.810,58.159,71,0
+mos_ss_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28290,pass,6.114285714285714e-05,cb58411e0aeb0fe85715ac15d648e26b6f277beb5d097d5d44874478c9f3e86b,IN,NA,2,0,0,encloses,58.650,1.440,58.238,134,0
+mos_ss_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28780,pass,6.114285714285714e-05,ff8ed20f2a03470ce2c824c19cca20d33c653d5172e41fd3696a61e9174ec708,IN,NA,1,0,0,encloses,22.098,0.115,21.971,77,0
+mos_ss_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.27890,pass,6.114285714285714e-05,f09887d556e4d749b861e80850948871eaaf53f13657e34302ab8ebc5f5c9217,IN,NA,1,0,0,encloses,58.390,0.884,58.102,71,0
+mos_ss_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28290,pass,6.114285714285714e-05,b5740f180607b740e49e337b29b96a6768071b51949fccb7acabca841d73717b,IN,NA,2,0,0,encloses,58.682,0.701,58.256,135,0
+mos_ss_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28780,pass,6.114285714285714e-05,a48216f9837ef821099fba26fa42909d509a3e878bfd6f863a698e45501652d2,IN,NA,1,0,0,encloses,21.326,0.111,21.202,76,0
+mos_ss_res_typ_cap_typ_27_3p6V,3.5e+06,neg,charged,0.28460,pass,6.114285714285714e-05,778c2c1c4fe158490834e5437ac47277988a91dcd42614fb7a004e910ce8e84b,IN,NA,2,0,0,encloses,58.703,0.472,58.259,145,0
+mos_ss_res_typ_cap_typ_27_3p6V,3.5e+06,neg,charged,0.28940,pass,6.114285714285714e-05,1fc13919eded32f57ebe44d9dc8b5907291c3cb5688a6ce071a0bd99f5fd61b4,IN,NA,1,0,0,encloses,23.364,0.100,23.247,84,0
+mos_ss_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.28460,pass,6.114285714285714e-05,349902141cdde0348ebb58c10cb3b2e1ff43013c0bbbf3a0bc25cdb1bf1171de,IN,NA,2,0,0,encloses,58.724,0.991,58.283,144,0
+mos_ss_res_typ_cap_typ_27_3p6V,3.5e+06,pos,charged,0.28940,pass,6.114285714285714e-05,39c6f9bfbf54376cb7f88cc11fa66b1badfec7fcc658695951de1466e4a59974,IN,NA,1,0,0,encloses,22.665,0.097,22.549,83,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28090,pass,6.114285714285714e-05,93a22440b2b2379fc195e2521e57a4ea30e2f21dc7cd0a419e6ba0e40b441b25,IN,NA,1,0,0,encloses,58.461,0.511,58.270,73,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28490,pass,6.114285714285714e-05,ae1fa05d8e27caf3fd9300a6450c6104a93eeabab8e3baf0be987547ed3ea3b5,IN,NA,1,0,0,encloses,56.532,1.815,56.300,23,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,neg,charged,0.28980,pass,6.114285714285714e-05,1cf44aea44d7042ccfad6b0979b851ea6c12b748f780ba5078a42cdd84b95a87,IN,NA,1,0,0,encloses,27.910,0.115,27.729,82,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,neg,discharged,0.17290,pass,6.114285714285714e-05,8f627758076b6f5baf4b1901a9f86335e64a47f9d54c2cec9dab7446a2da9395,IN,9.429,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28090,pass,6.114285714285714e-05,84f08f29bd63ece84555a8152ee70eec9380cfc48a1fc2a3277a1152c6fb5f94,IN,NA,1,0,0,encloses,58.499,0.514,58.308,72,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28490,pass,6.114285714285714e-05,cf600bac7118b120a3434b5c4168ecab21f6b06f6409ba536f493572a429db6a,IN,NA,1,0,0,encloses,56.950,1.422,56.714,26,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,pos,charged,0.28980,pass,6.114285714285714e-05,cebd77f73717b1fd10f7f91ca76d462716eb195341bc6db229f23e8ca40f5aa1,IN,NA,1,0,0,encloses,27.677,0.116,27.498,80,0
+mos_ss_res_typ_cap_typ_m40_3V,3.5e+06,pos,discharged,0.17290,pass,6.114285714285714e-05,883a54123fab402a3dd896c72d577b07d9949810d74210c37a5b347822dfb619,IN,9.714,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.28670,pass,6.114285714285714e-05,a6aef682013d1b8f9a1c0359f8cbde46bc39dd174297be5a7d6ed9b0fbaa04f6,IN,NA,2,0,0,encloses,58.625,0.801,58.236,140,0
+mos_ss_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.29160,pass,6.114285714285714e-05,d16be2fa42bdcbb72c0137a4cfc1e4803cec08535b82da0e6223e2086c535621,IN,NA,1,0,0,encloses,33.358,0.110,33.214,90,0
+mos_ss_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,discharged,0.17500,pass,6.114285714285714e-05,6b448e5ebefd76259df437fe97ed1d91c3066b78882f913623d3a1c0d0a68ada,IN,9.143,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.28670,pass,6.114285714285714e-05,ddd095618996de211650e4622774c261771fa711390a67c8f7132f7777e1d145,IN,NA,2,0,0,encloses,58.663,0.806,58.275,140,0
+mos_ss_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.29160,pass,6.114285714285714e-05,018ca57f11fff6c89799d5ca625a567a479abb23c3966400825419fb4bac8924,IN,NA,1,0,0,encloses,33.243,0.109,33.099,90,0
+mos_ss_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,discharged,0.17500,pass,6.114285714285714e-05,a6b285d5f6e616814f0a355ad3350732872be084ff86feab728ee489068fda3f,IN,9.143,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_typ_cap_typ_m40_3p6V,3.5e+06,neg,charged,0.28860,pass,6.114285714285714e-05,76be7ab11a54c5b4256c8326e7d3c1a0011a3e7abc88b1a921837e8f74205ff9,IN,NA,2,0,0,encloses,58.635,0.811,58.222,151,0
+mos_ss_res_typ_cap_typ_m40_3p6V,3.5e+06,neg,charged,0.29350,pass,6.114285714285714e-05,8dfcfdbdb14390feddf256ac816fd9ab1ee8e2730a5ebb24b66772f83ae7ce45,IN,NA,1,0,0,encloses,36.842,0.104,36.723,98,0
+mos_ss_res_typ_cap_typ_m40_3p6V,3.5e+06,pos,charged,0.28860,pass,6.114285714285714e-05,397e98f0a1072f980ae1acac864b3013da417103a20ecd465a8ae5936ebec2d2,IN,NA,2,0,0,encloses,58.695,0.609,58.293,152,0
+mos_ss_res_typ_cap_typ_m40_3p6V,3.5e+06,pos,charged,0.29350,pass,6.114285714285714e-05,579fd79dd43cceda07d3b1e5eeb440da4287cf95d3d4bf4da8c3772e7290ffb7,IN,NA,1,0,0,encloses,36.616,0.103,36.497,98,0
+mos_ss_res_typ_cap_typ_m40_3p6V,5e+07,neg,charged,0.31790,pass,4.508e-05,abe613333d22ca9d6c10ba61b71fa461ede19cd8e0705909cbf43157764e930e,IN,NA,2,0,1,encloses,38.491,0.000,38.395,72,0
+mos_ss_res_typ_cap_typ_m40_3p6V,5e+07,neg,discharged,0.16960,pass,4.508e-05,901e01701b3cea6ce7ce803de87a2090113c49eae734066a13ce9e5f07b6445b,OUT,NA,2,0,1,encloses,52.741,0.000,52.996,66,0
+mos_ss_res_wcs_cap_wcs_125_3V,2.44e+07,pos,charged,0.26920,pass,5.016393442622951e-05,0f6c606644a6bb1af47527e07555ede31bfb8d86e731d6e8936bb077fda6261b,IN,NA,2,0,1,encloses,44.042,0.002,44.017,108,0
+mos_ss_res_wcs_cap_wcs_125_3V,2.44e+07,pos,charged,0.26940,pass,5.016393442622951e-05,5d47a4d6d01f6de680c7f541e9e47364c1dd75695c2bed61ca9d6e63f93f97ef,IN,NA,2,0,1,encloses,42.538,0.005,42.514,132,0
+mos_ss_res_wcs_cap_wcs_125_3V,2.44e+07,pos,charged,0.27070,pass,5.016393442622951e-05,7f87599e42aab212ca62615618568fa4c731504a1a2401840df199f5835c3816,IN,NA,2,0,0,encloses,32.699,0.004,32.683,104,0
+mos_ss_res_wcs_cap_wcs_125_3V,2.44e+07,pos,discharged,0.15320,pass,5.016393442622951e-05,6d993b588939e581aa95afd132839694120609740880f4805506b72ddda3efc5,OUT,NA,2,0,1,encloses,47.507,0.145,47.671,80,0
+mos_ss_res_wcs_cap_wcs_125_3V,2.44e+07,pos,discharged,0.15410,pass,5.016393442622951e-05,8d6962e88ee4d323fc5aa418e227ab966e468641e1e018c492c0d9ca85f1171b,OUT,NA,2,0,1,encloses,58.440,0.124,58.674,84,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27510,pass,0.00010114285714285714,542afe61f0c1a737a06af84b720bde6d79f86eafb365f3b4d00c9554cf351063,IN,NA,2,0,0,encloses,46.538,1.856,46.399,58,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27510,pass,6.114285714285714e-05,1da0a7447d1d6c53bdfb74eac264e3360e69b67dd32564ce4311745432533826,IN,NA,2,0,0,copies still apart,43.742,13.664,43.021,0,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27910,pass,0.00010114285714285714,0565adce2c3b6d95c3083a55086360c41dc574ad0d4d4a251b8e12f68f3b675c,IN,NA,2,0,0,encloses,45.444,0.138,45.269,284,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27910,pass,6.114285714285714e-05,3308190cf350e61a802726d374f324c5e25271b4acab8283f522dfd297cc6f71,IN,NA,2,0,0,encloses,44.479,1.103,44.008,92,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28390,pass,6.114285714285714e-05,82f737eb716c0cc29eb1fb3b9b2db5137c27e0961192cc93408d943ee2b54615,IN,NA,1,0,0,copies still apart,2.988,0.404,2.954,0,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,neg,discharged,0.17640,pass,6.114285714285714e-05,92580077d5bbdda4d2eb6a8ab57947aebf32414c1265a7239b2c8ada15afcd49,OUT,NA,2,0,1,encloses,51.251,3.201,51.350,14,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.27510,pass,0.00010114285714285714,b86738feaa84aa69b0e8d5dd8ea20115546f3173d4fafec4bc76c6141dcf2e7f,IN,NA,2,0,0,encloses,46.707,1.822,46.572,60,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.27510,pass,6.114285714285714e-05,81e2e8464b907c3f4f54a226b1898cf823eb6c279623022c1ab4376cac8cb3d7,IN,NA,2,0,0,copies still apart,43.936,13.527,43.219,0,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.27910,pass,0.00010114285714285714,49d78b4497208adeb029ad271b41baddf7cf3b5dfee3d1c7f96076dd4145a34b,IN,NA,2,0,0,encloses,44.899,0.126,44.728,286,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.27910,pass,6.114285714285714e-05,c98b1f81948f39a500686e2e4b1e9bf35f70abd2b8aba3e25b251e6a273503a5,IN,NA,2,0,0,encloses,43.959,1.066,43.484,94,0
+mos_ss_res_wcs_cap_wcs_125_3V,3.5e+06,pos,discharged,0.17640,pass,6.114285714285714e-05,addd04fd118e95981f16c740752a641a36edf5613337eaab3178946a4cbfe7bb,OUT,NA,2,0,1,encloses,51.888,3.224,51.991,14,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.27660,pass,6.114285714285714e-05,f59160e2e8bb38cb16b04e7360dfb7389b2220733a4e2006ab0643fcdfc8313e,IN,NA,1,0,0,encloses,55.364,3.698,54.737,9,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.28060,pass,0.00010114285714285714,5c1623805f0c6646ea8b60b2f90be61a2d0951d456232db3c7d5c9a53c5852f2,IN,NA,2,0,0,encloses,51.988,0.086,51.773,359,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.28060,pass,6.114285714285714e-05,ec87d07ff78bece51273f31f190f7363049c811d29ea5639714cc4ee9994957f,IN,NA,2,0,0,encloses,51.112,0.963,50.612,125,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,discharged,0.17770,pass,6.114285714285714e-05,443a6125362c3ace64c1cc4d93812f3e6dec398bacab53d4057094c67aee9bf3,OUT,NA,2,0,1,encloses,52.137,2.352,52.247,32,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.27660,pass,6.114285714285714e-05,c8ed64568a39499212687eb12b37d7d585e961a21c1b047455924abf850a5694,IN,NA,1,0,0,encloses,55.387,3.713,54.767,8,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.28060,pass,0.00010114285714285714,63853c848323bedd591c03e810dc4d8295394025074d361a44503da84bd2a1f1,IN,NA,2,0,0,encloses,52.721,4.820,52.511,370,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.28060,pass,6.114285714285714e-05,22fe3c92ad1d1c352682de15d03417ef7740cbc830c804a9082fab3787107725,IN,NA,2,0,0,encloses,51.937,0.848,51.409,127,0
+mos_ss_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,discharged,0.17770,pass,6.114285714285714e-05,23fb0951501d67e9457ffdc3128c5b02af5f1530b5477ee845126d209bef7097,OUT,NA,2,0,1,encloses,51.427,2.313,51.543,32,0
+mos_ss_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28210,pass,6.114285714285714e-05,0114c788453234bbb10f06b56479335e3848520c3e8f359d17cdf06bff3d0815,IN,NA,1,0,0,encloses,54.931,3.214,54.412,9,0
+mos_ss_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28690,pass,6.114285714285714e-05,790864524088784eeaed2f6e1d8fa653fcda11f5dd95e3411ec3ad155e33632d,OUT,37.14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.17900,pass,0.00010114285714285714,9abba0cb78c780cc2cc5fc94ea6f293b27288dd4bddaf0295e40974249b0e09f,OUT,NA,2,0,0,encloses,51.924,0.214,52.497,311,0
+mos_ss_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.17900,pass,6.114285714285714e-05,92185ab9705cb683599795c0ba07ef3095d09b8d31b2524fe7be6379dee50c8e,OUT,NA,2,0,0,encloses,50.375,1.763,50.481,87,0
+mos_ss_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,charged,0.28210,pass,6.114285714285714e-05,1b120f3f6b15ef7139748c0e20485a725ffbbe2c925db554b44a3554df0af4d4,IN,NA,1,0,0,encloses,54.437,3.752,53.931,6,0
+mos_ss_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.17900,pass,0.00010114285714285714,348e8d27019bc8e29c1f038f81e9e5cc715fda429daa96185cb635b9d0b8ba66,OUT,NA,2,0,1,encloses,52.631,0.213,53.222,314,0
+mos_ss_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.17900,pass,6.114285714285714e-05,b996c2de1b9c5bfb08d5f52fb64be3f16407f5535e5049d0b2fe9821b57a911c,OUT,NA,2,0,1,encloses,51.074,1.771,51.193,88,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.27930,pass,6.114285714285714e-05,9abafa37608c03374488ac3b3b2f249747815a1cc20498cc050c5f43b33293dc,IN,NA,1,0,0,encloses,56.901,2.008,56.504,29,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28330,pass,0.00010114285714285714,93c8290aaff4a855ec6985ff35a4ce4285bc268d1731c834f123d6d35a474e5e,IN,NA,2,0,0,encloses,52.224,5.001,52.071,367,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28330,pass,6.114285714285714e-05,5f68fc9d5af64b9cda3df18aa14b7a67a3dfa46b7ac526a0a2db096f67fb1e55,IN,NA,2,0,0,encloses,51.532,0.742,51.131,131,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28820,pass,6.114285714285714e-05,f83402bd94437d5420d4271f398be66b2bb55a4557905b46151da9d7f3a4d824,IN,NA,1,0,0,encloses,23.712,0.428,23.541,47,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.27930,pass,6.114285714285714e-05,cc70afcf6e9363436c02c40cac7f6597357f33ce02bd285725fc7a0915771da5,IN,NA,1,0,0,encloses,56.913,2.014,56.518,29,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28330,pass,0.00010114285714285714,0e38fe2f1007f8c0534a446c2ae6883f303d70ff90272dc10501207c5c6fbf3f,IN,NA,2,0,0,encloses,52.138,5.107,51.984,365,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28330,pass,6.114285714285714e-05,e3671516e92e1834baa54088e4b834c36a4ed4e2f169af1bc6d91faf7c315986,IN,NA,2,0,0,encloses,51.453,0.739,51.053,131,0
+mos_ss_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28820,pass,6.114285714285714e-05,c2f877101b34662b25eca1fc12c0e28f467badc2f1d1d88f0347dbd869698cdb,IN,NA,1,0,0,encloses,23.337,0.424,23.168,46,0
+mos_ss_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.28540,pass,6.114285714285714e-05,4b2ab8a1351aaa3736111ff34aca64921bd52625e742e1e32263daec5dade58d,IN,NA,1,0,0,encloses,55.193,2.868,54.734,12,0
+mos_ss_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.29030,pass,6.114285714285714e-05,d8f81837f104e1d9e6378dcc065460f2693fd441ce1226757f852596ef3594f6,IN,NA,1,0,0,encloses,22.383,0.312,22.238,56,0
+mos_ss_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.28540,pass,6.114285714285714e-05,c4215be41075fa952d5e8ff94f3a0e299f61ad3e72af132624368df9b1473a8c,IN,NA,1,0,0,encloses,55.580,2.489,55.110,14,0
+mos_ss_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.29030,pass,6.114285714285714e-05,3fe93a8f063810d6de14dd1c9a15b0fbf4065aab34ca54819b1a9f88c36ba023,IN,NA,1,0,0,encloses,21.610,0.302,21.468,56,0
+mos_ss_res_wcs_cap_wcs_27_3p6V,2.44e+07,neg,charged,0.30150,pass,5.016393442622951e-05,2d180f28a5deaf365e5a35f6e2f258d589b70331624ee78ba25d66ecc71d6b70,IN,NA,1,0,0,encloses,37.200,1.376,35.775,56,0
+mos_ss_res_wcs_cap_wcs_27_3p6V,2.44e+07,pos,charged,0.30150,pass,5.016393442622951e-05,d893f213c9606694908de96726dc693d6d3e3bf14b97a78ead6354f2aca6041f,IN,NA,1,0,0,encloses,34.232,0.616,34.184,52,0
+mos_ss_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.28720,pass,6.114285714285714e-05,7905ddb2428e48df234f25ea0820cbac22e68771873595b7a868e2bcd3db0676,IN,NA,2,0,0,encloses,58.220,1.427,57.774,126,0
+mos_ss_res_wcs_cap_wcs_27_3p6V,3.5e+06,neg,charged,0.29210,pass,6.114285714285714e-05,3bba7632ad5b14c0000c2634a006b5e131d825dda014dd1919adfdf2158082df,IN,NA,1,0,0,encloses,24.899,0.278,24.755,67,0
+mos_ss_res_wcs_cap_wcs_27_3p6V,3.5e+06,pos,charged,0.28720,pass,6.114285714285714e-05,3aeffdea631d62bb8537560270ba6e4f7414b2199b70c12139a84596a5dda649,IN,NA,2,0,0,encloses,58.265,2.178,57.830,123,0
+mos_ss_res_wcs_cap_wcs_27_3p6V,3.5e+06,pos,charged,0.29210,pass,6.114285714285714e-05,52233afa2f37141b9651d7b31fcb1bb956b8b030b2f057710b25a4eb35b4ca0f,IN,NA,1,0,0,encloses,24.063,0.270,23.922,66,0
+mos_ss_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,charged,0.30660,pass,5.016393442622951e-05,79cba0205f8405a6a3cc25c9906979abadef584b0458fcde5fb0bfda5c093d44,IN,NA,1,0,0,encloses,28.349,0.030,28.270,52,0
+mos_ss_res_wcs_cap_wcs_m40_3V,2.44e+07,neg,charged,0.31260,pass,5.016393442622951e-05,5f71aa3c817cac1fcfa4200afe65b01167157ae86324f09a43aed7cf4333372c,IN,NA,1,0,0,encloses,3.401,0.056,3.396,40,0
+mos_ss_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,charged,0.30660,pass,5.016393442622951e-05,c33157b7f1017551eceaff5815dfb0ad256cf8dfc19246c6ee0e6e305bf7c7f0,IN,NA,1,0,0,encloses,28.331,0.135,28.148,52,0
+mos_ss_res_wcs_cap_wcs_m40_3V,2.44e+07,pos,charged,0.31260,pass,5.016393442622951e-05,2fb5c36f99ed61f9504eb95e6c5e497360a29a45fb6f918a3033529a0d541bb4,IN,NA,1,0,0,encloses,3.494,0.314,3.174,44,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.28370,pass,6.114285714285714e-05,93a19f1900e184e1771b5b8a5f81394feb40ccfd21c26fd3ad95be396294000b,IN,NA,1,0,0,encloses,58.021,0.906,57.755,62,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.28750,pass,6.114285714285714e-05,706b49eab8c57242d64bbc8c43f7e6846497a164a258666f7dc41638cecbe533,IN,NA,1,0,0,encloses,55.431,3.008,55.076,14,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.28770,pass,6.114285714285714e-05,431ed2340aa38992b7f2a848f72040b774dd7bb6f15351642010a35aab00b921,IN,NA,1,0,0,encloses,54.109,3.699,53.753,7,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29260,pass,6.114285714285714e-05,c7193f3abfd99d422491fec2209d50392ea94648e75796a7551b69d61196f7b6,IN,NA,1,0,0,encloses,28.181,0.315,28.003,62,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29370,pass,6.114285714285714e-05,8ad5b89394cf479a772c8818e633e9c11e73ecd6286c3092878df164b6e7dbcb,IN,NA,1,0,0,encloses,13.245,0.994,13.138,192,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29500,pass,6.114285714285714e-05,058ecf249227441dd72a5122b1b887ddc5c875ddf43d171c560ee10c8e1461c2,OUT,29.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,discharged,0.17300,pass,6.114285714285714e-05,be5f0aa101e243b746b468a7f33cd4859d68c34c56853f1de0f3014479744c13,IN,14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.28370,pass,6.114285714285714e-05,d8a4d711e61503c51b8a61341a2ad5403d52751038982dad94a39a3c5dc0ee30,IN,NA,1,0,0,encloses,58.042,0.910,57.776,62,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.28750,pass,6.114285714285714e-05,99886085ce125a92cc3af6aa0b40bcbdd327b7d2c7d4c1a14f67559aa20243e8,IN,NA,1,0,0,encloses,55.447,3.012,55.090,14,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.28770,pass,6.114285714285714e-05,9e868c08f82d4f943923a84fd665cda3d8d89eac624713bb23f21330ee68bfc1,IN,NA,1,0,0,encloses,54.462,3.373,54.099,8,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29260,pass,6.114285714285714e-05,9cd4393f3b9e2dc2f909e093dc3550252ef3811383177d9ec38fb87dc03a32b8,IN,NA,1,0,0,encloses,28.161,0.317,27.982,62,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29370,aborted,6.114285714285714e-05,6f0fddb7f421564f4009d9ede513f2dc56cc157a49a4e31e5d079aa39ca2d7ff,NA,NA,1,NA,0,inside run incomplete,NA,NA,NA,NA,NA
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29500,pass,6.114285714285714e-05,04ab63c6e0ec79f94aeb0656a8f9883f687d02972358211af2263e1a7fa063b2,OUT,33.14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,discharged,0.17300,pass,6.114285714285714e-05,e00b65af737be4df5448f854b2f0273d8cf372e2231154f03900c9a015a1b2c5,IN,14.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,2.44e+07,neg,charged,0.31350,pass,5.016393442622951e-05,cd242ac616d1f54bbb31802c9d0ff59cba107feb683f623281fbc141cf89e46c,IN,NA,2,0,1,encloses,33.633,0.127,33.452,192,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,2.44e+07,neg,charged,0.31950,pass,5.016393442622951e-05,65e52a29ddba8c292a84cd187561e237cb93e8b620f22bbde00b1e3c317796ba,IN,NA,1,0,0,encloses,6.001,0.177,5.799,48,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,2.44e+07,pos,charged,0.31350,pass,5.016393442622951e-05,a25f98e7b3da9d46329a349cc41c747540d0008e01631c9845d32fc6cb81b7be,IN,NA,2,0,1,encloses,33.011,0.024,32.933,192,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,2.44e+07,pos,charged,0.31950,pass,5.016393442622951e-05,216bd85f7e4bca4dfdecaabfb4490903f5681bc1a413dc06cfe8671a01abcc84,IN,NA,1,0,0,encloses,5.376,0.021,5.330,48,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.28980,pass,6.114285714285714e-05,0be6611b8d69f657463b2b248e045aa3d2356103b796929246ad85b33afd0fa7,IN,NA,2,0,0,encloses,58.285,1.906,57.843,122,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29470,pass,6.114285714285714e-05,25979a16a12575e505a9085dc2437e9bbb22a291366774d21fe6d4c9b12b1d9a,IN,NA,1,0,0,encloses,33.141,0.291,32.982,74,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29590,pass,6.114285714285714e-05,e87f496c10080566eebee81ec95f228f7baf8556452deec92792942c21ef2ba3,IN,NA,1,0,0,encloses,15.191,0.379,15.085,325,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29720,pass,6.114285714285714e-05,821aa6aa67788bbf8ae800d4b48c1fba525e75bb50c1e7b0b3874b34870c8820,OUT,29.14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.28980,pass,6.114285714285714e-05,cb4a99510581cfae8759ee41f550ca44baeed1ec10d638fd016a5eb2a501802f,IN,NA,2,0,0,encloses,58.315,1.967,57.877,122,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29470,pass,6.114285714285714e-05,19f7ae53b69f9313a715ab809346035b7c3f2e883ffcd44df54c2ffff74bb618,IN,NA,1,0,0,encloses,32.884,0.291,32.725,73,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29590,pass,6.114285714285714e-05,a76d6f0e28b1fca11a90e7d71ad67dc52dad1fb8b5b767d637f82f921a1f4b4d,IN,NA,1,0,0,encloses,15.175,0.106,15.012,333,0
+mos_ss_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29720,pass,6.114285714285714e-05,c6e05808ba03f0e9eb1d1e82f065cc5eac4c143010d5ef0563cf5bd4f08d654b,OUT,28.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29200,pass,6.114285714285714e-05,81c3f674a9be6b9cb7f2e9ad79573e605cf3ee77018a2434d816f3fc93fff2da,IN,NA,2,0,0,encloses,58.262,1.720,57.882,132,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29690,pass,6.114285714285714e-05,ffcd49b87ea04789931d7baf8e3ac77d56c80a64673e4fecedf027d83c03faba,IN,NA,1,0,0,encloses,35.828,0.267,35.682,82,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29810,pass,6.114285714285714e-05,48d29d27126d9371a0d933a29ddfaf9b0e3d764994264638d51bcf07d543d0f1,IN,NA,1,0,0,encloses,16.279,0.120,16.102,340,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29940,pass,6.114285714285714e-05,6815f85b4e9b26759f4acc11ef8b0a25298f8b9d4975546a3e03b2ffb476e5be,OUT,27.43,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29200,pass,6.114285714285714e-05,42e42a85ba3332ecda66cd71755123a7da33cd04d618fd79d0752599f42c91bf,IN,NA,2,0,0,encloses,58.300,1.208,57.921,135,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29690,pass,6.114285714285714e-05,48ce36a249a13aa5d16cc4fab4bfcf057abf7b26ad8900da8d862aa83fac978f,IN,NA,1,0,0,encloses,35.726,0.264,35.580,82,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29810,pass,6.114285714285714e-05,5994d3347c7bc10a74bd48d40bd878bd26fb7162f1df414f8b22183aae78609d,IN,NA,1,0,0,encloses,16.249,0.151,16.043,341,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29940,pass,6.114285714285714e-05,77911cb0f2eab501863f45a1eac1565312e3436fe57b2cb980dc4527072b2b71,OUT,27.43,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_ss_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30180,pass,6.114285714285714e-05,8001e37209e9d103274e5f894d524be470d5261e381bebfe83394af57e16c484,OUT,13.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27700,pass,0.00010114285714285714,3fb57f03f3a49166af02a2cd29878a862723a53b6f53f485b5e58daaf3baa150,IN,NA,2,0,0,encloses,55.007,3.103,54.791,417,0
+mos_tt_res_bcs_cap_bcs_125_3V,3.5e+06,neg,charged,0.27700,pass,6.114285714285714e-05,cfdbc10dacdb73e60276c77c74e891e0df88c8c16c6c4e0070ba10716c9aea3a,IN,NA,2,0,0,encloses,54.489,3.621,54.067,147,0
+mos_tt_res_bcs_cap_bcs_125_3V,3.5e+06,neg,discharged,0.17720,pass,6.114285714285714e-05,bc1e7fffaede91136631f392a9673f8ac614b41c91fbf90a75b4054772afad71,OUT,NA,2,0,0,encloses,56.336,0.734,57.259,162,0
+mos_tt_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27700,pass,0.00010114285714285714,8976b3ae871df0fbfb98ad6953215886fb76f8af4d4c2c899fa77c095d8b59d9,IN,NA,2,0,0,encloses,54.888,3.270,54.664,418,0
+mos_tt_res_bcs_cap_bcs_125_3V,3.5e+06,pos,charged,0.27700,pass,6.114285714285714e-05,b0ed0a862ac357d9da54aaf74bc93a5eaba8a6a59834256a22a73f4a18169f16,IN,NA,2,0,0,encloses,54.399,3.759,53.980,148,0
+mos_tt_res_bcs_cap_bcs_125_3V,3.5e+06,pos,discharged,0.17720,pass,6.114285714285714e-05,489a269930a89e5ab9a414da77fa75e39def4e69d35eff0c549dfd98fec96334,OUT,NA,2,0,0,encloses,56.311,0.618,57.245,164,0
+mos_tt_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,charged,0.27810,pass,6.114285714285714e-05,cb12e162ff000d80978e8b1cbfdf6a3dbafb4cd9c335a2ab45343896c18dec61,IN,NA,2,0,0,encloses,59.210,1.492,58.719,133,0
+mos_tt_res_bcs_cap_bcs_125_3p3V,3.5e+06,neg,discharged,0.17810,pass,6.114285714285714e-05,c0cfbccf3cd360c117096105aad28dd94cef9baee4833ebc9a51a4f608cf0000,OUT,NA,2,0,0,encloses,56.047,0.921,56.936,152,0
+mos_tt_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,charged,0.27810,pass,6.114285714285714e-05,d4d049cb53a77cfe79f61758998315e86279bdcad84653c46779934100f63e46,IN,NA,2,0,0,encloses,59.232,1.320,58.724,133,0
+mos_tt_res_bcs_cap_bcs_125_3p3V,3.5e+06,pos,discharged,0.17810,pass,6.114285714285714e-05,8f389a14aab7e25acc7dd9979c5fdb28982a65caba76ea6b2ffaef258ad332b5,OUT,NA,2,0,0,encloses,56.023,0.901,56.932,153,0
+mos_tt_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,charged,0.27750,pass,6.114285714285714e-05,f54eb188a6a252c0f69b1382d4101a2a5269edb8b7ef08ad87161b0cece2d92b,IN,NA,2,0,1,encloses,58.054,1.527,57.791,122,0
+mos_tt_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,charged,0.27900,pass,6.114285714285714e-05,3d71815f738f2f92513e4dbc526d40479ae9a5ba0ecfbd95ab6c5b93bba3255b,IN,NA,2,0,0,encloses,59.437,0.153,58.915,149,0
+mos_tt_res_bcs_cap_bcs_125_3p6V,3.5e+06,neg,discharged,0.17900,pass,6.114285714285714e-05,6132e46fbe2b7dc427c0900f31568b7c29e58fab63a682e1116205be8fa16d3b,OUT,NA,2,0,0,encloses,55.767,1.291,56.613,149,0
+mos_tt_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,charged,0.27750,pass,6.114285714285714e-05,1a80bd2e0794167ccb15e7f2fb92f47719a6d4bf1ed3fbc3845bea4328be3fbb,IN,NA,2,0,1,encloses,58.342,1.316,58.052,122,0
+mos_tt_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,charged,0.27900,pass,6.114285714285714e-05,bb75cb102df10a63a666e170786f3024878fbc18721ba301648fe9fb1fc0e07b,IN,NA,2,0,0,encloses,59.313,0.802,58.795,147,0
+mos_tt_res_bcs_cap_bcs_125_3p6V,3.5e+06,pos,discharged,0.17900,pass,6.114285714285714e-05,da2cf168c2cef90a327fbb4200a1a2a883b3d0946666a57264897c9865e5e955,OUT,NA,2,0,0,encloses,55.735,0.766,56.600,152,0
+mos_tt_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.27610,pass,6.114285714285714e-05,8c470ac1f134c8736070d77d270eedb9c6b0bf7199d8e0d197ad4d96203deef7,IN,NA,1,0,0,encloses,57.431,2.034,57.013,29,0
+mos_tt_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28010,pass,6.114285714285714e-05,c53056e8c0e2f1e6b0b6ce63460e8607a361fe9ac7fc16bac97e007ce9bc3eeb,IN,NA,1,0,0,encloses,57.881,0.929,57.610,31,0
+mos_tt_res_bcs_cap_bcs_27_3V,3.5e+06,neg,charged,0.28500,pass,6.114285714285714e-05,aeb3de8b3930718a354960520042b31a3eff5b158017200981e4618268eb9611,IN,NA,1,0,0,encloses,11.733,0.018,11.627,84,0
+mos_tt_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.27610,pass,6.114285714285714e-05,b86c34b0eecddff4f95ad4d9942529e40cd97124580891f03ca97b46d45f8918,IN,NA,1,0,0,encloses,57.637,1.894,57.227,32,0
+mos_tt_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28010,pass,6.114285714285714e-05,85214db7d3a008f64c000d0d9257b9d33f5bf06ee147014a9eaf2e7e0872a134,IN,NA,1,0,0,encloses,57.861,1.004,57.576,31,0
+mos_tt_res_bcs_cap_bcs_27_3V,3.5e+06,pos,charged,0.28500,pass,6.114285714285714e-05,d8554c69a7a64069619e82913e2b175f723ca322bd6cfe985242a05f6f997a5f,IN,NA,1,0,0,encloses,10.474,0.016,10.378,80,0
+mos_tt_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28140,pass,6.114285714285714e-05,a7466aca3093d3910208978fd7ea0b33f0310598d33ea606a098f9fd3665ce73,IN,NA,2,0,0,encloses,59.157,0.433,58.749,151,0
+mos_tt_res_bcs_cap_bcs_27_3p3V,3.5e+06,neg,charged,0.28630,pass,6.114285714285714e-05,8b289ac3067b73348bc0a3e03c99992a501cd10544fd1e325817a6305b532616,IN,NA,1,0,0,encloses,13.790,0.016,13.681,90,0
+mos_tt_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28140,pass,6.114285714285714e-05,d7d1f31e88e364a6e4172f4bbb3829fba657b9b204d836464a9f561be4071c44,IN,NA,2,0,0,encloses,59.189,0.529,58.781,151,0
+mos_tt_res_bcs_cap_bcs_27_3p3V,3.5e+06,pos,charged,0.28630,pass,6.114285714285714e-05,6c8abdc3792f2a116a47392ea699bc2717393c110d7f1b73ef6468eba941c434,IN,NA,1,0,0,encloses,13.248,0.012,13.145,90,0
+mos_tt_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28270,pass,6.114285714285714e-05,18153d52f286cbeeeec35fc7dd0760f97b44327dc3627db361fb6b145bda9aeb,IN,NA,2,0,0,encloses,59.292,0.349,58.827,162,0
+mos_tt_res_bcs_cap_bcs_27_3p6V,3.5e+06,neg,charged,0.28750,pass,6.114285714285714e-05,2c2faa745f882569e92e8960ba879fac2f1f5e39e8bd182dda3bb7a3bc946bdb,IN,NA,1,0,0,encloses,18.763,0.018,18.639,102,0
+mos_tt_res_bcs_cap_bcs_27_3p6V,3.5e+06,pos,charged,0.28270,pass,6.114285714285714e-05,083198d44b3515c08af207c68c370c58bab3942d9608dd7a291d48cf2cf212d2,IN,NA,2,0,0,encloses,59.357,0.317,58.897,162,0
+mos_tt_res_bcs_cap_bcs_27_3p6V,3.5e+06,pos,charged,0.28750,pass,6.114285714285714e-05,50f84f2814221949db6193f4a0afe81b1b8d1c33968bc3f0cbc76aa8d528b539,IN,NA,1,0,0,encloses,17.785,0.017,17.665,102,0
+mos_tt_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.27910,pass,6.114285714285714e-05,fc58e4cd4209c1d8a4e66319bae1173b0c2615dcf403ae4d30b04c14c9c21ecf,IN,NA,1,0,0,encloses,58.995,0.227,58.855,88,0
+mos_tt_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.28310,pass,6.114285714285714e-05,17393cfced7ba1ae92ef455ff9e8974c8e2f4a3dcc90b9405d32f4f1f42631a6,IN,NA,2,0,0,encloses,58.900,0.445,58.678,149,0
+mos_tt_res_bcs_cap_bcs_m40_3V,3.5e+06,neg,charged,0.28800,pass,6.114285714285714e-05,4fc04962dcab114e4f07be9bc2a1a762e268c1b79a002bd4099b9c748cf7f9f8,IN,NA,1,0,0,encloses,25.343,0.021,25.161,101,0
+mos_tt_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.27910,pass,6.114285714285714e-05,d800d2dd52f759cfcd3c4c56d962623b838c6199e3edf64fcd12842293af0306,IN,NA,1,0,0,encloses,59.043,0.220,58.905,89,0
+mos_tt_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.28310,pass,6.114285714285714e-05,744f77028431371da26f4c13e4f4a64c690b503e2efda9670a3d98bcc04a689b,IN,NA,2,0,0,encloses,58.947,0.182,58.718,151,0
+mos_tt_res_bcs_cap_bcs_m40_3V,3.5e+06,pos,charged,0.28800,pass,6.114285714285714e-05,ba6eae5de18397990ea6f72b1cfd0da6f8d922567e12f2a73e6e1b8d9515d04c,IN,NA,1,0,0,encloses,24.807,0.019,24.628,101,0
+mos_tt_res_bcs_cap_bcs_m40_3p3V,3.5e+06,neg,charged,0.28480,pass,6.114285714285714e-05,9061e08f8c9eea9c06d05ab3c909b5994a53ed389d12a7954a2def36435b0ed4,IN,NA,2,0,0,encloses,58.964,0.242,58.545,162,0
+mos_tt_res_bcs_cap_bcs_m40_3p3V,3.5e+06,neg,charged,0.28970,pass,6.114285714285714e-05,1ac496be6a593f5a3c432149e2b1e98d1884b3ba72035b61873be95c0fb79083,IN,NA,1,0,0,encloses,27.127,0.020,26.970,108,0
+mos_tt_res_bcs_cap_bcs_m40_3p3V,3.5e+06,pos,charged,0.28480,pass,6.114285714285714e-05,7accf0ad901a7324624b1425b7d3df36572c2580a2a77d656b0a0e782260fae6,IN,NA,2,0,0,encloses,59.013,0.159,58.592,162,0
+mos_tt_res_bcs_cap_bcs_m40_3p3V,3.5e+06,pos,charged,0.28970,pass,6.114285714285714e-05,5aa248bee0cb286304a66e83137036dbf1deddc7615b296832e205618b49472f,IN,NA,1,0,0,encloses,26.638,0.019,26.484,108,0
+mos_tt_res_bcs_cap_bcs_m40_3p3V,5e+07,pos,charged,0.29900,pass,4.508e-05,24c44036f00006696e2022af81ac005525d212e27011ec24dff21eb030116346,IN,NA,1,0,0,encloses,45.438,0.000,45.355,30,0
+mos_tt_res_bcs_cap_bcs_m40_3p3V,5e+07,pos,discharged,0.16480,pass,4.508e-05,71bc47b1d4eaf844317cb0400802201940c4e288e0c286ef6a8aad1f6b62b4ba,OUT,NA,1,0,0,encloses,60.513,0.000,60.865,27,0
+mos_tt_res_bcs_cap_bcs_m40_3p6V,5e+07,neg,charged,0.30690,missing receipt,4.508e-05,c5175a48d352693f81e3760c3848ccf275e93f1b54f152535acea1b8954a4567,NA,NA,1,NA,0,inside run incomplete,NA,NA,NA,NA,NA
+mos_tt_res_typ_cap_typ_125_3V,3.5e+06,neg,charged,0.27470,pass,6.114285714285714e-05,5f8066b8f7167cbad139f459430d625189590207d8a6aacf5bd8e4a47c49c2f9,IN,NA,1,0,0,copies still apart,52.976,28.203,52.142,0,0
+mos_tt_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27470,pass,0.00010114285714285714,252a6350c7160f4348c98377844a794d210f88c1d70c56e62a593e260b9c089a,IN,NA,2,0,0,encloses,51.105,1.337,50.962,98,0
+mos_tt_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27470,pass,6.114285714285714e-05,c9f9b7adf8db48b38ee4f45dd55d91320fc918e9e30bfe81af3c950e376d115f,IN,NA,2,0,0,encloses,48.283,4.159,47.532,4,0
+mos_tt_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27870,pass,0.00010114285714285714,54ff7eefb097111b78c6fabf4001b1850ad829df5c52c70b88fdb2243d5f8482,IN,NA,2,0,0,encloses,53.146,4.418,52.893,384,0
+mos_tt_res_typ_cap_typ_125_3V,3.5e+06,pos,charged,0.27870,pass,6.114285714285714e-05,b56e88a9a55ed23d2e545892c22f224c2df6123d5846b7d279545858346c2ee2,IN,NA,2,0,0,encloses,52.550,5.014,52.075,135,0
+mos_tt_res_typ_cap_typ_125_3V,3.5e+06,pos,discharged,0.17720,pass,6.114285714285714e-05,0cb65f28a6a2d24daae73982fed6b31e323866cc7ca4a9679ad6406353b60d99,OUT,NA,2,0,0,encloses,56.555,2.372,57.049,109,0
+mos_tt_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.27600,pass,6.114285714285714e-05,b7f98692e44fd11bc1be83f36b8ef97b3741dc029ea67b40da3e2b7a45acaa63,IN,NA,1,0,0,encloses,56.818,2.661,56.263,25,0
+mos_tt_res_typ_cap_typ_125_3p3V,3.5e+06,neg,charged,0.28000,pass,6.114285714285714e-05,ce5d0cb1bbbe0f131cff708f99fd0b0a428c6204a3510a12d505a5d7fdffbf4c,IN,NA,2,0,0,encloses,58.593,2.784,58.067,118,0
+mos_tt_res_typ_cap_typ_125_3p3V,3.5e+06,neg,discharged,0.17840,pass,6.114285714285714e-05,5a0764396f91a3ac3ae7a63cd5959ec317ce9a69381ae11d61bf9be47f42d86e,OUT,NA,2,0,0,encloses,56.480,2.188,56.964,112,0
+mos_tt_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.27600,pass,6.114285714285714e-05,8fb052ec52551d4116ed465e68eca66b97f9df3a4074760856eb3c616fe84fb6,IN,NA,1,0,0,encloses,56.909,2.644,56.353,25,0
+mos_tt_res_typ_cap_typ_125_3p3V,3.5e+06,pos,charged,0.28000,pass,6.114285714285714e-05,ed3e3f858e10b68785f93cfdcd9740586c0e31aeede96ddfc53765221d29a21a,IN,NA,2,0,0,encloses,58.653,2.237,58.130,122,0
+mos_tt_res_typ_cap_typ_125_3p3V,3.5e+06,pos,discharged,0.17840,pass,6.114285714285714e-05,f282e19a120998f6cee390d794e0569a95967c46d1eddcb7841c526ae57de8af,OUT,NA,2,0,0,encloses,56.427,2.682,56.922,110,0
+mos_tt_res_typ_cap_typ_125_3p6V,3.5e+06,neg,charged,0.28110,pass,6.114285714285714e-05,5822549b77d91d7883e28817a618416b2ea7cc46e908671f06e8dcc990f2321a,IN,NA,2,0,0,encloses,58.769,1.769,58.268,131,0
+mos_tt_res_typ_cap_typ_125_3p6V,3.5e+06,neg,discharged,0.17950,pass,6.114285714285714e-05,8a21f5831535487272f906d7a495a600a65fff80a73a46c4772616dbd508509c,OUT,NA,2,0,0,encloses,56.352,2.226,56.810,113,0
+mos_tt_res_typ_cap_typ_125_3p6V,3.5e+06,pos,charged,0.28110,pass,6.114285714285714e-05,7cae84fe265db51503298585a453edc078c7e0ede81320a53e01c2643e74ef34,IN,NA,2,0,0,encloses,58.839,1.298,58.343,133,0
+mos_tt_res_typ_cap_typ_125_3p6V,3.5e+06,pos,discharged,0.17950,pass,6.114285714285714e-05,b54d793d7ffc1fe4f26285d40353a474885db3a78dffbbd92244d5b370d75d18,OUT,NA,2,0,0,encloses,56.308,2.726,56.775,109,0
+mos_tt_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.27860,pass,6.114285714285714e-05,da918d1310bc6388512f3b0ecbf9a6b521e4e74fc018c27b6a789a129bde0b22,IN,NA,1,0,0,encloses,58.274,0.881,58.013,62,0
+mos_tt_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28260,pass,6.114285714285714e-05,9dbc79bf00999110791e07b25ed9ca1cef337e835d0919fbca2c9a6231ba23a3,IN,NA,1,0,0,encloses,56.347,1.984,55.953,21,0
+mos_tt_res_typ_cap_typ_27_3V,3.5e+06,neg,charged,0.28740,pass,6.114285714285714e-05,166df4fc44abc458d64253abd02c575395860c87e70e381d4ade20aac08ebbc2,IN,NA,2,0,0,encloses,19.589,0.106,19.466,172,0
+mos_tt_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.27860,pass,6.114285714285714e-05,60475fa17ff326db633e1b77d7b9befec2c5957c3eb344e01c67fa1e9f255ddd,IN,NA,1,0,0,encloses,58.347,0.867,58.082,62,0
+mos_tt_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28260,pass,6.114285714285714e-05,e06002e51d78cad67470f2116a1f193fde2a150f3caafab02bbd7ed818b5390b,IN,NA,1,0,0,encloses,56.595,1.763,56.197,22,0
+mos_tt_res_typ_cap_typ_27_3V,3.5e+06,pos,charged,0.28740,pass,6.114285714285714e-05,05aa67db186ccf995f6f051c2a003fcf522cf83b2650165616283797b46d1142,IN,NA,2,0,0,encloses,18.660,0.102,18.541,172,0
+mos_tt_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28420,pass,6.114285714285714e-05,63784f91e67cd0ef4cd07b07bc345180c0f8b1a948545fdc2452aa94216c1244,IN,NA,2,0,0,encloses,58.741,0.589,58.303,141,0
+mos_tt_res_typ_cap_typ_27_3p3V,3.5e+06,neg,charged,0.28910,pass,6.114285714285714e-05,addba6261cb149916341be24991ee87dca653a5d42162b6e0f358804b05be459,IN,NA,1,0,0,encloses,19.914,0.085,19.804,79,0
+mos_tt_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28420,pass,6.114285714285714e-05,fd7d86fdc48dff5323645798ad755c7d18934646279f7e552fec09895c4b0882,IN,NA,2,0,0,encloses,58.737,1.637,58.294,138,0
+mos_tt_res_typ_cap_typ_27_3p3V,3.5e+06,pos,charged,0.28910,pass,6.114285714285714e-05,d2dcca200edd6a6925155b737c947bad9d1d67d5cdccbc59cc7ef4237c91b3df,IN,NA,1,0,0,encloses,19.187,0.082,19.081,78,0
+mos_tt_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.28840,pass,6.114285714285714e-05,7c98a5159406182632e0a0a65b2370f5f3cc0ca0b65bc198484e83450e45fd46,IN,NA,2,0,0,encloses,58.642,0.781,58.222,150,0
+mos_tt_res_typ_cap_typ_m40_3p3V,3.5e+06,neg,charged,0.29330,pass,6.114285714285714e-05,74dfc712b79ac9858804a3670dd89d336964110053b806510598b35a5ac76ed5,IN,NA,1,0,0,encloses,29.421,0.081,29.307,93,0
+mos_tt_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.28840,pass,6.114285714285714e-05,dc7d6ad04147ef8e069c7a088650346e2722528410d91e05cd327f59a608c4a3,IN,NA,2,0,0,encloses,58.685,0.627,58.264,150,0
+mos_tt_res_typ_cap_typ_m40_3p3V,3.5e+06,pos,charged,0.29330,pass,6.114285714285714e-05,7a1f2195751f0d6e148e1427195834245d1cd60d7f0c8ec3ca985e6c79339ebd,IN,NA,1,0,0,encloses,29.181,0.079,29.069,93,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.27630,pass,6.114285714285714e-05,adac98ba91c078cb0540bd2a79ce54d4e7d15bcc9224dd89c1ac0537135328ac,IN,NA,1,0,0,encloses,54.320,4.467,53.734,3,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28030,pass,0.00010114285714285714,6256d408a0879c87d40ba1035712932f4553395895388c0758e940a4f33960da,IN,NA,2,0,0,encloses,50.090,0.088,49.882,336,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28030,pass,6.114285714285714e-05,ef1b1bb59f068c774725852a1efbe253de51c75bf0a3a8ab81b4b6ba9472afee,IN,NA,2,0,0,encloses,49.228,0.950,48.735,117,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,neg,charged,0.28510,pass,6.114285714285714e-05,66126f4217553f76d3d1d4831443bc853b97380230eb98d3e68104703a0df91a,OUT,53.14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,neg,discharged,0.17730,pass,6.114285714285714e-05,4fba867af43d2d7d34bdd73c6c0872c0bc5bbc9f584e8b4e08a4f44b86062fc1,OUT,NA,2,0,1,encloses,52.755,2.248,52.870,40,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.27630,pass,6.114285714285714e-05,2a18cf107907c5301aeac4634e3c492527851597d48d7cb516816ead84343ef7,IN,NA,1,0,0,encloses,54.336,4.488,53.748,3,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28030,pass,0.00010114285714285714,a3b9edbe1efe873abc7a8237c2ffa3eb2b2e47c861cf7ce7496c04331632e123,IN,NA,2,0,0,encloses,50.146,0.084,49.937,337,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28030,pass,6.114285714285714e-05,bf06525958d2a1adf41a9e52ad754f0c6f730e3546e1ce3ec95aa9893042c0c2,IN,NA,2,0,0,encloses,49.259,0.970,48.759,117,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,pos,charged,0.28510,pass,6.114285714285714e-05,de1b784860f1ed985f8465dc1960513f093ec30413c4c24caef2a254fffbf82f,OUT,44,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_125_3V,3.5e+06,pos,discharged,0.17730,pass,6.114285714285714e-05,b63bcbd36730142ddc33b8936cb4bec9c5beaa4afa36564201406b43fbe9e272,OUT,NA,2,0,1,encloses,52.859,2.231,52.982,40,0
+mos_tt_res_wcs_cap_wcs_125_3p3V,2.44e+07,pos,charged,0.27930,pass,5.016393442622951e-05,4c5a1ff7fdedfcfc104c8762525926d79028582f85cd4779c4f68c342f387ee9,IN,NA,2,0,0,encloses,35.587,0.077,35.483,116,0
+mos_tt_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,charged,0.28170,pass,6.114285714285714e-05,9c3acffec296bb3d54f1b142659b7d59a9d15371ef77ecbbe8e2444764af0e0d,IN,NA,1,0,0,encloses,52.996,4.840,52.492,2,0
+mos_tt_res_wcs_cap_wcs_125_3p3V,3.5e+06,neg,discharged,0.17870,pass,6.114285714285714e-05,075b240740cf309ee80e0612e36afba0c93f8590a5447b8b765ff361b0912d9f,OUT,NA,1,0,0,copies still apart,52.793,5.401,52.917,0,0
+mos_tt_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,charged,0.28170,pass,6.114285714285714e-05,69770b83a214493cb83d87a52ad0a482f940a6bf9b72f8768f73380bf482cd72,IN,NA,1,0,0,encloses,53.730,4.132,53.219,3,0
+mos_tt_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,discharged,0.17870,pass,0.00010114285714285714,25c7a4b0a951851f383426d712a9b2b369f772c34f008afd10eb1d733c2091a1,OUT,NA,2,0,0,encloses,53.687,4.475,54.294,340,0
+mos_tt_res_wcs_cap_wcs_125_3p3V,3.5e+06,pos,discharged,0.17870,pass,6.114285714285714e-05,7728bd6363798b648ed634147ec5b8fbe2d8bc56b8fd297cb5eb272c0c4ecad9,OUT,NA,2,0,0,encloses,52.124,1.765,52.255,95,0
+mos_tt_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,charged,0.28310,pass,6.114285714285714e-05,95732c25e090f376807cd21a4b13036bad940d946c49b4c0f3e5266e8d2bc68f,IN,NA,2,0,0,encloses,58.333,3.195,57.899,111,0
+mos_tt_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.18000,pass,0.00010114285714285714,54d685cbf6ddf08431f9c4ae4efda2a98989504bb1ff77f559f54c16e596c537,OUT,NA,2,0,0,encloses,53.402,4.657,53.973,331,0
+mos_tt_res_wcs_cap_wcs_125_3p6V,3.5e+06,neg,discharged,0.18000,pass,6.114285714285714e-05,f88e0ef0d616843160a1efc286d0e8581f3ad3f3d8e2cfeb5fcfd570963d8ac9,OUT,NA,2,0,0,encloses,51.916,1.676,52.029,95,0
+mos_tt_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,charged,0.28310,pass,6.114285714285714e-05,d29eb2389c4ba177995d8ad2988b45504a8b6c1c7bed42b4611a3dabdc8900f5,IN,NA,2,0,0,encloses,58.174,2.632,57.674,112,0
+mos_tt_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.18000,pass,0.00010114285714285714,93b91152865f002ca08ed9c16cbcd03d01b1d267cd0dddf8737039672ff0f272,OUT,NA,2,0,0,encloses,53.045,4.984,53.615,329,0
+mos_tt_res_wcs_cap_wcs_125_3p6V,3.5e+06,pos,discharged,0.18000,pass,6.114285714285714e-05,debd7a5b7fd10ab055057208d959995c3fac80f009b9438739f345c95a42fc56,OUT,NA,2,0,0,encloses,51.572,1.661,51.687,95,0
+mos_tt_res_wcs_cap_wcs_27_3V,2.44e+07,neg,charged,0.29450,pass,5.016393442622951e-05,b1ae1d13c7de3a30fe5d4678d182dd4d26f0be8e3eed23061361860e7f6815f9,IN,NA,1,0,0,encloses,28.746,0.084,28.706,48,0
+mos_tt_res_wcs_cap_wcs_27_3V,2.44e+07,pos,charged,0.29450,pass,5.016393442622951e-05,3a13231a24b8c30f6f0fd8da0d392b81fd6fac4b5090166f6bc1e6b88f67bdbe,IN,NA,1,0,0,encloses,27.825,0.761,27.023,52,0
+mos_tt_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28100,pass,6.114285714285714e-05,8161eba45116b2a09be0165e02d80d997747f0c9815ad1b58b6a38a4d45bd7bf,IN,NA,1,0,0,encloses,57.831,1.213,57.509,53,0
+mos_tt_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28500,pass,6.114285714285714e-05,5e9e08a91d2975399f733d15488da982c2cc44738e8d104bb38971020dcb1170,IN,NA,1,0,0,encloses,53.736,3.998,53.297,4,0
+mos_tt_res_wcs_cap_wcs_27_3V,3.5e+06,neg,charged,0.28980,pass,6.114285714285714e-05,d469b1afe9125b2fc81676279dc0717298282a6d923a238412984523e63a33c2,IN,NA,2,0,0,encloses,20.181,0.308,20.046,136,0
+mos_tt_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28100,pass,6.114285714285714e-05,a21e1b52ce38f25ff9d144853eb9ddec69c72bfc7d49acccd884a8491da08735,IN,NA,1,0,0,encloses,57.843,1.224,57.521,53,0
+mos_tt_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28500,pass,6.114285714285714e-05,2c9e6c8ed227013389b1ade3673cf4495a3bee5178c3b753bc75dc51f66396ab,IN,NA,1,0,0,encloses,54.312,3.432,53.859,7,0
+mos_tt_res_wcs_cap_wcs_27_3V,3.5e+06,pos,charged,0.28980,pass,6.114285714285714e-05,ddf555ed964f00c501e73e960aef515883dd4fea9aa0f5aab651623fdc10f588,IN,NA,2,0,0,encloses,19.609,0.301,19.476,136,0
+mos_tt_res_wcs_cap_wcs_27_3p3V,3.5e+06,neg,charged,0.28270,pass,6.114285714285714e-05,ababbb0a5b6b9162576e702420909d45de1fe833c061f52ffe45b97eabb38641,IN,NA,1,0,1,encloses,59.817,1.795,59.513,33,0
+mos_tt_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.28670,pass,6.114285714285714e-05,5a9567bd53a23ca68f7064b50c646800afc3a6e16c9c514f3ea5b388aa3c800f,IN,NA,2,0,0,encloses,58.268,3.019,57.809,117,0
+mos_tt_res_wcs_cap_wcs_27_3p3V,3.5e+06,pos,charged,0.29150,pass,6.114285714285714e-05,3c8dc9629e99a73678603b7ae73ce26672e8a3778dfdbec9937c010147639d88,IN,NA,1,0,0,encloses,24.486,0.277,24.346,63,0
+mos_tt_res_wcs_cap_wcs_27_3p6V,3.5e+06,pos,charged,0.28660,pass,6.114285714285714e-05,288fa1016a172145535a05271ff87e686f6eff2f200287a93bc1eb637ce243e8,IN,NA,1,0,1,encloses,55.893,1.128,55.440,44,0
+mos_tt_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.28930,pass,6.114285714285714e-05,5fa0f6032033e689e4c17f10087421f5479173aea831a247a794edaddf0eaf44,IN,NA,1,0,0,encloses,56.932,1.345,56.507,34,0
+mos_tt_res_wcs_cap_wcs_m40_3V,3.5e+06,neg,charged,0.29660,pass,6.114285714285714e-05,abab46b80d21fdcdb522242c6397a57881d67cde2906e39df0031e12b6227c4c,OUT,33.14,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.28930,pass,6.114285714285714e-05,8a395c3263a342b5582f881b385c80c21cd22a2262c78b9176669b1bef5b19eb,IN,NA,1,0,0,encloses,56.136,1.343,55.723,34,0
+mos_tt_res_wcs_cap_wcs_m40_3V,3.5e+06,pos,charged,0.29660,pass,6.114285714285714e-05,a2cf03e51963cec1b99e45284614e1a0071c3c0da374610e4e94113a50982345,OUT,32.57,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29170,pass,6.114285714285714e-05,fd4e2e4d33588f05d787e97bbded27f022ac762cc21de77fa2ae9b8c21fb3735,IN,NA,2,0,0,encloses,58.293,1.603,57.897,134,0
+mos_tt_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29660,pass,6.114285714285714e-05,d1a1791cd84c7c17b02581afcce2377fda821300c4cd34edbe8385a96ee0fd80,IN,NA,1,0,0,encloses,29.209,0.221,29.080,76,0
+mos_tt_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29780,pass,6.114285714285714e-05,f8b4b7b32d5d4475d5217ea0e9b017e7c87b873e14b2338981b6813c4363cf05,IN,NA,1,0,0,encloses,11.357,0.315,11.274,322,0
+mos_tt_res_wcs_cap_wcs_m40_3p3V,3.5e+06,neg,charged,0.29900,pass,6.114285714285714e-05,e5984dd6af18b341c391d94c0cc11b80dc53977f32f1a9bbe3d89c60a4bb4016,OUT,26.29,2,2,2,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.28770,pass,6.114285714285714e-05,707f6b74ad03daedf43c1e354ec94b6a7c4e49489478946ac2ed46fe33ef736f,IN,NA,1,0,1,encloses,57.708,1.007,57.462,44,0
+mos_tt_res_wcs_cap_wcs_m40_3p3V,3.5e+06,pos,charged,0.29900,pass,6.114285714285714e-05,f908bcf9f2bcf631183fbe4fe7a6e7d1cf4909a457053619c6958df815336482,OUT,26.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,2.44e+07,neg,charged,0.32710,pass,5.016393442622951e-05,4caa578f70c2a97f65661858ad3038a94ca2362954bb3784e0190f18561d2533,IN,NA,1,0,0,encloses,29.671,0.374,29.248,56,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,2.44e+07,pos,charged,0.32710,pass,5.016393442622951e-05,40551a859c6e480daaef476ffcbccfc2ed77ff20ed72f2e51ba1ee45a805bd52,IN,NA,1,0,0,encloses,28.935,0.793,28.095,56,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29390,pass,6.114285714285714e-05,42cfa305d92b5a267a82dd3c76a27824ddddefc9f70b2855d13293c44a4e8060,IN,NA,2,0,0,encloses,58.341,0.943,58.032,140,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.29880,pass,6.114285714285714e-05,c84751a9d554a0d9d42dae2ac0bfdb672248dde15116f4d8c2ba338a11f71cd5,IN,NA,1,0,0,encloses,32.320,0.205,32.191,83,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30000,pass,6.114285714285714e-05,b6364aa24420fab3115f7797cb662c4371dd459e29052a623c5e8bdb0a5338ae,IN,NA,1,0,0,encloses,14.224,1.159,13.013,351,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,neg,charged,0.30130,pass,6.114285714285714e-05,64346e81cd2561647d64bd71bf5dd2cfc8661271d8755960d0bd802ee1b50672,OUT,24.29,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29390,pass,6.114285714285714e-05,f620b40dd543050787d922d457ef7a3b268b3ae4ba2da2923f7eabab36814a7c,IN,NA,2,0,0,encloses,58.364,0.583,58.058,141,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.29880,pass,6.114285714285714e-05,c70895963aaf1c3b65f2bac5c6e158086360ab3cdf40280421a27d61e52382a6,IN,NA,1,0,0,encloses,31.651,0.501,31.524,41,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30000,pass,6.114285714285714e-05,e3c2c2dfa76d0bcdf0c4f9947cbac803490bd12e489e92b606583f6f41ebe576,IN,NA,1,0,0,encloses,13.115,0.128,13.028,335,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,3.5e+06,pos,charged,0.30130,pass,6.114285714285714e-05,72bbe5dd42506fb90832a477aaf0334987b015705ea6e4906c5bb8b695db12d2,OUT,23.71,1,1,1,inside start left the rail,NA,NA,NA,0,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.34500,pass,4.508e-05,95cee200da208222cb0d851618f8fe67ad7be9b6f89d0a97b2cea67ee3ad43d9,IN,NA,1,0,0,encloses,22.331,0.000,22.241,51,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35000,pass,4.508e-05,bd65c9fc1562e86dd38b83c3d3ec90418f0000fa5d46c6bf22292650f76388ec,IN,NA,2,0,0,inside start did not move away,0.878,4.227,1.025,0,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,5e+07,neg,charged,0.35000,pass,4.508e-05,faf1b961a14dacd4d83be2eeb1c1a22176b5b613fef7c704af275c95b0ef5dff,IN,NA,2,0,0,encloses,5.091,0.000,5.168,33,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.34500,pass,4.508e-05,59258b32afbf6304df548cf2342ac520fa7fa7c2aebd9a0f08443a01c6d7ffd0,IN,NA,1,0,0,encloses,20.994,0.000,20.917,51,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35000,pass,4.508e-05,663cf8f10cb53545d397eb62533c357bbced4b6b88f3cc2228d0c9a65e130e44,IN,NA,2,0,0,encloses,3.382,0.015,3.488,60,0
+mos_tt_res_wcs_cap_wcs_m40_3p6V,5e+07,pos,charged,0.35000,pass,4.508e-05,6ac20bd882bff3b14862536b608f0336e99eeec0a751f3ece3f1d6b90680bdf7,IN,NA,2,0,0,encloses,3.391,0.000,3.498,60,0

@@ -19,6 +19,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import continuation_screen  # noqa: E402
+import inside_start  # noqa: E402
 import margin_screen  # noqa: E402
 import prefix_check  # noqa: E402
 import run_outcomes  # noqa: E402
@@ -276,6 +277,14 @@ R19_JOBS = {"y00": (3.5e6, 850, True), "y01": (3.5e6, 850, True), "y02": (3.5e6,
 # (calls, measured-extreme calls) of each prefix check.
 R19_PREFIX = {"prefix_check.csv": (32895, 0), "prefix_check_measured_extreme.csv": (34630, 1735), "prefix_check_measured_extreme_no_guard.csv": (36648, 3788)}
 R19_LEAVING_CHECKPOINTS = 65
+# RECORD-020: passes of the grid and of the same checkpoints without the enclosure call.
+R20_PASSES = Counter({"3.5e+06": 198, "2.44e+07": 166, "5e+07": 160})
+R20_PASSES_WITHOUT = Counter({"2.44e+07": 138, "5e+07": 152})
+R20_CONTROLS = (60, 59)                 # planned, completed
+R20_PREFIX_CALLS = 76423
+R20_ENCLOSURES = Counter({"encloses": 723, "copies still apart": 29, "inside start did not move away": 4,
+                          "per-cycle continuation unavailable": 4, "no completed far copy": 1})
+R20_TRAPEZOIDAL = {"a35r", "a24", "c50t", "e24a"}
 
 
 def state_of(g, rule="bounded"):
@@ -864,6 +873,63 @@ class SustainedTrace(unittest.TestCase):
     @staticmethod
     def observation(rows):
         return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5)))
+
+    def enclosed(self, far=None, near=None, **kw):
+        """Enclosure of a 0.95 V resting level held OUT: far copy from 0.63 V, inside start from 1.00 V."""
+        def inside(c):
+            return .95 + .05 * math.exp(-c / 3.5 / 12)
+
+        mirror = kw.pop("charged", False)
+        start, rail = ("charged", "I") if mirror else ("discharged", "O")
+        flip = (lambda f: lambda c: 2.6 - f(c)) if mirror else (lambda f: f)
+        far_kw, near_kw = ({"rail": lambda c: rail, **kw.get(k, {})} for k in ("far_kw", "near_kw"))
+        far = self.blocks(n=20, voltage=flip(far or (lambda c: .95 - .32 * math.exp(-c / 3.5 / 12))), start=start, **far_kw)
+        near = self.blocks(voltage=flip(near or inside), start="inside " + start, **near_kw)
+        return sustained.enclosure(far, near, 3.3)
+
+    def test_an_inside_start_encloses_the_resting_level_of_a_held_copy(self):
+        for charged in (False, True):
+            found = self.enclosed(charged=charged)
+            self.assertEqual(found.why, "")
+            self.assertAlmostEqual(found.moved, .05 * math.exp(-1 / 42), delta=6e-4)
+            self.assertLess(found.gap, .1 * found.moved)
+            self.assertGreater(found.nearest, found.gap)
+
+    def test_enclosure_refuses_every_copy_it_cannot_bound(self):
+        # No resting level on this rail: the inside start drifts on towards the threshold, or leaves.
+        self.assertEqual(self.enclosed(near=lambda c: 1. + 1e-4 * c).why, "inside start did not move away")
+        self.assertEqual(self.enclosed(near_kw={"rail": lambda c: "I" if c > 180 else "O"}).why, "inside start left the rail")
+        self.assertEqual(self.enclosed(far_kw={"rail": lambda c: "I" if c > 180 else "O"}).why, "far start left the rail")
+        self.assertEqual(self.enclosed(near_kw={"rail": lambda c: "T" if c == 3 else "O"}).why, "inside start left the rail")
+        # A second, slower state brings the inside start back.
+        back = lambda c: .95 + .05 * math.exp(-c / 42) + 1e-4 * max(0, c - 100)
+        self.assertEqual(self.enclosed(near=back).why, "inside start turned back")
+        # The far copy is still on its way, so the level between the two is not yet known.
+        self.assertEqual(self.enclosed(far=lambda c: .95 - .32 * math.exp(-c / 3.5 / 40)).why, "copies still apart")
+        self.assertEqual(self.enclosed(near_kw={"n": 9}).why, "inside start too short")
+        # Starting on the far side is no second side.
+        self.assertEqual(self.enclosed(near=lambda c: .95 - .05 * math.exp(-c / 42)).why, "inside start did not move away")
+
+    def test_enclosure_needs_the_same_operating_point(self):
+        far, near = self.blocks(), self.blocks(start="inside discharged", width=.19)
+        with self.assertRaisesRegex(ValueError, "does not belong"):
+            sustained.enclosure(far, near, 3.3)
+        with self.assertRaisesRegex(ValueError, "does not belong"):
+            sustained.enclosure(far, self.blocks(), 3.3)
+
+    def test_inside_deck_releases_vwin_before_the_first_edge_and_forces_one_lock_state(self):
+        cor = t.corners()[0]
+        for start, copy, level in (("a", "pa", cor[4]), ("d", "pb", 0)):
+            plain, held = (t.ladder_deck(cor, .18, 50e6, "* dut", start, 1e-6, "pfd", 1.5, trace=True, pwl=True,
+                                         sign="pos", inside=inside) for inside in (False, True))
+            extra = t.inside_hold(copy, start, cor[4], 20e-9, 1.5)
+            # Only the three hold lines are added: the DUT, the PFD, the clocks and the solver are unchanged.
+            self.assertEqual([x for x in held.splitlines() if x not in extra], plain.splitlines())
+            self.assertIn(f".ic v(lk_{copy})={level:g}", extra)
+            self.assertLess(float(extra[0].split()[-2]), 20e-9)
+            self.assertTrue(extra[0].endswith(" 0)"))
+        with self.assertRaises(ValueError):
+            t.ladder_deck(cor, .18, 50e6, "* dut", "a", 1e-6, "pfd", inside=True)
 
     def test_bounds_need_observed_decay_and_continuation(self):
         p = self.observation(self.blocks())
@@ -2283,6 +2349,123 @@ class SustainedTrace(unittest.TestCase):
         for name, want in (("sustained-r18", R19_CEILING[0]), ("sustained-r19", R19_CEILING[1])):
             rows = [(Decimal(r["d_hi_frac"]), k[0]) for k, r in load(corners / name / "trips.csv").items() if k[1] == "5e+07"]
             self.assertEqual((str(max(rows)[0]), {tag for v, tag in rows if v == max(rows)[0]}), want)
+
+    def r20_inputs(self, tmp):
+        new, merged, inside = t.HERE.parent / "corners/sustained-r20", self.r19_merged(tmp), Path(tmp) / "inside.csv"
+        with gzip.open(new / "checkpoints.csv.gz", "rb") as fh, merged.open("ab") as out:
+            out.write(fh.read().split(b"\n", 1)[1])
+        with gzip.open(new / "inside_checkpoints.csv.gz", "rb") as fh:
+            inside.write_bytes(fh.read())
+        return new, merged, inside
+
+    def test_r20_grids_replay_and_the_enclosure_call_removes_no_pass(self):
+        corners = t.HERE.parent / "corners"
+        with tempfile.TemporaryDirectory() as tmp:
+            new, merged, inside = self.r20_inputs(tmp)
+            points, trips, other, grid, diff = (Path(tmp) / n for n in ("p.csv", "t.csv", "o.csv", "g.csv", "d.csv"))
+            sustained.replay(merged, points, trips, cycle_calls=True, checkpoint_drift=True, inside_path=inside)
+            self.assertEqual(points.read_bytes(), (new / "observations.csv").read_bytes())
+            self.assertEqual(trips.read_bytes(), (new / "trips.csv").read_bytes())
+            sustained.replay(merged, other, grid, cycle_calls=True, checkpoint_drift=True)
+            self.assertEqual(grid.read_bytes(), (new / "trips_record014_calls.csv").read_bytes())
+            sustained.changes(grid, trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "enclosure_changes.csv").read_bytes())
+            sustained.changes(corners / "sustained-r19/trips.csv", grid, diff)
+            self.assertEqual(diff.read_bytes(), (new / "new_run_changes.csv").read_bytes())
+            sustained.replay(merged, other, grid, cycle_calls=True, inside_path=inside)
+            self.assertEqual(grid.read_bytes(), (new / "trips_record013_calls_enclosure.csv").read_bytes())
+
+        def load(path):
+            with path.open() as fh:
+                return {(r["corner_tag"], r["fref_hz"], r["sign"]): r for r in csv.DictReader(fh)}
+
+        before, without, after = (load(corners / n) for n in (
+            "sustained-r19/trips.csv", "sustained-r20/trips_record014_calls.csv", "sustained-r20/trips.csv"))
+        for grid, want in ((after, R20_PASSES), (without, R20_PASSES_WITHOUT)):
+            self.assertEqual(Counter(k[1] for k, r in grid.items() if r["verdict"] == "pass"), want)
+            self.assertEqual({r["verdict"] for r in grid.values()}, {"pass", "unresolved"})
+        limit = Decimal(str(t.MAX_BRACKET))
+        for key, r in after.items():
+            if before[key]["verdict"] == "pass":
+                self.assertEqual(r["verdict"], "pass")
+            if r["verdict"] == "pass":
+                self.assertEqual((r["a_grade"], r["d_grade"], r["floor"], r["hys_ok"], r["steady"], r["reach"]),
+                                 ("pass", "pass", "1", "1", "1", "1"))
+                for p in ("a", "d"):
+                    self.assertLessEqual(Decimal(r[f"{p}_hi_frac"]) - Decimal(r[f"{p}_lo_frac"]), limit)
+        # Both signs have a settled bracket of at most 1% at the worst measured corner of every band edge.
+        for freq in ("3.5e+06", "2.44e+07", "5e+07"):
+            rows = [r for k, r in after.items() if k[1] == freq]
+            for p, side, pick in (("a", "lo", min), ("a", "hi", max), ("d", "lo", min), ("d", "hi", max)):
+                column = f"{p}_{side}_frac"
+                worst = pick(Decimal(r[column]) for r in rows if r[column] != "NA")
+                for tag in {r["corner_tag"] for r in rows if r[column] != "NA" and Decimal(r[column]) == worst}:
+                    for sign in ("neg", "pos"):
+                        r = after[tag, freq, sign]
+                        self.assertEqual(r[f"{p}_grade"], "pass", (tag, freq, sign, column))
+                        self.assertLessEqual(Decimal(r[f"{p}_hi_frac"]) - Decimal(r[f"{p}_lo_frac"]), limit,
+                                             (tag, freq, sign, column))
+
+    def test_r20_outcomes_regenerate_and_no_control_supports_a_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            new, merged, inside = self.r20_inputs(tmp)
+            out = Path(tmp) / "out.csv"
+            with contextlib.redirect_stdout(io.StringIO()):
+                inside_start.outcomes(merged, inside, out)
+            self.assertEqual(out.read_bytes(), (new / "inside_outcomes.csv").read_bytes())
+        with (new / "inside_outcomes.csv").open() as fh:
+            rows = list(csv.DictReader(fh))
+        with (new / "planned_points.csv").open() as fh:
+            plan = list(csv.DictReader(fh))
+
+        def key(r, start):
+            return r["corner_tag"], "%g" % float(r["fref_hz"]), r["sign"], start, "%.5f" % float(r["tau_frac"])
+
+        controls = {key(p, t.STARTS[p["start"]][0]) for p in plan if p["purpose"] == "control"}
+        done = [r for r in rows if r["run_status"] == "pass"]
+        mine = [r for r in done if key(r, r["start"]) in controls]
+        self.assertEqual((len(controls), len(mine)), R20_CONTROLS)
+        self.assertEqual({(r["enclosure"], r["prefix_calls"]) for r in mine}, {("inside start left the rail", "0")})
+        self.assertEqual(sum(int(r["prefix_calls"]) for r in done), R20_PREFIX_CALLS)
+        self.assertEqual({r["contradicted_prefix_calls"] for r in done}, {"0"})
+        self.assertEqual(Counter(r["enclosure"] for r in done if r not in mine), R20_ENCLOSURES)
+
+    def test_r20_archived_points_rebuild_the_requests(self):
+        new = t.HERE.parent / "corners/sustained-r20"
+        with (new / "fleet_attempts.csv").open() as fh:
+            launched = {r["job"]: r for r in csv.DictReader(fh) if r["withdrawn"] == "no"}
+        with (new / "planned_points.csv").open() as fh:
+            plan = list(csv.DictReader(fh))
+        self.assertEqual(launched.keys(), {p["job"] for p in plan})
+        with tarfile.open(new / "requests-and-receipts.tar.xz") as archive, tempfile.TemporaryDirectory() as tmp:
+            held = {m.name: archive.extractfile(m).read() for m in archive if m.isfile() and "/receipts/" not in m.name}
+            for job in launched:
+                with self.subTest(job=job):
+                    work = Path(tmp) / job
+                    work.mkdir()
+                    points = work / "points.csv"
+                    points.write_bytes(held[f"{job}/points.csv"])
+                    mine = [p for p in plan if p["job"] == job]
+                    if job == "f50":    # an ordinary ladder request: one line per width, both signs
+                        place = {"points": points, "inside_points": None}
+                    else:
+                        place = {"points": None, "inside_points": points}
+                        with points.open() as fh:
+                            self.assertEqual(list(csv.DictReader(fh)), [{k: v for k, v in p.items() if k not in ("job", "purpose")}
+                                                                       for p in mine])
+                    request = json.loads(held[f"{job}/request/request.json"])
+                    args = argparse.Namespace(work=work, fref=float(mine[0]["fref_hz"]), netlist=t.SNAPSHOT, shard="0/1",
+                                              shard_by_corner=False, split_signs=True, legacy_starts=False,
+                                              timeout=request["options"]["timeout_s"], stim="pfd", trace=True, trtol=1,
+                                              gear=job not in R20_TRAPEZOIDAL, pwl=True, **place)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        t.cmd_ladder_build(args)
+                    for built in (work / "request").iterdir():
+                        self.assertEqual(built.read_bytes(), held[f"{job}/request/{built.name}"])
+                    report = json.loads((new / "reports" / f"{job}.json").read_text())
+                    self.assertEqual(launched[job]["fleet_job_id"], report["environment"]["remote"]["job_id"])
+                    self.assertCountEqual([d["id"] for d in request["decks"]], [u["id"] for u in report["units"]])
+                    self.assertEqual(int(launched[job]["decks"]), len(mine))
 
     def test_r19_outcomes_regenerate_and_match_the_plan(self):
         new = t.HERE.parent / "corners/sustained-r19"
