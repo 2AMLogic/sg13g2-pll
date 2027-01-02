@@ -1,0 +1,10 @@
+job,fref_hz,decks,attempt,submitted_utc,ended_utc,fleet_job_id,outcome,withdrawn
+n35,3.5e+06,30,1,2027-01-02T04:41:50Z,2027-01-02T04:54:33Z,klt-sim-bc2f42433815,not launched: refused batch_no_capacity until the 600 s capacity wait was exhausted (3 waits reported),yes
+y00,3.5e+06,52,1,2027-01-02T04:41:56Z,2027-01-02T04:56:30Z,klt-sim-6cc4c5620251,"refused batch_no_capacity 3 times during the 600 s capacity wait, then launched 2027-01-02T04:56:29Z; ran: 1 error, 50 pass, 1 timeout",no
+n35,3.5e+06,30,2,2027-01-02T04:54:50Z,2027-01-02T04:58:23Z,klt-sim-81855ff70ad7,"launched 2027-01-02T04:58:22Z; ran: 1 error, 27 pass, 2 timeout",no
+n50,5e+07,6,1,2027-01-02T04:56:30Z,2027-01-02T05:03:27Z,klt-sim-87aa4fbba646,"refused batch_no_capacity 1 times during the 600 s capacity wait, then launched 2027-01-02T05:03:27Z; ran: 6 pass",no
+y01,3.5e+06,50,1,2027-01-02T04:58:23Z,2027-01-02T05:04:49Z,klt-sim-5c52e18f6c3d,"refused batch_no_capacity 1 times during the 600 s capacity wait, then launched 2027-01-02T05:04:48Z; ran: 1 error, 49 pass",no
+y02,3.5e+06,52,1,2027-01-02T05:03:27Z,2027-01-02T05:07:03Z,klt-sim-ba7fed74e554,"launched 2027-01-02T05:07:03Z; ran: 2 error, 50 pass",no
+y03,3.5e+06,50,1,2027-01-02T05:04:49Z,2027-01-02T05:13:29Z,klt-sim-83e22f0bc56b,"refused batch_no_capacity 2 times during the 600 s capacity wait, then launched 2027-01-02T05:13:29Z; ran: 50 pass",no
+t35,3.5e+06,12,1,2027-01-02T05:41:30Z,2027-01-02T05:44:57Z,klt-sim-064f8ef3a097,launched 2027-01-02T05:44:56Z; ran: 12 pass,no
+m35,3.5e+06,34,1,2027-01-02T05:51:29Z,2027-01-02T05:55:12Z,klt-sim-7fdd5341b8b2,"launched 2027-01-02T05:55:12Z; ran: 1 error, 33 pass",no

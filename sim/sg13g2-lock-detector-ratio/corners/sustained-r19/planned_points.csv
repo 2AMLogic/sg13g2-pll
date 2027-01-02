@@ -1,0 +1,144 @@
+job,corner_tag,start,tau_frac,fref_hz,tstop_s,role
+n35,mos_ff_res_wcs_cap_wcs_m40_3V,d,0.2988,3.5e+06,0.0003,new near-trip width
+n35,mos_ff_res_wcs_cap_wcs_m40_3p3V,d,0.3009,3.5e+06,0.0003,new near-trip width
+n35,mos_ff_res_wcs_cap_wcs_m40_3p6V,d,0.3026,3.5e+06,0.0003,new near-trip width
+n35,mos_fs_res_wcs_cap_wcs_m40_3V,d,0.2976,3.5e+06,0.0003,new near-trip width
+n35,mos_fs_res_wcs_cap_wcs_m40_3p3V,d,0.2999,3.5e+06,0.0003,new near-trip width
+n35,mos_fs_res_wcs_cap_wcs_m40_3p6V,d,0.3022,3.5e+06,0.0003,new near-trip width
+n35,mos_sf_res_wcs_cap_wcs_m40_3V,d,0.2959,3.5e+06,0.0003,new near-trip width
+n35,mos_sf_res_wcs_cap_wcs_m40_3p3V,d,0.2982,3.5e+06,0.0003,new near-trip width
+n35,mos_sf_res_wcs_cap_wcs_m40_3p6V,d,0.3004,3.5e+06,0.0003,new near-trip width
+n35,mos_ss_res_wcs_cap_wcs_m40_3V,d,0.295,3.5e+06,0.0003,new near-trip width
+n35,mos_ss_res_wcs_cap_wcs_m40_3p3V,d,0.2972,3.5e+06,0.0003,new near-trip width
+n35,mos_ss_res_wcs_cap_wcs_m40_3p6V,d,0.2994,3.5e+06,0.0003,new near-trip width
+n35,mos_tt_res_wcs_cap_wcs_m40_3V,d,0.2966,3.5e+06,0.0003,new near-trip width
+n35,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.299,3.5e+06,0.0003,new near-trip width
+n35,mos_tt_res_wcs_cap_wcs_m40_3p6V,d,0.3013,3.5e+06,0.0003,new near-trip width
+n50,mos_fs_res_wcs_cap_wcs_m40_3p6V,d,0.358,5e+07,8e-05,new width at the release ceiling
+n50,mos_fs_res_wcs_cap_wcs_m40_3p6V,d,0.361,5e+07,8e-05,new width at the release ceiling
+n50,mos_ff_res_wcs_cap_wcs_m40_3p6V,d,0.36,5e+07,8e-05,new width at the release ceiling
+y00,mos_ff_res_bcs_cap_bcs_125_3p3V,d,0.279,3.5e+06,0.000125,continuation
+y00,mos_ff_res_bcs_cap_bcs_125_3p3V,a,0.1789,3.5e+06,0.000113,continuation
+y00,mos_ff_res_typ_cap_typ_125_3V,a,0.1781,3.5e+06,0.000125,continuation
+y00,mos_ff_res_typ_cap_typ_m40_3p6V,d,0.2921,3.5e+06,0.000113,continuation
+y00,mos_ff_res_wcs_cap_wcs_27_3p3V,d,0.2881,3.5e+06,0.000129,continuation
+y00,mos_fs_res_bcs_cap_bcs_125_3p6V,d,0.2779,3.5e+06,0.000121,continuation
+y00,mos_fs_res_bcs_cap_bcs_125_3p6V,a,0.1792,3.5e+06,0.000113,continuation
+y00,mos_fs_res_bcs_cap_bcs_27_3p3V,d,0.2819,3.5e+06,0.000117,continuation
+y00,mos_fs_res_wcs_cap_wcs_125_3p6V,d,0.2838,3.5e+06,0.000133,continuation
+y00,mos_sf_res_bcs_cap_bcs_125_3V,a,0.1771,3.5e+06,0.000109,continuation
+y00,mos_sf_res_bcs_cap_bcs_125_3p6V,d,0.2786,3.5e+06,0.000125,continuation
+y00,mos_sf_res_bcs_cap_bcs_125_3p6V,a,0.1788,3.5e+06,0.000117,continuation
+y00,mos_sf_res_typ_cap_typ_27_3p6V,d,0.2851,3.5e+06,0.000121,continuation
+y00,mos_ss_res_bcs_cap_bcs_27_3p3V,d,0.2803,3.5e+06,0.000125,continuation
+y00,mos_ss_res_bcs_cap_bcs_m40_3p3V,d,0.2834,3.5e+06,0.000117,continuation
+y00,mos_ss_res_typ_cap_typ_125_3V,a,0.1765,3.5e+06,9.7e-05,continuation
+y00,mos_ss_res_typ_cap_typ_27_3p3V,d,0.2829,3.5e+06,0.000129,continuation
+y00,mos_tt_res_bcs_cap_bcs_125_3V,a,0.1772,3.5e+06,0.000109,continuation
+y00,mos_tt_res_bcs_cap_bcs_125_3p6V,d,0.2775,3.5e+06,0.000117,continuation
+y00,mos_tt_res_bcs_cap_bcs_125_3p6V,d,0.279,3.5e+06,0.000121,continuation
+y00,mos_tt_res_bcs_cap_bcs_125_3p6V,a,0.179,3.5e+06,0.000117,continuation
+y00,mos_tt_res_bcs_cap_bcs_27_3p6V,d,0.2827,3.5e+06,0.000113,continuation
+y00,mos_tt_res_typ_cap_typ_125_3p6V,d,0.2811,3.5e+06,0.000125,continuation
+y00,mos_tt_res_typ_cap_typ_125_3p6V,a,0.1795,3.5e+06,0.000133,continuation
+y00,mos_tt_res_wcs_cap_wcs_125_3p6V,d,0.2831,3.5e+06,0.000133,continuation
+y00,mos_tt_res_wcs_cap_wcs_m40_3p6V,d,0.2939,3.5e+06,0.000125,continuation
+y01,mos_ff_res_bcs_cap_bcs_125_3V,d,0.2779,3.5e+06,0.000133,continuation
+y01,mos_ff_res_bcs_cap_bcs_125_3V,a,0.1779,3.5e+06,0.000105,continuation
+y01,mos_ff_res_bcs_cap_bcs_125_3p6V,d,0.2785,3.5e+06,0.000121,continuation
+y01,mos_ff_res_bcs_cap_bcs_125_3p6V,d,0.28,3.5e+06,0.000117,continuation
+y01,mos_ff_res_bcs_cap_bcs_125_3p6V,a,0.1798,3.5e+06,0.000113,continuation
+y01,mos_ff_res_bcs_cap_bcs_27_3V,d,0.2812,3.5e+06,0.000121,continuation
+y01,mos_ff_res_bcs_cap_bcs_27_3p6V,d,0.2839,3.5e+06,0.000109,continuation
+y01,mos_ff_res_wcs_cap_wcs_27_3V,d,0.2913,3.5e+06,0.000145,continuation
+y01,mos_fs_res_bcs_cap_bcs_27_3p6V,d,0.2832,3.5e+06,0.000113,continuation
+y01,mos_fs_res_bcs_cap_bcs_m40_3V,d,0.2837,3.5e+06,0.000117,continuation
+y01,mos_fs_res_typ_cap_typ_125_3V,a,0.1775,3.5e+06,0.000125,continuation
+y01,mos_fs_res_typ_cap_typ_125_3p3V,d,0.2805,3.5e+06,0.000133,continuation
+y01,mos_fs_res_typ_cap_typ_125_3p3V,a,0.1787,3.5e+06,0.000125,continuation
+y01,mos_fs_res_typ_cap_typ_125_3p6V,d,0.2817,3.5e+06,0.000125,continuation
+y01,mos_fs_res_typ_cap_typ_125_3p6V,a,0.1798,3.5e+06,0.000129,continuation
+y01,mos_fs_res_typ_cap_typ_27_3V,d,0.2833,3.5e+06,0.000129,continuation
+y01,mos_fs_res_wcs_cap_wcs_27_3V,d,0.2906,3.5e+06,0.000141,continuation
+y01,mos_fs_res_wcs_cap_wcs_m40_3V,d,0.2903,3.5e+06,0.000133,continuation
+y01,mos_sf_res_bcs_cap_bcs_m40_3p6V,d,0.2859,3.5e+06,0.000109,continuation
+y01,mos_ss_res_wcs_cap_wcs_125_3p3V,a,0.1777,3.5e+06,0.000125,continuation
+y01,mos_tt_res_bcs_cap_bcs_27_3p3V,d,0.2814,3.5e+06,0.000117,continuation
+y01,mos_tt_res_bcs_cap_bcs_m40_3p6V,d,0.2865,3.5e+06,0.000109,continuation
+y01,mos_tt_res_typ_cap_typ_27_3p6V,d,0.2857,3.5e+06,0.000121,continuation
+y01,mos_tt_res_wcs_cap_wcs_27_3p3V,d,0.2867,3.5e+06,0.000133,continuation
+y01,mos_tt_res_wcs_cap_wcs_27_3p6V,d,0.2885,3.5e+06,0.000129,continuation
+y02,mos_ff_res_bcs_cap_bcs_27_3p3V,d,0.2825,3.5e+06,0.000113,continuation
+y02,mos_ff_res_typ_cap_typ_125_3p6V,d,0.2823,3.5e+06,0.000125,continuation
+y02,mos_ff_res_typ_cap_typ_125_3p6V,a,0.1805,3.5e+06,0.000129,continuation
+y02,mos_ff_res_typ_cap_typ_m40_3p3V,d,0.2901,3.5e+06,0.000117,continuation
+y02,mos_ff_res_wcs_cap_wcs_125_3p6V,d,0.2844,3.5e+06,0.000129,continuation
+y02,mos_ff_res_wcs_cap_wcs_27_3p6V,d,0.2901,3.5e+06,0.000125,continuation
+y02,mos_ff_res_wcs_cap_wcs_27_3p6V,a,0.1858,3.5e+06,9.7e-05,continuation
+y02,mos_ff_res_wcs_cap_wcs_m40_3p6V,d,0.29885,3.5e+06,0.000127,continuation
+y02,mos_fs_res_bcs_cap_bcs_125_3p3V,d,0.2785,3.5e+06,0.000125,continuation
+y02,mos_fs_res_bcs_cap_bcs_125_3p3V,a,0.1783,3.5e+06,0.000113,continuation
+y02,mos_fs_res_bcs_cap_bcs_m40_3p3V,d,0.2854,3.5e+06,0.000109,continuation
+y02,mos_fs_res_wcs_cap_wcs_27_3p6V,d,0.2892,3.5e+06,0.000125,continuation
+y02,mos_sf_res_bcs_cap_bcs_27_3p3V,d,0.281,3.5e+06,0.000121,continuation
+y02,mos_sf_res_wcs_cap_wcs_125_3V,a,0.177,3.5e+06,0.000109,continuation
+y02,mos_sf_res_wcs_cap_wcs_125_3p6V,d,0.2825,3.5e+06,0.000133,continuation
+y02,mos_ss_res_bcs_cap_bcs_125_3V,a,0.1766,3.5e+06,9.7e-05,continuation
+y02,mos_ss_res_bcs_cap_bcs_125_3p3V,a,0.1775,3.5e+06,0.000113,continuation
+y02,mos_ss_res_bcs_cap_bcs_125_3p6V,d,0.2767,3.5e+06,0.000101,continuation
+y02,mos_ss_res_bcs_cap_bcs_125_3p6V,d,0.2782,3.5e+06,0.000125,continuation
+y02,mos_ss_res_bcs_cap_bcs_125_3p6V,a,0.1783,3.5e+06,0.000117,continuation
+y02,mos_ss_res_bcs_cap_bcs_27_3p6V,d,0.2817,3.5e+06,0.000117,continuation
+y02,mos_ss_res_typ_cap_typ_125_3p3V,a,0.1776,3.5e+06,0.000129,continuation
+y02,mos_tt_res_typ_cap_typ_125_3p3V,d,0.28,3.5e+06,0.000133,continuation
+y02,mos_tt_res_typ_cap_typ_125_3p3V,a,0.1784,3.5e+06,0.000129,continuation
+y02,mos_tt_res_typ_cap_typ_27_3V,d,0.2874,3.5e+06,0.000137,continuation
+y02,mos_tt_res_wcs_cap_wcs_125_3V,a,0.1773,3.5e+06,0.000125,continuation
+y03,mos_ff_res_bcs_cap_bcs_m40_3V,d,0.2846,3.5e+06,0.000117,continuation
+y03,mos_ff_res_bcs_cap_bcs_m40_3p3V,d,0.2863,3.5e+06,0.000109,continuation
+y03,mos_ff_res_typ_cap_typ_125_3p3V,d,0.281,3.5e+06,0.000129,continuation
+y03,mos_ff_res_typ_cap_typ_125_3p3V,a,0.1793,3.5e+06,0.000125,continuation
+y03,mos_ff_res_typ_cap_typ_27_3V,d,0.2839,3.5e+06,0.000129,continuation
+y03,mos_fs_res_bcs_cap_bcs_125_3V,d,0.2774,3.5e+06,0.000133,continuation
+y03,mos_fs_res_bcs_cap_bcs_125_3V,a,0.1774,3.5e+06,0.000105,continuation
+y03,mos_fs_res_bcs_cap_bcs_27_3V,d,0.2806,3.5e+06,0.000121,continuation
+y03,mos_fs_res_typ_cap_typ_m40_3V,d,0.2871,3.5e+06,0.000125,continuation
+y03,mos_sf_res_bcs_cap_bcs_125_3p3V,a,0.1779,3.5e+06,0.000113,continuation
+y03,mos_sf_res_bcs_cap_bcs_27_3p6V,d,0.2823,3.5e+06,0.000117,continuation
+y03,mos_sf_res_typ_cap_typ_125_3V,a,0.177,3.5e+06,0.000109,continuation
+y03,mos_sf_res_typ_cap_typ_125_3p3V,a,0.1781,3.5e+06,0.000129,continuation
+y03,mos_sf_res_typ_cap_typ_125_3p6V,d,0.2806,3.5e+06,0.000129,continuation
+y03,mos_sf_res_typ_cap_typ_125_3p6V,a,0.1792,3.5e+06,0.000133,continuation
+y03,mos_sf_res_wcs_cap_wcs_125_3p3V,a,0.1783,3.5e+06,0.000133,continuation
+y03,mos_ss_res_typ_cap_typ_125_3p6V,d,0.2802,3.5e+06,0.000129,continuation
+y03,mos_ss_res_typ_cap_typ_125_3p6V,a,0.1787,3.5e+06,0.000133,continuation
+y03,mos_ss_res_wcs_cap_wcs_125_3V,a,0.1764,3.5e+06,0.000105,continuation
+y03,mos_tt_res_bcs_cap_bcs_125_3p3V,d,0.2781,3.5e+06,0.000129,continuation
+y03,mos_tt_res_bcs_cap_bcs_125_3p3V,a,0.1781,3.5e+06,0.000113,continuation
+y03,mos_tt_res_bcs_cap_bcs_m40_3V,d,0.2831,3.5e+06,0.000117,continuation
+y03,mos_tt_res_typ_cap_typ_125_3V,a,0.1772,3.5e+06,0.000125,continuation
+y03,mos_tt_res_wcs_cap_wcs_27_3V,d,0.2898,3.5e+06,0.000141,continuation
+y03,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.2917,3.5e+06,0.000129,continuation
+t35,mos_fs_res_bcs_cap_bcs_27_3p3V,d,0.2819,3.5e+06,0.000117,repeat of an incomplete continuation width
+t35,mos_ss_res_bcs_cap_bcs_m40_3p3V,d,0.2834,3.5e+06,0.000117,repeat of an incomplete continuation width
+t35,mos_tt_res_wcs_cap_wcs_27_3p6V,d,0.2885,3.5e+06,0.000129,repeat of an incomplete continuation width
+t35,mos_fs_res_wcs_cap_wcs_27_3p6V,d,0.2892,3.5e+06,0.000125,repeat of an incomplete continuation width
+t35,mos_ss_res_bcs_cap_bcs_125_3p6V,d,0.2782,3.5e+06,0.000125,repeat of an incomplete continuation width
+t35,mos_ff_res_wcs_cap_wcs_m40_3V,d,0.2914,3.5e+06,0.000133,repeat of an incomplete continuation width
+m35,mos_ff_res_wcs_cap_wcs_m40_3V,d,0.2975,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ff_res_wcs_cap_wcs_m40_3p3V,d,0.2997,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ff_res_wcs_cap_wcs_m40_3p6V,d,0.302,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_fs_res_wcs_cap_wcs_m40_3V,d,0.2964,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_fs_res_wcs_cap_wcs_m40_3p3V,d,0.2987,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_fs_res_wcs_cap_wcs_m40_3p6V,d,0.3009,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_sf_res_wcs_cap_wcs_m40_3V,d,0.2946,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_sf_res_wcs_cap_wcs_m40_3p3V,d,0.2969,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_sf_res_wcs_cap_wcs_m40_3p6V,d,0.2992,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3V,d,0.2937,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3p3V,d,0.2959,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3p6V,d,0.2981,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_tt_res_wcs_cap_wcs_m40_3V,d,0.2953,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.2978,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_tt_res_wcs_cap_wcs_m40_3p6V,d,0.3,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3V,d,0.295,3.5e+06,0.0003,repeat of an incomplete near-trip width
+m35,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.299,3.5e+06,0.0003,repeat of an incomplete near-trip width

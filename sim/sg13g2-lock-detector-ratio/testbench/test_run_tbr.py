@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import continuation_screen  # noqa: E402
 import margin_screen  # noqa: E402
 import prefix_check  # noqa: E402
+import run_outcomes  # noqa: E402
 import run_tbr as t  # noqa: E402
 import settle_reach  # noqa: E402
 import sustained  # noqa: E402
@@ -262,6 +263,19 @@ R18_SCREENS = {"margin_screen.csv": (65, -0.0592, 22558), "margin_screen_measure
 # Continuation screens of the checkpoints through RECORD-018: (open copies, widths, corners, rows passing, if confirmed).
 R18_SCREEN = {"3.5e+06": (23, 13, 13, 0), "2.44e+07": (14, 9, 8, 0), "5e+07": (106, 56, 41, 0)}
 R18_SCREEN_CANDIDATE = {"3.5e+06": (201, 103, 81, 44), "2.44e+07": (8, 5, 4, 1), "5e+07": (117, 62, 44, 4)}
+
+# RECORD-019 counts, from the committed corners/sustained-r19 tables.
+R19_PASSES = {"2.44e+07": 136, "5e+07": 151}
+R19_CANDIDATE_PASSES = {"3.5e+06": 87, "2.44e+07": 153, "5e+07": 151}
+R19_CEILING = (("0.36790", {"mos_fs_res_wcs_cap_wcs_m40_3p6V"}), ("0.36320", {"mos_tt_res_wcs_cap_wcs_m40_3p6V"}))
+R19_DRIVEN_CYCLES = 177829
+# Job: (f_ref, deck timeout in s, Gear integration).
+R19_JOBS = {"y00": (3.5e6, 850, True), "y01": (3.5e6, 850, True), "y02": (3.5e6, 850, True), "y03": (3.5e6, 850, True),
+            "n35": (3.5e6, 1700, True), "n50": (50e6, 3400, True), "t35": (3.5e6, 1700, False),
+            "m35": (3.5e6, 1100, False)}
+# (calls, measured-extreme calls) of each prefix check.
+R19_PREFIX = {"prefix_check.csv": (32895, 0), "prefix_check_measured_extreme.csv": (34630, 1735), "prefix_check_measured_extreme_no_guard.csv": (36648, 3788)}
+R19_LEAVING_CHECKPOINTS = 65
 
 
 def state_of(g, rule="bounded"):
@@ -2194,6 +2208,205 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual((len({(r["corner_tag"], r["start"], r["tau_frac"]) for r in unrun}), len({r["corner_tag"] for r in unrun}),
                           len({(r["corner_tag"], r["sign"]) for r in unrun if r["row_if_confirmed"] == "pass"})),
                          R18_Z_UNRUN)
+
+    def test_run_outcomes_reproduces_the_record018_table(self):
+        # The RECORD-018 test computes these six numbers on its own from the checkpoints.
+        with tempfile.TemporaryDirectory() as tmp:
+            saved = Path(tmp) / "new.csv"
+            with gzip.open(t.HERE.parent / "corners/sustained-r18/checkpoints.csv.gz", "rb") as fh:
+                saved.write_bytes(fh.read())
+            rows = [dict(zip(run_outcomes.COLUMNS, r)) for r in run_outcomes.table(saved)]
+        got = {(r["corner_tag"], r["start"], r["tau_frac"], r["sign"]):
+               tuple(float(r[c]) for c in ("call_us", "after_us", "projected_mv", "approach_mv", "end_margin_mv", "max_tau_us"))
+               for r in rows if r["candidate_evidence"] == R18_EXTREME and r["fref_hz"] == "3.5e+06"}
+        self.assertEqual(got.keys(), R18_Z.keys())
+        for key, want in R18_Z.items():
+            for a, b, places in zip(got[key], want, (1, 1, 2, 2, 1, 2)):
+                self.assertAlmostEqual(a, b, delta=1.01 * 10 ** -places)
+        self.assertEqual(Counter((r["run_status"], r["left_rail_us"]) for r in rows), {("pass", "NA"): 71, ("aborted", "NA"): 1})
+
+    def r19_merged(self, tmp):
+        merged = self.r18_merged(tmp)
+        with gzip.open(t.HERE.parent / "corners/sustained-r19/checkpoints.csv.gz", "rb") as fh, merged.open("ab") as out:
+            out.write(fh.read().split(b"\n", 1)[1])
+        return merged
+
+    def test_r19_grids_replay_and_no_run_adds_a_miss_or_removes_an_edge(self):
+        corners = t.HERE.parent / "corners"
+        new = corners / "sustained-r19"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = self.r19_merged(tmp)
+            points, trips, other, grid, diff = (Path(tmp) / n for n in ("p.csv", "t.csv", "o.csv", "g.csv", "d.csv"))
+            sustained.replay(merged, points, trips, cycle_calls=True, checkpoint_drift=True)
+            self.assertEqual(points.read_bytes(), (new / "observations.csv").read_bytes())
+            self.assertEqual(trips.read_bytes(), (new / "trips.csv").read_bytes())
+            sustained.replay(merged, other, grid, cycle_calls=True)
+            self.assertEqual(grid.read_bytes(), (new / "trips_record013_calls.csv").read_bytes())
+            sustained.changes(grid, trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "checkpoint_drift_changes.csv").read_bytes())
+            sustained.changes(corners / "sustained-r18/trips.csv", trips, diff)
+            self.assertEqual(diff.read_bytes(), (new / "new_run_changes.csv").read_bytes())
+            sustained.replay(merged, other, grid, cycle_calls=True, checkpoint_drift=True, extreme_margin=True)
+            self.assertEqual(grid.read_bytes(), (new / "trips_measured_extreme_candidate.csv").read_bytes())
+            sustained.changes(trips, grid, diff)
+            self.assertEqual(diff.read_bytes(), (new / "measured_extreme_changes.csv").read_bytes())
+
+        def load(path):
+            with path.open() as fh:
+                return {(r["corner_tag"], r["fref_hz"], r["sign"]): r for r in csv.DictReader(fh)}
+
+        lost = {"trips.csv": [], "trips_measured_extreme_candidate.csv": []}
+        for name, passes in (("trips.csv", R19_PASSES), ("trips_measured_extreme_candidate.csv", R19_CANDIDATE_PASSES)):
+            before, after = load(corners / "sustained-r18" / name), load(new / name)
+            self.assertEqual(Counter(r["verdict"] for r in after.values()),
+                             {"pass": sum(passes.values()), "unresolved": 810 - sum(passes.values())})
+            self.assertEqual(Counter(k[1] for k, r in after.items() if r["verdict"] == "pass"), passes)
+            limit = Decimal(str(t.MAX_BRACKET))
+            for key, r in after.items():
+                old = before[key]
+                if old["verdict"] == "pass" and r["verdict"] != "pass":
+                    lost[name].append(r["note"])
+                # A confirmed edge only tightens: lower edges rise and upper edges fall.
+                for column, way in (("a_lo_frac", 1), ("a_hi_frac", -1), ("d_lo_frac", 1), ("d_hi_frac", -1)):
+                    if old[column] != "NA":
+                        self.assertGreaterEqual(way * (Decimal(r[column]) - Decimal(old[column])), 0)
+                if r["verdict"] == "pass":
+                    self.assertEqual((r["a_grade"], r["d_grade"], r["floor"], r["hys_ok"], r["steady"], r["reach"]),
+                                     ("pass", "pass", "1", "1", "1", "1"))
+                    for p in ("a", "d"):
+                        self.assertLessEqual(Decimal(r[f"{p}_hi_frac"]) - Decimal(r[f"{p}_lo_frac"]), limit)
+        # The grid loses no pass. The candidate loses 15, each only to one new unsettled copy inside its release bracket.
+        self.assertEqual(lost["trips.csv"], [])
+        notes = lost["trips_measured_extreme_candidate.csv"]
+        self.assertEqual(Counter(n.split(": ", 1)[1] for n in notes), {"final VWIN margin insufficient": 14, "aborted": 1})
+        # The binding edge: the largest confirmed 50 MHz release upper edge falls from 0.36790 to 0.36320.
+        for name, want in (("sustained-r18", R19_CEILING[0]), ("sustained-r19", R19_CEILING[1])):
+            rows = [(Decimal(r["d_hi_frac"]), k[0]) for k, r in load(corners / name / "trips.csv").items() if k[1] == "5e+07"]
+            self.assertEqual((str(max(rows)[0]), {tag for v, tag in rows if v == max(rows)[0]}), want)
+
+    def test_r19_outcomes_regenerate_and_match_the_plan(self):
+        new = t.HERE.parent / "corners/sustained-r19"
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, out = Path(tmp) / "new.csv", Path(tmp) / "out.csv"
+            with gzip.open(new / "checkpoints.csv.gz", "rb") as fh:
+                saved.write_bytes(fh.read())
+            t.r3.write_csv(out, run_outcomes.COLUMNS, run_outcomes.table(saved))
+            self.assertEqual(out.read_bytes(), (new / "run_outcomes.csv").read_bytes())
+        with (new / "run_outcomes.csv").open() as fh:
+            rows = list(csv.DictReader(fh))
+        with (new / "planned_points.csv").open() as fh:
+            plan = list(csv.DictReader(fh))
+        key = {}
+        for p in plan:
+            length = "%.6g" % ((int(float(p["tstop_s"]) * float(p["fref_hz"])) + 4) / float(p["fref_hz"]) * 1e6)
+            key.setdefault((p["corner_tag"], t.STARTS[p["start"]][0], "%.5f" % float(p["tau_frac"]),
+                            "%g" % float(p["fref_hz"]), length), []).append(p["job"])
+        # Every planned copy ran once per job, both signs, and nothing else ran.
+        self.assertEqual(Counter((r["corner_tag"], r["start"], r["tau_frac"], r["fref_hz"], r["ran_us"], r["sign"]) for r in rows),
+                         {(*k, s): len(jobs) for k, jobs in key.items() for s in ("neg", "pos")})
+        self.assertEqual({r["bad_drive_cycles"] for r in rows if r["cycles_observed"] != "0"}, {"0"})
+        self.assertEqual(sum(int(r["cycles_observed"]) for r in rows), R19_DRIVEN_CYCLES)
+        self.assertEqual({(r["prefix_contradicted"], r["unguarded_contradicted"]) for r in rows}, {("0", "0")})
+        # Near the trip: every copy at a midpoint that leaves settles OUT; every copy that holds is refused for margin,
+        # and only the guard keeps the candidate from calling it.
+        near = {(p["corner_tag"], "%.5f" % float(p["tau_frac"])) for p in plan if p["job"] in ("n35", "m35")}
+        done = [r for r in rows if r["fref_hz"] == "3.5e+06" and (r["corner_tag"], r["tau_frac"]) in near and r["run_status"] == "pass"]
+        left = [r for r in done if r["left_rail_us"] != "NA"]
+        held = [r for r in done if r["left_rail_us"] == "NA"]
+        self.assertEqual((len(left), len(held)), (29, 31))
+        self.assertEqual({(r["state"], r["grid_settled"], r["candidate_settled"]) for r in left}, {("OUT", "1", "1")})
+        for r in left:      # no prefix of it was called before it left
+            self.assertGreaterEqual(float(r["first_prefix_us"]), float(r["left_rail_us"]))
+        self.assertEqual({(r["state"], r["candidate_evidence"], r["prefix_calls"]) for r in held},
+                         {("IN", "final VWIN margin insufficient", "0")})
+        self.assertEqual((sum(int(r["unguarded_calls"]) for r in held), sum(r["unguarded_calls"] != "0" for r in held)), (1342, 29))
+        self.assertEqual((min(float(r["end_margin_mv"]) for r in held), max(float(r["end_margin_mv"]) for r in held)), (100.1, 132.0))
+        # Continuation: all 199 completed copies settle under the candidate and hold their rail.
+        jobs = {(p["corner_tag"], "%.5f" % float(p["tau_frac"])) for p in plan if p["job"][0] == "y"}
+        again = {(p["corner_tag"], "%.5f" % float(p["tau_frac"])) for p in plan if p["job"] == "t35"}
+        copies = [r for r in rows if (r["corner_tag"], r["tau_frac"]) in jobs | again and r["fref_hz"] == "3.5e+06"]
+        self.assertEqual(Counter(r["run_status"] for r in copies), {"pass": 199 + 12, "aborted": 4, "timeout": 1})
+        self.assertEqual(Counter(r["candidate_settled"] for r in copies if r["run_status"] == "pass"), {"1": 210, "0": 1})
+        self.assertEqual({r["left_rail_us"] for r in copies}, {"NA"})
+
+    def test_r19_decay_refusals_come_from_the_start_up_ramp(self):
+        new = t.HERE.parent / "corners/sustained-r19"
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = self.r19_merged(tmp)
+            out, points, trips = (Path(tmp) / n for n in ("out.csv", "p.csv", "t.csv"))
+            t.r3.write_csv(out, run_outcomes.DECAY_COLUMNS, run_outcomes.decay_refusals(merged))
+            self.assertEqual(out.read_bytes(), (new / "decay_refusals.csv").read_bytes())
+            with out.open() as fh:
+                rows = [r for r in csv.DictReader(fh) if r["fref_hz"] == "3.5e+06"]
+            ramp = [r for r in rows if float(r["last_over_us"]) <= 40]
+            self.assertEqual((len(rows), len(ramp), max(float(r["last_over_us"]) for r in ramp),
+                              min(float(r["last_over_drift_mv"]) for r in ramp)), (95, 93, 36.3, 19.5))
+            self.assertEqual({r["last_over_drift_mv"] for r in rows if r not in ramp}, {"0.26", "0.30"})
+            # What-if, no grade: the candidate at 3.5 MHz with triples that end in the first 40 us left out.
+            whole = sustained.decay_times
+
+            def later(calls, freq):
+                return {i: tau for i, tau in whole(calls, freq).items() if freq != 3.5e6 or calls[i].stop / freq > 40e-6}
+
+            with patch.object(sustained, "decay_times", later):
+                sustained.replay(merged, points, trips, cycle_calls=True, checkpoint_drift=True, extreme_margin=True)
+            with trips.open() as fh:
+                after = {(r["corner_tag"], r["fref_hz"], r["sign"]): r["verdict"] for r in csv.DictReader(fh)}
+        with (new / "trips_measured_extreme_candidate.csv").open() as fh:
+            before = {(r["corner_tag"], r["fref_hz"], r["sign"]): r["verdict"] for r in csv.DictReader(fh)}
+        self.assertEqual(Counter((k[1], before[k], after[k]) for k in after if after[k] != before[k]),
+                         {("3.5e+06", "unresolved", "pass"): 12})
+
+    def test_r19_archived_points_rebuild_the_requests(self):
+        new = t.HERE.parent / "corners/sustained-r19"
+        with (new / "fleet_attempts.csv").open() as fh:
+            launched = {r["job"]: r for r in csv.DictReader(fh) if r["withdrawn"] == "no"}
+        with (new / "planned_points.csv").open() as fh:
+            plan = list(csv.DictReader(fh))
+        self.assertEqual(launched.keys(), {p["job"] for p in plan})
+        with tarfile.open(new / "requests-and-receipts.tar.xz") as archive, tempfile.TemporaryDirectory() as tmp:
+            held = {m.name: archive.extractfile(m).read() for m in archive if m.isfile() and "/receipts/" not in m.name}
+            for job, (freq, timeout, gear) in R19_JOBS.items():
+                with self.subTest(job=job):
+                    work = Path(tmp) / job
+                    work.mkdir()
+                    points = work / "points.csv"
+                    points.write_bytes(held[f"{job}/points.csv"])
+                    self.assertEqual([r for r in csv.reader(io.StringIO(points.read_text()))],
+                                     [[p[c] for c in ("corner_tag", "start", "tau_frac", "fref_hz", "tstop_s")]
+                                      for p in plan if p["job"] == job])
+                    args = argparse.Namespace(work=work, fref=freq, netlist=t.SNAPSHOT, points=points, shard="0/1",
+                                              shard_by_corner=False, split_signs=True, legacy_starts=False,
+                                              timeout=timeout, stim="pfd", trace=True, trtol=1, gear=gear, pwl=True)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        t.cmd_ladder_build(args)
+                    for built in (work / "request").iterdir():
+                        self.assertEqual(built.read_bytes(), held[f"{job}/request/{built.name}"])
+                    request = json.loads((work / "request/request.json").read_text())
+                    report = json.loads((new / "reports" / f"{job}.json").read_text())
+                    self.assertEqual(launched[job]["fleet_job_id"], report["environment"]["remote"]["job_id"])
+                    self.assertCountEqual([d["id"] for d in request["decks"]], [u["id"] for u in report["units"]])
+                    self.assertEqual(int(launched[job]["decks"]), len(request["decks"]))
+
+    def test_r19_screens_find_no_contradicted_call(self):
+        new = t.HERE.parent / "corners/sustained-r19"
+        found = {}
+        for name in R19_PREFIX:
+            with (new / name).open() as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual({r["contradicted"] for r in rows}, {"0"})
+            found[name] = (sum(int(r["calls"]) for r in rows),
+                           sum(int(r["calls"]) for r in rows if "measured-extreme" in r["call"]))
+        self.assertEqual(found, R19_PREFIX)
+        # No 3.5 MHz copy is open for continuation any more, under either set of calls.
+        for name in ("continuation_screen.csv", "continuation_screen_measured_extreme.csv"):
+            with (new / name).open() as fh:
+                self.assertNotIn("3.5e+06", {r["fref_hz"] for r in csv.DictReader(fh)})
+        for name in ("margin_screen.csv", "margin_screen_measured_extreme.csv"):
+            with (new / name).open() as fh:
+                leaving = [r for r in csv.DictReader(fh) if r["continuation"] == "leaves the rail"]
+            self.assertEqual((sum(int(r["flat_checkpoints"]) for r in leaving), {r["pass_margin"] for r in leaving}),
+                             (R19_LEAVING_CHECKPOINTS, {"0"}))
 
     def test_r13_prefix_check_coverage_at_cold_high_resistance_corners(self):
         with (t.HERE.parent / "corners/sustained-r13/prefix_check.csv").open() as fh:

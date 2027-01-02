@@ -560,6 +560,63 @@ Run `python3 -B testbench/test_run_tbr.py -k test_r18_archived` to rebuild
 the requests offline and check the deck IDs, job reports and metadata.
 The two continuation screens list the widths for the next runs.
 
+[RECORD-019](records/RECORD-019-3mhz5-continuation-near-trip-and-release-ceiling.md)
+runs the 102 continuation widths that RECORD-018 left at 3.5 MHz, 301 µs runs at 30
+unseen widths near the release trip at the -40 °C `res_wcs` corners, and three
+widths at the 50 MHz release ceiling. Its [grid](corners/sustained-r19/trips.csv)
+supersedes the RECORD-018 table and uses the same calls. No verdict changed; the
+largest confirmed 50 MHz release edge fell from 0.36790 to 0.36320. The
+[candidate grid](corners/sustained-r19/trips_measured_extreme_candidate.csv) still
+grades nothing.
+
+`testbench/run_outcomes.py` is new. It writes one row per sign-trace
+([run_outcomes.csv](corners/sustained-r19/run_outcomes.csv)): the calls the trace
+satisfies, when the supporting call came, projected and observed travel, final
+margin, and its prefix calls with and without the candidate's guard. With
+`--decay-refusals` it lists the traces that the candidate refuses for their
+resolved decay time and when in the run that happened
+([decay_refusals.csv](corners/sustained-r19/decay_refusals.csv)). It grades no trip.
+
+Replay with `W/r18.csv` built as `W/all.csv` in the RECORD-018 commands above:
+
+```bash
+( cat W/r18.csv; gzip -dc corners/sustained-r19/checkpoints.csv.gz | tail -n +2 ) > W/all.csv
+gzip -dc corners/sustained-r19/checkpoints.csv.gz > W/new.csv
+R=corners/sustained-r19
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv --cycle-calls --checkpoint-drift
+cmp W/points.csv $R/observations.csv && cmp W/trips.csv $R/trips.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points_old.csv W/trips_old.csv --cycle-calls
+cmp W/trips_old.csv $R/trips_record013_calls.csv
+python3 -B testbench/sustained.py changes W/trips_old.csv W/trips.csv W/changes.csv
+cmp W/changes.csv $R/checkpoint_drift_changes.csv
+python3 -B testbench/sustained.py changes corners/sustained-r18/trips.csv W/trips.csv W/new_runs.csv
+cmp W/new_runs.csv $R/new_run_changes.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points_candidate.csv W/trips_candidate.csv \
+  --cycle-calls --checkpoint-drift --measured-extreme
+cmp W/trips_candidate.csv $R/trips_measured_extreme_candidate.csv
+python3 -B testbench/sustained.py changes W/trips.csv W/trips_candidate.csv W/candidate.csv
+cmp W/candidate.csv $R/measured_extreme_changes.csv
+python3 -B testbench/run_outcomes.py W/new.csv W/outcomes.csv && cmp W/outcomes.csv $R/run_outcomes.csv
+python3 -B testbench/run_outcomes.py W/all.csv W/decay.csv --decay-refusals && cmp W/decay.csv $R/decay_refusals.csv
+```
+
+The continuation, prefix, margin and reach screens take the same options as for
+RECORD-018 and compare with the files of the same name in `corners/sustained-r19/`.
+
+Each job's `points.csv` is in the [archive](corners/sustained-r19/requests-and-receipts.tar.xz).
+Build with `--stim pfd --trace --pwl --trtol 1 --split-signs`, plus `--gear` where marked.
+
+| Job | Frequency | Timeout | Gear | Widths | Decks |
+|---|---|---:|---|---:|---:|
+| `y00`, `y02` | `3.5e6` | 850 | yes | 26 each | 52 each |
+| `y01`, `y03` | `3.5e6` | 850 | yes | 25 each | 50 each |
+| `n35` | `3.5e6` | 1700 | yes | 15 | 30 |
+| `n50` | `50e6` | 3400 | yes | 3 | 6 |
+| `t35` | `3.5e6` | 1700 | no | 6 | 12 |
+| `m35` | `3.5e6` | 1100 | no | 17 | 34 |
+
+`python3 -B testbench/test_run_tbr.py -k r19` replays the grids and rebuilds the requests.
+
 ## Replay the hot-corner grids
 
 ```bash
