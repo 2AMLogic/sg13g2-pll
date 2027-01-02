@@ -475,6 +475,91 @@ and the flags `--stim pfd --trace --gear --pwl --trtol 1 --split-signs`.
 front: four at 50 MHz (`x27`) and 32 release widths at 3.5 MHz (`z00`,
 `--timeout 1000`).
 
+[RECORD-018](records/RECORD-018-planned-3mhz5-and-50mhz-widths-and-candidate-test.md)
+runs all 36 of those widths: the four at 50 MHz (`x27`) and the 32 release
+widths at 3.5 MHz, as two jobs (`z00`, `z01`) of 17 and 15 widths for 106 to
+134 µs. Its [grid](corners/sustained-r18/trips.csv) supersedes the RECORD-017
+table and uses the same three sets of calls. The [same checkpoints under the RECORD-013 calls](corners/sustained-r18/trips_record013_calls.csv),
+the [fields that differ](corners/sustained-r18/checkpoint_drift_changes.csv)
+and the [fields that the new runs changed](corners/sustained-r18/new_run_changes.csv)
+in the RECORD-017 grid are published beside it. No call changed, so every
+command above still reproduces its table.
+
+The 3.5 MHz widths are the first continuation test of the measured-extreme
+candidate. Each copy repeats an 81.1 µs run that the candidate was chosen on, so
+this is not a test on traces it had not seen. The 63 completed copies add 24.9
+to 52.9 µs; the other aborted at 64.6 µs, before the end of its earlier run. The
+candidate settles 62 of the 63 and its [candidate grid](corners/sustained-r18/trips_measured_extreme_candidate.csv)
+holds the first 62 passes at 3.5 MHz; it still grades nothing.
+[measured_extreme_changes.csv](corners/sustained-r18/measured_extreme_changes.csv)
+lists every graded field in which it differs from the grid.
+[continuation_screen.csv](corners/sustained-r18/continuation_screen.csv) and
+[continuation_screen_measured_extreme.csv](corners/sustained-r18/continuation_screen_measured_extreme.csv)
+are the two continuation screens of the checkpoints through RECORD-018, for
+the next runs, and [fleet_attempts.csv](corners/sustained-r18/fleet_attempts.csv)
+lists every launch attempt with its outcome. To replay the grids, their
+differences, both screens and the checks, run these commands.
+
+```bash
+mkdir -p W
+( cat corners/sustained/checkpoints.csv
+  for d in sustained-hot50 sustained-hot-gear sustained-gear-r7 sustained-grid24 sustained-grid24b sustained-grid3p5 sustained-grid50 sustained-cover50 sustained-r13 sustained-r14 sustained-r15 sustained-r16; do
+    gzip -dc corners/$d/checkpoints.csv.gz | tail -n +2
+  done ) > W/r16.csv
+( cat W/r16.csv; gzip -dc corners/sustained-r17/checkpoints.csv.gz | tail -n +2 ) > W/r17.csv
+( cat W/r17.csv; gzip -dc corners/sustained-r18/checkpoints.csv.gz | tail -n +2 ) > W/all.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv --cycle-calls --checkpoint-drift
+cmp W/points.csv corners/sustained-r18/observations.csv
+cmp W/trips.csv corners/sustained-r18/trips.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points_old.csv W/trips_old.csv --cycle-calls
+cmp W/trips_old.csv corners/sustained-r18/trips_record013_calls.csv
+python3 -B testbench/sustained.py changes W/trips_old.csv W/trips.csv W/changes.csv
+cmp W/changes.csv corners/sustained-r18/checkpoint_drift_changes.csv
+python3 -B testbench/sustained.py changes corners/sustained-r17/trips.csv W/trips.csv W/new.csv
+cmp W/new.csv corners/sustained-r18/new_run_changes.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points_candidate.csv W/trips_candidate.csv \
+  --cycle-calls --checkpoint-drift --measured-extreme
+cmp W/trips_candidate.csv corners/sustained-r18/trips_measured_extreme_candidate.csv
+python3 -B testbench/sustained.py changes W/trips.csv W/trips_candidate.csv W/candidate.csv
+cmp W/candidate.csv corners/sustained-r18/measured_extreme_changes.csv
+python3 -B testbench/continuation_screen.py W/all.csv W/screen.csv
+cmp W/screen.csv corners/sustained-r18/continuation_screen.csv
+python3 -B testbench/continuation_screen.py W/all.csv W/screen_candidate.csv --measured-extreme
+cmp W/screen_candidate.csv corners/sustained-r18/continuation_screen_measured_extreme.csv
+python3 -B testbench/prefix_check.py W/all.csv W/prefix.csv --checkpoint-drift
+cmp W/prefix.csv corners/sustained-r18/prefix_check.csv
+python3 -B testbench/prefix_check.py W/all.csv W/prefix_candidate.csv --checkpoint-drift --measured-extreme
+cmp W/prefix_candidate.csv corners/sustained-r18/prefix_check_measured_extreme.csv
+python3 -B testbench/prefix_check.py W/all.csv W/prefix_no_guard.csv --checkpoint-drift --measured-extreme \
+  --candidate-guard 0
+cmp W/prefix_no_guard.csv corners/sustained-r18/prefix_check_measured_extreme_no_guard.csv
+python3 -B testbench/margin_screen.py W/all.csv W/margin.csv
+cmp W/margin.csv corners/sustained-r18/margin_screen.csv
+python3 -B testbench/margin_screen.py W/all.csv W/extreme.csv --measured-extreme
+cmp W/extreme.csv corners/sustained-r18/margin_screen_measured_extreme.csv
+python3 -B testbench/settle_reach.py W/all.csv W/reach.csv --checkpoint-drift
+cmp W/reach.csv corners/sustained-r18/settle_reach.csv
+```
+
+Replay without any option gives the grid under the RECORD-004 calls alone.
+`W/points_candidate.csv` holds the candidate's observations; they are not
+committed. Each prefix check takes four to five minutes and each continuation
+screen two to three.
+
+Use each job's own `points.csv` in the [archive](corners/sustained-r18/requests-and-receipts.tar.xz)
+with `ladder-build --points` and `--stim pfd --trace --gear --pwl --trtol 1 --split-signs`.
+The 32 widths called `z00` in RECORD-017's plan split across two jobs in plan order.
+
+| Job | Frequency | Timeout | Widths | Decks |
+|---|---|---|---:|---:|
+| `x27` | `50e6` | `--timeout 3000` | 4 | 8 |
+| `z00` | `3.5e6` | `--timeout 1000` | 17 | 34 |
+| `z01` | `3.5e6` | `--timeout 1000` | 15 | 30 |
+
+Run `python3 -B testbench/test_run_tbr.py -k test_r18_archived` to rebuild
+the requests offline and check the deck IDs, job reports and metadata.
+The two continuation screens list the widths for the next runs.
+
 ## Replay the hot-corner grids
 
 ```bash
