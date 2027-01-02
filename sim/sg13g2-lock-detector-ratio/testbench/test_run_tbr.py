@@ -6,7 +6,9 @@ import gzip
 import io
 import json
 import math
+import statistics
 import sys
+import tarfile
 import tempfile
 import unittest
 from collections import Counter
@@ -1753,6 +1755,10 @@ class SustainedTrace(unittest.TestCase):
                     self.assertLessEqual(float(b["max_effective_tau_us"]), 40)
         self.assertEqual(dict(moves), R18_CANDIDATE_MOVES)
         self.assertEqual((len(pairs), sum(a["settled"] != b["settled"] for a, b in pairs)), R18_OBSERVATIONS)
+        # The moves above exclude observations that already failed for the same reason.
+        reasons = Counter(b["evidence"] for _, b in pairs if b["fref_hz"] == "3.5e+06")
+        self.assertEqual(reasons["40 us decay bound unsupported on final rail"], 94)
+        self.assertEqual(reasons["settling call lacks confirming continuation"], 264)
         # The candidate moves verdicts from unresolved to pass only, and removes no edge.
         with (new / "measured_extreme_changes.csv").open() as fh:
             moved = list(csv.DictReader(fh))
@@ -1761,8 +1767,7 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(Counter(r["fref_hz"] for r in moved if r["column"] == "verdict"),
                          {f: n - R18_PASSES.get(f, 0) for f, n in R18_CANDIDATE_PASSES.items()
                           if n - R18_PASSES.get(f, 0)})
-        # Against RECORD-017's candidate grid the 3.5 MHz passes gain no edge: the new runs close the open attempt
-        # that held each row, at the width that was already its release lower edge.
+        # The reruns close open attempts below the release lower edges from earlier 121.14 us traces.
         with (corners / "sustained-r17/trips_measured_extreme_candidate.csv").open() as fh:
             before = {(r["corner_tag"], r["fref_hz"], r["sign"]): r for r in csv.DictReader(fh)}
         with (new / "trips_measured_extreme_candidate.csv").open() as fh:
@@ -1770,8 +1775,17 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual({k for k in after if after[k]["verdict"] != before[k]["verdict"]},
                          {k for k in after if before[k]["verdict"] == "unresolved" and after[k]["verdict"] == "pass"})
         self.assertEqual(Counter(k[1] for k in after if after[k]["verdict"] != before[k]["verdict"]), {"3.5e+06": 62, "5e+07": 2})
+        releases = {(b["corner_tag"], b["sign"], b["tau_frac"]) for _, b in pairs
+                    if b["fref_hz"] == "3.5e+06" and b["start"] == "charged" and b["state"] == "IN"
+                    and b["settled"] == "1" and round(float(b["tstop_s"]) * 1e6, 2) == 121.14}
+        reruns = {(tag, sign): width for tag, _, width, sign in R18_Z}
         for k in after:
             if after[k]["verdict"] != before[k]["verdict"] and k[1] == "3.5e+06":
+                tag, _, sign = k
+                edge, width = before[k]["d_lo_frac"], reruns[tag, sign]
+                self.assertIn((tag, sign, edge), releases)
+                self.assertEqual(before[k]["note"], f"charged {width}: settling call lacks confirming continuation")
+                self.assertIn(Decimal(edge) - Decimal(width), (Decimal("0.00480"), Decimal("0.00490")))
                 self.assertEqual([after[k][c] for c in ("a_lo_frac", "a_hi_frac", "d_lo_frac", "d_hi_frac", "a_grade", "d_grade")],
                                  [before[k][c] for c in ("a_lo_frac", "a_hi_frac", "d_lo_frac", "d_hi_frac", "a_grade", "d_grade")])
         # The two the candidate gains at 50 MHz are the two rows that the grid gains.
@@ -1833,6 +1847,41 @@ class SustainedTrace(unittest.TestCase):
             runs.append((job, blocks, rule, candidate, (grid[tag], thresholds[tag], imax[tag])))
         return runs
 
+    def test_r18_archived_points_rebuild_disjoint_split_sign_requests(self):
+        new = t.HERE.parent / "corners/sustained-r18"
+        with (new / "fleet_attempts.csv").open() as fh:
+            attempts = list(csv.DictReader(fh))
+        self.assertEqual(Counter(r["withdrawn"] for r in attempts), {"yes": 1, "no": 3})
+        launched = {r["job"]: r for r in attempts if r["withdrawn"] == "no"}
+        scheduled = set()
+        with tarfile.open(new / "requests-and-receipts.tar.xz") as archive, tempfile.TemporaryDirectory() as tmp:
+            for job, freq, timeout in (("x27", 50e6, 3000), ("z00", 3.5e6, 1000), ("z01", 3.5e6, 1000)):
+                with self.subTest(job=job):
+                    work = Path(tmp) / job
+                    work.mkdir()
+                    points = work / "points.csv"
+                    rows = archive.extractfile(f"{job}/points.csv").read()
+                    points.write_bytes(rows)
+                    args = argparse.Namespace(work=work, fref=freq, netlist=t.SNAPSHOT, points=points,
+                                              shard="0/1", shard_by_corner=False, split_signs=True, legacy_starts=False,
+                                              timeout=timeout, stim="pfd", trace=True, trtol=1, gear=True, pwl=True)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        t.cmd_ladder_build(args)
+                    request = json.loads((work / "request/request.json").read_text())
+                    ids = [deck["id"] for deck in request["decks"]]
+                    self.assertEqual(len(ids), 2 * len(rows.splitlines()))
+                    report = json.loads((new / "reports" / f"{job}.json").read_text())
+                    self.assertEqual(launched[job]["fleet_job_id"], report["environment"]["remote"]["job_id"])
+                    self.assertEqual((float(launched[job]["fref_hz"]), int(launched[job]["decks"])), (freq, len(ids)))
+                    self.assertEqual(len(ids), report["unit_count"])
+                    self.assertCountEqual(ids, [unit["id"] for unit in report["units"]])
+                    self.assertEqual(request, json.load(archive.extractfile(f"{job}/request/request.json")))
+                    self.assertEqual(json.loads((work / "meta.json").read_text()),
+                                     json.load(archive.extractfile(f"{job}/meta.json")))
+                    self.assertTrue(scheduled.isdisjoint(ids))
+                    scheduled.update(ids)
+        self.assertEqual(len(scheduled), 72)
+
     def test_r18_runs_are_the_widths_record017_left_unlaunched_and_every_completed_copy_has_a_verified_drive(self):
         new = t.HERE.parent / "corners/sustained-r18"
         runs = self.r18_runs()
@@ -1882,8 +1931,18 @@ class SustainedTrace(unittest.TestCase):
         self.assertEqual(Counter((rule["run_status"], rule["settled"], rule["evidence"])
                                  for (job, _, _, _, _), (rule, _) in seen.items() if job == "x"), R18_X_EVIDENCE)
         with (new / "trips.csv").open() as fh:
-            grid = {(r["corner_tag"], r["sign"]): r["verdict"] for r in csv.DictReader(fh) if r["fref_hz"] == "5e+07"}
-        self.assertEqual({(k[1], k[2]): grid[k[1], k[2]] for k in seen if k[0] == "x"}, R18_X_FORECAST)
+            trips = list(csv.DictReader(fh))
+        minimum = min((Decimal(r["sep_lo_ns"]), r["corner_tag"], r["fref_hz"], r["sign"])
+                      for r in trips if r["sep_lo_ns"] != "NA")
+        self.assertEqual(minimum, (Decimal("2.010"), "mos_ss_res_bcs_cap_bcs_125_3V", "5e+07", "pos"))
+        grid = {(r["corner_tag"], r["sign"]): r for r in trips if r["fref_hz"] == "5e+07"}
+        self.assertEqual({(k[1], k[2]): grid[k[1], k[2]]["verdict"] for k in seen if k[0] == "x"}, R18_X_FORECAST)
+        held = grid["mos_ss_res_bcs_cap_bcs_m40_3V", "pos"]
+        self.assertEqual((held["a_lo_frac"], held["a_hi_frac"]), ("0.13210", "0.15490"))
+        with (new.parent / "sustained-r17/continuation_screen.csv").open() as fh:
+            needed = [float(r["needed_us"]) for r in csv.DictReader(fh) if r["fref_hz"] == "5e+07"
+                      and ("x", r["corner_tag"], r["sign"], r["start"], r["tau_frac"]) in seen]
+        self.assertEqual((len(needed), min(needed), max(needed)), (8, 56.08, 64.08))
         # 3.5 MHz: the grid's calls settle none of the 63 completed copies; the candidate settles 62 and refuses one
         # for a resolved decay above 40 us. The aborted copy bounds nothing.
         z = [(rule, candidate) for (job, _, _, _, _), (rule, candidate) in seen.items() if job == "z"]
@@ -1949,6 +2008,7 @@ class SustainedTrace(unittest.TestCase):
 
     def test_r18_long_3mhz5_traces_settle_under_the_candidate_only_and_hold_their_rail(self):
         seen, prefix_calls, bare_calls, late_span, first_cut = {}, 0, 0, 0.0, float("inf")
+        ripple = []
         for job, blocks, rule, candidate, (cor, thresholds, imax) in self.r18_runs():
             if job != "z":
                 continue
@@ -1962,6 +2022,7 @@ class SustainedTrace(unittest.TestCase):
             # is at most 40 us, and names itself in the evidence.
             self.assertEqual((rule["settled"], rule["evidence"]), (0, "final VWIN margin insufficient"))
             self.assertEqual((rule["rail_switches"], rule["state"], rule["bad_drive_cycles"]), (0, "IN", 0))
+            ripple.append(imax * float(first["tau_frac"]) / float(first["fref_hz"]) / t.C_WIN_MIN)
             calls = [held for call, held, _ in prefix_check.prefixes(blocks, cor[4], thresholds, imax, True, False) if call]
             self.assertFalse(calls)
             calls = [(call, held, left) for call, held, left in prefix_check.prefixes(blocks, cor[4], thresholds, imax, True, True)
@@ -1975,6 +2036,16 @@ class SustainedTrace(unittest.TestCase):
                 # A copy whose resolved decay exceeds 40 us: the candidate settles no prefix of it either.
                 seen[key] = ("refused", candidate["evidence"], float(candidate["max_effective_tau_us"]))
                 self.assertFalse(calls)
+                # Count only triples that clear the drift floor, including the outlier ending at cycle 239.
+                checkpoints = [sustained.CheckpointCall(int(b["end_cycle"]), sustained.block_rail(b, cor[4]),
+                                                        "IN", "IN", float(b["vwin_final_avg_v"]), 0., 0)
+                               for b in blocks]
+                resolved = sustained.decay_times(checkpoints, float(first["fref_hz"]))
+                taus = {checkpoints[i].stop: tau * 1e6 for i, tau in resolved.items()}
+                self.assertEqual(round(taus.pop(239), 3), R18_Z_REFUSED[4])
+                self.assertNotIn(295, taus)
+                self.assertEqual((len(taus), round(min(taus.values()), 1), round(max(taus.values()), 1)),
+                                 (17, 8.4, 14.1))
                 continue
             # No prefix call of the candidate is contradicted by the recorded continuation, with or without the guard.
             self.assertTrue(calls and all(held for _, held, _ in calls) and all(bare))
@@ -2002,8 +2073,10 @@ class SustainedTrace(unittest.TestCase):
                          round(margin * 1e3, 1), float(candidate["max_effective_tau_us"]))
         self.assertEqual(seen, {**R18_Z, R18_Z_REFUSED[:4]: ("refused", "40 us decay bound unsupported on final rail", R18_Z_REFUSED[4]),
                                 R18_Z_ABORTED[:4]: ("aborted", R18_Z_ABORTED[4])})
+        self.assertEqual((len(ripple), round(min(ripple), 3), round(max(ripple), 3)), (63, 0.252, 0.511))
         settled = [v for v in seen.values() if len(v) == 6]
         self.assertEqual((len(settled), min(v[5] for v in settled), max(v[5] for v in settled)), (62, 9.0517, 21.561))
+        self.assertAlmostEqual(statistics.median(v[5] for v in settled), 13.733)
         self.assertEqual((min(v[1] for v in settled), max(v[1] for v in settled)), (49.7, 57.7))
         self.assertLess(max(v[3] / v[2] for v in settled), 0.29)
         self.assertEqual((prefix_calls, bare_calls), (R18_Z_PREFIX_CALLS, R18_Z_PREFIX_CALLS))

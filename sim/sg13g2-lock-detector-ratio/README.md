@@ -546,11 +546,19 @@ Replay without any option gives the grid under the RECORD-004 calls alone.
 committed. Each prefix check takes four to five minutes and each continuation
 screen two to three.
 
-Its archive holds jobs `x27` (`50e6`, `--timeout 3000`) and `z00`, `z01`
-(`3.5e6`, `--timeout 1000`), each with `points.csv` for `ladder-build --points`
-and the flags `--stim pfd --trace --gear --pwl --trtol 1 --split-signs`.
-Nothing planned was left unlaunched. The widths for the next runs are in the
-two continuation screens.
+Use each job's own `points.csv` in the [archive](corners/sustained-r18/requests-and-receipts.tar.xz)
+with `ladder-build --points` and `--stim pfd --trace --gear --pwl --trtol 1 --split-signs`.
+The 32 widths called `z00` in RECORD-017's plan split across two jobs in plan order.
+
+| Job | Frequency | Timeout | Widths | Decks |
+|---|---|---|---:|---:|
+| `x27` | `50e6` | `--timeout 3000` | 4 | 8 |
+| `z00` | `3.5e6` | `--timeout 1000` | 17 | 34 |
+| `z01` | `3.5e6` | `--timeout 1000` | 15 | 30 |
+
+Run `python3 -B testbench/test_run_tbr.py -k test_r18_archived` to rebuild
+the requests offline and check the deck IDs, job reports and metadata.
+The two continuation screens list the widths for the next runs.
 
 ## Replay the hot-corner grids
 

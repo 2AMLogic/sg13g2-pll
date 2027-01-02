@@ -302,25 +302,23 @@ No other verdict moves at 50 MHz, and no row at 24.4 MHz changes in any field.
 At 3.5 MHz RECORD-018 is the measured-extreme candidate's first continuation
 test. The 32 widths are the pilot that RECORD-017 chose: at every corner where
 the candidate's screen forecasts both signs to pass from one open width, that
-width, for 106 to 134 µs. Each copy repeats an 81.1 µs run that the candidate
-was chosen on, and every supporting call falls inside that repeated time. New
-is the continuation past it, 24.9 to 52.9 µs on the completed copies. The runs
-test whether copies stay where the candidate predicted, not its calls on traces
-it had not seen. Of 64 copies 63 completed, each with
-a verified drive and each on the rail it started on; one aborted in ngspice.
-The grid's calls settle none of them: each fails the margin test, whose ripple
-bound at 3.5 MHz is 0.23 to 0.70 V. The candidate settles 62, with resolved
-decay times of 9.1 to 21.6 µs and 49.7 to 57.7 µs recorded after the call, and
-refuses one for a resolved decay of 68.6 µs above the 40 µs bound. That refusal
-rests on one checkpoint interval in nineteen; the other eighteen resolve 8 to
-14 µs, as do the FB-leading copy of the same width and the earlier run of the
-refused copy. Every copy that completed
-with a resolved decay of at most 40 µs settles, so the candidate's forecast
-held on every copy it could test, and no settled prefix of any of them is
-contradicted by its continuation, with the candidate's 50 mV guard or without
-it. The copies end 270 mV or more from the flipping threshold, so the test
-shows the candidate settling copies that the ripple bound refuses and does not
-test it near the trip. The candidate's
+width, for 106 to 134 µs. Each copy repeats an 81.1 µs run used to choose the
+candidate. Every supporting call falls inside that repeated time. Of 64 copies,
+63 completed with verified drive and stayed on their starting rail for another
+24.9 to 52.9 µs. One aborted in ngspice. All 63 completed copies fail the
+grid's margin test, with ripple bounds of 0.252 to 0.511 V on these reruns.
+The candidate settles 62, with resolved decay times of 9.1 to 21.6 µs and
+49.7 to 57.7 µs recorded after the call.
+
+On the remaining REF-leading copy at `mos_ss_res_bcs_cap_bcs_m40_3p6V`,
+width 0.28500, one of 18 resolved triples of checkpoint means gives 68.648 µs,
+above the 40 µs bound. The other 17 give 8.4 to 14.1 µs. The FB-leading rerun
+and the earlier REF-leading run both resolve at most 10.66 µs.
+
+No settled prefix was contradicted by its continuation, with the candidate's
+50 mV guard or without it. The 62 settled reruns closed attempts 0.00480 to
+0.00490 periods below the release lower edges from earlier 121.14 µs traces.
+Independent validation near the trip remains open. The
 [candidate grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r18/trips_measured_extreme_candidate.csv)
 now holds 366 passes, the first 62 at 3.5 MHz, at 32 corners between -40 and
 27 °C with a smallest separation of 29.71 ns against 7.857 ns. It still grades
@@ -358,17 +356,19 @@ been identified, so neither outcome is reached. Still owed:
   One 50 MHz release copy has aborted twice and the 3.5 MHz FB-leading release
   copy at `mos_ff_res_wcs_cap_wcs_m40_3V` once, all at node `xpnb.xed_up.d1`;
   they need another width or solver setting.
-- At 3.5 MHz, a margin test that the ripple bound of 0.23 to 0.70 V does not
-  dominate, with its own validation. 262 rows have a release width that fails
-  the present test, and 72 one whose resolved decay time exceeds 40 µs.
+- At 3.5 MHz, a validated margin test that the ripple bound does not dominate.
+  Under the grid's calls, 262 rows have a release width that fails the margin
+  test and 72 have one that exceeds the decay bound. Under the candidate, 94
+  observations fail the decay bound, including 22 that failed the grid's
+  margin test.
   RECORD-017's measured-extreme call is the candidate. RECORD-018 reran 64 of
   the traces it was chosen on: 63 completed and add 24.9 to 52.9 µs, and one
   aborted before the end of its earlier run. Of the 63, 62 pass as forecast and
-  the decay bound refuses one. It still needs a
-  test on traces it has not seen, at other widths or corners; continuation runs
-  of 85 to 133 µs at the other 102 widths that its screen lists; a test near
-  the trip; and a ruling on whether it may grade and on whether one checkpoint
-  interval may bound a trace's decay time.
+  the decay bound refuses one. The candidate still needs a test at unseen
+  widths or corners, independent near-trip validation and continuation runs
+  of 85 to 133 µs at the other 102 widths that its screen lists. A ruling is
+  needed on whether it may grade and whether one resolved triple of checkpoint
+  means may bound a trace's decay time.
 - A release lower edge on 100 rows at 3.5 MHz, 22 at 24.4 MHz and 101 at
   50 MHz, and an assertion upper edge on 92, 18 and 90 rows.
 - A ruling on the 28 rows that meet the bracket, band, separation and flag

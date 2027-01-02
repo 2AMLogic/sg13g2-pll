@@ -60,14 +60,15 @@ the RECORD-018 grid, of 270 rows per frequency:
 | 24.4 | 263 | 252 | 242 | 248 | 232 | 162 |
 | 50 | 270 | 180 | 176 | 169 | 270 | 158 |
 
-The smallest measured lower bound on separation is unchanged: 2.010 ns at
-`mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, FB leading, against 1.472 ns. That
-row is unresolved. Among the 151 passes at 50 MHz the smallest is 2.086 ns at
-`mos_sf_res_bcs_cap_bcs_125_3V`, FB leading, against 1.177 ns, and the pass
-with the least margin over its own limit is `mos_ss_res_typ_cap_typ_125_3V`,
-FB leading: 2.236 ns against 1.622 ns. Among the two new passes the smallest is
-2.462 ns at `mos_fs_res_wcs_cap_wcs_125_3p3V`, FB leading, against 1.485 ns;
-the other is 2.620 ns against 1.099 ns. Both brackets of both rows are at most
+The smallest measured lower bound on separation remains 2.010 ns at
+`mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, REF leading (`pos`), against 1.472 ns.
+FB leading (`neg`) gives 2.110 ns there. Both rows remain unresolved.
+Among the 151 passes at 50 MHz the smallest is 2.086 ns at
+`mos_sf_res_bcs_cap_bcs_125_3V` against 1.177 ns. The least margin over the
+limit occurs at `mos_ss_res_typ_cap_typ_125_3V`, 2.236 ns against 1.622 ns.
+Both signs tie at each corner. The two new FB-leading passes give 2.462 ns
+against 1.485 ns at `mos_fs_res_wcs_cap_wcs_125_3p3V` and 2.620 ns against
+1.099 ns at `mos_ss_res_bcs_cap_bcs_m40_3V`. Both brackets of both rows are at most
 1% wide: assertion 0.14450–0.15430 and 0.14510–0.15490, release
 0.27740–0.28720 and 0.28590–0.29590.
 
@@ -117,12 +118,14 @@ ends on the rail it started on.
 
 The largest resolved decay time on a 50 MHz trace is 4.51 µs and the recorded
 continuation after the supporting call is 44.1 to 48.1 µs. At 3.5 MHz the
-grid's calls settle none of the 63 completed copies: each fails the margin
-test, whose ripple bound is 0.23 to 0.70 V there, as in RECORD-014.
+grid's calls settle none of the 63 completed copies. Each fails the margin
+test. The ripple bound spans 0.252 to 0.511 V on these copies and 0.23 to
+0.70 V across all 3.5 MHz release observations that fail the margin test.
 
 The completed decks took 1,009 to 1,164 s each at 50 MHz and 213 to 411 s each
-at 3.5 MHz, 16 at a time on one 16-vCPU instance. A 106 to 134 µs deck at
-3.5 MHz therefore costs 1.6 to 3.9 s of fleet time per simulated µs, against
+at 3.5 MHz, up to 16 at a time on one 16-vCPU instance per job. Dividing each
+completed 3.5 MHz deck's runtime by its simulated duration gives 1.66 to
+3.50 s of fleet time per simulated µs, against
 13.0 to 20.7 s at 24.4 MHz for the 160 µs decks of RECORD-017. `x27` took
 1,177 s of the job, `z00` 1,029 s and `z01` 604 s.
 
@@ -146,16 +149,18 @@ launch attempt with its fleet job ID and outcome. Each request was submitted
 with `--submit-only` and a 600 s capacity wait, at most two waiting at a time,
 and collected with `--attach`.
 
-- `x27` launched on its first call. `z00` and `z01` were each refused once
-  inside their capacity wait and then launched, one and two minutes after
-  submission.
-- The first `z00` submission, made at the same time as `x27`, was refused five
+- `x27` launched on its first call, 2 min 19 s after submission.
+- The first `z00` submission, made 22 s after `x27`, was refused five
   times and used up the 600 s wait. The refusals report 320 to 368 vCPU running
   and 672 to 736 vCPU "in flight (launches admitted but not yet in the
   inventory)" against the shared budget of 1,024. That job was withdrawn with
-  `klt sim --cancel`, which reported it cancelled, and resubmitted five minutes
-  later.
-- Every job that launched ran to completion; none was interrupted.
+  `klt sim --cancel`, which reported it cancelled. The second submission came
+  42 s after the first attempt ended.
+- The second `z00` submission and the `z01` submission were each refused once
+  during the capacity wait. From submission to the launch timestamp in
+  `outcome`, they took 5 min 20 s and 5 min 02 s respectively.
+- All three jobs returned reports. The `z00` report records one engine error
+  for the aborted deck and 33 successful decks.
 
 ## Forecast against outcome
 
@@ -169,12 +174,14 @@ forecast what a rerun shows if a copy stays where its earlier run ended.
 | Open copy settles when run past the forecast length | 8 | all 8 settled |
 | Row passes once its open copies are confirmed | 2 | both pass |
 
-Each copy ran 4.0 to 8.0 µs past its forecast length of 52.1 to 64.1 µs. At
-each of the two corners the screen forecast the FB-leading row to pass, and it
-does. The REF-leading row is held by another attempt: a release width at
-0.28720 that timed out in RECORD-011 at `mos_fs_res_wcs_cap_wcs_125_3p3V`, and
-a margin-failing width at 0.14510 inside an assertion bracket 1.18% wide at
-`mos_ss_res_bcs_cap_bcs_m40_3V`.
+The eight forecast lengths span 56.08 to 64.08 µs. Each copy ran 4 to 8 µs
+past its forecast. Both FB-leading rows pass as forecast. Both REF-leading
+rows remain unresolved.
+
+- At `mos_fs_res_wcs_cap_wcs_125_3p3V` the release attempt at 0.28720 timed
+  out in RECORD-011. The release bracket spans 0.27740–0.29020 (1.28% of `T_ref`).
+- At `mos_ss_res_bcs_cap_bcs_m40_3V` the assertion attempt at 0.14510 failed
+  the margin test. The assertion bracket spans 0.13210–0.15490 (2.28% of `T_ref`).
 
 As before, this is a narrow test: every rerun repeats the first 48.1 µs of a
 saved run with the same deck settings.
@@ -234,21 +241,18 @@ calls on traces it had not seen.
 **What the candidate settles.** Of the 63 completed copies the candidate
 settles 62, each with the evidence `measured-extreme bounded call confirmed
 over 40 us`, no rail change, a verified drive and no contradicted call. Their
-resolved decay times are 9.05 to 21.56 µs, median 13.76 µs, and 49.7 to 57.7 µs
+resolved decay times are 9.05 to 21.56 µs, median 13.733 µs, and 49.7 to 57.7 µs
 are recorded after the supporting call. That call falls at 52.3 to 80.3 µs,
-inside the repeated 81.1 µs. The candidate
-passes none of them on the guard-free margin alone: with the guard
-removed it settles the same 62 copies and makes the same 249 prefix calls on
-them. Each of those prefixes ends at 92.3 µs or later, so its continuation, 1.7
+inside the repeated 81.1 µs. With or without the 50 mV guard, the candidate
+settles the same 62 copies and makes 249 prefix calls on them.
+Each of those prefixes ends at 92.3 µs or later, so its continuation, 1.7
 to 17.7 µs, is all new time. The grid's calls make no prefix call on any of
 these traces.
 
-**The copies are far from the trip.** The widths are the held release widths
-that failed the grid's margin test, not near-trip widths. Every copy ends
-269.6 to 481.4 mV from the flipping threshold on its last checkpoint mean, and
-the VWIN extreme that the candidate measures stays at least 201 mV from it.
-The ripple bound that the grid subtracts, 0.23 to 0.70 V, is what keeps the
-grid from settling them; the measured ripple is far smaller.
+**Voltage margin.** On the 62 settled reruns the last checkpoint means end
+269.6 to 481.4 mV from the flipping threshold. The closest measured VWIN
+extreme is 200.6 mV from it. Each passes the candidate's margin test using
+the measured extreme and fails the grid's test using the ripple bound.
 
 **The travel after the supporting call is 15.3% to 28.9% of the projected
 travel.** The call projects 5.48 to 9.20 mV of travel and the later checkpoint
@@ -256,9 +260,9 @@ means approach the flipping threshold by 0.90 to 2.18 mV. That is a larger
 fraction than the 4.9% to 8.3% of the 160 µs traces at 24.4 MHz, because
 these runs record 2.5 to 5.8 decay times after the call, against 25 to 38
 there. Over the last 40 µs of a settled copy the checkpoint means lie within
-0.646 mV.
+0.646 mV. A single value in the recorded-time column applies to both signs.
 
-| Corner | Width | Supporting call µs FB / REF | Recorded after it µs | Projected travel mV FB / REF | Approach mV FB / REF | Margin at end mV FB / REF | Resolved decay µs FB / REF |
+| Corner | Width | Supporting call µs FB / REF | Recorded after it µs FB / REF | Projected travel mV FB / REF | Approach mV FB / REF | Margin at end mV FB / REF | Resolved decay µs FB / REF |
 |---|---|---|---|---|---|---|---|
 | `mos_ff_res_bcs_cap_bcs_m40_3p6V` | release 0.28810 | 52.3 / 52.3 | 53.7 | 8.29 / 7.61 | 1.39 / 1.28 | 459.4 / 458.4 | 9.23 / 9.34 |
 | `mos_ff_res_typ_cap_typ_27_3p3V` | release 0.28540 | 68.3 / 68.3 | 53.7 | 7.28 / 7.79 | 1.67 / 1.80 | 397.4 / 395.5 | 14.09 / 14.09 |
@@ -289,17 +293,19 @@ there. Over the last 40 µs of a settled copy the checkpoint means lie within
 | `mos_ss_res_wcs_cap_wcs_27_3p6V` | release 0.28720 | 76.3 / 76.3 | 53.7 | 7.22 / 6.97 | 2.06 / 1.97 | 370.4 / 368.4 | 15.11 / 15.10 |
 | `mos_ss_res_wcs_cap_wcs_m40_3p3V` | release 0.28980 | 76.3 / 76.3 | 53.7 | 7.86 / 7.88 | 2.12 / 2.06 | 310.9 / 310.1 | 17.59 / 17.73 |
 | `mos_ss_res_wcs_cap_wcs_m40_3p6V` | release 0.29200 | 72.3 / 72.3 | 53.7 | 7.27 / 7.11 | 1.93 / 1.88 | 340.7 / 340.8 | 13.40 / 13.37 |
-| `mos_tt_res_bcs_cap_bcs_m40_3p3V` | release 0.28480 | 56.3 / 60.3 | 57.7 | 9.2 / 5.87 | 1.50 / 1.04 | 431.4 / 430.0 | 12.82 / 12.82 |
+| `mos_tt_res_bcs_cap_bcs_m40_3p3V` | release 0.28480 | 56.3 / 60.3 | 57.7 / 53.7 | 9.2 / 5.87 | 1.50 / 1.04 | 431.4 / 430.0 | 12.82 / 12.82 |
 | `mos_tt_res_typ_cap_typ_27_3p3V` | release 0.28420 | 72.3 / 72.3 | 53.7 | 6.92 / 6.75 | 1.66 / 1.62 | 392.5 / 390.6 | 17.13 / 17.14 |
 | `mos_tt_res_typ_cap_typ_m40_3p3V` | release 0.28840 | 68.3 / 68.3 | 53.7 | 6.28 / 6.2 | 1.38 / 1.35 | 353.7 / 353.1 | 13.23 / 13.23 |
 
 **Grade changes.** [measured_extreme_changes.csv](../corners/sustained-r18/measured_extreme_changes.csv)
-lists every graded field in which the candidate grid differs from the grid:
-532 fields in 171 rows. Against RECORD-017's candidate grid the 62 rows gain
-no edge: each had four confirmed edges in band, both brackets at most 1% wide
-and the separation met, and was held only by the attempt that this record
-closed. The new release lower edges are 0.28840 to 0.29970 and the brackets
-0.0048 to 0.0049 wide; the assertion brackets are 0.0097 to 0.0098 wide.
+lists the 532 graded fields in 171 rows where the candidate differs from the
+grid of record. In RECORD-017's candidate grid all 62 new 3.5 MHz passes
+already met the numeric tests. Their release lower edges (0.28840 to 0.29970)
+come from earlier 121.14 µs traces. The reruns closed open attempts 0.00480
+to 0.00490 `T_ref` below those edges. For example, both signs at
+`mos_tt_res_bcs_cap_bcs_m40_3p3V` reran at 0.28480 with a lower edge of
+0.28970. The release brackets stayed 0.0048 to 0.0049 wide and the assertion
+brackets 0.0097 to 0.0098 wide.
 
 | MHz | Pass, grid | Pass, candidate | Observations the candidate settles | Release lower edges | Release ≤ 1% | Numeric tests met, held by open attempts |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -315,17 +321,24 @@ too.
   and 31 REF leading, at 32 corners, 30 of them with both signs. They lie at
   -40 °C and 27 °C only: 16 rows at -40 °C `res_typ`, 15 at -40 °C `res_wcs`,
   9 at -40 °C `res_bcs`, 14 at 27 °C `res_typ` and 8 at 27 °C `res_wcs`. The
-  smallest separation among them is 29.71 ns at
-  `mos_sf_res_bcs_cap_bcs_m40_3p3V`, FB leading, against 7.857 ns. No verdict
-  moves the other way and no edge is removed.
+  smallest separation among them is 29.71 ns against 7.857 ns on both signs
+  at `mos_sf_res_bcs_cap_bcs_m40_3p3V` and on FB leading at
+  `mos_ss_res_bcs_cap_bcs_m40_3p6V`. No verdict moves the other way and no
+  edge is removed.
 - **Observations.** Of 5,371 observations, 275 settle under the candidate that
   the grid's calls leave open: 179 at 3.5 MHz, 93 at 24.4 MHz and 3 at 50 MHz,
   RECORD-017's 213 and the 62 new ones. No observation that the grid's calls
   settle differs in any field.
-- **What still does not settle at 3.5 MHz.** 241 copies pass the candidate
-  margin and lack 40 µs of confirming continuation, the same as in
-  RECORD-017: none of the new runs is among them. 22 stop at a resolved decay
-  time above 40 µs, one more than in RECORD-017.
+- **Unsettled observations at 3.5 MHz.** The table counts two reasons in the
+  `evidence` column of `W/points_candidate.csv` from the [replay](../README.md).
+  The last two columns split each total by the reason in the grid of record's
+  [observations](../corners/sustained-r18/observations.csv). These counts
+  include earlier attempts even when a longer run has since settled.
+
+| Candidate evidence | Total | Same reason under grid's calls | Insufficient margin under grid's calls |
+|---|---:|---:|---:|
+| `40 us decay bound unsupported on final rail` | 94 | 72 | 22 |
+| `settling call lacks confirming continuation` | 264 | 23 | 241 |
 
 ### A resolved decay above 40 µs on one rerun
 
@@ -336,45 +349,43 @@ the 40 µs bound, and reports `40 us decay bound unsupported on final rail`. It
 is 315 mV from the flipping threshold on its measured VWIN extreme and 479 mV
 on its last mean, and it holds LOCK low throughout.
 
-The 68.65 µs comes from one triple of consecutive checkpoint means, at cycles
-211 to 239: the means move by 0.316 mV and then 0.298 mV, a ratio of 0.943
-over 4 µs. The other 18 triples of the same trace resolve 8.4 to 14.1 µs, and
-the FB-leading copy of the same width, whose checkpoint means end within 2 mV
-of it, resolves 8.5 to 10.7 µs and settles. The rule takes the largest decay
-time resolved anywhere on the trace, so one checkpoint interval in which the
-change barely decreased sets the bound for the whole run. That interval, 60.3
-to 68.3 µs, lies inside the repeated time. The earlier 81.1 µs run of the same
-copy, whose means there differ by at most 0.47 mV, resolves at most 10.66 µs.
+The replay's `sustained.decay_times` resolves 18 triples of consecutive
+checkpoint means on this rail. At cycles 211, 225 and 239 the means drop by
+0.316 mV and then 0.298 mV over successive 4 µs intervals. Their ratio of
+0.943 gives 68.648 µs. The other 17 resolved triples give 8.4 to 14.1 µs.
+The change ending at cycle 295 is only 0.0684 mV, below the 0.1 mV resolution
+floor, so that triple contributes no decay estimate.
 
-This is the rule refusing its own evidence, not a detector measurement. The
-candidate grades nothing until DR-021's decider rules on it, and this copy is
-one input to that ruling: whether a single triple among 19 may bound a trace
-whose other triples, twin copy and earlier run resolve more than four times
-faster. The row
-stays unresolved under the candidate and under the grid.
+The rule takes the largest resolved decay on the final rail. The triple that
+sets it spans 60.3 to 68.3 µs, inside the repeated time. The earlier 81.1 µs
+run differs by at most 0.47 mV at those three checkpoints and resolves at most
+10.66 µs. The FB-leading rerun resolves 8.5 to 10.7 µs and settles, with a
+final mean within 2 mV of the REF-leading rerun.
+
+DR-021 leaves open whether one of 18 resolved triples should set the bound
+for this trace. The REF-leading row remains unresolved under both sets of
+calls. The candidate has no role in qualification.
 
 ### What this test shows and what it does not
 
-- **It is a continuation test, not a test on unseen traces.** The candidate was
+- **The test covers continuation.** The candidate was
   chosen on the checkpoints through RECORD-016, which include the first 81.1 µs
   of all 64 sign-traces and every supporting call. What was not among them is
   the 24.9 to 52.9 µs that the completed copies add. Over that time the forecast
   held for every copy that completed with a resolved decay of at most 40 µs.
   How the candidate calls a width or corner it has not seen is still untested.
-- **The 40 µs decay bound holds here with margin.** The 62 settled copies
+- **62 of the 63 completed copies meet the 40 µs decay bound.** Those 62
   resolve at most 21.56 µs and record 2.5 to 5.8 decay times after the call,
-  with no rail change and no contradicted prefix call. RECORD-017's longest
-  resolved decay under the candidate at 3.5 MHz was 39.98 µs on the older
-  traces; none of these approaches it, and one exceeds it.
-- **The copies are not near the trip.** Every margin at the end is 270 mV or
-  more. The test shows that the candidate settles copies that the ripple bound
-  refuses and that are in fact far from tripping. It does not show how the
-  candidate behaves at a width within one bracket of the trip at 3.5 MHz, where
-  no trace exists.
-- **Confirmation is 50 µs, not 130 µs.** These runs record 49.7 to 57.7 µs
-  after the supporting call, of which 24.9 to 52.9 µs is new. A slower relaxation that the rule did not resolve
-  would have had about three decay times in which to appear, against 25 to 38
-  on the 24.4 MHz traces.
+  with no rail change and no contradicted prefix call. The longest resolved
+  decay among 3.5 MHz observations settled by RECORD-017's measured-extreme
+  call was 39.985 µs. The refused rerun reaches 68.648 µs.
+- **Independent near-trip validation is still open.** Earlier traces supply
+  the release edges and the rerun widths were part of the candidate's
+  selection data. The new continuation tests whether those copies stay on
+  their rail. It gives no independent check of a near-trip call at 3.5 MHz.
+- **Confirmation time is limited.** These runs record 49.7 to 57.7 µs
+  after the supporting call, of which 24.9 to 52.9 µs is new. The longer
+  24.4 MHz traces recorded 25 to 38 resolved decay times after the call.
 - **The remaining widths are untested.** 102 of the 134 widths that the
   candidate's screen lists did not run. The candidate's continuation screen of
   the checkpoints through RECORD-018,
@@ -486,7 +497,7 @@ both signs. Across the 151 passes at 50 MHz the assertion brackets lie between
 
 - **The other 3.5 MHz widths the candidate lists**: 102 widths at 80 corners,
   85.1 to 133.1 µs, 204 decks. That is six jobs of 17 widths (34 decks) like
-  `z00`, each three rounds of 16 decks and so at most 3,000 s at a 1,000 s deck
+  `z00`, each three rounds of up to 16 decks and so at most 3,000 s at a 1,000 s deck
   timeout. The candidate's screen forecasts 43 further rows to pass if those
   copies stay where they ended. The aborted copy below is not among them; with
   it the screen's totals are the 103 widths, 81 corners and 44 rows given above.
@@ -506,23 +517,24 @@ both signs. Across the 151 passes at 50 MHz the assertion brackets lie between
   an assertion upper edge on 18. 21 rows meet every numeric test and are held
   by an unsettled, aborted or timed-out attempt at another width.
 - **3.5 MHz.** No row passes under the grid's calls. Under the candidate 62
-  pass, 52 rows meet every numeric test and are held by an open attempt, and 22
-  copies stop at a resolved decay time above 40 µs.
+  pass and 52 meet every numeric test but have an open attempt. Of the 94
+  observations that fail the candidate's decay bound, 22 failed the grid's
+  margin test.
 - **Validation of the checkpoint-drift call** at the other 11 -40 °C
   `res_wcs` corners at 24.4 MHz, at 3.5 and 50 MHz there, at a width closer
   to the trip, and beyond 136 µs of recorded time.
 - **A test of the measured-extreme candidate on traces it has not seen**: widths
   or corners at 3.5 MHz with no run among the checkpoints through RECORD-016.
   The remaining 102 widths do not provide it, since each repeats such a run.
-- **Validation of the measured-extreme candidate** near the trip at 3.5 MHz,
-  by continuation on the remaining 102 widths, and with more than 60 µs
-  recorded after the call.
-- **Rulings**: which set of settling calls gives the grid of record, whether
-  the measured-extreme candidate may grade, whether a single checkpoint
-  interval may bound a trace's decay time, whether a verdict may turn on the
-  length of the last checkpoint, and the 28 rows held only by an unsettled,
-  aborted or timed-out attempt at another width. The three rows with solver
-  conflicts need the tolerance convergence check.
+- **Independent validation of the measured-extreme candidate** near the trip
+  at 3.5 MHz, continuation on the remaining 102 widths and tests with more
+  than 60 µs recorded after the call.
+- **Rulings are pending** on the choice of settling calls for qualification,
+  whether the measured-extreme candidate may grade, whether one resolved
+  triple of checkpoint means may bound a trace's decay time, whether a verdict
+  may turn on the length of the last checkpoint, and the 28 rows held only by
+  an unsettled, aborted or timed-out attempt at another width. The three rows
+  with solver conflicts need the tolerance convergence check.
 - One-sided brackets under the grid's calls: a release lower edge is absent on
   100 rows at 3.5 MHz, 22 at 24.4 MHz and 101 at 50 MHz, an assertion upper
   edge on 92, 18 and 90.
@@ -551,6 +563,7 @@ both signs. Across the 151 passes at 50 MHz the assertion brackets lie between
 - The [README](../README.md) gives the replay commands for the grids, the
   candidate grid, the lists of differences, both continuation screens, the
   three prefix checks, both margin screens and the reach screen. The bench
-  tests replay the grids, the candidate grid and the lists of differences,
+  tests rebuild the three disjoint requests from the archived point lists,
+  replay the grids, the candidate grid and the lists of differences,
   check the counts of the screens, and recompute the 3.5 MHz table, the
   forecast comparison, the overlap with the earlier runs and the refused copy.
