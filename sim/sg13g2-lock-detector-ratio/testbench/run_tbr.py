@@ -381,15 +381,16 @@ def cmd_ladder_build(a):
     net = Path(a.netlist).read_text()
     fref = float(a.fref)
     units, meta = [], {}
-    inside = {}     # point -> [(sign, VWIN start)]
-    if a.inside_points:
+    inside = {}     # point -> [(sign, VWIN start or None for the ladder's own)]
+    if getattr(a, "inside_points", None):
         if a.stim != "pfd" or not a.trace:
             raise ValueError("inside starts qualify a trip only as traced PFD decks")
         with open(a.inside_points, newline="") as fh:
             for r in csv.DictReader(fh):
                 if float(r["fref_hz"]) == fref:
                     key = r["corner_tag"], r["start"], float(r["tau_frac"]), float(r["tstop_s"])
-                    inside.setdefault(key, []).append((r["sign"], float(r["v0_v"])))
+                    inside.setdefault(key, []).append(
+                        (r["sign"], None if r["v0_v"] == "NA" else float(r["v0_v"])))
         todo = list(inside)
     elif a.points:
         with open(a.points, newline="") as fh:
@@ -412,11 +413,12 @@ def cmd_ladder_build(a):
         signs = inside.get((tag, start, frac, seconds)) or [
             (sign, v0) for sign in (("pos", "neg") if a.split_signs else ("both",))]
         for sign, v0 in signs:
-            uid = ladder_id(tag, fref, start, frac, sign, bool(inside))
+            held = bool(inside) and v0 is not None
+            uid = ladder_id(tag, fref, start, frac, sign, held)
             if uid in meta:
                 raise ValueError("duplicate point in one request: " + uid)
             deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace, pwl=a.pwl, sign=sign,
-                               inside=bool(inside))
+                               inside=held)
             if a.trtol is not None:
                 deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
             if a.gear:
@@ -426,7 +428,7 @@ def cmd_ladder_build(a):
                              windows=list(d.signl_windows(tstop, fref)))
             if sign != "both":
                 meta[uid]["sign"] = sign
-            if inside:
+            if held:
                 meta[uid]["inside_v0"] = v0
     emit(a.work, units, meta, a.netlist, net, a.timeout, max_workers=16,
          outputs=("trace.tsv",) if a.trace else ())
@@ -968,7 +970,7 @@ def main():
     placement.add_argument("--est", help="bal-reduce CSV that places the first-pass points")
     placement.add_argument("--points", help="follow-up CSV rows: corner_tag,start,tau_frac,fref_hz,tstop_s")
     placement.add_argument("--inside-points", help="inside_start.py CSV: one deck per row, VWIN held at v0_v "
-                                                   "until the first PFD edge")
+                                                   "until the first PFD edge, or the ladder's start for NA")
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")

@@ -865,6 +865,63 @@ class SustainedTrace(unittest.TestCase):
     def observation(rows):
         return dict(zip(sustained.POINT, sustained.point(rows, 3.3, VTH, 3e-5)))
 
+    def enclosed(self, far=None, near=None, **kw):
+        """Enclosure of a 0.95 V resting level held OUT: far copy from 0.63 V, inside start from 1.00 V."""
+        def inside(c):
+            return .95 + .05 * math.exp(-c / 3.5 / 12)
+
+        mirror = kw.pop("charged", False)
+        start, rail = ("charged", "I") if mirror else ("discharged", "O")
+        flip = (lambda f: lambda c: 2.6 - f(c)) if mirror else (lambda f: f)
+        far_kw, near_kw = ({"rail": lambda c: rail, **kw.get(k, {})} for k in ("far_kw", "near_kw"))
+        far = self.blocks(n=20, voltage=flip(far or (lambda c: .95 - .32 * math.exp(-c / 3.5 / 12))), start=start, **far_kw)
+        near = self.blocks(voltage=flip(near or inside), start="inside " + start, **near_kw)
+        return sustained.enclosure(far, near, 3.3)
+
+    def test_an_inside_start_encloses_the_resting_level_of_a_held_copy(self):
+        for charged in (False, True):
+            found = self.enclosed(charged=charged)
+            self.assertEqual(found.why, "")
+            self.assertAlmostEqual(found.moved, .05 * math.exp(-1 / 42), delta=6e-4)
+            self.assertLess(found.gap, .1 * found.moved)
+            self.assertGreater(found.nearest, found.gap)
+
+    def test_enclosure_refuses_every_copy_it_cannot_bound(self):
+        # No resting level on this rail: the inside start drifts on towards the threshold, or leaves.
+        self.assertEqual(self.enclosed(near=lambda c: 1. + 1e-4 * c).why, "inside start did not move away")
+        self.assertEqual(self.enclosed(near_kw={"rail": lambda c: "I" if c > 180 else "O"}).why, "inside start left the rail")
+        self.assertEqual(self.enclosed(far_kw={"rail": lambda c: "I" if c > 180 else "O"}).why, "far start left the rail")
+        self.assertEqual(self.enclosed(near_kw={"rail": lambda c: "T" if c == 3 else "O"}).why, "inside start left the rail")
+        # A second, slower state brings the inside start back.
+        back = lambda c: .95 + .05 * math.exp(-c / 42) + 1e-4 * max(0, c - 100)
+        self.assertEqual(self.enclosed(near=back).why, "inside start turned back")
+        # The far copy is still on its way, so the level between the two is not yet known.
+        self.assertEqual(self.enclosed(far=lambda c: .95 - .32 * math.exp(-c / 3.5 / 40)).why, "copies still apart")
+        self.assertEqual(self.enclosed(near_kw={"n": 9}).why, "inside start too short")
+        # Starting on the far side is no second side.
+        self.assertEqual(self.enclosed(near=lambda c: .95 - .05 * math.exp(-c / 42)).why, "inside start did not move away")
+
+    def test_enclosure_needs_the_same_operating_point(self):
+        far, near = self.blocks(), self.blocks(start="inside discharged", width=.19)
+        with self.assertRaisesRegex(ValueError, "does not belong"):
+            sustained.enclosure(far, near, 3.3)
+        with self.assertRaisesRegex(ValueError, "does not belong"):
+            sustained.enclosure(far, self.blocks(), 3.3)
+
+    def test_inside_deck_releases_vwin_before_the_first_edge_and_forces_one_lock_state(self):
+        cor = t.corners()[0]
+        for start, copy, level in (("a", "pa", cor[4]), ("d", "pb", 0)):
+            plain, held = (t.ladder_deck(cor, .18, 50e6, "* dut", start, 1e-6, "pfd", 1.5, trace=True, pwl=True,
+                                         sign="pos", inside=inside) for inside in (False, True))
+            extra = t.inside_hold(copy, start, cor[4], 20e-9, 1.5)
+            # Only the three hold lines are added: the DUT, the PFD, the clocks and the solver are unchanged.
+            self.assertEqual([x for x in held.splitlines() if x not in extra], plain.splitlines())
+            self.assertIn(f".ic v(lk_{copy})={level:g}", extra)
+            self.assertLess(float(extra[0].split()[-2]), 20e-9)
+            self.assertTrue(extra[0].endswith(" 0)"))
+        with self.assertRaises(ValueError):
+            t.ladder_deck(cor, .18, 50e6, "* dut", "a", 1e-6, "pfd", inside=True)
+
     def test_bounds_need_observed_decay_and_continuation(self):
         p = self.observation(self.blocks())
         self.assertEqual(p["evidence"], "bounded call confirmed over 40 us")
