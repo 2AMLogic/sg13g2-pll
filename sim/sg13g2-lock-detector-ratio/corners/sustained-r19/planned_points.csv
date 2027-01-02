@@ -119,3 +119,26 @@ y03,mos_tt_res_bcs_cap_bcs_m40_3V,d,0.2831,3.5e+06,0.000117,continuation
 y03,mos_tt_res_typ_cap_typ_125_3V,a,0.1772,3.5e+06,0.000125,continuation
 y03,mos_tt_res_wcs_cap_wcs_27_3V,d,0.2898,3.5e+06,0.000141,continuation
 y03,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.2917,3.5e+06,0.000129,continuation
+t35,mos_fs_res_bcs_cap_bcs_27_3p3V,d,0.2819,3.5e+06,0.000117,repeat of an incomplete continuation width
+t35,mos_ss_res_bcs_cap_bcs_m40_3p3V,d,0.2834,3.5e+06,0.000117,repeat of an incomplete continuation width
+t35,mos_tt_res_wcs_cap_wcs_27_3p6V,d,0.2885,3.5e+06,0.000129,repeat of an incomplete continuation width
+t35,mos_fs_res_wcs_cap_wcs_27_3p6V,d,0.2892,3.5e+06,0.000125,repeat of an incomplete continuation width
+t35,mos_ss_res_bcs_cap_bcs_125_3p6V,d,0.2782,3.5e+06,0.000125,repeat of an incomplete continuation width
+t35,mos_ff_res_wcs_cap_wcs_m40_3V,d,0.2914,3.5e+06,0.000133,repeat of an incomplete continuation width
+m35,mos_ff_res_wcs_cap_wcs_m40_3V,d,0.2975,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ff_res_wcs_cap_wcs_m40_3p3V,d,0.2997,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ff_res_wcs_cap_wcs_m40_3p6V,d,0.302,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_fs_res_wcs_cap_wcs_m40_3V,d,0.2964,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_fs_res_wcs_cap_wcs_m40_3p3V,d,0.2987,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_fs_res_wcs_cap_wcs_m40_3p6V,d,0.3009,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_sf_res_wcs_cap_wcs_m40_3V,d,0.2946,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_sf_res_wcs_cap_wcs_m40_3p3V,d,0.2969,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_sf_res_wcs_cap_wcs_m40_3p6V,d,0.2992,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3V,d,0.2937,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3p3V,d,0.2959,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3p6V,d,0.2981,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_tt_res_wcs_cap_wcs_m40_3V,d,0.2953,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.2978,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_tt_res_wcs_cap_wcs_m40_3p6V,d,0.3,3.5e+06,0.0003,new width just above the confirmed release lower edge
+m35,mos_ss_res_wcs_cap_wcs_m40_3V,d,0.295,3.5e+06,0.0003,repeat of an incomplete near-trip width
+m35,mos_tt_res_wcs_cap_wcs_m40_3p3V,d,0.299,3.5e+06,0.0003,repeat of an incomplete near-trip width
