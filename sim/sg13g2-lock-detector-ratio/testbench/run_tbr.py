@@ -242,8 +242,8 @@ def point_copies(start, sign="both"):
     return {"both": copies, "pos": copies[:1], "neg": copies[1:]}[sign]
 
 
-def ladder_id(tag, freq, start, frac, sign):
-    point = f"{tag}_{FL[freq]}_{start}_f{round(frac * 1e5):05d}"
+def ladder_id(tag, freq, start, frac, sign, inside=False):
+    point = f"{tag}_{FL[freq]}_{start}_f{round(frac * 1e5):05d}" + ("_in" if inside else "")
     return point if sign == "both" else f"{point}_{sign}"
 
 
@@ -261,9 +261,23 @@ def pfd_clock(pin, vsup, period, offset, stop, pwl):
     return lines
 
 
-def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False, pwl=False, sign="both"):
+def inside_hold(copy, start, vsup, period, v0):
+    """Hold VWIN at v0 through the idle first period, with LOCK on the rail the start stands for.
+
+    v0 lies inside the Schmitt hysteresis, where the operating point has two LOCK states, so
+    .ic selects one. The hold conductance falls to exactly zero before the first PFD edge at
+    T_ref; from then on the source carries no current and the DUT runs as in any other deck."""
+    return ["V%s_hold %s_hold 0 pwl(0 1 %r 1 %r 0)" % (copy, copy, 0.98 * period, 0.995 * period),
+            "B%s_hold x%s.vwin 0 i=100m*v(%s_hold)*(v(x%s.vwin)-%r)" % (copy, copy, copy, copy, v0),
+            ".ic v(lk_%s)=%g" % (copy, vsup if start == "a" else 0)]
+
+
+def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace=False, pwl=False, sign="both",
+                inside=False):
     if (trace or pwl) and stim != "pfd":
         raise ValueError("clock tracing or PWL stimulus requires PFD drive")
+    if inside and v0 is None:
+        raise ValueError("an inside start needs its VWIN")
     v, T = cor[4], 1 / fref
     copies = point_copies(start, sign)
     tau = frac * T
@@ -287,6 +301,9 @@ def ladder_deck(cor, frac, fref, net, start, tstop, stim="ideal", v0=None, trace
               "X%s %s_up %s_dn lk_%s vdd 0 %s" % (c, c, c, c, DUT)]
     v0 = start_v(start, v) if v0 is None else v0
     L.append(".ic " + " ".join("v(x%s.vwin)=%g" % (c, v0) for c in copies))
+    if inside:
+        for c in copies:
+            L += inside_hold(c, start, v, T, v0)
     t1, t2, t3 = d.signl_windows(tstop, fref)
     L += [d.SOLVER, ".tran %r %r" % (T / 25, tstop), ".control",
           "save " + " ".join(["lk_%s" % c for c in copies] + ["x%s.vwin" % c for c in copies]
@@ -364,7 +381,17 @@ def cmd_ladder_build(a):
     net = Path(a.netlist).read_text()
     fref = float(a.fref)
     units, meta = [], {}
-    if a.points:
+    inside = {}     # point -> [(sign, VWIN start)]
+    if a.inside_points:
+        if a.stim != "pfd" or not a.trace:
+            raise ValueError("inside starts qualify a trip only as traced PFD decks")
+        with open(a.inside_points, newline="") as fh:
+            for r in csv.DictReader(fh):
+                if float(r["fref_hz"]) == fref:
+                    key = r["corner_tag"], r["start"], float(r["tau_frac"]), float(r["tstop_s"])
+                    inside.setdefault(key, []).append((r["sign"], float(r["v0_v"])))
+        todo = list(inside)
+    elif a.points:
         with open(a.points, newline="") as fh:
             todo = [(t, s, float(f), float(ts)) for t, s, f, q, ts in csv.reader(fh) if float(q) == fref]
     else:
@@ -382,11 +409,14 @@ def cmd_ladder_build(a):
         tstop = (int(seconds * fref) + 4) / fref
         # RECORD-001/002 decks started at 0.7 V and VDD - 0.5 V
         v0 = (0.7 if start == "a" else round(cor[4] - 0.5, 3)) if a.legacy_starts else None
-        for sign in (("pos", "neg") if a.split_signs else ("both",)):
-            uid = ladder_id(tag, fref, start, frac, sign)
+        signs = inside.get((tag, start, frac, seconds)) or [
+            (sign, v0) for sign in (("pos", "neg") if a.split_signs else ("both",))]
+        for sign, v0 in signs:
+            uid = ladder_id(tag, fref, start, frac, sign, bool(inside))
             if uid in meta:
                 raise ValueError("duplicate point in one request: " + uid)
-            deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace, pwl=a.pwl, sign=sign)
+            deck = ladder_deck(cor, frac, fref, net, start, tstop, a.stim, v0, trace=a.trace, pwl=a.pwl, sign=sign,
+                               inside=bool(inside))
             if a.trtol is not None:
                 deck = deck.replace(d.SOLVER, "%s trtol=%g" % (d.SOLVER, a.trtol))
             if a.gear:
@@ -396,6 +426,8 @@ def cmd_ladder_build(a):
                              windows=list(d.signl_windows(tstop, fref)))
             if sign != "both":
                 meta[uid]["sign"] = sign
+            if inside:
+                meta[uid]["inside_v0"] = v0
     emit(a.work, units, meta, a.netlist, net, a.timeout, max_workers=16,
          outputs=("trace.tsv",) if a.trace else ())
 
@@ -935,6 +967,8 @@ def main():
     placement = p.add_mutually_exclusive_group(required=True)
     placement.add_argument("--est", help="bal-reduce CSV that places the first-pass points")
     placement.add_argument("--points", help="follow-up CSV rows: corner_tag,start,tau_frac,fref_hz,tstop_s")
+    placement.add_argument("--inside-points", help="inside_start.py CSV: one deck per row, VWIN held at v0_v "
+                                                   "until the first PFD edge")
     p.add_argument("--stim", default="ideal", choices=["ideal", "pfd"],
                    help="ideal UP/DN screen, or REF/FB through the PFD (required to qualify)")
     p.add_argument("--shard", default="0/1")
