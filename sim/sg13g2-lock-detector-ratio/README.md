@@ -617,6 +617,48 @@ Build with `--stim pfd --trace --pwl --trtol 1 --split-signs`, plus `--gear` whe
 
 `python3 -B testbench/test_run_tbr.py -k r19` replays the grids and rebuilds the requests.
 
+[RECORD-020](records/RECORD-020-inside-starts-enclose-held-copies.md)
+adds inside starts: second runs of a width whose VWIN begins between the flipping
+threshold and the level where the ordinary copy rests. If that run holds LOCK and
+moves away from the threshold until it meets the ordinary copy, the resting level is
+enclosed from both sides. `sustained.py replay --inside <checkpoints>` turns that
+test into an opt-in settling call (`sustained.enclosure`). Without the option every
+command above still reproduces its table. The [grid](corners/sustained-r20/trips.csv)
+supersedes the RECORD-019 table and holds 524 passes (198 at 3.5 MHz, 166 at 24.4 MHz,
+160 at 50 MHz), 0 misses and 286 unresolved rows. The same checkpoints
+[without the enclosure call](corners/sustained-r20/trips_record014_calls.csv) and
+[without the checkpoint-drift call](corners/sustained-r20/trips_record013_calls_enclosure.csv)
+are published beside it.
+
+`testbench/inside_start.py place` lists inside starts for the copies that a grid leaves
+open (`--control` lists copies that left their rail late), and `inside_start.py outcomes`
+tests every inside start against the ordinary copies of its width, whole and cut at
+every checkpoint. It grades no trip. Inside starts live in their own
+[checkpoint file](corners/sustained-r20/inside_checkpoints.csv.gz); `replay` never reads them as trip observations.
+
+Replay with `W/r19.csv` built as `W/all.csv` in the RECORD-019 commands above:
+
+```bash
+R=corners/sustained-r20
+( cat W/r19.csv; gzip -dc $R/checkpoints.csv.gz | tail -n +2 ) > W/all.csv
+gzip -dc $R/inside_checkpoints.csv.gz > W/inside.csv
+python3 -B testbench/sustained.py replay W/all.csv W/points.csv W/trips.csv \
+  --cycle-calls --checkpoint-drift --inside W/inside.csv
+cmp W/points.csv $R/observations.csv && cmp W/trips.csv $R/trips.csv
+python3 -B testbench/sustained.py replay W/all.csv W/p14.csv W/t14.csv --cycle-calls --checkpoint-drift
+cmp W/t14.csv $R/trips_record014_calls.csv
+python3 -B testbench/sustained.py replay W/all.csv W/p13.csv W/t13.csv --cycle-calls --inside W/inside.csv
+cmp W/t13.csv $R/trips_record013_calls_enclosure.csv
+python3 -B testbench/sustained.py changes W/t14.csv W/trips.csv W/enclosure.csv && cmp W/enclosure.csv $R/enclosure_changes.csv
+python3 -B testbench/sustained.py changes corners/sustained-r19/trips.csv W/t14.csv W/new.csv && cmp W/new.csv $R/new_run_changes.csv
+python3 -B testbench/inside_start.py outcomes W/all.csv W/inside.csv W/outcomes.csv && cmp W/outcomes.csv $R/inside_outcomes.csv
+```
+
+Each job's `points.csv` is in the [archive](corners/sustained-r20/requests-and-receipts.tar.xz). Build a job with
+`ladder-build --inside-points` (`--points` for `f50`) and `--stim pfd --trace --pwl --trtol 1 --split-signs`, plus
+`--gear` except for `a35r`, `a24`, `c50t` and `e24a`. The deck timeout is `options.timeout_s` in its `request.json`.
+`python3 -B testbench/test_run_tbr.py -k r20 -k enclos -k inside_deck` replays the grids, rebuilds the requests and tests the call.
+
 ## Replay the hot-corner grids
 
 ```bash

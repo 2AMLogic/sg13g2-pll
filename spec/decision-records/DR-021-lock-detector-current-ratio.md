@@ -22,6 +22,7 @@
   [ratio RECORD-017](../../sim/sg13g2-lock-detector-ratio/records/RECORD-017-cold-160us-runs-and-measured-extreme-call.md),
   [ratio RECORD-018](../../sim/sg13g2-lock-detector-ratio/records/RECORD-018-planned-3mhz5-and-50mhz-widths-and-candidate-test.md),
   [ratio RECORD-019](../../sim/sg13g2-lock-detector-ratio/records/RECORD-019-3mhz5-continuation-near-trip-and-release-ceiling.md),
+  [ratio RECORD-020](../../sim/sg13g2-lock-detector-ratio/records/RECORD-020-inside-starts-enclose-held-copies.md),
   [window RECORD-003](../../sim/sg13g2-lock-detector-window/records/RECORD-003-50mhz-trip-band.md)
   and [window RECORD-004](../../sim/sg13g2-lock-detector-window/records/RECORD-004-fullpvt-two-sign-trip-ladder.md)
 
@@ -42,7 +43,45 @@ charges the capacitor. Active-low LOCK adds three units while locked.
 At balance the error duty approaches the charge/discharge current ratio.
 Switching delay, compliance, ripple and feedback move both crossings.
 
-**Outcome remains open.** All 135 SG13G2 delay pairs clear both 2.5 ns
+**Proposed outcome: carry forward**, for the decider of #296 to accept or refuse.
+This record stays `proposed` until then. RECORD-020 meets the four conditions set for carrying forward:
+
+- no measured miss in the 810-row grid;
+- no missing row: each has at least one settled, drive-verified PFD endpoint at each trip;
+- at the worst measured corner of each of the 12 band edges, both signs have a settled
+  bracket of at most 1% of `T_ref`;
+- the unresolved rows are listed with their reasons, in the `note` column of the
+  [grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r20/trips.csv), and the validation still owed is [below](#still-owed).
+
+| MHz | Pass | Miss | Unresolved | Missing |
+|---:|---:|---:|---:|---:|
+| 3.5 | 198 | 0 | 72 | 0 |
+| 24.4 | 166 | 0 | 104 | 0 |
+| 50 | 160 | 0 | 110 | 0 |
+
+The tightest edge is the 50 MHz release ceiling. The largest confirmed release edge is
+0.36280 at `mos_ff_res_wcs_cap_wcs_m40_3p6V`, 144 ps under 0.37, with brackets of
+0.35780 to 0.36280 (FB leading) and 0.35550 to 0.36280 (REF leading). Gear and trapezoidal
+integration put the FF, FS and TT brackets at that ceiling on the same rails.
+
+**What accepting this outcome accepts.** RECORD-020 adds an opt-in settling call, the
+enclosure call. A second run starts VWIN between the flipping threshold and the level where
+the held copy rests, and moves away from the threshold until the two meet. The resting level is then
+measured from both sides, with no assumed decay time, ripple, threshold or guard. It does
+assume that VWIN is the one slow state. Its controls, 59 runs at widths whose copy
+later left its rail, all left the rail and support no call. 76,423 calls on cut runs have no
+contradiction. The three ceiling brackets and every 3.5 MHz pass depend on it. Without it the same
+checkpoints give 0, 138 and 152 passes. Most 24.4 and 50 MHz passes also depend on
+RECORD-014's checkpoint-drift call: without that one the counts are 198, 56 and 8.
+
+The enclosure call removes the need for three rulings that RECORD-019 asked for: on
+the measured-extreme candidate, which no longer has a use; on the start-up ramp in the 40 µs
+decay bound; and on 3.5 MHz rows held by attempts inside a confirmed bracket, for most of those rows.
+The decider still has to accept the set of settling calls behind the grid.
+
+### How the evidence was built
+
+All 135 SG13G2 delay pairs clear both 2.5 ns
 floors. RECORD-004 tests the two PFD polarities cycle by cycle at
 `mos_ff_res_wcs_cap_wcs_m40_3p6V`, where the estimated 50 MHz release
 lies 44 ps below the ceiling. RECORD-005 adds 50 MHz traces at
@@ -65,7 +104,8 @@ RECORD-017 repeats six widths at -40 °C `res_wcs` corners at 24.4 MHz for
 that RECORD-017 could not launch: four at 50 MHz and 32 release widths at
 3.5 MHz, longer reruns that test the measured-extreme candidate's forecast.
 RECORD-019 runs the other 102 such widths at 3.5 MHz, 30 unseen widths near the
-release trip and three at the 50 MHz release ceiling. Its
+release trip and three at the 50 MHz release ceiling. RECORD-020 adds the inside
+starts. The rest of this section gives the state at RECORD-019, before them. Its
 [combined grid](../../sim/sg13g2-lock-detector-ratio/corners/sustained-r19/trips.csv)
 gives the measured bounds and outstanding evidence for every operating point.
 It applies the RECORD-004 settling rule with two opt-in calls: RECORD-013's
@@ -103,8 +143,7 @@ RECORD-004's REF-leading bound of 0.35780: the 32.08 µs TRAP/PULSE run at
 that width settled OUT, while RECORD-007's 80.08 µs GEAR/PWL/`trtol=1` run
 ended IN with insufficient VWIN margin. The two runs differ in solver
 settings and length. The grid records conflicting states and takes no bound
-from 0.35780. The evidence-supported outcome is still open: there is no
-measured miss, no row grades missing and 523 rows are unresolved.
+from 0.35780.
 
 At the two hot corners at 50 MHz the final LOCK rails of RECORD-005's 40
 first-pass traces (TRAP) change over between 0.1298 and 0.1401 periods for assertion and between 0.2456 and
@@ -357,52 +396,23 @@ RECORD-003 provides the earlier provisional grid. Six saved observations
 had complementary PFD pulses. The remaining saved widths that lacked a
 drive check still require a measurement before they can bound a trip.
 
-Carrying forward needs zero measured misses and zero missing PFD rows, settled
-confirmation at the extremes and an explicit unresolved list. Returning to #296
-needs a named binding requirement that the screened candidates fail, with
-evidence identifying the condition. The RECORD-019 grid has no measured miss
-and no missing row, and RECORD-019 lists the worst measured corner at each band
-edge. The binding edge is the release ceiling at 50 MHz. The largest confirmed
-release upper edge there is 0.36320 at `mos_tt_res_wcs_cap_wcs_m40_3p6V`, 136 ps
-under the ceiling, and the estimated extremum has 0.36280. At
-`mos_fs_res_wcs_cap_wcs_m40_3p6V` the bracket is 0.34850–0.36100, 1.25% wide; its
-lower edge settles under the checkpoint-drift call only.
-Every 50 MHz row has a confirmed release upper edge at or below 0.36320 and a
-confirmed assertion lower edge at or above 0.12990, so no 50 MHz row can miss
-the release ceiling or the assertion floor. Settled two-sided brackets of at
-most 1% are still absent at the 50 MHz release ceiling, and the checkpoint-drift
-call has not been validated beyond recorded time, which reaches 136 µs at four
--40 °C `res_wcs` corners at 24.4 MHz. No requirement failure has
-been identified, so neither outcome is reached. Still owed:
+RECORD-020 then placed inside starts at widths whose copies these calls had left open. Of those
+that completed, 723 enclose the resting level of their copy. With the new ordinary runs, that moves 237 rows from
+unresolved to pass and narrows the brackets at the worst corners to at most 1%.
 
-- At 50 MHz, 106 copies at 56 widths still lack 40 µs of confirming
-  continuation and the screen forecasts none of them to close a row. At
-  24.4 MHz the screen forecasts no further pass either.
-- Reruns of the three decks that did not complete in RECORD-017. One 50 MHz
-  release copy has aborted twice at node `xpnb.xed_up.d1`; trapezoidal
-  integration completed every such 3.5 MHz width in RECORD-019.
-- At 3.5 MHz, a ruling on the measured-extreme candidate. Under the grid's calls
-  the ripple bound dominates the margin test and no row passes, which longer
-  runs will not change. RECORD-017 to RECORD-019 hold the evidence for and
-  against it.
-- A ruling on the 40 µs decay bound: whether it should skip the start-up ramp,
-  and steps near the resolution floor.
-- A release lower edge on 100 rows at 3.5 MHz, 22 at 24.4 MHz and 101 at
-  50 MHz, and an assertion upper edge on 73, 18 and 90 rows.
-- A ruling on the 30 rows that meet the bracket, band, separation and flag
-  tests and are held only by an unsettled, aborted or timed-out attempt at
-  another width (25 without the checkpoint-drift call). Three more rows meet
-  those tests but also need solver convergence at 50 MHz, REF leading at hot
-  SS `res_bcs` and both signs at hot SS `res_wcs`.
-- Validation of the checkpoint-drift call beyond recorded time, at the other
-  11 -40 °C `res_wcs` corners, at 3.5 and 50 MHz there and at a width closer
-  to the trip, and a ruling on which set of settling calls gives the grid of
-  record and on whether a verdict may turn on the length of the last
-  checkpoint. A 160 µs deck at 24.4 MHz took up to 3,318 s at those corners,
-  so 12 of them fill one job under the 3,600 s fleet ceiling; one timed out.
-- Two-sided brackets of at most 1% for both signs at the worst corners of the
-  50 MHz release ceiling, and the tolerance convergence check between
-  integration settings.
+### Still owed
+
+- **Unresolved rows.** 286 of 810. 66 of them meet every bracket, band, separation and flag
+  test and are held only by an unsettled attempt at another width. At 50 MHz, 77 rows lack a confirmed
+  assertion upper edge and 85 a release lower edge. At 24.4 MHz, 24 rows lack a release upper edge, so
+  the worst corner of that ceiling is the worst of those measured. Eight of those corners are listed in `corners/sustained-r20/uncollected_points.csv`.
+- **Hot SS at 50 MHz.** Widths at the assertion floor and release floor corners still settle on opposite rails under
+  different solver settings. The grid excludes them, and the brackets on either side are in band. The solver check of
+  RECORD-020 covers the release ceiling only.
+- **The checkpoint-drift call** is checked against recorded time only, up to 136 µs.
+- **The smallest separation**, 2.010 ns against 1.472 ns required, is on an unresolved row
+  (`mos_ss_res_bcs_cap_bcs_125_3V`, 50 MHz, REF leading).
+- **SG13CMOS5L**, mismatch, noise and layout: nothing is measured for this mechanism.
 
 DR-006 accepts that the committed detector's trip
 depends on f_ref because it is an absolute delay window. This mechanism
