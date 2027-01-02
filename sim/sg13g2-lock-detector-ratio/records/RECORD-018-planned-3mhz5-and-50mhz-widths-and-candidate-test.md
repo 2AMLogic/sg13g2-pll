@@ -25,7 +25,7 @@ grid changed in this record. The same checkpoints give:
 
 The last row is not a grid of record. It is the opt-in candidate of
 [RECORD-017](RECORD-017-cold-160us-runs-and-measured-extreme-call.md), and this
-record tests it on longer reruns of 64 traces it was chosen on: see
+record tests it on reruns of 64 traces it was chosen on: see
 [The candidate on the longer 3.5 MHz runs](#the-candidate-on-the-longer-35-mhz-runs).
 
 Changes from the [RECORD-017 grid](../corners/sustained-r17/trips.csv), listed
@@ -94,11 +94,13 @@ These are all 36 widths that
 [RECORD-017 left unlaunched](../corners/sustained-r17/unlaunched_points.csv).
 The 32 widths at 3.5 MHz were planned as one job of 64 decks; they ran as two
 jobs, because at 16 decks at a time a 64-deck job needs four rounds of up to
-1,000 s against the fleet's 3,600 s ceiling. Every width is a repeat of an
-earlier, shorter run: 48.1 µs at 50 MHz and 81.1 µs at 3.5 MHz. The PFD drive
-check passed on all 53,285 observed cycles of the 72 decks: 26,032 at 50 MHz
-and 27,253 at 3.5 MHz. It also passed on every cycle that the aborted deck
-reached. Every completed copy ends on the rail it started on.
+1,000 s against the fleet's 3,600 s ceiling. `z00` (34 decks) needs three rounds
+and `z01` (30 decks) two. Every width is a repeat of an earlier, shorter run:
+48.1 µs at 50 MHz and 81.1 µs at 3.5 MHz. The PFD drive
+check passed on all 53,213 observed cycles of the 72 decks: 26,024 at 50 MHz
+and 27,189 at 3.5 MHz, of which 225 are those that the aborted deck reached. The
+idle period before the first REF/FB edge is not counted. Every completed copy
+ends on the rail it started on.
 
 | Sign-traces | Count | Completed | Settled by the grid's calls | Switched |
 |---|---:|---:|---:|---:|
@@ -130,7 +132,7 @@ and settles nothing.
 
 | Copy | Outcome |
 |---|---|
-| `mos_ff_res_wcs_cap_wcs_m40_3V`, 3.5 MHz, release width 0.29140, FB leading | ngspice aborted at 64.6 µs, "Timestep too small" at node `xpnb.xed_up.d1`, after 226 observed cycles. Its earlier 81.1 µs run completed and is open only for want of continuation. |
+| `mos_ff_res_wcs_cap_wcs_m40_3V`, 3.5 MHz, release width 0.29140, FB leading | ngspice aborted at 64.6 µs, "Timestep too small" at node `xpnb.xed_up.d1`, after 225 observed cycles. Its earlier 81.1 µs run completed and is open only for want of continuation. |
 
 `xpnb.xed_up.d1` is the node at which the 50 MHz release copy of
 `mos_ff_res_typ_cap_typ_27_3V` aborted in RECORD-015 and RECORD-017. The
@@ -215,7 +217,7 @@ rule refusing its own decay bound; neither is evidence about the detector.
 RECORD-017 asked for the candidate to be tested on traces it was not screened
 on, and for the 40 µs decay bound to be tested at 3.5 MHz, where the candidate
 matters most. These 64 sign-traces answer the first request only in part: they
-are longer reruns of traces it was screened on.
+are reruns of traces it was screened on.
 
 **What is new is the continuation past 81.1 µs.** Every copy repeats a
 completed 81.1 µs run in
@@ -316,7 +318,7 @@ too.
   smallest separation among them is 29.71 ns at
   `mos_sf_res_bcs_cap_bcs_m40_3p3V`, FB leading, against 7.857 ns. No verdict
   moves the other way and no edge is removed.
-- **Observations.** Of 5,337 observations, 275 settle under the candidate that
+- **Observations.** Of 5,371 observations, 275 settle under the candidate that
   the grid's calls leave open: 179 at 3.5 MHz, 93 at 24.4 MHz and 3 at 50 MHz,
   RECORD-017's 213 and the 62 new ones. No observation that the grid's calls
   settle differs in any field.
@@ -482,13 +484,16 @@ both signs. Across the 151 passes at 50 MHz the assertion brackets lie between
 
 ## Remaining measurements
 
-- **The other 3.5 MHz widths the candidate lists**: 102 widths at 81 corners,
-  85.1 to 133.1 µs, 204 decks. At this record's deck times that is four jobs of
-  two rounds. The candidate's screen forecasts 44 further rows to pass if
-  those copies stay where they ended.
+- **The other 3.5 MHz widths the candidate lists**: 102 widths at 80 corners,
+  85.1 to 133.1 µs, 204 decks. That is six jobs of 17 widths (34 decks) like
+  `z00`, each three rounds of 16 decks and so at most 3,000 s at a 1,000 s deck
+  timeout. The candidate's screen forecasts 43 further rows to pass if those
+  copies stay where they ended. The aborted copy below is not among them; with
+  it the screen's totals are the 103 widths, 81 corners and 44 rows given above.
 - **The aborted copy**: `mos_ff_res_wcs_cap_wcs_m40_3V`, 3.5 MHz, release
   0.29140, FB leading, aborted at 64.6 µs on its first rerun. It needs a rerun
-  or another solver setting. Its row is forecast to pass under the candidate.
+  or another solver setting. Its row is the 44th that the candidate's screen
+  forecasts to pass.
 - **Reruns of the three decks that did not complete in RECORD-017**: the 50 MHz
   release copy at `mos_ff_res_typ_cap_typ_27_3V` has aborted twice on the
   FB-leading sign, and the two 24.4 MHz copies need the `simlong` profile or a

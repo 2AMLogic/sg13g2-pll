@@ -361,9 +361,10 @@ been identified, so neither outcome is reached. Still owed:
 - At 3.5 MHz, a margin test that the ripple bound of 0.23 to 0.70 V does not
   dominate, with its own validation. 262 rows have a release width that fails
   the present test, and 72 one whose resolved decay time exceeds 40 µs.
-  RECORD-017's measured-extreme call is the candidate. RECORD-018 continues 64
-  of the traces it was chosen on for 24.9 to 52.9 µs more and its forecast
-  holds there, 62 passes and one refusal by the decay bound. It still needs a
+  RECORD-017's measured-extreme call is the candidate. RECORD-018 reran 64 of
+  the traces it was chosen on: 63 completed and add 24.9 to 52.9 µs, and one
+  aborted before the end of its earlier run. Of the 63, 62 pass as forecast and
+  the decay bound refuses one. It still needs a
   test on traces it has not seen, at other widths or corners; continuation runs
   of 85 to 133 µs at the other 102 widths that its screen lists; a test near
   the trip; and a ruling on whether it may grade and on whether one checkpoint

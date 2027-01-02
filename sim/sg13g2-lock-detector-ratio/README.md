@@ -486,10 +486,10 @@ in the RECORD-017 grid are published beside it. No call changed, so every
 command above still reproduces its table.
 
 The 3.5 MHz widths are the first continuation test of the measured-extreme
-candidate. Each copy repeats an 81.1 µs run that the candidate was chosen on and
-adds 24.9 to 52.9 µs, so this is not a test on traces it had not seen. The
-candidate settles 62 of the 63 completed
-copies and its [candidate grid](corners/sustained-r18/trips_measured_extreme_candidate.csv)
+candidate. Each copy repeats an 81.1 µs run that the candidate was chosen on, so
+this is not a test on traces it had not seen. The 63 completed copies add 24.9
+to 52.9 µs; the other aborted at 64.6 µs, before the end of its earlier run. The
+candidate settles 62 of the 63 and its [candidate grid](corners/sustained-r18/trips_measured_extreme_candidate.csv)
 holds the first 62 passes at 3.5 MHz; it still grades nothing.
 [measured_extreme_changes.csv](corners/sustained-r18/measured_extreme_changes.csv)
 lists every graded field in which it differs from the grid.
